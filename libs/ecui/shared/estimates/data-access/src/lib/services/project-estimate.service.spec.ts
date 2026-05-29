@@ -11,17 +11,17 @@ describe('ProjectEstimateService', () => {
   const ess = [{ projectId: pid, id: eid }];
   const wts = [{ id: wbsId, wbsTypeClient: WbsTypeClients.estimate, clientId: eid }];
 
-  let estimateServiceSpy: jasmine.SpyObj<EstimateService>;
+  let estimateServiceSpy: { get: jest.Mock; delete: jest.Mock };
   let wbsLoadSaveStub: WbsLoadSaveServiceStub;
 
   beforeEach(() => {
-    estimateServiceSpy = jasmine.createSpyObj<EstimateService>('EstimateService', ['get', 'delete']);
-    estimateServiceSpy.get.and.returnValue(of(ess as any));
-    estimateServiceSpy.delete.and.returnValue(of(true));
+    estimateServiceSpy = { get: jest.fn(), delete: jest.fn() };
+    estimateServiceSpy.get.mockReturnValue(of(ess as any));
+    estimateServiceSpy.delete.mockReturnValue(of(true));
 
     wbsLoadSaveStub = new WbsLoadSaveServiceStub();
-    spyOn(wbsLoadSaveStub, 'getWbsHierarchies').and.returnValue(of(wts));
-    spyOn(wbsLoadSaveStub, 'deleteWbsHierarchy');
+    jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchies').mockReturnValue(of(wts));
+    jest.spyOn(wbsLoadSaveStub, 'deleteWbsHierarchy');
 
     TestBed.configureTestingModule({
       providers: [
@@ -51,7 +51,7 @@ describe('ProjectEstimateService', () => {
     });
 
     it('should not delete any estimates or WBS hierarchies when no estimates match the project id', async () => {
-      estimateServiceSpy.get.and.returnValue(of([{ projectId: 'other-pid', id: 'other-eid' }] as any));
+      estimateServiceSpy.get.mockReturnValue(of([{ projectId: 'other-pid', id: 'other-eid' }] as any));
       const service = TestBed.inject(ProjectEstimateService);
 
       const result = await service.deleteEstimatesForProject(pid);
@@ -64,12 +64,12 @@ describe('ProjectEstimateService', () => {
     it('should delete all estimates matching the project id when multiple estimates exist', async () => {
       const eid2 = 'eid2';
       const wbsId2 = 'wid2';
-      estimateServiceSpy.get.and.returnValue(of([
+      estimateServiceSpy.get.mockReturnValue(of([
         { projectId: pid, id: eid },
         { projectId: pid, id: eid2 },
         { projectId: 'other-pid', id: 'other-eid' },
       ] as any));
-      (wbsLoadSaveStub.getWbsHierarchies as jasmine.Spy).and.returnValue(of([
+      jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchies').mockReturnValue(of([
         { id: wbsId, wbsTypeClient: WbsTypeClients.estimate, clientId: eid },
         { id: wbsId2, wbsTypeClient: WbsTypeClients.estimate, clientId: eid2 },
       ]));

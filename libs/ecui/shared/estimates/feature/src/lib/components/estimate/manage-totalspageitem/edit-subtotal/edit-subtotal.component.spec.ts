@@ -87,9 +87,9 @@ describe('EditSubtotalComponent', () => {
       component.subtotal = new TotalsPageEditItem();
       component.subtotal.totalsPageItem.id = 'test-id';
       component.subtotal.totalsPageItem.name = 'old name';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         id: 'test-id',
         fieldName: 'name',
         oldValue: 'old name',
@@ -103,7 +103,7 @@ describe('EditSubtotalComponent', () => {
       component.subtotalNameLogic.errorCode = 'error';
       component.subtotalNameLogic.value = 'test';
       component.onNameChange();
-      const onChangeSpy = spyOn(component, 'onChange');
+      const onChangeSpy = jest.spyOn(component, 'onChange');
       expect(onChangeSpy).not.toHaveBeenCalled();
     });
   });
@@ -116,13 +116,13 @@ describe('EditSubtotalComponent', () => {
       const selection = new SuggestionSelection();
       selection.suggestion = new NameSearchType<TotalsPageItem>(dummyItems[0]);
       component.subtotalSearchProvider.setItems(dummyItems);
-      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.onSubtotalApplyToSelected(selection);
 
       expect(component.subtotalApplyToLogic.hasError).toBeFalsy();
       expect(component.subtotalApplyToLogic.value).toBe('Total');
-      expect(fieldChangedSpy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(fieldChangedSpy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'applyToMarkupsAndTotals',
         newValue: ['subtotal3']
       }));
@@ -195,7 +195,7 @@ describe('EditSubtotalComponent', () => {
         'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
       component.validateSubtotalNameKey();
       expect(component.subtotalNameLogic.errorCode).toBe('fieldMustBeFewerChars');
-      expect(component.subtotalNameLogic.errorArgs).toEqual(jasmine.objectContaining({ maxLength: component.subtotalNameMax }));
+      expect(component.subtotalNameLogic.errorArgs).toEqual(expect.objectContaining({ maxLength: component.subtotalNameMax }));
     });
   });
 
@@ -228,7 +228,7 @@ describe('EditSubtotalComponent', () => {
       item.totalsPageItem.applyToMarkupsAndTotals = [];
       component.subtotal = item;
       expect(component.subtotal.totalsPageItem.name).toBe('subtotal');
-      expect(component.subtotal.totalsPageItem.compoundingSubtotal).toBeTrue();
+      expect(component.subtotal.totalsPageItem.compoundingSubtotal).toBe(true);
       expect(component.subtotal.totalsPageItem.applyToMarkupsAndTotals).toEqual([]);
     });
   });

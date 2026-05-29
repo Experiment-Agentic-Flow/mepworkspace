@@ -75,86 +75,86 @@ describe("ChooseWbsItemComponent", () => {
 
   describe("ngOnInit", () => {
     it("should load app data settings and populate searchState when initialized", () => {
-      const spy = spyOn(component, "loadAppDataSettings").and.callThrough();
+      const spy = jest.spyOn(component, "loadAppDataSettings");
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
       expect(component.searchState.recentTexts.length).toBeTruthy();
-      expect(component.searchState.matchCase).toBeFalse();
-      expect(component.searchState.matchWholeWord).toBeFalse();
+      expect(component.searchState.matchCase).toBe(false);
+      expect(component.searchState.matchWholeWord).toBe(false);
     });
   });
 
   describe("ngOnChanges", () => {
     it("should not call init when changes are undefined or empty, but should call init when valid changes are provided", () => {
-      const spy = spyOn(component, "init").and.callThrough();
+      const spy = jest.spyOn(component, "init");
       component.ngOnChanges(undefined);
       expect(spy).not.toHaveBeenCalled();
       component.ngOnChanges({ });
       expect(spy).not.toHaveBeenCalled();
       component.ngOnChanges({ something: {} as SimpleChange});
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ wbsHierarchyId: component.wbsHierarchyId }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ wbsHierarchyId: component.wbsHierarchyId }));
     });
   });
 
   describe("wbsLoadSaveSetup", () => {
     it("should call wbsHierarchyChangeNotified when wbsHierarchyUpdated$ emits", () => {
-      const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsHierarchyChangeNotified");
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test-hierarchy");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const update = {wbsHierarchy: component.wbsHierarchy, patch: new JsonPatch()};
       update.patch.replace("name", "hello");
       const originalId = component.wbsHierarchy.id;
 
-      spyOnProperty(wbsLoadSaveStub, "wbsHierarchyUpdated$", "get").and.returnValue(of(update) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsHierarchyUpdated$", "get", 'get').mockReturnValue(of(update) as any);
       component.wbsLoadSaveSetup();
-      expect(spy).toHaveBeenCalledWith(originalId, jasmine.anything());
+      expect(spy).toHaveBeenCalledWith(originalId, expect.anything());
     });
 
     it("should call wbsTypeChangeNotified when wbsTypeUpdated$ emits", () => {
-      const spy = spyOn(component, "wbsTypeChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsTypeChangeNotified");
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const update = {wbsType: component.wbsHierarchy.wbsTypes[0], patch: new JsonPatch()};
       update.patch.replace("name", "hello");
 
-      spyOnProperty(wbsLoadSaveStub, "wbsTypeUpdated$", "get").and.returnValue(of(update) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsTypeUpdated$", "get", 'get').mockReturnValue(of(update) as any);
       component.wbsLoadSaveSetup();
-      expect(spy).toHaveBeenCalledWith(update.wbsType.id, jasmine.anything());
+      expect(spy).toHaveBeenCalledWith(update.wbsType.id, expect.anything());
     });
 
     it("should call wbsItemChangeNotified when wbsItemUpdated$ emits", () => {
-      const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsItemChangeNotified");
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const update = {wbsItem: component.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch()};
       update.patch.replace("name", "hello");
 
-      spyOnProperty(wbsLoadSaveStub, "wbsItemUpdated$", "get").and.returnValue(of(update) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsItemUpdated$", "get", 'get').mockReturnValue(of(update) as any);
       component.wbsLoadSaveSetup();
       expect(spy).toHaveBeenCalled();
     });
 
     it("should call wbsHierarchyChangeNotified with Delete when wbsHierarchyDeleted$ emits", () => {
-      const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsHierarchyChangeNotified");
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const deletedId = component.wbsHierarchy.id;
 
-      spyOnProperty(wbsLoadSaveStub, "wbsHierarchyDeleted$", "get").and.returnValue(of(deletedId) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsHierarchyDeleted$", "get", 'get').mockReturnValue(of(deletedId) as any);
       component.wbsLoadSaveSetup();
-      expect(spy).toHaveBeenCalledWith(deletedId, jasmine.anything());
+      expect(spy).toHaveBeenCalledWith(deletedId, expect.anything());
       expect(component.wbsHierarchy.wbsTypes.length).toBe(0);
     });
 
     it("should call wbsItemChangeNotified with Delete when wbsItemDeleted$ emits", () => {
-      const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsItemChangeNotified");
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const deleted = { wbsTypeId: component.wbsHierarchy.wbsTypes[0].id, wbsItemId: component.wbsHierarchy.wbsTypes[0].wbsItems[0].id };
 
-      spyOnProperty(wbsLoadSaveStub, "wbsItemDeleted$", "get").and.returnValue(of(deleted) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsItemDeleted$", "get", 'get').mockReturnValue(of(deleted) as any);
       component.wbsLoadSaveSetup();
-      expect(spy).toHaveBeenCalledWith(deleted.wbsTypeId, deleted.wbsItemId, jasmine.anything());
+      expect(spy).toHaveBeenCalledWith(deleted.wbsTypeId, deleted.wbsItemId, expect.anything());
     });
   });
 
@@ -187,16 +187,16 @@ describe("ChooseWbsItemComponent", () => {
       component.searchState.matchWholeWord = true;
       component.searchState.recentTexts = ["old"];
       component.loadAppDataSettings(value);
-      expect(component.searchState.matchCase).toBeFalse();
-      expect(component.searchState.matchWholeWord).toBeFalse();
+      expect(component.searchState.matchCase).toBe(false);
+      expect(component.searchState.matchWholeWord).toBe(false);
       expect(component.searchState.recentTexts).toEqual([]);
     });
 
     it("should apply provided search settings when called with valid UserAppChooseWbsItem", () => {
       const value = { search: { matchCase: true, matchWholeWord: true, recentTexts: ["foo", "bar"] } } as UserAppChooseWbsItem;
       component.loadAppDataSettings(value);
-      expect(component.searchState.matchCase).toBeTrue();
-      expect(component.searchState.matchWholeWord).toBeTrue();
+      expect(component.searchState.matchCase).toBe(true);
+      expect(component.searchState.matchWholeWord).toBe(true);
       expect(component.searchState.recentTexts).toEqual(["foo", "bar"]);
     });
   });
@@ -222,7 +222,7 @@ describe("ChooseWbsItemComponent", () => {
 
   describe("onCancelDialog", () => {
     it("should emit cancelClicked event when onCancelDialog is called", () => {
-      const spy = spyOn(component.cancelClicked, "emit");
+      const spy = jest.spyOn(component.cancelClicked, "emit");
       component.onCancelDialog();
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -230,7 +230,7 @@ describe("ChooseWbsItemComponent", () => {
 
   describe("onConfirmDialog", () => {
     it("should emit the selected wbs item id when onConfirmDialog is called with a selected item", () => {
-      const spy = spyOn(component.okClicked, "emit");
+      const spy = jest.spyOn(component.okClicked, "emit");
       const wbsItem = new BrowserListWbsItem();
       wbsItem.id = "selected-id";
       wbsItem.code = "some-code";
@@ -241,7 +241,7 @@ describe("ChooseWbsItemComponent", () => {
     });
 
     it("should emit empty string when onConfirmDialog is called with an unassigned wbs item", () => {
-      const spy = spyOn(component.okClicked, "emit");
+      const spy = jest.spyOn(component.okClicked, "emit");
       const wbsItem = new BrowserListWbsItem(); // no code or name = isUnassignedWbsItem
       component.selectedWbsItem = wbsItem;
       component.onConfirmDialog();
@@ -292,9 +292,9 @@ describe("ChooseWbsItemComponent", () => {
 
   describe("showSnackbar", () => {
     it("should call snackbarService.show with the provided message when showSnackbar is called", () => {
-      const spy = spyOn(component["snackbarService"], "show");
+      const spy = jest.spyOn(component["snackbarService"], "show");
       component.showSnackbar("item");
-      expect(spy).toHaveBeenCalledWith("Choose WbsItem", jasmine.anything(), "item", jasmine.anything());
+      expect(spy).toHaveBeenCalledWith("Choose WbsItem", expect.anything(), "item", expect.anything());
     });
   });
 
@@ -302,7 +302,7 @@ describe("ChooseWbsItemComponent", () => {
     it("should not cancel dialog when a non-Escape key is pressed, but should cancel when Escape is pressed", () => {
       let eventSpace = { key: KeyboardEventKey.Space } as KeyboardEvent;
       let eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
-      const spy = spyOn(component, "onCancelDialog");
+      const spy = jest.spyOn(component, "onCancelDialog");
       component.dialogKeyUp(eventSpace);
       expect(spy).not.toHaveBeenCalled();
 
@@ -329,8 +329,8 @@ describe("ChooseWbsItemComponent", () => {
 
       component.parentWbsItemSelection("1");
 
-      expect(parent.isSelected).toBeTrue();
-      expect(parent.isExpanded).toBeTrue();
+      expect(parent.isSelected).toBe(true);
+      expect(parent.isExpanded).toBe(true);
       expect(component.selectedParentWbsItems).toContain(parent);
     });
 
@@ -344,7 +344,7 @@ describe("ChooseWbsItemComponent", () => {
 
   describe("onWbsItemClicked", () => {
     it("should call selectedWbsItemChanged and update selectedWbsItem when onWbsItemClicked is called", () => {
-      const spy = spyOn(component, "selectedWbsItemChanged").and.callThrough();
+      const spy = jest.spyOn(component, "selectedWbsItemChanged");
       const browserListWbsItem = new BrowserListWbsItem();
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test");
       component.onWbsItemClicked(browserListWbsItem);
@@ -355,7 +355,7 @@ describe("ChooseWbsItemComponent", () => {
 
   describe("onWbsItemDoubleClicked", () => {
     it("should update selectedWbsItem and emit okClicked with the item id when onWbsItemDoubleClicked is called", () => {
-      const spy = spyOn(component.okClicked, "emit");
+      const spy = jest.spyOn(component.okClicked, "emit");
       const wbsItem = new WbsItem();
       wbsItem.id = "double-clicked-id";
       wbsItem.code = "test-code";
@@ -386,7 +386,7 @@ describe("ChooseWbsItemComponent", () => {
       component.searchText = "code";
 
       component.onSearchGo();
-      expect(component.showingWbsListSearchResults).toBeTrue();
+      expect(component.showingWbsListSearchResults).toBe(true);
       expect(component.searchState.recentTexts).toContain("code");
 
       const wbsItem = new BrowserListWbsItem();
