@@ -1060,4 +1060,89 @@ describe('MappingStepComponent', () => {
       expect(registry.currentStrategy()).toBeNull();
     });
   });
+
+  describe('filteredMappingRows()', () => {
+    const mappedRow = makeRow({ sourceField: 'Mapped', targetFields: ['T1'], ignored: false });
+    const unmappedRow = makeRow({ sourceField: 'Unmapped', targetFields: [], ignored: false });
+    const ignoredRow = makeRow({ sourceField: 'Ignored', targetFields: [], ignored: true });
+
+    beforeEach(() => {
+      fileMapping$.next({ fileId: 'f1', mappings: [mappedRow, unmappedRow, ignoredRow] });
+      fixture.detectChanges();
+    });
+
+    it('should return all rows when no filter is active', () => {
+      expect(component.filteredMappingRows()).toHaveLength(3);
+    });
+
+    it('should return only Mapped rows when Mapped filter is active', () => {
+      component.onFilterToggle(MappingStepStatus.Mapped);
+
+      const result = component.filteredMappingRows();
+
+      expect(result).toHaveLength(1);
+      expect(result[0].sourceField).toBe('Mapped');
+    });
+
+    it('should return only Unmapped rows when Unmapped filter is active', () => {
+      component.onFilterToggle(MappingStepStatus.Unmapped);
+
+      const result = component.filteredMappingRows();
+
+      expect(result).toHaveLength(1);
+      expect(result[0].sourceField).toBe('Unmapped');
+    });
+
+    it('should return only Ignored rows when Ignored filter is active', () => {
+      component.onFilterToggle(MappingStepStatus.Ignored);
+
+      const result = component.filteredMappingRows();
+
+      expect(result).toHaveLength(1);
+      expect(result[0].sourceField).toBe('Ignored');
+    });
+
+    it('should support multiple active filters simultaneously', () => {
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Unmapped);
+
+      const result = component.filteredMappingRows();
+
+      expect(result).toHaveLength(2);
+      expect(result.map(r => r.sourceField)).toEqual(expect.arrayContaining(['Mapped', 'Unmapped']));
+    });
+
+    it('should return all rows when all 3 filters are active', () => {
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Unmapped);
+      component.onFilterToggle(MappingStepStatus.Ignored);
+
+      expect(component.filteredMappingRows()).toHaveLength(3);
+    });
+
+    it('should return all rows after deselecting the only active filter', () => {
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Mapped);
+
+      expect(component.filteredMappingRows()).toHaveLength(3);
+    });
+
+    it('should return zero rows when filter matches no rows', () => {
+      fileMapping$.next({ fileId: 'f1', mappings: [mappedRow] });
+      fixture.detectChanges();
+      component.onFilterToggle(MappingStepStatus.Unmapped);
+
+      expect(component.filteredMappingRows()).toHaveLength(0);
+    });
+
+    it('should update filtered rows when a row status changes', () => {
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      expect(component.filteredMappingRows()).toHaveLength(1);
+
+      fileMapping$.next({ fileId: 'f1', mappings: [mappedRow, { ...unmappedRow, targetFields: ['T2'] }, ignoredRow] });
+      fixture.detectChanges();
+
+      expect(component.filteredMappingRows()).toHaveLength(2);
+    });
+  });
 });

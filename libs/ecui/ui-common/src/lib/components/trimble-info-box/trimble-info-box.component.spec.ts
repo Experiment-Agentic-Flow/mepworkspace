@@ -10,9 +10,10 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 describe('TrimbleInfoBoxComponent', () => {
 
   beforeEach(async() => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
-        TrimbleInfoBoxComponent, TrimbleInfoBoxComponent,
+        TrimbleInfoBoxComponent,
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -29,8 +30,8 @@ describe('TrimbleInfoBoxComponent', () => {
       .compileComponents();
   });
 
-  describe('visible', () => {
-    it('should only display the info box while being flagged to be visible', () => {
+  describe('visibility', () => {
+    it('should show the info box when visible is true and hide it when visible is false', () => {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
@@ -47,8 +48,8 @@ describe('TrimbleInfoBoxComponent', () => {
     });
   });
 
-  describe('headerText', () => {
-    it('should customise the header text', ()=> {
+  describe('header text display', () => {
+    it('should display the provided header text when headerText input is set', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
@@ -56,12 +57,12 @@ describe('TrimbleInfoBoxComponent', () => {
       fixture.detectChanges();
 
       const headerTextElement = fixture.debugElement.nativeElement.querySelector("[data-test='header-text']");
-      expect(headerTextElement.innerHTML).toBe('header text');
+      expect(headerTextElement.textContent.trim()).toBe('header text');
     });
   });
 
-  describe('isExpanded$', () => {
-    it('should only display the show details link while the details are collapsed', ()=> {
+  describe('expandable details', () => {
+    it('should hide the show details link when details are expanded', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
@@ -76,7 +77,7 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(showDetailsLink).toBeNull();
     });
 
-    it('should only display a hide details link while the details are visible', ()=> {
+    it('should show the hide details link when expanded and hide it when collapsed again', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
@@ -108,8 +109,8 @@ describe('TrimbleInfoBoxComponent', () => {
     });
   });
 
-  describe('boxType', () => {
-    it('should apply the default stripe class by when the box type is not set', ()=> {
+  describe('box type styling', () => {
+    it('should apply the default stripe class when the box type is not set', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;

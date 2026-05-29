@@ -23,6 +23,7 @@ class EntityService extends CrudService {
 // Top-level describe for CrudService and related HTTP behavior
 describe(CrudService.name, () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
       providers: [EntityService]
@@ -38,7 +39,7 @@ describe(CrudService.name, () => {
   const entityUrl = 'http://localhost:49792/costlibraries/entities/';
 
   describe('get', () => {
-    it('should get entities using EntityService', waitForAsync(
+    it('should return entities when get is called', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
 
@@ -49,13 +50,14 @@ describe(CrudService.name, () => {
 
         const req = backend.expectOne(entityUrl);
         expect(req.request.method).toBe('GET');
+        expect(req.request.url).toEqual(entityUrl);
         req.flush(entities);
       })
     ));
   });
 
   describe('getById', () => {
-    it('should get entity by id using EntityService', waitForAsync(
+    it('should return entity with matching id and name when getById is called with valid id', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
 
@@ -66,11 +68,12 @@ describe(CrudService.name, () => {
 
         const req = backend.expectOne(`${entityUrl}1`);
         expect(req.request.method).toBe('GET');
+        expect(req.request.url).toEqual(`${entityUrl}1`);
         req.flush(entities[0]);
       })
     ));
 
-    it('should get entity by id catchError when the httpClient DELETE throws an error', waitForAsync(
+    it('should propagate error when getById request fails with server error', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const errors = [];
         service.getById<Entity>('1').subscribe({
@@ -84,6 +87,7 @@ describe(CrudService.name, () => {
         req.flush(null, { status: status, statusText: `${message}` });
 
         expect(errors.length).toEqual(1);
+        expect(errors[0].status).toBe(500);
         expect(req.request.method).toBe('GET');
         expect(req.request.url).toEqual(`${entityUrl}1`);
       })
@@ -91,22 +95,25 @@ describe(CrudService.name, () => {
   });
 
   describe('add', () => {
-    it('should create Entity', waitForAsync(
+    it('should return created entity with matching properties when add is called', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
 
         service.add<Entity>(entities[0]).subscribe(data => {
           expect(data).toBeDefined();
+          expect(data.id).toEqual(entities[0].id);
           expect(data.name).toEqual(entities[0].name);
         });
 
         const req = backend.expectOne(entityUrl);
         expect(req.request.method).toBe('POST');
+        expect(req.request.url).toEqual(entityUrl);
+        expect(req.request.body).toEqual(entities[0]);
         req.flush(entities[0]);
       })
     ));
 
-    it('should create Entity catchError when the httpClient DELETE throws an error', waitForAsync(
+    it('should propagate error when add request fails with not found error', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const entities: Entity[] = [{ id: '1', name: 'Name' }];
         const errors = [];
@@ -116,11 +123,12 @@ describe(CrudService.name, () => {
           }
         });
         const req = backend.expectOne(entityUrl);
-        const message = 'Server Error';
+        const message = 'Not Found';
         const status = 404;
         req.flush(null, { status: status, statusText: `${message}` });
 
         expect(errors.length).toEqual(1);
+        expect(errors[0].status).toBe(404);
         expect(req.request.method).toBe('POST');
         expect(req.request.url).toEqual(entityUrl);
       })
@@ -128,22 +136,22 @@ describe(CrudService.name, () => {
   });
 
   describe('update', () => {
-    it('should update Entity', waitForAsync(
+    it('should send PATCH request with correct body when update is called', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const patch = new JsonPatch();
         patch.replace('name', 'Name');
 
         service.update('1', patch).subscribe(() => {});
 
-        // NO ending /; url ends w/ /
         const req = backend.expectOne(`${entityUrl}1`);
         expect(req.request.method).toBe('PATCH');
-        // Flush anything but undefined
+        expect(req.request.url).toEqual(`${entityUrl}1`);
+        expect(req.request.body).toEqual(patch.items);
         req.flush(null);
       })
     ));
 
-    it('should update Entity catchError when the httpClient DELETE throws an error', waitForAsync(
+    it('should propagate error when update request fails with server error', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const patch = new JsonPatch();
         patch.replace('name', 'Name');
@@ -159,6 +167,7 @@ describe(CrudService.name, () => {
         req.flush(null, { status: status, statusText: `${message}` });
 
         expect(errors.length).toEqual(1);
+        expect(errors[0].status).toBe(500);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.url).toEqual(`${entityUrl}1`);
       })
@@ -166,12 +175,25 @@ describe(CrudService.name, () => {
   });
 
   describe('patch', () => {
-    it('should update Entity with List of strings catchError when the httpClient DELETE throws an error', waitForAsync(
+    it('should send PATCH request with ids array when patch is called with string list', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        let patch :string[] = [];
-        patch.push('name', 'Name');
+        const ids: string[] = ['id1', 'id2'];
+
+        service.patch('1', ids).subscribe(() => {});
+
+        const req = backend.expectOne(`${entityUrl}1`);
+        expect(req.request.method).toBe('PATCH');
+        expect(req.request.url).toEqual(`${entityUrl}1`);
+        expect(req.request.body).toEqual(ids);
+        req.flush(null);
+      })
+    ));
+
+    it('should propagate error when patch request fails with server error', waitForAsync(
+      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
+        const patchIds: string[] = ['name', 'Name'];
         const errors = [];
-        service.patch('1', patch).subscribe({
+        service.patch('1', patchIds).subscribe({
           error: result => {
             errors.push(result);
           }
@@ -182,6 +204,7 @@ describe(CrudService.name, () => {
         req.flush(null, { status: status, statusText: `${message}` });
 
         expect(errors.length).toEqual(1);
+        expect(errors[0].status).toBe(500);
         expect(req.request.method).toBe('PATCH');
         expect(req.request.url).toEqual(`${entityUrl}1`);
       })
@@ -189,19 +212,18 @@ describe(CrudService.name, () => {
   });
 
   describe('delete', () => {
-    it('should delete Entity', waitForAsync(
+    it('should send DELETE request when delete is called with valid id', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         service.delete('1').subscribe(() => {});
 
-        // NO ending /
         const req = backend.expectOne(`${entityUrl}1`);
         expect(req.request.method).toBe('DELETE');
-        // Flush anything valid
+        expect(req.request.url).toEqual(`${entityUrl}1`);
         req.flush(null);
       })
     ));
 
-    it('should delete Entity catchError when the httpClient DELETE throws an error', waitForAsync(
+    it('should propagate error when delete request fails with server error', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         const errors = [];
         service.delete('1').subscribe({
@@ -215,6 +237,7 @@ describe(CrudService.name, () => {
         req.flush(null, { status: status, statusText: `${message}` });
 
         expect(errors.length).toEqual(1);
+        expect(errors[0].status).toBe(500);
         expect(req.request.method).toBe('DELETE');
         expect(req.request.url).toEqual(`${entityUrl}1`);
       })
@@ -222,14 +245,13 @@ describe(CrudService.name, () => {
   });
 
   describe('restore', () => {
-    it('should restore Entity', waitForAsync(
+    it('should send GET request to restore endpoint when restore is called with valid id', waitForAsync(
       inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
         service.restore('1').subscribe(() => {});
 
-        // NO ending /
         const req = backend.expectOne(`${entityUrl}1/restore`);
         expect(req.request.method).toBe('GET');
-        // Flush anything valid
+        expect(req.request.url).toEqual(`${entityUrl}1/restore`);
         req.flush(null);
       })
     ));
@@ -238,16 +260,14 @@ describe(CrudService.name, () => {
 
 // JsonPatch tests grouped by method
 describe(JsonPatch.name, () => {
-  describe('general', () => {
-    it('should create', () => {
-      const patch = new JsonPatch();
-      expect(patch).toBeDefined();
-      expect(patch.items.length).toBe(0);
-    });
+  it('should create an empty patch when instantiated', () => {
+    const patch = new JsonPatch();
+    expect(patch).toBeDefined();
+    expect(patch.items.length).toBe(0);
   });
 
   describe('add', () => {
-    it('should add', () => {
+    it('should add item with op, path and value when add is called', () => {
       const patch = new JsonPatch();
       patch.add('/name', 'Name');
       expect(patch.items.length).toBe(1);
@@ -258,7 +278,7 @@ describe(JsonPatch.name, () => {
   });
 
   describe('replace', () => {
-    it('should replace', () => {
+    it('should add item with replace op, prefixed path and value when replace is called', () => {
       const patch = new JsonPatch();
       patch.replace('name', 'Name');
       expect(patch.items[0]['op']).toBe('replace');
@@ -268,7 +288,7 @@ describe(JsonPatch.name, () => {
   });
 
   describe('remove', () => {
-    it('should remove', () => {
+    it('should add item with remove op and prefixed path when remove is called', () => {
       const patch = new JsonPatch();
       patch.remove('name');
       expect(patch.items[0]['op']).toBe('remove');
@@ -278,7 +298,7 @@ describe(JsonPatch.name, () => {
   });
 
   describe('move', () => {
-    it('should move', () => {
+    it('should add item with move op, from path and target path when move is called', () => {
       const patch = new JsonPatch();
       patch.move('name', 'code');
       expect(patch.items[0]['op']).toBe('move');
@@ -288,125 +308,117 @@ describe(JsonPatch.name, () => {
   });
 
   describe('getReplacePatchItemByFieldName', () => {
-    it('should getReplacePatchItemByFieldName', () => {
+    it('should return the replace item matching the given field name when field exists', () => {
       const patch = new JsonPatch();
       patch.replace('name', 'value');
-      expect(patch.getReplacePatchItemByFieldName("name")).toBeDefined();
+      const item = patch.getReplacePatchItemByFieldName('name');
+      expect(item).toBeDefined();
+      expect(item['op']).toBe('replace');
+      expect(item['path']).toBe('/name');
+      expect(item['value']).toBe('value');
+    });
+
+    it('should return undefined when no replace item exists for the given field name', () => {
+      const patch = new JsonPatch();
+      patch.replace('name', 'value');
+      expect(patch.getReplacePatchItemByFieldName('nonexistent')).toBeUndefined();
     });
   });
 });
 
-// MockCrudService suite reorganized into method-level describes and stub coverage test tagged
+// MockCrudService suite tests the in-memory mock (no HTTP needed)
 describe(MockCrudService.name, () => {
+  let service: MockCrudService;
+
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [EntityService]
+    jest.resetAllMocks();
+    service = new MockCrudService();
+  });
+
+  describe('get', () => {
+    it('should return observable of undefined when returnErrors is false', () => {
+      service.get<Entity[]>().subscribe(data => {
+        expect(data).toBeUndefined();
+      });
+    });
+
+    it('should propagate error when get is called and returnErrors is true', () => {
+      service.returnErrors = true;
+      const errors = [];
+      service.get().subscribe({ error: e => errors.push(e) });
+      expect(errors.length).toBe(1);
+      expect(errors[0]).toBe('get error');
     });
   });
 
-  // Test controller intercepts HTTP calls, hence you need to mock their responses, and no need to run API on your box.
-  afterEach(inject([HttpTestingController], (backend: HttpTestingController) => {
-    backend.verify();
-  }));
-
-  // Don't forget the ending /
-  const entityUrl = 'http://localhost:49792/costlibraries/entities/';
-
-  describe('get', () => {
-    it('should get entities using EntityService', waitForAsync(
-      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        const entities: Entity[] = [{ id: '1', name: 'Name' }];
-
-        service.get<Entity[]>().subscribe(data => {
-          expect(data.length).toBe(1);
-          expect(data).toEqual(entities);
-        });
-
-        const req = backend.expectOne(entityUrl);
-        expect(req.request.method).toBe('GET');
-        req.flush(entities);
-      })
-    ));
-  });
-
   describe('getById', () => {
-    it('should get entity by id using EntityService', waitForAsync(
-      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        const entities: Entity[] = [{ id: '1', name: 'Name' }];
+    it('should return observable of undefined when returnErrors is false', () => {
+      service.getById<Entity>('1').subscribe(data => {
+        expect(data).toBeUndefined();
+      });
+    });
 
-        service.getById<Entity>('1').subscribe(data => {
-          expect(data.id).toBe('1');
-          expect(data.name).toEqual('Name');
-        });
-
-        const req = backend.expectOne(`${entityUrl}1`);
-        expect(req.request.method).toBe('GET');
-        req.flush(entities[0]);
-      })
-    ));
+    it('should propagate error when getById is called and returnErrors is true', () => {
+      service.returnErrors = true;
+      const errors = [];
+      service.getById('1').subscribe({ error: e => errors.push(e) });
+      expect(errors.length).toBe(1);
+      expect(errors[0]).toBe('getById error');
+    });
   });
 
   describe('add', () => {
-    it('should create Entity', waitForAsync(
-      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        const entities: Entity[] = [{ id: '1', name: 'Name' }];
+    it('should return entity with a generated GUID id and preserve original properties when add is called', () => {
+      const entity: Entity = { id: undefined, name: 'Test Entity' };
+      service.add<Entity>(entity).subscribe(data => {
+        expect(data).toBeDefined();
+        expect(data.name).toBe('Test Entity');
+        expect(data.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+      });
+      expect(entity.id).toBeUndefined();
+    });
 
-        service.add<Entity>(entities[0]).subscribe(data => {
-          expect(data).toBeDefined();
-          expect(data.name).toEqual(entities[0].name);
-        });
-
-        const req = backend.expectOne(entityUrl);
-        expect(req.request.method).toBe('POST');
-        req.flush(entities[0]);
-      })
-    ));
+    it('should propagate error when add is called and returnErrors is true', () => {
+      service.returnErrors = true;
+      const errors = [];
+      service.add({}).subscribe({ error: e => errors.push(e) });
+      expect(errors.length).toBe(1);
+      expect(errors[0]).toBe('add error');
+    });
   });
 
   describe('update', () => {
-    it('should update Entity', waitForAsync(
-      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        const patch = new JsonPatch();
-        patch.replace('name', 'Name');
+    it('should return observable of undefined when update is called and returnErrors is false', () => {
+      const patch = new JsonPatch();
+      patch.replace('name', 'New Name');
+      service.update<Entity>('1', patch).subscribe(data => {
+        expect(data).toBeUndefined();
+      });
+    });
 
-        service.update('1', patch).subscribe(() => {});
-
-        // NO ending /; url ends w/ /
-        const req = backend.expectOne(`${entityUrl}1`);
-        expect(req.request.method).toBe('PATCH');
-        // Flush anything but undefined
-        req.flush(null);
-      })
-    ));
+    it('should propagate error when update is called and returnErrors is true', () => {
+      service.returnErrors = true;
+      const errors = [];
+      service.update('1', new JsonPatch()).subscribe({ error: e => errors.push(e) });
+      expect(errors.length).toBe(1);
+      expect(errors[0]).toBe('update error');
+    });
   });
 
   describe('delete', () => {
-    it('should delete Entity', waitForAsync(
-      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        service.delete('1').subscribe(() => {});
+    it('should return observable of undefined when delete is called and returnErrors is false', () => {
+      service.delete('1').subscribe(data => {
+        expect(data).toBeUndefined();
+      });
+    });
 
-        // NO ending /
-        const req = backend.expectOne(`${entityUrl}1`);
-        expect(req.request.method).toBe('DELETE');
-        // Flush anything valid
-        req.flush(null);
-      })
-    ));
-  });
-
-  describe('restore', () => {
-    it('should restore Entity', waitForAsync(
-      inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
-        service.restore('1').subscribe(() => {});
-
-        // NO ending /
-        const req = backend.expectOne(`${entityUrl}1/restore`);
-        expect(req.request.method).toBe('GET');
-        // Flush anything valid
-        req.flush(null);
-      })
-    ));
+    it('should propagate error when delete is called and returnErrors is true', () => {
+      service.returnErrors = true;
+      const errors = [];
+      service.delete('1').subscribe({ error: e => errors.push(e) });
+      expect(errors.length).toBe(1);
+      expect(errors[0]).toBe('delete error');
+    });
   });
 
   describe('general', () => {

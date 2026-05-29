@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, ViewChild } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, HostListener, inject, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessManagerService } from '../../services';
@@ -25,6 +25,11 @@ export class NoAccessModalComponent {
         this.showModal();
       }
     });
+  }
+
+  @HostListener('window:keydown.escape', ['$event'])
+  onEscape(event: Event) {
+    event.preventDefault();
   }
 
   logOut(): void {

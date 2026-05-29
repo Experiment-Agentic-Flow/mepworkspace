@@ -316,10 +316,10 @@ describe('ItemRowContainerComponent', () => {
 
   describe('ngOnChanges', () => {
 
-    it('on Resize tab', () => {
+    it('should call onResize when tabResize is true and row is expanded', () => {
       comp.expanded.itemRow = comp.itemRow;
-      comp.tabResize = true
-      const spy = spyOn(comp, 'onResize')
+      comp.tabResize = true;
+      const spy = spyOn(comp, 'onResize');
       comp.ngOnChanges({
         itemRow: new SimpleChange(undefined, comp.itemRow, true),
         updated$: new SimpleChange(undefined, comp.updated$, true)
@@ -332,14 +332,14 @@ describe('ItemRowContainerComponent', () => {
       comp.tabsComp.tabs = [new TabComponent(comp.tabsComp),new TabComponent(comp.tabsComp)];
       comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
       expect(comp.expanded.isExpanded).toBe(true);
-      expect(spy).toHaveBeenCalled()
+      expect(spy).toHaveBeenCalled();
     });
 
 
 
 
 
-    it('should not allow add menu items if changes as undefined', () => {
+    it('should not expand when itemRow change is undefined', () => {
       comp.ngOnChanges({
         itemRow: new SimpleChange(undefined, undefined, true),
         updated$: new SimpleChange(undefined, undefined, true)
@@ -351,7 +351,7 @@ describe('ItemRowContainerComponent', () => {
 
   describe('onResize', () => {
 
-    it('on Resize tab heights', () => {
+    it('should call setTabsHeights when row is expanded', () => {
       comp.expanded.itemRow = comp.itemRow;
       comp.ngOnChanges({
         itemRow: new SimpleChange(undefined, comp.itemRow, true),
@@ -390,7 +390,7 @@ describe('ItemRowContainerComponent', () => {
 
   describe('onEditingDone', () => {
 
-    it('onExpandCollapseClick coverage', () => {
+    it('should toggle expanded state and clear file when editing is done', () => {
       expect(comp.itemRow.isNewRow).toBeFalsy();
 
       const oldCode = comp.item.code;
@@ -438,7 +438,7 @@ describe('ItemRowContainerComponent', () => {
 
   describe('memoFieldChange', () => {
 
-    it('should change memo filed on focus out', () => {
+    it('should update memo field and trigger service update when memo value changes', () => {
       comp.itemService = undefined;
       comp.memoFieldChange();
 
@@ -461,10 +461,10 @@ describe('ItemRowContainerComponent', () => {
 
   describe('collapseWbsLists', () => {
 
-    it('should collapse Wbs lists', () => {
+    it('should emit collapse event with value 1 when collapseWbsLists is called', () => {
       const spy = spyOn(comp.collapseChildWbsLists, 'next');
       comp.collapseWbsLists('');
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(1);
     });
 
   });
@@ -549,25 +549,25 @@ describe('ItemRowContainerComponent', () => {
 
   describe('costItemFieldChanged', () => {
 
-    it('should on change cost item field', () => {
+    it('should emit fieldChanged with itemRow and cost item when costItemFieldChanged is called', () => {
       const cost = new CostItem();
       cost.rate = 100;
       spyOn(comp.fieldChanged, 'emit');
       comp.costItemFieldChanged(comp.itemRow, cost, { fieldName: 'rate', values: { rate: 100 } });
-      expect(comp.fieldChanged.emit).toHaveBeenCalled();
+      expect(comp.fieldChanged.emit).toHaveBeenCalledWith(jasmine.objectContaining({ itemRow: comp.itemRow, item: cost }));
     });
 
   });
 
   describe('grandCostItemFieldChanged', () => {
 
-    it('should on change grand cost item field', () => {
+    it('should emit fieldChanged with itemRow and grand cost item when grandCostItemFieldChanged is called', () => {
       const cost = new GrandCostItem();
       cost.total = 100;
       spyOn(comp.fieldChanged, 'emit');
       const trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "", "");
       comp.grandCostItemFieldChanged(comp.itemRow, cost, trackableChangeUpdate);
-      expect(comp.fieldChanged.emit).toHaveBeenCalled();
+      expect(comp.fieldChanged.emit).toHaveBeenCalledWith({ itemRow: comp.itemRow, item: cost, trackableChangeUpdate: trackableChangeUpdate });
     });
 
   });
@@ -606,24 +606,7 @@ describe('ItemRowContainerComponent', () => {
 
   describe('setImageFile', () => {
 
-    it('set Image file', () => {
-      comp.setImageFile({ target: {} });
-      expect(comp.file).toBeNull();
-
-      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-      comp.setImageFile({ target: { files: file } });
-      expect(comp.file).toBe(file[0]);
-
-      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-      comp.setImageFile({ target: { files: file1 } });
-      expect(comp.file).toEqual(file1[0]);
-    });
-
-
-
-
-
-    it('set Image file', () => {
+    it('should set file when valid image and clear when no files provided', () => {
       comp.setImageFile({ target: {} });
       expect(comp.file).toBeNull();
 
@@ -681,10 +664,10 @@ describe('ItemRowContainerComponent', () => {
 
 
 
-    it('on set File', () => {
+    it('should upload image and handle success when valid image file is provided', () => {
       const event = { stopImmediatePropagation: () => { } } as MouseEvent;
       comp.setFile({ target: {} });
-      let itemVM = new ItemVM()
+      let itemVM = new ItemVM();
       itemVM.id = '1';
       comp.library.items = [itemVM];
       comp.file = 'file';
@@ -751,7 +734,7 @@ describe('ItemRowContainerComponent', () => {
 
   describe('imageTabSelected', () => {
 
-    it('load Image', () => {
+    it('should emit imageTabClick with itemRow and isExpanded true when imageTabSelected is called', () => {
       comp.imageTabClick = undefined;
       comp.imageTabSelected();
 
@@ -759,14 +742,14 @@ describe('ItemRowContainerComponent', () => {
       spyOn(comp.imageTabClick, 'emit');
       comp.imageTabSelected();
 
-      expect(comp.imageTabClick.emit).toHaveBeenCalled();
+      expect(comp.imageTabClick.emit).toHaveBeenCalledWith({ itemRow: comp.itemRow, isExpanded: true });
     });
 
   });
 
   describe('tabsComp', () => {
 
-    it('can go to 2nd tab', () => {
+    it('should activate second tab when selected', () => {
       // Select and expand the row
       //comp.itemRow.isExpanded = true;
       comp.item.code = 'ABC';
@@ -904,7 +887,7 @@ describe('ItemRowContainerComponent', () => {
 
   describe('onFocus', () => {
 
-    it('should focus or focus out item row ', () => {
+    it('should focus and unfocus item row when onFocus and onFocusOut are called', () => {
       comp.itemRow.onFocus();
       expect(comp.itemRow.isSelected).toBe(true);
 
@@ -1060,7 +1043,7 @@ describe('ItemRowContainerComponent', () => {
   });
 
   describe('fileBrowse', () => {
-    it("should allow file Browse",()=>{
+    it('should browse file when no file is selected and stop propagation when file exists', () => {
 
       document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
       const event = { stopImmediatePropagation: () => { } } as MouseEvent;
@@ -1078,7 +1061,7 @@ describe('ItemRowContainerComponent', () => {
   });
 
   describe('itemWasCreated', () => {
-    it("after Item created",()=>{
+    it('should clear file and imgSrc when itemWasCreated is called', () => {
       comp.imgSrc = 'NewFile.doc';
       comp.itemWasCreated();
 

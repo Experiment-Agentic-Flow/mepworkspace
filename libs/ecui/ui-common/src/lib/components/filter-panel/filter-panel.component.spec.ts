@@ -39,6 +39,7 @@ describe('FilterPanelComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(FilterPanelComponent);
     component = fixture.componentInstance;
     component.setDeleteSortedChip = undefined;
@@ -56,58 +57,112 @@ describe('FilterPanelComponent', () => {
   });
 
   describe('addNewRow', () => {
-    it('should add a new row and prevent duplicates when no row exists', () => {
+    it('should add a new row with default state when no row exists', () => {
       component.addNewRow();
+
       expect(component.hasNewRow).toBeTruthy();
       expect(component.filters.length).toBe(1);
       expect(component.filters[0].isExpanded).toBeTruthy();
       expect(component.filters[0].isRowSelected).toBeTruthy();
       expect(component.filters[0].condition).toBeDefined();
       expect(component.filters[0].filterSource).toBeDefined();
+    });
 
+    it('should not add a duplicate row when a new row already exists', () => {
+      component.addNewRow();
+      component.addNewRow();
+
+      expect(component.filters.length).toBe(1);
+    });
+
+    it('should remove new rows when isActive is set to true', () => {
       component.addNewRow();
       expect(component.filters.length).toBe(1);
 
       component.isActive = true;
+
       expect(component.isActiveState).toBe(true);
       expect(component.filters.length).toBe(0);
     });
   });
 
   describe('updateRow', () => {
-    it('should update the matching row and emit changes when a row is saved', () => {
+    it('should update the matching row by new-row fallback and leave id undefined when row has no id', () => {
       component.isActive = false;
       component.addNewRow();
 
       const item = new FilterModel();
-      item.condition = new ViewConditionInfo('1','name','Name',DataType.String);
-      //component.updateRow(item);
-
-      item.filterSource = new FilterSource('name','Name');
-      item.filterSource.filterByValueChecked = {Name: new ValueChecked(true)};
+      item.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
+      item.filterSource = new FilterSource('name', 'Name');
+      item.filterSource.filterByValueChecked = { Name: new ValueChecked(true) };
       component.updateRow(item);
+
       const filter = component.filters[0];
-      // component.isActive = true;
       expect(filter.id).toBeUndefined();
-      // expect(component.isActiveState).toBe(true);
-      // expect(component.filters.length).toBe(0);
+    });
+
+    it('should emit conditionsUpdated and editingInfoAdded when a row with an id is saved', () => {
+      component.isActive = false;
+      component.addNewRow();
+
+      const item = new FilterModel();
+      item.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
+      item.filterSource = new FilterSource('name', 'Name');
+      item.filterSource.filterByValueChecked = { Name: new ValueChecked(true) };
+      component.updateRow(item);
+
+      const filter = component.filters[0];
+      filter.id = Guid.create().toString();
+      filter.filterSource = new FilterSource('name', 'Name');
+      filter.filterSource.filterByValueChecked = { Name: new ValueChecked(false) };
 
       const spy1 = jest.spyOn(component.conditionsUpdated, 'emit');
       const spy2 = jest.spyOn(component.editingInfoAdded, 'emit');
 
-      filter.id = Guid.create().toString();
-      filter.filterSource = new FilterSource('name','Name');
-      filter.filterSource.filterByValueChecked = {Name: new ValueChecked(false)};
       component.updateRow(filter);
 
-      expect(spy1).toHaveBeenCalled();
-      expect(spy2).toHaveBeenCalled();
+      expect(spy1).toHaveBeenCalledTimes(1);
+      expect(spy1).toHaveBeenCalledWith([filter.condition]);
+      expect(spy2).toHaveBeenCalledTimes(1);
+      expect(spy2).toHaveBeenCalledWith(filter);
+    });
 
-      filter.filterSource.filterByValueChecked = undefined;
-      component.updateRow(filter);
+    it('should emit conditionsUpdated when filterByValueChecked is undefined', () => {
+      component.isActive = false;
+      component.addNewRow();
 
+      const item = new FilterModel();
+      item.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
+      item.filterSource = new FilterSource('name', 'Name');
+      item.filterSource.filterByValueChecked = undefined;
+      item.id = Guid.create().toString();
+
+      const spy1 = jest.spyOn(component.conditionsUpdated, 'emit');
+      component.updateRow(item);
+
+      expect(spy1).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit filterChanged with changedByUser true when onFilterChanged is called', () => {
+      component.isActive = false;
+      component.addNewRow();
+
+      const item = new FilterModel();
+      item.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
+      item.filterSource = new FilterSource('name', 'Name');
+      item.filterSource.filterByValueChecked = { Name: new ValueChecked(true) };
+      item.id = Guid.create().toString();
+      component.updateRow(item);
+
+      const filter = component.filters[0];
       filter.filterSource.condition = new NoneCondition();
-      component.onFilterChanged(filter, new FilterChangeEvent(filter.filterSource.columnName, FilterChangeTypes.ClearAll));
+
+      const spy = jest.spyOn(component.filterChanged, 'emit');
+      const event = new FilterChangeEvent(filter.filterSource.columnName, FilterChangeTypes.ClearAll);
+      component.onFilterChanged(filter, event);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith({ fcEvent: event, changedByUser: true });
     });
   });
 
@@ -149,22 +204,40 @@ describe('FilterPanelComponent', () => {
   });
 
   describe('createFilterSource', () => {
-    it('should create filter items when checked values exist',()=>{
+    it('should return an empty array when filterByValueChecked is undefined', () => {
       const filter = new FilterModel();
-      filter.filterSource = new FilterSource('name','Name');
-      filter.condition = new ViewConditionInfo('1','name','Name',DataType.String);
-
+      filter.filterSource = new FilterSource('name', 'Name');
+      filter.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
       filter.filterSource.filterByValueChecked = undefined;
+
       expect(component.createFilterSource(filter)).toEqual([]);
+    });
 
-      filter.filterSource.filterByValueChecked = {'Name1': new ValueChecked(true), 'Name2': new ValueChecked(true)};
-      expect(component.createFilterSource(filter).length).toEqual(2);
+    it('should return sorted filter items for string data type when checked values exist', () => {
+      const filter = new FilterModel();
+      filter.filterSource = new FilterSource('name', 'Name');
+      filter.condition = new ViewConditionInfo('1', 'name', 'Name', DataType.String);
+      filter.filterSource.filterByValueChecked = { 'Zebra': new ValueChecked(true), 'Apple': new ValueChecked(true) };
 
-      filter.filterSource = new FilterSource('cost','Cost');
-      filter.condition = new ViewConditionInfo('1','cost','Cost',DataType.Number);
+      const result = component.createFilterSource(filter);
 
-      filter.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
-      expect(component.createFilterSource(filter).length).toEqual(2);
+      expect(result.length).toBe(2);
+      expect(result[0].value).toBe('Apple');
+      expect(result[1].value).toBe('Zebra');
+      expect(result.every(item => item.found)).toBe(true);
+    });
+
+    it('should return sorted filter items for numeric data type when checked values exist', () => {
+      const filter = new FilterModel();
+      filter.filterSource = new FilterSource('cost', 'Cost');
+      filter.condition = new ViewConditionInfo('1', 'cost', 'Cost', DataType.Number);
+      filter.filterSource.filterByValueChecked = { '10': new ValueChecked(true), '2': new ValueChecked(true) };
+
+      const result = component.createFilterSource(filter);
+
+      expect(result.length).toBe(2);
+      expect(result[0].value).toBe('10');
+      expect(result[1].value).toBe('2');
     });
   });
 
