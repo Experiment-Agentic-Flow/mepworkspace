@@ -2,7 +2,6 @@ import {
   AfterViewInit,
   Component,
   EventEmitter,
-  HostBinding,
   Input,
   OnDestroy,
   OnInit,
@@ -100,26 +99,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   readonly isManualDrawingRenamePopupOpen = toSignal(
     this.drawingsApi.renameContext$.pipe(map((context) => context === 'manual'))
   );
-
-  private readonly currentAnnotation = toSignal(this.annotationsFacade.currentAnnotation$);
-  readonly isAnnotationFlyoutActive = computed(() => {
-    const group = this.currentAnnotation();
-    if (!group?.annotations?.length) {
-      return false;
-    }
-    const flyoutTypes = [
-      AnnotationGroupType.areaTakeoff,
-      AnnotationGroupType.lengthTakeoff,
-      AnnotationGroupType.manualCountTakeoff,
-      AnnotationGroupType.autoCountTakeoff,
-    ];
-    return flyoutTypes.includes(group.annotations[0].groupType);
-  });
-
-  @HostBinding('class.has-annotation-flyout')
-  get hasAnnotationFlyout(): boolean {
-    return this.isAnnotationFlyoutActive();
-  }
 
   readonly filteredAnnotationGroups$ = combineLatest([
     this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,
