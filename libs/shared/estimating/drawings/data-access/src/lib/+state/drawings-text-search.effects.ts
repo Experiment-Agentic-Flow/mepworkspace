@@ -3,26 +3,26 @@ import { FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
-import { DrawingOcrSearchService } from '../services/drawing-ocr-search.service';
-import { OcrSearchActions } from './ocr-search.actions';
+import { DrawingTextSearchService } from '../services/drawing-text-search.service';
+import { TextSearchActions } from './text-search.actions';
 
 @Injectable()
-export class DrawingsOcrSearchEffects {
-  readonly searchDrawingOcr$ = createEffect(() =>
+export class DrawingsTextSearchEffects {
+  readonly searchDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(OcrSearchActions.searchDrawingOcr),
+      ofType(TextSearchActions.searchDrawing),
       switchMap(({ drawingId, fileKey, query }) =>
-        this.drawingOcrSearchService.searchDrawing(fileKey, query).pipe(
+        this.drawingTextSearchService.searchDrawing(fileKey, query).pipe(
           map((results) => {
             const matches: FileSearchMatch[] = results.map((r) => ({
               drawingId,
               fileKey: r.fileKey,
               boundingBox: r.boundingBox,
             }));
-            return OcrSearchActions.searchDrawingOcrSuccess({ drawingId, matches });
+            return TextSearchActions.searchDrawingSuccess({ drawingId, matches });
           }),
           catchError((error: unknown) =>
-            of(OcrSearchActions.searchDrawingOcrFailure({ error }))
+            of(TextSearchActions.searchDrawingFailure({ error }))
           )
         )
       )
@@ -31,6 +31,6 @@ export class DrawingsOcrSearchEffects {
 
   constructor(
     private readonly actions$: Actions,
-    private readonly drawingOcrSearchService: DrawingOcrSearchService
+    private readonly drawingTextSearchService: DrawingTextSearchService
   ) {}
 }

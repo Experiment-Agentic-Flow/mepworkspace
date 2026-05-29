@@ -14,7 +14,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
-import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject } from 'rxjs';
@@ -131,8 +131,8 @@ export class SearchTextPopupComponent {
         this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
-        this.drawingsFacade.clearOcrSearch();
-        this.drawingsFacade.clearAllDrawingsOcrSearch();
+        this.drawingsFacade.clearTextSearch();
+        this.drawingsFacade.clearAllDrawingsTextSearch();
       }
     });
 
@@ -193,22 +193,22 @@ export class SearchTextPopupComponent {
         return;
       }
 
-      const highlights: OcrSearchHighlight[] = this.currentDrawingMatches().map((m) => ({
+      const highlights: TextSearchHighlight[] = this.currentDrawingMatches().map((m) => ({
         boundingBox: m.boundingBox,
-        // OcrSearchHighlight.pageNumber is reserved for drawings with multiple layers/pages — the highlight
+        // textSearchHighlight.pageNumber is reserved for drawings with multiple layers/pages — the highlight
         // service uses it to render bounding boxes on the correct page. All current drawings are single-page
         // and the OCR API does not return page numbers yet, so 1 is always correct for now.
         // TODO [HON-38327]: Wire in the real page number once the API returns it.
         pageNumber: 1,
       }));
 
-      this.sharedGraphicalTakeoffApi.highlightOcrSearchResults(highlights, this.activeDrawingHighlightIndex());
+      this.sharedGraphicalTakeoffApi.highlightTextSearchResults(highlights, this.activeDrawingHighlightIndex());
     });
   }
 
   closeSearchTextContainer(): void {
     if (this.isSearchTextVisible()) {
-      this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
+      this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
       this.sharedGraphicalTakeoffApi.toggleSearchText();
     }
   }
@@ -221,9 +221,9 @@ export class SearchTextPopupComponent {
     this.currentFileSearchResultIndex.set(1);
     this.searchResultMatches.set([]);
     this.resetAllDrawingsSearch();
-    this.drawingsFacade.clearOcrSearch();
-    this.drawingsFacade.clearAllDrawingsOcrSearch();
-    this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
+    this.drawingsFacade.clearTextSearch();
+    this.drawingsFacade.clearAllDrawingsTextSearch();
+    this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
     this.focusInput();
   }
 

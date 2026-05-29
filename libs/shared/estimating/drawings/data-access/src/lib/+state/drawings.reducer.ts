@@ -77,7 +77,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { OcrAllDrawingsSearchActions, OcrSearchActions } from './ocr-search.actions';
+import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -120,11 +120,11 @@ export interface DrawingsState {
 
   isAutoRenameEnabled: boolean;
 
-  ocrSearch: OcrSearchState;
-  ocrAllDrawingsSearch: OcrAllDrawingsSearchState;
+  textSearch: TextSearchState;
+  allDrawingsTextSearch: AllDrawingsTextSearchState;
 }
 
-export interface OcrSearchState {
+export interface TextSearchState {
   status: 'idle' | 'loading' | 'success' | 'failure';
   drawingId: string | null;
   query: string | null;
@@ -132,7 +132,7 @@ export interface OcrSearchState {
   error: unknown;
 }
 
-export interface OcrAllDrawingsSearchState {
+export interface AllDrawingsTextSearchState {
   countStatus: 'idle' | 'loading' | 'success' | 'failure';
   searchStatus: 'idle' | 'loading' | 'success' | 'failure';
   query: string | null;
@@ -171,7 +171,7 @@ export const initialState: DrawingsState = {
   previousScale: null,
   isAutoRenameEnabled: true,
 
-  ocrSearch: {
+  textSearch: {
     status: 'idle',
     drawingId: null,
     query: null,
@@ -179,7 +179,7 @@ export const initialState: DrawingsState = {
     error: null,
   },
 
-  ocrAllDrawingsSearch: {
+  allDrawingsTextSearch: {
     countStatus: 'idle',
     searchStatus: 'idle',
     query: null,
@@ -834,9 +834,9 @@ const reducer = createReducer(
     ...state,
     isAutoRenameEnabled: action.isAutoRenameEnabled,
   })),
-  on(OcrSearchActions.searchDrawingOcr, (state, action) => ({
+  on(TextSearchActions.searchDrawing, (state, action) => ({
     ...state,
-    ocrSearch: {
+    textSearch: {
       status: 'loading' as const,
       drawingId: action.drawingId,
       query: action.query,
@@ -844,27 +844,27 @@ const reducer = createReducer(
       error: null,
     },
   })),
-  on(OcrSearchActions.searchDrawingOcrSuccess, (state, action) => ({
+  on(TextSearchActions.searchDrawingSuccess, (state, action) => ({
     ...state,
-    ocrSearch: {
-      ...state.ocrSearch,
+    textSearch: {
+      ...state.textSearch,
       status: 'success' as const,
       matches: action.matches,
       error: null,
     },
   })),
-  on(OcrSearchActions.searchDrawingOcrFailure, (state, action) => ({
+  on(TextSearchActions.searchDrawingFailure, (state, action) => ({
     ...state,
-    ocrSearch: {
-      ...state.ocrSearch,
+    textSearch: {
+      ...state.textSearch,
       status: 'failure' as const,
       matches: [],
       error: action.error,
     },
   })),
-  on(OcrSearchActions.clearOcrSearch, (state) => ({
+  on(TextSearchActions.clearTextSearch, (state) => ({
     ...state,
-    ocrSearch: {
+    textSearch: {
       status: 'idle' as const,
       drawingId: null,
       query: null,
@@ -872,10 +872,10 @@ const reducer = createReducer(
       error: null,
     },
   })),
-  on(OcrAllDrawingsSearchActions.countAllDrawingsOcr, (state, action) => ({
+  on(AllDrawingsTextSearchActions.countAllDrawings, (state, action) => ({
     ...state,
-    ocrAllDrawingsSearch: {
-      ...state.ocrAllDrawingsSearch,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
       countStatus: 'loading' as const,
       estimateId: action.estimateId,
       query: action.query,
@@ -883,28 +883,28 @@ const reducer = createReducer(
       error: null,
     },
   })),
-  on(OcrAllDrawingsSearchActions.countAllDrawingsOcrSuccess, (state, action) => ({
+  on(AllDrawingsTextSearchActions.countAllDrawingsSuccess, (state, action) => ({
     ...state,
-    ocrAllDrawingsSearch: {
-      ...state.ocrAllDrawingsSearch,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
       countStatus: 'success' as const,
       counts: action.counts,
       error: null,
     },
   })),
-  on(OcrAllDrawingsSearchActions.countAllDrawingsOcrFailure, (state, action) => ({
+  on(AllDrawingsTextSearchActions.countAllDrawingsFailure, (state, action) => ({
     ...state,
-    ocrAllDrawingsSearch: {
-      ...state.ocrAllDrawingsSearch,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
       countStatus: 'failure' as const,
       counts: [],
       error: action.error,
     },
   })),
-  on(OcrAllDrawingsSearchActions.searchAllDrawingsOcr, (state, action) => ({
+  on(AllDrawingsTextSearchActions.searchAllDrawings, (state, action) => ({
     ...state,
-    ocrAllDrawingsSearch: {
-      ...state.ocrAllDrawingsSearch,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
       searchStatus: 'loading' as const,
       estimateId: action.estimateId,
       query: action.query,
@@ -912,27 +912,27 @@ const reducer = createReducer(
       error: null,
     },
   })),
-  on(OcrAllDrawingsSearchActions.searchAllDrawingsOcrSuccess, (state, action) => ({
+  on(AllDrawingsTextSearchActions.searchAllDrawingsSuccess, (state, action) => ({
     ...state,
-    ocrAllDrawingsSearch: {
-      ...state.ocrAllDrawingsSearch,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
       searchStatus: 'success' as const,
       results: action.results,
       error: null,
     },
   })),
-  on(OcrAllDrawingsSearchActions.searchAllDrawingsOcrFailure, (state, action) => ({
+  on(AllDrawingsTextSearchActions.searchAllDrawingsFailure, (state, action) => ({
     ...state,
-    ocrAllDrawingsSearch: {
-      ...state.ocrAllDrawingsSearch,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
       searchStatus: 'failure' as const,
       results: [],
       error: action.error,
     },
   })),
-  on(OcrAllDrawingsSearchActions.clearAllDrawingsOcrSearch, (state) => ({
+  on(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch, (state) => ({
     ...state,
-    ocrAllDrawingsSearch: {
+    allDrawingsTextSearch: {
       countStatus: 'idle' as const,
       searchStatus: 'idle' as const,
       query: null,

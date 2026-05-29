@@ -6,7 +6,7 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { OcrAllDrawingsSearchState, OcrSearchState } from './drawings.reducer';
+import { AllDrawingsTextSearchState, TextSearchState } from './drawings.reducer';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -238,18 +238,18 @@ const getCurrentActiveAndInactiveDrawings = createSelector(
   }
 );
 
-const getOcrSearchState = createSelector(getDrawingsState, (state): OcrSearchState => state.ocrSearch);
-const getOcrSearchMatches = createSelector(getOcrSearchState, (s) => s.matches);
-const getOcrSearchStatus = createSelector(getOcrSearchState, (s) => s.status);
+const getTextSearchState = createSelector(getDrawingsState, (state): TextSearchState => state.textSearch);
+const getTextSearchMatches = createSelector(getTextSearchState, (s) => s.matches);
+const getTextSearchStatus = createSelector(getTextSearchState, (s) => s.status);
 
-const getOcrAllDrawingsSearchState = createSelector(
+const getAllDrawingsTextSearchState = createSelector(
   getDrawingsState,
-  (state): OcrAllDrawingsSearchState => state.ocrAllDrawingsSearch
+  (state): AllDrawingsTextSearchState => state.allDrawingsTextSearch
 );
-const getOcrAllDrawingsCountStatus = createSelector(getOcrAllDrawingsSearchState, (s) => s.countStatus);
-const getOcrAllDrawingsCounts = createSelector(getOcrAllDrawingsSearchState, (s) => s.counts);
-const getOcrAllDrawingsSearchStatus = createSelector(getOcrAllDrawingsSearchState, (s) => s.searchStatus);
-const getOcrAllDrawingsResults = createSelector(getOcrAllDrawingsSearchState, (s) => s.results);
+const getAllDrawingsTextSearchCountStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.countStatus);
+const getAllDrawingsTextSearchCounts = createSelector(getAllDrawingsTextSearchState, (s) => s.counts);
+const getAllDrawingsTextSearchStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.searchStatus);
+const getAllDrawingsTextSearchResults = createSelector(getAllDrawingsTextSearchState, (s) => s.results);
 
 export const drawingsQuery = {
   getError,
@@ -279,12 +279,12 @@ export const drawingsQuery = {
   getTotalDrawingsToConvert,
   getDrawingsConverted,
   getIsAutoRenameEnabled,
-  getOcrSearchState,
-  getOcrSearchMatches,
-  getOcrSearchStatus,
-  getOcrAllDrawingsSearchState,
-  getOcrAllDrawingsCountStatus,
-  getOcrAllDrawingsCounts,
-  getOcrAllDrawingsSearchStatus,
-  getOcrAllDrawingsResults,
+  getTextSearchState,
+  getTextSearchMatches,
+  getTextSearchStatus,
+  getAllDrawingsTextSearchState,
+  getAllDrawingsTextSearchCountStatus,
+  getAllDrawingsTextSearchCounts,
+  getAllDrawingsTextSearchStatus,
+  getAllDrawingsTextSearchResults,
 };

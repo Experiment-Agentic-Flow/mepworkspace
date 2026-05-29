@@ -105,7 +105,7 @@ const MOCK_OCR_DRAWING_DATA: { text: string; boundingBox: [number, number, numbe
 @Injectable({
   providedIn: 'root',
 })
-export class DrawingOcrSearchService {
+export class DrawingTextSearchService {
   constructor(
     @Inject(PATTERN_BASE_URI) private readonly patternBaseUri: string,
     private readonly httpClient: HttpClient

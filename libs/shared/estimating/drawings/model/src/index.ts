@@ -1,5 +1,5 @@
 export * from './lib/models/connect-file-or-folder-item';
-export * from './lib/models/ocr-search.model';
+export * from './lib/models/text-search.model';
 export * from './lib/models/conversion';
 export * from './lib/models/document-to-convert';
 export * from './lib/models/drawing-model';
