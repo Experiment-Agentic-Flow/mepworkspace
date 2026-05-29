@@ -92,11 +92,17 @@ export class FilesGridComponent {
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 
-  protected calculateChangesSort(rowData: Export): number {
+  protected sortByChanges(rowData: Export): number {
     if (!rowData.changes) {
       return 0;
     }
 
     return Object.values(rowData.changesDetails).reduce((acc, curr) => acc + curr, 0);
+  }
+
+  protected sortByPage(rowData: Export): number {
+    const pageValue = parseInt(rowData.page);
+
+    return isNaN(pageValue) ? Infinity : pageValue;
   }
 }

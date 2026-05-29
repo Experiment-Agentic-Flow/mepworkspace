@@ -60,6 +60,7 @@ type ProjectFilterData = Project & {};
   styleUrls: ['./projects-filter-panel-content.component.scss'],
 })
 export class ProjectsFilterPanelContentComponent {
+  private static readonly TAG_LABEL_MAX_LENGTH = 20;
   private readonly filterProjectDefaults: ProjectFilterData = {};
   private readonly normalizeFilterProject = (project: Project): ProjectFilterData => ({
     ...this.filterProjectDefaults,
@@ -72,10 +73,20 @@ export class ProjectsFilterPanelContentComponent {
     projectType: (project) => project.projectType,
     assignedShop: (project) => this.normalizeText(project.assignedShop),
     generalContractor: (project) => this.getGeneralContractorName(project),
+    tags: (project) => this.getPrimaryTag(project),
   };
 
   private getGeneralContractorName(project: ProjectFilterData): string | null {
     return project.generalContractor?.name ?? null;
+  }
+
+  private getPrimaryTag(project: ProjectFilterData): string | null {
+    if (!project.tags || project.tags.length === 0) {
+      return null;
+    }
+
+    const firstTag = project.tags[0];
+    return this.normalizeText(firstTag);
   }
 
   // Inputs
@@ -212,6 +223,9 @@ export class ProjectsFilterPanelContentComponent {
       }
     }
 
+    const tagsSectionIndex = sections.findIndex((section) => section.id === 'tags');
+    const tagsSection = tagsSectionIndex >= 0 ? sections.splice(tagsSectionIndex, 1)[0] : undefined;
+
     const dueDateSection: FilterSectionConfig = {
       id: 'dueDate',
       title: this.translocoService.translate('projects.filter.dueDate'),
@@ -224,6 +238,10 @@ export class ProjectsFilterPanelContentComponent {
     };
     sections.push(dueDateSection);
 
+    if (tagsSection) {
+      sections.push(tagsSection);
+    }
+
     return {
       sections,
       showActiveFiltersBar: true,
@@ -235,6 +253,7 @@ export class ProjectsFilterPanelContentComponent {
         dueDate: 'tertiary',
         assignedShop: 'tertiary',
         generalContractor: 'tertiary',
+        tags: 'tertiary',
       },
     };
   });
@@ -315,6 +334,14 @@ export class ProjectsFilterPanelContentComponent {
     }
   }
 
+  private truncateTagLabel(label: string): string {
+    if (label.length <= ProjectsFilterPanelContentComponent.TAG_LABEL_MAX_LENGTH) {
+      return label;
+    }
+
+    return `${label.slice(0, ProjectsFilterPanelContentComponent.TAG_LABEL_MAX_LENGTH)}...`;
+  }
+
   private buildPicklistOptions(
     projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
@@ -357,7 +384,11 @@ export class ProjectsFilterPanelContentComponent {
     const counts = this.countByAccessor(projects, accessor);
     return Object.entries(counts)
       .filter(([value]) => !!this.normalizeText(value))
-      .map(([value, count]) => ({ value, label: value, count }))
+      .map(([value, count]) => ({
+        value,
+        label: sectionId === 'tags' ? this.truncateTagLabel(value) : value,
+        count,
+      }))
       .sort((left, right) => left.label.localeCompare(right.label));
   }
 
@@ -386,11 +417,17 @@ export class ProjectsFilterPanelContentComponent {
       .pipe(take(1))
       .subscribe({
         next: (response) => {
-          const options = response.data.map((group) => {
-            const value = group.groupKey[0]?.value ?? '';
-            // Empty value represents projects with no value set (e.g. no general contractor assigned)
-            return { value, label: value, count: group.itemCount };
-          });
+          const options = response.data
+            .map((group) => {
+              const value = group.groupKey[0]?.value ?? '';
+              // Empty value represents projects with no value set (e.g. no general contractor assigned)
+              return {
+                value,
+                label: sectionId === 'tags' ? this.truncateTagLabel(value) : value,
+                count: group.itemCount,
+              };
+            })
+            .filter((option) => !(sectionId === 'tags' && option.value === ''));
           this.uniqueSectionOptionsCache.update((cache) => ({ ...cache, [sectionId]: options }));
         },
         error: () => {
@@ -524,6 +561,7 @@ export class ProjectsFilterPanelContentComponent {
       status: 'status',
       projectType: 'projecttype',
       assignedShop: 'assignedshop',
+      tags: 'tags',
     };
 
     const conditions: FilterElement[] = [];
