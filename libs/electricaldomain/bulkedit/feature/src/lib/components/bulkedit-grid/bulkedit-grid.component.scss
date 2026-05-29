@@ -63,14 +63,14 @@
     .dx-header-row td.dx-datagrid-sticky-column-left,
     .dx-header-row td.dx-datagrid-sticky-column-right {
       z-index: 4 !important;
-      background-color: white !important;
+      background-color: #F1F5F9 !important;
     }
 
     // Filter row sticky cells
     .dx-datagrid-filter-row td.dx-datagrid-sticky-column-left,
     .dx-datagrid-filter-row td.dx-datagrid-sticky-column-right {
       z-index: 4 !important;
-      background-color: #F1F5F9;
+      background-color: #E0E1E9 !important;
     }
 
     .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
@@ -238,10 +238,14 @@
 
 		.dx-datagrid-filter-row > td {
 			border: 1px solid #B7B9C3;
-      position: relative;
       font-size: 12px;
       line-height: 18px;
 		}
+
+  .dx-datagrid-filter-row > td:not(.dx-datagrid-sticky-column-left):not(.dx-datagrid-sticky-column-right):not(.dx-datagrid-sticky-column) {
+    position: relative;
+  }
+
 
 		.dx-datagrid-filter-row > td:nth-child(n + 3) {
 			background: #F1F5F9;
@@ -350,6 +354,12 @@
       height: auto;   // allow flex parent's align-items: center to vertically center this element
     }
 
+    .dx-datagrid-rowsview .dx-scrollable-wrapper {
+      flex: 1;
+      min-height: 0;
+      height: 100% !important;
+    }
+
     .dx-header-row > td.narrow-column-header {
       font-size: 0.67em;
       font-weight: bold;
@@ -368,5 +378,31 @@
     .dx-datagrid-content .dx-data-row > td.readonly-column-header {
       color: #9EA2A9;
     }
-	}
+
+    .dx-datagrid-rowsview .dx-scrollable-container {
+      overflow-x: auto !important;
+      overflow-y: auto !important;
+    }
+
+    .dx-datagrid-rowsview .dx-scrollable-container::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+      display: block;
+    }
+
+    .dx-datagrid-rowsview .dx-scrollable-container::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 3px;
+    }
+
+    .dx-datagrid-rowsview .dx-scrollable-container::-webkit-scrollbar-thumb {
+      background: #B7B9C3;
+      border-radius: 3px;
+
+      &:hover {
+        cursor: pointer;
+      }
+    }
+  }
 }
+
