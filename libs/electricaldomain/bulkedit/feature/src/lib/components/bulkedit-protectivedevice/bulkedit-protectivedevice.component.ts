@@ -749,7 +749,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         // Restores the magnifying glass filter operation (e.g: contains, equals, startsWith)
         // if ('selectedFilterOperation' in filter && filter.selectedFilterOperation) {
         //   grid.columnOption(dataField, 'selectedFilterOperation', filter.selectedFilterOperation);
-        // }
+        // } 
       } 
     } 
   }
