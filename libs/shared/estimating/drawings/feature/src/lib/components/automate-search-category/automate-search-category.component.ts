@@ -219,7 +219,6 @@ export class AutomateSearchCategoryComponent {
   }
 
   onProcessSchedulesClicked(schedules: AISchedule[]) {
-   
     
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()) {
       const dialogOptions = createDialogOptions({
@@ -228,7 +227,6 @@ export class AutomateSearchCategoryComponent {
         primaryButtonText: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageCreateButtonText`),
         outlineButtonText: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageDontCreateButtonText`),
         dialogWidth: '448px',
-       // useInnerHTML: true,
       });
 
       const result = this.dialogService.customDialogWithMultipleResults(dialogOptions);
