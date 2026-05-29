@@ -125,6 +125,9 @@ export class BulkEditLoadComponent implements OnInit {
 
   readonly gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
+    columnFixing: {
+      enabled: true,
+    },
      paging: {
       enabled: true,
     },
@@ -152,6 +155,8 @@ export class BulkEditLoadComponent implements OnInit {
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'description',
@@ -160,6 +165,8 @@ export class BulkEditLoadComponent implements OnInit {
         allowEditing: false,
         width: 130,
         minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left',
       },
       // ── Load Type
       {
@@ -367,9 +374,6 @@ export class BulkEditLoadComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.gridOptions.width = this.gridOptions.columns
-      .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it
-
     const projectId = this.projectId;
     if (projectId && !this.filterProvider.shouldWaitForFilter) {
       this.loadBulkLoads();
