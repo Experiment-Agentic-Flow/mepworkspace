@@ -122,6 +122,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       allowSorting: col.allowSorting ?? true,
       width: col.width ?? 120,
       minWidth: 80,
+      visibleIndex : col.visibleIndex ?? Number.MAX_SAFE_INTEGER, // Place columns without a specified index at the end
     }));
   });
 

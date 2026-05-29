@@ -71,6 +71,7 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
