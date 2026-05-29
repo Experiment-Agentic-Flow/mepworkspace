@@ -60,8 +60,8 @@ Operates over: Entire workspace (apps, libs), existing documentation, all Epic c
    - Use `nx-mcp-server/*` workspace graph tools to identify the top-level domain(s) affected by the Epic.
    - Derive the initial affected-domain list from the Epic summary, child ticket labels/components, and Nx library tags (`domain:*`, `type:*`).
    - The scope for Epics is inherently broad; use the Epic summary to identify the top-level domain(s) and restrict to those domain subtrees.
-   - **HLD Discovery**: Check whether a High-Level Design document exists at `docs/specs/{JIRA_KEY}/high-level-design.md` or `docs/high-level-design.md`. If found, load the "Major components and responsibilities" section as initial context.
-   - **Impact Map Discovery**: Check for `docs/specs/{JIRA_KEY}/impact-map.md` or `docs/impact-map.md`. If found, note any outcome boundaries, scope limits, or excluded features it establishes — these constrain the Epic's Technical Context.
+   - **HLD Discovery**: Check whether a High-Level Design document exists at `docs/specs/{JIRA_KEY}/high-level-design.md`. If found, load the "Major components and responsibilities" section as initial context.
+   - **Impact Map Discovery**: Check for `docs/specs/{JIRA_KEY}/impact-map.md`. If found, note any outcome boundaries, scope limits, or excluded features it establishes — these constrain the Epic's Technical Context.
 
    **2b. Codebase Analysis** (scoped to affected domains from 2a):
    - Search the identified domains for existing implementations that child stories will build upon or modify.

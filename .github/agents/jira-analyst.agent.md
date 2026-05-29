@@ -40,9 +40,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
 
 1b. **Upstream Architecture Discovery** (if parent Epic present): After a successful Jira fetch, check whether the ticket has a parent Epic.
    - Extract the parent Epic key from `fields.parent.key` (if present).
-   - If an Epic key is found, check for the following files in order:
-     1. `docs/specs/{EPIC_KEY}/impact-map.md`
-     2. `docs/impact-map.md`
+   - If an Epic key is found, check for `docs/specs/{EPIC_KEY}/impact-map.md`.
    - If an Impact Map file is found, read it and extract any constraints or boundaries it establishes for child stories (scope limits, excluded features, outcome boundaries).
    - Include a brief "Upstream Architecture Constraints" section in the Requirement Brief that summarizes any constraints from the Impact Map. Downstream agents (Tech Researcher, Specs Writer) use this to avoid contradicting Epic-level decisions.
    - If no Impact Map is found, skip this step silently.

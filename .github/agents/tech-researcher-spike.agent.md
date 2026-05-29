@@ -59,7 +59,7 @@ Operates over: The experimental surface area described in the Spike ticket. Avoi
    **2a. Scope Narrowing (REQUIRED — run before broad search)**:
    - Use `nx-mcp-server/*` workspace graph tools to identify only the libraries directly relevant to the spike's experimental surface.
    - Restrict all subsequent searches to the identified projects — do NOT scan the entire workspace.
-   - **Impact Map Discovery**: Check for `docs/specs/{EPIC_KEY}/impact-map.md` or `docs/impact-map.md` if the Spike has a parent Epic. If found, note constraints relevant to the spike's scope.
+   - **Impact Map Discovery**: Check for `docs/specs/{EPIC_KEY}/impact-map.md` if the Spike has a parent Epic. If found, note constraints relevant to the spike's scope.
 
    **2b. Codebase Analysis** (scoped to experimental surface from 2a):
    - Search the identified projects for existing implementations relevant to the spike's research question.
