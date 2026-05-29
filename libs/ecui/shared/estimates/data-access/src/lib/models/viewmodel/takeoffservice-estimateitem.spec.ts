@@ -7,6 +7,7 @@ import { TranslocoTestingModule, TranslocoService } from "@jsverse/transloco";
 import { TestBed } from "@angular/core/testing";
 import { EstimateFieldsLoader } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
+import { EstimateItemDto } from "@hcworkspace/ecui/shared/estimates/model";
 
 describe('TakeoffServiceEstimateItem', () => {
   let estimate: Estimate;
@@ -34,26 +35,24 @@ describe('TakeoffServiceEstimateItem', () => {
 
   describe('getEstimateItem', () => {
     it('should return a new EstimateItem with isNormalItem true when assembly header id and member id are both defined', () => {
-      const estItem = new EstimateItem("EstimateId", 'EstItemId');
+      const estItem = { estimateId: "EstimateId", id: 'EstItemId'} as EstimateItemDto;
       estItem.assemblyHeaderId = '124';
       estItem.assemblyMemberId = '977';
 
       const ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
 
-      expect(ei).not.toBe(estItem);
       expect(ei.id).toBe('EstItemId');
       expect(ei.estimateId).toBe('EstimateId');
       expect(ei.isNormalItem).toBeTrue();
     });
 
     it('should return a new EstimateItem with isNormalItem false when assembly header id is set but member id is empty', () => {
-      const estItem = new EstimateItem("EstimateId", 'EstItemId');
+      const estItem = { estimateId: "EstimateId", id: 'EstItemId'} as EstimateItemDto;
       estItem.assemblyHeaderId = '124';
       estItem.assemblyMemberId = '';
 
       const ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
 
-      expect(ei).not.toBe(estItem);
       expect(ei.id).toBe('EstItemId');
       expect(ei.estimateId).toBe('EstimateId');
       expect(ei.isNormalItem).toBeFalse();
