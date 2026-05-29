@@ -9,17 +9,37 @@ handoffs:
     agent: Jira Analyst
     prompt: "Analyze the Jira ticket and produce a Requirement Brief. Include YAML frontmatter with issueKey, issueType, isEpic, isSpike."
     send: false
-  - label: "Step 2: Research Codebase"
-    agent: Tech Researcher
+  - label: "Step 2: Route Validation"
+    agent: Specs Workflow Orchestrator
+    prompt: "Determine agent routing based on issueType from Requirement Brief YAML frontmatter. Read .github/skills/specs-workflow-routing/SKILL.md for the routing matrix. Populate routing.techResearcherAgent, routing.specsWriterAgent, and routing.specFilename in workflow state."
+    send: false
+  - label: "Step 3: Research Codebase (Story/Task/Bug)"
+    agent: Tech Researcher (Story)
     prompt: "Research the codebase using the Requirement Brief above. Produce Technical Context with backend service validation."
     send: false
-  - label: "Step 3: Generate Spec"
-    agent: Specs Writer
+  - label: "Step 3: Research Codebase (Epic)"
+    agent: Tech Researcher (Epic)
+    prompt: "Research the codebase for Epic milestone planning and cross-team coordination."
+    send: false
+  - label: "Step 3: Research Codebase (Spike)"
+    agent: Tech Researcher (Spike)
+    prompt: "Research the codebase for experiment design and timebox planning."
+    send: false
+  - label: "Step 4: Generate Spec (Story/Task/Bug)"
+    agent: Specs Writer (Story)
     prompt: "Generate the Spec file from Requirement Brief and Technical Context. Use create_file tool and resolve filename from routing matrix."
     send: false
-  - label: "Step 4: Validate Quality"
-    agent: Angular Reviewer
-    prompt: "Validate the generated Spec for quality and completeness. Return reviewer decision bucket (qualityBucket), qualityScore, and report findings."
+  - label: "Step 4: Generate Spec (Epic)"
+    agent: Specs Writer (Epic)
+    prompt: "Generate the Epic Spec file with Milestones and child ticket breakdown."
+    send: false
+  - label: "Step 4: Generate Spec (Spike)"
+    agent: Specs Writer (Spike)
+    prompt: "Generate the Spike Spec file with Experiment Plan and Success/Failure Criteria."
+    send: false
+  - label: "Step 5: Validate Quality"
+    agent: Spec Reviewer
+    prompt: "Validate the generated Spec for quality and completeness. Cross-validate against Technical Context. Return qualityBucket, qualityScore, and report findings."
     send: false
 ---
 
@@ -45,7 +65,7 @@ Operates over: Jira tickets, workspace codebase, Spec artifacts.
 
 ## Inputs/Outputs
 
-- **Inputs**: Jira ticket key, workflow flags (`--create-children`)
+- **Inputs**: Jira ticket key
 - **Outputs**: Validated Spec file, quality report, workflow summary
 
 ## Single Source of Truth
@@ -84,7 +104,7 @@ This file owns workflow execution order, transition guards, and minimal integrat
 │                                                          └────┬─────┘       │
 │                                                               │             │
 │                                                               ▼             │
-│                                                        [Angular Reviewer]   │
+│                                                         [Spec Reviewer]     │
 │                                                               │             │
 │                                                          ┌────┴────┐        │
 │                                                          │COMPLETE │        │
@@ -137,14 +157,14 @@ artifacts:
 
 **On Error**: See "Error Recovery" section
 
-### Step 1.5: Route Validation (ROUTE)
+### Step 2: Route Validation (ROUTE)
 
 **Action**: Determine agent routing based on `issueType`
 
 **Routing Source of Truth**:
 
-- Use `.github/skills/specs-workflow-routing/SKILL.md` for issue-type routing and output filename mapping.
-- Both `tech-researcher` and `specs-writer` are polymorphic; the orchestrator only validates that `issueType` maps to a supported filename.
+- Read `.github/skills/specs-workflow-routing/SKILL.md` and use the Routing Matrix to look up `techResearcherAgent`, `specsWriterAgent`, and `specFilename` for the detected `issueType`.
+- Populate `routing.techResearcherAgent` and `routing.specsWriterAgent` with the typed agent names from the matrix (e.g., `Tech Researcher (Story)`, `Specs Writer (Epic)`). **Do NOT hardcode agent names here** — always derive them from the routing skill.
 
 **State Update**:
 ```yaml
@@ -153,16 +173,16 @@ previousStep: route
 routing:
   isEpic: {derived}
   isSpike: {derived}
-  techResearcherAgent: {selected}
-  specsWriterAgent: {selected}
+  techResearcherAgent: Tech Researcher (Story|Epic|Spike)  # from routing matrix
+  specsWriterAgent: Specs Writer (Story|Epic|Spike)        # from routing matrix
   specFilename: {determined}
 ```
 
 **Validation Gate**: If `issueType` is missing or invalid, return to ANALYZE with error.
 
-### Step 2: Technical Research (RESEARCH)
+### Step 3: Technical Research (RESEARCH)
 
-**Agent**: `tech-researcher` (polymorphic: auto-detects Story/Epic/Spike from Requirement Brief)
+**Agent**: `{routing.techResearcherAgent}` — typed agent selected during ROUTE step (`Tech Researcher (Story)`, `Tech Researcher (Epic)`, or `Tech Researcher (Spike)`)
 
 **Output Folder**: `docs/specs/{JIRA_KEY}/`. File: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 
@@ -207,9 +227,9 @@ validation:
 - If user selects "stop": set `backendValidationDecision: stop`, terminate workflow, return error report
 - Do NOT proceed to Step 3 (Generate) until `backendValidationDecision` is resolved (not "pending")
 
-### Step 3: Generate Spec (GENERATE)
+### Step 4: Generate Spec (GENERATE)
 
-**Agent**: `specs-writer` (polymorphic: auto-detects Story/Epic/Spike from Technical Context)
+**Agent**: `{routing.specsWriterAgent}` — typed agent selected during ROUTE step (`Specs Writer (Story)`, `Specs Writer (Epic)`, or `Specs Writer (Spike)`)
 
 **Action**:
 1. Pass Requirement Brief, Technical Context, and required workflow flags to Specs Writer. MUST explicitly embed `backendValidationOverride: true|false` in the subagent prompt — the Specs Writer runs as a stateless subagent and cannot read in-memory state directly.
@@ -223,24 +243,27 @@ currentStep: validate
 previousStep: generate
 artifacts:
   specFile: present
-  specFilePath: 'docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md'
+  specFilePath: 'docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[-Epic|-Spike].md'
 ```
 
 **Validation Gate**: If file creation fails, return with HARD STOP and remediation steps.
 
-### Step 4: Reviewer Validation (VALIDATE)
+### Step 5: Reviewer Validation (VALIDATE)
 
-**Agent**: `angular-reviewer` — invoked in **Spec Review Mode** (not code-diff mode)
+**Agent**: `spec-reviewer` — dedicated Spec document quality reviewer
 
 **Action**:
-1. Invoke Angular Reviewer with the spec file path and explicit instruction to run in Spec Review Mode. The subagent prompt MUST specify the input is a spec document, not a code diff:
+1. Invoke the Spec Reviewer with the spec file path and Technical Context path. The subagent prompt MUST provide both paths so the reviewer can cross-validate file paths and component names:
    ```typescript
    const reviewResult = await runSubagent({
-     agentName: "Angular Reviewer",
+     agentName: "Spec Reviewer",
      description: "Spec Quality Review",
      prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
               Spec file: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
-              Read the file and apply .github/skills/specs-quality-review/SKILL.md.
+              Technical Context file: ${workflowState.artifacts.technicalContextPath}
+              Read both files. Use the Technical Context to cross-validate that file paths,
+              component names, and service names referenced in the Spec are accurate.
+              Apply .github/skills/specs-quality-review/SKILL.md.
               Return: qualityBucket (proceed|iterate|abort), qualityScore (0-100),
               failed gates, and recommendations.`
    });
@@ -267,7 +290,7 @@ validation:
 
 **Reviewer Decision Gate**: Only proceed to COMPLETE when reviewer returns `qualityBucket: proceed` or approved post-iteration continuation per transition guards.
 
-### Step 5: Complete Workflow (COMPLETE)
+### Step 6: Complete Workflow (COMPLETE)
 
 **Action**: Produce final summary for user
 
@@ -285,8 +308,54 @@ validation:
 ### Next Steps
 1. Review the Spec at docs/specs/{JIRA_KEY}/{specFilename}
 2. Discuss in grooming/planning session
-3. Begin implementation once approved
+3. (Recommended) Accept the spec: `/accept-spec {JIRA_KEY}` — records an acceptance signal for the quality feedback loop; non-blocking for implementation
+4. Begin implementation: `/start-implementation {JIRA_KEY}`
+5. If rejected: `/reject-spec {JIRA_KEY} --reason <code> [--section <N>]` (feeds the steering loop)
+6. After implementation: `/feedback-spec {JIRA_KEY} --accuracy <level>` (developer accuracy signal)
+7. Review harness health: `/review-harness-health` (after 5+ accept/reject signals)
 ```
+
+**Threshold Notice** (check at COMPLETE): If `docs/specs/METRICS.md` exists, read its rejection rows and count rejections per `--reason` code across all entries. For any reason code with **5 or more rejections**, append the following notice to the workflow summary output:
+
+```
+⚠️ Harness Health Notice
+Reason code '{reason-code}' has accumulated {N} rejections — this may indicate a systematic
+issue in the responsible workflow guide.
+Suggested action: Run `/review-harness-health` to inspect the pattern and apply a targeted fix.
+```
+
+Only emit one notice (for the top reason code by count) even if multiple codes have hit the threshold. If `docs/specs/METRICS.md` does not exist or has fewer than 5 rejection rows total, skip this check silently.
+
+## Steering Loop (Harness Engineering)
+
+The Specs workflow operates as a harness with feedforward guides and feedback sensors:
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  FEEDFORWARD (Guides)          │  FEEDBACK (Sensors)                    │
+├────────────────────────────────┼────────────────────────────────────────┤
+│  Skills (templates, patterns)  │  Spec Reviewer (inferential, auto)     │
+│  Agent instructions            │  /accept-spec, /reject-spec (human)    │
+│  Routing matrix                │  METRICS.md (signal accumulator)       │
+│  Nx patterns, security rules   │  Spec Accuracy Signal (impl vs spec)   │
+│                                │  /review-harness-health (steering)     │
+└────────────────────────────────┴────────────────────────────────────────┘
+         ▲                                        │
+         │            STEERING LOOP               │
+         └────────────────────────────────────────┘
+```
+
+**How it works**:
+- `/reject-spec` categorizes failures by reason code (and optional section) and logs them to `docs/specs/METRICS.md`
+- `/feedback-spec` captures developer accuracy signals (accurate/partially-accurate/inaccurate) after implementation and logs them to `docs/specs/METRICS.md`
+- `/start-implementation` logs a spec accuracy row to `docs/specs/METRICS.md` at commit time (predicted vs actual file changes) — a continuous, automatic in-practice signal
+- `/review-harness-health` reads the log, identifies the top failure mode, and proposes a targeted change to the responsible feedforward guide
+- The human applies the improvement → future specs benefit from the corrected guide
+
+**Canonical files**:
+- Signal log: `docs/specs/METRICS.md`
+- Feedback prompts: `.github/prompts/accept-spec.prompt.md`, `.github/prompts/reject-spec.prompt.md`, `.github/prompts/feedback-spec.prompt.md`
+- Steering analysis: `.github/prompts/review-harness-health.prompt.md`
 
 ## Error Recovery
 
@@ -304,7 +373,7 @@ See `.github/skills/specs-error-handling/SKILL.md` for standard error patterns.
 
 **ANALYZE Errors**:
 - Jira ticket not found → HARD STOP, verify ticket key
-- Google Docs extraction failed → HARD STOP if critical, continue if non-critical
+- Google Docs extraction failed → DATA_PARTIAL: continue with `> ⚠️ Google Document not extracted` callouts in BRIEF; HARD STOP only if entire ticket spec lives solely in the unextractable document
 - Partial data → Continue with warning
 
 **ROUTE Errors**:
@@ -359,9 +428,7 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 
 ## Workflow Flags
 
-| Flag | Effect |
-|------|--------|
-| `--create-children` | (Epics only) Include machine-readable child ticket suggestions |
+No flags.
 
 ## Agent Invocation Patterns
 
@@ -388,36 +455,35 @@ const requirementBrief = await runSubagent({
 });
 ```
 
-### Example: Route to Tech Researcher (Polymorphic)
+### Example: Route to Tech Researcher (Typed)
 
-**Note**: The `tech-researcher` agent is now polymorphic and automatically adapts based on `issueType`. No explicit routing to variants is needed.
+The agent name comes from `routing.techResearcherAgent`, which was populated during the ROUTE step from the routing matrix. Pass it explicitly so the subagent runner knows which focused agent to invoke.
 
 ```typescript
 const technicalContext = await runSubagent({
+  agentName: workflowState.routing.techResearcherAgent, // e.g. "Tech Researcher (Story)"
   description: "Technical Research",
   prompt: `
     Requirement Brief:
     ${requirementBrief}
     
-    The tech-researcher agent will auto-detect issue type and adapt behavior accordingly.
-    Follow tech-researcher.agent.md guidelines.
-    Return Technical Context with backend service validation.
-    
-    Follow ${techResearcherAgent}.agent.md guidelines.
+    Follow ${workflowState.routing.techResearcherAgent}.agent.md guidelines.
     Return Technical Context with:
     - backendServicesRequired declaration
     - Backend Service Dependencies (if required)
-    - Implementation Plan
+    - Implementation Plan (Story/Task/Bug) or Milestone Plan (Epic) or Experiment Plan (Spike)
     - Feasibility analysis
   `
 });
 ```
 
-### Example: Invoke Specs Writer
+### Example: Invoke Specs Writer (Typed)
+
+The agent name comes from `routing.specsWriterAgent`, which was populated during the ROUTE step. Pass it explicitly so the subagent runner invokes the focused writer for this issue type.
 
 ```typescript
 const specResult = await runSubagent({
-  agentName: "Specs Writer",
+  agentName: workflowState.routing.specsWriterAgent, // e.g. "Specs Writer (Story)"
   description: "Spec Generation",
   prompt: `
     Requirement Brief (path: docs/specs/${jiraKey}/BRIEF-${jiraKey}.md):
@@ -431,7 +497,7 @@ const specResult = await runSubagent({
     - backendValidationDecision: ${workflowState.validation.backendValidationDecision}
     - issueType: ${workflowState.ticket.issueType}
 
-    Follow specs-writer.agent.md guidelines.
+    Follow ${workflowState.routing.specsWriterAgent}.agent.md guidelines.
     Create the Spec file and return validation summary with filename and size.
   `
 });
@@ -453,7 +519,7 @@ Artifacts are passed between agents via:
 | Workflow State | Orchestrator | All agents | In-memory |
 | Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` |
 | Technical Context | Tech Researcher | Specs Writer, Reviewer | `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` |
-| Spec File | Specs Writer | Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
+| Spec File | Specs Writer | Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[-Epic|-Spike].md` |
 
 ## Contract Compliance
 
@@ -501,7 +567,7 @@ These guards MUST be checked before transitioning between workflow steps. If any
 
 **Required State**:
 - `artifacts.specFile == present`
-- `artifacts.specFilePath` matches expected pattern: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`
+- `artifacts.specFilePath` matches expected pattern: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[-Epic|-Spike].md`
 
 **File Validation**:
 - [ ] Spec file exists at `artifacts.specFilePath`
@@ -530,256 +596,9 @@ Scoring thresholds that produce `qualityBucket` are centralized in `.github/skil
 
 ## Specs Workflow State Schema
 
-This section defines the complete state schema specific to the Specs generation workflow.
+Full state schema definition and annotated transition examples: `.github/skills/specs-workflow-state-machine/SKILL.md`
 
-### Full State Schema
-
-```yaml
----
-# Workflow Metadata
-workflowId: specs-{JIRA_KEY}-{timestamp}
-workflowType: specs-generation
-currentStep: analyze | route | research | generate | validate | complete
-previousStep: {completed-step-name | null}
-startedAt: {ISO-8601-timestamp}
-updatedAt: {ISO-8601-timestamp}
-
-# Ticket Context
-ticket:
-  key: {JIRA_KEY}
-  issueType: Epic | Story | Task | Spike | Bug
-  summary: {ticket-summary}
-  priority: {priority-level}
-
-# Routing Decisions
-routing:
-  isEpic: true | false
-  isSpike: true | false
-  techResearcherAgent: tech-researcher  # Polymorphic
-  specsWriterAgent: specs-writer  # Polymorphic
-  specFilename: SPEC-{KEY}-Plan.md | SPEC-{KEY}-Epic.md | SPEC-{KEY}-Spike.md
-
-# Artifacts (populated as workflow progresses)
-artifacts:
-  requirementBrief: present | pending | failed
-  technicalContext: present | pending | failed
-  specFile: present | pending | failed
-
-# Validation State
-validation:
-  # Backend Validation (from RESEARCH step)
-  backendServicesRequired: true | false | pending
-  backendValidationPassed: true | false | pending
-  backendValidationOverride: true | false | pending
-  backendValidationDecision: continue | stop | pending
-  backendValidationNotes: {string | null}
-  
-  # Tiered Quality Gates (from RESEARCH step)
-  qualityGates: PASSED | PASSED_WITH_WARNINGS | REJECTED | null
-  criticalGatesPassed: {0-4 | null}  # Count of critical gates that passed
-  importantGatesPassed: {0-5 | null}  # Count of important gates that passed
-  optionalGatesPassed: {0-6 | null}  # Count of optional gates that passed
-  failedCriticalGates: [list-of-gate-names | null]  # Which critical gates failed
-  failedImportantGates: [list-of-gate-names | null]  # Which important gates failed
-  warnings: [list-of-quality-warnings | null]  # Quality warnings if PASSED_WITH_WARNINGS
-  
-  # Spec Quality (from VALIDATE step)
-  qualityScore: {0-100 | null}  # Overall spec quality
-  qualityBucket: proceed | iterate | abort | null  # Reviewer decision
-  iterationCount: {0-2 | null}  # Number of iterate cycles used (max 2)
-  gatesPassed: [list-of-passed-gates | null]  # Passed spec validation gates
-  gatesFailed: [list-of-failed-gates | null]  # Failed spec validation gates
-
-# Error State
-errors:
-  hasErrors: true | false
-  errorType: null | hard-stop | recoverable | validation-failure
-  errorMessage: {message | null}
-  remediationSteps: [list-of-steps | null]
----
-```
-
-### State Transition Examples
-
-#### Initial State (Created by Orchestrator)
-
-```yaml
-workflowId: specs-HON-123-20260130T120000
-workflowType: specs-generation
-currentStep: analyze
-previousStep: null
-ticket:
-  key: HON-123
-  issueType: pending
-  summary: pending
-  priority: pending
-routing:
-  isEpic: pending
-  isSpike: pending
-  techResearcherAgent: pending
-  specsWriterAgent: pending
-  specFilename: pending
-artifacts:
-  requirementBrief: pending
-  technicalContext: pending
-  specFile: pending
-validation:
-  backendServicesRequired: pending
-  backendValidationPassed: pending
-  backendValidationOverride: false  # Boolean gate — defaults false; set true only when user chooses 'continue' after a backend validation failure
-  backendValidationDecision: pending  # Workflow signal — pending until user responds; becomes 'continue' or 'stop'
-  backendValidationNotes: null
-  qualityGates: null
-  criticalGatesPassed: null
-  importantGatesPassed: null
-  optionalGatesPassed: null
-  failedCriticalGates: null
-  failedImportantGates: null
-  warnings: null
-  qualityScore: null
-  qualityBucket: null
-  iterationCount: 0
-  gatesPassed: []
-  gatesFailed: []
-errors:
-  hasErrors: false
-  errorType: null
-  errorMessage: null
-  remediationSteps: null
-```
-
-#### After Jira Analysis (ANALYZE → ROUTE)
-
-```yaml
-currentStep: route
-previousStep: analyze
-ticket:
-  key: HON-123
-  issueType: Story
-  summary: "Add export functionality to reports"
-  priority: High
-routing:
-  isEpic: false
-  isSpike: false
-  techResearcherAgent: tech-researcher
-  specsWriterAgent: specs-writer
-  specFilename: SPEC-HON-123-Plan.md
-artifacts:
-  requirementBrief: present
-```
-
-#### After Technical Research - Passing Quality Gates (RESEARCH → GENERATE)
-
-```yaml
-currentStep: generate
-previousStep: research
-artifacts:
-  requirementBrief: present
-  technicalContext: present
-validation:
-  # Backend validation info
-  backendServicesRequired: true
-  backendValidationPassed: true
-  
-  # Tiered quality gates - all passed
-  qualityGates: PASSED
-  criticalGatesPassed: 4  # All 4 critical gates passed
-  importantGatesPassed: 5  # All 5 important gates passed
-  optionalGatesPassed: 5  # 5 of 6 optional gates passed
-  failedCriticalGates: []
-  failedImportantGates: []
-  warnings: null
-```
-
-#### After Technical Research - Important Gates Failed (RESEARCH → GENERATE)
-
-```yaml
-currentStep: generate
-previousStep: research
-artifacts:
-  requirementBrief: present
-  technicalContext: present
-validation:
-  # Backend validation info
-  backendServicesRequired: true
-  backendValidationPassed: true
-  
-  # Tiered quality gates - important gates failed but critical passed (warning state)
-  qualityGates: PASSED_WITH_WARNINGS
-  criticalGatesPassed: 4  # All critical gates passed
-  importantGatesPassed: 3  # Only 3 of 5 important gates passed
-  optionalGatesPassed: 2
-  failedCriticalGates: []
-  failedImportantGates:
-    - "Backend service dependencies incomplete"
-    - "Missing before/after code snippets for 1 change"
-  warnings:
-    - "⚠️ QUALITY WARNING: Only 3 of 5 important validation gates passed"
-    - "Backend service dependencies section lacks detail"
-    - "Code snippets are incomplete for some file modifications"
-  qualityScore: null
-```
-
-#### After Technical Research - Critical Gates Failed (RESEARCH → GENERATE BLOCKED)
-
-```yaml
-currentStep: research  # Stays at research, blocked from generating
-previousStep: research
-artifacts:
-  requirementBrief: present
-  technicalContext: present  # Present but rejected
-validation:
-  # Tiered quality gates - critical gates failed (hard block)
-  qualityGates: REJECTED
-  criticalGatesPassed: 2  # Only 2 of 4 critical gates passed
-  importantGatesPassed: 3
-  failedCriticalGates:
-    - "File path paths missing concrete examples (uses {placeholder})"
-    - "Backend services required declaration missing or ambiguous"
-  failedImportantGates:
-    - "Code snippets incomplete"
-  warnings: []
-errors:
-  hasErrors: true
-  errorType: validation-failure
-  errorMessage: "❌ CRITICAL VALIDATION FAILURE: 2 critical quality gates failed. Technical Context must be revised before proceeding to Spec generation."
-  remediationSteps:
-    - "1. Add concrete file paths with specific module references (e.g., libs/hcui/estimate/feature/src/lib/estimate-list.component.ts)"
-    - "2. Include explicit Backend services required: Yes or No declaration at top of document"
-    - "3. Re-run Tech Researcher agent to produce revised Technical Context"
-```
-```
-
-#### Final State (COMPLETE)
-
-```yaml
-currentStep: complete
-previousStep: validate
-artifacts:
-  requirementBrief: present
-  technicalContext: present
-  specFile: present
-validation:
-  backendServicesRequired: true
-  backendValidationPassed: true
-  backendValidationOverride: false
-  backendValidationDecision: continue
-  backendValidationNotes: null
-  qualityGates: PASSED
-  criticalGatesPassed: 4
-  importantGatesPassed: 5
-  optionalGatesPassed: 6
-  failedCriticalGates: []
-  failedImportantGates: []
-  warnings: null
-  qualityScore: 85
-  gatesPassed: [swagger-validation, architecture-check, security-scan]
-  gatesFailed: []
-errors:
-  hasErrors: false
-```
-
-### Required Fields by Step
+## Required Fields by Step
 
 | Step | Required State Fields | Blocking Conditions |
 |------|----------------------|---------------------|
@@ -788,8 +607,7 @@ errors:
 | `research` | `artifacts.requirementBrief`, `validation.qualityGates` | Critical quality gates must pass (qualityGates != REJECTED) |
 | `generate` | `artifacts.technicalContext`, `validation.backendValidationDecision != pending` | Backend decision resolved (if backend required) AND critical quality gates passed |
 | `validate` | `artifacts.specFile`, `routing.specFilename` | Spec file must exist at expected path |
-| `commit` | `validation.qualityBucket`, `validation.backendValidationDecision != pending` (if backend involved) | Reviewer quality gate passed/continued, all user decisions resolved |
-| `complete` | `artifacts.branchName`, `artifacts.commitHash` | Git operations successful |
+| `complete` | `validation.qualityBucket` | Reviewer quality gate passed/continued, all user decisions resolved |
 
 ---
 
@@ -800,10 +618,13 @@ The orchestrator enforces only the fields required for step transitions. Full co
 | Agent | Required Outputs (enforced here) | Contract Owner |
 |------|-----------------------------------|----------------|
 | `jira-analyst` | `issueType`, `requirementBriefPath` | `.github/agents/jira-analyst.agent.md` |
-| `tech-researcher` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher.agent.md` |
-| `specs-writer` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer.agent.md` |
-| `angular-reviewer` | `qualityScore`, `qualityBucket`, `validationReport` | `.github/agents/angular-reviewer.agent.md` |
-| `git-operator` | `branchName`, `commitHash`, `pushed` | `.github/agents/git-operator.agent.md` |
+| `tech-researcher-story` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-story.agent.md` |
+| `tech-researcher-epic` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-epic.agent.md` |
+| `tech-researcher-spike` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-spike.agent.md` |
+| `specs-writer-story` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-story.agent.md` |
+| `specs-writer-epic` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-epic.agent.md` |
+| `specs-writer-spike` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-spike.agent.md` |
+| `spec-reviewer` | `qualityScore`, `qualityBucket`, `validationReport` | `.github/agents/spec-reviewer.agent.md` |
 
 ### Universal Error Surface
 
