@@ -70,7 +70,7 @@ describe(SearchPersonComponent.name, () => {
           cnt++;
         }
       }
-      expect(cnt).toBe(2, "No. of searching 'd' not 2");
+      expect(cnt).toBe(2);
 
       comp.input = 'mala';
       fixture.detectChanges();
@@ -105,7 +105,7 @@ describe(SearchPersonComponent.name, () => {
 
   describe('onPersonClick', () => {
     it('should emit a selected person and clear search when a valid email is selected', () => {
-      const spy = spyOn(comp.personSelected, 'emit');
+      const spy = jest.spyOn(comp.personSelected, 'emit');
       comp.input = 'user1@example.com';
       comp.onPersonClick();
       expect(spy).toHaveBeenCalledWith('user1@example.com');
@@ -140,15 +140,15 @@ describe(SearchPersonComponent.name, () => {
 
   describe('onKeyDown', () => {
     it('should select the entered email when Enter is pressed with a valid email and reject invalid input', () => {
-      const emitSpy = spyOn(comp.personSelected, 'emit');
+      const emitSpy = jest.spyOn(comp.personSelected, 'emit');
 
       comp.input = 'a@';
       expect(comp.getSearchTitle(undefined)).toBeUndefined();
       expect(comp.getSearchTitle({ firstName: 'John', lastName: '' })).toBe('John');
       expect(comp.getSearchTitle({ firstName: 'John', lastName: 'Doe' })).toBe('John Doe');
 
-      const stopPropagationSpy = jasmine.createSpy('stopPropagation');
-      const preventDefaultSpy = jasmine.createSpy('preventDefault');
+      const stopPropagationSpy = jest.fn();
+      const preventDefaultSpy = jest.fn();
       comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: stopPropagationSpy, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent);
       expect(comp.foundPersons.length).toBe(1);
       expect(stopPropagationSpy).toHaveBeenCalled();

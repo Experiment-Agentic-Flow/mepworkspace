@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from '../../../data/estimate-item';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 export class RepriceDetails {

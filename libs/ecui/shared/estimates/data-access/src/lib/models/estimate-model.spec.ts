@@ -65,7 +65,7 @@ describe('AddEstimateTakeoffItem', () => {
 
       const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
 
-      expect(estItem instanceof EstimateItem).toBeTrue();
+      expect(estItem instanceof EstimateItem).toBe(true);
       expect(estItem.takeoffId).toBeDefined();
       expect(estItem.estimateId).toEqual(estimate.id);
       expect(estItem.assemblyHeaderId).toEqual(assemblyDto.id);
@@ -102,7 +102,7 @@ describe('AddEstimateTakeoffItem', () => {
 
       const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
 
-      expect(estItem instanceof EstimateItem).toBeTrue();
+      expect(estItem instanceof EstimateItem).toBe(true);
       expect(estItem.estimateId).toEqual(estimate.id);
       expect(addEstimateTakeoffItem.code).toEqual('');
     });
@@ -257,7 +257,7 @@ describe('AddEstimateTakeoffItem', () => {
 
       expect(dup).toBeDefined();
       expect(dup).not.toBe(addEstimateTakeoffItem);
-      expect(dup.isAssembly).toBeTrue();
+      expect(dup.isAssembly).toBe(true);
       expect(dup.code).toEqual(addEstimateTakeoffItem.code);
       expect(dup.description).toEqual(addEstimateTakeoffItem.description);
       expect(dup.assemblyMembersResolved.length).toEqual(addEstimateTakeoffItem.assemblyMembersResolved.length);
