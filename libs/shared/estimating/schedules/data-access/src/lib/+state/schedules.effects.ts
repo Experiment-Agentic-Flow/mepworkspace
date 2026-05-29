@@ -280,7 +280,7 @@ export class SchedulesEffects {
                     id: Guid.create().toString(),
                     drawingId: '',
                     designations: assemblies
-                      .filter((assembly) => assembly.listId === list.id)
+                      .filter((assembly) => assembly.listId === list.id && !!assembly.key)
                       .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
                     name: list.description,
                     category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',

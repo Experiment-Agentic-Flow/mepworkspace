@@ -1202,6 +1202,33 @@ describe('SchedulesEffects', () => {
       expect(emits[0].schedules[1].designations).toEqual([{ id: 'a-3', key: 'B1', description: 'Designation B1' }]);
     });
 
+    it('should exclude assemblies with a falsy key from designations', () => {
+      // Arrange
+      const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
+      const assemblies = [
+        { id: 'a-1', listId: 'list-1', key: 'A1', description: 'Has key', scheduleCategory: 'Cat1' },
+        { id: 'a-2', listId: 'list-1', key: null, description: 'Null key', scheduleCategory: 'Cat1' },
+        { id: 'a-3', listId: 'list-1', key: '', description: 'Empty key', scheduleCategory: 'Cat1' },
+        { id: 'a-4', listId: 'list-1', key: undefined, description: 'Undefined key', scheduleCategory: 'Cat1' },
+      ];
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of(assemblies));
+      const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
+      actions$ = of(
+        SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
+        success
+      );
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[0].schedules[0].designations).toEqual([
+        { id: 'a-1', key: 'A1', description: 'Has key' },
+      ]);
+    });
+
     it('should use empty string for category when no matching assembly found', () => {
       // Arrange
       const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
