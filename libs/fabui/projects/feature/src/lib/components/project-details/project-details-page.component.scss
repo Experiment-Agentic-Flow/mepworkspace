@@ -2,4 +2,82 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+
+  & .project-details__layout-content-container {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  & .project-details__body-container {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+  }
+
+  & .project-details__panel-container {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding-left: 5px;
+    & .project-details__panel-container__content {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: var(--fab-color-surface-primary);
+      box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08);
+      padding: 1rem;
+    }
+  }
+
+  & .project-details__toolbar-container {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: var(--fab-color-surface-primary);
+  }
+}
+
+
+:host ::ng-deep {
+
+  .dx-resize-handle .dx-icon {
+    width: 18px;
+    height: 18px;
+    background-position: 0 0;
+    background-size: 18px 18px;
+    padding: 0;
+    font-size: 18px;
+    text-align: center;
+    line-height: 18px;
+  }
+
+  .dx-widget.dx-resize-handle.dx-resize-handle-horizontal {
+    background: transparent;
+
+    .dx-resize-handle-icon.dx-icon.dx-icon-handlevertical:before { content: ''; }
+    .dx-resize-handle-icon.dx-icon.dx-icon-handlevertical {
+      min-height: 3rem;
+      background: var(--fab-color-border-default);
+      border-radius: 4px;
+    }
+
+    .dx-resize-handle-collapse-prev-pane.dx-icon.dx-icon-triangleleft { display: none; }
+    .dx-resize-handle-collapse-next-pane.dx-icon.dx-icon-triangleright { display: none; }
+  }
+  .dx-widget.dx-resize-handle.dx-resize-handle-vertical {
+    background: transparent;
+
+
+
+    .dx-resize-handle-icon.dx-icon.dx-icon-handlehorizontal:before { content: ''; }
+    .dx-resize-handle-icon.dx-icon.dx-icon-handlehorizontal {
+      min-width: 3rem;
+      background: var(--fab-color-border-default);
+      border-radius: 4px;
+    }
+
+    .dx-resize-handle-collapse-prev-pane.dx-icon.dx-icon-triangleup { display: none; }
+    .dx-resize-handle-collapse-next-pane.dx-icon.dx-icon-triangledown { display: none; }
+  }
 }
