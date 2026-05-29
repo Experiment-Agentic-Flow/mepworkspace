@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, AdditionalInformation, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
