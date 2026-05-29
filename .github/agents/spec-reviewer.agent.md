@@ -26,7 +26,7 @@ Spec document completeness, accuracy of file paths and component names relative 
 ## Scope
 
 Operates over:
-- Spec files: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`
+- Spec files: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Epic|Spike}.md`
 - Technical Context: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 
 ## Inputs/Outputs
