@@ -69,7 +69,7 @@ describe('CostCenter', () => {
     it('should return array containing expected keys when called', () => {
       subject = new CostCenter('est-id', 'id', 'name', 'code');
       const keys = subject.defaultObjectKeys();
-      expect(Array.isArray(keys)).toBeTrue();
+      expect(Array.isArray(keys)).toBe(true);
       expect(keys).toContain('name');
       expect(keys).toContain('code');
       expect(keys).toContain('id');
@@ -111,7 +111,7 @@ describe('CostCenter', () => {
     it('should return empty array when no cost items exist', () => {
       subject = new CostCenter('est-id', 'id', 'name', 'code');
       const children = subject.getAllChildren();
-      expect(Array.isArray(children)).toBeTrue();
+      expect(Array.isArray(children)).toBe(true);
       expect(children.length).toBe(0);
     });
 

@@ -86,7 +86,7 @@ describe('EstimateItemHistoryService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const customLanguageId = 'es-ES';
-      spyOn(localStorage, 'getItem').and.returnValue(customLanguageId);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(customLanguageId);
 
       const itemIds = ['1', '2'];
       const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
@@ -115,7 +115,7 @@ describe('EstimateItemHistoryService', () => {
       const service = TestBed.inject(EstimateItemHistoryService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       const itemIds = ['1'];
       const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };

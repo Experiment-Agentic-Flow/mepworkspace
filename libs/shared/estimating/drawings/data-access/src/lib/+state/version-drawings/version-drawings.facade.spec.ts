@@ -10,6 +10,7 @@ import {
   orchestrateCopyAnnotationsToNewDrawing,
   orchestrateCopyAnnotationsToNewDrawingsCompleted,
   restoreDrawingVersion,
+  restoreDrawingVersionErrored,
   restoreDrawingVersionSuccess,
 } from './version-drawings.actions';
 import { VersionDrawingsFacade } from './version-drawings.facade';
@@ -97,6 +98,17 @@ describe('VersionDrawingsFacade', () => {
       const result = await firstValueFrom(subject.restoreDrawingVersionSuccess$);
 
       expect(result.type).toEqual('[Version Drawings] Restore Drawing Version Success');
+    });
+  });
+
+  describe('restoreDrawingVersionErrored$', () => {
+    it('should emit when restoreDrawingVersionErrored action is dispatched', async () => {
+      actions$ = of(restoreDrawingVersionErrored());
+      const subject = TestBed.inject(VersionDrawingsFacade);
+
+      const result = await firstValueFrom(subject.restoreDrawingVersionErrored$);
+
+      expect(result.type).toEqual('[Version Drawings] Restore Drawing Version Errored');
     });
   });
 

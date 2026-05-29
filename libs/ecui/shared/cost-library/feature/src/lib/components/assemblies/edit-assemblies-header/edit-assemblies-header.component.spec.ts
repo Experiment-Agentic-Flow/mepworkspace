@@ -102,6 +102,7 @@ describe('EditAssembliesHeaderComponent', () => {
   });
 
   beforeEach(() => {
+    jest.restoreAllMocks();
     fixture = TestBed.createComponent(EditAssembliesHeaderComponent);
     component = fixture.componentInstance;
     component.assemblyNameLogic = new TextInputLogic();
@@ -124,7 +125,7 @@ describe('EditAssembliesHeaderComponent', () => {
 
       component.file = 'file';
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-      const emitSpy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
+      const emitSpy = jest.spyOn(component.itemsLoaded, 'emit');
       component.setFile({ target: { files: file } });
       expect(component.file).toBeDefined();
       expect(emitSpy).toHaveBeenCalled();
@@ -132,7 +133,7 @@ describe('EditAssembliesHeaderComponent', () => {
       component.myFileInput = { nativeElement: document.createElement('div') } as ElementRef;
       const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
       const snackbarService = TestBed.inject(SnackbarService);
-      const snackbarSpy = spyOn(snackbarService, 'show');
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
 
       component.setFile({ target: { files: file1 } });
       expect(component.file).toBe(null);
@@ -160,7 +161,7 @@ describe('EditAssembliesHeaderComponent', () => {
       const assembly = new AssemblyDto();
       assembly.id = '12';
 
-      spyOnProperty(assembliesFacadeStub, 'createdAssembly$').and.returnValue(of(assembly) as any);
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(assembly) as any);
       component.ngOnInit();
       expect(component.assembly.id).toBe('12');
     });
@@ -173,7 +174,7 @@ describe('EditAssembliesHeaderComponent', () => {
       const assemblies:AssemblyDto[] = [];
       assemblies.push(assembly);
 
-      const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(of(assemblies) as any);
+      const spy = jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of(assemblies) as any);
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
       expect(component.assemblies).toEqual(assemblies);
@@ -186,10 +187,10 @@ describe('EditAssembliesHeaderComponent', () => {
       component.assembly.libraryId = '1';
 
       const router = TestBed.inject(Router);
-      const route = spyOn(router, 'navigate');
-      spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of('error') as any);
+      const route = jest.spyOn(router, 'navigate');
+      jest.spyOn(assembliesFacadeStub, 'error$', 'get').mockReturnValue(of('error') as any);
       component.ngOnInit();
-      expect(route).toHaveBeenCalledWith(jasmine.anything(), { queryParams: { isNotFound: true } });
+      expect(route).toHaveBeenCalledWith(expect.anything(), { queryParams: { isNotFound: true } });
     })
 
     it('should navigate away when loadAssembliesError$ emits an error', () => {
@@ -199,46 +200,46 @@ describe('EditAssembliesHeaderComponent', () => {
       component.assembly.libraryId = '1';
 
       const router = TestBed.inject(Router);
-      const route = spyOn(router, 'navigate');
-      spyOnProperty(assembliesFacadeStub, 'loadAssembliesError$').and.returnValue(of('error') as any);
+      const route = jest.spyOn(router, 'navigate');
+      jest.spyOn(assembliesFacadeStub, 'loadAssembliesError$', 'get').mockReturnValue(of('error') as any);
       component.ngOnInit();
-      expect(route).toHaveBeenCalledWith(jasmine.anything(), { queryParams: { isNotFound: true } });
+      expect(route).toHaveBeenCalledWith(expect.anything(), { queryParams: { isNotFound: true } });
     })
 
     it('should handle uploadedImage, deletedImage, and downloadedImage streams when imageId is absent', () => {
-      spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'uploadedImage$', 'get').mockReturnValue(of(undefined) as any);
       component.ngOnInit();
       expect(component.assembly.imageId).toBeNull();
 
-      spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'deletedImage$', 'get').mockReturnValue(of(undefined) as any);
       component.ngOnInit();
 
       component.assembly.imageId = "1234";
-      spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'downloadedImage$', 'get').mockReturnValue(of(undefined) as any);
       component.ngOnInit();
       expect(component.assembly.imageId).toBeDefined();
     });
 
     //TODO: fix it
     xit('should validate error', () => {
-      spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(AssembliesFacade), 'createAssemblyError$', 'get').mockReturnValue(throwError('error') as any);
       const snackbarService = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackbarService, 'show');
+      const spy = jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(AssembliesFacade), 'uploadedImageError$', 'get').mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(AssembliesFacade), 'deletedImageError$', 'get').mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(AssembliesFacade), 'downloadedImageError$', 'get').mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
@@ -254,7 +255,7 @@ describe('EditAssembliesHeaderComponent', () => {
       component.library = new LibraryData();
       component.library.id = '123';
       component.assembly.wbsItemsByCode = undefined;
-      const addSpy = spyOn(assembliesFacadeStub, 'addAssembly');
+      const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly');
       component.assemblyNameEditingComplete();
       expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
       expect(component.assembly.wbsItemsByCode).toBeDefined();
@@ -283,7 +284,7 @@ describe('EditAssembliesHeaderComponent', () => {
       expect(component.file).toBe(file[0]);
       expect(component.toolTipAssemblyCode).toBe("Code");
       expect(component.toolTipNote).toBe("memo");
-      const spy = spyOn(assembliesFacadeStub, 'updateAssembly').and.callThrough();
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
 
       component.createOrUpdateAssembly();
       expect(spy).toHaveBeenCalled();
@@ -304,11 +305,11 @@ describe('EditAssembliesHeaderComponent', () => {
       component.library.id = '123';
       component.file = undefined;
 
-      const updateSpy = spyOn(assembliesFacadeStub, 'updateAssembly').and.callThrough();
+      const updateSpy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
       component.createOrUpdateAssembly();
       expect(component.assembly.code).toBe('');
       expect(component.assembly.note).toBe('');
-      expect(updateSpy).toHaveBeenCalledWith('456', jasmine.any(Object));
+      expect(updateSpy).toHaveBeenCalledWith('456', expect.any(Object));
 
       component.assembly = new Assembly();
       component.assembly.id = '456';
@@ -341,13 +342,13 @@ describe('EditAssembliesHeaderComponent', () => {
       component.assembly.code = 'AssemblyCode';
       component.assemblyCodeLogic.value = 'AssemblyCode';
 
-      const updateSpy = spyOn(assembliesFacadeStub, 'updateAssembly').and.callThrough();
+      const updateSpy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
       component.assemblyCodeEditingComplete(); // no-op: code value matches assembly.code
       expect(updateSpy).not.toHaveBeenCalled();
 
       component.assemblyCodeLogic.value = 'Code';
       component.assemblyCodeEditingComplete();
-      expect(updateSpy).toHaveBeenCalledWith('456', jasmine.any(Object));
+      expect(updateSpy).toHaveBeenCalledWith('456', expect.any(Object));
       expect(component.assembly.code).toBe('Code');
     })
   });
@@ -492,7 +493,7 @@ describe('EditAssembliesHeaderComponent', () => {
 
     it('should handle file browse, image div click, and file removal correctly', () => {
       const event = { stopImmediatePropagation: () => {} } as MouseEvent;
-      const spy = spyOn(event, 'stopImmediatePropagation');
+      const spy = jest.spyOn(event, 'stopImmediatePropagation');
       component.fileBrowse(event);
       expect(spy).toHaveBeenCalled();
       component.onAddImageDivClick(event);
@@ -502,14 +503,14 @@ describe('EditAssembliesHeaderComponent', () => {
       component.onAddImageDivClick(event);
 
       const service = TestBed.inject(CostLibraryAssemblyService);
-      let deleteSpy = spyOn(service, 'deleteImage').and.returnValue(of(true) as any);
+      let deleteSpy = jest.spyOn(service, 'deleteImage').mockReturnValue(of(true) as any);
       component.fileRemove(event);
       expect(component.file).toBeNull();
 
       const snackbarService = TestBed.inject(SnackbarService);
-      const snackbarSpy = spyOn(snackbarService, 'show');
-      spyOn(component.itemsLoaded, 'emit').and.callThrough();
-      deleteSpy.and.returnValue(throwError('error'));
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+      jest.spyOn(component.itemsLoaded, 'emit');
+      deleteSpy.mockReturnValue(throwError('error'));
       component.imgSrc = 'some-image'; // reset so fileRemove condition is entered
       component.fileRemove(event); // error path: snackbar shown
       expect(component.fileRemoved).toBeTruthy();

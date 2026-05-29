@@ -486,7 +486,7 @@ describe('Transition', () => {
       transition.loadNewWbsHierarchy(wbsHierarchy, TypeId.EstimateItem);
 
       expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
-      expect(Array.isArray(transition.viewState.viewRecFieldInfos)).toBeTrue();
+      expect(Array.isArray(transition.viewState.viewRecFieldInfos)).toBe(true);
     });
   });
 

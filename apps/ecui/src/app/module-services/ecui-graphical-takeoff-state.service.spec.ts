@@ -22,7 +22,11 @@ describe('EcuiGraphicalTakeoffStateService', () => {
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacadeStub);
+    jest.spyOn(annotationsFacadeStub, 'saveAnnotationGroupsByAction');
+    jest.spyOn(annotationsFacadeStub, 'clearSelectedAnnotations');
+    jest.spyOn(annotationsFacadeStub, 'deleteAnnotationGroupById');
+    jest.spyOn(annotationsFacadeStub, 'unlinkTakeoffs');
+    jest.spyOn(annotationsFacadeStub, 'linkAnnotationGroup');
 
     estimateItemFacadeStub = {
       get selectedEstimateItem$() {
@@ -80,7 +84,7 @@ describe('EcuiGraphicalTakeoffStateService', () => {
   describe('selectedEstimateItem$', () => {
     it('should return the selected estimate item when selectedEstimateItem$ is subscribed', () => {
       const estimateItem = { id: '1' } as EstimateItemModel;
-      spyOnProperty(estimateItemFacadeStub, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
+      jest.spyOn(estimateItemFacadeStub, 'selectedEstimateItem$', 'get').mockReturnValue(of(estimateItem));
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       const result: EstimateItemModel[] = [];
@@ -94,7 +98,7 @@ describe('EcuiGraphicalTakeoffStateService', () => {
   describe('selectEstimateItem', () => {
     it('should delegate to estimateItemsFacade when selectEstimateItem is called', () => {
       const estimateItem = { id: '1' } as EstimateItemModel;
-      spyOn(estimateItemFacadeStub, 'selectEstimateItem');
+      jest.spyOn(estimateItemFacadeStub, 'selectEstimateItem');
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       subject.selectEstimateItem(estimateItem);
@@ -165,7 +169,7 @@ describe('EcuiGraphicalTakeoffStateService', () => {
   describe('selectedEstimate$', () => {
     it('should return the estimate id and name when selectedEstimate$ is subscribed', () => {
       const estimate = { id: '1', name: 'Estimate 1' };
-      spyOnProperty(estimatesFacadeStub, 'selectedEstimate$').and.returnValue(of(<any>estimate));
+      jest.spyOn(estimatesFacadeStub, 'selectedEstimate$', 'get').mockReturnValue(of(<any>estimate));
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       const result: { id: string; name: string }[] = [];

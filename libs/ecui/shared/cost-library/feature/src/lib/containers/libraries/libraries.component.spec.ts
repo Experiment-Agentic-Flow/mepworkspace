@@ -93,32 +93,32 @@ describe(LibrariesComponent.name, () => {
     it('should set showLoader to true when initialized', () => {
       component.showLoader = false;
       component.ngOnInit();
-      expect(component.showLoader).toBeTrue();
+      expect(component.showLoader).toBe(true);
     });
 
     it('should set showLoader to true when loaderStatusChanged is called with showLoader true', () => {
       component.showLoader = false;
       component.loaderStatusChanged({ showLoader: true });
-      expect(component.showLoader).toBeTrue();
+      expect(component.showLoader).toBe(true);
     });
 
     it('should set showLoader to false when loaderStatusChanged is called with showLoader false', () => {
       component.showLoader = true;
       component.loaderStatusChanged({ showLoader: false });
-      expect(component.showLoader).toBeFalse();
+      expect(component.showLoader).toBe(false);
     });
   });
 
   describe('title bar setup', () => {
     it('should configure title bar with Name mode and translated title when setupTitleBarItem runs', () => {
-      spyOn(titleBarService, 'setTitleBarItem');
+      jest.spyOn(titleBarService, 'setTitleBarItem');
       component.setupTitleBarItem();
       expect(titleBarService.titleBarMode).toBe('name');
-      expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith(jasmine.objectContaining({ id: '' }));
+      expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith(expect.objectContaining({ id: '' }));
     });
 
     it('should clear title bar when destroyed', () => {
-      spyOn(titleBarService, 'clear');
+      jest.spyOn(titleBarService, 'clear');
       component.ngOnDestroy();
       expect(titleBarService.clear).toHaveBeenCalledTimes(1);
     });

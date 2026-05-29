@@ -40,12 +40,12 @@ describe(ChangeTableComponent.name, () => {
 
   describe('okDisabled', () => {
     it('should return true when selectedId equals currentId', () => {
-      expect(component.okDisabled).toBeTrue();
+      expect(component.okDisabled).toBe(true);
     });
 
     it('should return false when selectedId differs from currentId', () => {
       component.itemChanged('hierId2');
-      expect(component.okDisabled).toBeFalse();
+      expect(component.okDisabled).toBe(false);
     });
   });
 
@@ -58,14 +58,14 @@ describe(ChangeTableComponent.name, () => {
 
   describe('onCancel', () => {
     it('should reset selectedId to currentId and emit undefined when called after a selection change', () => {
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       component.itemChanged('hierId2');
       expect(component.selectedId).toBe('hierId2');
 
       component.onCancel();
 
       expect(component.selectedId).toBe('hierId1');
-      expect(component.okDisabled).toBeTrue();
+      expect(component.okDisabled).toBe(true);
       expect(spy).toHaveBeenCalledWith(undefined);
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -73,14 +73,14 @@ describe(ChangeTableComponent.name, () => {
 
   describe('onOk', () => {
     it('should emit currentId when called without any selection change', () => {
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       component.onOk();
       expect(spy).toHaveBeenCalledWith('hierId1');
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit the new selectedId when called after itemChanged', () => {
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       component.itemChanged('hierId2');
       component.onOk();
       expect(spy).toHaveBeenCalledWith('hierId2');

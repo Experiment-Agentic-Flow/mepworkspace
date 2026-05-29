@@ -26,8 +26,8 @@ describe('CompanySetupSelectors', () => {
 
       expect(result.costLibraryImportStatus).toBe(ImportStatus.COMPLETED);
       expect(result.unitsImportStatus).toBe(ImportStatus.COMPLETED);
-      expect(result.importCompleted).toBeTrue();
-      expect(result.showSpinner).toBeFalse();
+      expect(result.importCompleted).toBe(true);
+      expect(result.showSpinner).toBe(false);
     });
   });
 
@@ -35,7 +35,7 @@ describe('CompanySetupSelectors', () => {
     it('should return false when showSpinner is false in state', () => {
       const result = CompanySetupSelectors.selectShowSpinner(state);
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
     });
 
     it('should return true when showSpinner is true in state', () => {
@@ -48,7 +48,7 @@ describe('CompanySetupSelectors', () => {
 
       const result = CompanySetupSelectors.selectShowSpinner(state);
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
   });
 
@@ -56,7 +56,7 @@ describe('CompanySetupSelectors', () => {
     it('should return true when importCompleted is true in state', () => {
       const result = CompanySetupSelectors.selectImportCompleted(state);
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it('should return false when importCompleted is false in state', () => {
@@ -69,7 +69,7 @@ describe('CompanySetupSelectors', () => {
 
       const result = CompanySetupSelectors.selectImportCompleted(state);
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
     });
   });
 

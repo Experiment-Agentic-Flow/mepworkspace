@@ -31,8 +31,8 @@ describe('provideEcuiSharedGraphicalTakeoffConfig', () => {
 
   describe('areaTool', () => {
     it('should enable area tool and multi page features', () => {
-      expect(sharedGraphicalTakeoffFeatures.areaTool()).toBeTrue();
-      expect(sharedGraphicalTakeoffFeatures.multiPage()).toBeTrue();
+      expect(sharedGraphicalTakeoffFeatures.areaTool()).toBe(true);
+      expect(sharedGraphicalTakeoffFeatures.multiPage()).toBe(true);
     });
   });
 
@@ -57,13 +57,13 @@ describe('provideEcuiSharedGraphicalTakeoffConfig', () => {
     it('should toggle panel state when toolbar button is clicked', () => {
       const [button] = sharedGraphicalTakeoffConfig.customWorkflowToolbarButtons();
 
-      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBe(false);
 
       button.onClick();
-      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeTrue();
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBe(true);
 
       button.onClick();
-      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBe(false);
     });
   });
 });

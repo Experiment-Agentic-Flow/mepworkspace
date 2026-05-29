@@ -43,7 +43,7 @@ describe('DuplicateEstimateComponent', () => {
   describe('component creation', () => {
     it('should create with okDisabled true and no tooltip name when no name is set', () => {
       expect(component).toBeTruthy();
-      expect(component.okDisabled).toBeTrue();
+      expect(component.okDisabled).toBe(true);
       expect(component.toolTipName).toBe('');
       expect(component.estimateItems.length).toBe(0);
     });
@@ -71,11 +71,11 @@ describe('DuplicateEstimateComponent', () => {
 
       expect(component.data).toBe(data);
       expect(component.data.sourceEstimate).toBe(sourceEstimate);
-      expect(component.nameLogic.hasValue).toBeTrue();
+      expect(component.nameLogic.hasValue).toBe(true);
       expect(component.nameLogic.value).toBeTruthy();
       expect(component.data.name).toBe(component.nameLogic.value);
       expect(component.toolTipName).toBe(component.nameLogic.value);
-      expect(component.okDisabled).toBeFalse();
+      expect(component.okDisabled).toBe(false);
     });
 
     it('should preserve default data flag values after init when called with a source estimate', () => {
@@ -84,10 +84,10 @@ describe('DuplicateEstimateComponent', () => {
 
       component.init(data, []);
 
-      expect(data.includeItems).toBeTrue();
-      expect(data.includeTotalsPageItems).toBeTrue();
-      expect(data.clearQuantities).toBeFalse();
-      expect(data.includeWbses).toBeTrue();
+      expect(data.includeItems).toBe(true);
+      expect(data.includeTotalsPageItems).toBe(true);
+      expect(data.clearQuantities).toBe(false);
+      expect(data.includeWbses).toBe(true);
       expect(data.panelHeight).toBe(DuplicateEstimateData.panelHeight);
     });
   });
@@ -98,9 +98,9 @@ describe('DuplicateEstimateComponent', () => {
       data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
       component.init(data, []);
 
-      expect(data.clearQuantities).toBeFalse();
+      expect(data.clearQuantities).toBe(false);
       component.checkBoxClicked(data.clearQuantitiesFieldName);
-      expect(data.clearQuantities).toBeTrue();
+      expect(data.clearQuantities).toBe(true);
     });
 
     it('should toggle includeWbses from true to false when includeWbses field is clicked', () => {
@@ -108,9 +108,9 @@ describe('DuplicateEstimateComponent', () => {
       data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
       component.init(data, []);
 
-      expect(data.includeWbses).toBeTrue();
+      expect(data.includeWbses).toBe(true);
       component.checkBoxClicked(data.includeWbsesFieldName);
-      expect(data.includeWbses).toBeFalse();
+      expect(data.includeWbses).toBe(false);
     });
 
     it('should toggle includeTotalsPageItems from true to false when includeTotalsPageItems field is clicked', () => {
@@ -118,9 +118,9 @@ describe('DuplicateEstimateComponent', () => {
       data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
       component.init(data, []);
 
-      expect(data.includeTotalsPageItems).toBeTrue();
+      expect(data.includeTotalsPageItems).toBe(true);
       component.checkBoxClicked(data.includeTotalsPageItemsFieldName);
-      expect(data.includeTotalsPageItems).toBeFalse();
+      expect(data.includeTotalsPageItems).toBe(false);
     });
 
     it('should set clearQuantities to false when includeItems is toggled off', () => {
@@ -131,8 +131,8 @@ describe('DuplicateEstimateComponent', () => {
 
       component.checkBoxClicked(data.includeItemsFieldName);
 
-      expect(data.includeItems).toBeFalse();
-      expect(data.clearQuantities).toBeFalse();
+      expect(data.includeItems).toBe(false);
+      expect(data.clearQuantities).toBe(false);
     });
 
     it('should not reset clearQuantities when includeItems is toggled back to true', () => {
@@ -143,7 +143,7 @@ describe('DuplicateEstimateComponent', () => {
 
       component.checkBoxClicked(data.includeItemsFieldName);
 
-      expect(data.includeItems).toBeTrue();
+      expect(data.includeItems).toBe(true);
     });
   });
 
@@ -167,7 +167,7 @@ describe('DuplicateEstimateComponent', () => {
       component.init(data, [{ id: '2', name: 'Estimate 2' } as MEPEstimateDto]);
       component.nameLogic.value = 'Estimate 1.1';
 
-      expect(component.nameLogic.validatorBlur()).toBeTrue();
+      expect(component.nameLogic.validatorBlur()).toBe(true);
     });
   });
 });

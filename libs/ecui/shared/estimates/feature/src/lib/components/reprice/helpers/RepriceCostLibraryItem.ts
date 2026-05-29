@@ -1,7 +1,10 @@
 import { Cost, CostDto, CostLibraryItemService, ItemDto, CostLibraryDto, CostCenterDto, CostLibrary } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostItemFlags, CostType, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostItem } from '../../../data/cost-item';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem } from '../../../data/estimate-item';
+import { WbsItem } from '../../../data/WbsItem';
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';

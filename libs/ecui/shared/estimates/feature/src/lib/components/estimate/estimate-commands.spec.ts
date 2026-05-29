@@ -61,10 +61,10 @@ describe('EstimateCommands', () => {
         { keyboardkey: KeyboardEventKey.Delete, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
       ];
 
-      let spy = spyOn(subject.commandRouter, 'execute');
+      let spy = jest.spyOn(subject.commandRouter, 'execute');
 
       all.forEach((entry) => {
-        const preventDefaultSpy = jasmine.createSpy('preventDefault');
+        const preventDefaultSpy = jest.fn();
         let event = { key: entry.keyboardkey, shiftKey: entry.shiftKey, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent;
         subject.gridCommandKeyPressed(event);
         expect(spy).toHaveBeenCalledWith(entry.command, undefined);
@@ -73,7 +73,7 @@ describe('EstimateCommands', () => {
         } else {
           expect(preventDefaultSpy).not.toHaveBeenCalled();
         }
-        spy.calls.reset();
+        spy.mockClear();
       });
     });
   });
@@ -100,13 +100,13 @@ describe('EstimateCommands', () => {
         { buttonId: 'collapseRow', command: SpreadsheetRowCellCommandNames.CollapseRow },
       ];
 
-      spyOnProperty(subject.toolbarHelper, 'items').and.returnValue([new ToolbarItem('combineLikeItems', 'icon', SpreadsheetRowCellCommandNames.CombineLikeItems, false, true)]);
+      jest.spyOn(subject.toolbarHelper, 'items', 'get').mockReturnValue([new ToolbarItem('combineLikeItems', 'icon', SpreadsheetRowCellCommandNames.CombineLikeItems, false, true)]);
 
-      let spy = spyOn(subject.commandRouter, 'execute');
+      let spy = jest.spyOn(subject.commandRouter, 'execute');
       all.forEach((spydataEntry) => {
         subject.onToolbarButton(spydataEntry.buttonId, undefined);
         expect(spy).toHaveBeenCalledWith(spydataEntry.command, { spinnerController: undefined });
-        spy.calls.reset();
+        spy.mockClear();
       })
     });
   });
