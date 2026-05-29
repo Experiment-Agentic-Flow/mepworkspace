@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FileBoundingBoxResult, FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/drawings/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
@@ -28,51 +28,68 @@ describe('DrawingTextSearchService', () => {
   });
 
   describe('searchDrawing', () => {
-    it('should return matching results when the query matches mock text lines', () => {
+    let httpTesting: HttpTestingController;
+
+    beforeEach(() => {
+      httpTesting = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => {
+      httpTesting.verify();
+    });
+
+    it('should send a GET request to /text-lines/bounding-boxes with fileKey and query params', () => {
+      // Arrange & Act
+      subject.searchDrawing(fileKey, 'panel').subscribe();
+
+      // Assert
+      const req = httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/bounding-boxes`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.params.get('fileKey')).toBe(fileKey);
+      expect(req.request.params.get('query')).toBe('panel');
+      req.flush([]);
+    });
+
+    it('should return results from the HTTP response', () => {
       // Arrange
-      const query = 'panel';
+      const mockResponse: FileTextSearchResult[] = [
+        { fileKey, boundingBox: [10, 12, 110, 32] },
+        { fileKey, boundingBox: [100, 800, 160, 830] },
+      ];
       let results: FileTextSearchResult[] | undefined;
 
       // Act
-      subject.searchDrawing(fileKey, query).subscribe((r) => (results = r));
-
-      // Assert — Panel TL-1, PANEL (DWG-001), Panel HP-1A, PANEL (DWG-002),
-      //           Main Distribution Panel, Panel Board PB-3, Panel Access Door, Panel FP-4
-      expect(results).toBeDefined();
-      expect(results!.length).toBe(8);
-    });
-
-    it('should match in a case-insensitive manner', () => {
-      // Arrange
-      let upperResults: FileTextSearchResult[] | undefined;
-      let lowerResults: FileTextSearchResult[] | undefined;
-
-      // Act
-      subject.searchDrawing(fileKey, 'PANEL').subscribe((r) => (upperResults = r));
-      subject.searchDrawing(fileKey, 'panel').subscribe((r) => (lowerResults = r));
+      subject.searchDrawing(fileKey, 'hvac').subscribe((r) => (results = r));
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/bounding-boxes`).flush(mockResponse);
 
       // Assert
-      expect(upperResults!.length).toBe(lowerResults!.length);
+      expect(results).toEqual(mockResponse);
     });
 
     it('should include the provided fileKey in every result', () => {
       // Arrange
+      const mockResponse: FileTextSearchResult[] = [
+        { fileKey, boundingBox: [100, 1400, 280, 1430] },
+        { fileKey, boundingBox: [100, 1800, 280, 1830] },
+      ];
       let results: FileTextSearchResult[] | undefined;
 
       // Act
       subject.searchDrawing(fileKey, 'duct').subscribe((r) => (results = r));
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/bounding-boxes`).flush(mockResponse);
 
       // Assert
       expect(results!.length).toBeGreaterThan(0);
       results!.forEach((r) => expect(r.fileKey).toBe(fileKey));
     });
 
-    it('should return an empty array when no mock text line matches the query', () => {
+    it('should return an empty array when the HTTP response is empty', () => {
       // Arrange
       let results: FileTextSearchResult[] | undefined;
 
       // Act
       subject.searchDrawing(fileKey, 'zzz-no-match').subscribe((r) => (results = r));
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/bounding-boxes`).flush([]);
 
       // Assert
       expect(results).toEqual([]);
@@ -80,10 +97,15 @@ describe('DrawingTextSearchService', () => {
 
     it('should return results with a valid boundingBox tuple for every match', () => {
       // Arrange
+      const mockResponse: FileTextSearchResult[] = [
+        { fileKey, boundingBox: [100, 800, 160, 830] },
+        { fileKey, boundingBox: [400, 800, 530, 830] },
+      ];
       let results: FileTextSearchResult[] | undefined;
 
       // Act
       subject.searchDrawing(fileKey, 'hvac').subscribe((r) => (results = r));
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/bounding-boxes`).flush(mockResponse);
 
       // Assert
       expect(results!.length).toBeGreaterThan(0);
