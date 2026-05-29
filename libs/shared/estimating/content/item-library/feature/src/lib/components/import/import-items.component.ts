@@ -2,7 +2,7 @@ import {
   Component,
   computed,
   EventEmitter,
-  Inject,
+  inject,
   Input,
   input,
   OnChanges,
@@ -33,6 +33,10 @@ export class ImportItemsComponent implements OnChanges {
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
+  private readonly importItemFacade = inject(ImportItemsFacade);
+  private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
+  private readonly translocoService = inject(TranslocoService);
+
   selectedFile: Signal<UploadFile>;
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
@@ -49,9 +53,13 @@ export class ImportItemsComponent implements OnChanges {
   showColumnsMapping = false;
   invalidMappingKeys = new Set<string>();
   csvFileHeaderOptions: { label: string; value: string | null; isDefault: boolean; disabled: boolean }[] = [];
-  readonly mepColumns: { key: string; required: boolean }[] = [
+  readonly mepColumns: { key: string; required: boolean; levelFolder?: boolean }[] = [
+    { key: 'topLevelFolder', required: true, levelFolder: true },
+    { key: 'secondLevelFolder', required: false, levelFolder: true },
+    { key: 'thirdLevelFolder', required: false, levelFolder: true },
     { key: 'catalogueNumber', required: false },
     { key: 'itemDescription', required: true },
+    { key: 'takeoffType', required: true },
     { key: 'size', required: false },
     { key: 'material', required: false },
     { key: 'itemType', required: false },
@@ -67,17 +75,15 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'NECA 2', required: false },
     { key: 'NECA 3', required: false },
     { key: 'laborUnit', required: false },
-    { key: 'takeoffBase', required: true },
     { key: 'priceCode', required: false },
   ];
 
+  readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
+  readonly regularColumns = this.mepColumns.filter((c) => !c.levelFolder);
+
   columnMappings: Record<string, string> = {};
 
-  constructor(
-    private importItemFacade: ImportItemsFacade,
-    @Inject(IMPORT_ITEMS_EXPORT_TOOL_LINK) private exportToolLink: string,
-    private translocoService: TranslocoService
-  ) {
+  constructor() {
     this.isFileProcessing = computed(
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
     );

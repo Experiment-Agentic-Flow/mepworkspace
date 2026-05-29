@@ -60,6 +60,15 @@
     "panelTitle": "Takeoff Specialized Assembly",
     "workBreakdownTitle": "Work Breakdowns"
   },
+  "stageItemDetailStage": {
+    "back": "Back",
+    "count": "Count",
+    "length": "Length",
+    "countPlaceholder": "Enter Count",
+    "lengthPlaceholder": "Enter Length",
+    "runsToFill": "Number of runs to fill",
+    "add": "Add"
+  },
   "assemblyTotalPricingAndLabor": {
     "title": "Pricing and Labor",
     "totalPrice": "Total Price",

@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { WBSITEMS_FEATURE_KEY, WbsItemsState } from './wbs-items.reducer';
+import { WBSITEMS_FEATURE_KEY, WbsItemsState } from './wbs-items-state.interface';
 
 // Lookup the 'WbsItems' feature state managed by NgRx
 const getWbsItemsState = createFeatureSelector<WbsItemsState>(WBSITEMS_FEATURE_KEY);

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
@@ -17,7 +17,10 @@ import { filter, first, takeUntil } from 'rxjs/operators';
   standalone: true,
   imports: [CommonModule, FormsModule, NgSelectModule, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
 })
-export class MepCustomerComponent implements OnInit, OnDestroy {
+export class MepCustomerComponent implements OnDestroy {
+  private readonly customerFacade = inject(CustomerFacade);
+  private readonly licenseFacade = inject(LicenseFacade);
+
   selectedCustomer: Customer;
   customers: Customer[];
   customers$ = this.customerFacade.allCustomer$;
@@ -27,10 +30,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   mousedownEvent = new Event('mousedown');
   unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
-  ) {
+  constructor() {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.customerFacade.allCustomer$
@@ -54,8 +54,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((currentCustomer) => (this.previousCustomer = currentCustomer));
   }
-
-  ngOnInit() {}
 
   onValueChanged(e) {
     this.selectedCustomer = e;

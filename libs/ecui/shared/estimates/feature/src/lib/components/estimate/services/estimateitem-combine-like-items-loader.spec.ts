@@ -1,14 +1,14 @@
-import { CostType } from '../../../data/CostType';
-import { Estimate } from '../../../data/Estimate';
+import { CostType } from '../../../data/cost-type';
+import { Estimate } from '../../../data/estimate';
 import { EstimateItemCombineLikeItemsLoader } from './estimateitem-combine-like-items-loader';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem } from '../../../data/EstimateItem';
+import { EstimateItem } from '../../../data/estimate-item';
 import { WbsHierarchy, WbsType } from '../../../data/wbs-hierarchy-type-item';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateItemCombineLikeItemsLoader', () => {
   describe('loadCombineLikeItemsInfo', () => {
-    it('should return results when loading combine like items info', () => {
+    it('should populate criteriaFieldInfos copyIfIdenticalFieldNames prefixedFieldName and prefixTemplate when estimate has material labor and equipment cost types with one wbs type', () => {
       const estimate = new Estimate('1', 'test est');
       const costTypeMaterial = new CostType(estimate, 'mat', 'Material', 'Material');
       const costTypeLabor = new CostType(estimate, 'lab', 'Labor', 'Labor');
@@ -32,28 +32,58 @@ describe('EstimateItemCombineLikeItemsLoader', () => {
 
       EstimateItemCombineLikeItemsLoader.loadCombineLikeItemsInfo(estimate, combineLikeItemsInfo);
 
-      expect(combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof('description'))).toBeTruthy();
-      expect(combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof('takeoffUnit'))).toBeTruthy();
-      expect(combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.unit')).toBeTruthy();
+      // criteriaFieldInfos: description, takeoffUnit, Material.unit
+      expect(combineLikeItemsInfo.criteriaFieldInfos.length).toBe(3);
 
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('wbsItemsByCode') + '.UniFormat#1')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Labor.code')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Labor.rate')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Labor.rateAdjusted')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Equipment.code')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Equipment.rate')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Equipment.rateAdjusted')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.rate')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.rateAdjusted')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.quantity')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.quantityAdjusted')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.conversion')).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('code'))).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('keyQuantityType'))).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('partNumber'))).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('priceCode'))).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('imageName'))).toBeTruthy();
-      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.find((fieldName) => fieldName === EstimateItem.nameof('formulaId'))).toBeTruthy();
+      const descriptionField = combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof('description'));
+      expect(descriptionField).toBeTruthy();
+      expect(descriptionField!.fieldDisplayName).toBe('Description');
+
+      const takeoffUnitField = combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof('takeoffUnit'));
+      expect(takeoffUnitField).toBeTruthy();
+      expect(takeoffUnitField!.fieldDisplayName).toBe('Unit');
+
+      const materialUnitField = combineLikeItemsInfo.criteriaFieldInfos.find((fi) => fi.fieldName === EstimateItem.nameof('costItemsByCode') + '.Material.unit');
+      expect(materialUnitField).toBeTruthy();
+      expect(materialUnitField!.fieldDisplayName).toBe('unit');
+
+      // copyIfIdenticalFieldNames: 6 base + 1 wbs + 5 labor + 5 equipment + 8 material = 25
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames.length).toBe(25);
+
+      // wbs type field
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('wbsItemsByCode') + '.UniFormat#1');
+
+      // base estimate item fields
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('code'));
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('keyQuantityType'));
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('partNumber'));
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('priceCode'));
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('imageName'));
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('formulaId'));
+
+      // labor cost type fields
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Labor.code');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Labor.rate');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Labor.rateAdjusted');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Labor.quantityAdjustment');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Labor.costAdjustment');
+
+      // equipment cost type fields
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Equipment.code');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Equipment.rate');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Equipment.rateAdjusted');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Equipment.quantityAdjustment');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Equipment.costAdjustment');
+
+      // material cost type fields
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.rate');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.rateAdjusted');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.quantity');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.quantityAdjusted');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.conversion');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.unit');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.quantityAdjustment');
+      expect(combineLikeItemsInfo.copyIfIdenticalFieldNames).toContain(EstimateItem.nameof('costItemsByCode') + '.Material.costAdjustment');
 
       expect(combineLikeItemsInfo.prefixedFieldName).toBe(EstimateItem.nameof('description'));
       expect(combineLikeItemsInfo.prefixTemplate).toBe('[2x]');

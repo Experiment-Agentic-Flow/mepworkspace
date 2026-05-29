@@ -2,6 +2,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import {
+  CreateExportError,
   Export,
   ExportFileStatus,
   FieldSet,
@@ -19,6 +20,7 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   loaded: boolean;
   error?: string | null;
   exports: Export[];
+  createExportError?: CreateExportError | null;
   publicationTypes: PublicationType[] | null;
   manufacturers: Manufacturer[] | null;
   formats: Format[] | null;
@@ -41,6 +43,7 @@ export const fileGenerationAdapter: EntityAdapter<FileGenerationEntity> = create
 export const initialFileGenerationState: FileGenerationState = fileGenerationAdapter.getInitialState({
   loaded: false,
   exports: null,
+  createExportError: null,
   publicationTypes: null,
   manufacturers: null,
   formats: null,
@@ -114,7 +117,7 @@ const reducer = createReducer(
   on(FileGenerationActions.createExport, (state) => ({
     ...state,
     createdExportId: null,
-    error: null,
+    createExportError: null,
   })),
   on(FileGenerationActions.createExportSuccess, (state, { response }) => ({
     ...state,
@@ -123,7 +126,12 @@ const reducer = createReducer(
   on(FileGenerationActions.createExportFailure, (state, { error }) => ({
     ...state,
     createdExportId: null,
-    error,
+    createExportError: error,
+  })),
+
+  on(FileGenerationActions.resetCreateExportError, (state) => ({
+    ...state,
+    createExportError: null,
   })),
 
   on(FileGenerationActions.deleteExport, (state) => ({

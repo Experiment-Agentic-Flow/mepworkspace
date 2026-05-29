@@ -1,4 +1,5 @@
-import { AttributeComponent, Breadcrumb } from "./attribute.component";
+import { AttributeComponent } from "./attribute.component";
+import { Breadcrumb } from "./breadcrumb";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { WbsAttribute } from "../models/wbs-attribute";
 import { FormsModule } from "@angular/forms";
@@ -256,25 +257,24 @@ describe('AttributeComponent', () => {
   });
 
   describe('title', () => {
-    it('should get title', () => {
-      expect(component.title === "test1").toBeTruthy();
+    it('should display hierarchy name only when no wbs selected, and show assigned wbs when fully selected', () => {
+      expect(component.title).toBe("test1");
 
-      //click your heels together three times and say 'there's no place like home'
       component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
       component.clickWbs(1);
       component.clickWbs(1);
-      expect(component.title === "test1: > W11 WBS 11").toBeTruthy();
+      expect(component.title).toBe("test1: > W11 WBS 11");
 
       component.clickWbs(1);
-      expect(component.title === "test1: > W11 WBS 11").toBeTruthy();
+      expect(component.title).toBe("test1: > W11 WBS 11");
 
       component.clickWbs(2);
-      expect(component.title === "test1: > W12 WBS 12").toBeTruthy();
+      expect(component.title).toBe("test1: > W12 WBS 12");
     });
   });
 
   describe('codeAndNameText', () => {
-    it('should codeAndNameText', () => {
+    it('should return code and name concatenated when both provided, or just the one that is present', () => {
       expect(component.codeAndNameText("a", "b")).toBe("a b");
       expect(component.codeAndNameText("", "b")).toBe("b");
       expect(component.codeAndNameText("a", "")).toBe("a");
@@ -282,24 +282,29 @@ describe('AttributeComponent', () => {
   });
 
   describe('doFilterList', () => {
-    it('should filter the list', () => {
+    it('should filter the list to matching items when search text is provided', () => {
       expect(component.attribute.wbsItemsList.length).toBe(3);
 
       component.filterText = "W1";
       component.onKeyUpTextEdit(null);
       expect(component.attribute.drilledWbsItems).toBeTruthy();
       expect(component.attribute.wbsItemsList.length).toBe(1);
+      expect(component.attribute.wbsItemsList[0].code).toBe('W1');
 
       setupComponentSimpleThreeLevel();
       component.doFilterList("W");
       expect(component.attribute.wbsItemsList.length).toBe(1);
+      expect(component.attribute.wbsItemsList[0].code).toBe('W1');
     });
   });
 
   describe('clickWbs', () => {
-    it('should get breadcrumb', () => {
+    it('should get breadcrumb with correct text and level when drilling down one level', () => {
       component.clickWbs(1);
       expect(component.breadcrumbs.length).toBe(1);
+      expect(component.breadcrumbs[0].text).toBe('W1 WBS 1');
+      expect(component.breadcrumbs[0].level).toBe(0);
+      expect(component.breadcrumbs[0].wbsItem.id).toBe('1');
     });
 
     it('should select wbs item', () => {
@@ -354,7 +359,7 @@ describe('AttributeComponent', () => {
       component.setSelectedTakeoffItems(undefined);
     });
 
-    it('should unselect (unassign) wbs item', () => {
+    it('should unselect wbs item and reset all state to top level when clicking index 0', () => {
       const takeoffItems: AddEstimateTakeoffItem[] = [];
       const takeoffItem = new AddEstimateTakeoffItem();
       takeoffItem.workBreakDownIds = {};
@@ -373,24 +378,36 @@ describe('AttributeComponent', () => {
 
       component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(0);
+      expect(component.filterText).toBe('');
+      expect(component.breadcrumbs.length).toBe(0);
+      expect(component.dropdownVisible).toBeTrue();
+      expect(component.attribute.wbsItemsList.length).toBe(3);
     });
 
-    it('should drill down', () => {
+    it('should drill down and load sorted children when top-level wbs is selected', () => {
       component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
+      expect(component.attribute.drilledWbsItems[0].code).toBe('W1');
       expect(component.attribute.wbsItemsList.length).toBe(2);
+      expect(component.attribute.wbsItemsList[0].code).toBe('W11');
+      expect(component.attribute.wbsItemsList[1].code).toBe('W12');
+      expect(component.dropdownVisible).toBeTrue();
+      expect(component.filterText).toBe('');
     });
 
-    it('should select bottom level', () => {
+    it('should select bottom level and hide dropdown when selecting last hierarchy level', () => {
       component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
       component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
+      expect(component.dropdownVisible).toBeFalse();
+      expect(component.filterText).toBe('W11 WBS 11');
+      expect(component.attribute.expanded).toBeFalse();
     });
 
-    it('should stay at bottom level when click again', () => {
+    it('should stay at bottom level and update filterText when clicking a different bottom-level item', () => {
       component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
@@ -401,6 +418,7 @@ describe('AttributeComponent', () => {
       expect(component.attribute.drilledWbsItems[component.attribute.drilledWbsItems.length - 1].code).toBe("W12");
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
+      expect(component.filterText).toBe('W12 WBS 12');
     });
 
     it("should display selected takeoff item's (assembly) wbs assignment", () => {
@@ -426,25 +444,19 @@ describe('AttributeComponent', () => {
   });
 
   describe('clickBreadcrumb', () => {
-    it('should click breadcrumb', () => {
-
-      component.clickWbs(1);
-      component.clickWbs(1);
+    it('should reset drilled items and load top-level list when clicking first breadcrumb', () => {
+      component.clickWbs(1); // drill into W1, adds breadcrumb
       expect(component.breadcrumbs.length).toBe(1);
+      expect(component.attribute.wbsItemsList.length).toBe(2); // children of W1
+
       component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
-      component.clickBreadcrumb(1);
-
-      const takeoffItems: AddEstimateTakeoffItem[] = [];
-      const takeoffItem = new AddEstimateTakeoffItem();
-      takeoffItem.workBreakDownIds = { '1': 'wbs' };
-
-      takeoffItem.isRowSelected = true;
-      takeoffItem.id = '1';
-      takeoffItems.push(takeoffItem);
-      component.setSelectedTakeoffItems(takeoffItems);
-
       component.clickBreadcrumb(0);
+
       expect(component.breadcrumbs.length).toBe(0);
+      expect(component.attribute.drilledWbsItems.length).toBe(0);
+      expect(component.attribute.wbsItemsList.length).toBe(3); // back to all top-level items
+      expect(component.filterText).toBe('');
+      expect(component.dropdownVisible).toBeTrue();
     });
 
     it('should click second level breadcrumb in three level wbs', () => {
@@ -457,6 +469,9 @@ describe('AttributeComponent', () => {
       component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
       component.clickBreadcrumb(1);
       expect(component.breadcrumbs.length).toBe(1);
+      expect(component.attribute.drilledWbsItems.length).toBe(1);
+      expect(component.filterText).toBe('');
+      expect(component.dropdownVisible).toBeTrue();
 
       const takeoffItems: AddEstimateTakeoffItem[] = [];
       const takeoffItem = new AddEstimateTakeoffItem();
@@ -487,7 +502,10 @@ describe('AttributeComponent', () => {
   });
 
   describe('clickTitle', () => {
-    it('should expand and collapse', () => {
+    it('should expand and collapse attribute and emit respective events when title is clicked', () => {
+      const expandSpy = spyOn(component.expandAttributeEvent, 'emit');
+      const collapseSpy = spyOn(component.collapseAttributeEvent, 'emit');
+
       component.clickTitle();
 
       component.attribute.expanded = false;
@@ -499,33 +517,47 @@ describe('AttributeComponent', () => {
 
       component.clickTitle();
       expect(component.attribute.expanded).toBeTruthy();
+      expect(expandSpy).toHaveBeenCalledWith(component.attribute.wbsHierarchy.id);
       component.clickTitle();
       expect(component.attribute.expanded).toBeFalsy();
+      expect(collapseSpy).toHaveBeenCalled();
     });
   });
 
   describe('removeAttribute', () => {
-    it('on remove Attribute', () => {
+    it('should emit removeAttributeEvent with hierarchy id and call preventDefault and stopPropagation when called', () => {
       let spy = spyOn(component.removeAttributeEvent, 'emit');
-      let event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
+      let event = {
+        preventDefault: jasmine.createSpy('preventDefault'),
+        stopPropagation: jasmine.createSpy('stopPropagation')
+      } as unknown as MouseEvent;
       component.removeAttribute(event);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.attribute.wbsHierarchy.id);
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
     });
   });
 
   describe('keyUpTrashcan', () => {
-    it('should remove attribute', () => {
-      let event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      component.keyUpTrashcan(event);
+    it('should emit removeAttributeEvent when Enter or Space key is pressed but not for other keys', () => {
+      const spy = spyOn(component.removeAttributeEvent, 'emit');
 
-      event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      component.keyUpTrashcan(event);
-      expect(component.attribute.expanded).toBeFalsy();
+      const deleteEvent = { key: KeyboardEventKey.Delete } as KeyboardEvent;
+      component.keyUpTrashcan(deleteEvent);
+      expect(spy).not.toHaveBeenCalled();
+
+      const spaceEvent = { key: KeyboardEventKey.Space } as KeyboardEvent;
+      component.keyUpTrashcan(spaceEvent);
+      expect(spy).toHaveBeenCalledWith(component.attribute.wbsHierarchy.id);
+
+      const enterEvent = { key: KeyboardEventKey.Enter } as KeyboardEvent;
+      component.keyUpTrashcan(enterEvent);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('keyUpAttribute', () => {
-    it('should keyboard expand collapse', () => {
+    it('should toggle attribute expanded state when Enter or Space key is pressed', () => {
       let event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.keyUpAttribute(event);
       expect(component.attribute.expanded).toBeTruthy();
@@ -544,25 +576,39 @@ describe('AttributeComponent', () => {
   });
 
   describe('keyUpDropdownExpandCollapse', () => {
-    it('should keyboard dropdown', () => {
-      expect(component.dropdownVisible).toBeTruthy();
-      let event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      component.keyUpDropdownExpandCollapse(event);
+    it('should toggle dropdown visibility when Space or Enter key is pressed but not for other keys', () => {
+      expect(component.dropdownVisible).toBeTrue();
+      const deleteEvent = { key: KeyboardEventKey.Delete } as KeyboardEvent;
+      component.keyUpDropdownExpandCollapse(deleteEvent);
+      expect(component.dropdownVisible).toBeTrue();
 
-      event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      component.keyUpDropdownExpandCollapse(event);
-      expect(component.dropdownVisible).toBeFalsy();
+      const spaceEvent = { key: KeyboardEventKey.Space } as KeyboardEvent;
+      component.keyUpDropdownExpandCollapse(spaceEvent);
+      expect(component.dropdownVisible).toBeFalse();
+
+      component.keyUpDropdownExpandCollapse(spaceEvent);
+      expect(component.dropdownVisible).toBeTrue();
     });
   });
 
   describe('onKeyUpTextEdit', () => {
-    it('should arrowdown expand', () => {
+    it('should keep dropdown visible when ArrowDown key is pressed and filter list on other non-navigation keys', () => {
+      component.dropdownVisible = false;
       let event = { key: KeyboardEventKey.Shift, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.onKeyUpTextEdit(event);
+      expect(component.dropdownVisible).toBeFalse();
 
       event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.onKeyUpTextEdit(event);
-      expect(component.dropdownVisible).toBeTruthy();
+      expect(component.dropdownVisible).toBeTrue();
+
+      component.dropdownVisible = false;
+      component.filterText = 'W1';
+      event = { key: 'a', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      component.onKeyUpTextEdit(event);
+      expect(component.dropdownVisible).toBeTrue();
+      expect(component.attribute.wbsItemsList.length).toBe(1);
+      expect(component.attribute.wbsItemsList[0].code).toBe('W1');
     });
   });
 
@@ -620,31 +666,49 @@ describe('AttributeComponent', () => {
   });
 
   describe('wbsItemUpdated', () => {
-    it('should wbsItemUpdated', () => {
+    it('should not rebuild breadcrumbs when wbsItem patch has no name or code change', () => {
       setupComponent();
-      let update = {wbsItem: component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch() };
-      let spy = spyOn(component, "wbsItemNameOrCodeChanged");
+      const wbsItem = component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0];
+      const breadcrumb = new Breadcrumb();
+      breadcrumb.wbsItem = wbsItem;
+      breadcrumb.level = 0;
+      breadcrumb.text = 'ORIGINAL TEXT';
+      component.breadcrumbs = [breadcrumb];
+
+      const update = { wbsItem, patch: new JsonPatch() };
       component.wbsItemUpdated(update);
-      expect(spy).not.toHaveBeenCalled();
+      expect(component.breadcrumbs[0].text).toBe('ORIGINAL TEXT');
     });
 
-    it('should wbsItemUpdated 2', () => {
+    it('should rebuild breadcrumb texts when name patch is applied to wbsItem', () => {
       setupComponent();
-      let update = {wbsItem: component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch() };
-      let spy = spyOn(component, "wbsItemNameOrCodeChanged");
-      update.patch.replace("name", "hello");
+      const wbsItem = component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0];
+      const breadcrumb = new Breadcrumb();
+      breadcrumb.wbsItem = wbsItem;
+      breadcrumb.level = 0;
+      breadcrumb.text = 'ORIGINAL TEXT';
+      component.breadcrumbs = [breadcrumb];
+
+      const update = { wbsItem, patch: new JsonPatch() };
+      update.patch.replace('name', 'hello');
       component.wbsItemUpdated(update);
-      expect(spy).toHaveBeenCalled();
+      expect(wbsItem.name).toBe('hello');
+      expect(component.breadcrumbs[0].text).toBe('W1 hello');
     });
   });
 
   describe('wbsTypeOrHierachyNamedChanged', () => {
-    it('should wbsTypeOrHierachyNamedChanged', () => {
+    it('should update hierarchy name when hierarchy id matches, update wbs type name when type id matches, and ignore unknown ids', () => {
       setupComponent();
-      component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.id, "new name");
-      component.wbsTypeOrHierachyNamedChanged("~abc~", "new name");
-      component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.wbsTypes[0].id, "new name");
-      expect(component.attribute.wbsHierarchy.name).toBe("new name");
+      component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.id, "new hierarchy name");
+      expect(component.attribute.wbsHierarchy.name).toBe("new hierarchy name");
+
+      const originalTypeName = component.attribute.wbsHierarchy.wbsTypes[0].name;
+      component.wbsTypeOrHierachyNamedChanged("~abc~", "should not change");
+      expect(component.attribute.wbsHierarchy.wbsTypes[0].name).toBe(originalTypeName);
+
+      component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.wbsTypes[0].id, "new type name");
+      expect(component.attribute.wbsHierarchy.wbsTypes[0].name).toBe("new type name");
     });
   });
 
@@ -661,8 +725,17 @@ describe('AttributeComponent', () => {
   });
 
   describe('findFirstCompletePath', () => {
-    it('should find First Complete Path', () => {
+    it('should return the complete path array when one exists and return undefined when no path exists', () => {
       setupComponentSimpleThreeLevel();
+
+      const level1Wbs = component.allWbsItems.find(w => w.id === '1'); // W1
+      const result = component.findFirstCompletePath(level1Wbs);
+      expect(result).toBeDefined();
+      expect(result.length).toBe(3);
+      expect(result[0].id).toBe('1'); // W1 (top)
+      expect(result[2].id).toBe('3'); // W111 (bottom)
+
+      // override to test no-path case
       const wbsHierarchy = new WbsHierarchy();
       const wbsType = new WbsType();
       const wbs = new WbsItem();
@@ -672,7 +745,6 @@ describe('AttributeComponent', () => {
       wbsType.wbsHierarchy = wbsHierarchy;
       wbsHierarchy.wbsTypes = [wbsType];
 
-      //wbs.workBreakDownTypeId = '1';
       component.allWbsItems = [];
 
       expect(component.findFirstCompletePath(wbs)).toBeUndefined();

@@ -14,7 +14,7 @@ import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcwor
 import { FieldInfoHeaderMode, FieldInfoSelectionMode } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepriceMode } from './helpers/reprice-mode';
-import { RepriceDetails } from './helpers/RepriceEstimateItem';
+import { RepriceDetails } from './helpers/reprice-details';
 import { TranslocoService } from "@jsverse/transloco";
 import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
 

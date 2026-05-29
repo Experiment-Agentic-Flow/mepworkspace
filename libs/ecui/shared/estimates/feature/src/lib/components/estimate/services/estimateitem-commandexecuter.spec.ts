@@ -10,16 +10,18 @@ import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { of, ReplaySubject, throwError } from 'rxjs';
-import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
-import { RepriceDetails } from '../../reprice/helpers/RepriceEstimateItem';
-import { Estimate } from '../../../data/Estimate';
+import { EstimateItem, EstimateItemGroupRow } from '../../../data/estimate-item';
+import { RepriceEstimateItem } from '../../reprice/helpers/reprice-estimate-item';
+import { RepriceDetails } from '../../reprice/helpers/reprice-details';
+import { Estimate } from '../../../data/estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../../services/estimate-data-access';
+import { EstimateChangeNotifier } from '../../../services/estimate-change-notifier.service';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type-item';
-import { CostType } from '../../../data/CostType';
+import { CostType } from '../../../data/cost-type';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -28,7 +30,7 @@ import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 describe('EstimateItemCommandExecuter', () => {
-  let commandRouter = new CommandRouter();
+  let commandRouter: CommandRouter;
   let subject: EstimateItemCommandExecuter;
   let viewState: ViewState;
   let adapters: ModalAdapter[];
@@ -141,6 +143,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   beforeEach(() => {
+    commandRouter = new CommandRouter();
     translation = TestBed.inject(TranslocoService);
 
     viewState = new ViewState();
@@ -196,7 +199,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('executeEstimateItemExplorer', () => {
-    it("should query and execute Estimate Item Explorer", () => {
+    it("should open estimate item explorer modal and return true when valid estimate item row is selected", () => {
       expect(subject.executeEstimateItemExplorer('test')).toBeFalsy();
 
       let row = new ViewRow();
@@ -257,7 +260,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('queryEstimateItemExplorer', () => {
-    it('should hide EstimateItemExplorer in totals view', () => {
+    it('should hide EstimateItemExplorer when in totals page view', () => {
       const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
       const state = new CommandState(undefined,undefined,true)
@@ -268,7 +271,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('executeRepriceEstimateItem', () => {
-    it("should query and execute Reprice Estimate Item", () => {
+    it("should open reprice modal and return true when valid estimate item row is selected", () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -326,15 +329,12 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
   
       viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-  
-      spyOn(subject,'queryRepriceEstimateItem').and.returnValue(false);
       expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
       });
   });
 
   describe('executeRepriceCostLibraryItem', () => {
-    it("should query and execute Reprice CL Item", () => {
+    it("should open cost library reprice modal and return true when valid estimate item row is selected", () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -389,16 +389,13 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
 
       viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
-
-      spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
       expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
       });
     });
   });
 
   describe('queryUpdateEstimateItemsFromLinkedMeasurements', () => {
-    it('should return true when a single estimate item row is selected', () => {
+    it('should return true when a single estimate item row is selected and is not a linked measurement', () => {
       let row = new ViewRow();
       const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
       row.dataItem = estimateItem;
@@ -428,45 +425,51 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('getUserSettingsRepriceFields', () => {
-    it('should get User AppData reprice fields', () => {
+    it('should return reprice fields from user settings when fields exist', () => {
       let selectedFields: string[] = ['hello'];
       const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
         of(selectedFields)
       );
 
+      let result: string[];
       subject.getUserSettingsRepriceFields().subscribe((fields) => {
-        expect(spy).toHaveBeenCalled();
-        expect(fields.length).toBe(selectedFields.length);
-        expect(fields[0]).toBe('hello');
+        result = fields;
       });
+
+      expect(spy).toHaveBeenCalledWith('reprice', 'selectedEstimateItemFieldNames');
+      expect(result.length).toBe(selectedFields.length);
+      expect(result[0]).toBe('hello');
     });
 
-    it('should get User AppData reprice fields as empty array when undefined', () => {
+    it('should return empty array when user settings reprice fields are undefined', () => {
       let selectedFields: string[] = undefined;
       const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
         of(selectedFields)
       );
 
+      let result: string[];
       subject.getUserSettingsRepriceFields().subscribe((fields) => {
-        expect(spy).toHaveBeenCalled();
-        expect(fields.length).toBe(0);
+        result = fields;
       });
+
+      expect(spy).toHaveBeenCalledWith('reprice', 'selectedEstimateItemFieldNames');
+      expect(result.length).toBe(0);
     });
   });
 
   describe('saveUserSettingsRepriceFields', () => {
-    it('should save repricing fields ', () => {
+    it('should save repricing fields when fields are provided', () => {
       let selectedFields: string[] = ['hello'];
       const spy = spyOn(userAppSettingManagerStub, 'setSettingByKeys').and.callThrough();
 
       subject.saveUserSettingsRepriceFields(selectedFields);
 
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(['hello'], 'reprice', 'selectedEstimateItemFieldNames');
     });
   });
 
   describe('executeChooseBox', () => {
-    it("should query and execute ChooseBox", () => {
+    it("should open choose box modal and return true when chooseable wbs column is selected", () => {
       const estimate = new Estimate('eid');
       const adapter = adapters.find(a =>a.id == "chooseBox");
       let wbsHierarchyVM = WbsHierarchyVM.createSimpleHierarchy("wbstest", 1);
@@ -520,7 +523,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('executeChooseCrew', () => {
-    it("should query and execute ChooseCrew", () => {
+    it("should open choose crew modal and return true when labor cost item column is selected", () => {
       const estimate = new Estimate('eid');
       const adapter = adapters.find(a =>a.id == "chooseCrew");
       let costType = new CostType(estimate, "costtypeId1", "Labor", "labor");

@@ -27,7 +27,11 @@ export function resolveCpcDisplayText(rowData: any, translocoService: TranslocoS
   if (cpcValue.separateConductor?.isUsed) {
     displayText += translocoService.translate('bulkedit.cable.cpc.separate');
     if (cpcValue.separateConductor?.isAuto) {
-      displayText += ` (${translocoService.translate('bulkedit.cable.cpc.auto')})`;
+      const autoLabel = translocoService.translate('bulkedit.common.auto');
+      const calculatedSize = rowData.calculatedSeparateCpcSizeDisplay as string | null | undefined;
+      displayText += calculatedSize
+        ? ` (${autoLabel} ${calculatedSize})`
+        : ` (${autoLabel})`;
     } else {
         const sizeValue = cpcDisplayName?.separateConductorSizeDisplayName;
       if (sizeValue) {

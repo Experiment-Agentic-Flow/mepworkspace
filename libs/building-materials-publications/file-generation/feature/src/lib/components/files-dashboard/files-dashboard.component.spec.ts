@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
+import { format as formatDate } from 'date-fns';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { Export, ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -13,6 +14,11 @@ import { FilesDashboardComponent } from './files-dashboard.component';
 
 const MockFilesGrid = MockComponent(FilesGridComponent);
 const MockGenerateFileButton = MockComponent(GenerateFileButtonComponent);
+
+jest.mock('date-fns', () => ({
+  ...jest.requireActual('date-fns'),
+  format: jest.fn(),
+}));
 
 const mockExport: Export = {
   id: 'export-1',
@@ -53,6 +59,7 @@ describe('FilesDashboardComponent', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    (formatDate as jest.Mock).mockReturnValue('Jan 1 2000 12:00 AM');
     MockInstance(FilesGridComponent, 'isFilterSortingApplied', signal(false));
 
     fileGenerationFacadeMock = {
@@ -92,6 +99,13 @@ describe('FilesDashboardComponent', () => {
     it('should call getExports when initialized', () => {
       createComponent();
       expect(fileGenerationFacadeMock.getExports).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set exportFiles when getExports emits null', () => {
+      fileGenerationFacadeMock.getExports$ = new BehaviorSubject<Export[]>(null).asObservable();
+      createComponent();
+
+      expect(component.exportFiles()).toBeNull();
     });
   });
 
@@ -247,6 +261,51 @@ describe('FilesDashboardComponent', () => {
       component.openGenerateNewFileWizard();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/file-generation/wizard']);
+    });
+  });
+
+  describe('mapExportFiles', () => {
+    it('should format createdAt when it is truthy', () => {
+      (formatDate as jest.Mock).mockReturnValue('May 1 2026 03:00 PM');
+      fileGenerationFacadeMock.getExports$ = new BehaviorSubject<Export[]>([
+        { ...mockExport, createdAt: '2026-05-01 15:00:35Z' },
+      ]).asObservable();
+
+      createComponent();
+
+      expect(formatDate).toHaveBeenCalledWith(new Date('2026-05-01 15:00:35Z'), 'LLL d y hh:mm a');
+      expect(component.exportFiles()[0].createdAt).toBe('MAY 1 2026 03:00 PM');
+    });
+
+    it('should keep createdAt as-is when it is empty', () => {
+      fileGenerationFacadeMock.getExports$ = new BehaviorSubject<Export[]>([
+        { ...mockExport, createdAt: null },
+      ]).asObservable();
+      createComponent();
+
+      expect(formatDate).not.toHaveBeenCalled();
+      expect(component.exportFiles()[0].createdAt).toBeNull();
+    });
+
+    it('should format mergeDate when it is truthy', () => {
+      (formatDate as jest.Mock).mockReturnValue('May 1 2026 03:00 PM');
+      fileGenerationFacadeMock.getExports$ = new BehaviorSubject<Export[]>([
+        { ...mockExport, createdAt: null, mergeDate: '2026-05-01 15:00:35Z' },
+      ]).asObservable();
+      createComponent();
+
+      expect(formatDate).toHaveBeenCalledWith(new Date('2026-05-01 15:00:35Z'), 'LLL d y hh:mm a');
+      expect(component.exportFiles()[0].mergeDate).toBe('MAY 1 2026 03:00 PM');
+    });
+
+    it('should keep mergeDate as-is when it is empty', () => {
+      fileGenerationFacadeMock.getExports$ = new BehaviorSubject<Export[]>([
+        { ...mockExport, mergeDate: null },
+      ]).asObservable();
+      createComponent();
+
+      expect(formatDate).toHaveBeenCalledTimes(1);
+      expect(component.exportFiles()[0].mergeDate).toBeNull();
     });
   });
 });

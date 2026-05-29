@@ -144,7 +144,7 @@ export class BulkEditFacade {
   extraColumnsSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumns);
   extraColumnsValuesSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumnsValues);
 
-  getBulkLoads(projectId: string, loadIds?: string[]) {
+  getBulkLoads(projectId: string, loadIds?: string[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
   }
 

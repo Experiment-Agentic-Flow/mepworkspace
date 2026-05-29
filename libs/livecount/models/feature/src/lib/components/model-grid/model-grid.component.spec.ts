@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ModelGridComponent } from './model-grid.component';
-import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -76,12 +76,6 @@ describe('ModelGridComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
-  const modelsOrchestratorFacade = MockService(ModelsOrchestratorFacade, {
-    isHubConnected$: of(true),
-    disconnectHub: () => {},
-    resetHubConnection: () => {},
-  });
 
   const featureFlagsApiStub = {
     getFlagStatus: jest.fn(() => () => true),
@@ -182,7 +176,6 @@ describe('ModelGridComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-        { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
         { provide: ModelGridConfig, useFactory: () => modelGridConfigMock },
         { provide: ModelActionsService, useValue: modelActionsService },
         provideZoneChangeDetection(),
@@ -1329,16 +1322,6 @@ describe('ModelGridComponent', () => {
       component.onAddNewModel();
 
       expect(component.isManageModalVisible).toBe(true);
-    });
-
-    it('should call addModelsButtonClicked when hub is not connected', () => {
-      modelsOrchestratorFacade.isHubConnected$ = of(false);
-      createComponent();
-      component.isHubConnected = false;
-
-      component.onAddNewModel();
-
-      expect(modelsFacade.addModelsButtonClicked).toHaveBeenCalled();
     });
   });
 

@@ -1,11 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import {
-  modelsOrchestratorInitialState,
-  modelsOrchestratorReducer,
-  ModelsOrchestratorState,
-} from './models-orchestrator/models-orchestrator.reducer';
 
 export const MODELS_FEATURE_KEY = 'models';
 
@@ -16,7 +11,6 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  modelsOrchestratorState: ModelsOrchestratorState;
   modelConversionInProgress?: number;
 }
 export const initialState: ModelsState = {
@@ -27,7 +21,6 @@ export const initialState: ModelsState = {
   isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
   modelConversionInProgress: undefined,
-  modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
 export const partialModelsReducer = createReducer<ModelsState>(
@@ -42,7 +35,6 @@ export const partialModelsReducer = createReducer<ModelsState>(
       isModelsOperationInProgress: false,
       modelConversionInProgress: undefined,
       selectedConnectFileId: state.selectedConnectFileId,
-      modelsOrchestratorState: modelsOrchestratorInitialState,
     };
   }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
@@ -106,6 +98,26 @@ export const partialModelsReducer = createReducer<ModelsState>(
     return {
       ...state,
       modelsList: updatedModelsList,
+    };
+  }),
+  on(ModelsActions.updateModelFieldSuccess, (state, action) => {
+    const { modelId, fieldName, updatedValue, versionNumber } = action.request;
+    return {
+      ...state,
+      modelsList: state.modelsList.map((model) => {
+        if (model.id !== modelId) return model;
+
+        const isActiveVersion = model.activeVersion?.versionNumber === versionNumber;
+        return {
+          ...model,
+          activeVersion: isActiveVersion
+            ? { ...model.activeVersion, [fieldName]: updatedValue }
+            : model.activeVersion,
+          versions: model.versions.map((v) =>
+            v.versionNumber === versionNumber ? { ...v, [fieldName]: updatedValue } : v
+          ),
+        };
+      }),
     };
   }),
   on(ModelsActions.handleModelConversionSuccess, (state, action) => ({
@@ -175,13 +187,4 @@ export const partialModelsReducer = createReducer<ModelsState>(
 );
 
 // // If you want to combine reducers, export a root reducer function instead:
-export function rootModelsReducer(state: ModelsState | undefined, action: any): ModelsState {
-  // Apply orchestrator reducer to the orchestrator slice
-  const intermediateState = partialModelsReducer(state, action);
-  return {
-    ...intermediateState,
-    modelsOrchestratorState: modelsOrchestratorReducer(intermediateState.modelsOrchestratorState, action),
-  };
-}
-
-export const modelsReducer = rootModelsReducer;
+export const modelsReducer = partialModelsReducer;

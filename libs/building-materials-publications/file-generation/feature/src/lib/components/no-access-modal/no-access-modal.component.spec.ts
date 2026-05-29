@@ -83,6 +83,17 @@ describe('NoAccessModalComponent', () => {
     expect(mepAuthenticateFacade.logout).toHaveBeenCalledTimes(1);
   });
 
+  it('should prevent default when escape is pressed', () => {
+    createComponent(false);
+    const event = {
+      preventDefault: jest.fn(),
+    } as unknown as Event;
+
+    component.onEscape(event);
+
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+  });
+
   it('should return without throwing when modalElement is not set', () => {
     createComponent(false);
 
