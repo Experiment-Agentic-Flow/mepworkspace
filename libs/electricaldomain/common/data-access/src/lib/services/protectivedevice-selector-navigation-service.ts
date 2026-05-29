@@ -25,6 +25,7 @@ export class ProtectivedeviceSelectorNavigationService {
   bulkEditTargetRows: { ownerId: string, locationId: string }[];
   // Store the selected keys in the navigation service to persist selection across reloads(e.g: BULK EDIT UI PD -> PD SELECTOR -> BULK EDIT UI PD)
   bulkEditSelectedKeys: string[];
+  bulkEditFilterState: any = null;
   hasRcd : boolean | null;
   hasAfdd : boolean | null;
   deviceData: DeviceDataId | null;

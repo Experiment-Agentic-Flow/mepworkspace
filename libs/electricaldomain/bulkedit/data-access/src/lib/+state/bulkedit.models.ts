@@ -59,7 +59,7 @@ export interface BulkEditColumnOptions {
   };
   headerFilter?: {
     dataSource?: any;
-    search?: { enabled?: boolean };
+    search?: { enabled?: boolean, searchExpr?: string | string[] };
   };
   validationRules?: any[];
   columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
@@ -103,6 +103,12 @@ export interface BulkEditGridOptions {
   };
   headerFilter?: {
     visible?: boolean;
+  };
+  stateStoring?: {
+    enabled?: boolean,
+    type: 'custom',
+    customSave?: (state: any) => void,
+    customLoad?: () => any
   };
 
   showBorders?: boolean;
