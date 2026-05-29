@@ -4,6 +4,58 @@ import { Subject, of, throwError } from 'rxjs';
 
 import type { IAutocompleteItem } from '@trimble-oss/moduswebcomponents';
 
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-autocomplete',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcAutocomplete {
+    @Input() inputId?: string;
+    @Input() label?: string;
+    @Input() bordered = true;
+    @Input() size?: string;
+    @Input() customClass?: string;
+    @Input() items: unknown[] = [];
+    @Input() value = '';
+    @Input() showMenuOnFocus = true;
+    @Input() includeClear = true;
+    @Input() includeSearch = true;
+    @Input() minChars = 0;
+    @Input() debounceMs = 0;
+    @Input() showSpinner = false;
+    @Input() disabled = false;
+    @Input() required = false;
+    @Input() feedback?: unknown;
+
+    @Output() inputFocus = new EventEmitter<void>();
+    @Output() inputChange = new EventEmitter<CustomEvent<InputEvent> | Event>();
+    @Output() itemSelect = new EventEmitter<CustomEvent<IAutocompleteItem> | IAutocompleteItem>();
+    @Output() clearClick = new EventEmitter<void>();
+  }
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-label',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputLabel {}
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-feedback',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputFeedback {}
+
+  return { ModusWcAutocomplete, ModusWcInputLabel, ModusWcInputFeedback };
+});
+
 import {
   FabuiModusWCAutocomplete,
   type SearchAutocompleteItemsFn,

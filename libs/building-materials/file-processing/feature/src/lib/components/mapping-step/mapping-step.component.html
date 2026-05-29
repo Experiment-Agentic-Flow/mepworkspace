@@ -3,7 +3,7 @@
       <dx-data-grid
         class="bm-grid file-processing-step-grid"
         keyExpr="sourceField"
-        [dataSource]="mappingRows()"
+        [dataSource]="filteredMappingRows()"
         [repaintChangesOnly]="true"
         [showBorders]="false"
         [showColumnLines]="false"

@@ -64,7 +64,33 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly pageSize = 20;
-  private readonly statusFilter = computed(() => [...this.registry.activeComparisonFilter()].join(','));
+
+  private readonly DEFAULT_COMPARISON_FILTER = new Set([ComparisonProductStatus.Updated, ComparisonProductStatus.New]);
+  private readonly ALL_COMPARISON_STATUSES = new Set([ComparisonProductStatus.Updated, ComparisonProductStatus.New, ComparisonProductStatus.Unchanged]);
+  private readonly _statusFilter = signal<Set<string>>(new Set());
+  readonly statusFilter = this._statusFilter.asReadonly();
+  readonly activeComparisonFilter = computed(() => {
+    const selected = this._statusFilter();
+    return selected.size > 0 ? selected : this.DEFAULT_COMPARISON_FILTER;
+  });
+
+  onFilterToggle(status: string): void {
+    this._statusFilter.set(this.toggled(this._statusFilter(), status));
+  }
+
+  onSelectAllFilters(): void {
+    const current = this._statusFilter();
+    const allActive = current.size === this.ALL_COMPARISON_STATUSES.size && [...this.ALL_COMPARISON_STATUSES].every(s => current.has(s));
+    this._statusFilter.set(allActive ? new Set() : new Set(this.ALL_COMPARISON_STATUSES));
+  }
+
+  private toggled<T>(current: Set<T>, status: T): Set<T> {
+    const next = new Set(current);
+    next.has(status) ? next.delete(status) : next.add(status);
+    return next;
+  }
+
+  private readonly filterParam = computed(() => [...this.activeComparisonFilter()].join(','));
 
   private readonly fileId = toSignal(this.route.parent!.paramMap.pipe(map((params) => params.get('fileId') ?? '')), {
     initialValue: '',
@@ -146,7 +172,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
       const take = loadOptions.take ?? this.pageSize;
       const page = Math.floor(offset / take) + 1;
 
-      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter());
+      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.filterParam());
 
       return firstValueFrom(
         race(
@@ -202,7 +228,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     });
 
     effect(() => {
-      this.registry.comparisonStatusFilter();
+      this.statusFilter();
       if (untracked(this.isFirstLoadDone)) {
         this.selectedRowIndex.set(null);
         this.panelOpen.set(false);

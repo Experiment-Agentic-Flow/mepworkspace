@@ -868,8 +868,7 @@ describe('MatchingComparisonStepComponent', () => {
     });
 
     it('should send only New to backend when only New is selected', async () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.New);
 
       const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
       getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
@@ -881,8 +880,7 @@ describe('MatchingComparisonStepComponent', () => {
     });
 
     it('should send all 3 statuses when Total is selected', async () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.selectAllComparisonStatuses();
+      component.onSelectAllFilters();
 
       const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
       getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
@@ -896,10 +894,26 @@ describe('MatchingComparisonStepComponent', () => {
       expect(statuses).toContain(ComparisonProductStatus.Unchanged);
     });
 
+    it('should revert to default when onSelectAllFilters is called while all 3 are already active', async () => {
+      component.onSelectAllFilters();
+
+      component.onSelectAllFilters();
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+
     it('should fall back to default when all explicitly-selected filters are deselected', async () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleComparisonStatus(ComparisonProductStatus.New);
-      registry.toggleComparisonStatus(ComparisonProductStatus.New); // deselect → empty set
+      component.onFilterToggle(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.New);
 
       const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
       getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
@@ -929,35 +943,31 @@ describe('MatchingComparisonStepComponent', () => {
     });
 
     it('should NOT call dataGrid.refresh when filter changes before first load', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-
-      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.New);
       fixture.detectChanges();
 
       expect(mockRefresh).not.toHaveBeenCalled();
     });
 
     it('should call dataGrid.refresh when filter changes after first load', async () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
       const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
       getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
       await loadPromise;
 
-      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.New);
       fixture.detectChanges();
 
       expect(mockRefresh).toHaveBeenCalled();
     });
 
     it('should reset selectedRowIndex and close panel when filter changes after first load', async () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
       const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
       getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
       await loadPromise;
       component.selectedRowIndex.set(1);
       component.panelOpen.set(true);
 
-      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.New);
       fixture.detectChanges();
 
       expect(component.selectedRowIndex()).toBeNull();

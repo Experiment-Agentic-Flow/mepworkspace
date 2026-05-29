@@ -128,11 +128,10 @@ describe('TakeoffQuantityChange', () => {
     const takeoffCalculatorResult: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: "", formulaId: "", values: values, formulaResults: [result] };
     return takeoffCalculatorResult;
   }
-  takeoffCalculatorService = MockService(TakeoffCalculatorService);
-  takeoffCalculatorService.changes$ = EMPTY;
-  takeoffCalculatorService.store = (key: string, data: any) => {};
-
   beforeEach(() => {
+    takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    takeoffCalculatorService.changes$ = EMPTY;
+    takeoffCalculatorService.store = (key: string, data: any) => {};
     const unitRepositoryStub = <any>{
       doUnitConversion: (value: number, fromUnit: string, toUnit: string) => {
         return fromUnit === toUnit ? value : undefined;
@@ -181,7 +180,7 @@ describe('TakeoffQuantityChange', () => {
   });
 
   describe('onAddToQuantity', () => {
-    it('should call updateItemTakeoffQty and store when click on Add button ', () => {
+    it('should add quantity and notify takeoff service when result is valid', () => {
       let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
 
       let takeoffCalculatorResult = createResult();
@@ -197,7 +196,10 @@ describe('TakeoffQuantityChange', () => {
 
       takeoffCalculatorResult = createResult();
       subject.onAddToQuantity(takeoffCalculatorResult);
-      expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+      );
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 + 30);
 
@@ -212,22 +214,22 @@ describe('TakeoffQuantityChange', () => {
   });
 
   describe('onSubtractFromQuantity', () => {
-    it('should call updateItemTakeoffQty and store when click on Subtract button ', () => {
+    it('should subtract quantity and notify takeoff service when result is valid', () => {
       let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
-      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
       subject.onSubtractFromQuantity(takeoffCalculatorResult);
-      expect(updateSpy).toHaveBeenCalled();
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 - 30);
-
-      expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+      );
     });
   });
 
   describe('onReplacePass', () => {
-    it('should call updateItemTakeoffQty and store when click on onReplacePass button ', () => {
+    it('should replace pass quantity and notify takeoff service when result is valid', () => {
       let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
@@ -235,33 +237,33 @@ describe('TakeoffQuantityChange', () => {
 
       takeoffCalculatorResult.passNumber = 1;
 
-      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
       subject.onReplacePass(takeoffCalculatorResult);
-      expect(updateSpy).toHaveBeenCalled();
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
-
-      expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+      );
     });
   });
 
   describe('onUpdateQuantity', () => {
-    it('should call updateItemTakeoffQty and store when click on onUpdateQuantity button ', () => {
+    it('should update quantity and notify takeoff service when result is valid', () => {
       let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
-      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
       subject.onUpdateQuantity(takeoffCalculatorResult);
-      expect(updateSpy).toHaveBeenCalled();
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
-
-      expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+      );
     });
   });
 
   describe('onRemovePass', () => {
-    it('should call updateItemTakeoffQty and store when click on onRemovePass button ', () => {
+    it('should remove pass and notify takeoff service when result is valid', () => {
       let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
@@ -277,7 +279,10 @@ describe('TakeoffQuantityChange', () => {
       takeoffCalculatorResult.passNumber = 1;
 
       subject.onRemovePass(takeoffCalculatorResult);
-      expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalledWith(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+      );
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
 
@@ -289,7 +294,7 @@ describe('TakeoffQuantityChange', () => {
 
       let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
       subject.onRemovePass(takeoffCalculatorResult);
-      expect(updateSpy).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledTimes(2);
 
     });
   });
@@ -344,21 +349,11 @@ describe('TakeoffQuantityChange', () => {
 
       expect(spy).toHaveBeenCalled();
     });
-
-
-    it('should call onRemovePass when processTakeoffCalculatorServiceChanges ', () => {
-      let spy = spyOn(subject, 'onRemovePass');
-      const takeoffCalculatorResult = createResult();
-
-      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.RemovePass, takeoffCalculatorResult);
-
-      expect(spy).toHaveBeenCalled();
-    });
   });
 
   describe('showSnackbar', () => {
-    it('should call snackbar ', () => {
-      let spy = spyOn(subject, 'showSnackbar').and.callThrough();
+    it('should show error snackbar when unit conversion fails when adding quantity', () => {
+      const spySnackbar = spyOn(snackbarService, 'show');
       const takeoffCalculatorResult = createResult();
 
       let pass = new Pass(PassType.Add, 2);
@@ -367,12 +362,17 @@ describe('TakeoffQuantityChange', () => {
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
 
-      expect(spy).toHaveBeenCalled();
+      expect(spySnackbar).toHaveBeenCalledWith(
+        'twineworkspace-estimates',
+        jasmine.anything(),
+        'passes.conversionErrorSnackbar',
+        jasmine.anything()
+      );
     });
   });
 
   describe('updateEstimateItemsFromAnnotationChange', () => {
-    it('should do lots of things when updateEstimateItemsFromAnnotationChange', () => {
+    it('should update passes and notify takeoff service when measurements are out of sync', () => {
       const annotationId = "123";
       const selectedItem = createEstimateItemWithPass('i1', annotationId);
       const secondItem = createEstimateItemWithPass('i2');

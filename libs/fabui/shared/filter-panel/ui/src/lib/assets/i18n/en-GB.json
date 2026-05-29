@@ -19,7 +19,7 @@
   "search": "Search",
   "selectAll": "Select All",
   "to": "To",
-  "undefinedOption": "(Undefined)",
+  "none": "(None)",
   "uiWarnings": {
     "fromDateAfterTo": "\"From\" date cannot be after \"To\" date",
     "minValGreaterThanMaxVal": "Minimum value cannot be greater than maximum value",
