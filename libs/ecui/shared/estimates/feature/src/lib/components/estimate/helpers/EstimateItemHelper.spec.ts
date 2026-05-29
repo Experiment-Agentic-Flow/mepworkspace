@@ -3,57 +3,55 @@ import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from
 import { EstimateItemHelper } from './EstimateItemHelper';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 
+
 describe('EstimateItemHelper', () => {
   describe('parseEstimateItems', () => {
     let estimate: Estimate;
-    let header: EstimateItem;
-    let member1: EstimateItem;
-    let member2: EstimateItem;
+    let header: EstimateItemDto;
+    let member1: EstimateItemDto;
+    let member2: EstimateItemDto;
 
     beforeEach(() => {
       EstimateItemHelper.endAssembly = EstimateItemHelper.endAssemblyConst;
 
-      const header = { estimateId: estimate.id, id: '1'} as EstimateItemDto;
-      header.description = 'Test';
+      estimate = new Estimate('1', 'test');
+
+      header = { estimateId: estimate.id, id: '1'} as EstimateItemDto;
+      header.description = 'Test Assembly';
       header.assemblyHeaderId = '1';
 
-      // let item = new TakeoffServiceEstimateItemDto();
-      // item.groupId = estimate.id;
-      // item.itemId = '2';
-      // item.secondaryPayload = JSON.stringify({
-      //     id: item.itemId, description: 'M1', assemblyHeaderId: header.itemId, assemblyMemberId: item.itemId, parentItemId: header.itemId
-      // });
-      // dtos.push(item);
-      const item1 = { estimateId: estimate.id, id: '2'} as EstimateItemDto;
-      item1.description = 'M1';
-      item1.assemblyHeaderId = header.id,
-      item1.assemblyMemberId = '2';
-      item1.parentItemId = header.id;
+      member1 = { estimateId: estimate.id, id: '2'} as EstimateItemDto;
+      member1.description = 'M1';
+      member1.assemblyHeaderId = header.id;
+      member1.assemblyMemberId = '2';
+      member1.parentItemId = header.id;
 
-      member2 = new EstimateItem(estimate.id, '3');
+      member2 = { estimateId: estimate.id, id: '3'} as EstimateItemDto;
       member2.description = 'M2';
       member2.assemblyHeaderId = header.id;
       member2.assemblyMemberId = '3';
       member2.parentItemId = header.id;
     });
 
-      const item2 = { estimateId: estimate.id, id: '3'} as EstimateItemDto;
-      item2. description = 'M2';
-      item2.assemblyHeaderId = header.id;
-      item2.assemblyMemberId = '3';
-      item2.parentItemId = header.id;
+    it('should skip existing assembly footer items and generate a new footer when parsing an assembly with an explicit footer dto', () => {
+      const existingFooter = { estimateId: estimate.id, id: '4'} as EstimateItemDto;
+      existingFooter.description = '(End Assembly: Test Assembly)';
+      existingFooter.assemblyHeaderId = header.id;
 
-      // const footer = new TakeoffServiceEstimateItemDto();
-      // footer.groupId = estimate.id;
-      // footer.itemId = '4';
-      // footer.secondaryPayload = JSON.stringify({
-      //     id: footer.itemId, description: '(End Assembly: Test)', assemblyHeaderId: header.itemId
-      // });
-      // dtos.push(footer);
-      const footer = { estimateId: estimate.id, id: '4'} as EstimateItemDto;
-      footer.description = '(End Assembly: Test)';
-      footer.assemblyHeaderId = header.id;
+      const items: EstimateItem[] = [];
+      EstimateItemHelper.parseEstimateItems(estimate, [header, member1, existingFooter], items);
 
+      expect(items.length).toBe(3);
+      expect(items[0] instanceof EstimateItemParentHeader).toBeTrue();
+      expect(items[0].description).toBe('Test Assembly');
+      expect(items[1] instanceof EstimateItemParentFooter).toBeFalse();
+      expect(items[1].description).toBe('M1');
+      expect(items[2] instanceof EstimateItemParentFooter).toBeTrue();
+      expect(items[2].description).toBe('(End Assembly: Test Assembly)');
+      expect((items[2] as EstimateItemParentFooter).parentItemId).toBe(items[0].id);
+    });
+
+    it('should generate an assembly footer before a normal item when parsing a mixed sequence', () => {
       const normal = { estimateId: estimate.id, id: '5'} as EstimateItemDto;
       normal.description = 'Normal';
 

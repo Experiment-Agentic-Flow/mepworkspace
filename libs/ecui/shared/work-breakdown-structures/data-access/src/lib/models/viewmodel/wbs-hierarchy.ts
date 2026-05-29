@@ -293,7 +293,7 @@ export class WbsItem {
     wbsItemDto.unit = wbsItem.unit;
     wbsItemDto.parentWorkBreakDownId = wbsItem.parentWbsItemId;
     wbsItemDto.workBreakDownTypeId = wbsItem.wbsTypeId;
-    wbsItemDto.rootWorkBreakDownTypeId = wbsItem.wbsType.wbsHierarchy.id;
+    wbsItemDto.rootWorkBreakDownTypeId = wbsItem.wbsType.wbsHierarchy.id; // don't call this routine if your data is not set up correctly!
     return wbsItemDto;
   }
 

@@ -22,7 +22,7 @@ import { TotalsPageItemDto } from "../../data/totalspageitemdto";
 import { Estimate } from '../../data/estimate';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, Subject, takeUntil } from 'rxjs';
+import { concatMap, of, Subject, takeUntil } from 'rxjs';
 import { TypeId } from '../../data/TypeId';
 
 class WtInfo {
@@ -320,7 +320,7 @@ export class EstDataCloner {
     return false;
   }
   
-  setupWbsDtos() {
+  private setupWbsDtos() {
     this.clonedEstWbsHierarchyDtos = [];
     this.clonedEstWbsItemDtos = [];
     if (this.includeWbses) {
@@ -369,7 +369,7 @@ export class EstDataCloner {
     this.unsubscribe.complete();
   }
 
-  public saveToServices(
+  private saveToServices(
     wbsHierarchyDtos: WbsHierarchyDto[],
     wbsItemDtos: WbsItemDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -421,5 +421,59 @@ export class EstDataCloner {
         this.processError(error, TypeId.WbsHierarchy);
       }
     });
+  }
+
+  // this Copilot-suggested-version does not produce the same error behavior as the less pretty nested version above
+  private saveToServices_copilot_suggestion_not_equivalent(
+    wbsHierarchyDtos: WbsHierarchyDto[],
+    wbsItemDtos: WbsItemDto[],
+    wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
+    totalsPageItems: TotalsPageItem[],
+    estimateItems: EstimateItem[]
+  ) {
+    // when there is no wbsHierarchyDtos, we skip making that request.  this is, however, highly unlikely
+    const observableHiers = wbsHierarchyDtos.length
+      ? this.wbsLoadSave.batchAddWbsHierarchies(wbsHierarchyDtos)
+      : of([] as WbsHierarchyDto[]);
+  
+    observableHiers
+      .pipe(
+        concatMap((resultWbsHierarchyDtos) => {
+          if (resultWbsHierarchyDtos.length !== wbsHierarchyDtos.length) {
+            throw { error: undefined, typeId: TypeId.WbsHierarchy };
+          }
+          return wbsItemDtos.length
+            ? this.wbsLoadSave.batchAddWbsItems(wbsItemDtos)
+            : of([] as WbsItemDto[]);
+        }),
+        concatMap((resultWbsItemDtos) => {
+          if (resultWbsItemDtos.length !== wbsItemDtos.length) {
+            throw { error: undefined, typeId: TypeId.WbsItem };
+          }
+          return wbsEstimateIntersectDtos.length
+            ? this.wbsLoadSave.addOrUpdateWbsEstimateIntersects(wbsEstimateIntersectDtos)
+            : of([] as WbsEstimateIntersectDto[]);
+        })
+      )
+      .subscribe({
+        next: (resultWbsEstimateIntersectDtos) => {
+          if (resultWbsEstimateIntersectDtos.length !== wbsEstimateIntersectDtos.length) {
+            this.processError(undefined, TypeId.WbsEstimateIntersect);
+          } else {
+            if (totalsPageItems.length) {
+              this.updateTotalsPageItems(totalsPageItems);
+            }
+  
+            if (estimateItems.length) {
+              this.updateEstimateItems(estimateItems);
+            }
+  
+            this.doneDuplicate();
+          }
+        },
+        error: (error) => {
+          this.processError(error.error, error.typeId);
+        },
+      });
   }
 }
