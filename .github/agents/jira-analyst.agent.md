@@ -94,7 +94,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      ```
    - Record the failure in `Open Questions` with the document URL and error.
    - Continue generating the Requirement Brief from all other available ticket data.
-   - **Exception — HARD STOP only when**: the ticket description or acceptance criteria consist *exclusively* of a reference to a single Google Document with no other extractable text (i.e., the entire spec lives in the document and there is no other usable content). In that case, stop and return the blocker message below:
+   - **Exception — HARD STOP only when**: the combined character count of all non-URL text in the ticket description and acceptance criteria is **fewer than 50 characters** AND at least one Google Doc URL is present (i.e., the entire spec lives in the document and there is no other usable content). In that case, stop and return the blocker message below:
      ```markdown
      ## ⚠️ Requirement Brief Generation Blocked
 

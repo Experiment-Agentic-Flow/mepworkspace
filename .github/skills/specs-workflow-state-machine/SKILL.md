@@ -102,7 +102,7 @@ updatedAt: {ISO-8601-timestamp}
 # Ticket Context
 ticket:
   key: {JIRA_KEY}
-  issueType: Epic | Story | Task | Spike | Bug
+  issueType: Epic | Story | Task | Spike | Bug | Regression Bug
   summary: {ticket-summary}
   priority: {priority-level}
 

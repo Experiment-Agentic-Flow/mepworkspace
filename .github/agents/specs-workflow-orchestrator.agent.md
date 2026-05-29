@@ -13,7 +13,7 @@ handoffs:
     agent: Specs Workflow Orchestrator
     prompt: "Determine agent routing based on issueType from Requirement Brief YAML frontmatter. Read .github/skills/specs-workflow-routing/SKILL.md for the routing matrix. Populate routing.techResearcherAgent, routing.specsWriterAgent, and routing.specFilename in workflow state."
     send: false
-  - label: "Step 3: Research Codebase (Story/Task/Bug)"
+  - label: "Step 3: Research Codebase (Story/Task/Bug/Regression Bug)"
     agent: Tech Researcher (Story)
     prompt: "Research the codebase using the Requirement Brief above. Produce Technical Context with backend service validation."
     send: false
@@ -25,7 +25,7 @@ handoffs:
     agent: Tech Researcher (Spike)
     prompt: "Research the codebase for experiment design and timebox planning."
     send: false
-  - label: "Step 4: Generate Spec (Story/Task/Bug)"
+  - label: "Step 4: Generate Spec (Story/Task/Bug/Regression Bug)"
     agent: Specs Writer (Story)
     prompt: "Generate the Spec file from Requirement Brief and Technical Context. Use create_file tool and resolve filename from routing matrix."
     send: false
@@ -143,6 +143,7 @@ See "Specs Workflow State Schema" section below for the full state schema.
 1. Invoke Jira Analyst with ticket key
 2. Receive Requirement Brief file from `docs/specs/{JIRA_KEY}/`
 3. Extract `issueType`, `isEpic`, `isSpike` from output
+   > `Regression Bug` does not have a dedicated boolean flag — it is handled by the routing matrix lookup in Step 2. When `issueType` is `Regression Bug`, `isEpic` and `isSpike` are both `false` and routing resolves to `Tech Researcher (Story)` / `Specs Writer (Story)`.
 4. Update workflow state: `currentStep: route`
 
 **State Update**:
