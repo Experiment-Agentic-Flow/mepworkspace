@@ -257,25 +257,14 @@ describe('SearchTextPopupComponent', () => {
     });
   });
 
-  it('should focus the input only when the input is available', () => {
-    expect(() => component.focusInput()).not.toThrow();
-
+  it('should automatically focus the search input when the popup becomes visible', () => {
     showPopup();
     const inputElement = fixture.nativeElement.querySelector('.search-text-input') as HTMLInputElement;
     const focusSpy = jest.spyOn(inputElement, 'focus');
 
-    component.focusInput();
-
-    expect(focusSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should automatically focus the input via effect when the popup becomes visible', () => {
-    const focusInputSpy = jest.spyOn(component, 'focusInput');
-
-    showPopup();
     TestBed.inject(ApplicationRef).tick(); // flush afterNextRender
 
-    expect(focusInputSpy).toHaveBeenCalled();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should render the search-all-drawings svg-icon element inside the button', () => {
@@ -1366,6 +1355,211 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+    });
+  });
+
+  describe('keyboard navigation', () => {
+    function openDropdown(): void {
+      jest.useFakeTimers();
+      showPopup();
+      allActiveDrawings$.next([
+        createMockDrawing('d1', 'Drawing 1'),
+        createMockDrawing('d2', 'Drawing 2'),
+        createMockDrawing('d3', 'Drawing 3'),
+      ]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+    }
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    describe('search input — Escape key', () => {
+      it('should close the search popup when Escape is pressed on the search input', () => {
+        showPopup();
+        const inputEl = fixture.nativeElement.querySelector('.search-text-input') as HTMLInputElement;
+
+        inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      });
+
+      it('should close the search popup when Escape is pressed on the all-drawings button after the dropdown has been closed', () => {
+        openDropdown();
+        // First Escape: closes the all-drawings dropdown and moves focus to allDrawingsBtn
+        component.closeDropdownAndReturnFocus();
+        fixture.detectChanges();
+        expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+
+        // Second Escape: pressed while focus is on allDrawingsBtn — should close the main popup
+        const allDrawingsBtnEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-btn'
+        ) as HTMLButtonElement;
+        allDrawingsBtnEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('filter input auto-focus', () => {
+      it('should focus the filter input when the all-drawings dropdown opens', () => {
+        openDropdown();
+        const filterEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-filter-input'
+        ) as HTMLInputElement;
+        const focusSpy = jest.spyOn(filterEl, 'focus');
+
+        TestBed.inject(ApplicationRef).tick(); // flush afterNextRender
+
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('closeDropdownAndReturnFocus', () => {
+      it('should close the dropdown and restore focus to the all-drawings button', () => {
+        openDropdown();
+        const allDrawingsBtnEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-btn'
+        ) as HTMLButtonElement;
+        const focusSpy = jest.spyOn(allDrawingsBtnEl, 'focus');
+
+        component.closeDropdownAndReturnFocus();
+        fixture.detectChanges();
+
+        expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('handleDropdownFilterKeydown', () => {
+      it('should close the dropdown and restore focus to the all-drawings button when Escape is pressed', () => {
+        openDropdown();
+        const filterEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-filter-input'
+        ) as HTMLInputElement;
+        const allDrawingsBtnEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-btn'
+        ) as HTMLButtonElement;
+        const focusSpy = jest.spyOn(allDrawingsBtnEl, 'focus');
+
+        filterEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+
+        expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should focus the first drawing item when ArrowDown is pressed', () => {
+        openDropdown();
+        const filterEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-filter-input'
+        ) as HTMLInputElement;
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const focusSpy = jest.spyOn(items[0], 'focus');
+
+        filterEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('handleDrawingItemKeydown', () => {
+      it('should call selectDrawingFromResults when Enter is pressed on a list item', () => {
+        openDropdown();
+        const selectSpy = jest.spyOn(component, 'selectDrawingFromResults');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+
+        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+        expect(selectSpy).toHaveBeenCalledTimes(1);
+        expect(selectSpy).toHaveBeenCalledWith(component.filteredDrawingsWithResults()[0]);
+      });
+
+      it('should focus the next drawing item when ArrowDown is pressed', () => {
+        openDropdown();
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const focusSpy = jest.spyOn(items[1], 'focus');
+
+        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should stay on the last item when ArrowDown is pressed on the last drawing item', () => {
+        openDropdown();
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const lastIndex = items.length - 1;
+        const focusSpy = jest.spyOn(items[lastIndex], 'focus');
+
+        items[lastIndex].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should focus the previous drawing item when ArrowUp is pressed', () => {
+        openDropdown();
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const focusSpy = jest.spyOn(items[0], 'focus');
+
+        items[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should focus the filter input when ArrowUp is pressed on the first drawing item', () => {
+        openDropdown();
+        TestBed.inject(ApplicationRef).tick(); // flush pending afterNextRender (auto-focus effect)
+        const filterEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-filter-input'
+        ) as HTMLInputElement;
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const focusSpy = jest.spyOn(filterEl, 'focus');
+
+        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should close the dropdown and restore focus to the all-drawings button when Escape is pressed on a list item', () => {
+        openDropdown();
+        const allDrawingsBtnEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-btn'
+        ) as HTMLButtonElement;
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const focusSpy = jest.spyOn(allDrawingsBtnEl, 'focus');
+
+        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+
+        expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+        expect(focusSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('list accessibility attributes', () => {
+      it('should render the drawing list with role="menu"', () => {
+        openDropdown();
+
+        const list = fixture.nativeElement.querySelector('.search-all-drawings-list');
+
+        expect(list.getAttribute('role')).toBe('menu');
+      });
+
+      it('should render drawing list items with tabindex="0", role="menuitem" and data-drawing-item', () => {
+        openDropdown();
+
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
+
+        expect(items.length).toBeGreaterThan(0);
+        items.forEach((item: HTMLElement) => {
+          expect(item.getAttribute('tabindex')).toBe('0');
+          expect(item.getAttribute('role')).toBe('menuitem');
+        });
+      });
     });
   });
 });

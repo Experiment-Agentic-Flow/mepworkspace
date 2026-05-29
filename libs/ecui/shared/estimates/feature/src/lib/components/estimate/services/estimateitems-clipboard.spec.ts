@@ -4,13 +4,15 @@ import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { WbsHierarchy, WbsItem, WbsType } from '../../../data/wbs-hierarchy-type-item';
 import { TypeId } from '../../../data/TypeId';
-import { EstimateDataSource, EstimateDataSourceParts } from '../../../data/EstimateDataSource';
-import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { EstimateDataSource } from '../../../data/estimate-data-source';
+import { EstimateDataSourceParts } from '../../../data/estimate-data-source-parts';
+import { EstimateDataAccess } from '../../../services/estimate-data-access';
+import { EstimateChangeNotifier } from '../../../services/estimate-change-notifier.service';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
 import { WbsTypeClients, WbsHierarchy as WbsHierarchyForService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -279,7 +281,7 @@ describe('EstimateItemsClipboard', () => {
       estimateViewRecManager.estimate = estimateDest;
     });
 
-    it('execute Clipboard Paste between estimates - should deal with no est-specific WBSes', () => {
+    it('should add pasted item when there are no est-specific WBSes in either estimate', () => {
       expect(estimateDest.estimateItems.length).toBe(1);
       expect(estimateDest.wbsTypes.length).toBe(0);
       expect(estimateDest.wbsItems.length).toBe(0);
@@ -419,6 +421,9 @@ describe('EstimateItemsClipboard', () => {
 
       expect(estimateDest.wbsTypes.length).toBe(2); // no change
       expect(estimateDest.wbsItems.length).toBe(2); // no change
+
+      // misalignment warning modal must have been shown
+      expect(spyOnModal).toHaveBeenCalled();
     });
 
     it('should deal service failure on batchAddWbsHierarchies', async () => {
@@ -428,7 +433,7 @@ describe('EstimateItemsClipboard', () => {
 
       const spyOnbatchAddWbsHierarchies = spyOn(wbsLoadSaveStub, 'batchAddWbsHierarchies').and.returnValue(throwError(() => new Error('error')) as any);
       const spyOnbatchAddWbsItems = spyOn(wbsLoadSaveStub, 'batchAddWbsItems').and.callThrough();
-      const spyOnSnackBar = spyOn(subject, 'showSnackbarHttpError').and.callThrough();
+      const spyOnSnackBar = spyOn(snackbarService, 'show');
 
       // ACT
       subject.pasteEstimateItems(estimateDest, estimateSource, [eiToPaste], false);
@@ -444,7 +449,7 @@ describe('EstimateItemsClipboard', () => {
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
       const spyOnbatchAddWbsItems = spyOn(wbsLoadSaveStub, 'batchAddWbsItems').and.returnValue(throwError(() => new Error('error')) as any);
-      const spyOnSnackBar = spyOn(subject, 'showSnackbarHttpError').and.callThrough();
+      const spyOnSnackBar = spyOn(snackbarService, 'show');
 
       // ACT
       subject.pasteEstimateItems(estimateDest, estimateSource, [eiToPaste], false);
@@ -482,6 +487,12 @@ describe('EstimateItemsClipboard', () => {
 
       expect(allItems.length).toBe(3);
       expect(allItems.some((item) => item.isAssemblyMember)).toBe(false);// disconnected
+
+      const pastedItems = allItems.filter((item) => item !== existingDestEstimateItem);
+      expect(pastedItems.every((item) => !item.assemblyHeaderId)).toBeTrue();
+      expect(pastedItems.every((item) => !item.assemblyMemberId)).toBeTrue();
+      expect(pastedItems.every((item) => !item.parentItemId)).toBeTrue();
+
       expect(estimateDest.wbsTypes.length).toBe(0);
       expect(estimateDest.wbsItems.length).toBe(0);
     });

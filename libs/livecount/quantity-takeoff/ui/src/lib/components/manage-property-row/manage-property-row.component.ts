@@ -1,4 +1,7 @@
 import { Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoModule } from '@jsverse/transloco';
+import { DxListModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -10,7 +13,15 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   selector: 'mep-manage-property-row',
   templateUrl: './manage-property-row.component.html',
   styleUrls: ['./manage-property-row.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    DxListModule,
+    DxScrollViewModule,
+    DxTooltipModule,
+    MultiSelectDropdownComponent,
+  ],
 })
 export class ManagePropertyRowComponent {
   readonly FilterCategoryType = FilterCategoryType;

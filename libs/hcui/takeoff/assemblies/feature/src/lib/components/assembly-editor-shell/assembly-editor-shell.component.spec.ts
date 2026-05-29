@@ -12,6 +12,8 @@ import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-it
 import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
 import { AssemblyEditorShellComponent } from './assembly-editor-shell.component';
 import { AssemblyTotalPricingAndLaborComponent } from '../assembly-total-pricing-and-labor/assembly-total-pricing-and-labor.component';
+import { StageTotalPricingAndLaborComponent } from '../stage-total-pricing-and-labor/stage-total-pricing-and-labor.component';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyEditorShellComponent', () => {
   let component: AssemblyEditorShellComponent;
@@ -35,7 +37,7 @@ describe('AssemblyEditorShellComponent', () => {
     })
       .overrideComponent(AssemblyEditorShellComponent, {
         remove: {
-          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent, AssemblyTotalPricingAndLaborComponent],
+          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent, AssemblyTotalPricingAndLaborComponent, StageTotalPricingAndLaborComponent],
         },
         add: {
           imports: [
@@ -43,6 +45,7 @@ describe('AssemblyEditorShellComponent', () => {
             MockComponent(AssemblyItemSearchComponent),
             MockComponent(AssemblyItemsGridComponent),
             MockComponent(AssemblyTotalPricingAndLaborComponent),
+            MockComponent(StageTotalPricingAndLaborComponent),
           ],
         },
       })
@@ -134,6 +137,57 @@ describe('AssemblyEditorShellComponent', () => {
       createComponent();
       const pricingComponent = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
       expect(pricingComponent).toBeTruthy();
+    });
+
+    it('should render mep-assembly-total-pricing-and-labor when assemblyCategory is undefined', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
+
+      expect(pricing).toBeTruthy();
+      expect(stage).toBeNull();
+    });
+
+    it('should render mep-assembly-total-pricing-and-labor when assemblyCategory is SpecializedBase', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('assemblyCategory', AssemblyCategory.SpecializedBase);
+      fixture.detectChanges();
+
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
+
+      expect(pricing).toBeTruthy();
+      expect(stage).toBeNull();
+    });
+
+    it('should render mep-stage-total-pricing-and-labor when assemblyCategory is SpecializedAccessories', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('assemblyCategory', AssemblyCategory.SpecializedAccessories);
+      fixture.detectChanges();
+
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
+
+      expect(pricing).toBeNull();
+      expect(stage).toBeTruthy();
+    });
+
+    it('should render mep-stage-total-pricing-and-labor when assemblyCategory is SpecializedWiring', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('assemblyCategory', AssemblyCategory.SpecializedWiring);
+      fixture.detectChanges();
+
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
+
+      expect(pricing).toBeNull();
+      expect(stage).toBeTruthy();
     });
   });
 });

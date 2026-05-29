@@ -30,6 +30,9 @@ import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mo
 export class SearchTextPopupComponent {
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffApi.isSearchTextVisible;
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  readonly filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
+  readonly allDrawingsBtn = viewChild<ElementRef<HTMLButtonElement>>('allDrawingsBtn');
+  readonly allDrawingsList = viewChild<ElementRef<HTMLElement>>('allDrawingsList');
 
   readonly searchText = signal('');
   readonly searchResultsTotal = signal<number | null>(null);
@@ -100,6 +103,12 @@ export class SearchTextPopupComponent {
         }
       }
       this.previousDrawingId.set(curr);
+    });
+
+    effect(() => {
+      if (this.isAllDrawingsDropdownOpen()) {
+        afterNextRender(() => this.focusFilterInput(), { injector: this.injector });
+      }
     });
 
     effect(() => {
@@ -187,6 +196,43 @@ export class SearchTextPopupComponent {
     this.isAllDrawingsDropdownOpen.set(false);
   }
 
+  closeDropdownAndReturnFocus(): void {
+    this.closeAllDrawingsDropdown();
+    this.allDrawingsBtn()?.nativeElement.focus();
+  }
+
+  handleDropdownFilterKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation(); // prevent bubbling to toolbar's (keydown.escape) which would close the whole popup
+      this.closeDropdownAndReturnFocus();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.focusDrawingItemByIndex(0);
+    }
+  }
+
+  handleDrawingItemKeydown(event: KeyboardEvent, index: number, result: DrawingSearchResult): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.selectDrawingFromResults(result);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.focusDrawingItemByIndex(index + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (index === 0) {
+        this.focusFilterInput();
+      } else {
+        this.focusDrawingItemByIndex(index - 1);
+      }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation(); // prevent bubbling to toolbar's (keydown.escape) which would close the whole popup
+      this.closeDropdownAndReturnFocus();
+    }
+  }
+
   navigatePrevious(): void {
     const total = this.searchResultsTotal() ?? 0;
     if (total === 0) return;
@@ -199,8 +245,12 @@ export class SearchTextPopupComponent {
     this.currentResultIndex.update((i) => (i < total ? i + 1 : 1));
   }
 
-  focusInput(): void {
+  private focusInput(): void {
     this.searchInput()?.nativeElement.focus();
+  }
+
+  private focusFilterInput(): void {
+    this.filterInput()?.nativeElement.focus();
   }
 
   private searchAllDrawings(): void {
@@ -288,6 +338,15 @@ export class SearchTextPopupComponent {
     this.searchResultMatches.set(matches);
     this.searchResultsTotal.set(matches.length);
     this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+  }
+
+  private focusDrawingItemByIndex(index: number): void {
+    const list = this.allDrawingsList()?.nativeElement;
+    if (!list) return;
+    const items = list.querySelectorAll<HTMLElement>('[data-drawing-item]');
+    // Arrow keys clamp at the boundaries; Tab naturally exits the panel (intentional — WCAG 2.1 SC 2.1.2 allows Tab-out).
+    const clamped = Math.max(0, Math.min(index, items.length - 1));
+    items[clamped]?.focus();
   }
 
   private resetAllDrawingsSearch(): void {

@@ -192,6 +192,7 @@ export interface DisplayableViewCable extends ViewCable {
   displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
   displayableParallelCablesSettings?: DisplayableParallelCablesSettings | null;
   displayableGroupedCablesSettings?: DisplayableGroupedCablesSettings | null;
+  displayableCableCalculation?: DisplayableCableCalculation | null;
 }
 
 export interface DisplayableCableType {
@@ -279,6 +280,12 @@ export interface DisplayableGroupedCablesSettings {
   groupingArrangementDisplayName?: string | null; 
   noOfSupportsAvailable?: boolean | null; 
   spacingModeSelectionAvailable?: boolean | null;
+}
+
+export interface DisplayableCableCalculation {
+  calculatedPhaseSizeDisplayName?: string | null;
+  calculatedNeutralSizeDisplayName?: string | null;
+  calculatedSeparateCpcSizeDisplayName?: string | null;
 }
 
 /**

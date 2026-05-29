@@ -1,4 +1,5 @@
 import {
+  CreateExportError,
   CreateExportResponse,
   Export,
   ExportParameters,
@@ -53,8 +54,10 @@ export const createExportSuccess = createAction(
 );
 export const createExportFailure = createAction(
   '[FileGeneration Page] Create Export Failure',
-  props<{ error: string }>()
+  props<{ error: CreateExportError }>()
 );
+
+export const resetCreateExportError = createAction('[FileGeneration Page] Reset Create Export Error');
 
 export const deleteExport = createAction('[FileGeneration Page] Delete Export', props<{ exportId: string }>());
 export const deleteExportSuccess = createAction(

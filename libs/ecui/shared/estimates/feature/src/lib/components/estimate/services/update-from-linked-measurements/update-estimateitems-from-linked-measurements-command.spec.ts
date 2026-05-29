@@ -7,9 +7,9 @@ import { LinkedMeasurementsService } from './linked-measurements.service';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModalAdapter, SnackbarEntryMessageType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/EstimateItem';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/estimate-item';
 import { ModalAdapterIds } from '../../modal-adapter-ids';
-import { Estimate } from '../../../../data/Estimate';
+import { Estimate } from '../../../../data/estimate';
 import { EstimateCommandSpinnerController } from '../../estimate-command-spinner-controller';
 
 class ViewStateMock {

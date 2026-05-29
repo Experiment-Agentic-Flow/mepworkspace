@@ -86,36 +86,47 @@ describe(EstimateInfoComponent.name, () => {
   });
 
   describe('changeName', () => {
-    it('should emit the updated estimate when the name changes', () => {
-      component.changeName();
-
+    it('should emit the updated estimate with the old value when the name changes', () => {
       const spy = spyOn(component.estimateUpdated, 'emit');
       component.nameLogic.setValueDirect('ABC');
       component.changeName();
 
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith({ fieldName: 'name', oldValue: 'test' });
       expect(component.estimate.name).toBe('ABC');
+    });
+
+    it('should not emit when there are no changes to the name', () => {
+      const spy = spyOn(component.estimateUpdated, 'emit');
+      component.changeName();
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
   describe('sidePanelVisible', () => {
-    it('should clear validation errors when the side panel becomes visible', () => {
+    it('should clear validation errors when the side panel becomes visible without an estimate', () => {
       component.sidePanelVisible = false;
       component.estimate = undefined;
 
       component.sidePanelVisible = true;
       expect(component.nameLogic.errorCode).toBe('');
     });
+
+    it('should set the name value from the estimate when the side panel becomes visible', () => {
+      component.estimate = new Estimate('2', 'My Project');
+      component.sidePanelVisible = true;
+      expect(component.nameLogic.value).toBe('My Project');
+    });
   });
 
   describe('initialize', () => {
-    it('should load estimates and handle load errors when initialized', () => {
+    it('should set estimates from facade and call loadAll when initialized', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       let estimate = new MEPEstimateDto();
       estimate.id = '2';
       estimate.name = 'project';
       estimate.createdDate = new Date();
-      const estimateList = [];
+      const estimateList: MEPEstimateDto[] = [];
       estimateList.push(estimate);
       estimate = new MEPEstimateDto();
       estimate.id = '1';
@@ -124,12 +135,20 @@ describe(EstimateInfoComponent.name, () => {
       estimateList.push(estimate);
 
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
+      const loadAllSpy = spyOn(estimatesFacade, 'loadAll');
       component.initialize();
-      expect(component.estimates.length).toBe(1);
 
+      expect(component.estimates.length).toBe(1);
+      expect(component.estimates[0] as any).toEqual(estimateList);
+      expect(loadAllSpy).toHaveBeenCalled();
+    });
+
+    it('should subscribe to error$ and not throw when a load error occurs during initialization', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
       const loadError = new EstimateError('load', 'error');
       const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
-      component.initialize();
+
+      expect(() => component.initialize()).not.toThrow();
       expect(loadErrorSpy).toHaveBeenCalled();
     });
   });
@@ -143,6 +162,8 @@ describe(EstimateInfoComponent.name, () => {
 
       component.ngOnChanges(changes);
 
+      expect(component.estimate).toBe(estimate);
+      expect(component.nameLogic.value).toBe('project');
       expect(component.estimateInfoData).toBeDefined();
       expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
       expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
@@ -155,6 +176,8 @@ describe(EstimateInfoComponent.name, () => {
       estimate.name = 'project';
       component.initializeFromEstimate(estimate);
 
+      expect(component.estimate).toBe(estimate);
+      expect(component.nameLogic.value).toBe('project');
       expect(component.estimateInfoData).toBeDefined();
       expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
       expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
@@ -166,16 +189,25 @@ describe(EstimateInfoComponent.name, () => {
       component.nameLogic.value = '';
       expect(component.toolTipEstimateName).toEqual('');
     });
+
+    it('should return the name value when a value is set', () => {
+      component.nameLogic.value = 'My Estimate';
+      expect(component.toolTipEstimateName).toEqual('My Estimate');
+    });
   });
 
   describe('languageChanged', () => {
-    it('should update labels and rebuild tabs when the language changes', () => {
+    it('should update labels, rebuild tabs, and refresh units when the language changes', () => {
       let estimate = new Estimate('2');
       estimate.name = 'project';
       component.initializeFromEstimate(estimate);
-      const spy = spyOn(component.estimateInfoData, 'languageChanged');
+      const languageChangedSpy = spyOn(component.estimateInfoData, 'languageChanged');
+      const buildTabsSpy = spyOn(component.estimateInfoData, 'buildTabs');
+      const setupUnitsSpy = spyOn(component.estimateInfoData, 'setupUnits');
       component.languageChanged();
-      expect(spy).toHaveBeenCalled();
+      expect(languageChangedSpy).toHaveBeenCalled();
+      expect(buildTabsSpy).toHaveBeenCalled();
+      expect(setupUnitsSpy).toHaveBeenCalledWith(component.units);
     });
   });
 
@@ -186,8 +218,6 @@ describe(EstimateInfoComponent.name, () => {
       component.nameLogic.value = '';
       component.nameLogic.validateBlur();
       expect(component.nameLogic.errorCode).toBe('fieldIsRequired');
-      // Coverage
-      component.beginEdit();
     });
   });
 

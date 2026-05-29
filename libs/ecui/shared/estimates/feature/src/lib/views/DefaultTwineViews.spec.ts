@@ -5,16 +5,16 @@ import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TestBed } from '@angular/core/testing';
-import { Estimate } from "../data/Estimate";
+import { Estimate } from "../data/estimate";
 import { WbsType } from '../data/WbsType';
-import { CostType } from '../data/CostType';
+import { CostType } from '../data/cost-type';
 import { WbsItemFlags } from '../data/WbsItemFlags';
-import { EstimateDataSource } from '../data/EstimateDataSource';
+import { EstimateDataSource } from '../data/estimate-data-source';
 import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
+import { ViewColumnInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
@@ -167,15 +167,18 @@ describe('DefaultTwineViews', () => {
   });
 
   describe('general', () => {
-    it('Coverage for others', () => { // COVERAGE_ONLY
-      const col = new ViewColumnInfo('wbsItemsByCode.UniFormat_3#UniFormat.code', 'UniFormat Code', DataType.String);
+    it('should create group sort with WBS heading totals and unassigned field when field is a WBS item field', () => { // COVERAGE_ONLY
+      const fieldName = 'wbsItemsByCode.UniFormat_3#UniFormat.code';
+      const col = new ViewColumnInfo(fieldName, 'UniFormat Code', DataType.String);
       const sort = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true);
 
-      const wbs = new WbsItem('eid', 'id');
-      wbs.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
+      expect(sort).toBeTruthy();
+      expect(sort.fieldName).toBe(fieldName);
+      expect(sort.grouping).toBe(GroupMode.HeadTotals);
+      expect(sort.groupHeadDescripOrName).toBeTruthy();
       expect(sort.groupHeadDescripOrName.fieldNameTestUnassigned).toBeTruthy();
-      // expect(sort.groupHeadDescripOrName.testUnassigned(false)).toBeTruthy();
-      // expect(sort.groupHeadDescripOrName.testUnassigned(true)).toBeFalsy();
-    })
+      expect(sort.groupHeadDescripOrName.fieldNameTestUnassigned).toContain('wbsItemsByCode.UniFormat_3#UniFormat');
+      expect(sort.groupHeadDescripOrName.fieldNameTestUnassigned).toContain('isUnassignedWbsItem');
+    });
   });
 });

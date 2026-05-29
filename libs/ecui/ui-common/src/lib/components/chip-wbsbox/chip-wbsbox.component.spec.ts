@@ -7,7 +7,9 @@ import { ElementRef, QueryList, SimpleChange, provideZoneChangeDetection } from 
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
-import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
+import { ChipItem, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip-config';
+import { ChipSelectionLogic } from '../chip/chip-selection';
+import { ChipComponent, CostCenterErrorCodes } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
@@ -44,6 +46,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ChipWbsBoxComponent);
     component = fixture.componentInstance;
     component.id = 'cl-wizard-costcenter';
@@ -90,7 +93,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('ngOnChanges', () => {
-    it('Should call ngOnChanges', () => {
+    it('should add chips and apply selection when itemsSource changes', () => {
       component.ngOnChanges({});
       component.itemsSource = [{ id: '1', name: 'name' }];
       component.isReadOnly = false;
@@ -108,7 +111,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('onKeyUp', () => {
-    it('onErrorValidator should be called when the onKeyUp method calls', () => {
+    it('should set textInput.focused and call addingCostCenter when Enter key is released', () => {
       component.escapeKeyReverts = true;
       component.textInput.value = 'new';
       component.textInput.errorCode = '';
@@ -128,7 +131,7 @@ describe(ChipWbsBoxComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('can add cost center with tab focus using KeyboardEvent', () => {
+    it('should handle Enter and Escape key releases correctly', () => {
       component.onKeyUp({ } as KeyboardEvent);
 
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
@@ -144,7 +147,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('onKeyDown', () => {
-    it('onkeydown', () => {
+    it('should set tabDown to true when Tab key is pressed and false for other keys', () => {
       component.onKeyDown({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.tabDown).toBeFalsy();
@@ -183,16 +186,23 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('placeHolderText', () => {
-    it('onTogglePlaceholder should be called when the placeHolderText method calls ', () => {
+    it('should emit onTogglePlaceholder and update placeholder text based on items', () => {
 
+      component.placeHolder = 'Type here...';
+      component.placeHolderCache = 'Type here...';
       const spy = jest.spyOn(component.onTogglePlaceholder, 'emit').mockImplementation(() => {});
       component.placeHolderText();
       fixture.detectChanges();
+      expect(component.placeHolder).toBe('Type here...');
+
+      component.items.push(new ChipItem('1', 'west', component.config));
+      component.placeHolderText();
+      expect(component.placeHolder).toBe('');
 
       component.onTogglePlaceholder = undefined;
       component.placeHolderText();
 
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(2);
 
     });
   });
@@ -221,9 +231,9 @@ describe(ChipWbsBoxComponent.name, () => {
     it('should get error string and args when there is a error in chip-wbs', () => {
       component.textInput.value = 'abcdefghijklmnopqrstuvwxyzABCDE';
       component.validateNameBlur();
-      expect(component.textInput.errorCode).toBeTruthy();
-      expect(component.costCenterErrorCode).toBeTruthy();
-      expect(component.costCenterErrorArgs).toBeTruthy();
+      expect(component.textInput.errorCode).toBe('chipNameMaxLength');
+      expect(component.costCenterErrorCode).toBe('chipNameMaxLength');
+      expect(component.costCenterErrorArgs).toEqual({ maxLength: 30 });
       component.textInput.value = 'abc';
       component.validateNameBlur();
       expect(component.costCenterErrorArgs).toBeFalsy();
@@ -231,7 +241,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('addingCostCenter', () => {
-    it('addingCostCenter', () => {
+    it('should emit onCostCenter with the value when adding a unique cost center', () => {
       component.config = new InputChipConfig(false);
       const obj = new ChipItem('1', 'west', component.config);
 
@@ -240,7 +250,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.textInput.value = 'test';
       component.addingCostCenter();
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('test');
 
       component.textInput.errorCode = 'error';
       component.validateNameBlur();
@@ -253,10 +263,10 @@ describe(ChipWbsBoxComponent.name, () => {
       component.textInput.value = 'east';
       component.addingCostCenter();
       fixture.detectChanges();
-      expect(spy1).toHaveBeenCalled();
+      expect(spy1).toHaveBeenCalledWith(true);
     });
 
-    it('can add the cost center when there is no items', () => {
+    it('should emit onCostCenter when no items exist and value is provided', () => {
       component.textInput.value = 'test';
       component.textInput.errorCode = 'test';
       component.addingCostCenter();
@@ -300,7 +310,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('onFocus', () => {
-    it('can focus', () => {
+    it('should set focused to true and emit onFocusEvent when onFocus is called', () => {
       const spy1 = jest.spyOn(component.onFocusEvent, 'emit').mockImplementation(() => {});
       component.onFocus();
       fixture.detectChanges();
@@ -329,7 +339,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.updateChipItem(component.items[0]);
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled();
-      expect(component.textInput.errorCode).toBeTruthy();
+      expect(component.textInput.errorCode).toBe('chipNameMaxLength');
     });
 
     it('should display duplicate error while updating', () => {
@@ -362,7 +372,8 @@ describe(ChipWbsBoxComponent.name, () => {
       item.text = component.textInput.value;
       component.removeEditingChip(item.id);
 
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('1');
+      expect(component.items.length).toBe(1);
     });
   });
 
@@ -390,7 +401,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('chipClicked', () => {
-    it('should select the wbs chip()', () => {
+    it('should emit selectedWbs with chip item when chip is clicked', () => {
       component.config = new InputChipConfig(false);
       component.selectedWbsIds = ['1', '2'];
       component.isReadOnly = true;
@@ -400,7 +411,7 @@ describe(ChipWbsBoxComponent.name, () => {
 
       const spy = jest.spyOn(component.selectedWbs, 'emit');
       component.chipClicked([item.id, { shiftKey: true } as MouseEvent], item);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(item);
     });
   });
 
@@ -432,7 +443,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('onFocusOut', () => {
-    it('should on focus out of chip-wbs box', () => {
+    it('should emit onFocusOutEvent and handle escape-revert and error states on focus out', () => {
       component.textInput = new TextInputLogic();
       component.textInput.value = '';
       component.textInput.errorCode = '';
@@ -554,17 +565,17 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   describe('errorEditingChip', () => {
-    it('On Error Editing Chip', () => {
+    it('should emit onErrorValidator with true for non-empty error code and false for empty code', () => {
       let error = "";
       let errorCode = "chipNameMaxLength";
       const spy = jest.spyOn(component.onErrorValidator, 'emit').mockImplementation(() => {});
       component.errorEditingChip({ 'code': errorCode, 'args': error });
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(true);
 
       error = "new";
       errorCode = "";
       component.errorEditingChip({ 'code': errorCode, 'args': error });
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(false);
     });
   });
 
