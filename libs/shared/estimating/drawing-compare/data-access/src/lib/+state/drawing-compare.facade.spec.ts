@@ -147,43 +147,7 @@ describe('DrawingCompareFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.realignDrawingDeactivated());
     });
   });
-
-  describe('closeContext', () => {
-    it('should dispatch drawing compare close context action', () => {
-      const store = TestBed.inject(MockStore);
-      const subject = TestBed.inject(DrawingCompareFacade);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      subject.closeContext();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.closeContext());
-    });
-  });
-
-  describe('manualAlignStep1', () => {
-    it('should dispatch drawing compare manual align step 1 action', () => {
-      const store = TestBed.inject(MockStore);
-      const subject = TestBed.inject(DrawingCompareFacade);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      subject.manualAlignStep1();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep1());
-    });
-  });
-
-  describe('manualAlignStep2', () => {
-    it('should dispatch drawing compare manual align step 2 action', () => {
-      const store = TestBed.inject(MockStore);
-      const subject = TestBed.inject(DrawingCompareFacade);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      subject.manualAlignStep2();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep2());
-    });
-  });
-
+  
   describe('startManualAlignment', () => {
     it('should dispatch drawing compare start manual align action', () => {
       const store = TestBed.inject(MockStore);
@@ -205,32 +169,6 @@ describe('DrawingCompareFacade', () => {
       subject.cancelManualAlignment();
 
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.cancelManualAlignment());
-    });
-  });
-
-  describe('activeContext$', () => {
-    it('should provide the active context', () => {
-      const store = TestBed.inject(MockStore);
-      const mockContext = { id: 'ctx1' } as any;
-      store.overrideSelector(DrawingCompareSelectors.getActiveContext, mockContext);
-      const subject = TestBed.inject(DrawingCompareFacade);
-
-      let result: any;
-      subject.activeContext$.subscribe((value) => (result = value));
-
-      expect(result).toEqual(mockContext);
-    });
-  });
-
-  describe('activeContext', () => {
-    it('should provide the active context as signal', () => {
-      const store = TestBed.inject(MockStore);
-      const mockContext = { id: 'ctx1' } as any;
-      store.overrideSelector(DrawingCompareSelectors.getActiveContext, mockContext);
-      store.refreshState();
-      const subject = TestBed.inject(DrawingCompareFacade);
-
-      expect(subject.activeContext()).toEqual(mockContext);
     });
   });
 

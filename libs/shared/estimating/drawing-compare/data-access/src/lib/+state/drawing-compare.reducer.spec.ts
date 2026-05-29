@@ -2,7 +2,6 @@ import * as DrawingCompareActions from './drawing-compare.actions';
 import { DrawingCompareState, drawingCompareReducer, initialDrawingCompareState } from './drawing-compare.reducer';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 describe('DrawingCompare Reducer', () => {
   it('should return the previous state', () => {
@@ -92,26 +91,6 @@ describe('DrawingCompare Reducer', () => {
     });
   });
 
-  describe('manualAlignStep1', () => {
-    it('should set active context to manual align to step 1', () => {
-      const action = DrawingCompareActions.manualAlignStep1();
-
-      const result = drawingCompareReducer(undefined, action);
-
-      expect(result.activeContext).toEqual({ type: DrawingCompareContextType.AlignmentManualStep1 });
-    });
-  });
-
-  describe('manualAlignStep2', () => {
-    it('should set active context to manual align to step 2', () => {
-      const action = DrawingCompareActions.manualAlignStep2();
-
-      const result = drawingCompareReducer(undefined, action);
-
-      expect(result.activeContext).toEqual({ type: DrawingCompareContextType.AlignmentManualStep2 });
-    });
-  });
-
    describe('startManualAlignment', () => {
     it('should set manualAlignmentInProgress to true', () => {
       const action = DrawingCompareActions.startManualAlignment();
@@ -135,21 +114,6 @@ describe('DrawingCompare Reducer', () => {
       }, action);
 
       expect(result.manualAlignmentInProgress).toEqual(false);
-    });
-  });
-
-  describe('closeContext', () => {
-    it('should set active context to none and manualAlignmentInProgress to false', () => {
-      const action = DrawingCompareActions.closeContext();
-
-      const result = drawingCompareReducer({
-        ...initialDrawingCompareState,
-        activeContext: { type: DrawingCompareContextType.AlignmentManualStep1 },
-        manualAlignmentInProgress: true
-      }, action);
-
-      expect(result.activeContext).toEqual({ type: DrawingCompareContextType.None });
-      expect(result.manualAlignmentInProgress).toBe(false);
     });
   });
 

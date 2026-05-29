@@ -1,7 +1,5 @@
 import { Component, EventEmitter, Input, Output, Signal } from '@angular/core';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
-import { FeatureFlags } from '../../../../../drawing-compare-flags';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -23,8 +21,6 @@ export class CompareDrawingsToolbarComponent {
  
 
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
-  readonly DrawingCompareContextType = DrawingCompareContextType;
-  readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
 
   constructor(
     private drawingCompareFacade: DrawingCompareFacade,
@@ -54,14 +50,6 @@ export class CompareDrawingsToolbarComponent {
 
   onExit(): void {
     this.cancelDrawingCompareMode.emit();
-  }
-
-  onManualAlignNext(): void {
-    if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
-      this.drawingCompareFacade.manualAlignStep2();
-    } else {
-      this.drawingCompareFacade.closeContext();
-    }
   }
 
   onManualAlignDoneClicked(): void {
