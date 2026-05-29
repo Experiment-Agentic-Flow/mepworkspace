@@ -558,7 +558,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         for (let i = 0; i < columnCount; i++) {
           const dataField = gridInstance.columnOption(i, 'dataField');
           const filterValues = gridInstance.columnOption(i, 'filterValues');
-          const filterType = gridInstance.columnOption(i, 'filterType');
           const filterValue = gridInstance.columnOption(i, 'filterValue');
           const selectedFilterOperation = gridInstance.columnOption(i, 'selectedFilterOperation');
           if (filterValues || filterValue) {
@@ -566,7 +565,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
           }
         }
         this.navigationService.bulkEditFilterState = savedFilters;
-        console.log('Saved filters before navigation:', savedFilters);
       }
       
       this.router.navigate(['/pd/selector'], {
