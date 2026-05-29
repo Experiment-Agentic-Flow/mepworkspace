@@ -59,7 +59,11 @@ Failure action: log metrics only.
 |------|----------|---------|
 | `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` | Jira Analyst | Requirement Brief |
 | `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Tech Researcher | Technical Context |
-| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` | Specs Writer | Final Spec document |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` | Specs Writer | Final Spec (Story/Task/Bug/Regression Bug) |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md` | Specs Writer | Final Spec (Epic variant) |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md` | Specs Writer | Final Spec (Spike variant) |
+
+> **Note**: Only ONE Spec file is produced per ticket. The variant depends on issue type (see `.github/skills/specs-workflow-routing/SKILL.md`).
 
 ### Enforcement Rules
 
@@ -73,7 +77,7 @@ Failure action: log metrics only.
 Before the orchestrator advances from RESEARCH → GENERATE or GENERATE → REVIEW, it MUST verify:
 
 1. Count files created under `docs/specs/{JIRA_KEY}/` — must be ≤ 3.
-2. Verify each file matches an approved name pattern (`BRIEF-*.md`, `CONTEXT-*.md`, `SPEC-*.md`).
+2. Verify each file matches an approved name pattern (`BRIEF-{KEY}.md`, `CONTEXT-{KEY}.md`, `SPEC-{KEY}.md`, `SPEC-{KEY}-Epic.md`, or `SPEC-{KEY}-Spike.md`).
 3. Verify no files were written outside `docs/specs/{JIRA_KEY}/`.
 
 If any violation is detected:

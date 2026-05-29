@@ -376,8 +376,10 @@ See [backend-service-discovery/examples/](../skills/backend-service-discovery/ex
 
 ## Integration with Tech Researcher Agent
 
-This agent is invoked by the polymorphic `tech-researcher` agent in Step 3: Backend Service Discovery of its workflow.
-- `tech-researcher.agent.md` (Step 3) — Handles Story/Task/Bug/Epic/Spike variants automatically
+This agent is invoked by the typed tech-researcher agents in Step 3: Backend Service Discovery of their workflow.
+- `tech-researcher-story.agent.md` — Story, Task, Bug, Regression Bug
+- `tech-researcher-epic.agent.md` — Epic
+- `tech-researcher-spike.agent.md` — Spike
 
 ### Invocation Pattern (per `.github/skills/specs-subagent-invocation/SKILL.md`)
 

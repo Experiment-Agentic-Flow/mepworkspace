@@ -29,19 +29,22 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 
 ### Important Gates — each failure deducts 8 points
 
-<!-- 5 important gates — output template uses {x}/5 -->
+<!-- 7 important gates — output template uses {x}/7 -->
 - [ ] Acceptance criteria are testable (not vague or subjective)
 - [ ] Implementation Plan has numbered steps with at least 1 concrete code snippet
 - [ ] If backend services required: API contracts section contains real endpoint paths and DTO field definitions
 - [ ] Component/service names are concrete (not generic placeholders like `MyComponent` or `MyService`)
 - [ ] Non-functional requirements (performance, accessibility) are present
+- [ ] Implementation Plan is traceable to requirements or root cause: for Bug/Regression Bug the fix approach directly addresses the root cause identified in Section 4; for all types at least one Implementation Plan phase maps to each Functional Requirement in Section 3.1
+- [ ] Testing Strategy scenarios cover all Functional Requirements: each FR in Section 3.1 has at least one corresponding named test scenario in Section 7 (generic catch-all entries without FR mapping do not satisfy this gate)
 
 ### Optional Gates — informational only, no score impact
 
-<!-- 3 optional gates — output template uses {x}/3 -->
+<!-- 4 optional gates — output template uses {x}/4 -->
 - [ ] Nx generator commands include all flags with real populated values
 - [ ] Before/after code snippets present for file modifications
 - [ ] Epic or Spike-specific sections present when `issueType` is Epic or Spike
+- [ ] Code snippets in Implementation Plan use Angular 21+ patterns (`input()`, `output()`, `inject()`, `@if`/`@for`, `takeUntilDestroyed()`, `ChangeDetectionStrategy.OnPush`; no `*ngIf`, `*ngFor`, or constructor-parameter injection)
 
 ## Scoring Formula
 
@@ -75,8 +78,8 @@ qualityScore = 100
 ### Gate Results
 
 **Critical Gates**: {x}/4 passed  
-**Important Gates**: {x}/5 passed  
-**Optional Gates**: {x}/3 passed (informational)
+**Important Gates**: {x}/7 passed  
+**Optional Gates**: {x}/4 passed (informational)
 
 #### Failed Critical Gates
 - {gate name}: {specific issue found}
