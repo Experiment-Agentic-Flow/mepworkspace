@@ -812,24 +812,24 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('highlightOcrSearchResults()', () => {
+  describe('highlighttextSearchResults()', () => {
     it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
       const activeIndex = 0;
 
-      api.highlightOcrSearchResults(highlights, activeIndex);
+      api.highlightTextSearchResults(highlights, activeIndex);
 
-      expect(sharedGraphicalTakeoffFacade.highlightOcrSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
+      expect(sharedGraphicalTakeoffFacade.highlighttextSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
     });
   });
 
-  describe('clearOcrSearchHighlights()', () => {
-    it('should call clearOcrSearchHighlights from the shared graphical takeoff facade', () => {
+  describe('clearTextSearchHighlights()', () => {
+    it('should call clearTextSearchHighlights from the shared graphical takeoff facade', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.clearOcrSearchHighlights();
+      api.clearTextSearchHighlights();
 
-      expect(sharedGraphicalTakeoffFacade.clearOcrSearchHighlights).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.clearTextSearchHighlights).toHaveBeenCalled();
     });
   });
 });

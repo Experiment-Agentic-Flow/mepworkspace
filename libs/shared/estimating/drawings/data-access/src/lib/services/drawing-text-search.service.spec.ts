@@ -2,12 +2,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { FileBoundingBoxResult, FileCountResult, FileTextSearchResult } from '@hcworkspace/shared/estimating/drawings/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
-import { DrawingOcrSearchService } from './drawing-ocr-search.service';
+import { DrawingTextSearchService } from './drawing-text-search.service';
 
-describe('DrawingOcrSearchService', () => {
+describe('DrawingTextSearchService', () => {
   const drawingsBaseUri = 'http://pattern.service/autocount';
   const fileKey = 'drawings/project-1/floor-plan.png';
-  let subject: DrawingOcrSearchService;
+  let subject: DrawingTextSearchService;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -15,12 +15,12 @@ describe('DrawingOcrSearchService', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        DrawingOcrSearchService,
+        DrawingTextSearchService,
         { provide: PATTERN_BASE_URI, useValue: drawingsBaseUri },
       ],
     });
 
-    subject = TestBed.inject(DrawingOcrSearchService);
+    subject = TestBed.inject(DrawingTextSearchService);
   });
 
   it('should be created', () => {

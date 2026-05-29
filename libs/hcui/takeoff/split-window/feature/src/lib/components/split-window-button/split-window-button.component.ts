@@ -36,7 +36,7 @@ export class SplitWindowButtonComponent {
       return;
     }
     if (this.sharedGraphicalTakeoffApi.isSearchTextVisible()) {
-      this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
+      this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
       this.sharedGraphicalTakeoffApi.toggleSearchText();
     }
     this.splitWindowDrawingFacade.combineWindowDrawing();
