@@ -778,12 +778,13 @@ export class EstimateDataAccess {
 
         this.estimateTotalsService.batchAddTotalsPageItems(dtos).subscribe({
           next: (result) => {
-            if (result) {
+            if (result > 0) {
               this.writeToHistory(trackableChanges);
               this.updateEstimateModifiedDate();
-              this.doneBatch(ChangeType.Add, totalsPageItems, completed, typeId);
               this.estimateChangeNotifyAdded(trackableChanges);
             }
+
+            this.doneBatch(ChangeType.Add, totalsPageItems, completed, typeId);
           },
           error: (error) => {
             dtos.forEach((dto) => this.estimate.totalsPageItems.removeById(dto.id));
@@ -979,7 +980,7 @@ export class EstimateDataAccess {
       const idsToDelete = totalsPageItems.map((tpi) => tpi.id);
       this.estimateTotalsService.batchDeleteTotalsPageItemsByIds(idsToDelete).subscribe({
         next: (result) => {
-          if (result) {
+          if (result > 0) {
             idsToDelete.forEach((id) =>{
               this.estimate.totalsPageItems.removeById(id);
             });
@@ -987,8 +988,9 @@ export class EstimateDataAccess {
             this.writeToHistory(trackableChanges);
             this.estimateChangeNotifyDeleted(trackableChanges);
             this.updateEstimateModifiedDate();
-            this.doneBatch(ChangeType.Delete, totalsPageItems, completed, typeId);
             }
+
+          this.doneBatch(ChangeType.Delete, totalsPageItems, completed, typeId);
         },
         error: (error) => {
           this.doneBatch(ChangeType.Delete, undefined, completed, typeId);
@@ -1017,9 +1019,10 @@ export class EstimateDataAccess {
         result => {
           if (result) {
             this.writeToHistory(trackableChanges);
-            this.doneBatch(ChangeType.Delete, dtos, completed, typeId);
             this.estimateChangeNotifyDeleted(trackableChanges);
           }
+
+          this.doneBatch(ChangeType.Delete, dtos, completed, typeId);
         },
         (error) => {
           this.doneBatch(ChangeType.Delete, undefined, completed, typeId);

@@ -325,7 +325,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.updateUIKey, estimateId: ""});
     });
 
-    this.wbsLoadSave.wbsHierarchiesLoadFailed$.subscribe((error) => {
+    this.wbsLoadSave.wbsHierarchiesLoadFailed$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         if (this.duplicatingEstimate) {
           this.showClonerError(error, TypeId.WbsHierarchy, true);
@@ -335,7 +335,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
     });
 
-    this.wbsLoadSave.wbsItemIntersectsLoadFailed$.subscribe((error) => {
+    this.wbsLoadSave.wbsItemIntersectsLoadFailed$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         if (this.duplicatingEstimate) {
           this.showClonerError(error, TypeId.WbsEstimateIntersect, true);
