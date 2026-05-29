@@ -55,8 +55,6 @@ import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -96,7 +94,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private gridRefreshService = inject(GridRefreshService);
-  private featureFlagsApi = inject(FeatureFlagsApi);
 
   // Pixel values for split panel sizes
   readonly DEFAULT_CANVAS_SIZE = 700;
@@ -112,9 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment
-  );
+  
   isScaleSet = false;
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
