@@ -135,6 +135,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
     private selectionRectangleService: SelectionRectangleService,
+    // Injected to trigger instantiation — its internal effect() draws text-search highlights on the canvas.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     private textSearchHighlightService: TextSearchHighlightService,
     private drawingCompareManager: DrawingCompareManager
   ) {}

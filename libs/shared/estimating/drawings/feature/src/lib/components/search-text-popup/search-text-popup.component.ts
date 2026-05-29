@@ -95,7 +95,7 @@ export class SearchTextPopupComponent {
     const activeGlobal = this.searchResultMatches()[this.currentFileSearchResultIndex() - 1];
     if (!activeGlobal || activeGlobal.drawingId !== this.currentDrawingId()) return -1;
 
-    return matches.findIndex((m) => m.boundingBox === activeGlobal.boundingBox);
+    return matches.findIndex((m) => m === activeGlobal);
   });
 
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
