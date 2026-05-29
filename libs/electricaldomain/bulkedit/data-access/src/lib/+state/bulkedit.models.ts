@@ -502,12 +502,6 @@ export interface DisplayableLoadType {
   socketNotInDwellingAvailable?: boolean | null;
 }
 
-export interface AdditionalInformation {
-  addInfoId?: any;
-  extraColumns? : CustomColumn[];
-  extraColumnsValues? : Record<string, any>;
-}
-
 export interface CustomColumn {
   colId?: string;
   dataField?: string;
@@ -520,32 +514,13 @@ export interface CustomColumn {
   visibleIndex?: number;
 }
 
-// export interface CustomDataSource {
-//  key: string,
-//  values: Record<string, any>
-// }
-
-// export interface IBulkEditExtraItem {
-//   id?: string;
-//   filter?: any;
-// }
-
 export interface BulkEditExtraColumnInfo {
   Name?: string;
-
   Values?: Record<string, any>;
   ColumnIndex?: number;
-    Caption?: string;
+  Caption?: string;
   Width?: number;
-  // AllowSorting?: boolean;
-  // AllowFiltering?: boolean;
 }
-
-// export interface IBulkEditExtraColumnValue {
-//   itemId?: string;
-//   colId?: number;
-//   value?: string;
-// }
 
 export interface BulkEditExtraInfo {
   Columns?: BulkEditExtraColumnInfo[];
