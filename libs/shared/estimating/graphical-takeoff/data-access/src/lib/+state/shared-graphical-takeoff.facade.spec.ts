@@ -713,18 +713,19 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('cancelRunSuccess', () => {
-    it('should clear the takeoff in progress, dispatch action to cancel run success, clear the multi-page run and reset the current annotation group', () => {
+    it('should clear the takeoff in progress, dispatch action to cancel run success, discard pending groups and clear the multi-page run info', () => {
       const data = {} as CancelRunData;
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.multiPageRunInfo = signal({ isNew: false } as MultiPageRunInfo);
+      subject.multiPageRunInfo = signal({ isNew: false, multiPageId: 'multi-page-id' } as MultiPageRunInfo);
 
       subject.cancelRunSuccess(data);
 
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
+      expect(annotationsApi.discardPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledWith('multi-page-id');
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
     });
 
