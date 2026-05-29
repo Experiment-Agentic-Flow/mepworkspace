@@ -46,8 +46,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
     });
 
     mepGridViewsFacadeStub = MockService(GridViewsFacade, {
-      views$: EMPTY,
-      isApplicationSettingsGroupExists$: EMPTY,
+      views$: () => EMPTY,
+      isApplicationSettingsGroupExists$: () => EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
 
@@ -271,5 +271,21 @@ describe('QuantityTakeoffFeatureStateService', () => {
       let result = service.getAllDocumentNames();
       expect(result).toEqual(expectedResult);
     });
+  });
+
+  it('should call showCreateViewDialog on GridViewsFacade when showCreateViewDialog is called', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.showCreateViewDialog(true);
+
+    expect(mepGridViewsFacadeStub.showCreateViewDialog).toHaveBeenCalledWith(true);
+  });
+
+  it('should call loadSelectedViewGridConfig on GridViewsFacade when loadSelectedViewGridConfig is called', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.loadSelectedViewGridConfig();
+
+    expect(mepGridViewsFacadeStub.loadSelectedViewGridConfig).toHaveBeenCalled();
   });
 });
