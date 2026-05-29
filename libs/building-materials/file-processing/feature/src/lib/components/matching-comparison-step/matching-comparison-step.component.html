@@ -14,7 +14,6 @@
       #dataGrid
       class="bm-grid file-processing-step-grid"
       [dataSource]="dataSource"
-      [height]="'calc(100vh - 240px)'"
       [repaintChangesOnly]="true"
       [showBorders]="false"
       [showColumnLines]="false"
@@ -115,6 +114,7 @@
         [showBorders]="false"
         [showColumnLines]="false"
         [showRowLines]="true"
+        [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       >
         <dxo-data-grid-sorting mode="none" />
         <dxi-data-grid-column caption="Column" dataField="column" [width]="130"></dxi-data-grid-column>
