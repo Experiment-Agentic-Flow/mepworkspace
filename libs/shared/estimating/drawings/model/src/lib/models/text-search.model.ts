@@ -1,5 +1,5 @@
 /**
- * Response item from GET /text-lines/bboxes.
+ * Response item from GET /text-lines/bounding-boxes.
  * Represents a single OCR text match bounding box returned by the search endpoint.
  *
  * @property fileKey       The file key used to query (corresponds to Drawing.pngPath).

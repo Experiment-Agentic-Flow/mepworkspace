@@ -98,9 +98,9 @@ const MOCK_OCR_DRAWING_DATA: { text: string; boundingBox: [number, number, numbe
  * HTTP client for the OCR text-search endpoints.
  *
  * Endpoints:
- *  - Per drawing:    GET /text-lines/bboxes?fileKey={fileKey}&query={query}  → FileTextSearchResult[]
- *  - All drawings:   GET /text-lines/bboxes?estimateId={id}&query={query}    → FileBoundingBoxResult[]
- *  - Count:          GET /text-lines/count?estimateId={id}&query={query}     → FileCountResult[]
+ *  - Per drawing:    GET /text-lines/bounding-boxes?fileKey={fileKey}&query={query}  → FileTextSearchResult[]
+ *  - All drawings:   GET /text-lines/bounding-boxes?estimateId={id}&query={query}      → FileBoundingBoxResult[]
+ *  - Count:          GET /text-lines/count?estimateId={id}&query={query}       → FileCountResult[]
  */
 @Injectable({
   providedIn: 'root',
@@ -112,13 +112,11 @@ export class DrawingTextSearchService {
   ) {}
 
   // ---------------------------------------------------------------------------
-  // Public API (currently routing to mocks — see TODO below)
+  // Public API
   // ---------------------------------------------------------------------------
 
   searchDrawing(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
-    // TODO [HON-38327]: Replace with the real HTTP call once the endpoint is live in trimble.pattern.
-    // return this.searchDrawingFromApi(fileKey, query);
-    return this.searchDrawingMock(fileKey, query);
+    return this.searchDrawingFromApi(fileKey, query);
   }
 
   /**
@@ -148,14 +146,6 @@ export class DrawingTextSearchService {
   // ---------------------------------------------------------------------------
   // TODO [HON-38327]: Remove mock methods once all endpoints are live.
   // ---------------------------------------------------------------------------
-
-  private searchDrawingMock(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
-    const lowerQuery = query.toLowerCase();
-    const matches: FileTextSearchResult[] = MOCK_OCR_DRAWING_DATA.flat()
-      .filter((line) => line.text.toLowerCase().includes(lowerQuery))
-      .map((line) => ({ fileKey, boundingBox: line.boundingBox }));
-    return of(matches);
-  }
 
   private countAllDrawingsMock(
     _estimateId: string,
@@ -194,7 +184,7 @@ export class DrawingTextSearchService {
 
   private searchDrawingFromApi(fileKey: string, query: string): Observable<FileTextSearchResult[]> {
     const params = new HttpParams().set('fileKey', fileKey).set('query', query);
-    return this.httpClient.get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bboxes`, { params });
+    return this.httpClient.get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bounding-boxes`, { params });
   }
 
   private countAllDrawingsFromApi(estimateId: string, query: string): Observable<FileCountResult[]> {
