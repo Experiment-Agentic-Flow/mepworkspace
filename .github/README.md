@@ -8,7 +8,7 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 .github/
 ├── README.md                                         # This file
 ├── copilot-instructions.md                           # Main Copilot config (Versions, Naming, Paths)
-├── agents/                                           # Specialized AI agent definitions (14 agents)
+├── agents/                                           # Specialized AI agent definitions (14 harness agents + 3 Playwright)
 ├── instructions/                                     # Scoped coding standards & guardrails
 │   ├── security.instructions.md                      # Security practices (scoped to .ts/.html)
 │   ├── testing.instructions.md                       # Jest conventions & 100% coverage mandate

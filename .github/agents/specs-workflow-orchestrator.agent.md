@@ -261,7 +261,7 @@ artifacts:
      description: "Spec Quality Review",
      prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
               Spec file: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
-              Technical Context file: ${workflowState.artifacts.technicalContextPath}
+              Technical Context file: ${workflowState.artifacts.technicalContextPath ?? 'unavailable'}
               Read both files. Use the Technical Context to cross-validate that file paths,
               component names, and service names referenced in the Spec are accurate.
               Apply .github/skills/specs-quality-review/SKILL.md.
