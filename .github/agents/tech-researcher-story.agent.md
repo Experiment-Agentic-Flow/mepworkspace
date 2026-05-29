@@ -67,8 +67,8 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Derive the initial affected-project list from: component/service names mentioned in the Requirement Brief, the feature area described, and Nx library tags (`domain:*`, `type:*`).
    - Call `nx show projects --affected` or the equivalent `nx-mcp-server` workspace query, focused on the named components or domain area. Restrict all subsequent `semantic_search`, `grep_search`, and `read/readFile` calls to the identified projects — do NOT scan the entire workspace unless the ticket explicitly spans multiple unrelated domains.
    - **If Bug / Regression Bug**: start with the files named in the bug description, then expand to their immediate consumers only.
-   - **HLD Discovery**: If the ticket has a parent Epic, check whether a High-Level Design document exists at `docs/specs/{EPIC_KEY}/high-level-design.md` or `docs/high-level-design.md`. If found, load the "Major components and responsibilities" section as initial context before running codebase analysis — use it to constrain the search scope and to flag any architectural decisions that constrain the implementation.
-   - **Impact Map Discovery**: Similarly, check for `docs/specs/{EPIC_KEY}/impact-map.md` or `docs/impact-map.md`. If found, note any constraints or boundaries it establishes.
+   - **HLD Discovery**: If the ticket has a parent Epic, check whether a High-Level Design document exists at `docs/specs/{EPIC_KEY}/high-level-design.md`. If found, load the "Major components and responsibilities" section as initial context before running codebase analysis — use it to constrain the search scope and to flag any architectural decisions that constrain the implementation.
+   - **Impact Map Discovery**: Similarly, check for `docs/specs/{EPIC_KEY}/impact-map.md`. If found, note any constraints or boundaries it establishes.
 
    **2b. Codebase Analysis** (scoped to affected projects from 2a):
    - Search the identified projects for existing implementations or similar features using semantic search.
