@@ -16,7 +16,7 @@ describe('App Reducer', () => {
 
   describe('clearState', () => {
     it('should set the state to undefined and call the reducer with undefined when the actionType is CLEAR_TOKEN', () => {
-      const reducerSpy = jasmine.createSpy('reducer').and.returnValue({ cleared: true });
+      const reducerSpy = jest.fn().mockReturnValue({ cleared: true });
       const originalState = { test: { id: 1234 } };
       const action = new ClearToken();
 
@@ -29,7 +29,7 @@ describe('App Reducer', () => {
     });
 
     it('should pass the original state to the reducer when the actionType is not CLEAR_TOKEN', () => {
-      const reducerSpy = jasmine.createSpy('reducer').and.returnValue({ preserved: true });
+      const reducerSpy = jest.fn().mockReturnValue({ preserved: true });
       const originalState = { test: { id: 1234 } };
       const action = new Logout();
 
@@ -61,7 +61,7 @@ describe('App Reducer', () => {
     ].forEach((value) =>
       it(`should call rehydrateApplicationState when actionType is storage and payload is ${value}`, () => {
         const reducer = (state, action) => state;
-        const rehydrateSpy = spyOn(localStorage, 'rehydrateApplicationState').and.returnValue({ [value]: { rehydratedProp: 'value' } });
+        const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue({ [value]: { rehydratedProp: 'value' } });
 
         const originalState = { test: 1234, [value]: { existingProp: 'original' } };
         const action = new Storage(value);
@@ -77,7 +77,7 @@ describe('App Reducer', () => {
       const reducer = (state, action) => state;
       const knownKey = 'mepauthenticate';
       const rehydratedSlice = { token: 'new-token' };
-      const rehydrateSpy = spyOn(localStorage, 'rehydrateApplicationState').and.returnValue({ [knownKey]: rehydratedSlice });
+      const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue({ [knownKey]: rehydratedSlice });
 
       const originalState = { [knownKey]: { token: 'old-token', userId: 42 } };
       const action = new Storage(knownKey);
@@ -85,12 +85,12 @@ describe('App Reducer', () => {
       const returnedMethod = localStorageSyncReducer(reducer);
       const newState = returnedMethod(originalState, action);
 
-      expect(rehydrateSpy).toHaveBeenCalledWith([knownKey], jasmine.anything(), jasmine.any(Function), false);
-      expect(newState[knownKey]).toEqual(jasmine.objectContaining({ token: 'new-token', userId: 42 }));
+      expect(rehydrateSpy).toHaveBeenCalledWith([knownKey], expect.anything(), expect.any(Function), false);
+      expect(newState[knownKey]).toEqual(expect.objectContaining({ token: 'new-token', userId: 42 }));
     });
 
     it('should call the reducer with original state and return its result when actionType is RECOMPUTE', () => {
-      const reducerSpy = jasmine.createSpy('reducer').and.returnValue({ computed: true });
+      const reducerSpy = jest.fn().mockReturnValue({ computed: true });
       const originalState = { test: { id: 1234 } };
       const action = new Recompute();
 
@@ -103,7 +103,7 @@ describe('App Reducer', () => {
     });
 
     it('should delegate to localStorageSync when actionType is not RECOMPUTE or Storage', () => {
-      const reducerSpy = jasmine.createSpy('reducer');
+      const reducerSpy = jest.fn();
       const originalState = { test: 1234 };
       const action = new TestAction();
 

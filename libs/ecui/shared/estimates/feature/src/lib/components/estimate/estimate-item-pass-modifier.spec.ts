@@ -104,10 +104,10 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(jasmine.objectContaining({
+      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(expect.objectContaining({
         passNumber: 1,
         remark: 'replacement-remark',
-        result: jasmine.objectContaining({ value: 5, unit: 'm' }),
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
       }));
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
@@ -153,10 +153,10 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(jasmine.objectContaining({
+      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(expect.objectContaining({
         passNumber: 1,
         remark: 'replacement-remark',
-        result: jasmine.objectContaining({ value: 5, unit: 'm' }),
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
       }));
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
@@ -210,23 +210,23 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.ReplacePass);
       expect(capturedTrackable.fromValues).toBeDefined();
       expect(capturedTrackable.toValues).toBeDefined();
-      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
+      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_1: expect.objectContaining({
           passNumber: 1,
           formulaId: 'dummyId',
           type: 'add',
           remark: '',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ name: '', unit: 'm', value: 2 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
         }),
       }));
-      expect(capturedTrackable.toValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
+      expect(capturedTrackable.toValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_1: expect.objectContaining({
           passNumber: 1,
           type: 'add',
           remark: 'replacement-remark',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ unit: 'm', value: 10 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ unit: 'm', value: 10 }),
         }),
       }));
     });
@@ -354,14 +354,14 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable).toBeDefined();
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.RemovePass);
       expect(capturedTrackable.fromValues).toBeDefined();
-      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
+      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_1: expect.objectContaining({
           passNumber: 1,
           formulaId: 'dummyId',
           type: 'add',
           remark: '',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ name: '', unit: 'm', value: 2 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
         }),
       }));
       expect(capturedTrackable.toValues['passesByNumber']).toBeUndefined();
@@ -462,12 +462,12 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber['passNumber_2']).toEqual(jasmine.objectContaining({
+      expect(estimateItem.passesByNumber['passNumber_2']).toEqual(expect.objectContaining({
         passNumber: 2,
         formulaId: 'formula-1',
         remark: 'update-remark',
         type: PassType.Update,
-        result: jasmine.objectContaining({ value: 5, unit: 'm' }),
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
       }));
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
@@ -493,12 +493,12 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      expect(estimateItem.passesByNumber['passNumber_1']).toEqual(jasmine.objectContaining({
+      expect(estimateItem.passesByNumber['passNumber_1']).toEqual(expect.objectContaining({
         passNumber: 1,
         formulaId: 'formula-1',
         remark: 'update-remark',
         type: PassType.Add,
-        result: jasmine.objectContaining({ value: 5, unit: 'm' }),
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
       }));
       expect(result.annotationsBefore).toEqual([]);
       expect(result.annotationsAfter).toEqual([]);
@@ -554,14 +554,14 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable.toValues).toBeDefined();
       expect(capturedTrackable.fromValues['passesByNumber']).toBeUndefined();
       // passNumber_1 is not part of the toValues since it remains unchanged
-      expect(capturedTrackable.toValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_2: jasmine.objectContaining({
+      expect(capturedTrackable.toValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_2: expect.objectContaining({
           passNumber: 2,
           type: PassType.Subtract,
           formulaId: 'formula-3',
           remark: 'update-remark',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ unit: 'm', value: 12 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ unit: 'm', value: 12 }),
         }),
       }));
     });

@@ -3,7 +3,7 @@ import { CostLibrary, CostLibraryItemService, CostLibraryDto, ItemDto } from '@h
 import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from '../../../data/estimate-item';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';

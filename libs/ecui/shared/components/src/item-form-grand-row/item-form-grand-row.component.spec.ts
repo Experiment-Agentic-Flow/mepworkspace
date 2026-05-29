@@ -130,9 +130,9 @@ describe('ItemFormGrandRowComponent', () => {
 
       expect(component.dataEntryLogics.length).toBe(2);
       expect(component.dataEntryLogics[0].dataEntryInfo.fieldName).toBe('totalUnitCost');
-      expect(component.dataEntryLogics[0].dataEntryInfo.isReadOnly).toBeFalse();
+      expect(component.dataEntryLogics[0].dataEntryInfo.isReadOnly).toBe(false);
       expect(component.dataEntryLogics[1].dataEntryInfo.fieldName).toBe('total');
-      expect(component.dataEntryLogics[1].dataEntryInfo.isReadOnly).toBeFalse();
+      expect(component.dataEntryLogics[1].dataEntryInfo.isReadOnly).toBe(false);
 
       const grandCostItem1 = new GrandCostItem();
       component.grandCostItem = grandCostItem1;
@@ -153,12 +153,12 @@ describe('ItemFormGrandRowComponent', () => {
 
       expect(component.dataEntryLogics.length).toBe(1);
       expect(component.dataEntryLogics[0].dataEntryInfo.fieldName).toBe('totalUnitCost');
-      expect(component.dataEntryLogics[0].dataEntryInfo.isReadOnly).toBeTrue();
+      expect(component.dataEntryLogics[0].dataEntryInfo.isReadOnly).toBe(true);
     });
 
     it('should return no entries when translation is missing', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue(undefined as any);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(undefined as any);
 
       const grandCostItem = new GrandCostItem();
       component.grandCostItem = grandCostItem;

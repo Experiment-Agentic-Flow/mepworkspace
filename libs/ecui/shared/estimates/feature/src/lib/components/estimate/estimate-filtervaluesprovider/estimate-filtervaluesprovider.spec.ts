@@ -51,8 +51,8 @@ describe('EstimateFilterValuesProvider', () => {
       const values = subject.getValues('takeoffUnit');
 
       expect(values.length).toBe(2);
-      expect(values[0]).toEqual(jasmine.objectContaining<FilterByValueValue>({ key: 'sqft', value: 'sqft' }));
-      expect(values[1]).toEqual(jasmine.objectContaining<FilterByValueValue>({ key: 'lf', value: 'lf' }));
+      expect(values[0]).toEqual(expect.objectContaining<FilterByValueValue>({ key: 'sqft', value: 'sqft' }));
+      expect(values[1]).toEqual(expect.objectContaining<FilterByValueValue>({ key: 'lf', value: 'lf' }));
     });
 
     it('should return an empty array when units list is empty', () => {
@@ -76,7 +76,7 @@ describe('EstimateFilterValuesProvider', () => {
       const values = subject.getValues('costItemsByCode.Material.unit');
 
       expect(values.length).toBe(1);
-      expect(values[0]).toEqual(jasmine.objectContaining<FilterByValueValue>({ key: 'sqft', value: 'sqft' }));
+      expect(values[0]).toEqual(expect.objectContaining<FilterByValueValue>({ key: 'sqft', value: 'sqft' }));
     });
   });
 
@@ -90,7 +90,7 @@ describe('EstimateFilterValuesProvider', () => {
 
       expect(values.length).toBeGreaterThan(0);
       values.forEach(v => {
-        expect(v instanceof FilterByValueValue).toBeTrue();
+        expect(v instanceof FilterByValueValue).toBe(true);
         expect(typeof v.key).toBe('string');
         expect(v.key.length).toBeGreaterThan(0);
         expect(v.value).toBe(v.key);
@@ -119,9 +119,9 @@ describe('EstimateFilterValuesProvider', () => {
 
       const values = subject.getValues('description');
 
-      expect(Array.isArray(values)).toBeTrue();
+      expect(Array.isArray(values)).toBe(true);
       values.forEach(v => {
-        expect(v instanceof FilterByValueValue).toBeTrue();
+        expect(v instanceof FilterByValueValue).toBe(true);
         expect(v.key).toBeTruthy();
       });
     });

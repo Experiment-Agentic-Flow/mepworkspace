@@ -25,7 +25,7 @@ import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-setti
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot, Scheduler } from 'jest-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
@@ -101,13 +101,14 @@ describe('LoginOrchestrationEffects', () => {
   describe('invalidLicense$', () => {
     it('should navigate to invalid license page on no customer available action', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
 
       expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
       subject.invalidLicense$.subscribe(() => {});
+      Scheduler.get().flush();
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.INVALID_LICENSE]);
     });
   });
@@ -115,13 +116,14 @@ describe('LoginOrchestrationEffects', () => {
   describe('sameCustomerSelection$', () => {
     it('should navigate to estimates page when sameCustomerSelection action is dispatched', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
       subject.sameCustomerSelection$.subscribe(() => {});
+      Scheduler.get().flush();
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES]);
     });
   });
@@ -130,7 +132,7 @@ describe('LoginOrchestrationEffects', () => {
     it('should dispatch getAcceptanceTermsStatus on loadLicenseSuccess action', () => {
       const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed, sku: 'sku' } as any;
       const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -210,10 +212,10 @@ describe('LoginOrchestrationEffects', () => {
     it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true and clear estimates state', () => {
       const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed } as any;
       const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOn(estimatesFacade, 'clearEstimatesState');
+      jest.spyOn(estimatesFacade, 'clearEstimatesState');
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -222,6 +224,7 @@ describe('LoginOrchestrationEffects', () => {
       expect(subject.loadLicense$).toBeObservable(
         hot('a', { a: LicenseActions.loadLicense({ customerId: '1234', licenseType: LicenseType.EmsNamed }) })
       );
+      Scheduler.get().flush();
       expect(estimatesFacade.clearEstimatesState).toHaveBeenCalledTimes(1);
     });
   });
@@ -233,23 +236,23 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(
+      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
         of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
       );
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue({ given_name: 'test', family_name: 'test2' });
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue({ given_name: 'test', family_name: 'test2' });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe();
-      getTestScheduler().flush();
+      Scheduler.get().flush();
 
       expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           firstName: 'test',
           lastName: 'test2',
           id: 'uuid',
@@ -258,7 +261,7 @@ describe('LoginOrchestrationEffects', () => {
           estimationconstructSku: 'productSku',
           BrowserLanguage: getBrowserCultureLang(),
         }),
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'accountId',
           name: 'accountName',
           Program: 'sku',
@@ -273,23 +276,23 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(
+      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
         of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
       );
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue({ family_name: null, given_name: null });
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue({ family_name: null, given_name: null });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe();
-      getTestScheduler().flush();
+      Scheduler.get().flush();
 
       expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           firstName: null,
           lastName: null,
           id: 'uuid',
@@ -297,7 +300,7 @@ describe('LoginOrchestrationEffects', () => {
           subscriptionId: 'productSku',
           BrowserLanguage: getBrowserCultureLang(),
         }),
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'accountId',
           name: 'accountName',
           Program: 'sku',
@@ -311,23 +314,23 @@ describe('LoginOrchestrationEffects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      spyOnProperty(customerFacade, 'customer$').and.returnValue(
+      jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(
         of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' })
       );
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => { throw new Error('error'); });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe();
-      getTestScheduler().flush();
+      Scheduler.get().flush();
 
       expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           firstName: 'unknown',
           lastName: 'unknown',
           id: 'uuid',
@@ -335,7 +338,7 @@ describe('LoginOrchestrationEffects', () => {
           subscriptionId: 'productSku',
           BrowserLanguage: getBrowserCultureLang(),
         }),
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'accountId',
           name: 'accountName',
           Program: 'sku',

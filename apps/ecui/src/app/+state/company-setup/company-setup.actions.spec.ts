@@ -5,7 +5,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.importInProgress();
       expect(action.type).toBe('[Company Setup] Import In Progress');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Import In Progress' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Import In Progress' }));
     });
 
     it('should produce a new action instance on each call', () => {
@@ -20,7 +20,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.importCompleted();
       expect(action.type).toBe('[Company Setup] Import Completed');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Import Completed' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Import Completed' }));
     });
   });
 
@@ -28,7 +28,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.costLibraryImportCompleted();
       expect(action.type).toBe('[Company Setup] Cost Library Import Completed');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Cost Library Import Completed' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Cost Library Import Completed' }));
     });
   });
 
@@ -36,7 +36,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.unitsImportCompleted();
       expect(action.type).toBe('[Company Setup] Units Import Completed');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Units Import Completed' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Units Import Completed' }));
     });
   });
 
@@ -44,7 +44,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.pollImportStatus();
       expect(action.type).toBe('[Company Setup] Poll Import Status');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Poll Import Status' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Poll Import Status' }));
     });
   });
 
@@ -52,7 +52,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.pollCostLibraryStatus();
       expect(action.type).toBe('[Company Setup] Poll Import Status Cost Library');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Poll Import Status Cost Library' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Poll Import Status Cost Library' }));
     });
   });
 
@@ -60,7 +60,7 @@ describe('CompanySetup Actions', () => {
     it('should create action with correct type when called', () => {
       const action = CompanySetupActions.pollUnitsStatus();
       expect(action.type).toBe('[Company Setup] Poll Import Status Units');
-      expect(action).toEqual(jasmine.objectContaining({ type: '[Company Setup] Poll Import Status Units' }));
+      expect(action).toEqual(expect.objectContaining({ type: '[Company Setup] Poll Import Status Units' }));
     });
   });
 

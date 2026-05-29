@@ -54,27 +54,27 @@ describe('ContentTreeComponent', () => {
   describe('checkBoxClicked', () => {
     it('should set isChecked to true and emit all changed items when unchecked item is clicked', () => {
       buildTree(ContentTreeState.Checkbox);
-      const emitSpy = spyOn(component.itemChecked, 'emit');
+      const emitSpy = jest.spyOn(component.itemChecked, 'emit');
 
-      expect(component.item.isChecked).toBeFalse();
+      expect(component.item.isChecked).toBe(false);
       component.checkBoxClicked();
 
-      expect(component.item.isChecked).toBeTrue();
+      expect(component.item.isChecked).toBe(true);
       expect(emitSpy).toHaveBeenCalledTimes(1);
-      const emittedChanges = emitSpy.calls.mostRecent().args[0] as {id: string, checked: boolean}[];
-      expect(emittedChanges.some(c => c.id === '1' && c.checked === true)).toBeTrue();
-      expect(emittedChanges.some(c => c.id === '2' && c.checked === true)).toBeTrue();
-      expect(emittedChanges.some(c => c.id === '3' && c.checked === true)).toBeTrue();
-      expect(emittedChanges.some(c => c.id === '4' && c.checked === true)).toBeTrue();
+      const emittedChanges = emitSpy.mock.calls[emitSpy.mock.calls.length - 1][0] as {id: string, checked: boolean}[];
+      expect(emittedChanges.some(c => c.id === '1' && c.checked === true)).toBe(true);
+      expect(emittedChanges.some(c => c.id === '2' && c.checked === true)).toBe(true);
+      expect(emittedChanges.some(c => c.id === '3' && c.checked === true)).toBe(true);
+      expect(emittedChanges.some(c => c.id === '4' && c.checked === true)).toBe(true);
     });
 
     it('should propagate check state to all children and grandchildren when parent checkbox is clicked', () => {
       buildTree(ContentTreeState.Checkbox);
       component.checkBoxClicked();
 
-      expect(component.item.children[0].isChecked).toBeTrue();
-      expect(component.item.children[1].isChecked).toBeTrue();
-      expect(component.item.children[1].children[0].isChecked).toBeTrue();
+      expect(component.item.children[0].isChecked).toBe(true);
+      expect(component.item.children[1].isChecked).toBe(true);
+      expect(component.item.children[1].children[0].isChecked).toBe(true);
     });
 
     it('should set isChecked to false on all descendants and emit when checked item is clicked again', () => {
@@ -82,10 +82,10 @@ describe('ContentTreeComponent', () => {
       component.checkBoxClicked(); // check all
       component.checkBoxClicked(); // uncheck all
 
-      expect(component.item.isChecked).toBeFalse();
-      expect(component.item.children[0].isChecked).toBeFalse();
-      expect(component.item.children[1].isChecked).toBeFalse();
-      expect(component.item.children[1].children[0].isChecked).toBeFalse();
+      expect(component.item.isChecked).toBe(false);
+      expect(component.item.children[0].isChecked).toBe(false);
+      expect(component.item.children[1].isChecked).toBe(false);
+      expect(component.item.children[1].children[0].isChecked).toBe(false);
     });
 
     it('should set parent isChecked to undefined when only one child is checked', () => {
@@ -95,8 +95,8 @@ describe('ContentTreeComponent', () => {
       component.item.children[0].checkBoxClicked(true, affected);
 
       expect(component.item.isChecked).toBeUndefined();
-      expect(component.item.children[0].isChecked).toBeTrue();
-      expect(component.item.children[1].isChecked).toBeFalse();
+      expect(component.item.children[0].isChecked).toBe(true);
+      expect(component.item.children[1].isChecked).toBe(false);
     });
 
     it('should deselect previously checked sibling when a radio button is selected', () => {
@@ -104,12 +104,12 @@ describe('ContentTreeComponent', () => {
       const affected: {id: string, checked: boolean}[] = [];
 
       component.item.children[0].checkBoxClicked(true, affected);
-      expect(component.item.children[0].isChecked).toBeTrue();
-      expect(component.item.children[1].isChecked).toBeFalse();
+      expect(component.item.children[0].isChecked).toBe(true);
+      expect(component.item.children[1].isChecked).toBe(false);
 
       component.item.children[1].checkBoxClicked(true, affected);
-      expect(component.item.children[1].isChecked).toBeTrue();
-      expect(component.item.children[0].isChecked).toBeFalse();
+      expect(component.item.children[1].isChecked).toBe(true);
+      expect(component.item.children[0].isChecked).toBe(false);
       expect(component.item.isChecked).toBeUndefined();
     });
   });
@@ -117,7 +117,7 @@ describe('ContentTreeComponent', () => {
   describe('onItemChecked', () => {
     it('should emit itemChecked with the provided changed items when called', () => {
       buildTree(ContentTreeState.Checkbox);
-      const emitSpy = spyOn(component.itemChecked, 'emit');
+      const emitSpy = jest.spyOn(component.itemChecked, 'emit');
       const changed = [{ id: '2', checked: true }, { id: '3', checked: false }];
 
       component.onItemChecked(changed);
@@ -139,14 +139,14 @@ describe('ContentTreeComponent', () => {
       buildTree(ContentTreeState.Checkbox);
       component.item.children.forEach(child => { child.isChecked = true; });
 
-      expect(component.item.checkChecked()).toBeTrue();
+      expect(component.item.checkChecked()).toBe(true);
     });
 
     it('should return false when all children are unchecked', () => {
       buildTree(ContentTreeState.Checkbox);
       component.item.children.forEach(child => { child.isChecked = false; });
 
-      expect(component.item.checkChecked()).toBeFalse();
+      expect(component.item.checkChecked()).toBe(false);
     });
   });
 });

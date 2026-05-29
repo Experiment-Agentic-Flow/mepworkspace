@@ -213,8 +213,8 @@ describe('EstimateItemCommandExecuter', () => {
 
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      const spy = spyOn(subject.viewState, 'getActiveRow').and.returnValue(row);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
+      const spy = jest.spyOn(subject.viewState, 'getActiveRow').mockReturnValue(row);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
       let recs = [];
       const estimate = new Estimate('eid');
@@ -223,12 +223,12 @@ describe('EstimateItemCommandExecuter', () => {
       const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
       vrm.getViewRecs = () => recs;
       vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      spyOn(vrm, 'calculateTotalsPage').and.callThrough();
+      jest.spyOn(vrm, 'calculateTotalsPage');
 
       subject.viewState.viewRecManager = vrm;
       expect(subject.executeEstimateItemExplorer('')).toBeTruthy();
 
-      let hideSpy = spyOn(adapters[0], 'hide');
+      let hideSpy = jest.spyOn(adapters[0], 'hide');
       let estimateItem = new EstimateItem(new Estimate('1', 'new'), '2');
       estimateItem.description = 'edited';
 
@@ -241,11 +241,11 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.executeEstimateItemExplorer(2)).toBeTruthy();
 
       row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-      spy.and.returnValue(row);
+      spy.mockReturnValue(row);
       expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
 
     row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-    spy.and.returnValue(row);
+    spy.mockReturnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
     adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
@@ -283,8 +283,8 @@ describe('EstimateItemCommandExecuter', () => {
     it("should open reprice modal and return true when valid estimate item row is selected", () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
       let recs = [];
       const estimate = new Estimate('eid');
       recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
@@ -306,10 +306,10 @@ describe('EstimateItemCommandExecuter', () => {
 
       expect(subject.executeRepriceEstimateItem('')).toBeTruthy();
 
-      let hideSpy = spyOn(adapters[1], 'hide');
+      let hideSpy = jest.spyOn(adapters[1], 'hide');
 
       subject.getRepricedEstItemsSubject = new ReplaySubject<RepriceDetails>(1);
-      spyOn(subject.getRepricedEstItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
+      jest.spyOn(subject.getRepricedEstItemsSubject, 'asObservable').mockReturnValue(of(repriceDetails));
    
       adapters[1].confirmClicked({ repriceDetails: repriceDetails });
       expect(hideSpy).toHaveBeenCalled();
@@ -324,7 +324,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
       expect(subject.executeRepriceEstimateItem(2)).toBeTruthy();
   
-      viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      viewStateSpy.mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       state = new CommandState(true,undefined,true);
       const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
@@ -334,10 +334,10 @@ describe('EstimateItemCommandExecuter', () => {
       expect(state.isHidden).toBeTruthy();
       
       row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-      selectedRowsSpy.and.returnValue([row]);
+      selectedRowsSpy.mockReturnValue([row]);
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
   
-      viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
+      viewStateSpy.mockReturnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
       expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
       });
   });
@@ -346,8 +346,8 @@ describe('EstimateItemCommandExecuter', () => {
     it("should open cost library reprice modal and return true when valid estimate item row is selected", () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
       let recs = [];
       const estimate = new Estimate('eid');
       recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
@@ -367,10 +367,10 @@ describe('EstimateItemCommandExecuter', () => {
 
       expect(subject.executeRepriceCostLibraryItem('')).toBeTruthy();
 
-      let hideSpy = spyOn(adapters[1], 'hide');
+      let hideSpy = jest.spyOn(adapters[1], 'hide');
 
       subject.getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
-      spyOn(subject.getRepricedCLItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
+      jest.spyOn(subject.getRepricedCLItemsSubject, 'asObservable').mockReturnValue(of(repriceDetails));
 
       adapters[1].confirmClicked({ repriceDetails: repriceDetails });
 
@@ -384,7 +384,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
       expect(subject.executeRepriceCostLibraryItem(2)).toBeTruthy();
 
-      viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      viewStateSpy.mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       state = new CommandState(true,undefined,true);
       const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
@@ -394,10 +394,10 @@ describe('EstimateItemCommandExecuter', () => {
       expect(state.isHidden).toBeTruthy();
 
       row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-      selectedRowsSpy.and.returnValue([row]);
+      selectedRowsSpy.mockReturnValue([row]);
       expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
+      viewStateSpy.mockReturnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
       expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
       });
     });
@@ -408,8 +408,8 @@ describe('EstimateItemCommandExecuter', () => {
       let row = new ViewRow();
       const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
       row.dataItem = estimateItem;
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
       const state = new CommandState(undefined,undefined,true)
 
       expect(subject.queryUpdateEstimateItemsFromLinkedMeasurements(state, '')).toBe(true);
@@ -423,8 +423,8 @@ describe('EstimateItemCommandExecuter', () => {
       let row = new ViewRow();
       const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
       row.dataItem = estimateItem;
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
 
       // No linked measurements, so it will return early. It would fail otherwise since the full dependencies are not provided
       expect(subject.executeUpdateEstimateItemsFromLinkedMeasurements({spinnerController: new EstimateCommandSpinnerController()})).toBe(false);
@@ -436,7 +436,7 @@ describe('EstimateItemCommandExecuter', () => {
   describe('getUserSettingsRepriceFields', () => {
     it('should return reprice fields from user settings when fields exist', () => {
       let selectedFields: string[] = ['hello'];
-      const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
+      const spy = jest.spyOn(userAppSettingManagerStub, 'getSettingByKeys').mockReturnValue(
         of(selectedFields)
       );
 
@@ -452,7 +452,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should return empty array when user settings reprice fields are undefined', () => {
       let selectedFields: string[] = undefined;
-      const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
+      const spy = jest.spyOn(userAppSettingManagerStub, 'getSettingByKeys').mockReturnValue(
         of(selectedFields)
       );
 
@@ -469,7 +469,7 @@ describe('EstimateItemCommandExecuter', () => {
   describe('saveUserSettingsRepriceFields', () => {
     it('should save repricing fields when fields are provided', () => {
       let selectedFields: string[] = ['hello'];
-      const spy = spyOn(userAppSettingManagerStub, 'setSettingByKeys').and.callThrough();
+      const spy = jest.spyOn(userAppSettingManagerStub, 'setSettingByKeys');
 
       subject.saveUserSettingsRepriceFields(selectedFields);
 
@@ -501,8 +501,8 @@ describe('EstimateItemCommandExecuter', () => {
 
       row.dataItem = estimateItem;
       let rowAndCol = {row: row, columnInfo: columnInfo};
-      const spy = spyOn(subject.viewState, 'getFocusCellData').and.returnValue(rowAndCol);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
+      const spy = jest.spyOn(subject.viewState, 'getFocusCellData').mockReturnValue(rowAndCol);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
       let recs = [];
       recs.push(estimateItem);
@@ -511,7 +511,7 @@ describe('EstimateItemCommandExecuter', () => {
       vrm.estimate = estimate;
       vrm.getViewRecs = () => recs;
       vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      spyOn(vrm, 'calculateTotalsPage').and.callThrough();
+      jest.spyOn(vrm, 'calculateTotalsPage');
 
       subject.viewState.viewRecManager = vrm;
 
@@ -522,7 +522,7 @@ describe('EstimateItemCommandExecuter', () => {
 
       expect(subject.executeChooseBox()).toBeTruthy();
 
-      let hideSpy = spyOn(adapter, 'hide');
+      let hideSpy = jest.spyOn(adapter, 'hide');
       adapter.confirmClicked();
       expect(hideSpy).toHaveBeenCalled();
       adapter.cancelClicked();
@@ -548,8 +548,8 @@ describe('EstimateItemCommandExecuter', () => {
 
       row.dataItem = estimateItem;
       let rowAndCol = {row: row, columnInfo: columnInfo};
-      const spy = spyOn(subject.viewState, 'getFocusCellData').and.returnValue(rowAndCol);
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
+      const spy = jest.spyOn(subject.viewState, 'getFocusCellData').mockReturnValue(rowAndCol);
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
       let recs = [];
       recs.push(estimateItem);
@@ -558,7 +558,7 @@ describe('EstimateItemCommandExecuter', () => {
       vrm.estimate = estimate;
       vrm.getViewRecs = () => recs;
       vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-      spyOn(vrm, 'calculateTotalsPage').and.callThrough();
+      jest.spyOn(vrm, 'calculateTotalsPage');
 
       subject.viewState.viewRecManager = vrm;
 
@@ -569,7 +569,7 @@ describe('EstimateItemCommandExecuter', () => {
 
       expect(subject.executeChooseCrew()).toBeTruthy();
 
-      let hideSpy = spyOn(adapter, 'hide');
+      let hideSpy = jest.spyOn(adapter, 'hide');
       let result = {} as ChooseCrewResult;
       adapter.confirmClicked(result);
       expect(hideSpy).toHaveBeenCalled();
@@ -580,14 +580,14 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('costLibraryItemsBatchUpdate', () => {
-    let itemServiceSpy: jasmine.SpyObj<CostLibraryItemService>;
-    let snackbarServiceSpy: jasmine.SpyObj<SnackbarService>;
+    let itemServiceSpy: jest.Mocked<CostLibraryItemService>;
+    let snackbarServiceSpy: jest.Mocked<SnackbarService>;
     let translateSpy;
 
     beforeEach(() => {
-      itemServiceSpy = jasmine.createSpyObj('CostLibraryItemService', ['patchItems']);
-      snackbarServiceSpy = jasmine.createSpyObj('SnackbarService', ['show']);
-      translateSpy = spyOn(translation, 'translate');
+      itemServiceSpy = { patchItems: jest.fn() } as any;
+      snackbarServiceSpy = { show: jest.fn() } as any;
+      translateSpy = jest.spyOn(translation, 'translate');
 
       subject['_itemService'] = itemServiceSpy;
       subject['snackbarService'] = snackbarServiceSpy;
@@ -599,10 +599,9 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]) // Second call for itemsToUpdate
-      );
+      itemServiceSpy.patchItems
+        .mockReturnValueOnce(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }])) // First call for itemsWithCostItemsToAdd
+        .mockReturnValueOnce(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }])); // Second call for itemsToUpdate
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
@@ -612,14 +611,14 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
-        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+        expect.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
     it('should handle successful update with only itemsWithCostItemsToAdd', () => {
       // Arrange
       const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
+      itemServiceSpy.patchItems.mockReturnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
@@ -629,14 +628,14 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
-        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+        expect.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
     it('should handle successful update with only itemsToUpdate', () => {
       // Arrange
       const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]));
+      itemServiceSpy.patchItems.mockReturnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
@@ -646,7 +645,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
-        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+        expect.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
     it('should handle no patches to apply', () => {
@@ -657,7 +656,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).not.toHaveBeenCalled();
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsUpdated',
-        jasmine.objectContaining({ changedCount: 5, selectedCount: 10 }));
+        expect.objectContaining({ changedCount: 5, selectedCount: 10 }));
     });
 
     it('should handle partial failures in itemsWithCostItemsToAdd patch', () => {
@@ -665,7 +664,7 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(
+      itemServiceSpy.patchItems.mockReturnValue(
         of([
           { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: 'Error updating cost types' },
           { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAddItems, errorMessage: null }
@@ -678,7 +677,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1); // Should not call for itemsToUpdate
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', expect.any(Object));
     });
 
     it('should handle partial failures in itemsToUpdate patch with cost types updated', () => {
@@ -688,13 +687,12 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
 
-      itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
-        of([
+      itemServiceSpy.patchItems
+        .mockReturnValueOnce(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }])) // First call for itemsWithCostItemsToAdd
+        .mockReturnValueOnce(of([
           { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null },
           { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdateItems, errorMessage: 'Failed to update item2' }
-        ]) // Second call for itemsToUpdate with partial failure
-      );
+        ])); // Second call for itemsToUpdate with partial failure
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
@@ -703,7 +701,7 @@ describe('EstimateItemCommandExecuter', () => {
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsWithCostItemsToAdd);
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', jasmine.any(Object));
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', expect.any(Object));
     });
 
     it('should handle partial failures in itemsToUpdate patch with no cost types updated', () => {
@@ -711,12 +709,10 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsToUpdateItems = { item1: [] as JsonPatchItem[], item2: [] as JsonPatchItem[] };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
 
-      itemServiceSpy.patchItems.and.returnValues(
-        of([
+      itemServiceSpy.patchItems.mockReturnValueOnce(of([
           { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null },
           { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdateItems, errorMessage: 'Failed to update item2' }
-        ]) // Second call for itemsToUpdate with partial failure
-      );
+        ])); // Second call for itemsToUpdate with partial failure
 
       // Act
       subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
@@ -724,14 +720,14 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledWith(itemsToUpdate);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', expect.any(Object));
     });
 
     it('should not display snackbar when showSnackBar is false', () => {
       // Arrange
       const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
+      itemServiceSpy.patchItems.mockReturnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, false);
@@ -744,7 +740,7 @@ describe('EstimateItemCommandExecuter', () => {
     it('should handle observable error in itemsWithCostItemsToAdd patch', () => {
       // Arrange
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(throwError(() => new Error('Service error message')));
+      itemServiceSpy.patchItems.mockReturnValue(throwError(() => new Error('Service error message')));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
@@ -752,13 +748,13 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', expect.any(Object));
     });
 
     it('should handle observable error in itemsToUpdate patch with no costItems', () => {
       // Arrange
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(throwError(() => new Error('Service error message')));
+      itemServiceSpy.patchItems.mockReturnValue(throwError(() => new Error('Service error message')));
 
       // Act
       subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
@@ -766,7 +762,7 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(1);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', jasmine.any(Object));
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', expect.any(Object));
     });
 
     it('should handle observable error in itemsToUpdate patch with successfull costItems update', () => {
@@ -774,10 +770,9 @@ describe('EstimateItemCommandExecuter', () => {
       const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]),
-        throwError(() => new Error('Service error message'))
-      );
+      itemServiceSpy.patchItems
+        .mockReturnValueOnce(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]))
+        .mockReturnValueOnce(throwError(() => new Error('Service error message')));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, itemsToUpdate, 5, 10, true);
@@ -785,7 +780,7 @@ describe('EstimateItemCommandExecuter', () => {
       // Assert
       expect(itemServiceSpy.patchItems).toHaveBeenCalledTimes(2);
       expect(snackbarServiceSpy.show).toHaveBeenCalled();
-      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', jasmine.any(Object));
+      expect(translateSpy).toHaveBeenCalledWith('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', expect.any(Object));
     });
   });
 });

@@ -36,7 +36,7 @@ describe('TotalsPageItem', () => {
       dto2.type = TotalsPageItemType.Subtotal;
       dto2.name = 'third';
 
-      const spyAdd = spyOn(mockEda, 'addItem');
+      const spyAdd = jest.spyOn(mockEda, 'addItem');
       TotalsPageItem.loadItemsIntoEstimate(estimate, [dto, dto1, dto2], [], mockEda, mockTrans);
 
       expect(spyAdd).toHaveBeenCalledTimes(2);
@@ -84,7 +84,7 @@ describe('TotalsPageItem', () => {
       dto2.type = TotalsPageItemType.GrandTotal;
       dto2.name = 'grand total';
 
-      const spyAdd = spyOn(mockEda, 'addItem');
+      const spyAdd = jest.spyOn(mockEda, 'addItem');
       TotalsPageItem.loadItemsIntoEstimate(estimate, [dto, dto1, dto2], [], mockEda, mockTrans);
 
       expect(spyAdd).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe('TotalsPageItem', () => {
       const dto1 = new TotalsPageItemDto();
       dto1.id = 'id2'; dto1.order = 0; dto1.type = TotalsPageItemType.Subtotal; dto1.name = 'second';
 
-      spyOn(mockEda, 'addItem');
+      jest.spyOn(mockEda, 'addItem');
       TotalsPageItem.loadItemsIntoEstimate(estimate, [dto, dto1], [], mockEda, mockTrans);
 
       const items = estimate.totalsPageItems.getAll();

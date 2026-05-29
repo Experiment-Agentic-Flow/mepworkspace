@@ -195,12 +195,12 @@ describe('EstimatesComponent', () => {
   describe('init', () => {
     it('should set estimatesLoaded and sync displayedEstimates when init is called', () => {
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('estimates' as any);
+      jest.spyOn(router, 'url', 'get').mockReturnValue('estimates' as any);
 
       const createdDate = new Date(2019, 7, 21);
       component.init([{ id: '1', createdDate, modifiedDate: null } as EstimateRow]);
 
-      expect(component.estimatesLoaded).toBeTrue();
+      expect(component.estimatesLoaded).toBe(true);
       expect(component.estimates.length).toBe(1);
       expect(component.displayedEstimates.length).toBe(1);
       expect(component.estimates[0].modifiedDate).toBe(createdDate);
@@ -208,7 +208,7 @@ describe('EstimatesComponent', () => {
 
     it('should filter estimates by projectId when URL contains projects when init is called', () => {
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/1213' as any);
       component.projectId = '1213';
 
       component.init([
@@ -216,7 +216,7 @@ describe('EstimatesComponent', () => {
         { id: '2', modifiedDate: new Date(2019, 7, 21), projectId: '9999' } as EstimateRow,
       ]);
 
-      expect(component.estimatesLoaded).toBeTrue();
+      expect(component.estimatesLoaded).toBe(true);
       expect(component.estimates.length).toBe(1);
       expect(component.estimates[0].id).toBe('1');
       expect(component.displayedEstimates.length).toBe(1);
@@ -254,10 +254,10 @@ describe('EstimatesComponent', () => {
     it('should set deletingEstimate to false and mark estimate as deleted when estimate deletion is confirmed via facade', () => {
       const est = createEstimateRow('1', 'Estimate 1');
       const estStub = TestBed.inject(EstimatesFacade);
-      const spy = spyOnProperty(estStub, 'deletedEstimate$').and.returnValue(of(est.id) as any);
-      const loadedSpy = spyOnProperty(estStub, 'loaded$').and.returnValue(of(true));
-      spyOnProperty(estStub, 'allEstimates$').and.returnValue(of([est]) as any);
-      spyOnProperty(estStub, 'getUpdated$').and.returnValue(of(est) as any);
+      const spy = jest.spyOn(estStub, 'deletedEstimate$', 'get').mockReturnValue(of(est.id) as any);
+      const loadedSpy = jest.spyOn(estStub, 'loaded$', 'get').mockReturnValue(of(true));
+      jest.spyOn(estStub, 'allEstimates$', 'get').mockReturnValue(of([est]) as any);
+      jest.spyOn(estStub, 'getUpdated$', 'get').mockReturnValue(of(est) as any);
 
       component.ngOnInit();
       expect(loadedSpy).toHaveBeenCalled();
@@ -267,41 +267,41 @@ describe('EstimatesComponent', () => {
     it('should load estimate collection when estimates facade emits', () => {
       const estimates = [createEstimateRow('1', 'Estimate 1'), createEstimateRow('2', 'Estimate 2')];
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
-      spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of(estimates) as any);
+      jest.spyOn(estimateFacade, 'loaded$', 'get').mockReturnValue(of(true));
+      jest.spyOn(estimateFacade, 'allEstimates$', 'get').mockReturnValue(of(estimates) as any);
 
       component.ngOnInit();
 
-      expect(component.estimatesLoaded).toBeTrue();
+      expect(component.estimatesLoaded).toBe(true);
       expect(component.estimates.length).toBe(2);
       expect(component.displayedEstimates.length).toBe(2);
     });
     it('should set loadingProjects to false when facade emits load error', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const estLoadError = new EstimateError('load', 'error');
-      const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
+      const spy1 = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(estLoadError) as any);
       component.loadingProjects = true;
       component.ngOnInit();
       expect(spy1).toHaveBeenCalled();
-      expect(component.loadingProjects).toBeFalse();
+      expect(component.loadingProjects).toBe(false);
       fixture.detectChanges();
     });
     it('should set deletingEstimate and loadingProjects to false when facade emits delete error', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const estDeleteError = new EstimateError('delete', 'error');
-      const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estDeleteError) as any);
+      const spy1 = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(estDeleteError) as any);
       component.deletingEstimate = true;
       component.loadingProjects = true;
       component.ngOnInit();
       expect(spy1).toHaveBeenCalled();
-      expect(component.deletingEstimate).toBeFalse();
-      expect(component.loadingProjects).toBeFalse();
+      expect(component.deletingEstimate).toBe(false);
+      expect(component.loadingProjects).toBe(false);
       fixture.detectChanges();
     });
     it('should set loadingProjects to false when facade emits update error', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       const estUpdateError = new EstimateError('update', 'error');
-      const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError) as any);
+      const spy2 = jest.spyOn(estimateFacade, 'error$', 'get').mockReturnValue(of(estUpdateError) as any);
 
       const item = new ConnectFolderItem();
       item.id = '12';
@@ -319,24 +319,24 @@ describe('EstimatesComponent', () => {
       projectDetails.items = [item];
 
       const projectSvc = TestBed.inject(ProjectService);
-      spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
+      jest.spyOn(projectSvc, 'getDetails').mockReturnValue(of(projectDetails) as any);
       component.loadingProjects = true;
       component.ngOnInit();
       expect(spy2).toHaveBeenCalled();
-      expect(component.loadingProjects).toBeFalse();
+      expect(component.loadingProjects).toBe(false);
     });
     it('should set loadingProjects to false when facade emits add error', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       const estUpdateError = new EstimateError('add', 'error');
-      const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError) as any);
+      const spy2 = jest.spyOn(estimateFacade, 'error$', 'get').mockReturnValue(of(estUpdateError) as any);
       component.loadingProjects = true;
       component.ngOnInit();
       expect(spy2).toHaveBeenCalled();
-      expect(component.loadingProjects).toBeFalse();
+      expect(component.loadingProjects).toBe(false);
       fixture.detectChanges();
     });
     it('should set errorCode on duplicatingEstimate when estimateAlreadyExists create error is emitted', () => {
-      spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
+      jest.spyOn(TestBed.inject(ActivatedRoute), 'snapshot', 'get').mockReturnValue({
         queryParamMap: {
           get: (name: string) => 'true',
         },
@@ -344,12 +344,12 @@ describe('EstimatesComponent', () => {
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const estLoadError = new EstimateError('create', 'estimateAlreadyExists');
-      const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
+      const spy1 = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(estLoadError) as any);
       component.ngOnInit();
       expect(spy1).toHaveBeenCalled();
       fixture.detectChanges();
 
-      spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
+      jest.spyOn(TestBed.inject(ActivatedRoute), 'params', 'get').mockReturnValue(of({ projectId: '1' }) as any);
       component.duplicatingEstimate = <any>{ errorCode: '' };
       component.ngOnInit();
       expect(component.duplicatingEstimate.errorCode).toBe('estimateAlreadyExists');
@@ -357,7 +357,7 @@ describe('EstimatesComponent', () => {
     it('should not set errorCode when a non-estimateAlreadyExists create error is emitted', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const estLoadError = new EstimateError('create', 'other');
-      const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
+      const spy1 = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(estLoadError) as any);
       component.duplicatingEstimate = <any>{ errorCode: '' };
       component.ngOnInit();
       expect(spy1).toHaveBeenCalled();
@@ -366,7 +366,7 @@ describe('EstimatesComponent', () => {
     });
     it('should handle projectconfig error', () => {
       const projectSvc = TestBed.inject(ProjectService);
-      const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({ status: 500 }) as any);
+      const spy1 = jest.spyOn(projectSvc, 'getConfigAndProjects').mockReturnValue(throwError({ status: 500 }) as any);
 
       component.ngOnInit();
 
@@ -391,8 +391,8 @@ describe('EstimatesComponent', () => {
     it('should call preventDefault and stopPropagation when Space key is pressed', () => {
       component.onKeyPress({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      const preventDefaultSpy = spyOn(event, 'preventDefault');
-      const stopPropagationSpy = spyOn(event, 'stopPropagation');
+      const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
+      const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
       component.onKeyPress(event);
       expect(preventDefaultSpy).toHaveBeenCalled();
       expect(stopPropagationSpy).toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe('EstimatesComponent', () => {
       const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
 
       const wbsSrv = TestBed.inject(WbsLoadSaveService);
-      spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([hier]) as any);
+      jest.spyOn(wbsSrv, 'getWbsHierarchies').mockReturnValue(of([hier]) as any);
 
       component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
       fixture.detectChanges();
@@ -414,28 +414,29 @@ describe('EstimatesComponent', () => {
       const eventArg = { id: component.estimates[0].id };
       expect(helper.mustHaveIds(['dialog-bs-confirm'])).toEqual([]);
       expect(component.estimates[0].isDeleted).toBeFalsy();
-      expect(component.deletingEstimate).toBeFalse();
+      expect(component.deletingEstimate).toBe(false);
 
       const facadeStub = TestBed.inject(EstimatesFacade);
-      const deleteEstimateSpy = spyOn(facadeStub, 'deleteEstimate');
+      const deleteEstimateSpy = jest.spyOn(facadeStub, 'deleteEstimate');
       component.confirmDelete(eventArg);
       expect(deleteEstimateSpy).toHaveBeenCalledWith(component.estimates[0].id);
-      expect(component.deletingEstimate).toBeTrue();
+      expect(component.deletingEstimate).toBe(true);
 
       // Undo delete
-      const updateEstimateSpy = spyOn(facadeStub, 'updateEstimate');
+      const updateEstimateSpy = jest.spyOn(facadeStub, 'updateEstimate');
       component.onSnackbarUndo({ action: 'removeEstimate', item: component.estimates[0] });
       fixture.detectChanges();
       expect(updateEstimateSpy).toHaveBeenCalled();
-      expect(component.estimates[0].isDeleted).toBeFalse();
-      expect(component.isEstimateRestore).toBeTrue();
+      expect(component.estimates[0].isDeleted).toBe(false);
+      expect(component.isEstimateRestore).toBe(true);
     });
     it('should trigger move operation with correct estimateId when Move is clicked', () => {
       createEstimateRows();
-      const spy = spyOn(component.projectsRequiredOperation$, "next");
+      jest.spyOn(component, 'moveEstimateOperation').mockImplementation(() => {});
+      const spy = jest.spyOn(component.projectsRequiredOperation$, "next");
       component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ commandKey: EstimatesComponent.moveKey, estimateId: component.estimates[0].id }));
-      expect(component.movingEstimateToProject).toBeTrue();
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ commandKey: EstimatesComponent.moveKey, estimateId: component.estimates[0].id }));
+      expect(component.movingEstimateToProject).toBe(true);
     });
     it('should clear duplicatingEstimate when duplicate modal is cancelled', () => {
       expect(component.duplicatingEstimate).toBeUndefined();
@@ -497,18 +498,18 @@ describe('EstimatesComponent', () => {
       projectDetails.project = p2;
       projectDetails.items = [item];
 
-      spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
+      jest.spyOn(TestBed.inject(ActivatedRoute), 'params', 'get').mockReturnValue(of({ projectId: '1' }) as any);
 
       const projectSvc = TestBed.inject(ProjectService);
-      spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(
+      jest.spyOn(projectSvc, 'getConfigAndProjects').mockReturnValue(
         of({ item1: { isDisabled: false }, item2: [p1, p2] }) as any
       );
 
       const estimateSvc = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
+      jest.spyOn(estimateSvc, 'allEstimates$', 'get').mockReturnValue(
         of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
       );
-      const createEstimateSpy = spyOn(estimateSvc, 'createEstimate');
+      const createEstimateSpy = jest.spyOn(estimateSvc, 'createEstimate');
 
       component.ngOnInit();
       component.projectId = p2.id;
@@ -530,18 +531,18 @@ describe('EstimatesComponent', () => {
       p1.id = '1';
       p1.name = 'P1';
 
-      spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
+      jest.spyOn(TestBed.inject(ActivatedRoute), 'params', 'get').mockReturnValue(of({ projectId: '1' }) as any);
 
       const projectSvc = TestBed.inject(ProjectService);
-      spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(
+      jest.spyOn(projectSvc, 'getConfigAndProjects').mockReturnValue(
         of({ item1: { isDisabled: false }, item2: [p1] }) as any
       );
 
       const estimateSvc = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
+      jest.spyOn(estimateSvc, 'allEstimates$', 'get').mockReturnValue(
         of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
       );
-      const createEstimateSpy = spyOn(estimateSvc, 'createEstimate');
+      const createEstimateSpy = jest.spyOn(estimateSvc, 'createEstimate');
 
       component.ngOnInit();
       component.projectId = p1.id;
@@ -556,53 +557,53 @@ describe('EstimatesComponent', () => {
   describe('general', () => {
     it('should call navigate with a URL containing create when navigateToCreate is called', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       component.navigateToCreate();
 
-      expect(routerSpy).toHaveBeenCalledWith([jasmine.stringContaining('create')]);
-      expect(component.navigatingToCreate).toBeFalse();
+      expect(routerSpy).toHaveBeenCalledWith([expect.stringContaining('create')]);
+      expect(component.navigatingToCreate).toBe(false);
     });
 
     it('should select estimate and navigate to estimate URL when navigateToEstimate is called on non-projects page', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const facadeStub = TestBed.inject(EstimatesFacade);
-      const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
+      const selectEstimateSpy = jest.spyOn(facadeStub, 'selectEstimate');
 
       component.navigateToEstimate('123');
 
       expect(selectEstimateSpy).toHaveBeenCalledWith('123');
       expect(routerSpy).toHaveBeenCalledWith(['/estimates/123']);
-      expect(component.navigatingToEstimate).toBeFalse();
+      expect(component.navigatingToEstimate).toBe(false);
     });
 
     it('should navigate relative to route when navigateToEstimate is called on projects page', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const facadeStub = TestBed.inject(EstimatesFacade);
-      const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
+      const selectEstimateSpy = jest.spyOn(facadeStub, 'selectEstimate');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/1213' as any);
 
       component.navigateToEstimate('123');
 
-      expect(routerSpy).toHaveBeenCalledWith(['123'], jasmine.objectContaining({ relativeTo: jasmine.anything() }));
+      expect(routerSpy).toHaveBeenCalledWith(['123'], expect.objectContaining({ relativeTo: expect.anything() }));
       expect(selectEstimateSpy).not.toHaveBeenCalled();
-      expect(component.navigatingToEstimate).toBeFalse();
+      expect(component.navigatingToEstimate).toBe(false);
     });
   });
   describe('onKeyUpEstimate', () => {
     it('should trigger navigation when Enter or Space is pressed when onKeyUpEstimate is called', () => {
-      const nextSpy = spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
+      const nextSpy = jest.spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
 
       component.onKeyUpEstimate({ key: KeyboardEventKey.Escape } as KeyboardEvent, '123');
       expect(nextSpy).not.toHaveBeenCalled();
 
       component.onKeyUpEstimate({ key: KeyboardEventKey.Space } as KeyboardEvent, '123');
-      expect(nextSpy).toHaveBeenCalledWith(jasmine.objectContaining({ estimateId: '123' }));
+      expect(nextSpy).toHaveBeenCalledWith(expect.objectContaining({ estimateId: '123' }));
 
       component.onKeyUpEstimate({ key: KeyboardEventKey.Enter } as KeyboardEvent, '456');
-      expect(nextSpy).toHaveBeenCalledWith(jasmine.objectContaining({ estimateId: '456' }));
+      expect(nextSpy).toHaveBeenCalledWith(expect.objectContaining({ estimateId: '456' }));
       expect(nextSpy).toHaveBeenCalledTimes(2);
     });
   });
@@ -617,7 +618,7 @@ describe('EstimatesComponent', () => {
       pd.project.name = component.projects[0].name;
       pd.items = [];
       const projectSvc = TestBed.inject(ProjectService);
-      const spyGetDetails = spyOn(projectSvc, 'getDetails').and.returnValue(of(pd) as any);
+      const spyGetDetails = jest.spyOn(projectSvc, 'getDetails').mockReturnValue(of(pd) as any);
 
       component.projectId = undefined;
       component.updateProjectUIOperation(false);
@@ -636,8 +637,8 @@ describe('EstimatesComponent', () => {
     it('should updateProjectUIOperation on projects estimate page with getDetails return undefined', () => {
       let projectDetails = undefined;
       const projectSvc = TestBed.inject(ProjectService);
-      const spyGetDetails = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
-      const spySnackbar = spyOn(component, 'showSnackbar');
+      const spyGetDetails = jest.spyOn(projectSvc, 'getDetails').mockReturnValue(of(projectDetails) as any);
+      const spySnackbar = jest.spyOn(component, 'showSnackbar');
 
       createEstimateRows();
       createProjects();
@@ -712,16 +713,16 @@ describe('EstimatesComponent', () => {
       component.closeImportModal(false);
 
       const facadeStub = TestBed.inject(EstimatesFacade);
-      const updateEstimateSpy = spyOn(facadeStub, 'updateEstimate');
+      const updateEstimateSpy = jest.spyOn(facadeStub, 'updateEstimate');
       component.moveEstimateOperation(component.estimates[0].id, false);
       fixture.detectChanges();
       component.closeImportModal(true);
       expect(updateEstimateSpy).toHaveBeenCalled();
-      expect(component.isEstimateRestore).toBeFalse();
+      expect(component.isEstimateRestore).toBe(false);
       expect(component.estimates[0].id).toBe('1');
     });
     it('should showNowhereToMoveToModal', () => {
-      const spy = spyOn(component, "showNowhereToMoveToModal").and.callThrough();
+      const spy = jest.spyOn(component, "showNowhereToMoveToModal");
       createEstimateRows();
       component.moveEstimateOperation(component.estimates[0].id, true);
       expect(spy).toHaveBeenCalled();
@@ -737,7 +738,7 @@ describe('EstimatesComponent', () => {
 
       // no projectId path
       component.estimateUpdated(dto);
-      expect(component.isEstimateRestore).toBeFalse();
+      expect(component.isEstimateRestore).toBe(false);
 
       // with unmatched projectId
       component.isEstimateRestore = true;
@@ -753,7 +754,7 @@ describe('EstimatesComponent', () => {
       component.isEstimateRestore = true;
       component.estimateUpdated(dto);
       expect(dto.projectName).toBe(project.name);
-      expect(component.isEstimateRestore).toBeFalse();
+      expect(component.isEstimateRestore).toBe(false);
     });
 
     it('should update estimate in place and set projectName when isEstimateRestore is false', () => {
@@ -791,7 +792,7 @@ describe('EstimatesComponent', () => {
       component.projects = [project];
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      const createEstimateSpy = spyOn(estimateFacade, 'createEstimate');
+      const createEstimateSpy = jest.spyOn(estimateFacade, 'createEstimate');
 
       component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
       component.closeDuplicateModal(true);
@@ -803,18 +804,18 @@ describe('EstimatesComponent', () => {
   describe('closeAlert', () => {
     it('should set isNotFound to false and navigate to estimates when closeAlert is called', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.isNotFound = true;
       component.closeAlert();
       expect(routerSpy).toHaveBeenCalledWith(['/estimates']);
-      expect(component.isNotFound).toBeFalse();
+      expect(component.isNotFound).toBe(false);
     });
   });
   describe('performWbsHierarchiesRequiredOperation', () => {
     it('should not call any operation when an irrelevant command key is passed', () => {
-      const deleteSpy = spyOn(component, 'deleteEstimateOperation');
-      const navigateSpy = spyOn(component, 'navigateToEstimateOperation');
-      const createSpy = spyOn(component, 'navigateToCreateOperation');
+      const deleteSpy = jest.spyOn(component, 'deleteEstimateOperation');
+      const navigateSpy = jest.spyOn(component, 'navigateToEstimateOperation');
+      const createSpy = jest.spyOn(component, 'navigateToCreateOperation');
       const operation = { commandKey: MoreKeys.Pin, estimateId: "1" };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
@@ -824,21 +825,21 @@ describe('EstimatesComponent', () => {
       expect(createSpy).not.toHaveBeenCalled();
     });
     it('should call deleteEstimateOperation with estimateId and wbsHierarchies when Delete command key is passed', () => {
-      const spy = spyOn(component, 'deleteEstimateOperation');
+      const spy = jest.spyOn(component, 'deleteEstimateOperation').mockImplementation(() => {});
       const operation = { commandKey: MoreKeys.Delete, estimateId: "1" };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
       expect(spy).toHaveBeenCalledWith("1", []);
     });
     it('should call navigateToEstimateOperation with estimateId when Edit command key is passed', () => {
-      const spy = spyOn(component, 'navigateToEstimateOperation');
+      const spy = jest.spyOn(component, 'navigateToEstimateOperation');
       const operation = { commandKey: MoreKeys.Edit, estimateId: "1" };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
       expect(spy).toHaveBeenCalledWith("1");
     });
     it('should call navigateToCreateOperation when create command key is passed', () => {
-      const spy = spyOn(component, 'navigateToCreateOperation');
+      const spy = jest.spyOn(component, 'navigateToCreateOperation');
       const operation = { commandKey: EstimatesComponent.createKey, estimateId: "1" };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
@@ -848,10 +849,10 @@ describe('EstimatesComponent', () => {
   describe('deleteEstimate', () => {
     it('should set deletingEstimate to true and emit Delete operation when deleteEstimate is called', () => {
       createEstimateRows();
-      const spy = spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
+      const spy = jest.spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
       component.deleteEstimate(component.estimates[0].id);
-      expect(component.deletingEstimate).toBeTrue();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ commandKey: MoreKeys.Delete, estimateId: component.estimates[0].id }));
+      expect(component.deletingEstimate).toBe(true);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ commandKey: MoreKeys.Delete, estimateId: component.estimates[0].id }));
     });
   });
   describe('resortedRows', () => {
@@ -933,18 +934,20 @@ describe('EstimatesComponent', () => {
     });
 
     it('should use default options when no importData or duplicateData is set', () => {
-      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate').and.callThrough();
+      const duplicateSpy = jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.importData = undefined;
       component.duplicateData = undefined;
 
+      const expectedName = component.duplicatingEstimate.name;
       component.duplicateEstimateFromData('new-id-1');
 
       expect(component.estimates[0].id).toBe('new-id-1');
+      expect(component.estimates[0].name).toBe(expectedName);
       expect(duplicateSpy).toHaveBeenCalled();
     });
 
     it('should use importData options when importData.isImport is true', () => {
-      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate').and.callThrough();
+      const duplicateSpy = jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.importData = new ImportEstimateData();
       component.importData.isImport = true;
       component.importData.includeItems = false;
@@ -959,7 +962,7 @@ describe('EstimatesComponent', () => {
     });
 
     it('should use duplicateData options when duplicateData is set', () => {
-      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate').and.callThrough();
+      const duplicateSpy = jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.importData = undefined;
       component.duplicateData = new DuplicateEstimateData();
       component.duplicateData.includeItems = true;
@@ -1161,7 +1164,7 @@ describe('EstimatesComponent', () => {
     });
 
     it('should ignore importData when isImport is false', () => {
-      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate').and.callThrough();
+      const duplicateSpy = jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.importData = new ImportEstimateData();
       component.importData.isImport = false;
       component.duplicateData = undefined;
