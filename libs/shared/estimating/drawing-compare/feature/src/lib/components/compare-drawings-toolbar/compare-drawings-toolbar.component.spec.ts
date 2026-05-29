@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -18,15 +17,11 @@ describe('CompareDrawingsToolbarComponent', () => {
   let drawingCompareFacade: DrawingCompareFacade;
 
   drawingCompareFacade = MockService(DrawingCompareFacade, {
-    activeContext: signal({ type: DrawingCompareContextType.None }),
     drawingCompareConfig: signal<DrawingCompareConfig>({
       originalDrawing: {id: 'id'} as Drawing,
       revisedDrawing: {id: 'id2'} as Drawing,
       realignMode: false
     }),
-    closeContext: jest.fn(),
-    manualAlignStep1: jest.fn(),
-    manualAlignStep2: jest.fn(),
     startManualAlignment: jest.fn(),
     isAutoAlignComplete$: of(false),
   });
@@ -144,77 +139,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       component.onManualAlignDoneClicked();
       expect(component.manualAlignComplete.emit).toHaveBeenCalled();
     });
-  });
-
-  it('should activate manualAlignStep2 when Next button clicked while in manual align step 1', () => {
-    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
-    jest.spyOn(drawingCompareFacade, 'manualAlignStep2');
-    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-    const component = fixture.componentInstance;
-
-    component.onManualAlignNext();
-
-    expect(drawingCompareFacade.manualAlignStep2).toHaveBeenCalled();
-  });
-
-  it('should activate close context when Next button clicked while in manual align step 2', () => {
-    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
-    jest.spyOn(drawingCompareFacade, 'closeContext');
-    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-    const component = fixture.componentInstance;
-
-    component.onManualAlignNext();
-
-    expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
-  });
-
-  it('should NOT show the left-hand drawing 1 name when not manually aligning', () => {
-    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
-    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-    const component = fixture.componentInstance;
-
-
-    component.isInManualAlignMode = false;
-    fixture.detectChanges();
-
-    const element = fixture.debugElement.query(By.css('#drawing1Div'));
-    expect(element).toBeFalsy();
-  });
-
-  it('should NOT show the left-hand drawing 2 name when not manually aligning', () => {
-    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
-    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-    const component = fixture.componentInstance;
-
-    component.isInManualAlignMode = false;
-    fixture.detectChanges();
-
-    const element = fixture.debugElement.query(By.css('#drawing2Div'));
-    expect(element).toBeFalsy();
-  });
-
-  it('should show the left-hand drawing 1 name when on manual align step 1', () => {
-    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
-    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-    const component = fixture.componentInstance;
-
-    component.isInManualAlignMode = true;
-    fixture.detectChanges();
-
-    const element = fixture.debugElement.query(By.css('#drawing1Div'));
-    expect(element).toBeTruthy();
-  });
-
-  it('should show the left-hand drawing 2 name when on manual align step 2', () => {
-    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
-    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-    const component = fixture.componentInstance;
-
-    component.isInManualAlignMode = true;
-    fixture.detectChanges();
-
-    const element = fixture.debugElement.query(By.css('#drawing2Div'));
-    expect(element).toBeTruthy();
   });
 
   describe('onExit', () => {

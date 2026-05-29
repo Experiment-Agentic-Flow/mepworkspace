@@ -52,7 +52,6 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
-  readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
   versus: string = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.versusAbbreviation`);
   refreshDrawingsInProgress = false;
   readonly manualAlignTransform$ = this.drawingCompareManager.manualAlignTransform$;

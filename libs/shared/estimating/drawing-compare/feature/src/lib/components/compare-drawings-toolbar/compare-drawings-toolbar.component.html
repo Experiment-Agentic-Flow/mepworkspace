@@ -20,23 +20,6 @@
       </div>
     }
 
-    @if (drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
-      <div id="drawing1Div" class="drawing-name-row">
-        @if (drawingCompareConfig().originalDrawing.numberText) {
-          <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.numberText }} -&nbsp;</div>
-        }
-        <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
-      </div>
-    }
-    @if (drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2) {
-      <div id="drawing2Div" class="drawing-name-row">
-        @if (drawingCompareConfig().revisedDrawing.numberText) {
-          <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.numberText }} -&nbsp;</div>
-        }
-        <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
-      </div>
-    }
-
      @if (isInManualAlignMode) {
        <div id="manualAlignLabel" class="drawing-name-label">
         {{ t('manualAlign') }}
