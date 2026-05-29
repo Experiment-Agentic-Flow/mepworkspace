@@ -1,24 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
 import { CommandState, UserAppSettingManager, ViewState } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { EstimateItem } from '../../../data/estimate-item';
 import { Estimate } from '../../../data/estimate';
 
 describe(CombineLikeItemsCommand.name, () => {
-  let viewState = new ViewState();
+  let viewState: ViewState;
   let subject: CombineLikeItemsCommand;
-  let translation: TranslocoService;
   let userAppSettingManager: UserAppSettingManager;
 
   const userAppSettingManagerStub = <any>{
-    getSettingByKeys(key1, key2) {
+    getSettingByKeys(key1: any, key2: any) {
       return of(false);
     },
-
-    setSettingByKeys(value, key1, key2) {},
+    setSettingByKeys(value: any, key1: any, key2: any) {},
   };
 
   beforeEach(() => {
@@ -37,52 +35,96 @@ describe(CombineLikeItemsCommand.name, () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
-    translation = TestBed.inject(TranslocoService);
     userAppSettingManager = TestBed.inject(UserAppSettingManager);
+    viewState = new ViewState();
     subject = new CombineLikeItemsCommand(viewState, userAppSettingManager);
   });
 
   describe('constructor', () => {
-    it('should initialize', () => {
+    it('should initialize combineLikeItemsIsEnabled to false when setting returns false', () => {
       expect(subject.viewState.combineLikeItemsIsEnabled).toBe(false);
+    });
+
+    it('should initialize combineLikeItemsIsEnabled to true when setting returns true', () => {
+      jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(true));
+      const freshViewState = new ViewState();
+      const freshSubject = new CombineLikeItemsCommand(freshViewState, userAppSettingManager);
+      expect(freshSubject.viewState.combineLikeItemsIsEnabled).toBe(true);
     });
   });
 
   describe('queryCommand', () => {
-    it('should query', () => {
+    it('should return true and mark state as enabled and checked when viewRecTypeId is EstimateItem', () => {
       const state = new CommandState(false);
       viewState.viewRecTypeId = EstimateItem.typeId;
-      expect(subject.queryCommand(state)).toBe(true);
+      viewState.combineLikeItemsIsEnabled = true;
 
+      const result = subject.queryCommand(state);
+
+      expect(result).toBe(true);
+      expect(state.isDisabled).toBe(false);
+      expect(state.isChecked).toBe(true);
+    });
+
+    it('should return false and mark state as disabled when viewRecTypeId is not EstimateItem', () => {
+      const state = new CommandState(false);
       viewState.viewRecTypeId = Estimate.typeId;
-      expect(subject.queryCommand(state)).toBe(false);
+      viewState.combineLikeItemsIsEnabled = false;
+
+      const result = subject.queryCommand(state);
+
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(state.isChecked).toBe(false);
+    });
+
+    it('should return false without errors when state is undefined', () => {
+      viewState.viewRecTypeId = Estimate.typeId;
+
+      expect(subject.queryCommand(undefined as any)).toBe(false);
     });
   });
 
   describe('executeCommand', () => {
-    it('should execute', () => {
-      const spySettings = spyOn(subject.userAppSettingManager, "setSettingByKeys");
-
+    it('should return false and not change state when viewRecTypeId is not EstimateItem', () => {
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
       viewState.viewRecTypeId = Estimate.typeId;
-      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
-      // try to turn on but will fail because of wrong viewRecTypeId
-      expect(subject.executeCommand()).toBeFalse();
+      viewState.combineLikeItemsIsEnabled = false;
 
+      const result = subject.executeCommand();
+
+      expect(result).toBe(false);
+      expect(viewState.combineLikeItemsIsEnabled).toBe(false);
+      expect(userAppSettingManager.setSettingByKeys).not.toHaveBeenCalled();
+    });
+
+    it('should toggle combineLikeItemsIsEnabled to true and persist setting when initially false', () => {
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
+      jest.spyOn(viewState, 'combineLikeItemsInfoChanged');
       viewState.viewRecTypeId = EstimateItem.typeId;
-      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+      viewState.combineLikeItemsIsEnabled = false;
 
-      // turn on
-      subject.executeCommand();
-      expect(spySettings).toHaveBeenCalledWith(true, "views", "combineLikeItems");
-      expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
+      const result = subject.executeCommand();
 
-      // turn off
-      subject.executeCommand();
-      expect(spySettings).toHaveBeenCalledWith(false, "views", "combineLikeItems");
-      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+      expect(result).toBe(true);
+      expect(viewState.combineLikeItemsIsEnabled).toBe(true);
+      expect(userAppSettingManager.setSettingByKeys).toHaveBeenCalledWith(true, 'views', 'combineLikeItems');
+      expect(viewState.combineLikeItemsInfoChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should toggle combineLikeItemsIsEnabled to false and persist setting when initially true', () => {
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
+      jest.spyOn(viewState, 'combineLikeItemsInfoChanged');
+      viewState.viewRecTypeId = EstimateItem.typeId;
+      viewState.combineLikeItemsIsEnabled = true;
+
+      const result = subject.executeCommand();
+
+      expect(result).toBe(true);
+      expect(viewState.combineLikeItemsIsEnabled).toBe(false);
+      expect(userAppSettingManager.setSettingByKeys).toHaveBeenCalledWith(false, 'views', 'combineLikeItems');
+      expect(viewState.combineLikeItemsInfoChanged).toHaveBeenCalledTimes(1);
     });
   });
 });

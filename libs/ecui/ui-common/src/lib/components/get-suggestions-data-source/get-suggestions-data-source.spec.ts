@@ -11,6 +11,7 @@ import { KeysDownDirective } from '@hcworkspace/ecui/utils-common';
 describe('GetSuggestionsDataSourceComponent', () => {
   let component: GetSuggestionsDataSourceComponent;
   let fixture: ComponentFixture<GetSuggestionsDataSourceComponent>;
+  let getSuggestionsMock: jest.Mock;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
@@ -33,11 +34,11 @@ describe('GetSuggestionsDataSourceComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    getSuggestionsMock = jest.fn().mockReturnValue([]);
     fixture = TestBed.createComponent(GetSuggestionsDataSourceComponent);
     component = fixture.componentInstance;
-    component.getSuggestions = (): any[] => {
-      return [];
-    };
+    component.getSuggestions = getSuggestionsMock;
     fixture.detectChanges();
   });
 
@@ -48,13 +49,44 @@ describe('GetSuggestionsDataSourceComponent', () => {
   });
 
   describe('updateSuggestionsFor', () => {
-    it('should update suggestions when called', () => {
-      expect(component.suggestions.length).toBe(0);
+    it('should call getSuggestions with the provided value when updateSuggestionsFor is called', () => {
       const suggestionString = 'test';
 
       component.updateSuggestionsFor(suggestionString);
 
-      expect(component.suggestions.length).toBe(0);
+      expect(getSuggestionsMock).toHaveBeenCalledWith(suggestionString);
+    });
+
+    it('should update suggestions with the data returned by getSuggestions when called', () => {
+      const mockSuggestions = ['suggestion1', 'suggestion2'];
+      getSuggestionsMock.mockReturnValue(mockSuggestions);
+
+      component.updateSuggestionsFor('query');
+
+      expect(component.suggestions).toEqual(mockSuggestions);
+    });
+  });
+
+  describe('suggestions getter', () => {
+    it('should auto-initialize by calling getSuggestions with empty string when suggestions are first accessed', () => {
+      getSuggestionsMock.mockReturnValue(['item1', 'item2']);
+
+      const result = component.suggestions;
+
+      expect(getSuggestionsMock).toHaveBeenCalledWith('');
+      expect(result).toEqual(['item1', 'item2']);
+    });
+
+    it('should return cached suggestions without re-calling getSuggestions when already initialized', () => {
+      const mockSuggestions = ['cached'];
+      getSuggestionsMock.mockReturnValue(mockSuggestions);
+      component.updateSuggestionsFor('initial');
+      getSuggestionsMock.mockClear();
+
+      const result = component.suggestions;
+
+      expect(getSuggestionsMock).not.toHaveBeenCalled();
+      expect(result).toEqual(mockSuggestions);
     });
   });
 });

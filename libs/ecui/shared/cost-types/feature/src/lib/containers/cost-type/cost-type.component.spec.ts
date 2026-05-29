@@ -148,6 +148,8 @@ describe('CostTypeTableComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    jest.restoreAllMocks();
     fixture = TestBed.createComponent(CostTypeTableComponent);
     component = fixture.componentInstance;
 
@@ -284,13 +286,13 @@ describe('CostTypeTableComponent', () => {
   });
 
   describe('dropRow', () => {
-    it('else part for saveCostTypeOrder', () => { // COVERAGE_ONLY
+    it('should not queue or reorder items when saveCostTypeOrder is undefined', () => {
       component.saveCostTypeOrder = undefined;
       component.dropRow({ currentIndex: 1, previousIndex: 0 } as CdkDragDrop<any[]>);
       expect(component.allCostTypes.length).toBe(0);
     });
 
-    it('should reorder', () => {
+    it('should reorder cost types optimistically and process queue when rows are moved', () => {
       let saveall = component.allCostTypes;
       component.allCostTypes = allCostTypesOverride;
 
@@ -317,40 +319,35 @@ describe('CostTypeTableComponent', () => {
 
       component.allCostTypes = saveall;
       component.saveCostTypeOrder = savesave;
+      // same index should not change anything
       component.dropRow({ currentIndex: 1, previousIndex: 1 } as CdkDragDrop<any[]>);
       expect(component.allCostTypes.length).toBe(0);
     });
   });
 
   describe('showSnackbar', () => {
-    it('should show the snackbar', () => { // COVERAGE_ONLY
-      component.showSnackbar(
-        'CostTypeComponent_CostTypeDeleted',
-        SnackbarEntryMessageType.Success,
-        SnackbarEntryActionType.Undo
-      );
+    it('should call snackbarService.show without action when no data is provided', () => {
+      const snackbarService = TestBed.inject(SnackbarService);
+      const spy = jest.spyOn(snackbarService, 'show');
+
+      component.showSnackbar('test message', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
       fixture.detectChanges();
-      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalledWith('cost-types', SnackbarEntryMessageType.Success, 'test message', SnackbarEntryActionType.Undo);
 
       const data = allCostTypes.find((ct) => ct.costType.id === '1');
-      component.showSnackbar(
-        'CostTypeComponent_CostTypeDeleted',
-        SnackbarEntryMessageType.Success,
-        SnackbarEntryActionType.Undo,
-        data
-      );
+      component.showSnackbar('test message 2', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, data);
       fixture.detectChanges();
-      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalledWith('cost-types', SnackbarEntryMessageType.Success, 'test message 2', SnackbarEntryActionType.Undo, expect.any(Function), data);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('disableRowsExceptEditRow', () => {
-    it('disableRowsExceptEditRow', () => { // COVERAGE_ONLY
+    it('should return true when other cost types with different ids exist', () => {
       component.allCostTypes = allCostTypes;
-      const newData = allCostTypes.find((ct) => ct.costType.id === '2');
-      component.disableRowsExceptEditRow(newData.costType);
-      fixture.detectChanges();
-      expect(newData).toBeTruthy();
+      const targetCostType = allCostTypes.find((ct) => ct.costType.id === '2');
+      const result = component.disableRowsExceptEditRow(targetCostType.costType);
+      expect(result).toBe(true);
     });
   });
 
@@ -363,7 +360,7 @@ describe('CostTypeTableComponent', () => {
       const spy = jest.spyOn(costTypeFacade, 'restoreCostType');
       newData.pendingRestore = true;
       component.onUndoDelete(newData);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(newData.costType.id);
       expect(component.allCostTypes).toContain(newData);
     });
 
@@ -376,43 +373,55 @@ describe('CostTypeTableComponent', () => {
   });
 
   describe('addCostType', () => {
-    it('add new cost type row while clicking add button', () => {
+    it('should add a new cost type row with the correct cost category when no errors exist', () => {
+      component.allCostTypes = [];
       component.addCostType(CostCategory.Labor);
+      expect(component.allCostTypes.length).toBe(1);
+      expect(component.allCostTypes[0].costType.costCategory).toBe(CostCategory.Labor);
       expect(component.hasCostTypeError).toBe(true);
-      // for else part
+      // should not add when hasCostTypeError is true (new row without id blocks adding)
       component.addCostType(CostCategory.Labor);
+      expect(component.allCostTypes.length).toBe(1);
     });
   });
 
   describe('onNewRowDelete', () => {
-    it('onNewRowDelete', () => { // COVERAGE_ONLY
+    it('should remove the cost type row from allCostTypes', () => {
+      component.allCostTypes = [...allCostTypes];
+      const initialLength = component.allCostTypes.length;
       const data = allCostTypes.find((ct) => ct.costType.id === '2');
       component.onNewRowDelete(data);
-      expect(allCostTypes).toBeTruthy();
+      expect(component.allCostTypes.length).toBe(initialLength - 1);
+      expect(component.allCostTypes).not.toContain(data);
     });
   });
 
   describe('setUpCostTypes', () => {
-    it('setUpCostTypes', () => { // COVERAGE_ONLY
+    it('should update existing cost type rows in allCostTypes when dtos match', () => {
       component.allCostTypes = allCostTypes;
+      const originalLength = component.allCostTypes.length;
       component.setUpCostTypes(allCostTypeDtos);
       expect(component.allCostTypes).toBeTruthy();
+      expect(component.allCostTypes.length).toBe(originalLength);
+      expect(component.allCostTypes[0].costType.name).toBe('Labor');
     });
 
-    it('should check setUp cost types', () => {
+    it('should remove cost types from allCostTypes that are not present in the incoming dtos', () => {
       component.allCostTypes = [allCostTypes[0]];
       expect(component.allCostTypes[0].costType).toBeDefined();
       component.setUpCostTypes([allCostTypeDtos[1]]);
       expect(component.allCostTypes.length).toBe(1);
+      expect(component.allCostTypes[0].costType.name).toBe('Equipment');
     });
 
-    it('should push data if allCostTypes is null', () => { // COVERAGE_ONLY
+    it('should populate allCostTypes from dtos when allCostTypes is empty', () => {
       component.allCostTypes = [];
       component.setUpCostTypes(allCostTypeDtos);
-      expect(allCostTypes.length).toBeGreaterThan(0);
+      expect(component.allCostTypes.length).toBe(allCostTypeDtos.length);
+      expect(component.allCostTypes[0].costType.name).toBe('Labor');
     });
 
-    it('editing cost type and apply changes', () => {
+    it('should set isCreateSave to false when matching new cost type row is found by name', () => {
       const newCostType = new EditingCostTypeRow();
       newCostType.costType = new CostTypeVM();
       newCostType.costType.id = null;
@@ -427,10 +436,12 @@ describe('CostTypeTableComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should check ngOnInit calls - restoreCostType', () => {
+    it('should set pendingRestore to false and call clearRestoredCostType when a cost type is restored', () => {
       component.allCostTypes = allCostTypes;
       const costType = component.allCostTypes[0];
+      costType.pendingRestore = true;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
+      const clearSpy = jest.spyOn(costTypesFacade, 'clearRestoredCostType');
       const restoredCostType = jest.spyOn(costTypesFacade, 'restoredCostType$', 'get');
       restoredCostType.mockReturnValue(of(costType) as any);
       const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
@@ -438,16 +449,20 @@ describe('CostTypeTableComponent', () => {
       component.costTypeIndex = 0;
       component.ngOnInit();
       expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
+      expect(clearSpy).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - loadError$', () => {
+    it('should set costTypesLoadError and call clearCostTypeLoadError when loadError$ emits', () => {
       component.allCostTypes = allCostTypes;
       let costType = allCostTypes[0];
       costType.costType = null;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
+      const clearSpy = jest.spyOn(costTypesFacade, 'clearCostTypeLoadError');
       jest.spyOn(costTypesFacade, 'loadError$', 'get').mockReturnValue(of({error: "oops", status: 404}) as any);
       component.ngOnInit();
-      expect(component.costTypesLoadError ).toBe(true);
+      expect(component.costTypesLoadError).toBe(true);
+      expect(clearSpy).toHaveBeenCalled();
+      expect(component.emptyStateData.icon).toBe('sad-faces.svg');
     });
 
     it('should check ngOnInit calls - getCreated$', () => {
@@ -462,7 +477,7 @@ describe('CostTypeTableComponent', () => {
       expect(component.allCostTypes.length).toBeGreaterThan(0);
     });
 
-    it('should check ngOnInit calls - getCreated$', () => {
+    it('should check ngOnInit calls - getCreated$ when allCostTypes is undefined', () => {
       component.allCostTypes = undefined;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       jest.spyOn(costTypesFacade, 'getCreated$', 'get').mockReturnValue(of(allCostTypeDtos[0]) as any);
@@ -470,7 +485,7 @@ describe('CostTypeTableComponent', () => {
       expect(component.allCostTypes).toEqual([]);
     });
 
-    it('should check ngOnInit calls - getUpdated$', () => {
+    it('should check ngOnInit calls - getUpdated$ when existing cost type is updated', () => {
       component.allCostTypes = allCostTypes;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       jest.spyOn(costTypesFacade, 'getUpdated$', 'get').mockReturnValue(of(allCostTypeDtos[0]) as any);
@@ -478,26 +493,31 @@ describe('CostTypeTableComponent', () => {
       allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
       component.ngOnInit();
       expect(component.allCostTypes.length).toBeGreaterThan(0);
+      expect(component.allCostTypes[0].costType.id).toBe(allCostTypeDtos[0].id);
     });
 
-    it('should check ngOnInit calls - getUpdated$', () => {
+    it('should check ngOnInit calls - getUpdated$ when update matches a row in allCostTypes', () => {
       component.allCostTypes = allCostTypes;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       const spy = jest.spyOn(costTypesFacade, 'getUpdated$', 'get').mockReturnValue(
-        of(component.allCostTypes[0]) as any
+        of(allCostTypeDtos[0]) as any
       );
+      jest.spyOn(costTypesFacade, 'allCosttypes$', 'get').mockReturnValue(of(allCostTypeDtos) as any);
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
+      expect(component.allCostTypes.length).toBeGreaterThan(0);
+      expect(component.allCostTypes[0].costType.id).toBe(allCostTypeDtos[0].id);
     });
 
-    it('should check ngOnInit calls - createdId$', () => { // COVERAGE_ONLY
+    it('should show success snackbar when createdId$ matches a cost type in allCostTypes', () => {
       component.allCostTypes = allCostTypes;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       jest.spyOn(costTypesFacade, 'createdId$', 'get').mockReturnValue(of('1') as any);
       const allCostTypeService = jest.spyOn(costTypesFacade, 'allCosttypes$', 'get');
       allCostTypeService.mockReturnValue(of(allCostTypeDtos) as any);
+      const snackbarSpy = jest.spyOn(component, 'showSnackbar');
       component.ngOnInit();
-      expect(component.showSnackbar).toBeTruthy();
+      expect(snackbarSpy).toHaveBeenCalledWith(expect.any(String), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
     });
 
     xit('should check ngOnInit calls - getDuplicatedCostType$', () => {
@@ -514,7 +534,7 @@ describe('CostTypeTableComponent', () => {
       expect(component.duplicatedCostTypeId).toBe('2');
     });
 
-    it('should check ngOnInit calls - deletedCostType$', () => {
+    it('should remove deleted cost type, set costTypeIndex, and show snackbar when isMoreClicked is true', () => {
       component.allCostTypes = allCostTypes;
       component.allCostTypes[0].pendingDelete = true;
       const costTypesFacade = TestBed.inject(CosttypesFacade);
@@ -527,7 +547,7 @@ describe('CostTypeTableComponent', () => {
       const spy = jest.spyOn(component, 'showSnackbar');
       component.ngOnInit();
       expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(expect.any(String), SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, costType, expect.any(Function));
       expect(component.costTypeIndex).toBe(0);
 
       costType.isMoreClicked = false;
@@ -571,12 +591,13 @@ describe('CostTypeTableComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('else part - should check ngOnInit calls - loaded$', () => {
+    it('should set costTypesLoaded to true and update emptyStateData when loaded$ emits', () => {
       component.setUpCostTypeItem(undefined);
       const costTypesFacade = TestBed.inject(CosttypesFacade);
       jest.spyOn(costTypesFacade, 'loaded$', 'get').mockReturnValue(of(false) as any);
       component.ngOnInit();
       expect(component.costTypesLoaded).toBe(true);
+      expect(component.emptyStateData.title).toBeDefined();
     });
 
     xit('should check nameInput ngOnInit calls - duplicatedCostTypeId$', () => {
@@ -617,7 +638,7 @@ describe('CostTypeTableComponent', () => {
   describe('cdkDragStarted', () => {
     it('on draging a row item, the preview width should be appropriate', () => {
       const elem = document.createElement('div');
-      document.querySelector = jest.fn().mockReturnValue(elem);
+      jest.spyOn(document, 'querySelector').mockReturnValue(elem as unknown as Element);
       component.isLeftMenuExpand = false;
       component.cdkDragStarted(null);
       expect(elem.classList.contains('side-panel-collapse')).toBeTruthy();
@@ -629,13 +650,16 @@ describe('CostTypeTableComponent', () => {
   });
 
   describe('onDuplicate', () => {
-    it('onDuplicate', () => {
+    it('should add a duplicated cost type with a modified name and show a success snackbar', () => {
       jest.spyOn(TestBed.inject(CosttypesFacade), 'allCosttypes$', 'get').mockReturnValue(of(allCostTypes) as any);
+      const snackbarSpy = jest.spyOn(component, 'showSnackbar');
       component.ngOnInit();
 
+      const originalName = component.allCostTypes[0].costType.name;
       component.onDuplicate(component.allCostTypes[0].costType.id);
       expect(component.allCostTypes.length).toBe(allCostTypes.length + 1);
-      expect(component.allCostTypes[allCostTypes.length].costType.name != component.allCostTypes[0].costType.name).toBe(true);
+      expect(component.allCostTypes[allCostTypes.length].costType.name).not.toBe(originalName);
+      expect(snackbarSpy).toHaveBeenCalledWith(expect.any(String), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
     });
   });
 });

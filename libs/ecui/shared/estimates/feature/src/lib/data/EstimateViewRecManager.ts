@@ -4,11 +4,9 @@ import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateI
 import { EstimatingEntity } from './estimating-entity';
 import { CostItem } from './cost-item';
 import { TotalsPageEngine } from './TotalsPageEngine';
-import {
-  EstimateComponent,
-  EstimateDataAccess,
-  ManageTotalsPageItemComponent,
-} from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateComponent } from '../components/estimate/estimate.component';
+import { EstimateDataAccess } from '../services/estimate-data-access';
+import { ManageTotalsPageItemComponent } from '../components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   TrackableChangeUpdate,

@@ -14,7 +14,7 @@ describe('DuplicateEstimateComponent', () => {
   let component: DuplicateEstimateComponent;
   let fixture: ComponentFixture<DuplicateEstimateComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -41,48 +41,133 @@ describe('DuplicateEstimateComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => {
+    it('should create with okDisabled true and no tooltip name when no name is set', () => {
       expect(component).toBeTruthy();
-      expect(component.okDisabled).toBeTruthy();
+      expect(component.okDisabled).toBe(true);
+      expect(component.toolTipName).toBe('');
+      expect(component.estimateItems.length).toBe(0);
+    });
+  });
+
+  describe('toolTipName', () => {
+    it('should return empty string when nameLogic has no value', () => {
+      expect(component.toolTipName).toBe('');
+    });
+
+    it('should return the nameLogic value when nameLogic has a value', () => {
+      component.nameLogic.value = 'My Estimate';
+      expect(component.toolTipName).toBe('My Estimate');
     });
   });
 
   describe('init', () => {
-    it('should initialize data, toggle checkboxes and validate name', () => {
-      expect(component.toolTipName).toBe('');
-
+    it('should set data, compute a copy name and enable the ok button when called with a source estimate', () => {
       const data = new DuplicateEstimateData();
       const sourceEstimate = { id: '1', name: 'Estimate 1' } as MEPEstimateDto;
       data.init(sourceEstimate);
-      const est = { id: '2', name: 'Estimate 2' } as MEPEstimateDto;
-      component.init(data, [est]);
+      const existingEstimate = { id: '2', name: 'Estimate 2' } as MEPEstimateDto;
 
-      expect(component.data).toBeDefined();
-      expect(component.estimateItems.length).toBe(0);
+      component.init(data, [existingEstimate]);
 
-      expect(data.sourceEstimate).toBeDefined();
-      expect(component.nameLogic.hasValue).toBeTruthy();
-      expect(component.toolTipName).toBeTruthy();
-      expect(component.okDisabled).toBeFalsy();
+      expect(component.data).toBe(data);
+      expect(component.data.sourceEstimate).toBe(sourceEstimate);
+      expect(component.nameLogic.hasValue).toBe(true);
+      expect(component.nameLogic.value).toBeTruthy();
+      expect(component.data.name).toBe(component.nameLogic.value);
+      expect(component.toolTipName).toBe(component.nameLogic.value);
+      expect(component.okDisabled).toBe(false);
+    });
+
+    it('should preserve default data flag values after init when called with a source estimate', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+
+      component.init(data, []);
+
+      expect(data.includeItems).toBe(true);
+      expect(data.includeTotalsPageItems).toBe(true);
+      expect(data.clearQuantities).toBe(false);
+      expect(data.includeWbses).toBe(true);
       expect(data.panelHeight).toBe(DuplicateEstimateData.panelHeight);
+    });
+  });
 
+  describe('checkBoxClicked', () => {
+    it('should toggle clearQuantities from false to true when clearQuantities field is clicked', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, []);
+
+      expect(data.clearQuantities).toBe(false);
       component.checkBoxClicked(data.clearQuantitiesFieldName);
+      expect(data.clearQuantities).toBe(true);
+    });
+
+    it('should toggle includeWbses from true to false when includeWbses field is clicked', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, []);
+
+      expect(data.includeWbses).toBe(true);
       component.checkBoxClicked(data.includeWbsesFieldName);
+      expect(data.includeWbses).toBe(false);
+    });
+
+    it('should toggle includeTotalsPageItems from true to false when includeTotalsPageItems field is clicked', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, []);
+
+      expect(data.includeTotalsPageItems).toBe(true);
       component.checkBoxClicked(data.includeTotalsPageItemsFieldName);
-      expect(data.includeItems).toBeTruthy();
-      expect(data.clearQuantities).toBeTruthy();
-      expect(data.includeWbses).toBeFalsy();
-      expect(data.includeTotalsPageItems).toBeFalsy();
+      expect(data.includeTotalsPageItems).toBe(false);
+    });
+
+    it('should set clearQuantities to false when includeItems is toggled off', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, []);
+      data.clearQuantities = true;
 
       component.checkBoxClicked(data.includeItemsFieldName);
-      expect(data.includeItems).toBeFalsy();
-      expect(data.clearQuantities).toBeFalsy();
+
+      expect(data.includeItems).toBe(false);
+      expect(data.clearQuantities).toBe(false);
+    });
+
+    it('should not reset clearQuantities when includeItems is toggled back to true', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, []);
+      data.includeItems = false;
 
       component.checkBoxClicked(data.includeItemsFieldName);
-      expect(data.includeItems).toBeTruthy();
 
+      expect(data.includeItems).toBe(true);
+    });
+  });
+
+  describe('nameEditingComplete', () => {
+    it('should update data.name with the current nameLogic value when called', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, []);
+      component.nameLogic.value = 'Updated Estimate Name';
+
+      component.nameEditingComplete();
+
+      expect(component.data.name).toBe('Updated Estimate Name');
+    });
+  });
+
+  describe('name validation', () => {
+    it('should return true when validatorBlur is called with a valid unique name', () => {
+      const data = new DuplicateEstimateData();
+      data.init({ id: '1', name: 'Estimate 1' } as MEPEstimateDto);
+      component.init(data, [{ id: '2', name: 'Estimate 2' } as MEPEstimateDto]);
       component.nameLogic.value = 'Estimate 1.1';
-      expect(component.nameLogic.validatorBlur()).toBeTruthy();
+
+      expect(component.nameLogic.validatorBlur()).toBe(true);
     });
   });
 });

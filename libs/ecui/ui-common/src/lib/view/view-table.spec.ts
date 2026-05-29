@@ -70,6 +70,7 @@ describe('ViewTable', () => {
   let viewTable: ViewTable;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     recs = [];
     recs.push({ id: '1', name: 'hello5', quantity: 10, hasCost: true, quantity2: 0 });
     recs.push({ id: '2', name: 'hello4', quantity: 20, hasCost: false, quantity2: 0 });
@@ -102,11 +103,12 @@ describe('ViewTable', () => {
 
   // createRows
   describe('createRows', () => {
-    it('should create rows', () => {
+    it('should create rows when called with current view recs', () => {
       const rows = viewTable.createRows();
 
-      expect(rows.length === recs.length).toBeTruthy();
+      expect(rows.length).toEqual(recs.length);
       expect(rows[0].dataItem).toEqual(recs[0]);
+      expect(rows[rows.length - 1].dataItem).toEqual(recs[recs.length - 1]);
     });
   });
 
@@ -148,6 +150,8 @@ describe('ViewTable', () => {
         undefined,
         grandInfo
       );
+      expect(rows.length).toEqual(11);
+      expect(rows[0].dataItem.groupType).toEqual(ViewRecGroupType.GrandTotal);
 
       // Catch exception
       jest.spyOn(viewTable, 'getConditionedViewRecs').mockImplementation(() => {
@@ -161,6 +165,8 @@ describe('ViewTable', () => {
 
       expect(rows.length).toEqual(10);
       expect(rows[0].dataItem.name).toEqual('hello2');
+      expect(rows[8].dataItem.name).toEqual('hello1');
+      expect(rows[9].dataItem.name).toEqual('hello4'); // trailing tail total uses last viewRecCurrent from the loop
     });
 
     it('should apply a condition of qty == 10', () => {
@@ -168,6 +174,8 @@ describe('ViewTable', () => {
 
       expect(rows.length).toEqual(4);
       expect(rows[0].dataItem.name).toEqual('hello2');
+      expect(rows[2].dataItem.name).toEqual('hello5');
+      expect(rows[2].dataItem.quantity).toEqual(10);
 
       let totalingFieldNames = ['total'];
       viewTable.createSortedAndGroupedRows([sortName], [condQty10], [], totalingFieldNames);
@@ -219,8 +227,8 @@ describe('ViewTable', () => {
   });
 
   // Condition related tests that exercise createSortedAndGroupedRows
-  describe('createSortedAndGroupedRows', () => {
-    it('matchBoolean', () => {
+  describe('condition matching', () => {
+    it('should filter by boolean conditions when applying conditions', () => {
       const condHasCost = new ViewConditionInfo(
         'dummy',
         'hasCost',
@@ -239,7 +247,7 @@ describe('ViewTable', () => {
       expect(rows.length).toEqual(3);
     });
 
-    it('matchNumber', () => {
+    it('should filter by number conditions when applying conditions', () => {
       condQty10.criteria = ConditionCriteria.LessThan;
       let rows = viewTable.createSortedAndGroupedRows([], [condQty10], []);
       expect(rows.length).toEqual(0);
@@ -270,7 +278,7 @@ describe('ViewTable', () => {
       expect(rows.length).toEqual(5);
     });
 
-    it('matchString', () => {
+    it('should filter by string conditions when applying conditions', () => {
       const condHello = new ViewConditionInfo('dummy', 'name', 'Name', DataType.String, ConditionCriteria.Contains, 'h');
 
       let rows = viewTable.createSortedAndGroupedRows([], [condHello], []);
@@ -312,8 +320,8 @@ describe('ViewTable', () => {
     });
   });
 
-  describe('removeViewRecsByIds', () => {
-    it('others operations', () => {
+  describe('removeViewRecsByIds with grouping', () => {
+    it('should remove records by ids and build grouped rows when using viewRowCreate factory', () => {
       viewTable.removeViewRecsByIds(undefined);
       viewTable.removeViewRecsByIds(['4', '5']);
       expect(viewTable.getViewRecs().length).toBe(3);
@@ -365,18 +373,26 @@ describe('ViewTable', () => {
       sort.separators = 1;
 
       const rows = viewTable.createSortedAndGroupedRows([sort], [condQty10], []);
-      expect(rows.length).toBeTruthy();
+      expect(rows.length).toBeGreaterThan(0);
     });
 
   });
 
   describe('valuesAreDifferent', () => {
-    it('misc utilities and setters', () => {
+    it('should return true when one value is null and the other is non-empty', () => {
       expect(ViewTable.valuesAreDifferent(null, 1)).toBeTruthy();
       expect(ViewTable.valuesAreDifferent(null, '1')).toBeTruthy();
       expect(ViewTable.valuesAreDifferent(null, true)).toBeTruthy();
 
       expect(ViewTable.valuesAreDifferent(1, null)).toBeTruthy();
+
+      expect(ViewTable.valuesAreDifferent(null, 0)).toBeFalsy();
+      expect(ViewTable.valuesAreDifferent(null, '')).toBeFalsy();
+      expect(ViewTable.valuesAreDifferent(null, false)).toBeFalsy();
+
+      expect(ViewTable.valuesAreDifferent(1, 1)).toBeFalsy();
+      expect(ViewTable.valuesAreDifferent('hello', 'hello')).toBeFalsy();
+      expect(ViewTable.valuesAreDifferent(true, true)).toBeFalsy();
     });
   });
 
@@ -526,12 +542,13 @@ describe('ViewTable', () => {
   });
 
   describe('getRowCount', () => {
-    it('set parameters and basic accessors', () => {
+    it('should return correct row count when accessing rows by index and setting properties', () => {
       const viewTab: ViewTable = new ViewTable('dummy', recs, factory, 'test');
       let getRowCount = viewTab.getRowCount();
       expect(getRowCount).toEqual(5);
-      expect(viewTable.getRowIndexFromId('1')).toBeDefined();
-      viewTable.getRowIndexFromId('0');
+      expect(viewTable.getRowIndexFromId('1')).toBe(1); // short id (< 8 chars) is parsed as integer
+      expect(viewTable.getRowIndexFromId('0')).toBe(0); // short id parsed as integer
+      expect(viewTable.getRowIndexFromId('999999999')).toBe(-1); // long id not found returns -1
 
       const createNotify = (record: object, row: ViewRow) => {};
 
@@ -557,8 +574,8 @@ describe('ViewTable', () => {
 
   });
 
-  describe('removeViewRecsByIds', () => {
-    it('others operations', () => {
+  describe('removeViewRecsByIds with separators', () => {
+    it('should remove records by ids and build grouped rows when using viewRowCreate factory', () => {
       viewTable.removeViewRecsByIds(undefined);
       viewTable.removeViewRecsByIds(['4', '5']);
       expect(viewTable.getViewRecs().length).toBe(3);
@@ -610,13 +627,13 @@ describe('ViewTable', () => {
       sort.separators = 1;
 
       const rows = viewTable.createSortedAndGroupedRows([sort], [condQty10], []);
-      expect(rows.length).toBeTruthy();
+      expect(rows.length).toBeGreaterThan(0);
     });
 
   });
 
-  describe('valuesAreDifferent', () => {
-    it('misc utilities and setters', () => {
+  describe('utilities and setters', () => {
+    it('should handle row creation and field operations when using various setters', () => {
       expect(ViewTable.valuesAreDifferent(null, 1)).toBeTruthy();
       expect(ViewTable.valuesAreDifferent(null, '1')).toBeTruthy();
       expect(ViewTable.valuesAreDifferent(null, true)).toBeTruthy();
@@ -637,18 +654,22 @@ describe('ViewTable', () => {
 
       viewTable.objectComparer = (record: ViewRec, toViewRec: ViewRec, sortInfos: SortCompare[]) =>
         record.id.localeCompare(toViewRec.id);
-      viewTable.compare(recs[0], recs[1], [sortName]);
+      expect(viewTable.compare(recs[0], recs[1], [sortName])).toBeLessThan(0);
+      expect(viewTable.compare(recs[1], recs[0], [sortName])).toBeGreaterThan(0);
 
       viewTable.fieldValueGetter = (rec: object, fieldName: string) => rec[fieldName];
-      viewTable.getFieldValue(recs[0], 'name');
+      expect(viewTable.getFieldValue(recs[0], 'name')).toBe('hello5');
 
       viewTable.fieldValueSetter = (rec: object, fieldName: string, value: any) => (rec[fieldName] = value);
       viewTable.setFieldValue(recs[0], 'name', 'name1');
+      expect(recs[0].name).toBe('name1');
 
       viewTable.fieldValueCopier = (rec: object, copyFrom: object, fieldName: string) => {};
       viewTable.copyFieldValue(recs[0], recs[1], 'name');
+      expect(recs[0].name).toBe('name1'); // no-op copier leaves the value unchanged
 
-      viewTable.getRowByIndex(0);
+      expect(viewTable.getRowByIndex(0)).toBeDefined();
+      expect(viewTable.getRowByIndex(0).dataItem.id).toBe('1');
       viewTable.addToViewRecs('', [{ id: '6' }]);
 
       // createGroupRow catch clause
@@ -666,8 +687,8 @@ describe('ViewTable', () => {
 
   });
 
-  describe('general', () => {
-    it('recordMatchesConditions (ConditionUtils)', () => {
+  describe('ConditionUtils integration', () => {
+    it('should return false when record does not match set of values condition', () => {
       condQty10.criteria = ConditionCriteria.InSetOfValues;
       condQty10.setOfValues = [1, 2, 3, 4, 5];
       const result = ConditionUtils.recordMatchesConditions(recs[0], [condQty10]);
@@ -677,12 +698,11 @@ describe('ViewTable', () => {
   });
 
   describe('getViewRecById', () => {
-    it('getViewRecById', () => {
+    it('should return view rec when searching by id', () => {
       const viewRow = new ViewRow();
       expect(viewRow.isGroupRow).toBeFalsy();
       expect(viewTable.getViewRecById('1')).toEqual(Object({ id: '1', name: 'hello5', quantity: 10, hasCost: true, quantity2: 0 }));
-      // else branch
-      viewTable.getViewRecById('0');
+      expect(viewTable.getViewRecById('0')).toBeUndefined();
     });
   });
 
@@ -712,7 +732,7 @@ describe('ViewTable', () => {
       expect(itemOut.quantity2).toBe(60);
     });
 
-    it('totalizeViewRecs and ConditionUtils.recordMatchesCondition expectations', () => {
+    it('should totalize view recs and return false when record does not match condition type', () => {
       const totalingFieldNames = ["quantity"];
       viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow, rowData: object) => {};
 

@@ -242,6 +242,7 @@ describe('EstimateItemsClipboard', () => {
   });
 
   beforeEach(() => {
+    jest.restoreAllMocks();
     viewState = new ViewState();
 
     let estimate = new Estimate("0", "est");
@@ -281,7 +282,7 @@ describe('EstimateItemsClipboard', () => {
       estimateViewRecManager.estimate = estimateDest;
     });
 
-    it('execute Clipboard Paste between estimates - should deal with no est-specific WBSes', () => {
+    it('should add pasted item when there are no est-specific WBSes in either estimate', () => {
       expect(estimateDest.estimateItems.length).toBe(1);
       expect(estimateDest.wbsTypes.length).toBe(0);
       expect(estimateDest.wbsItems.length).toBe(0);
@@ -322,9 +323,9 @@ describe('EstimateItemsClipboard', () => {
       expect(estimateDest.wbsItems.length).toBe(6);
 
       // make sure we have initialized the unassigned item refs
-      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType1.code].isUnassignedWbsItem).toBeTrue();
-      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType21.code].isUnassignedWbsItem).toBeTrue();
-      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType22.code].isUnassignedWbsItem).toBeTrue();
+      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType1.code].isUnassignedWbsItem).toBe(true);
+      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType21.code].isUnassignedWbsItem).toBe(true);
+      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType22.code].isUnassignedWbsItem).toBe(true);
 
       expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_1level.wbsTypes[0].code)).toBeTruthy();
       expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_2level.wbsTypes[0].code)).toBeTruthy();
@@ -406,7 +407,7 @@ describe('EstimateItemsClipboard', () => {
       const wbsHier_2levelDest = createSimpleHierarchy(estimateDest, "testMerge1", 2, estimateDest.id);
 
       const simpleModal = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
-      const spyOnModal = spyOn(simpleModal, 'show');
+      const spyOnModal = jest.spyOn(simpleModal, 'show');
 
       expect(estimateDest.estimateItems.length).toBe(1);
 
@@ -421,6 +422,9 @@ describe('EstimateItemsClipboard', () => {
 
       expect(estimateDest.wbsTypes.length).toBe(2); // no change
       expect(estimateDest.wbsItems.length).toBe(2); // no change
+
+      // misalignment warning modal must have been shown
+      expect(spyOnModal).toHaveBeenCalled();
     });
 
     it('should deal service failure on batchAddWbsHierarchies', async () => {
@@ -428,9 +432,9 @@ describe('EstimateItemsClipboard', () => {
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsHierarchies = spyOn(wbsLoadSaveStub, 'batchAddWbsHierarchies').and.returnValue(throwError(() => new Error('error')) as any);
-      const spyOnbatchAddWbsItems = spyOn(wbsLoadSaveStub, 'batchAddWbsItems').and.callThrough();
-      const spyOnSnackBar = spyOn(subject, 'showSnackbarHttpError').and.callThrough();
+      const spyOnbatchAddWbsHierarchies = jest.spyOn(wbsLoadSaveStub, 'batchAddWbsHierarchies').mockReturnValue(throwError(() => new Error('error')) as any);
+      const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSaveStub, 'batchAddWbsItems');
+      const spyOnSnackBar = jest.spyOn(snackbarService, 'show');
 
       // ACT
       subject.pasteEstimateItems(estimateDest, estimateSource, [eiToPaste], false);
@@ -445,8 +449,8 @@ describe('EstimateItemsClipboard', () => {
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       eiToPaste.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsItems = spyOn(wbsLoadSaveStub, 'batchAddWbsItems').and.returnValue(throwError(() => new Error('error')) as any);
-      const spyOnSnackBar = spyOn(subject, 'showSnackbarHttpError').and.callThrough();
+      const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSaveStub, 'batchAddWbsItems').mockReturnValue(throwError(() => new Error('error')) as any);
+      const spyOnSnackBar = jest.spyOn(snackbarService, 'show');
 
       // ACT
       subject.pasteEstimateItems(estimateDest, estimateSource, [eiToPaste], false);
@@ -484,6 +488,12 @@ describe('EstimateItemsClipboard', () => {
 
       expect(allItems.length).toBe(3);
       expect(allItems.some((item) => item.isAssemblyMember)).toBe(false);// disconnected
+
+      const pastedItems = allItems.filter((item) => item !== existingDestEstimateItem);
+      expect(pastedItems.every((item) => !item.assemblyHeaderId)).toBe(true);
+      expect(pastedItems.every((item) => !item.assemblyMemberId)).toBe(true);
+      expect(pastedItems.every((item) => !item.parentItemId)).toBe(true);
+
       expect(estimateDest.wbsTypes.length).toBe(0);
       expect(estimateDest.wbsItems.length).toBe(0);
     });

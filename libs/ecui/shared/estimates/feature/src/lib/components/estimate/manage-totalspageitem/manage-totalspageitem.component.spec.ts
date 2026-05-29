@@ -126,7 +126,7 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('onChangeTotalsPageItem', () => {
-    it('on Subtotal Changing', () => {
+    it('should update applyToMarkupsAndTotals and emit fieldChanged when applyToMarkupsAndTotals field changes', () => {
       const subtotal = new TotalsPageEditItem();
       subtotal.totalsPageItem.id = 'Id1';
       subtotal.totalsPageItem.name = 'Old Name';
@@ -134,33 +134,54 @@ describe('ManageTotalsPageItemComponent', () => {
       subtotal.totalsPageItem.compoundingSubtotal = true;
       component.totalsPageItemList = [subtotal];
       component.totalsPageItem = subtotal;
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+
       const event = { id: 'Id1', fieldName: 'applyToMarkupsAndTotals', oldValue: ['subtotal'], newValue: ['subtotal1'] };
       component.onChangeTotalsPageItem(event);
-      expect(component.totalsPageItem.totalsPageItem.applyToMarkupsAndTotals[0]).toEqual('subtotal1');
 
-      const event1 = { id: 'Id1', fieldName: 'compoundingSubtotal', oldValue: 'true', newValue: 'false' };
+      expect(component.totalsPageItem.totalsPageItem.applyToMarkupsAndTotals[0]).toEqual('subtotal1');
+      expect(fieldChangedSpy).toHaveBeenCalledWith(event);
+    });
+
+    it('should update compoundingSubtotal and emit fieldChanged when compoundingSubtotal field changes', () => {
+      const subtotal = new TotalsPageEditItem();
+      subtotal.totalsPageItem.id = 'Id1';
+      subtotal.totalsPageItem.compoundingSubtotal = true;
+      component.totalsPageItemList = [subtotal];
+      component.totalsPageItem = subtotal;
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+
+      const event = { id: 'Id1', fieldName: 'compoundingSubtotal', oldValue: true, newValue: false };
       component.onChangeTotalsPageItem(event);
-      expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toEqual(true);
+
+      expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toBe(false);
+      expect(fieldChangedSpy).toHaveBeenCalledWith(event);
     });
   });
 
   describe('createTotalsPageItem', () => {
-    it('create new one', ()=> {
+    it('should add new item to list when creating totals page item by type', ()=> {
       const length = component.totalsPageItemList.length;
-      const subtotal = 'subtotal';
-      component.createTotalsPageItem(subtotal);
+      const itemAddedSpy = jest.spyOn(component.itemAdded, 'emit');
+
+      component.createTotalsPageItem('subtotal');
       expect(component.totalsPageItemList.length).toBe(length + 1);
-      const markup = 'markup';
-      component.createTotalsPageItem(markup);
+      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isSubtotal)).toBe(true);
+
+      component.createTotalsPageItem('markup');
       expect(component.totalsPageItemList.length).toBe(length + 2);
-      const spacer = 'spacer';
-      component.createTotalsPageItem(spacer);
+      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isMarkup)).toBe(true);
+
+      component.createTotalsPageItem('spacer');
       expect(component.totalsPageItemList.length).toBe(length + 3);
+      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isSpacer)).toBe(true);
+
+      expect(itemAddedSpy).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('totalsPageItemGetRowToggleInfo', () => {
-    it('check totalsPageItemGetRowToggleInfo', ()=> {
+    it('should return toggleIsOn false and no hideToggle when item is inactive markup', ()=> {
       let item = new TotalsPageEditItem();
 
       item.totalsPageItem.active = false;
@@ -168,14 +189,24 @@ describe('ManageTotalsPageItemComponent', () => {
       let result = component.totalsPageItemGetRowToggleInfo(item);
 
       expect(result.toggleIsOn).toBeFalsy();
+      expect(result.hideToggle).toBeFalsy();
+      expect(result.disableToggle).toBeFalsy();
+    });
+
+    it('should return toggleIsOn true when item is active', ()=> {
+      let item = new TotalsPageEditItem();
 
       item.totalsPageItem.active = true;
-      result = component.totalsPageItemGetRowToggleInfo(item);
+      let result = component.totalsPageItemGetRowToggleInfo(item);
 
       expect(result.toggleIsOn).toBeTruthy();
+    });
+
+    it('should hide toggle when item type is NetCosts or GrandTotal', ()=> {
+      let item = new TotalsPageEditItem();
 
       item.totalsPageItem.type = TotalsPageItemType.NetCosts;
-      result = component.totalsPageItemGetRowToggleInfo(item);
+      let result = component.totalsPageItemGetRowToggleInfo(item);
       expect(result.hideToggle).toBeTruthy();
 
       item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
@@ -185,25 +216,25 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('getRowDragDropInfo', () => {
-    it('check getRowDragDropInfo', ()=> {
+    it('should return isRowToDrag false when item is NetCosts or GrandTotal, true otherwise', ()=> {
       let item = new TotalsPageEditItem();
 
       item.totalsPageItem.type = TotalsPageItemType.NetCosts;
       let result = component.getRowDragDropInfo(item);
-      expect(result.isRowToDrag).toBeFalse();
+      expect(result.isRowToDrag).toBe(false);
 
       item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
       result = component.getRowDragDropInfo(item);
-      expect(result.isRowToDrag).toBeFalse();
+      expect(result.isRowToDrag).toBe(false);
 
       item.totalsPageItem.type = TotalsPageItemType.Markup;
       result = component.getRowDragDropInfo(item);
-      expect(result.isRowToDrag).toBeTrue();
+      expect(result.isRowToDrag).toBe(true);
     });
   });
 
   describe('getRowDisplayInfo', () => {
-    it('check getRowDisplayInfo', ()=> {
+    it('should return background color for subtotal and empty for other types', ()=> {
       let item = new TotalsPageEditItem();
 
       item.totalsPageItem.type = TotalsPageItemType.Markup;
@@ -217,44 +248,58 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('breadcrumbClicked', () => {
-    it('check breadcrumbClicked and loadFromTotalsPageItems', ()=> {
+    it('should load totals page items and emit panel visibility when ToEstimate breadcrumb is clicked', ()=> {
       let item = new TotalsPageItem("", "");
       item.type = TotalsPageItemType.Subtotal;
       component.totalsPageItems = [item];
-      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
-      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
-      component.breadcrumbClicked({ action: BreadcrumbAction.None});
-      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
-      component.panelVisible = undefined;
-      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
-      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      const panelVisibleSpy = jest.spyOn(component.panelVisible, 'emit');
 
+      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      expect(panelVisibleSpy).toHaveBeenCalledWith(false);
     });
 
-    it('check breadcrumbClicked and loadFromTotalsPageItems', ()=> {
+    it('should load totals page items without emitting panel visibility when None breadcrumb is clicked', ()=> {
       let item = new TotalsPageItem("", "");
       item.type = TotalsPageItemType.Subtotal;
       component.totalsPageItems = [item];
-      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
-      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
-      component.breadcrumbClicked({ action: BreadcrumbAction.None});
-      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
-      component.panelVisible = undefined;
-      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
-      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      const panelVisibleSpy = jest.spyOn(component.panelVisible, 'emit');
 
+      component.breadcrumbClicked({ action: BreadcrumbAction.None});
+
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      expect(panelVisibleSpy).not.toHaveBeenCalled();
+    });
+
+    it('should load totals page items without error when panelVisible is undefined and ToEstimate is clicked', ()=> {
+      let item = new TotalsPageItem("", "");
+      item.type = TotalsPageItemType.Subtotal;
+      component.totalsPageItems = [item];
+      component.panelVisible = undefined;
+
+      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
     });
   });
 
   describe('invokeCommandOnRow', () => {
-    it('create duplicate', ()=> {
+    it('should add duplicate item to list when duplicate command is invoked', ()=> {
+      const itemAddedSpy = jest.spyOn(component.itemAdded, 'emit');
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const originalId = item1.totalsPageItem.id;
       const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Duplicate};
       component.invokeCommandOnRow(event);
       expect(component.totalsPageItemList.length).toBe(5);
+      const newItems = component.totalsPageItemList.filter(i => i.totalsPageItem.id !== originalId && i !== netCost && i !== item2 && i !== grandTotal);
+      expect(newItems.length).toBe(1);
+      expect(newItems[0].totalsPageItem.id).not.toBe(originalId);
+      expect(itemAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ id: newItems[0].totalsPageItem.id }) }));
     });
 
-    it('delete totalsPage Item ',()=> {
+    it('should remove item from list when delete command is invoked', ()=> {
+      const itemDeletedSpy = jest.spyOn(component.itemDeleted, 'emit');
       component.totalsPageConfirmModal = new BsConfirmModalComponent();
 
       item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
@@ -262,14 +307,16 @@ describe('ManageTotalsPageItemComponent', () => {
       const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Delete};
       component.invokeCommandOnRow(event);
       expect(component.totalsPageItemList.length).toBe(3);
+      expect(itemDeletedSpy).toHaveBeenCalledWith(item1.totalsPageItem);
 
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       const row: { row: TotalsPageEditItem, menuItem: string } = {row:item2,menuItem:MoreKeys.Delete};
       component.invokeCommandOnRow(row);
       expect(component.totalsPageItemList.length).toBe(3);
+      expect(itemDeletedSpy).toHaveBeenCalledWith(item2.totalsPageItem);
     });
 
-    it('delete the totalpage item which is linked to other deactivated item',()=> {
+    it('should remove item from list when delete command is invoked and linked item is deactivated', ()=> {
       item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
       item2.totalsPageItem.active = false;
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
@@ -278,7 +325,7 @@ describe('ManageTotalsPageItemComponent', () => {
       expect(component.totalsPageItemList.length).toBe(3);
     });
 
-    it('deactivate totalsPage Item ',()=> {
+    it('should set deleteOrDeactivate to Deactivate when deactivate command is invoked on a referenced active item', ()=> {
       component.totalsPageConfirmModal = new BsConfirmModalComponent();
       item2 = new TotalsPageEditItem(new TotalsPageItem("", "1", "item1", TotalsPageItemType.Markup, MarkupCalcType.Percent));
       item2.totalsPageItem.active = true;
@@ -289,7 +336,7 @@ describe('ManageTotalsPageItemComponent', () => {
       expect(component.deleteOrDeactivate).toBe(PopupActionTypes.Deactivate);
     });
 
-    it('deactivated markup which is being referenced in one of the deactive markup',()=> {
+    it('should set deleteOrDeactivate to Default and set active item when re-enable command is invoked on item referencing inactive item', ()=> {
       component.totalsPageConfirmModal = new BsConfirmModalComponent();
 
       item1.totalsPageItem.active = false;
@@ -304,7 +351,7 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('onRowClick', () => {
-    it('should select the row', () => {
+    it('should show corresponding edit panel when row is clicked based on item type', () => {
       const item = new TotalsPageEditItem();
       item.totalsPageItem.type = TotalsPageItemType.Subtotal;
       component.onRowClick({row: item});
@@ -324,29 +371,24 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('rowOrderChange', () => {
-    it('should rowOrderChange', () => {
+    it('should reject reordering NetCosts/GrandTotal rows or to their positions, and accept valid reordering', () => {
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
 
       expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
       expect(component.rowOrderChange({previousIndex: 3, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(false);
       expect(component.rowOrderChange({previousIndex: 1, currentIndex: 0, updatedTableRows: component.totalsPageItemList})).toBe(false);
       expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
-      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
-    });
+      expect(fieldChangedSpy).not.toHaveBeenCalled();
 
-    it('should rowOrderChange', () => {
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-
-      expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
-      expect(component.rowOrderChange({previousIndex: 3, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(false);
-      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 0, updatedTableRows: component.totalsPageItemList})).toBe(false);
-      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
       expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
+      expect(fieldChangedSpy).toHaveBeenCalled();
     });
   });
 
   describe('calculateInsertedOrder', () => {
-    it('should calculateInsertedOrder', () => {
+    it('should calculate correct midpoint or boundary order when inserting item at various positions', () => {
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       expect(component.calculateInsertedOrder(1)).toBe(1.5);
       expect(component.calculateInsertedOrder(3)).toBe(4);
@@ -364,7 +406,7 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('createTotalsPageEditItem', () => {
-    it('should createTotalsPageEditItem', () => {
+    it('should create item with correct type properties when creating an edit item', () => {
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
 
       let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
@@ -378,21 +420,24 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('addTotalsPageEditItem', () => {
-    it('should addTotalsPageEditItem', () => {
+    it('should add item to list when valid item is provided, and not change list when undefined is provided', () => {
+      const itemAddedSpy = jest.spyOn(component.itemAdded, 'emit');
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       const initialArrayLength = component.totalsPageItemList.length;
 
       component.addTotalsPageEditItem(undefined);
       expect(component.totalsPageItemList.length).toBe(initialArrayLength);
+      expect(itemAddedSpy).not.toHaveBeenCalled();
 
       let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
       component.addTotalsPageEditItem(tpei);
       expect(component.totalsPageItemList.length).toBe(initialArrayLength + 1);
+      expect(itemAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ item: tpei.totalsPageItem }));
     });
   });
 
   describe('getTypeDisplayKey', () => {
-    it('should getTypeDisplayKey', () => {
+    it('should return correct translation key for each item type and markup calc type', () => {
       expect(component.getTypeDisplayKey(netCost.totalsPageItem)).toBe("typeLabels.netCosts");
       expect(component.getTypeDisplayKey(grandTotal.totalsPageItem)).toBe("typeLabels.grandTotal");
       expect(component.getTypeDisplayKey(item2.totalsPageItem)).toBe("typeLabels.spacer");
@@ -409,28 +454,41 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('totalsPageConfirmOk', () => {
-    it('totalsPage Delete Confirmation ok',()=>{
+    it('should remove item from list when delete confirmation is confirmed', ()=>{
       component.totalsPageConfirmOk();
 
+      const itemDeletedSpy = jest.spyOn(component.itemDeleted, 'emit');
       component.deleteOrDeactivate = PopupActionTypes.Delete;
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       component.totalsPageItemToDelete = item1;
       component.totalsPageConfirmOk();
       expect(component.totalsPageItemList.length).toBe(3);
-    });
-
-    it('totalsPage Deactivate Confirmation ok',()=>{
-      component.deleteOrDeactivate = PopupActionTypes.Deactivate;
-      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
-      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-      component.totalsPageItemToActiveOrDeactive = item1;
-      component.totalsPageConfirmOk();
-
-      component.totalsPageConfirmOk();
+      expect(component.totalsPageItemList).not.toContain(item1);
+      expect(itemDeletedSpy).toHaveBeenCalledWith(item1.totalsPageItem);
+      expect(component.deleteOrDeactivate).toBe(PopupActionTypes.None);
       expect(component.totalsPageItemToDelete).toBeUndefined();
     });
 
-    it('set the Apply To  to Default while re-enable',()=>{
+    it('should deactivate item when deactivate confirmation is confirmed', ()=>{
+      component.deleteOrDeactivate = PopupActionTypes.Deactivate;
+      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      item2.totalsPageItem.active = false;
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      component.totalsPageItemToActiveOrDeactive = item1;
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+
+      component.totalsPageConfirmOk();
+
+      expect(fieldChangedSpy).toHaveBeenCalledWith(expect.objectContaining({
+        id: item1.totalsPageItem.id,
+        fieldName: 'active',
+        oldValue: true
+      }));
+      expect(component.deleteOrDeactivate).toBe(PopupActionTypes.None);
+      expect(component.totalsPageItemToDelete).toBeUndefined();
+    });
+
+    it('should reset applyTo to default when re-enable confirmation is confirmed', ()=>{
       component.deleteOrDeactivate = PopupActionTypes.Default;
       item1.totalsPageItem.applyToMarkupsAndTotals = ["1"];
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
@@ -444,34 +502,39 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('totalsPageConfirmCancel', () => {
-    it('totalsPage delete Confirmation Cancel',() =>{
+    it('should clear to-delete item when cancel is pressed', () =>{
       component.totalsPageConfirmCancel();
       expect(component.totalsPageItemToDelete).toBeUndefined();
     });
 
-    it('totalsPage deactivate Confirmation Cancel',() =>{
+    it('should clear active/deactive item when cancel is pressed for deactivate confirmation', () =>{
       component.deleteOrDeactivate = PopupActionTypes.Deactivate;
+      item1.totalsPageItem.active = false;
       component.totalsPageItemToActiveOrDeactive = item1;
       component.totalsPageConfirmCancel();
       expect(component.totalsPageItemToDelete).toBeUndefined();
+      expect(item1.totalsPageItem.active).toBe(true);
     });
 
-    it('set the Apply To  to Default while re-enable - Confirmation Cancel',() =>{
+    it('should clear active/deactive item when cancel is pressed for re-enable confirmation', () =>{
       component.deleteOrDeactivate = PopupActionTypes.Default;
+      item1.totalsPageItem.active = true;
       component.totalsPageItemToActiveOrDeactive = item1;
       component.totalsPageConfirmCancel();
       expect(component.totalsPageItemToDelete).toBeUndefined();
+      expect(item1.totalsPageItem.active).toBe(false);
     });
   });
 
   describe('onUndoDelete', () => {
-    it('on undo Delete',()=>{
+    it('should emit restoreItem when undo delete is called with a valid deleted item', ()=>{
       component.onUndoDelete(undefined);
 
       item1.totalsPageItem.isDeleted = true;
-      const spy = spyOn(component.restoreItem, 'emit');
+      const spy = jest.spyOn(component.restoreItem, 'emit');
       component.onUndoDelete(item1);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(item1.totalsPageItem);
+      expect(item1.totalsPageItem.isDeleted).toBe(false);
     });
   });
 });

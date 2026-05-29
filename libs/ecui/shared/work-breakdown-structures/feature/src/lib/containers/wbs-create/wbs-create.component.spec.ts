@@ -10,7 +10,7 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Router } from '@angular/router';
-import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateHierarchyLevel } from '../../wbs-create-hierarchy-level';
 import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
@@ -57,6 +57,7 @@ describe('WbsCreateComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(WbsCreateComponent);
     component = fixture.componentInstance;
     component.hierarchyLevels = [];
@@ -69,7 +70,7 @@ describe('WbsCreateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('wbs hierarchy names', () => {
     xit('should call ngOnInit()-getSelectedWbsTypes', () => {
       const selectedWbsTypes: WbsTypeDto[] = [
         {
@@ -159,30 +160,27 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('wbsHierarchyCreationError', () => {
-    it('should call createDefaultWbsHierarchyName, nextButtonDisabled, wbsTypesCreationError', () => {
+    it('should set wbsAlreadyExists error and call clearCreateWbsHierarchyFailed when HTTP status is 409', () => {
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      const clearSpy = jest.spyOn(wbsLoadSave, 'clearCreateWbsHierarchyFailed');
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, "","");
-
-      //component.createDefaultWbsHierarchyName();
 
       component.nameLogic.value = "Work Breakdown Structure [1]";
 
       component.allWbsHierarchyNames = ["Work Breakdown Structure [1]"];
-      //component.createDefaultWbsHierarchyName();
-      //expect(component.nameLogic.value).toBe("Work Breakdown Structure [2]");
 
-      //component.wbsClientInfo.caller = "alternate";
-      //component.createDefaultWbsHierarchyName();
-      //expect(component.nameLogic.value).toBe("Alternate [1]");
-
-      let enabled = component.nextButtonDisabled;
+      const enabled = component.nextButtonDisabled;
       expect(enabled).toBe(false);
 
       component.nameLogic.errorCode = "hello"
       component.wbsHierarchyCreationError(undefined);
       expect(component.nameLogic.errorCode).toBe("hello");
+      expect(clearSpy).toHaveBeenCalledTimes(1);
 
       component.wbsHierarchyCreationError({status: 409} as HttpErrorResponse);
       expect(component.nameLogic.errorCode).toBe("wbsAlreadyExists");
+      expect(component.nameLogic.focused).toBe(true);
+      expect(clearSpy).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -292,7 +290,7 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('onKeyUp', () => {
-    it('on Tab by esc key should navigate back to libraries page', () => {
+    it('should call cancel when Escape key is pressed', () => {
       const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
       fixture.detectChanges();
@@ -301,7 +299,7 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('onTabKeyEscape', () => {
-    it('on Tab by enter key should navigate back to libraries page', () => {
+    it('should call cancel when Enter key is pressed', () => {
       const spy = jest.spyOn(component, 'cancel');
 
       component.onTabKeyEscape({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
@@ -309,10 +307,10 @@ describe('WbsCreateComponent', () => {
 
       component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
     });
 
-    it('on Tab by space key should navigate back to libraries page', () => {
+    it('should call cancel when Space key is pressed', () => {
       const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
       fixture.detectChanges();
@@ -321,7 +319,7 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('onTabKeyEsc', () => {
-    it('on Tab Key Esc Validation', () => {
+    it('should call cancel when Enter key is pressed', () => {
       component.onTabKeyEsc({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
 
       const spy = jest.spyOn(component, 'cancel');
@@ -330,7 +328,7 @@ describe('WbsCreateComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('on Tab Key Space Validation', () => {
+    it('should call cancel when Space key is pressed', () => {
       const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEsc({ key: KeyboardEventKey.Space } as KeyboardEvent);
       fixture.detectChanges();
@@ -429,7 +427,7 @@ it("should be focused out", () => {
       component.hierarchyAdd();
       component.hierarchyLevelFocusOut(component.hierarchyLevels[0]);
       fixture.detectChanges();
-      expect(component.validateHierarchyLevel).toBeTruthy();
+      expect(component.hierarchyLevels[0].nameLogic.hasValue).toBe(true);
 
       for (let i = 0; i < 8; i++) {
         const hier = new WbsCreateHierarchyLevel();
@@ -498,7 +496,7 @@ it("should be focused out", () => {
   });
 
   describe('setCreatingHierarchy', () => {
-    it('Should set creating Hierarchy', () => {
+    it('should set createHierarchyOfWbsTypes to true when setCreatingHierarchy is called', () => {
       component.createHierarchyOfWbsTypes = false;
       component.setCreatingHierarchy();
       expect(component.createHierarchyOfWbsTypes).toBeTruthy();
@@ -506,7 +504,7 @@ it("should be focused out", () => {
   });
 
   describe('createWbs', () => {
-    it('should find duplicate Wbs Name', () => {
+    it('should create WBS hierarchy when name and wbsClientInfo are provided', () => {
       component.nameLogic.value = 'wbs';
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
       component.createWbs();
@@ -523,25 +521,27 @@ it("should be focused out", () => {
   });
 
   describe('cancel', () => {
-    it('Should be able to cancel', () => {
+    it('should navigate to /wbs/list when URL matches wbsCreateURL', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
       component.cancel();
+      expect(routerSpy).not.toHaveBeenCalled();
 
       component.wbsCreateURL = router.url;
       component.cancel();
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['/wbs/list']);
     });
   });
 
   describe('previous', () => {
-    it('Should go to the previous', () => {
+    it('should navigate to firstStep when step is below firstStep', () => {
       component.step = 1;
       component.firstStep = 3;
       component.lastStep = 5;
       const spy = jest.spyOn(component, 'initializePanelFocus');
 
       component.previous();
+      expect(component.step).toBe(3);
       expect(spy).toHaveBeenCalled();
 
       component.step = 2;
@@ -550,18 +550,20 @@ it("should be focused out", () => {
       component.allowFlat = true;
 
       component.previous();
-      expect(spy).toHaveBeenCalled();
+      expect(component.step).toBe(5);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('next', () => {
-    it('Should go to the Next', () => {
+    it('should navigate to firstStep when step is below firstStep', () => {
       component.step = 1;
       component.firstStep = 3;
       component.lastStep = 5;
       const spy = jest.spyOn(component, 'initializePanelFocus');
 
       component.next();
+      expect(component.step).toBe(3);
       expect(spy).toHaveBeenCalled();
 
       component.step = 2;
@@ -570,12 +572,13 @@ it("should be focused out", () => {
       component.allowFlat = true;
 
       component.previous();
-      expect(spy).toHaveBeenCalled();
+      expect(component.step).toBe(5);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('stepIndicator', () => {
-    it('Should be able to get Step Indicator', () => {
+    it('should return correct step indicator value when step is set', () => {
       component.firstStep = 1;
       component.lastStep = 1;
       let stepIndicator = component.stepIndicator;
@@ -616,7 +619,7 @@ it("should be focused out", () => {
   });
 
   describe('currentStepIsFirst', () => {
-    it('should be able to get current step is First or Last', () => {
+    it('should return false for currentStepIsFirst when step does not match firstStep', () => {
       component.firstStep = 1;
       component.lastStep = 5;
       component.step = 2;
@@ -630,43 +633,46 @@ it("should be focused out", () => {
   });
 
   describe('initializePanelFocus', () => {
-    it('Should be able to set step', () => {
+    it('should request focus on correct element when step changes', () => {
       const spy = jest.spyOn(component.focusHelper, 'requestFocusOnId');
 
       component.step = 1;
       component.initializePanelFocus();
+      expect(spy).toHaveBeenCalledWith('next-button');
 
       component.createHierarchyOfWbsTypes = true;
       component.step = 2;
       component.initializePanelFocus();
+      expect(spy).toHaveBeenCalledWith('name');
 
       component.allowFlat = true;
       component.createHierarchyOfWbsTypes = false;
       component.step = 2;
       component.initializePanelFocus();
+      expect(spy).toHaveBeenCalledWith('single-wbs=types');
 
       component.allowFlat = false;
       component.createHierarchyOfWbsTypes = false;
       component.step = 3;
       component.initializePanelFocus();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('validateHierarchyLevel', () => {
-    it('Should validate hierarchy level', () => {
+    it('should set fieldMustBeFewerChars error when hierarchy level name exceeds max length', () => {
       component.hierarchyLevels[0].nameLogic.value = 'Largest name ti test Maximum length Validation';
       component.validateHierarchyLevel(0, false);
       expect(component.hierarchyLevels[0].nameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
       component.hierarchyLevels[0].nameLogic.value = 'name';
       component.validateHierarchyLevel(0, false);
-      //expect(component.hierarchyLevels[0].name.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.hierarchyLevels[0].nameLogic.errorCode).toBe('');
     });
   });
 
   describe('showingDefineWbsTypes', () => {
-    it('Should check showing defined Wbs types', () => {
+    it('should return true for showingDefineWbsTypes when allowFlat is true and step is 3', () => {
       component.allowFlat = true;
       component.step = 3;
       component.hierarchyLevels[0].nameLogic.setInitialValue('');
@@ -682,7 +688,7 @@ it("should be focused out", () => {
   });
 
   describe('closePanelOnCancelClick', () => {
-    it('should close panel emit on cancel click', () => {
+    it('should emit cancelClicked when closePanelOnCancelClick is called', () => {
       const spy = jest.spyOn(component.cancelClicked, 'emit');
       component.closePanelOnCancelClick();
       expect(spy).toHaveBeenCalled();

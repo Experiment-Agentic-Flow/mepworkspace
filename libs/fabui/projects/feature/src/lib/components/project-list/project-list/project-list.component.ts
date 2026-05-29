@@ -388,6 +388,10 @@ export class ProjectListComponent {
     this.appendFilterCondition(conditions, 'projecttype', filterState.selectedProjectType);
     this.appendFilterCondition(conditions, 'assignedshop', filterState.selectedAssignedShop);
     this.appendFilterCondition(conditions, 'generalcontractor.name', filterState.selectedGeneralContractor);
+    const selectedTags = Array.isArray(filterState.selectedTags) ? filterState.selectedTags : [];
+    if (selectedTags.length > 0) {
+      this.appendFilterCondition(conditions, 'tags', selectedTags);
+    }
 
     const dueDate = filterState.selectedDueDate;
     if (Array.isArray(dueDate)) {

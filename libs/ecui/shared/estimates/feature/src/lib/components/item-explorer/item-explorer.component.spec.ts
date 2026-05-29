@@ -197,24 +197,31 @@ describe('ItemExplorerComponent', () => {
       expect(component.setEstimateItem).toBeUndefined();
     });
 
-    it('should set estimate item', () => {
-      spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(of(<any>{byteLength: 0}) as any);
+    it('should set estimateItem properties and mark imageUploaded as false when downloadImage succeeds', () => {
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').mockReturnValue(of(<any>{byteLength: 0}) as any);
       const estItem = new EstimateItem(estimate, '1');
       estItem.imageId = '2';
-      const check1 = estItem.getWbsItemsAsArray();//.getAll();
-      const check2 = estimate.wbsItems.getAll();
 
       component.setEstimateItem = estItem;
+
       expect(component.estimateItem).toBe(estItem);
       expect(component.imageUploaded).toBeFalsy();
+      expect(component.memo).toBe(estItem.memo);
+      expect(component.note).toBe(estItem.note);
+      expect(component.imageId).toBe(estItem.imageId);
     });
 
-    it('should handle downloadImage error', () => {
-      spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error') as any);
+    it('should set imageUploaded to false and show snackbar when downloadImage returns an error', () => {
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').mockReturnValue(throwError('error') as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
       const estItem = new EstimateItem(estimate, '1');
       estItem.imageId = '2';
+
       component.setEstimateItem = estItem;
+
+      expect(component.estimateItem).toBe(estItem);
       expect(component.imageUploaded).toBeFalsy();
+      expect(showSnackbarSpy).toHaveBeenCalled();
     });
   });
 
@@ -279,43 +286,79 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('grandCostItemFieldChanged', () => {
-    it('grandCostItemFieldChanged', () => {
+    it('should set itemHasChanged and call costItemUpdated when costItemsByCode values are provided', () => {
       const costItem = new CostItem('1', '2');
       costItem.costType = new CostType('1', '3', 'name', 'code');
       costItem.costType.code = 'code';
 
-      spyOnProperty(component.itemRow, 'costItems').and.returnValue([costItem] as any);
+      jest.spyOn(component.itemRow, 'costItems', 'get').mockReturnValue([costItem] as any);
+      const costItemUpdatedSpy = jest.spyOn(component.itemRow, 'costItemUpdated');
 
-      component.grandCostItemFieldChanged(component.itemRow, { costItemsByCode: { code: 'code', name: 'name' } });
+      component.grandCostItemFieldChanged(component.itemRow, { costItemsByCode: { code: { someField: 'val' } } });
+
       expect(component.itemHasChanged).toBeTruthy();
+      expect(costItemUpdatedSpy).toHaveBeenCalled();
     });
 
-    it('else part with grandCostItemFieldChanged', () => {
+    it('should set itemHasChanged and call itemUpdated when non-costItemsByCode values are provided', () => {
+      const itemUpdatedSpy = jest.spyOn(component.itemRow, 'itemUpdated');
+
       component.grandCostItemFieldChanged(component.itemRow, { wbses: { costItem } });
+
       expect(component.itemHasChanged).toBeTruthy();
+      expect(itemUpdatedSpy).toHaveBeenCalledWith('wbses');
     });
   });
 
   describe('costItemFieldChanged', () => {
-    it('should costItemFieldChanged', () => {
+    it('should set itemHasChanged and call itemUpdated when a non-cost field changes', () => {
       const costItem = new CostItem('1', '2');
       costItem.costType = new CostType('1', '3', 'name', 'code');
       costItem.costType.code = 'code';
       costItem.conversionAdjusted = 65;
+
+      const itemUpdatedSpy = jest.spyOn(component.itemRow, 'itemUpdated');
+
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'conversionAdjusted',
         values: { conversionAdjusted: 65 }
       });
-      expect(component.itemRow).toBeTruthy();
+
       expect(component.itemHasChanged).toBeTruthy();
+      expect(component.itemRow).toBeTruthy();
+      expect(itemUpdatedSpy).toHaveBeenCalledWith('conversionAdjusted');
+    });
+
+    it('should call costItemUpdated when costItemsByCode field changes', () => {
+      const costItem = new CostItem('1', '2');
+      costItem.costType = new CostType('1', '3', 'name', 'code');
+      costItem.costType.code = 'code';
+
+      const costItemUpdatedSpy = jest.spyOn(component.itemRow, 'costItemUpdated');
+
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'costItemsByCode',
-        values: { costItemsByCode: { code: 'Code'} }
+        values: { costItemsByCode: { code: { rate: 10 } } }
       });
+
+      expect(component.itemHasChanged).toBeTruthy();
+      expect(costItemUpdatedSpy).toHaveBeenCalled();
+    });
+
+    it('should call costItemUpdated with conversion values when flags field changes', () => {
+      const costItem = new CostItem('1', '2');
+      costItem.costType = new CostType('1', '3', 'name', 'code');
+      costItem.costType.code = 'code';
+
+      const costItemUpdatedSpy = jest.spyOn(component.itemRow, 'costItemUpdated');
+
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'flags',
         values: {}
       });
+
+      expect(component.itemHasChanged).toBeTruthy();
+      expect(costItemUpdatedSpy).toHaveBeenCalled();
     });
   });
 
@@ -342,30 +385,36 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('onClose', () => {
-    it('onClose', () => {
-      const spy = spyOn(component.close, 'emit');
+    it('should emit undefined when itemHasChanged is false', () => {
+      const spy = jest.spyOn(component.close, 'emit');
       component.itemHasChanged = false;
       component.onClose();
       expect(spy).toHaveBeenCalledWith(undefined);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit estimateItem when itemHasChanged is true', () => {
+      const spy = jest.spyOn(component.close, 'emit');
       const estimateItem = new EstimateItem('3', '3');
       component.itemHasChanged = true;
       component.onClose(estimateItem);
       expect(spy).toHaveBeenCalledWith(estimateItem);
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('collapseWbsLists', () => {
-    it('collapseWbsLists', () => {
-      const spy = spyOn(component.collapseChildWbsLists, 'next');
+    it('should emit next value when collapseWbsLists is called', () => {
+      const spy = jest.spyOn(component.collapseChildWbsLists, 'next');
       component.collapseWbsLists('');
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(1);
     });
   });
 
   describe('fileBrowse', () => {
     it('should browse file', () => {
       const event = { stopImmediatePropagation: () => {} } as MouseEvent;
-      const spy = spyOn(event, 'stopImmediatePropagation');
+      const spy = jest.spyOn(event, 'stopImmediatePropagation');
       component.fileBrowse(event);
       expect(spy).toHaveBeenCalled();
 
@@ -383,10 +432,10 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('setFile', () => {
-    it('on set File', () => {
+    it('should upload file and set imageId when a valid file with acceptable name length is provided', () => {
       component.setFile({ target: {} });
 
-      spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(of("1234") as any);
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').mockReturnValue(of("1234") as any);
       component.file = 'file';
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 
@@ -396,7 +445,7 @@ describe('ItemExplorerComponent', () => {
 
       const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
 
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       component.setFile({ target: { files: file1 } });
       expect(component.file).toBe(null);
       expect(component.showSnackbar).toBeTruthy();
@@ -404,8 +453,8 @@ describe('ItemExplorerComponent', () => {
       expect(component.itemHasChanged).toBeTruthy();
     });
 
-    it('on set File - error', () => {
-      spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error') as any);
+    it('should set errorCode and clear file when upload fails', () => {
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').mockReturnValue(throwError('error') as any);
       component.file = 'file';
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 
@@ -416,7 +465,7 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('setImageFile', () => {
-    it('set Image file', () => {
+    it('should set file from valid image and leave file unchanged for non-image files', () => {
       component.setImageFile({ target: {} });
       expect(component.file).toBeNull();
 
@@ -431,17 +480,23 @@ describe('ItemExplorerComponent', () => {
   });
 
   describe('updateMemoOrNote', () => {
-    it('updateMemoOrNote', () => {
-      component.memo = 'a';
-      component.note = 'a';
+    it('should trim memo and note and set itemHasChanged when values differ from estimateItem', () => {
+      component.estimateItem = new EstimateItem('1', '1');
+      component.estimateItem.memo = 'old memo';
+      component.estimateItem.note = 'old note';
+      component.memo = '  new memo  ';
+      component.note = '  new note  ';
 
       component.updateMemoOrNote();
+
       expect(component.itemHasChanged).toBeTruthy();
+      expect(component.memo).toBe('new memo');
+      expect(component.note).toBe('new note');
     });
   });
 
   describe('selectWbs', () => {
-    it('selectWbs', () => {
+    it('should set itemHasChanged when selectWbs is called', () => {
       component.selectWbs("");
       expect(component.itemHasChanged).toBeTruthy();
     });

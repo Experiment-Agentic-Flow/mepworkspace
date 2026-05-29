@@ -37,7 +37,7 @@ describe('EstimateDataSource', () => {
     })
   */
   describe('addEstimateItemsToEstimate', () => {
-    it('should add correct estimateItem with addEstimateItemsToEstimate', () => {
+    it('should connect cost items and clear costs when estimate items have costs', () => {
       let estimate = new Estimate(eid);
       let costType = new CostType(estimate, '1', 'Labor', 'Labor', CostCategory.Labor);
 
@@ -59,19 +59,28 @@ describe('EstimateDataSource', () => {
       let costItem = estimateItem.costItemsByCode[costType.code];
 
       expect(costItem.estimateItem).toBe(estimateItem);
+      expect(estimateItem.costs).toBeUndefined();
+      expect(costType.costItems.getById(costItem.id)).toBe(costItem);
       Object.keys(CostItem.defaultRecord()).forEach((key) => {
         if (costItemBase[key] != undefined && key !== "id") {
           expect(costItem[key]).toBe(costItemBase[key]);
         }
       });
+    });
 
+    it('should not throw when estimate item costItemsByCode is undefined when adding items', () => {
+      let estimate = new Estimate(eid);
+      let costType = new CostType(estimate, '1', 'Labor', 'Labor', CostCategory.Labor);
+      estimate.costTypes.add(costType);
+      let estimateItem = new EstimateItem(estimate, '1');
       estimateItem.costItemsByCode = undefined;
-      EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
+
+      expect(() => EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem])).not.toThrow();
     });
   });
 
   describe('copyAttachCostItem', () => {
-    it('should create correct costItem via copyAttachCostItem', () => {
+    it('should create and attach cost item with correct references when copying a cost item base', () => {
       let estimate = new Estimate(eid);
       let costType = new CostType(estimate, '1', 'Labor', 'Labor');
       costType.costCategory = CostCategory.Labor;
@@ -89,6 +98,7 @@ describe('EstimateDataSource', () => {
 
       expect(costItem.costType).toBe(costType);
       expect(costItem.estimateItem).toBe(estimateItem);
+      expect(estimateItem.costItemsByCode[costType.code]).toBe(costItem);
       Object.keys(CostItem.defaultRecord()).forEach((key) => {
         if (costItemBase[key] != undefined && key !== "id") {
           expect(costItem[key]).toBe(costItemBase[key]);

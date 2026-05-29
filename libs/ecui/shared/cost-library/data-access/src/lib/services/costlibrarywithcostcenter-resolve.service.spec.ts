@@ -7,10 +7,13 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('CostLibraryWithCostCenterResolverService', () => {
   let actions$: Subject<any>;
-  const loaded$ = new BehaviorSubject(false);
+  let loaded$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     actions$ = new Subject();
+    loaded$ = new BehaviorSubject(false);
+
     const costLibrariesFacadeStub: CostLibrariesFacade = <any>{
       loaded$: loaded$,
       costLibrariesWithCostCenters() {}
@@ -33,42 +36,46 @@ describe('CostLibraryWithCostCenterResolverService', () => {
   });
 
   describe('resolve', () => {
-    it('should call costLibrariesWithCostCenters()', () => {
+    it('should call costLibrariesWithCostCenters when resolve is called', () => {
       const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
       const costLibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
       const loadSpy = jest.spyOn(costLibrariesFacadeStub, 'costLibrariesWithCostCenters');
 
       service.resolve();
 
-      expect(loadSpy).toHaveBeenCalled();
+      expect(loadSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should provide true on action CostLibrariesLoaded', () => {
+    it('should emit loaded value and complete when CostLibrariesLoaded action is dispatched and loaded$ emits true', () => {
       const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-      let hasLoaded = false;
-      service.resolve().subscribe(() => {
-        hasLoaded = true;
+      const emittedValues: boolean[] = [];
+      let isCompleted = false;
+
+      service.resolve().subscribe({
+        next: (value) => emittedValues.push(value as boolean),
+        complete: () => { isCompleted = true; }
       });
 
       actions$.next(new CostLibrariesLoaded(<any>{}));
       loaded$.next(true);
 
-      expect(hasLoaded).toEqual(true);
+      expect(emittedValues).toEqual([true]);
+      expect(isCompleted).toBe(true);
     });
 
-    it('should provide error on action CostLibrariesLoadError', () => {
+    it('should propagate error when CostLibrariesLoadError action is dispatched', () => {
       const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-      let hasError = false;
-      service.resolve().subscribe(
-        () => {},
-        () => {
-          hasError = true;
-        }
-      );
+      let caughtError: any;
 
-      actions$.next(new CostLibrariesLoadError(<any>{}));
+      service.resolve().subscribe({
+        next: () => {},
+        error: (err) => { caughtError = err; }
+      });
 
-      expect(hasError).toEqual(true);
+      const errorAction = new CostLibrariesLoadError(<any>{});
+      actions$.next(errorAction);
+
+      expect(caughtError).toBe(errorAction);
     });
   });
 });

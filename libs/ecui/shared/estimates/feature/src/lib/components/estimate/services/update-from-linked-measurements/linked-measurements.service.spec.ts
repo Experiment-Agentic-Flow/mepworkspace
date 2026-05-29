@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { FormulaRepository, FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -20,14 +20,14 @@ import { MockService } from 'ng-mocks';
 describe('LinkedMeasurementsService', () => {
   let service: LinkedMeasurementsService;
 
-  let measurementsApiMock: jasmine.SpyObj<MeasurementsApi>;
-  let formulaRepoMock: jasmine.SpyObj<FormulaRepository>;
-  let unitServiceMock: jasmine.SpyObj<UnitService>;
+  let measurementsApiMock: jest.Mocked<MeasurementsApi>;
+  let formulaRepoMock: jest.Mocked<FormulaRepository>;
+  let unitServiceMock: jest.Mocked<UnitService>;
   let formulaEngineManagerMock: {
     formulaRepository: FormulaRepository;
-    evaluateFormula: jasmine.Spy;
+    evaluateFormula: jest.SpyInstance;
   };
-  let assemblyFormulaRepository: jasmine.SpyObj<AssemblyFormulaRepository>;
+  let assemblyFormulaRepository: jest.Mocked<AssemblyFormulaRepository>;
 
   let applicationServicesStateService = MockService(ApplicationServicesStateService);
 
@@ -42,9 +42,9 @@ describe('LinkedMeasurementsService', () => {
   };
 
   beforeEach(() => {
-    measurementsApiMock = jasmine.createSpyObj<MeasurementsApi>('MeasurementsApi', ['getMeasurementsByEstimateId']);
-    formulaRepoMock = jasmine.createSpyObj<FormulaRepository>('FormulaRepository', ['getById']);
-    unitServiceMock = jasmine.createSpyObj<UnitService>('UnitService', ['getUnitsMetaData']);
+    measurementsApiMock = { getMeasurementsByEstimateId: jest.fn() } as jest.Mocked<MeasurementsApi>;
+    formulaRepoMock = { getById: jest.fn() } as jest.Mocked<FormulaRepository>;
+    unitServiceMock = { getUnitsMetaData: jest.fn() } as jest.Mocked<UnitService>;
 
     const unitOfMeasureAndMetadata : UnitOfMeasureAndMetadata = {
       uom: [
@@ -182,16 +182,16 @@ describe('LinkedMeasurementsService', () => {
         }
       ]
     };
-    unitServiceMock.getUnitsMetaData.and.returnValue(of(unitOfMeasureAndMetadata)); // Default to empty units, override in tests as needed
+    unitServiceMock.getUnitsMetaData.mockReturnValue(of(unitOfMeasureAndMetadata)); // Default to empty units, override in tests as needed
 
-    formulaRepoMock.getById.and.returnValue(of(null));
+    formulaRepoMock.getById.mockReturnValue(of(null));
 
     formulaEngineManagerMock = {
       formulaRepository: formulaRepoMock,
-      evaluateFormula: jasmine.createSpy('evaluateFormula')
+      evaluateFormula: jest.fn()
     };
 
-    assemblyFormulaRepository = jasmine.createSpyObj<AssemblyFormulaRepository>('AssemblyFormulaRepository', ['getAssemblyMemberFormulaById', 'getAssemblyFormulaById']);
+    assemblyFormulaRepository = { getAssemblyMemberFormulaById: jest.fn(), getAssemblyFormulaById: jest.fn() } as jest.Mocked<AssemblyFormulaRepository>;
 
     TestBed.configureTestingModule({
       imports: [
@@ -255,9 +255,9 @@ describe('LinkedMeasurementsService', () => {
         ]
       };
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([measurement]));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([measurement]));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1', name: 'F1' } as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(of(createFormulaResult(20, 'ft')));
 
       let actualResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(res => actualResult = res);
@@ -284,13 +284,17 @@ describe('LinkedMeasurementsService', () => {
         { id: 'm2', length: 222, area: 0, count: 0, isLinked: true } as Measurement
       ];
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaRepoMock.getById.withArgs('formula-2').and.returnValue(of({ id: 'formula-2', name: 'F2' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(111 + 5, 'ft')));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-2'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(222 + 5, 'ft')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => {
+        if (id === 'formula-1') return of({ id: 'formula-1', name: 'F1' } as unknown as Formula);
+        if (id === 'formula-2') return of({ id: 'formula-2', name: 'F2' } as unknown as Formula);
+        return EMPTY;
+      });
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        if (formula.id === 'formula-1') return of(createFormulaResult(111 + 5, 'ft'));
+        if (formula.id === 'formula-2') return of(createFormulaResult(222 + 5, 'ft'));
+        return EMPTY;
+      });
 
       const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
         itemsWithOutOfSyncMeasurements: [
@@ -340,10 +344,11 @@ describe('LinkedMeasurementsService', () => {
         { id: 'm3', length: 666, area: 555, count: 0, isLinked: true } as Measurement, // Area changes, the length was not linked
       ];
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(1000, 'count')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1', name: 'F1' } as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) =>
+        formula.id === 'formula-1' ? of(createFormulaResult(1000, 'count')) : EMPTY
+      );
 
       const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
         itemsWithOutOfSyncMeasurements: [
@@ -393,13 +398,17 @@ describe('LinkedMeasurementsService', () => {
         { id: 'm2', length: 0, area: 222, count: 0, isLinked: true } as Measurement
       ];
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaRepoMock.getById.withArgs('formula-2').and.returnValue(of({ id: 'formula-2', name: 'F2' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(111 + 5, 'ft')));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-2'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(222 + 5, 'sqft')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => {
+        if (id === 'formula-1') return of({ id: 'formula-1', name: 'F1' } as unknown as Formula);
+        if (id === 'formula-2') return of({ id: 'formula-2', name: 'F2' } as unknown as Formula);
+        return EMPTY;
+      });
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        if (formula.id === 'formula-1') return of(createFormulaResult(111 + 5, 'ft'));
+        if (formula.id === 'formula-2') return of(createFormulaResult(222 + 5, 'sqft'));
+        return EMPTY;
+      });
 
       const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
         itemsWithOutOfSyncMeasurements: [
@@ -460,13 +469,17 @@ describe('LinkedMeasurementsService', () => {
         { id: 'm3', length: 0, area: 221, count: 0, isLinked: true } as Measurement,
         { id: 'm4', length: 0, area: 2220, count: 0, isLinked: true } as Measurement
       ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaRepoMock.getById.withArgs('formula-4').and.returnValue(of({ id: 'formula-4', name: 'F4' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(1110 + 5, 'ft')));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-4'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(2220 + 5, 'sqft')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => {
+        if (id === 'formula-1') return of({ id: 'formula-1', name: 'F1' } as unknown as Formula);
+        if (id === 'formula-4') return of({ id: 'formula-4', name: 'F4' } as unknown as Formula);
+        return EMPTY;
+      });
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        if (formula.id === 'formula-1') return of(createFormulaResult(1110 + 5, 'ft'));
+        if (formula.id === 'formula-4') return of(createFormulaResult(2220 + 5, 'sqft'));
+        return EMPTY;
+      });
 
       const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
         itemsWithOutOfSyncMeasurements: [
@@ -527,24 +540,24 @@ describe('LinkedMeasurementsService', () => {
         { id: 'mm1', length: 222, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm2', length: 0, area: 333, count: 0, isLinked: true } as Measurement
       ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
 
       // Assembly header formula retrieval via assemblyFormulaRepository
       assemblyFormulaRepository.getAssemblyFormulaById
-        .and.returnValue(of({ id: 'assembly1-formula', name: 'Assembly1Formula'} as unknown as Formula));
+        .mockReturnValue(of({ id: 'assembly1-formula', name: 'Assembly1Formula'} as unknown as Formula));
       assemblyFormulaRepository.getAssemblyMemberFormulaById
-        .withArgs('assembly1', 'assembly1-member1')
-        .and.returnValues(of({ id: 'assembly1-member1-formula', name: 'Assembly1Member1Formula'} as unknown as Formula));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById
-        .withArgs('assembly1', 'assembly1-member2')
-        .and.returnValues(of({ id: 'assembly1-member2-formula', name: 'Assembly1Member2Formula'} as unknown as Formula));
+        .mockImplementation((_assemblyId: string, memberId: string) => {
+          if (memberId === 'assembly1-member1') return of({ id: 'assembly1-member1-formula', name: 'Assembly1Member1Formula'} as unknown as Formula);
+          if (memberId === 'assembly1-member2') return of({ id: 'assembly1-member2-formula', name: 'Assembly1Member2Formula'} as unknown as Formula);
+          return EMPTY;
+        });
 
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly1-formula'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(111 + 5, 'ft')));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly1-member1-formula'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(222 + 5, 'ft')));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly1-member2-formula'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(333 + 5, 'sqft')));
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        if (formula.id === 'assembly1-formula') return of(createFormulaResult(111 + 5, 'ft'));
+        if (formula.id === 'assembly1-member1-formula') return of(createFormulaResult(222 + 5, 'ft'));
+        if (formula.id === 'assembly1-member2-formula') return of(createFormulaResult(333 + 5, 'sqft'));
+        return EMPTY;
+      });
 
       const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
         itemsWithOutOfSyncMeasurements: [
@@ -595,7 +608,7 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 10) ]),
         createPass('formula-1', 20, 'ft', [ new PassValue('L2', 'ft', 20) ])
       );
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([]));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([]));
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
       tick();
@@ -608,7 +621,7 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'mx') ])
       );
       const retrievalError = new Error('measurements failed');
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(throwError(() => retrievalError));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(throwError(() => retrievalError));
       let receivedError: any;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe({
         next: () => fail('unexpected, the error should be propagated'),
@@ -629,13 +642,14 @@ describe('LinkedMeasurementsService', () => {
         ]),
       );
       // Return measurements that do NOT include m-missing
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'other', length: 5, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'm2', length: 222, area: 0, count: 0, isLinked: true } as Measurement
       ]));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(150, 'ft')));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1', name: 'F1' } as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) =>
+        formula.id === 'formula-1' ? of(createFormulaResult(150, 'ft')) : EMPTY
+      );
 
       const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
         itemsWithOutOfSyncMeasurements: [
@@ -688,10 +702,10 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 15, area: 0, count: 0, isLinked: false } as Measurement ];
-      spyOn(console, 'warn');
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
+      jest.spyOn(console, 'warn');
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1', name: 'F1' } as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(of(createFormulaResult(20, 'ft')));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -709,7 +723,7 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'missingUnit', 10, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 25, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
 
       // Since the unit is unknown, value retrieval will fail -> outOfSyncPassValues has failureReason and pass skipped from evaluation
       let result: UpdateFromOutOfSyncMeasurementsResult;
@@ -756,8 +770,8 @@ describe('LinkedMeasurementsService', () => {
         { id: 'm1', length: 0, area: 0, count: 33, isLinked: true } as Measurement,
         { id: 'm2', length: 1, area: 2, count: 0, isLinked: true } as Measurement
       ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1'} as unknown as Formula));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1', name: 'F1'} as unknown as Formula) : EMPTY);
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -796,8 +810,8 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-err', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 25, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-err').and.returnValue(throwError(() => new Error('Formula retrieval exception')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-err' ? throwError(() => new Error('Formula retrieval exception')) : EMPTY);
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -842,21 +856,19 @@ describe('LinkedMeasurementsService', () => {
         { id: 'mh1', length: 50, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm1', length: 60, area: 0, count: 0, isLinked: true } as Measurement
       ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
       assemblyFormulaRepository.getAssemblyFormulaById
-        .withArgs('assembly1')
-        .and.returnValue(throwError(() => new Error('header retrieval fail')));
+        .mockReturnValue(throwError(() => new Error('header retrieval fail')));
       assemblyFormulaRepository.getAssemblyMemberFormulaById
-        .withArgs('assembly1', 'assembly1-member1')
-        .and.returnValue(throwError(() => new Error('member retrieval fail')));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById
-        .withArgs('assembly1', 'assembly1-member2')
-        .and.returnValues(of({ id: 'assembly-member2-formula', name: 'AssemblyMember2Formula'} as unknown as Formula));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById
-        .withArgs('assembly1', 'assembly1-member3')
-        .and.returnValues(of(null as unknown as Formula)); // Return null instead of throwing
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'assembly-member2-formula'}), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(150, 'sqft')));
+        .mockImplementation((_assemblyId: string, memberId: string) => {
+          if (memberId === 'assembly1-member1') return throwError(() => new Error('member retrieval fail'));
+          if (memberId === 'assembly1-member2') return of({ id: 'assembly-member2-formula', name: 'AssemblyMember2Formula'} as unknown as Formula);
+          if (memberId === 'assembly1-member3') return of(null as unknown as Formula); // Return null instead of throwing
+          return EMPTY;
+        });
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) =>
+        formula.id === 'assembly-member2-formula' ? of(createFormulaResult(150, 'sqft')) : EMPTY
+      );
 
       const items = new Map<string, EstimateItem>([
         [header.id, header],
@@ -935,9 +947,9 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 50, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(throwError(() => new Error('Formula evaluation exception')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1'} as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(throwError(() => new Error('Formula evaluation exception')));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -970,9 +982,9 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 55, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResultWithErrors({ value: 999, unit: 'ft', errors: [{ message: 'E1'}] })));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1'} as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(of(createFormulaResultWithErrors({ value: 999, unit: 'ft', errors: [{ message: 'E1'}] })));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1002,10 +1014,10 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 60, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1'} as unknown as Formula) : EMPTY);
       formulaEngineManagerMock.evaluateFormula
-        .and.returnValue(of(createFormulaResultWithErrors({ value: 999, unit: 'ft', userErrors: ['UE1','UE2'] })));
+        .mockReturnValue(of(createFormulaResultWithErrors({ value: 999, unit: 'ft', userErrors: ['UE1','UE2'] })));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1035,10 +1047,10 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 65, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1'} as unknown as Formula) : EMPTY);
       formulaEngineManagerMock.evaluateFormula
-        .and.returnValue(of(createFormulaResultWithErrors({ value: 123, unit: 'ft', userWarnings: ['W1'] })));
+        .mockReturnValue(of(createFormulaResultWithErrors({ value: 123, unit: 'ft', userWarnings: ['W1'] })));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1069,9 +1081,9 @@ describe('LinkedMeasurementsService', () => {
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 70, area: 0, count: 0, isLinked: true } as Measurement ];
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(null));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1'} as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(of(null));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1101,11 +1113,11 @@ describe('LinkedMeasurementsService', () => {
         createPass('formula-1', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
       );
       const measurements: Measurement[] = [ { id: 'm1', length: 90, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1'} as unknown as Formula));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1'} as unknown as Formula) : EMPTY);
 
       formulaEngineManagerMock.evaluateFormula
-        .and.returnValue(of(createFormulaResultWithErrors({ errors: [{ message: 'E1'}], userErrors: ['UE'], userWarnings: ['W1','W2'] })));
+        .mockReturnValue(of(createFormulaResultWithErrors({ errors: [{ message: 'E1'}], userErrors: ['UE'], userWarnings: ['W1','W2'] })));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1141,11 +1153,18 @@ describe('LinkedMeasurementsService', () => {
       const measurements: Measurement[] = [];
       for (let i = 1; i <= size; i++) {
         measurements.push({ id: 'm' + i, length: 100 + i, area: 0, count: 0, isLinked: true } as Measurement);
-        formulaRepoMock.getById.withArgs('formula-' + i).and.returnValue(of({ id: 'formula-' + i } as unknown as Formula));
-        formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-' + i }), jasmine.any(Array), jasmine.any(Function))
-          .and.returnValue(of(createFormulaResult(200 + i, 'ft')));
       }
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+      formulaRepoMock.getById.mockImplementation((id: string) => {
+        const match = id.match(/^formula-(\d+)$/);
+        if (match) return of({ id } as unknown as Formula);
+        return EMPTY;
+      });
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        const match = (formula.id as string).match(/^formula-(\d+)$/);
+        if (match) return of(createFormulaResult(200 + parseInt(match[1]), 'ft'));
+        return EMPTY;
+      });
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1185,31 +1204,29 @@ describe('LinkedMeasurementsService', () => {
       for (let i = 1; i <= size; i++) {
         measurements.push({ id: 'm' + i, length: 40 + i, area: 0, count: 0, isLinked: true } as Measurement);
       }
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
 
-      // Retrieval: make formula-2 fail
-      formulaRepoMock.getById.withArgs('formula-2').and.returnValue(throwError(() => new Error('formula retrieval failure')));
-      // Others succeed
-      ['1','3','4','5','6'].forEach(id => {
-        formulaRepoMock.getById.withArgs('formula-' + id).and.returnValue(of({ id: 'formula-' + id } as unknown as Formula));
+      // Retrieval: make formula-2 fail, others succeed
+      formulaRepoMock.getById.mockImplementation((id: string) => {
+        if (id === 'formula-2') return throwError(() => new Error('formula retrieval failure'));
+        if (['formula-1','formula-3','formula-4','formula-5','formula-6'].includes(id)) return of({ id } as unknown as Formula);
+        return EMPTY;
       });
 
       // Evaluations
-      // 1 success
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-1' }), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(500, 'ft')));
-      // 3 throws
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-3' }), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(throwError(() => new Error('eval fail')));
-      // 4 success
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-4' }), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(600, 'ft')));
-      // 5 result with errors
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-5' }), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(0, 'ft', [{ message: 'E5' }] )));
-      // 6 success
-      formulaEngineManagerMock.evaluateFormula.withArgs(jasmine.objectContaining({ id: 'formula-6' }), jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(700, 'ft')));
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        // 1 success
+        if (formula.id === 'formula-1') return of(createFormulaResult(500, 'ft'));
+        // 3 throws
+        if (formula.id === 'formula-3') return throwError(() => new Error('eval fail'));
+        // 4 success
+        if (formula.id === 'formula-4') return of(createFormulaResult(600, 'ft'));
+        // 5 result with errors
+        if (formula.id === 'formula-5') return of(createFormulaResult(0, 'ft', [{ message: 'E5' }]));
+        // 6 success
+        if (formula.id === 'formula-6') return of(createFormulaResult(700, 'ft'));
+        return EMPTY;
+      });
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
@@ -1238,8 +1255,8 @@ describe('LinkedMeasurementsService', () => {
       const item = createEstimateItem('i1', pass);
 
       const measurements: Measurement[] = [ { id: 'm1', length: 50, area: 0, count: 0, isLinked: true } as Measurement ];
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
-      formulaEngineManagerMock.evaluateFormula.and.callFake((formula: Formula, variableValues: any, findUnitByCode: (code: string) => any) => {
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of(measurements));
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula, variableValues: any, findUnitByCode: (code: string) => any) => {
         const unit = findUnitByCode('ft'); // Should return a valid unit
         expect(unit).toBeTruthy();
         expect(unit.code).toBe('ft');
@@ -1276,8 +1293,8 @@ describe('LinkedMeasurementsService', () => {
       const autoFormulaId = '~autoformula:ft';
       const pass = createPass(autoFormulaId, 0, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm1') ]);
       const item = createEstimateItem('auto-throw', pass);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([ { id: 'm1', length: 70, area: 0, count: 0, isLinked: true } as Measurement ]));
-      formulaEngineManagerMock.evaluateFormula.and.callFake((formula: any) => {
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([ { id: 'm1', length: 70, area: 0, count: 0, isLinked: true } as Measurement ]));
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: any) => {
         expect(formula.id).toBe(autoFormulaId);
         return throwError(() => new Error('Auto evaluation failed'));
       });
@@ -1300,17 +1317,16 @@ describe('LinkedMeasurementsService', () => {
         createPass(null as unknown as string, 35, 'ft', [ new PassValue('L2', 'ft', 30, 'Length', 'drawing1', 'mm') ])
       );
       const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'mh', length: 20, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm', length: 50, area: 0, count: 0, isLinked: true } as Measurement,
       ]));
       const headerFormula = { id: 'header-formula' } as unknown as Formula;
-      assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
+      assemblyFormulaRepository.getAssemblyFormulaById.mockReturnValue(of(headerFormula));
       assemblyFormulaRepository.getAssemblyMemberFormulaById
-        .and.returnValue(throwError(() => new Error('member retrieval failure')));
+        .mockReturnValue(throwError(() => new Error('member retrieval failure')));
       formulaEngineManagerMock.evaluateFormula
-        .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(25, 'ft')));
+        .mockImplementation((formula: Formula) => formula === headerFormula ? of(createFormulaResult(25, 'ft')) : EMPTY);
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
@@ -1344,20 +1360,19 @@ describe('LinkedMeasurementsService', () => {
         createPass(null as unknown as string, 60, 'ft', [ new PassValue('L2', 'ft', 55, 'Length', 'drawing1', 'mm') ])
       );
       const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'mh', length: 45, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm', length: 65, area: 0, count: 0, isLinked: true } as Measurement,
       ]));
       const headerFormula = { id: 'header-formula' } as unknown as Formula;
       const memberFormula = { id: 'member-formula' } as unknown as Formula;
-      assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
-      formulaEngineManagerMock.evaluateFormula
-        .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(throwError(() => new Error('header eval fail')));
-      formulaEngineManagerMock.evaluateFormula
-        .withArgs(memberFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(70, 'ft')));
+      assemblyFormulaRepository.getAssemblyFormulaById.mockReturnValue(of(headerFormula));
+      assemblyFormulaRepository.getAssemblyMemberFormulaById.mockReturnValue(of(memberFormula));
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        if (formula === headerFormula) return throwError(() => new Error('header eval fail'));
+        if (formula === memberFormula) return of(createFormulaResult(70, 'ft'));
+        return EMPTY;
+      });
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
@@ -1392,17 +1407,16 @@ describe('LinkedMeasurementsService', () => {
         createPass(null as unknown as string, 55, 'ft', [ new PassValue('L2', 'ft', 50, 'Length', 'drawing1', 'mm') ])
       );
       const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'mh', length: 100, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm', length: 75, area: 0, count: 0, isLinked: true } as Measurement,
       ]));
       const headerFormula = { id: 'header-formula' } as unknown as Formula;
       const memberFormula = { id: 'member-formula' } as unknown as Formula;
-      assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
+      assemblyFormulaRepository.getAssemblyFormulaById.mockReturnValue(of(headerFormula));
+      assemblyFormulaRepository.getAssemblyMemberFormulaById.mockReturnValue(of(memberFormula));
       formulaEngineManagerMock.evaluateFormula
-        .withArgs(memberFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(80, 'ft')));
+        .mockImplementation((formula: Formula) => formula === memberFormula ? of(createFormulaResult(80, 'ft')) : EMPTY);
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
@@ -1430,17 +1444,16 @@ describe('LinkedMeasurementsService', () => {
         createPass(null as unknown as string, 95, 'ft', [ new PassValue('L2', 'ft', 90, 'Length', 'drawing1', 'mm') ])
       );
       const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'mh', length: 220, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm', length: 90, area: 0, count: 0, isLinked: true } as Measurement,
       ]));
       const headerFormula = { id: 'header-formula' } as unknown as Formula;
       const memberFormula = { id: 'member-formula' } as unknown as Formula;
-      assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
+      assemblyFormulaRepository.getAssemblyFormulaById.mockReturnValue(of(headerFormula));
+      assemblyFormulaRepository.getAssemblyMemberFormulaById.mockReturnValue(of(memberFormula));
       formulaEngineManagerMock.evaluateFormula
-        .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(225, 'ft')));
+        .mockImplementation((formula: Formula) => formula === headerFormula ? of(createFormulaResult(225, 'ft')) : EMPTY);
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
       tick();
@@ -1467,20 +1480,19 @@ describe('LinkedMeasurementsService', () => {
         createPass(null as unknown as string, 125, 'ft', [ new PassValue('L2', 'ft', 120, 'Length', 'drawing1', 'mm') ])
       );
       const estimateItemsById = new Map([[headerItem.id, headerItem],[memberItem.id, memberItem]]);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'mh', length: 330, area: 0, count: 0, isLinked: true } as Measurement,
         { id: 'mm', length: 150, area: 0, count: 0, isLinked: true } as Measurement,
       ]));
       const headerFormula = { id: 'header-formula' } as unknown as Formula;
       const memberFormula = { id: 'member-formula' } as unknown as Formula;
-      assemblyFormulaRepository.getAssemblyFormulaById.and.returnValue(of(headerFormula));
-      assemblyFormulaRepository.getAssemblyMemberFormulaById.and.returnValue(of(memberFormula));
-      formulaEngineManagerMock.evaluateFormula
-        .withArgs(headerFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(of(createFormulaResult(335, 'ft')));
-      formulaEngineManagerMock.evaluateFormula
-        .withArgs(memberFormula, jasmine.any(Array), jasmine.any(Function))
-        .and.returnValue(throwError(() => new Error('member eval fail')));
+      assemblyFormulaRepository.getAssemblyFormulaById.mockReturnValue(of(headerFormula));
+      assemblyFormulaRepository.getAssemblyMemberFormulaById.mockReturnValue(of(memberFormula));
+      formulaEngineManagerMock.evaluateFormula.mockImplementation((formula: Formula) => {
+        if (formula === headerFormula) return of(createFormulaResult(335, 'ft'));
+        if (formula === memberFormula) return throwError(() => new Error('member eval fail'));
+        return EMPTY;
+      });
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItemsById).subscribe(r => result = r);
@@ -1511,8 +1523,8 @@ describe('LinkedMeasurementsService', () => {
       );
       const estimateItems = new Map([[item.id, item]]);
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([]));
-      formulaRepoMock.getById.withArgs('formula').and.returnValue(of({ id: 'formula' } as unknown as Formula));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([]));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula' ? of({ id: 'formula' } as unknown as Formula) : EMPTY);
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItems).subscribe(r => result = r);
@@ -1527,10 +1539,10 @@ describe('LinkedMeasurementsService', () => {
       );
       const estimateItems = new Map([[item.id, item]]);
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'm', length: 0, area: 0, count: 0, isLinked: true } as Measurement
       ]));
-      formulaRepoMock.getById.withArgs('formula').and.returnValue(of({ id: 'formula' } as unknown as Formula));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula' ? of({ id: 'formula' } as unknown as Formula) : EMPTY);
 
       let result: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItems).subscribe(r => result = r);
@@ -1560,11 +1572,11 @@ describe('LinkedMeasurementsService', () => {
       const pass = createPass('formula', 0, 'ft', [ new PassValue('L1', 'ft', 10, 'Length', 'drawing1', 'm') ]);
       const item = createEstimateItem('i1', pass);
       const estimateItems = new Map([[item.id, item]]);
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'm', length: 30, area: 0, count: 0, isLinked: true } as Measurement
       ]));
-      formulaRepoMock.getById.withArgs('formula').and.returnValue(of({ id: 'formula' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(35, 'ft')));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula' ? of({ id: 'formula' } as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(of(createFormulaResult(35, 'ft')));
 
       let first: UpdateFromOutOfSyncMeasurementsResult;
       service.getUpdatedValuesFromOutOfSyncMeasurements(estimateItems).subscribe(r => first = r);
@@ -1582,7 +1594,7 @@ describe('LinkedMeasurementsService', () => {
       const item = createEstimateItem('i1', pass);
       const estimateItems = new Map([[item.id, item]]);
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([
         { id: 'm', length: 25, area: 0, count: 0, isLinked: true } as Measurement
       ]));
 
@@ -1629,9 +1641,9 @@ describe('LinkedMeasurementsService', () => {
         ]
       };
 
-      measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of([]));
-      formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1' } as unknown as Formula));
-      formulaEngineManagerMock.evaluateFormula.and.returnValue(of(createFormulaResult(20, 'ft')));
+      measurementsApiMock.getMeasurementsByEstimateId.mockReturnValue(of([]));
+      formulaRepoMock.getById.mockImplementation((id) => id === 'formula-1' ? of({ id: 'formula-1', name: 'F1' } as unknown as Formula) : EMPTY);
+      formulaEngineManagerMock.evaluateFormula.mockReturnValue(of(createFormulaResult(20, 'ft')));
 
       let actualResult;
       service.getUpdatedValuesFromOneChangedMeasurement(estimateItemsById, measurement).subscribe(res => actualResult = res);
@@ -1744,19 +1756,19 @@ function checkResultMatchesExpected(
         expect(actualPass.outOfSyncPassValues.size).toBe(expectedPass.outOfSyncPassValues.size);
         for (const [pvName, expectedPv] of expectedPass.outOfSyncPassValues) {
           const actualPv = actualPass.outOfSyncPassValues.get(pvName);
-          expect(actualPv).withContext(`pass value ${pvName} not found`).toBeTruthy();
-          expect(actualPv.updatedMeasurementValue).withContext(`pass value ${pvName} updatedMeasurementValue mismatch`).toBe(expectedPv.updatedMeasurementValue);
+          expect(actualPv /* pass value ${pvName} not found */).toBeTruthy();
+          expect(actualPv.updatedMeasurementValue /* pass value ${pvName} updatedMeasurementValue mismatch */).toBe(expectedPv.updatedMeasurementValue);
           if (expectedPv.failureReason) {
-            expect(actualPv.failureReason).withContext(`pass value ${pvName} failureReason mismatch`).toBe(expectedPv.failureReason);
+            expect(actualPv.failureReason /* pass value ${pvName} failureReason mismatch */).toBe(expectedPv.failureReason);
           } else {
-            expect(actualPv.failureReason).withContext(`pass value ${pvName} failureReason should be empty`).toBeFalsy();
+            expect(actualPv.failureReason /* pass value ${pvName} failureReason should be empty */).toBeFalsy();
           }
         }
       }
       if (expectedPass.failureReason) {
-        expect(actualPass.failureReason).withContext(`item ${actualItem.estimateItem.id} pass ${passNumber} failureReason mismatch`).toBe(expectedPass.failureReason);
+        expect(actualPass.failureReason /* item ${actualItem.estimateItem.id} pass ${passNumber} failureReason mismatch */).toBe(expectedPass.failureReason);
       } else {
-        expect(actualPass.failureReason).withContext(`pass ${passNumber} failureReason should be empty`).toBeFalsy();
+        expect(actualPass.failureReason /* pass ${passNumber} failureReason should be empty */).toBeFalsy();
       }
     }
   }
