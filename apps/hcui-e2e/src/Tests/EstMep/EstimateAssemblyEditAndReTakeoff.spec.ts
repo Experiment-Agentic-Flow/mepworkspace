@@ -50,16 +50,25 @@ import type { AuditTrailGridPage } from "../../Pages/audit-trail-grid.page";
  *      `assemblylineitem` POST response so cleanup has the seed parent +
  *      child ids.
  *   4. Open Audit Trail tab, verify the seeded row reflects count = 5.
- *   5. Select the row, click Edit, set Count = 10, Save Changes,
- *      capture the `update` POST response.
- *   6. Verify the edited row now reflects count = 10.
+ *   5. Select the row, click Edit, change ONLY the description (count
+ *      is intentionally left untouched), Save Changes, capture the
+ *      `update` POST response. The description mutation is what flips
+ *      the assembly's catalog to `EstimateAssembly` and makes it
+ *      visible in Step 7's Estimate Assemblies tab — see the inline
+ *      "Why we MUST mutate the description" rationale at Step 6.
+ *   6. Verify the edited row reflects the new description AND still
+ *      carries count = 5 (the edit was description-only).
  *   7. Open Estimate Assemblies tab. Select the (now-edited) assembly
  *      row, click Takeoff.
- *   8. Set Count = 10 again, Commit. Capture the new
- *      `assemblylineitem` POST response and add its ids to cleanup.
+ *   8. Set Count = 10 (different from the seed's 5, so the audit-trail
+ *      assertion in Step 9 can distinguish the two rows by count) and
+ *      Commit. Capture the new `assemblylineitem` POST response and
+ *      add its ids to cleanup.
  *   9. Open Audit Trail tab again. Verify the row count grew by 1
  *      (the re-takeoff event added a second row with the same
- *      description) and that BOTH rows reflect count = 10.
+ *      description) and that the two matching rows carry the two
+ *      distinct counts: the edited seed at count = 5 and the
+ *      re-takeoff at count = 10.
  *  10. (afterEach) Bulk-delete every line item we created (seed parent +
  *      children, edited parent's children if any, and re-takeoff parent
  *      + children) via the cleanup id Set.
@@ -128,8 +137,9 @@ interface AuditTrailRowExpectation {
  * Caller contract: the description must match **exactly one** row at
  * call time. The internal poll uses `getCellValuesForRow` which returns
  * the FIRST match, so callers must not invoke this helper when the
- * audit trail carries duplicate rows (use {@link assertAllRowsMatchCount}
- * for the 2-row case after re-takeoff).
+ * audit trail carries duplicate rows (use
+ * {@link assertRowCountsForDescription} for the 2-row case after
+ * re-takeoff).
  */
 async function assertSingleAuditRowMatches(
   auditTrail: AuditTrailGridPage,
@@ -166,43 +176,79 @@ async function assertSingleAuditRowMatches(
 }
 
 /**
- * Assert that **every** audit-trail row matching `description` renders
- * `expectedCount` in its `count` cell. Used after the re-takeoff
- * commit, when the description matches two rows (the edited seed +
- * the freshly created re-takeoff) and we want to prove both reflect
- * the same user-entered count.
+ * Assert that the set of `count` values across every audit-trail row
+ * matching `description` equals `expectedCounts` (compared
+ * order-independently). Used after the re-takeoff commit, when the
+ * description matches two rows — the edited seed and the freshly
+ * created re-takeoff — and the test needs to prove the right count
+ * landed on each row.
  *
- * Reads the `count` column's `allInnerTexts()` once and walks every
- * matching row, so we never depend on a per-row lookup that would have
- * to disambiguate duplicate descriptions.
+ * Order-independent comparison
+ *   The audit-trail's row ordering is the orchestrator's responsibility
+ *   (currently descending by `lastUpdatedDate`, but the spec does not
+ *   want to couple to that contract). Both sides are sorted ascending
+ *   before the equality check, so a future server-side reordering does
+ *   not flake this assertion as long as the multiset of counts still
+ *   matches.
+ *
+ * Per-row atomic read
+ *   We iterate `.dx-data-row` and read both
+ *   `[data-test-field="itemDescription"]` and
+ *   `[data-test-field="count"]` from the SAME row inside a single
+ *   `evaluateAll` browser pass. A naive zip of two independent
+ *   `allInnerTexts()` calls would leave a Playwright microtask gap
+ *   between the description read and the count read — if DevExtreme
+ *   re-renders the grid in that gap (background refresh, virtualization
+ *   tick, change-detection cycle, SignalR push), the row at index `i`
+ *   in the description list may no longer correspond to the row at
+ *   index `i` in the count list. Atomic per-row reads close that
+ *   window: every `(description, count)` pair always comes from the
+ *   same DOM snapshot of the same row.
+ *
+ * DevExtreme column-fix note
+ *   This grid does not currently fix any columns, so each logical row
+ *   maps to exactly one `.dx-data-row`. If the audit-trail grid ever
+ *   adopts pinned columns (left- or right-fixed), each logical row
+ *   would render as TWO sibling `.dx-data-row` elements — one per
+ *   table — and `row.querySelector(...)` for a cell living in the
+ *   other table would return null. In that case re-key the
+ *   `evaluateAll` by `aria-rowindex` (a logical id stable across
+ *   tables) and merge the two halves before reading.
  */
-async function assertAllRowsMatchCount(
+async function assertRowCountsForDescription(
   auditTrail: AuditTrailGridPage,
   description: string,
-  expectedCount: number
+  expectedCounts: readonly number[]
 ): Promise<void> {
+  const sortedExpected = [...expectedCounts].sort((a, b) => a - b);
   await expect
     .poll(
       async () => {
-        const descriptionTexts =
-          await auditTrail.itemDescriptionCells.allInnerTexts();
-        const countTexts = await auditTrail.grid
-          .locator('[data-test-field="count"]')
-          .allInnerTexts();
-        // Defensive: if the count column hasn't hydrated yet, retry.
-        if (countTexts.length !== descriptionTexts.length) return null;
+        const rows = await auditTrail.grid
+          .locator(".dx-data-row")
+          .evaluateAll((rowEls) =>
+            rowEls.map((row) => ({
+              description: (
+                row.querySelector('[data-test-field="itemDescription"]')
+                  ?.textContent ?? ""
+              ).trim(),
+              count: (
+                row.querySelector('[data-test-field="count"]')?.textContent ??
+                ""
+              ).trim(),
+            }))
+          );
         const matchingCounts: number[] = [];
-        for (let i = 0; i < descriptionTexts.length; i++) {
-          if (descriptionTexts[i].trim() === description) {
-            const raw = countTexts[i].trim();
-            matchingCounts.push(raw === "" ? 0 : Number(raw));
+        for (const row of rows) {
+          if (row.description === description) {
+            matchingCounts.push(row.count === "" ? 0 : Number(row.count));
           }
         }
-        return matchingCounts;
+        return matchingCounts.sort((a, b) => a - b);
       },
       { timeout: 60_000 }
     )
-    .toEqual([expectedCount, expectedCount]);
+    .toEqual(sortedExpected);
 }
 
 test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
@@ -274,11 +320,17 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
       );
     }
     lineItemIdsForCleanup.add(lineItem.id);
-    if (Array.isArray(lineItem.children)) {
-      for (const child of lineItem.children as readonly {
-        id?: unknown;
-      }[]) {
-        if (typeof child.id === "string" && child.id.length > 0) {
+    // `children` is now typed on `IEstimateLineItem` as
+    // `readonly IEstimateLineItem[] | undefined`, so the loop iterates
+    // typed `IEstimateLineItem` values directly — no per-call cast or
+    // ad-hoc `{ id?: unknown }` narrowing. The `child.id` guard stays
+    // because the interface lists `id` as a required string while
+    // orchestrator responses have historically returned empty-string
+    // ids on partially-failed sagas (truthy check excludes both empty
+    // strings and the impossible-but-cheap-to-check missing case).
+    if (lineItem.children) {
+      for (const child of lineItem.children) {
+        if (child.id) {
           lineItemIdsForCleanup.add(child.id);
         }
       }
@@ -298,13 +350,17 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     //
     //   - `seedCount` is what the UI seed step types into the assembly
     //     takeoff panel's Count field. Audit-trail Step 4 asserts this
-    //     value.
-    //   - `editedCount` is what the test types into the Edit modal.
+    //     value, AND audit-trail Step 6 asserts the edited row STILL
+    //     reflects it (the edit modifies description only, not count).
     //   - `reTakeoffCount` is what the test types into the re-takeoff
-    //     panel. Matches the screenshot attached to HON-38421's ticket
-    //     (count = 10 in the Estimate Assemblies tab panel).
+    //     panel from the Estimate Assemblies tab. Matches the
+    //     screenshot attached to HON-38421's ticket (count = 10 in the
+    //     Estimate Assemblies tab panel).
+    //   - The two values are intentionally DIFFERENT so the Step 9
+    //     audit-trail assertion can distinguish the edited-seed row
+    //     (count = 5) from the re-takeoff row (count = 10) without
+    //     having to disambiguate by row id.
     const seedCount = 5;
-    const editedCount = 10;
     const reTakeoffCount = 10;
 
     // Assembly description used for the UI seed search + audit-trail
@@ -430,9 +486,10 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // Select the seeded row (leftmost row-selector checkbox), then
     // click the audit-trail's left-toolbar Edit button. The modal
     // opens as the same `<mep-assembly-takeoff-panel>` the create
-    // flow uses, so we drive `fillDescription` / `fillCount` /
-    // `clickCommit` on the returned POM exactly as we would for a
-    // create.
+    // flow uses, so we drive `fillDescription` / `clickCommit` on the
+    // returned POM exactly as we would for a create — except we
+    // INTENTIONALLY do not touch the count field (see Step 6 for the
+    // rationale).
     await auditTrail.selectRowByDescription(assemblyDescription);
 
     // Register the edit-POST listener BEFORE clicking Save Changes.
@@ -472,16 +529,21 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
 
     const editPanel = await auditTrail.clickEditAssembly();
 
-    // ── Step 6 — Edit description + count, then Save Changes ──────
+    // ── Step 6 — Edit description only, then Save Changes ─────────
     //
-    // Fill description BEFORE count: the count field is a
-    // `dx-number-box` whose value commits on a debounced
-    // `calculate-pricelabor` POST. Filling count last means the final
-    // panel state has only ONE pending price-labor recalculation
-    // outstanding when we click Commit, which keeps the form's
-    // `isFormInvalid()` evaluation deterministic.
+    // Why description-only (no count change)
+    //   This spec covers the "edit an existing assembly's name and
+    //   re-take it off" workflow. The description mutation is what
+    //   flips the assembly's catalog from `TrimbleAssemblies` to
+    //   `EstimateAssembly` (see the rationale on `editedDescription`
+    //   above), which is the prerequisite for Step 7's Estimate
+    //   Assemblies tab to surface the row. Leaving the count
+    //   untouched also lets Step 9's audit-trail assertion verify
+    //   that the edit was scoped — the edited row's count remains
+    //   at `seedCount`, while the re-takeoff row carries the new
+    //   `reTakeoffCount`. If we mutated both fields here the test
+    //   could no longer prove the edit's scope.
     await editPanel.fillDescription(editedDescription);
-    await editPanel.fillCount(String(editedCount));
     await editPanel.clickCommit();
 
     const editRawResponse = await editResponse;
@@ -508,14 +570,22 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     // ── Step 7 — Verify the edited row in the Audit Trail ─────────
     //
     // Re-open the audit-trail tab so the grid refreshes against the
-    // post-edit server state. Same stable-subset check as Step 4, but
-    // we now key the row on `editedDescription` (the original library
-    // description no longer matches the row's `itemDescription` cell)
-    // and assert `count: editedCount` to confirm both edits landed.
+    // post-edit server state. Same stable-subset check as Step 4,
+    // with two intentional differences:
+    //
+    //   - The row is now keyed on `editedDescription` (the library
+    //     description no longer matches the row's `itemDescription`
+    //     cell after the rename).
+    //   - The expected count remains `seedCount` — the edit was
+    //     description-only, so the count cell MUST be unchanged. If
+    //     this assertion ever sees a different value we have either
+    //     (a) accidentally mutated count in Step 6, or (b) a server
+    //     regression in `updateAssemblyTakeoff` that's clobbering
+    //     unrelated fields.
     auditTrail = await estimatePage.openAuditTrailTab();
     const expectedAfterEdit: AuditTrailRowExpectation = {
       text: { origin: "Manual", drawingId: "No drawing" },
-      numeric: { length: 0, count: editedCount },
+      numeric: { length: 0, count: seedCount },
     };
     await expect
       .poll(
@@ -554,9 +624,13 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     const reTakeoffPanel = await estimateAssembliesTab.clickTakeoff();
 
     // The re-takeoff panel comes pre-populated with the edited
-    // assembly's count (10) — we overwrite to be explicit about
-    // what the test asserts. Mirrors the screenshot attached to
-    // HON-38421's ticket.
+    // assembly's current count — which is still `seedCount` because
+    // Step 6's edit was description-only. We overwrite to
+    // `reTakeoffCount` so the audit-trail assertion in Step 9 can
+    // distinguish the two rows by count (edited seed = seedCount,
+    // re-takeoff = reTakeoffCount). Matches the screenshot attached
+    // to HON-38421's ticket (Estimate Assemblies tab panel commits
+    // at count = 10).
     await reTakeoffPanel.fillCount(String(reTakeoffCount));
     await reTakeoffPanel.clickCommit();
 
@@ -593,9 +667,14 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
     //
     //   - Row count for the description = 2 (the re-takeoff added
     //     a row; the edit mutated the existing one in place).
-    //   - BOTH rows reflect count = 10 (the edited seed retained
-    //     its new value; the new re-takeoff committed at the same
-    //     value).
+    //   - The two matching rows carry the two DISTINCT counts —
+    //     the edited seed at `seedCount` (unchanged by the
+    //     description-only edit) and the new re-takeoff at
+    //     `reTakeoffCount`. The assertion is order-independent;
+    //     it sorts the observed counts ascending and compares
+    //     against the sorted expected pair, so a future change to
+    //     the audit trail's default ordering does not flake the
+    //     check.
     //
     // We do NOT field-by-field compare the re-takeoff row against
     // `reTakeoffLineItem`. Reliable per-row identification with
@@ -610,10 +689,9 @@ test.describe("Estimate Assembly Edit + Re-Takeoff (UI)", () => {
         { timeout: 60_000 }
       )
       .toBe(2);
-    await assertAllRowsMatchCount(
-      auditTrail,
-      editedDescription,
-      reTakeoffCount
-    );
+    await assertRowCountsForDescription(auditTrail, editedDescription, [
+      seedCount,
+      reTakeoffCount,
+    ]);
   });
 });

@@ -137,9 +137,20 @@ export class EstimateAssembliesTabPage extends BasePage {
    * selection yet. The grid being visible is the proper readiness
    * signal — selection-driven button enablement is verified inside
    * `clickTakeoff()` after the row select.
+   *
+   * Timeout
+   *   Explicit 30 s — the global Playwright `actionTimeout` is 10 s,
+   *   which is the same value that motivated the 60 s POST timeouts on
+   *   `Estimates.createEstimate` / `Projects.createProject`. On a loaded
+   *   Stage worker the Estimate Assemblies tab can take longer than
+   *   10 s to hydrate after the tab-link click (grid wires up an
+   *   estimate-scoped data source, mounts column definitions, then
+   *   renders the row layer). 30 s matches the grid-render waits used
+   *   elsewhere in this codebase (see `AuditTrailGridPage` and
+   *   `EstimateItemsTabPage`).
    */
   async expectVisible(): Promise<void> {
-    await this.grid.waitFor({ state: "visible" });
+    await this.grid.waitFor({ state: "visible", timeout: 30_000 });
   }
 
   /**

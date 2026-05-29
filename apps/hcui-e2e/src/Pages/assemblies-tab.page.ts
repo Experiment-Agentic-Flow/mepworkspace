@@ -591,8 +591,18 @@ export class AssembliesTabPage extends BasePage {
       this.resultsPanel.locator(".dx-loadpanel").first()
     ).not.toBeVisible({ timeout: 15_000 });
 
-    await row.scrollIntoViewIfNeeded();
-    await row.click();
+    // Pin the action chain to the single match guaranteed by the
+    // `toHaveCount(1)` assertion above. `.scrollIntoViewIfNeeded()`
+    // throws under Playwright strict-mode when the locator resolves
+    // to more than one element. The current `hasText` filter combined
+    // with the cardinality assertion already keeps us at exactly one
+    // match, but binding to `.first()` makes the strict-mode contract
+    // explicit at the action site — and survives a future refactor
+    // that loosens the row filter back to a substring match without
+    // re-tightening the assertion.
+    const singleRow = row.first();
+    await singleRow.scrollIntoViewIfNeeded();
+    await singleRow.click();
 
     // Selection-driven button enablement — the action-panel's Takeoff
     // button only enables after the results-panel's selection event
