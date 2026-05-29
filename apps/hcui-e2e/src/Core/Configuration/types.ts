@@ -225,6 +225,21 @@ export interface IEstimateLineItem {
   readonly estimateId: string;
   readonly itemDescription?: string;
   readonly quantity?: number;
+  /**
+   * Component rows attached to an assembly parent. Returned by the
+   * assembly takeoff POSTs (`/v2/assemblylineitem`,
+   * `/v2/assemblylineitem/update`) and used by the cleanup path to
+   * stash every line-item id created during the test.
+   *
+   * Self-referential by design — child line items have the same
+   * shape as the parent (orchestrator returns nested
+   * `IEstimateLineItem` objects). Typing this explicitly here is
+   * what lets the `stashIdsForCleanup` helper iterate children
+   * without an inline `as readonly { id?: unknown }[]` cast that
+   * would otherwise be needed to escape the `unknown`-typed index
+   * signature below.
+   */
+  readonly children?: readonly IEstimateLineItem[];
   readonly [key: string]: unknown;
 }
 
