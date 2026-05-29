@@ -190,7 +190,7 @@ describe('TakeoffQuantityChange', () => {
 
   describe('onAddToQuantity', () => {
     it('should add quantity and notify takeoff service when result is valid', () => {
-      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      let storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
       let takeoffCalculatorResult = createResult();
 
@@ -207,7 +207,7 @@ describe('TakeoffQuantityChange', () => {
       subject.onAddToQuantity(takeoffCalculatorResult);
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+        expect.objectContaining({ estimateItemId: estimateItem.id })
       );
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 + 30);
@@ -216,7 +216,7 @@ describe('TakeoffQuantityChange', () => {
       subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
       takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
-      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      let updateSpy = jest.spyOn(subject, "updateItemTakeoffQty");
       subject.onAddToQuantity(takeoffCalculatorResult);
       expect(updateSpy).toHaveBeenCalledTimes(2);
     });
@@ -224,7 +224,7 @@ describe('TakeoffQuantityChange', () => {
 
   describe('onSubtractFromQuantity', () => {
     it('should subtract quantity and notify takeoff service when result is valid', () => {
-      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      let storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
       subject.onSubtractFromQuantity(takeoffCalculatorResult);
@@ -232,14 +232,14 @@ describe('TakeoffQuantityChange', () => {
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 - 30);
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+        expect.objectContaining({ estimateItemId: estimateItem.id })
       );
     });
   });
 
   describe('onReplacePass', () => {
     it('should replace pass quantity and notify takeoff service when result is valid', () => {
-      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      let storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
       subject.onReplacePass(takeoffCalculatorResult);
@@ -251,14 +251,14 @@ describe('TakeoffQuantityChange', () => {
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+        expect.objectContaining({ estimateItemId: estimateItem.id })
       );
     });
   });
 
   describe('onUpdateQuantity', () => {
     it('should update quantity and notify takeoff service when result is valid', () => {
-      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      let storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
       subject.onUpdateQuantity(takeoffCalculatorResult);
@@ -266,14 +266,14 @@ describe('TakeoffQuantityChange', () => {
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+        expect.objectContaining({ estimateItemId: estimateItem.id })
       );
     });
   });
 
   describe('onRemovePass', () => {
     it('should remove pass and notify takeoff service when result is valid', () => {
-      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      let storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
       const takeoffCalculatorResult = createResult();
 
       subject.takeoffCalculatorEstimateItem = undefined;
@@ -290,7 +290,7 @@ describe('TakeoffQuantityChange', () => {
       subject.onRemovePass(takeoffCalculatorResult);
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: estimateItem.id })
+        expect.objectContaining({ estimateItemId: estimateItem.id })
       );
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
@@ -301,7 +301,7 @@ describe('TakeoffQuantityChange', () => {
 
       takeoffCalculatorResult.passNumber = 1;
 
-      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      let updateSpy = jest.spyOn(subject, "updateItemTakeoffQty");
       subject.onRemovePass(takeoffCalculatorResult);
       expect(updateSpy).toHaveBeenCalledTimes(2);
 
@@ -310,7 +310,7 @@ describe('TakeoffQuantityChange', () => {
 
   describe('processTakeoffCalculatorServiceChanges', () => {
     it('should call onAddToQuantity when processTakeoffCalculatorServiceChanges ', () => {
-      let spy = spyOn(subject, 'onAddToQuantity');
+      let spy = jest.spyOn(subject, 'onAddToQuantity');
       const takeoffCalculatorResult = createResult();
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
@@ -323,7 +323,7 @@ describe('TakeoffQuantityChange', () => {
     });
 
     it('should call onSubtractFromQuantity when processTakeoffCalculatorServiceChanges ', () => {
-      let spy = spyOn(subject, 'onSubtractFromQuantity');
+      let spy = jest.spyOn(subject, 'onSubtractFromQuantity');
       const takeoffCalculatorResult = createResult();
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Subtract , takeoffCalculatorResult);
@@ -332,7 +332,7 @@ describe('TakeoffQuantityChange', () => {
     });
 
     it('should call onUpdatePass when processTakeoffCalculatorServiceChanges ', () => {
-      let spy = spyOn(subject, 'onUpdateQuantity');
+      let spy = jest.spyOn(subject, 'onUpdateQuantity');
       const takeoffCalculatorResult = createResult();
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Update , takeoffCalculatorResult);
@@ -342,7 +342,7 @@ describe('TakeoffQuantityChange', () => {
 
 
     it('should call onReplacePass when processTakeoffCalculatorServiceChanges ', () => {
-      let spy = spyOn(subject, 'onReplacePass');
+      let spy = jest.spyOn(subject, 'onReplacePass');
       const takeoffCalculatorResult = createResult();
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.ReplacePass, takeoffCalculatorResult);
@@ -351,7 +351,7 @@ describe('TakeoffQuantityChange', () => {
     });
 
     it('should call onRemovePass when processTakeoffCalculatorServiceChanges ', () => {
-      let spy = spyOn(subject, 'onRemovePass');
+      let spy = jest.spyOn(subject, 'onRemovePass');
       const takeoffCalculatorResult = createResult();
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.RemovePass, takeoffCalculatorResult);
@@ -362,7 +362,7 @@ describe('TakeoffQuantityChange', () => {
 
   describe('showSnackbar', () => {
     it('should show error snackbar when unit conversion fails when adding quantity', () => {
-      const spySnackbar = spyOn(snackbarService, 'show');
+      const spySnackbar = jest.spyOn(snackbarService, 'show');
       const takeoffCalculatorResult = createResult();
 
       let pass = new Pass(PassType.Add, 2);
@@ -373,9 +373,9 @@ describe('TakeoffQuantityChange', () => {
 
       expect(spySnackbar).toHaveBeenCalledWith(
         'twineworkspace-estimates',
-        jasmine.anything(),
+        expect.anything(),
         'passes.conversionErrorSnackbar',
-        jasmine.anything()
+        expect.anything()
       );
     });
   });
@@ -387,15 +387,15 @@ describe('TakeoffQuantityChange', () => {
       const secondItem = createEstimateItemWithPass('i2');
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      const spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      const spyStartBlock = spyOn(undoRedoStack, "startBlock");
-      const spyEndBlock = spyOn(undoRedoStack, "endBlock");
-      const spySnackbar = spyOn(snackbarService, "show");
-      const spyTakeoffCalculatorService = spyOn(takeoffCalculatorService, "store");
-      const spyRefreshGrid = spyOn(viewState, "refreshGrid");
-      const spyBatchBegin = spyOn(estimateDataAccess, "batchUpdateBegin");
-      const spyBatchEnd = spyOn(estimateDataAccess, "batchUpdateEnd").and.callFake((cb: Function) => cb(1));
-      const spyPassModifier = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      const spy = jest.spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      const spyStartBlock = jest.spyOn(undoRedoStack, "startBlock");
+      const spyEndBlock = jest.spyOn(undoRedoStack, "endBlock");
+      const spySnackbar = jest.spyOn(snackbarService, "show");
+      const spyTakeoffCalculatorService = jest.spyOn(takeoffCalculatorService, "store");
+      const spyRefreshGrid = jest.spyOn(viewState, "refreshGrid");
+      const spyBatchBegin = jest.spyOn(estimateDataAccess, "batchUpdateBegin");
+      const spyBatchEnd = jest.spyOn(estimateDataAccess, "batchUpdateEnd").mockImplementation((cb: Function) => cb(1));
+      const spyPassModifier = jest.spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').mockReturnValue({ failureReason: undefined });
       const spinnerController = new EstimateCommandSpinnerController();
 
       viewState.getActiveViewRec = () => {
@@ -405,9 +405,9 @@ describe('TakeoffQuantityChange', () => {
       subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
 
       expect(linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement).toHaveBeenCalledTimes(1);
-      const arg = spy.calls.mostRecent().args[0];
-      expect(arg instanceof Map).toBeTrue();
-      expect(arg.has('i1')).toBeTrue();
+      const arg = spy.mock.calls[spy.mock.calls.length - 1][0];
+      expect(arg instanceof Map).toBe(true);
+      expect(arg.has('i1')).toBe(true);
 
       const resultPayload = {
         itemsWithOutOfSyncMeasurements: [
@@ -466,8 +466,8 @@ describe('TakeoffQuantityChange', () => {
       const selectedItem = createEstimateItemWithPass('i1', annotationId);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      let spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable())
-      let spySnackbar = spyOn(snackbarService, "show");
+      let spy = jest.spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable())
+      let spySnackbar = jest.spyOn(snackbarService, "show");
       const spinnerController = new EstimateCommandSpinnerController();
 
       subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, false, spinnerController);
@@ -496,7 +496,7 @@ describe('TakeoffQuantityChange', () => {
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
         (item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
@@ -509,7 +509,7 @@ describe('TakeoffQuantityChange', () => {
         }
       );
 
-      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
       subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
 
@@ -523,7 +523,7 @@ describe('TakeoffQuantityChange', () => {
       // Verify takeoffCalculatorService was notified
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: assemblyHeader.id })
+        expect.objectContaining({ estimateItemId: assemblyHeader.id })
       );
     });
 
@@ -546,7 +546,7 @@ describe('TakeoffQuantityChange', () => {
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
         (item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
@@ -559,7 +559,7 @@ describe('TakeoffQuantityChange', () => {
         }
       );
 
-      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
       subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
 
@@ -573,7 +573,7 @@ describe('TakeoffQuantityChange', () => {
       // Verify takeoffCalculatorService was notified
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: assemblyMember.id })
+        expect.objectContaining({ estimateItemId: assemblyMember.id })
       );
     });
 
@@ -595,7 +595,7 @@ describe('TakeoffQuantityChange', () => {
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
         (item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
@@ -608,7 +608,7 @@ describe('TakeoffQuantityChange', () => {
         }
       );
 
-      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
       subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
 
@@ -622,7 +622,7 @@ describe('TakeoffQuantityChange', () => {
       // Verify takeoffCalculatorService was notified
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: regularItem.id })
+        expect.objectContaining({ estimateItemId: regularItem.id })
       );
     });
 
@@ -658,7 +658,7 @@ describe('TakeoffQuantityChange', () => {
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').and.callFake(
+      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
         (item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
@@ -671,9 +671,9 @@ describe('TakeoffQuantityChange', () => {
         }
       );
 
-      const storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
-      const batchBeginSpy = spyOn(subject.estimateDataAccess, 'batchUpdateBegin');
-      const batchEndSpy = spyOn(subject.estimateDataAccess, 'batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
+      const batchBeginSpy = jest.spyOn(subject.estimateDataAccess, 'batchUpdateBegin');
+      const batchEndSpy = jest.spyOn(subject.estimateDataAccess, 'batchUpdateEnd').mockImplementation((cb: Function) => cb(1));
 
       subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
 
@@ -698,7 +698,7 @@ describe('TakeoffQuantityChange', () => {
       // Verify takeoffCalculatorService was notified
       expect(storeSpy).toHaveBeenCalledWith(
         TakeoffCalculatorMessageKey.PassesChanged,
-        jasmine.objectContaining({ estimateItemId: assemblyHeader.id })
+        expect.objectContaining({ estimateItemId: assemblyHeader.id })
       );
     });
   });

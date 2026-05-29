@@ -46,7 +46,7 @@ describe('Pass', () => {
       expect(clone.formulaId).toBe('');
       expect(clone.remark).toBe('');
       expect(clone.values).not.toBe(original.values);
-      expect(clone.values).toHaveSize(1);
+      expect(clone.values).toHaveLength(1);
       expect(clone.values[0].name).toBe('Width');
       expect(clone.values[0].unit).toBe('ft');
       expect(clone.values[0].value).toBe(3);

@@ -21,12 +21,12 @@ describe('TwineRec', () => {
 
       const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-      expect(subject.isUnassignedField('name')).toBeFalse();
-      expect(subject.fieldChangeRequiresRecalc('name')).toBeTrue();
-      expect(subject.fieldChangeRequiresRetotal('name')).toBeTrue();
+      expect(subject.isUnassignedField('name')).toBe(false);
+      expect(subject.fieldChangeRequiresRecalc('name')).toBe(true);
+      expect(subject.fieldChangeRequiresRetotal('name')).toBe(true);
 
       expect(subject.orderFieldName).toBeUndefined();
-      expect(subject.hasChildItems).toBeFalse();
+      expect(subject.hasChildItems).toBe(false);
       const entity = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
       expect(subject.copyFieldValue(undefined, 'code')).toBeUndefined();
@@ -40,14 +40,14 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
-      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBeFalse();
+      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBe(false);
 
       subject.userChangedField('name', false);
 
-      expect(subject.userChangedField('estimateId', '1')).toBeTrue();
+      expect(subject.userChangedField('estimateId', '1')).toBe(true);
       expect(subject.getFieldValue('estimateId')).toEqual('1');
 
-      expect(subject.userChangedField('estimateId', undefined)).toBeFalse();
+      expect(subject.userChangedField('estimateId', undefined)).toBe(false);
     });
   });
 
@@ -57,7 +57,7 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const entity = new EstimatingEntity(estimate, 'type-id', 'id');
-      expect(entity.isPending).toBeFalse();
+      expect(entity.isPending).toBe(false);
     });
 
     it('should return true when the id starts with @', () => {
@@ -65,7 +65,7 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const entity = new EstimatingEntity(estimate, 'type-id', '@pending-id');
-      expect(entity.isPending).toBeTrue();
+      expect(entity.isPending).toBe(true);
     });
   });
 });

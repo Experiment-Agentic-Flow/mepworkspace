@@ -57,13 +57,13 @@ describe('WbsItem', () => {
       const wbsItemUnassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType);
 
       wbsItem.parentWbsItem = wbsItemUnassigned;
-      expect(wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'))).toBeTrue();
+      expect(wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'))).toBe(true);
 
       wbsItem.parentWbsItem = undefined;
-      expect(wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'))).toBeTrue();
+      expect(wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'))).toBe(true);
 
       wbsItem.parentWbsItem = new WbsItem('', '', '', '', 'object');
-      expect(wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'))).toBeFalse();
+      expect(wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'))).toBe(false);
     });
 
     it('should return true when a nested parentWbsItem field path points to an unassigned item', () => {
@@ -74,7 +74,7 @@ describe('WbsItem', () => {
       wbsItem = wbsItems[0];
 
       const result = wbsItem.isUnassignedField(WbsItem.nameof('parentWbsItem') + '.wbs');
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it('should return true when nested parentWbsItem field path ends with parentWbsItem', () => {
@@ -85,7 +85,7 @@ describe('WbsItem', () => {
       wbsItem = wbsItems[0];
 
       const result = wbsItem.isUnassignedField(WbsItem.nameof('parentWbsItem') + '.' + WbsItem.nameof('parentWbsItem'));
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
   });
 
@@ -198,11 +198,11 @@ describe('WbsItem', () => {
       const recs = estimate.wbsItems.getAll();
       const item = recs[0];
 
-      expect(item.fieldChangeAllowed(WbsItem.nameof('quantity'), ChangeMethod.CellEdit)).toBeTrue();
-      expect(item.fieldChangeAllowed(WbsItem.nameof('unitCost'), ChangeMethod.CellEdit)).toBeTrue();
-      expect(item.fieldChangeAllowed(WbsItem.nameof('total'), ChangeMethod.CellEdit)).toBeTrue();
-      expect(item.fieldChangeAllowed(WbsItem.nameof('name'), ChangeMethod.CellEdit)).toBeFalse();
-      expect(item.fieldChangeAllowed(WbsItem.nameof('code'), ChangeMethod.CellEdit)).toBeFalse();
+      expect(item.fieldChangeAllowed(WbsItem.nameof('quantity'), ChangeMethod.CellEdit)).toBe(true);
+      expect(item.fieldChangeAllowed(WbsItem.nameof('unitCost'), ChangeMethod.CellEdit)).toBe(true);
+      expect(item.fieldChangeAllowed(WbsItem.nameof('total'), ChangeMethod.CellEdit)).toBe(true);
+      expect(item.fieldChangeAllowed(WbsItem.nameof('name'), ChangeMethod.CellEdit)).toBe(false);
+      expect(item.fieldChangeAllowed(WbsItem.nameof('code'), ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should block name and code editing when the item is an unassigned wbs item', () => {
@@ -210,9 +210,9 @@ describe('WbsItem', () => {
       const wbsItem = wbsItems[0];
       const unassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType);
 
-      expect(unassigned.fieldChangeAllowed(WbsItem.nameof('name'), ChangeMethod.CellEdit)).toBeFalse();
-      expect(unassigned.fieldChangeAllowed(WbsItem.nameof('code'), ChangeMethod.CellEdit)).toBeFalse();
-      expect(unassigned.fieldChangeAllowed(WbsItem.nameof('quantity'), ChangeMethod.CellEdit)).toBeTrue();
+      expect(unassigned.fieldChangeAllowed(WbsItem.nameof('name'), ChangeMethod.CellEdit)).toBe(false);
+      expect(unassigned.fieldChangeAllowed(WbsItem.nameof('code'), ChangeMethod.CellEdit)).toBe(false);
+      expect(unassigned.fieldChangeAllowed(WbsItem.nameof('quantity'), ChangeMethod.CellEdit)).toBe(true);
     });
   });
 
@@ -221,10 +221,10 @@ describe('WbsItem', () => {
       const recs = estimate.wbsItems.getAll();
       const item = recs[0];
 
-      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('quantity'))).toBeTrue();
-      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('total'))).toBeTrue();
-      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('name'))).toBeFalse();
-      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('code'))).toBeFalse();
+      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('quantity'))).toBe(true);
+      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('total'))).toBe(true);
+      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('name'))).toBe(false);
+      expect(item.fieldChangeRequiresRecalc(WbsItem.nameof('code'))).toBe(false);
     });
   });
 

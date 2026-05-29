@@ -104,8 +104,8 @@ describe(EstimateInfoData.name, () => {
 
       subject.allDataEntryLogics = [unitLogic, textLogic];
 
-      let unitSpy = spyOn(unitLogic, 'setUpUnitAutoComplete');
-      let textSpy = spyOn(textLogic, 'setUpUnitAutoComplete');
+      let unitSpy = jest.spyOn(unitLogic, 'setUpUnitAutoComplete');
+      let textSpy = jest.spyOn(textLogic, 'setUpUnitAutoComplete');
 
       let unit = { code: "ft"} as UnitWithCode;
       subject.setupUnits([unit]);
@@ -142,7 +142,7 @@ describe(EstimateInfoData.name, () => {
       let logic = subject.dataEntryCellToLogic(cell);
       subject.allDataEntryLogics = [logic];
 
-      let spy = spyOn(logic.textInputLogic,'localeChanged');
+      let spy = jest.spyOn(logic.textInputLogic,'localeChanged');
       subject.languageChanged();
       expect(spy).toHaveBeenCalled();
     });
@@ -156,13 +156,13 @@ describe(EstimateInfoData.name, () => {
       let logic = subject.dataEntryCellToLogic(cell);
       subject.allDataEntryLogics = [logic];
 
-      let spy = spyOn(subject.updated, 'emit');
+      let spy = jest.spyOn(subject.updated, 'emit');
       subject.cellValueChanged ("id", fieldName, DataType.String, "testCode");
       expect(spy).toHaveBeenCalledTimes(0);
 
       subject.cellValueChanged ("id", fieldName, DataType.String, "newCode");
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: fieldName, oldValue: "testCode" }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: fieldName, oldValue: "testCode" }));
 
       // check defaultValueFromDataType: undefined field treated as default empty string
       subject.estimateInfo.sections.jobEstimate.jobCode = undefined;

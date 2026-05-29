@@ -319,7 +319,7 @@ describe('ItemRowContainerComponent', () => {
     it('should call onResize when tabResize is true and row is expanded', () => {
       comp.expanded.itemRow = comp.itemRow;
       comp.tabResize = true;
-      const spy = spyOn(comp, 'onResize');
+      const spy = jest.spyOn(comp, 'onResize');
       comp.ngOnChanges({
         itemRow: new SimpleChange(undefined, comp.itemRow, true),
         updated$: new SimpleChange(undefined, comp.updated$, true)
@@ -413,7 +413,7 @@ describe('ItemRowContainerComponent', () => {
       comp.onEditingDone();
       expect(comp.expanded.itemRow).toBeNull();
 
-      document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
+      document.querySelector = jest.fn().mockReturnValue(document.createElement('file'));
       comp.file = new File(new Array('hi'), 'NewFile.doc');
       comp.onEditingDone();
       expect(comp.expanded.itemRow).toBeDefined();
@@ -443,15 +443,15 @@ describe('ItemRowContainerComponent', () => {
       comp.memoFieldChange();
 
       comp.itemRow.memo = 'test note';
-      const spy1 = spyOn(comp.fieldChanged, 'emit');
+      const spy1 = jest.spyOn(comp.fieldChanged, 'emit');
       comp.memoFieldChange();
 
       comp.itemService = costLibraryItemServiceStub;
       const itemservice = TestBed.inject(CostLibraryItemService);
-      let updatespy = spyOn(itemservice, 'update').and.returnValue(throwError(undefined));
+      let updatespy = jest.spyOn(itemservice, 'update').mockReturnValue(throwError(undefined));
       comp.memoFieldChange();
 
-      updatespy.and.returnValue(throwError('error'));
+      updatespy.mockReturnValue(throwError('error'));
       comp.memoFieldChange();
       expect(spy1).not.toHaveBeenCalled();
       expect(comp.showSnackbar).toBeTruthy();
@@ -462,7 +462,7 @@ describe('ItemRowContainerComponent', () => {
   describe('collapseWbsLists', () => {
 
     it('should emit collapse event with value 1 when collapseWbsLists is called', () => {
-      const spy = spyOn(comp.collapseChildWbsLists, 'next');
+      const spy = jest.spyOn(comp.collapseChildWbsLists, 'next');
       comp.collapseWbsLists('');
       expect(spy).toHaveBeenCalledWith(1);
     });
@@ -552,9 +552,9 @@ describe('ItemRowContainerComponent', () => {
     it('should emit fieldChanged with itemRow and cost item when costItemFieldChanged is called', () => {
       const cost = new CostItem();
       cost.rate = 100;
-      spyOn(comp.fieldChanged, 'emit');
+      jest.spyOn(comp.fieldChanged, 'emit');
       comp.costItemFieldChanged(comp.itemRow, cost, { fieldName: 'rate', values: { rate: 100 } });
-      expect(comp.fieldChanged.emit).toHaveBeenCalledWith(jasmine.objectContaining({ itemRow: comp.itemRow, item: cost }));
+      expect(comp.fieldChanged.emit).toHaveBeenCalledWith(expect.objectContaining({ itemRow: comp.itemRow, item: cost }));
     });
 
   });
@@ -564,7 +564,7 @@ describe('ItemRowContainerComponent', () => {
     it('should emit fieldChanged with itemRow and grand cost item when grandCostItemFieldChanged is called', () => {
       const cost = new GrandCostItem();
       cost.total = 100;
-      spyOn(comp.fieldChanged, 'emit');
+      jest.spyOn(comp.fieldChanged, 'emit');
       const trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "", "");
       comp.grandCostItemFieldChanged(comp.itemRow, cost, trackableChangeUpdate);
       expect(comp.fieldChanged.emit).toHaveBeenCalledWith({ itemRow: comp.itemRow, item: cost, trackableChangeUpdate: trackableChangeUpdate });
@@ -575,7 +575,7 @@ describe('ItemRowContainerComponent', () => {
   describe('itemFieldChanged', () => {
 
     it('should change item field', () => {
-      spyOn(comp.fieldChanged, 'emit');
+      jest.spyOn(comp.fieldChanged, 'emit');
       let trackableChangeUpdate = new TrackableChangeUpdate("", "", TypeId.CostLibraryItem, "id", "1");
       const item = new CLItem();
       item.code = '';
@@ -654,7 +654,7 @@ describe('ItemRowContainerComponent', () => {
 
       comp.file = 'file';
       const itemservice = TestBed.inject(CostLibraryItemService);
-      const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
+      const spy = jest.spyOn(itemservice, 'uploadImageAndUpdateDomain').mockReturnValue(of('1') as any);
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
       comp.setFile({ target: { files: file } });
       expect(comp.file).toBeDefined();
@@ -672,11 +672,11 @@ describe('ItemRowContainerComponent', () => {
       comp.library.items = [itemVM];
       comp.file = 'file';
       const itemservice = TestBed.inject(CostLibraryItemService);
-      spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
-      spyOn(itemservice, 'deleteImage').and.returnValue(of(true) as any);
+      jest.spyOn(itemservice, 'uploadImageAndUpdateDomain').mockReturnValue(of('1') as any);
+      jest.spyOn(itemservice, 'deleteImage').mockReturnValue(of(true) as any);
 
-      // const fileInput = spyOn(comp.myFileInput.nativeElement, 'contains');
-      // fileInput.and.returnValue(true);
+      // const fileInput = jest.spyOn(comp.myFileInput.nativeElement, 'contains');
+      // fileInput.mockReturnValue(true);
 
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
       comp.setFile({ target: { files: file } });
@@ -703,7 +703,7 @@ describe('ItemRowContainerComponent', () => {
       comp.library.items = [itemVM];
       comp.file = 'file';
       const itemservice = TestBed.inject(CostLibraryItemService);
-      spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(throwError('error') as any);
+      jest.spyOn(itemservice, 'uploadImageAndUpdateDomain').mockReturnValue(throwError('error') as any);
       comp.setFile({ target: {} });
       expect(comp.showSnackbar).toBeTruthy();
     });
@@ -713,7 +713,7 @@ describe('ItemRowContainerComponent', () => {
   describe('onAddImageDivClick', () => {
 
     it('Browse File on Tab key', () => {
-      document.querySelector = jasmine.createSpy('spy1').and.returnValue(document.createElement('file'));
+      document.querySelector = jest.fn().mockReturnValue(document.createElement('file'));
       const event = { stopImmediatePropagation: () => { } } as MouseEvent;
       comp.onAddImageDivClick(event);
 
@@ -723,7 +723,7 @@ describe('ItemRowContainerComponent', () => {
 
       //document.createElement('');
       const dummyElement = document.createElement('input');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
       comp.file = 'file';
 
       comp.onAddImageDivClick(event);
@@ -739,7 +739,7 @@ describe('ItemRowContainerComponent', () => {
       comp.imageTabSelected();
 
       comp.imageTabClick = new EventEmitter();
-      spyOn(comp.imageTabClick, 'emit');
+      jest.spyOn(comp.imageTabClick, 'emit');
       comp.imageTabSelected();
 
       expect(comp.imageTabClick.emit).toHaveBeenCalledWith({ itemRow: comp.itemRow, isExpanded: true });
@@ -935,7 +935,7 @@ describe('ItemRowContainerComponent', () => {
   describe('itemUpdated', () => {
 
     it('should item get updated', () => {
-      spyOn(comp.itemRow.itemUpdatedSubject, 'next');
+      jest.spyOn(comp.itemRow.itemUpdatedSubject, 'next');
       comp.itemRow.itemUpdated('id');
 
       // Else part
@@ -1045,9 +1045,9 @@ describe('ItemRowContainerComponent', () => {
   describe('fileBrowse', () => {
     it('should browse file when no file is selected and stop propagation when file exists', () => {
 
-      document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
+      document.querySelector = jest.fn().mockReturnValue(document.createElement('file'));
       const event = { stopImmediatePropagation: () => { } } as MouseEvent;
-      let spy = spyOn(event, "stopImmediatePropagation");
+      let spy = jest.spyOn(event, "stopImmediatePropagation");
 
       comp.file = new File(new Array('hi'), 'NewFile.doc');
       comp.fileBrowse(event);
@@ -1066,7 +1066,7 @@ describe('ItemRowContainerComponent', () => {
       comp.itemWasCreated();
 
       comp.imgSrc = 'NewFile.doc';
-      document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
+      document.querySelector = jest.fn().mockReturnValue(document.createElement('file'));
       comp.itemWasCreated();
       expect(comp.file).toBeNull();
       expect(comp.imgSrc).toEqual('');
@@ -1086,18 +1086,18 @@ describe('ItemRowContainerComponent', () => {
 
       comp.labEqData = {crews: [], databases: [db], rateTableMembers: [], rateTables: [rateTable], trades: []};
 
-      const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
-      const stateInit = jasmine.createSpy('state.init');
-      const stateLoad = jasmine.createSpy('state.loadData');
+      const chooseCrewComponent = { state: jest.fn(), showSelectedValues: jest.fn() };
+      const stateInit = jest.fn();
+      const stateLoad = jest.fn();
       chooseCrewComponent.state.init = stateInit;
       chooseCrewComponent.state.loadData = stateLoad;
       chooseCrewComponent.loadData = ()=> {};
       comp.chooseCrewComponent = chooseCrewComponent;
 
-      let spy = spyOn(comp.chooseCrewComponent,'loadData');
+      let spy = jest.spyOn(comp.chooseCrewComponent,'loadData');
 
       comp.chooseCrewDialog = new BsComponentModalComponent();
-      let crewSpy = spyOn(comp.chooseCrewDialog,'show');
+      let crewSpy = jest.spyOn(comp.chooseCrewDialog,'show');
       comp.showCrewSelectionModal({id: '', code: ''});
       expect(crewSpy).toHaveBeenCalled();
       expect(spy).toHaveBeenCalled();
@@ -1114,7 +1114,7 @@ describe('ItemRowContainerComponent', () => {
   describe('hideChooseCrew', () => {
     it("should hide Choose Crew",()=>{
       comp.chooseCrewDialog = new BsComponentModalComponent();
-      let crewSpy = spyOn(comp.chooseCrewDialog,'hide');
+      let crewSpy = jest.spyOn(comp.chooseCrewDialog,'hide');
       comp.hideChooseCrew();
       expect(crewSpy).toHaveBeenCalled();
     });
@@ -1136,8 +1136,8 @@ describe('ItemRowContainerComponent', () => {
       comp.chooseCrewComponent.id = '1';
 
       comp.chooseCrewDialog = new BsComponentModalComponent();
-      let crewSpy = spyOn(comp.chooseCrewDialog,'hide');
-      let subjectSpy = spyOn(comp.chooseCrewResultSubject,'next');
+      let crewSpy = jest.spyOn(comp.chooseCrewDialog,'hide');
+      let subjectSpy = jest.spyOn(comp.chooseCrewResultSubject,'next');
 
       comp.assignChosenCrew(chooseCrewResult);
 

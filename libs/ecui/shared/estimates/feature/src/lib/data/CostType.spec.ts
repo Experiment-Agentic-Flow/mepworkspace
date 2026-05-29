@@ -12,47 +12,47 @@ describe('CostType', () => {
       expect(costType.id).toBe('id-2');
       expect(costType.name).toBe('myName');
       expect(costType.code).toBe('myCode');
-      expect(costType.hasRate).toBeTrue();
-      expect(costType.hasHours).toBeTrue();
-      expect(costType.isLaborCostType).toBeTrue();
-      expect(costType.isMaterialCostType).toBeFalse();
+      expect(costType.hasRate).toBe(true);
+      expect(costType.hasHours).toBe(true);
+      expect(costType.isLaborCostType).toBe(true);
+      expect(costType.isMaterialCostType).toBe(false);
     });
 
     it('should set material defaults when category is Material', () => {
       costType = new CostType('est-1', 'id-2', 'myName', 'myCode', CostCategory.Material);
       expect(costType.costCategory).toBe(CostCategory.Material);
       expect(costType.costTypeFlags).toBe(CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable | CostTypeFlags.HasUnit);
-      expect(costType.hasRate).toBeFalse();
-      expect(costType.hasHours).toBeFalse();
-      expect(costType.isMaterialCostType).toBeTrue();
-      expect(costType.quantityIsNotTotalizable).toBeTrue();
+      expect(costType.hasRate).toBe(false);
+      expect(costType.hasHours).toBe(false);
+      expect(costType.isMaterialCostType).toBe(true);
+      expect(costType.quantityIsNotTotalizable).toBe(true);
     });
 
     it('should set equipment defaults when category is Equipment', () => {
       costType = new CostType('est-1', 'id-2', 'myName', 'myCode', CostCategory.Equipment);
       expect(costType.costCategory).toBe(CostCategory.Equipment);
       expect(costType.costTypeFlags).toBe(CostTypeFlags.HasRate);
-      expect(costType.hasRate).toBeTrue();
-      expect(costType.hasHours).toBeTrue();
-      expect(costType.isEquipmentCostType).toBeTrue();
+      expect(costType.hasRate).toBe(true);
+      expect(costType.hasHours).toBe(true);
+      expect(costType.isEquipmentCostType).toBe(true);
     });
 
     it('should set subcontractor defaults when category is Subcontractor', () => {
       costType = new CostType('est-1', 'id-2', 'myName', 'myCode', CostCategory.Subcontractor);
       expect(costType.costCategory).toBe(CostCategory.Subcontractor);
       expect(costType.costTypeFlags).toBe(CostTypeFlags.None);
-      expect(costType.hasRate).toBeFalse();
-      expect(costType.hasHours).toBeTrue();
-      expect(costType.isSubcontractorCostType).toBeTrue();
+      expect(costType.hasRate).toBe(false);
+      expect(costType.hasHours).toBe(true);
+      expect(costType.isSubcontractorCostType).toBe(true);
     });
 
     it('should set other defaults when category is Other', () => {
       costType = new CostType('est-1', 'id-2', 'myName', 'myCode', CostCategory.Other);
       expect(costType.costCategory).toBe(CostCategory.Other);
       expect(costType.costTypeFlags).toBe(CostTypeFlags.None);
-      expect(costType.hasRate).toBeFalse();
-      expect(costType.hasHours).toBeFalse();
-      expect(costType.isOtherCostType).toBeTrue();
+      expect(costType.hasRate).toBe(false);
+      expect(costType.hasHours).toBe(false);
+      expect(costType.isOtherCostType).toBe(true);
     });
 
     it('should default to Labor category when no category is provided', () => {
@@ -105,12 +105,12 @@ describe('CostType', () => {
   describe('isDefaultType', () => {
     it('should set and clear the IsDefaultCostType flag when toggling isDefaultType', () => {
       costType = new CostType('est-id', 'id', 'name', 'code');
-      expect(costType.isDefaultType).toBeFalse();
+      expect(costType.isDefaultType).toBe(false);
       costType.isDefaultType = true;
-      expect(costType.isDefaultType).toBeTrue();
+      expect(costType.isDefaultType).toBe(true);
       expect(costType.costTypeFlags & CostTypeFlags.IsDefaultCostType).toBeTruthy();
       costType.isDefaultType = false;
-      expect(costType.isDefaultType).toBeFalse();
+      expect(costType.isDefaultType).toBe(false);
       expect(costType.costTypeFlags & CostTypeFlags.IsDefaultCostType).toBe(0);
     });
   });
@@ -120,7 +120,7 @@ describe('CostType', () => {
       costType = new CostType('est-id', 'id', 'name', 'code');
       [CostCategory.Labor, CostCategory.Equipment, CostCategory.Subcontractor].forEach(type => {
         costType.costCategory = type;
-        expect(costType.hasHours).toBeTrue();
+        expect(costType.hasHours).toBe(true);
       });
     });
 
@@ -128,7 +128,7 @@ describe('CostType', () => {
       costType = new CostType('est-id', 'id', 'name', 'code');
       [CostCategory.Material, CostCategory.Other].forEach(type => {
         costType.costCategory = type;
-        expect(costType.hasHours).toBeFalse();
+        expect(costType.hasHours).toBe(false);
       });
     });
   });

@@ -107,7 +107,7 @@
       "caption": "NECA très difficile",
       "maxRangeError": "NECA très difficile must be between 0.00 and 99999.00"
     },
-    "measureType": "Takeoff Base",
+    "measureType": "Type de décollage",
     "measureTypeLookup": {
       "count": "Basé sur le comptage",
       "length": "Basé sur la longueur"

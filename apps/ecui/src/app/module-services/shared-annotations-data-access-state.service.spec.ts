@@ -7,7 +7,7 @@ import { SharedAnnotationsDataAccessStateService } from './shared-annotations-da
 
 describe('SharedAnnotationsDataAccessStateService', () => {
   let service: SharedAnnotationsDataAccessStateService;
-  let notifyDetachedWindowServiceSpy: jasmine.SpyObj<NotifyDetachedWindowService>;
+  let notifyDetachedWindowServiceSpy: jest.Mocked<NotifyDetachedWindowService>;
 
   const mepAuthStub = {
     userId$: of('a1'),
@@ -15,9 +15,7 @@ describe('SharedAnnotationsDataAccessStateService', () => {
   };
 
   beforeEach(() => {
-    notifyDetachedWindowServiceSpy = jasmine.createSpyObj('NotifyDetachedWindowService', [
-      'notifyActiveAnnotationsUpdated',
-    ]);
+    notifyDetachedWindowServiceSpy = { 'notifyActiveAnnotationsUpdated': jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
