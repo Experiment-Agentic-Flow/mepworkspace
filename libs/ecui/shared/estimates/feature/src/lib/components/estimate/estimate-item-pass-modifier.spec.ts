@@ -104,8 +104,13 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      // passesByNumber should now contain a pass for passNumber_1
-      expect(estimateItem.passesByNumber[existingPassKey]).toBeDefined();
+      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(expect.objectContaining({
+        passNumber: 1,
+        remark: 'replacement-remark',
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
+      }));
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should return CONVERSION_ERROR when unit conversion fails during replacement', () => {
@@ -148,8 +153,13 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(estimateItem.takeoffQuantity).toBe(5);
-      // passesByNumber should now contain a pass for passNumber_1
-      expect(estimateItem.passesByNumber[existingPassKey]).toBeDefined();
+      expect(estimateItem.passesByNumber[existingPassKey]).toEqual(expect.objectContaining({
+        passNumber: 1,
+        remark: 'replacement-remark',
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
+      }));
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should set takeoffId when annotations are linked and takeoffId is missing', () => {
@@ -200,23 +210,23 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.ReplacePass);
       expect(capturedTrackable.fromValues).toBeDefined();
       expect(capturedTrackable.toValues).toBeDefined();
-      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
+      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_1: expect.objectContaining({
           passNumber: 1,
           formulaId: 'dummyId',
           type: 'add',
           remark: '',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ name: '', unit: 'm', value: 2 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
         }),
       }));
-      expect(capturedTrackable.toValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
+      expect(capturedTrackable.toValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_1: expect.objectContaining({
           passNumber: 1,
           type: 'add',
           remark: 'replacement-remark',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ unit: 'm', value: 10 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ unit: 'm', value: 10 }),
         }),
       }));
     });
@@ -277,10 +287,10 @@ describe('EstimateItemPassModifier', () => {
       );
 
       expect(result.failureReason).toBeUndefined();
-      // After removal, passesByNumber should no longer contain the removed pass
       expect(estimateItem.passesByNumber[existingPassKey]).toBeUndefined();
-      // takeoffQuantity should be updated (likely to 0 since no passes remain)
       expect(estimateItem.takeoffQuantity).toBe(0);
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should remove an existing pass when the estimate item doesnt have takeoff unit and quantity', () => {
@@ -298,10 +308,10 @@ describe('EstimateItemPassModifier', () => {
       );
 
       expect(result.failureReason).toBeUndefined();
-      // After removal, passesByNumber should no longer contain the removed pass
       expect(estimateItem.passesByNumber[existingPassKey]).toBeUndefined();
-      // takeoffQuantity should be updated (likely to 0 since no passes remain)
       expect(estimateItem.takeoffQuantity).toBe(0);
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should return CONVERSION_ERROR when unit conversion fails during removal', () => {
@@ -342,20 +352,22 @@ describe('EstimateItemPassModifier', () => {
 
       expect(result.failureReason).toBeUndefined();
       expect(capturedTrackable).toBeDefined();
-      // changeMethod should be RemovePass
       expect(capturedTrackable.changeMethod).toBe(ChangeMethod.RemovePass);
-      // fromValues should include the original pass under passesByNumber
       expect(capturedTrackable.fromValues).toBeDefined();
-      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_1: jasmine.objectContaining({
+      expect(capturedTrackable.fromValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_1: expect.objectContaining({
           passNumber: 1,
           formulaId: 'dummyId',
           type: 'add',
           remark: '',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ name: '', unit: 'm', value: 2 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ name: '', unit: 'm', value: 2 }),
         }),
       }));
+      expect(capturedTrackable.toValues['passesByNumber']).toBeUndefined();
+      expect(estimateItem.takeoffQuantity).toBe(0);
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
   });
 
@@ -449,10 +461,16 @@ describe('EstimateItemPassModifier', () => {
       );
 
       expect(result.failureReason).toBeUndefined();
-      // takeoffQuantity should be updated to the new total
       expect(estimateItem.takeoffQuantity).toBe(5);
-      // a new pass should have been added
-      expect(estimateItem.passesByNumber['passNumber_1']).toBeDefined();
+      expect(estimateItem.passesByNumber['passNumber_2']).toEqual(expect.objectContaining({
+        passNumber: 2,
+        formulaId: 'formula-1',
+        remark: 'update-remark',
+        type: PassType.Update,
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
+      }));
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should add a pass when the estimate item existing takeoff unit and quantity are undefined', () => {
@@ -474,10 +492,16 @@ describe('EstimateItemPassModifier', () => {
       );
 
       expect(result.failureReason).toBeUndefined();
-      // takeoffQuantity should be updated to the new total
       expect(estimateItem.takeoffQuantity).toBe(5);
-      // a new pass should have been added
-      expect(estimateItem.passesByNumber['passNumber_1']).toBeDefined();
+      expect(estimateItem.passesByNumber['passNumber_1']).toEqual(expect.objectContaining({
+        passNumber: 1,
+        formulaId: 'formula-1',
+        remark: 'update-remark',
+        type: PassType.Add,
+        result: expect.objectContaining({ value: 5, unit: 'm' }),
+      }));
+      expect(result.annotationsBefore).toEqual([]);
+      expect(result.annotationsAfter).toEqual([]);
     });
 
     it('should set takeoffId when annotations are present and takeoffId is missing', () => {
@@ -530,14 +554,14 @@ describe('EstimateItemPassModifier', () => {
       expect(capturedTrackable.toValues).toBeDefined();
       expect(capturedTrackable.fromValues['passesByNumber']).toBeUndefined();
       // passNumber_1 is not part of the toValues since it remains unchanged
-      expect(capturedTrackable.toValues['passesByNumber']).toEqual(jasmine.objectContaining({
-        passNumber_2: jasmine.objectContaining({
+      expect(capturedTrackable.toValues['passesByNumber']).toEqual(expect.objectContaining({
+        passNumber_2: expect.objectContaining({
           passNumber: 2,
           type: PassType.Subtract,
           formulaId: 'formula-3',
           remark: 'update-remark',
-          values: jasmine.any(Array),
-          result: jasmine.objectContaining({ unit: 'm', value: 12 }),
+          values: expect.any(Array),
+          result: expect.objectContaining({ unit: 'm', value: 12 }),
         }),
       }));
     });

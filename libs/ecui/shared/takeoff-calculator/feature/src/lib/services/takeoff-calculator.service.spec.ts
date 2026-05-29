@@ -22,10 +22,12 @@ describe('TakeoffCalculatorService', () => {
       },
     };
 
-    spyOn(localStorage, 'getItem').and.callFake(mockLocalStorage.getItem);
-    spyOn(localStorage, 'setItem').and.callFake(mockLocalStorage.setItem);
-    spyOn(localStorage, 'removeItem').and.callFake(mockLocalStorage.removeItem);
-    spyOn(localStorage, 'clear').and.callFake(mockLocalStorage.clear);
+    // jsdom's localStorage methods are on Storage.prototype and non-configurable
+    // on the instance, so we must spy via Storage.prototype.
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(mockLocalStorage.getItem);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(mockLocalStorage.setItem);
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(mockLocalStorage.removeItem);
+    jest.spyOn(Storage.prototype, 'clear').mockImplementation(mockLocalStorage.clear);
 
     TestBed.configureTestingModule({});
     service = TestBed.inject(TakeoffCalculatorService);
@@ -42,25 +44,32 @@ describe('TakeoffCalculatorService', () => {
       const key = TakeoffCalculatorMessageKey.Add;
       const data = { value: { id: '1' } };
       const expectedData = JSON.stringify(data);
+      let emittedChange: any;
 
-      service = TestBed.inject(TakeoffCalculatorService);
+      service.changes$.subscribe((change) => {
+        emittedChange = change;
+      });
 
       service.store(key, data);
 
       expect(localStorage.getItem(key)).toEqual(expectedData);
+      expect(emittedChange).toEqual({ key, value: data });
     });
   });
 
   describe('clear', () => {
-    it('should clear value by key from storage and emit the same to subject', () => {
+    it('should clear value by key from storage and emit null value to subject', () => {
       const key = TakeoffCalculatorMessageKey.Add;
-      const expectedData = null;
+      let emittedChange: any;
 
-      service = TestBed.inject(TakeoffCalculatorService);
+      service.changes$.subscribe((change) => {
+        emittedChange = change;
+      });
 
       service.clear(key);
 
-      expect(localStorage.getItem(key)).toEqual(expectedData);
+      expect(localStorage.getItem(key)).toBeNull();
+      expect(emittedChange).toEqual({ key, value: null });
     });
   });
 
@@ -104,6 +113,45 @@ describe('TakeoffCalculatorService', () => {
       service.storageEventListener({ key: TakeoffCalculatorMessageKey.MoveToNextItem, newValue: value });
 
       expect(changes1).toEqual(expectedData);
+    });
+
+    it('should emit changes when storageEventListener is called with Subtract key', () => {
+      const data = { id: '2' };
+      const expectedData = { key: TakeoffCalculatorMessageKey.Subtract, value: data };
+      let emittedChange: any;
+
+      service.changes$.subscribe((change) => {
+        emittedChange = change;
+      });
+
+      service.storageEventListener({ key: TakeoffCalculatorMessageKey.Subtract, newValue: JSON.stringify(data) });
+
+      expect(emittedChange).toEqual(expectedData);
+    });
+
+    it('should not emit when storageEventListener is called with an unknown key', () => {
+      let emitted = false;
+
+      service.changes$.subscribe(() => {
+        emitted = true;
+      });
+
+      service.storageEventListener({ key: 'unknown.key', newValue: JSON.stringify({ id: '1' }) });
+
+      expect(emitted).toBe(false);
+    });
+
+    it('should use fallback value when storageEventListener receives invalid JSON', () => {
+      const invalidJson = 'not-valid-json';
+      let emittedChange: any;
+
+      service.changes$.subscribe((change) => {
+        emittedChange = change;
+      });
+
+      service.storageEventListener({ key: TakeoffCalculatorMessageKey.Add, newValue: invalidJson });
+
+      expect(emittedChange).toEqual({ key: TakeoffCalculatorMessageKey.Add, value: { value: invalidJson } });
     });
   });
 

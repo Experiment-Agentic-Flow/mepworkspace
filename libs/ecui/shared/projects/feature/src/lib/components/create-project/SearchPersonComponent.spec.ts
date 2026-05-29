@@ -41,14 +41,15 @@ describe(SearchPersonComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => {
+    it('should create the component when initialized', () => {
       expect(comp).toBeTruthy();
       expect(comp.showMagicLabel).toBeFalsy();
+      expect(comp.foundPersons.length).toBe(0);
+      expect(comp.input).toBe('');
     });
 
     it('should have required UI items when the component is initialized', () => {
       const helper = new TestHelper(fixture.debugElement);
-      // Must have these
       expect(helper.mustHaveIds(['searchBar'])).toEqual([]);
     });
   });
@@ -59,6 +60,7 @@ describe(SearchPersonComponent.name, () => {
 
       comp.input = 'd';
       fixture.detectChanges();
+      expect(comp.showMagicLabel).toBeTruthy();
 
       let cnt = 0;
       const el = TestHelper.findElement(fixture.debugElement, nl => nl.id === 'searchDropDown') as HTMLElement;
@@ -68,7 +70,7 @@ describe(SearchPersonComponent.name, () => {
           cnt++;
         }
       }
-      expect(cnt).toBe(2, "No. of searching 'd' not 2");
+      expect(cnt).toBe(2);
 
       comp.input = 'mala';
       fixture.detectChanges();
@@ -77,10 +79,13 @@ describe(SearchPersonComponent.name, () => {
       comp.input = '';
       fixture.detectChanges();
       expect(comp.foundPersons.length).toBe(0);
+      expect(comp.input).toBe('');
+      expect(comp.showMagicLabel).toBeFalsy();
 
       comp.input = 'a@';
       fixture.detectChanges();
       expect(comp.foundPersons.length).toBe(1);
+      expect(comp.showMagicLabel).toBeTruthy();
 
       comp.input = 'a@b.ca';
       fixture.detectChanges();
@@ -89,6 +94,7 @@ describe(SearchPersonComponent.name, () => {
       comp.setClearAndFocus();
       fixture.detectChanges();
       expect(comp.foundPersons.length).toBe(0);
+      expect(comp.input).toBe('');
 
       comp.input = 'a a@gmail.com';
       fixture.detectChanges();
@@ -99,39 +105,60 @@ describe(SearchPersonComponent.name, () => {
 
   describe('onPersonClick', () => {
     it('should emit a selected person and clear search when a valid email is selected', () => {
-      const spy = spyOn(comp.personSelected, 'emit');
+      const spy = jest.spyOn(comp.personSelected, 'emit');
       comp.input = 'user1@example.com';
       comp.onPersonClick();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('user1@example.com');
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(comp.foundPersons.length).toBe(0);
+      expect(comp.input).toBe('');
 
       comp.selectPerson({ uuid: undefined });
+      expect(spy).toHaveBeenCalledTimes(1); // no emit for undefined uuid
+
       comp.selectPerson({ uuid: '' });
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(2); // emits for non-undefined uuid value
     });
   });
 
   describe('onFocus', () => {
     it('should set and clear focus state when focus changes', () => {
+      expect(comp.searchPersonLogic.focused).toBeFalsy();
+      expect(comp.borderBottom).toBe('2px solid white');
+
       comp.onFocus();
       fixture.detectChanges();
       expect(comp.searchPersonLogic.focused).toBeTruthy();
+      expect(comp.borderBottom).toBe('2px solid #009AD9');
 
       comp.onFocusOut();
       fixture.detectChanges();
       expect(comp.searchPersonLogic.focused).toBeFalsy();
+      expect(comp.borderBottom).toBe('2px solid white');
     });
   });
 
   describe('onKeyDown', () => {
-    it('should select the entered email when Enter is pressed', () => {
+    it('should select the entered email when Enter is pressed with a valid email and reject invalid input', () => {
+      const emitSpy = jest.spyOn(comp.personSelected, 'emit');
+
       comp.input = 'a@';
-      comp.getSearchTitle(undefined);
-      comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: () => {}, preventDefault: () => {} } as KeyboardEvent);
+      expect(comp.getSearchTitle(undefined)).toBeUndefined();
+      expect(comp.getSearchTitle({ firstName: 'John', lastName: '' })).toBe('John');
+      expect(comp.getSearchTitle({ firstName: 'John', lastName: 'Doe' })).toBe('John Doe');
+
+      const stopPropagationSpy = jest.fn();
+      const preventDefaultSpy = jest.fn();
+      comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: stopPropagationSpy, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent);
       expect(comp.foundPersons.length).toBe(1);
+      expect(stopPropagationSpy).toHaveBeenCalled();
+      expect(preventDefaultSpy).toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
 
       comp.input = 'a@b.ca';
       comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: () => {}, preventDefault: () => {} } as KeyboardEvent);
       expect(comp.foundPersons.length).toBe(0);
+      expect(emitSpy).toHaveBeenCalledWith('a@b.ca');
     });
   });
 });

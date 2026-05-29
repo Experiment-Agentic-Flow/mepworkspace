@@ -1,12 +1,32 @@
 describe('ObjectExtensions', () => {
   const testData = { id: '1', name: 'test' };
 
-  describe('throwIfUndefined', () => {
-    it('should throw when value is null or undefined', () => {
-      expect(() => Object.throwIfUndefined(null)).toThrow('Value was null or undefined.');
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
 
-      // else part
-      expect(Object.throwIfUndefined(testData)).toBeDefined();
+  describe('throwIfUndefined', () => {
+    it('should throw an Error with the correct message when value is null', () => {
+      expect(() => Object.throwIfUndefined(null)).toThrow(new Error('Value was null or undefined.'));
+    });
+
+    it('should throw an Error with the correct message when value is undefined', () => {
+      expect(() => Object.throwIfUndefined(undefined)).toThrow(new Error('Value was null or undefined.'));
+    });
+
+    it('should return the exact same reference when value is defined', () => {
+      const result = Object.throwIfUndefined(testData);
+      expect(result).toBe(testData);
+      expect(result).toEqual({ id: '1', name: 'test' });
+    });
+
+    it('should not throw and should return the value when value is a falsy non-nullish value', () => {
+      expect(() => Object.throwIfUndefined(0)).not.toThrow();
+      expect(() => Object.throwIfUndefined(false)).not.toThrow();
+      expect(() => Object.throwIfUndefined('')).not.toThrow();
+      expect(Object.throwIfUndefined(0)).toBe(0);
+      expect(Object.throwIfUndefined(false)).toBe(false);
+      expect(Object.throwIfUndefined('')).toBe('');
     });
   });
 

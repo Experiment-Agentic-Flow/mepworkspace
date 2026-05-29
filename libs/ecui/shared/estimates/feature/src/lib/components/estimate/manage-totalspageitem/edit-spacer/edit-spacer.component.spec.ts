@@ -58,69 +58,75 @@ describe('EditSpacerComponent', () => {
   });
 
   describe('spacer', () => {
-    it('should apply the details for the selected row', () => {
+    it('should apply the details for the selected row when spacer is set', () => {
       const item = new TotalsPageEditItem();
       item.totalsPageItem.name = 'spacer';
       component.spacer = item;
       expect(component.spacer.totalsPageItem.name).toBe('spacer');
+      expect(component.spacerNameLogic.value).toBe('spacer');
     });
   });
 
   describe('onNameChange', () => {
-    it('On subtotal name change', () => {
-      component.spacerNameLogic = new TextInputLogic();
-      component.spacerNameLogic.value = 'Spacer 1';
+    it('should emit fieldChanged with correct field name and new value when name has no validation error', () => {
       component.spacer = new TotalsPageEditItem();
       component.spacer.totalsPageItem.name = 'old name';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      component.spacerNameLogic = new TextInputLogic();
+      component.spacerNameLogic.value = 'Spacer 1';
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
+        fieldName: 'name',
+        newValue: 'Spacer 1'
+      }));
     });
 
-    it('Else part for Changes on name', () => { // COVERAGE_ONLY
+    it('should not emit fieldChanged when there is a validation error on the name field', () => {
       component.spacer.totalsPageItem.name = 'old name';
       component.spacerNameLogic = new TextInputLogic();
-      component.spacerNameLogic.errorCode = 'error';
       component.spacerNameLogic.value = 'test';
+      component.spacerNameLogic.errorCode = 'error';
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      const onChangeSpy = spyOn(component, 'onChange');
-      expect(onChangeSpy).not.toHaveBeenCalled();
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
   describe('validateSpacerNameKey', () => {
-    it('validate subtotal name on key', () => {
-      component.spacerNameLogic.value = null;
-      component.validateSpacerNameKey();
-
+    it('should clear the error code when name value is within allowed length', () => {
       component.spacerNameLogic.value = 'name';
       component.validateSpacerNameKey();
       expect(component.spacerNameLogic.errorCode).toBe('');
+    });
 
+    it('should set fieldMustBeFewerChars error and errorArgs when name exceeds max length', () => {
       component.spacerNameLogic.value =
         'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
       component.validateSpacerNameKey();
       expect(component.spacerNameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.spacerNameLogic.errorArgs).toEqual({ maxLength: component.spacerNameMax });
+    });
+
+    it('should return undefined and not set error when name has no value', () => {
+      component.spacerNameLogic.value = null;
+      const result = component.validateSpacerNameKey();
+      expect(result).toBeUndefined();
+      expect(component.spacerNameLogic.errorCode).toBe('');
     });
   });
 
   describe('setFieldValues', () => {
-    it('should set field values', () => {
+    it('should set spacerNameLogic value from the provided spacer name when setFieldValues is called', () => {
       const spacer = new TotalsPageEditItem();
       spacer.totalsPageItem.name = 'spacer 1';
       component.focusByFieldName = 'name';
       component.setFieldValues(spacer);
-
-      // For else part
-      component.focusByFieldName = 'name';
-      component.setFieldValues(spacer);
-
       expect(component.spacerNameLogic.value).toBe(spacer.totalsPageItem.name);
     });
   });
 
   describe('undoRedoStack', () => {
-    it('handle undo', () => {
+    it('should update spacerNameLogic value when undo event fires for the name field', () => {
       const undoRedoStack = new UndoRedoStack();
       component.undoRedoStack = undoRedoStack;
       const item = new TotalsPageEditItem();
