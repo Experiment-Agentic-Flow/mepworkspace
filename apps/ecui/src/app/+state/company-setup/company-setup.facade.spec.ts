@@ -44,7 +44,7 @@ describe('CompanySetupFacade', () => {
       store.refreshState();
 
       companySetupFacade.selectShowSpinner$.subscribe(value => {
-        expect(value).toBeTrue();
+        expect(value).toBe(true);
         done();
       });
     });
@@ -54,14 +54,14 @@ describe('CompanySetupFacade', () => {
       store.refreshState();
 
       companySetupFacade.selectShowSpinner$.subscribe(value => {
-        expect(value).toBeFalse();
+        expect(value).toBe(false);
         done();
       });
     });
 
     it('should emit false when using the default initial state', (done) => {
       companySetupFacade.selectShowSpinner$.subscribe(value => {
-        expect(value).toBeFalse();
+        expect(value).toBe(false);
         done();
       });
     });

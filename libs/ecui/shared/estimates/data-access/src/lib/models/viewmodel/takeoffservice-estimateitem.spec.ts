@@ -43,7 +43,7 @@ describe('TakeoffServiceEstimateItem', () => {
       expect(ei).not.toBe(estItem);
       expect(ei.id).toBe('EstItemId');
       expect(ei.estimateId).toBe('EstimateId');
-      expect(ei.isNormalItem).toBeTrue();
+      expect(ei.isNormalItem).toBe(true);
     });
 
     it('should return a new EstimateItem with isNormalItem false when assembly header id is set but member id is empty', () => {
@@ -56,7 +56,7 @@ describe('TakeoffServiceEstimateItem', () => {
       expect(ei).not.toBe(estItem);
       expect(ei.id).toBe('EstItemId');
       expect(ei.estimateId).toBe('EstimateId');
-      expect(ei.isNormalItem).toBeFalse();
+      expect(ei.isNormalItem).toBe(false);
     });
   });
 

@@ -120,17 +120,16 @@ describe('ProjectsComponent', () => {
 
   describe('ngOnInit', () => {
     it('should load projects and update state when initialized', () => {
-      spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
+      jest.spyOn(TestBed.inject(ActivatedRoute), 'snapshot', 'get').mockReturnValue({
         queryParamMap: {
           get: (name: string) => 'true',
         },
       } as any);
 
       const projectServiceStub = TestBed.inject(ProjectService);
-      const config = spyOn(projectServiceStub, 'getConfigAndProjects');
-      config.and.returnValue(throwError('error') as any);
+      const config = jest.spyOn(projectServiceStub, 'getConfigAndProjects').mockReturnValue(throwError('error') as any);
       component.ngOnInit();
-      expect(component.busy).toBeTrue();
+      expect(component.busy).toBe(true);
 
       let project = new ProjectDto();
       project = new ProjectDto();
@@ -140,25 +139,26 @@ describe('ProjectsComponent', () => {
 
       // TODO: Factor out for reuse?
       const ou = `blob:http://localhost:4200/${project.id}`;
-      spyOn(URL, 'createObjectURL').and.returnValue(ou as any);
-      spyOn(component.sanitizer, 'bypassSecurityTrustUrl').and.returnValue({ changingThisBreaksApplicationSecurity: ou });
-      config.and.returnValue(of({ item1: { isDisabled: false }, item2: [project] }) as any);
+      // URL.createObjectURL is not implemented in JSDOM — define it before spying
+      (URL as any).createObjectURL = jest.fn().mockReturnValue(ou);
+      jest.spyOn(component.sanitizer, 'bypassSecurityTrustUrl').mockReturnValue({ changingThisBreaksApplicationSecurity: ou });
+      config.mockReturnValue(of({ item1: { isDisabled: false }, item2: [project] }) as any);
 
       component.ngOnInit();
       expect(component.projects.length).toBe(1);
       expect(component.projects[0].id).toBe('1');
       expect(component.projects[0].name).toBe('new project');
       expect(component.projects[0].thumbnailUrl).toBeDefined();
-      expect(component.busy).toBeFalse();
-      expect(component.isNotFound).toBeTrue();
-      expect(component.isAccessDenied).toBeTrue();
+      expect(component.busy).toBe(false);
+      expect(component.isNotFound).toBe(true);
+      expect(component.isAccessDenied).toBe(true);
     });
   });
 
   describe('navToCreate', () => {
     it('should navigate to create screen when navToCreate is called', () => {
       const routerStub = TestBed.inject(Router);
-      const routerSpy = spyOn(routerStub, 'navigate');
+      const routerSpy = jest.spyOn(routerStub, 'navigate');
 
       component.navToCreate();
       expect(routerSpy).toHaveBeenCalledWith(['/projects/create']);
@@ -219,7 +219,7 @@ describe('ProjectsComponent', () => {
   describe('navigateToProject', () => {
     it('should navigate to project screen when navigateToProject is called', () => {
       const routerStub = TestBed.inject(Router);
-      const routerSpy = spyOn(routerStub, 'navigate');
+      const routerSpy = jest.spyOn(routerStub, 'navigate');
 
       component.navigateToProject('1');
       expect(routerSpy).toHaveBeenCalledWith(['/projects/1']);
@@ -229,7 +229,7 @@ describe('ProjectsComponent', () => {
   describe('onKeyUpProject', () => {
     it('should navigate to project when Enter or Space is pressed and more button is not focused', () => {
       const routerStub = TestBed.inject(Router);
-      const routerSpy = spyOn(routerStub, 'navigate');
+      const routerSpy = jest.spyOn(routerStub, 'navigate');
       component.onKeyUpProject({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, '');
       expect(routerSpy).not.toHaveBeenCalled();
 
@@ -359,8 +359,8 @@ describe('ProjectsComponent', () => {
 
       // Confirm
       component.confirmOk();
-      expect(component.busy).toBeTrue();
-      expect(project.isDeleted).toBeTrue();
+      expect(component.busy).toBe(true);
+      expect(project.isDeleted).toBe(true);
       tick(SnackbarService.intervalMs);
       expect(component.projects.length).toBe(1);
 
@@ -373,7 +373,7 @@ describe('ProjectsComponent', () => {
       component.onSnackbarUndo({ item: project });
       expect(component.projects.length).toBe(1);
       expect(component.projectIndex).toBe(component.projects.indexOf(project));
-      expect(project.isDeleted).toBeFalse();
+      expect(project.isDeleted).toBe(false);
 
       //else part
       component.projectIndex = undefined;
@@ -387,7 +387,7 @@ describe('ProjectsComponent', () => {
       const buttonclick = `/projects`;
       fixture.detectChanges();
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
       component.closeAlert();
       expect(spy).toHaveBeenCalledWith([buttonclick]);
       expect(component.isAccessDenied).toBeFalsy();

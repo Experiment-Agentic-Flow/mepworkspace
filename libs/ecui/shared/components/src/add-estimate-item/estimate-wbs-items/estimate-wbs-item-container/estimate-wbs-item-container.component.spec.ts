@@ -51,8 +51,8 @@ describe('EstimateWbsItemContainerComponent', () => {
       const wbsItem = new BrowserListWbsItem();
       wbsItem.id = 'clicked-item-id';
       wbsItem.code = 'CODE-1';
-      const clickedSpy = spyOn(component.wbsItemClicked, 'emit');
-      const doubleClickedSpy = spyOn(component.wbsItemDoubleClicked, 'emit');
+      const clickedSpy = jest.spyOn(component.wbsItemClicked, 'emit');
+      const doubleClickedSpy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
 
       component.wbsItemChildClicked(wbsItem);
 
@@ -79,8 +79,8 @@ describe('EstimateWbsItemContainerComponent', () => {
       const wbsItem = new BrowserListWbsItem();
       wbsItem.id = 'double-clicked-item-id';
       wbsItem.code = 'CODE-2';
-      const doubleClickedSpy = spyOn(component.wbsItemDoubleClicked, 'emit');
-      const clickedSpy = spyOn(component.wbsItemClicked, 'emit');
+      const doubleClickedSpy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
+      const clickedSpy = jest.spyOn(component.wbsItemClicked, 'emit');
 
       component.wbsItemChildDoubleClicked(wbsItem);
 

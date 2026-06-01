@@ -27,7 +27,7 @@ describe('EstimateFieldInfoTemplates', () => {
   describe('translateDisplayNames', () => {
     it('should replace [[wbsTypeName]] with {{name}} when typeId is EstimateItem and fieldName starts with wbsItemsByCode', () => {
       const trans = TestBed.inject(TranslocoService);
-      spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total' as any);
+      jest.spyOn(trans, 'translate').mockReturnValue('[[wbsTypeName]] Total' as any);
 
       const result = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}.total');
 
@@ -37,7 +37,7 @@ describe('EstimateFieldInfoTemplates', () => {
 
     it('should replace [[costTypeName]] with {{name}} when typeId is TotalsPageRowItem and fieldName starts with calculatedTotalsByCostTypeCode', () => {
       const trans = TestBed.inject(TranslocoService);
-      spyOn(trans, 'translate').and.returnValue('[[costTypeName]] Quantity' as any);
+      jest.spyOn(trans, 'translate').mockReturnValue('[[costTypeName]] Quantity' as any);
 
       const result = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, trans, 'calculatedTotalsByCostTypeCode.{{code}}.quantity');
 
@@ -47,7 +47,7 @@ describe('EstimateFieldInfoTemplates', () => {
 
     it('should use wbsItem prefix and return translated name without [[ substitution when typeId is WbsItem', () => {
       const trans = TestBed.inject(TranslocoService);
-      spyOn(trans, 'translate').and.returnValue('WBS Field Name' as any);
+      jest.spyOn(trans, 'translate').mockReturnValue('WBS Field Name' as any);
 
       const result = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, trans, 'any');
 
@@ -63,7 +63,7 @@ describe('EstimateFieldInfoTemplates', () => {
 
     it('should use wbsItem_ key when wbsItemsByCode fieldName has exactly 2 path parts', () => {
       const trans = TestBed.inject(TranslocoService);
-      spyOn(trans, 'translate').and.returnValue('WBS Item' as any);
+      jest.spyOn(trans, 'translate').mockReturnValue('WBS Item' as any);
 
       const result = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}');
 

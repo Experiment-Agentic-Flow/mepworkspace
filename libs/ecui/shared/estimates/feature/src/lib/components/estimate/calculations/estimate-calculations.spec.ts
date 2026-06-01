@@ -96,7 +96,7 @@ describe('EstimateComponent.loadEstimateData', () => {
     } as unknown as ItemDto;
 
     const itemService = TestBed.inject(CostLibraryItemService);
-    spyOn(itemService, 'getItemsByIds').and.returnValue(of([costLibraryItem]));
+    jest.spyOn(itemService, 'getItemsByIds').mockReturnValue(of([costLibraryItem]));
 
     component.addSingleItemToEstimate('calculation-test', 'cost-library-id', costLibraryItemId, '');
 
@@ -119,16 +119,16 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('quantity'), 20.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('quantity'), 20.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('quantity'), 20.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('quantity'), 20.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -149,16 +149,16 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('conversion'), 10.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('conversion'), 10.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('conversion'), 10.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('conversion'), 10.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -179,16 +179,16 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('quantityAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('quantityAdjustment'), 50, ChangeMethod.CellEdit); // adjustMethod is markupPercent for material
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('quantityAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('quantityAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -209,16 +209,16 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('conversionAdjusted'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('conversionAdjusted'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('conversionAdjusted'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('conversionAdjusted'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -239,13 +239,13 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('rate'), 80, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('rate'), 80, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('rate'), 80, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -265,19 +265,19 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 1.5, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -297,19 +297,19 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('rateAdjusted'), 80, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('rateAdjusted'), 80, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('rateAdjusted'), 80, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -329,19 +329,19 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('unitCost'), 88, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('unitCost'), 88, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('unitCost'), 88, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('unitCost'), 88, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('unitCost'), 88, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -361,29 +361,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('unitCostAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -403,19 +403,19 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('total'), 440, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('total'), 660, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('total'), 880, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('total'), 1100, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('total'), 1320, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -435,29 +435,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('totalAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('totalAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('totalAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('totalAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 2, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('totalAdjusted'), 55, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -477,29 +477,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.MarkupPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -519,29 +519,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.MarkupAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -561,29 +561,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.DiscountPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 50, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -603,29 +603,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 10, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 10, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 10, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 10, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.DiscountAmount, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 10, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -645,29 +645,29 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[0], fieldNameLabor('costAdjustment'), 25, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[1], fieldNameMat('costAdjustment'), 25, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[2], fieldNameEquip('costAdjustment'), 25, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[3], fieldNameSubs('costAdjustment'), 25, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustmentMethod'), AdjustmentMethod.MarginPercent, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
     changed = component.viewState.applyUserChange(items[4], fieldNameOther('costAdjustment'), 25, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -688,7 +688,7 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[5], EstimateItem.nameof('total'), 5.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
@@ -709,7 +709,7 @@ describe('EstimateComponent.loadEstimateData', () => {
 
     const items = component.estimate.estimateItems.getAll();
     changed = component.viewState.applyUserChange(items[5], EstimateItem.nameof('totalUnitCost'), 5.0, ChangeMethod.CellEdit);
-    expect(changed).toBeTrue();
+    expect(changed).toBe(true);
 
     tick(1000); // wait for the totals to complete
 
