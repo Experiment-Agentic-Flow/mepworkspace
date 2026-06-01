@@ -6,20 +6,16 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowButtonComponent } from './split-window-button.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SplitWindowButtonComponent', () => {
   let component: SplitWindowButtonComponent;
   let fixture: ComponentFixture<SplitWindowButtonComponent>;
-  let primaryDrawingStateService: PrimaryDrawingStateService;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
-    primaryDrawingStateService = MockService(PrimaryDrawingStateService);
-
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
       isWindowDrawingDetached$: new Subject<boolean>(),
     });
@@ -36,7 +32,6 @@ describe('SplitWindowButtonComponent', () => {
       imports: [StoreModule.forRoot({})],
       declarations: [SplitWindowButtonComponent],
       providers: [
-        { provide: PrimaryDrawingStateService, useFactory: () => primaryDrawingStateService },
         { provide: SplitWindowDrawingFacade, useFactory: () => splitWindowDrawingFacade },
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
         provideZoneChangeDetection()
