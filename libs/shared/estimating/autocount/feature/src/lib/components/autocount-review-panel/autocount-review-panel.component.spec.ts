@@ -59,6 +59,7 @@ describe('AutocountReviewPanelComponent', () => {
       uncountedMatches$: EMPTY,
       areAllUncountedMatchesSelected$: EMPTY,
       isAnyUncountedMatchSelected$: EMPTY,
+      matchSelections$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -321,6 +322,23 @@ describe('AutocountReviewPanelComponent', () => {
         { searchId: '_searchId_', className: 'match1', selected: true },
         { searchId: '_searchId_', className: 'match2', selected: true },
       ] as MatchSelection[]);
+    });
+
+    it('should not reset selected matches when the store already has selections for the current search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
+      autocountFacade.matchSelections$ = of([
+        { searchId: searchResult.searchId, className: 'match1', selected: false },
+      ] as MatchSelection[]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
+      ] as MatchExtended[]);
+
+      // Act
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
+
+      // Assert
+      expect(autocountFacade.updateSelectedMatches).not.toHaveBeenCalled();
     });
   });
 
@@ -1481,6 +1499,158 @@ describe('AutocountReviewPanelComponent', () => {
       component.reviewOnDrawing.emit();
 
       // Assert
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReviewInGrid', () => {
+    it('should emit reviewInGrid when called', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+
+    it('should persist layer and style changes to primary search before emitting reviewInGrid when layer and style differ from search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch search before emitting reviewInGrid when layer and style already match the search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+
+    it('should persist layer and style changes to sub-search before emitting reviewInGrid', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [{ searchId: 'sub-search-id' } as SearchResult],
+          } as SearchResult,
+        ])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'sub-search-id' });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith('search-id', 'sub-search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReviewOnDrawing', () => {
+    it('should emit reviewOnDrawing when called', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    it('should persist layer and style changes to primary search before emitting reviewOnDrawing when layer and style differ from search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch search before emitting reviewOnDrawing when layer and style already match the search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    it('should persist layer and style changes to sub-search before emitting reviewOnDrawing', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [{ searchId: 'sub-search-id' } as SearchResult],
+          } as SearchResult,
+        ])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'sub-search-id' });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith('search-id', 'sub-search-id', { layerId: 'layer-id', styleId: 'style-id' });
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
     });
   });
