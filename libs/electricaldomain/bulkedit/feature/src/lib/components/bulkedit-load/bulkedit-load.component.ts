@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditFacade, BulkEditGridOptions, DisplayableViewLoad, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import CustomStore from 'devextreme/data/custom_store';
@@ -22,6 +22,7 @@ export class BulkEditLoadComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
+  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
@@ -29,6 +30,9 @@ export class BulkEditLoadComponent implements OnInit {
   bulkLoadsSignal = this.bulkEditFacade.bulkLoadsSignal;
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
+
+  private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
+  private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
   private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
 
@@ -119,11 +123,32 @@ export class BulkEditLoadComponent implements OnInit {
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
           ? (load.loadType?.installedInLocationWhichRequiresAfdd ?? null)
           : null,
+        // Spread extra column values for this load row (keyed by column name)
+        ...(this.extraColumnsValuesSignal()?.[load.id ?? ''] ?? {}),
       };
     })
   );
 
-  readonly gridOptions: BulkEditGridOptions = {
+  /**
+   * Converts extra columns from the store into grid column definitions.
+   */
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => {
+    const extraCols = this.extraColumnsSignal();
+    if (!extraCols?.length) return [];
+    return extraCols.map(col => ({
+      dataField: col.dataField ?? col.colId ?? '',
+      caption: col.caption ?? col.dataField ?? '',
+      cssClass: 'column-header',
+      allowEditing: col.allowEditing ?? false,
+      allowFiltering: col.allowFiltering ?? true,
+      allowSorting: col.allowSorting ?? true,
+      width: col.width ?? 120,
+      minWidth: 80,
+      visibleIndex: col.visibleIndex ?? Number.MAX_SAFE_INTEGER,
+    }));
+  });
+
+  private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
      paging: {
       enabled: true,
@@ -354,8 +379,24 @@ export class BulkEditLoadComponent implements OnInit {
     ],
   };
 
+  /**
+   * Final grid options that merge the static base columns with dynamic extra columns.
+   * Recomputed whenever extra columns change in the store.
+   */
+  readonly gridOptions = computed<BulkEditGridOptions>(() => {
+    const extraCols = this.extraGridColumns();
+    const allColumns = [...this.baseGridOptions.columns, ...extraCols];
+    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
+    return {
+      ...this.baseGridOptions,
+      columns: allColumns,
+      width: totalWidth,
+    };
+  });
+
   constructor() {
     this.filterProvider.requestFilter('load');
+    this.extraInfoProvider.requestExtraInfo('load');
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
