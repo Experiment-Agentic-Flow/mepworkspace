@@ -6,6 +6,7 @@ import { Estimate } from "./estimate";
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemCalculatedValue, TotalsPageItemType } from "./totalspageitem";
 import { EstimatingEntity } from './estimating-entity';
 import { TypeId } from "./TypeId";
+import { Guid } from "guid-typescript";
 
 export enum TotalsPageRowItemType {
   Markup = 0,

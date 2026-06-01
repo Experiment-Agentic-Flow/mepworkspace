@@ -10,7 +10,7 @@ import { TranslocoService } from "@jsverse/transloco";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageRowItem } from "../../../data/totals-page-row-item";
+import { TotalsPageItemValueToTextMaps, TotalsPageRowItem } from "../../../data/totals-page-row-item";
 import { TotalsPageRowItemGroupRow } from "../../../data/totals-page-row-item-group-row";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
@@ -35,6 +35,7 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 import { EstimatingEntity } from '../../../data/estimating-entity';
 import { TakeoffCalculatorService } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { CategorizeFields } from "../../../data/categorize-fields";
+import { CostItemValueToTextMaps } from "../../../data/cost-item-value-to-text-maps";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed

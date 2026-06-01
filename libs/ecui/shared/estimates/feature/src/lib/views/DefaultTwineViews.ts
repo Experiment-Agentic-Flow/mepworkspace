@@ -8,7 +8,7 @@ import { WbsType } from '../data/WbsType';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageRowItem } from "../data/totals-page-row-item";
+import { TotalsPageRowItem, TotalsPageRowItemType } from "../data/totals-page-row-item";
 import { TypeId } from "../data/TypeId";
 import { TotalsPageItemCalculatedValue } from "../data/totalspageitem";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
