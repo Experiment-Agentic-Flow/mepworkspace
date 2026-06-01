@@ -4,15 +4,15 @@
       #dataGrid
       id="files-generation-grid"
       class="files-generation-grid"
-      [dataSource]="files()"
       noDataText="No results found"
+      [dataSource]="files()"
       [showBorders]="true"
       [scrolling]="{
         useNative: false,
         showScrollbar: 'onHover',
         rowRenderingMode: 'virtual',
       }"
-      (onContentReady)="updateFilterAppliedState()"
+      (onContentReady)="updateFilterSortingAppliedState()"
     >
       <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
       <dxo-data-grid-header-filter
@@ -20,6 +20,7 @@
         [allowSearch]="true"
         [allowSelectAll]="false"
         height="345"
+        width="250"
       ></dxo-data-grid-header-filter>
 
       <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
@@ -30,23 +31,26 @@
         alignment="left"
         [minWidth]="400"
         [allowSorting]="true"
-        [allowFiltering]="false"
-      ></dxi-data-grid-column>
+      >
+        <dxo-header-filter width="395"></dxo-header-filter>
+      </dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="status"
         caption="Status"
         alignment="left"
         [minWidth]="145"
-        [allowSorting]="false"
-        [allowFiltering]="false"
+        [allowSorting]="true"
         cellTemplate="statusTemplate"
-      ></dxi-data-grid-column>
+      >
+        <dxo-header-filter [dataSource]="gridFiltersConfig.status"></dxo-header-filter>
+      </dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="changes"
         caption="Changes"
         alignment="left"
-        [minWidth]="145"
-        [allowSorting]="false"
+        [minWidth]="170"
+        [allowSorting]="true"
+        [calculateSortValue]="sortByChanges"
         cellTemplate="changesTemplate"
       >
         <dxo-header-filter [dataSource]="gridFiltersConfig.changes"></dxo-header-filter>
@@ -73,6 +77,7 @@
         [minWidth]="100"
         [allowSorting]="true"
         [allowFiltering]="false"
+        [calculateSortValue]="sortByPage"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="manufacturerName"
@@ -93,6 +98,13 @@
         caption="TSC Zone"
         alignment="left"
         [minWidth]="150"
+        [allowSorting]="true"
+      ></dxi-data-grid-column>
+      <dxi-data-grid-column
+        dataField="createdAt"
+        caption="Creation Date"
+        alignment="left"
+        [minWidth]="185"
         [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
@@ -122,15 +134,14 @@
         caption="Created By"
         alignment="left"
         [minWidth]="175"
-        [allowSorting]="false"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeDate"
         caption="Merge Date"
         alignment="left"
-        [minWidth]="175"
+        [minWidth]="185"
         [allowSorting]="true"
-        cellTemplate="mergeDateTemplate"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeCount"
@@ -239,11 +250,7 @@
           }
         }
       </div>
-
-      <div *dxTemplate="let cell of 'mergeDateTemplate'">
-        <span>{{ cell.value | date: 'LLL d y hh:mm a' | uppercase }}</span>
-      </div>
     </dx-data-grid>
   </div>
-  <mep-grid-pager #pager [items]="files()" />
+  <mep-grid-pager #pager [items]="files()" [grid]="dataGrid" />
 </div>

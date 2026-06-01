@@ -25,7 +25,7 @@ describe('CostTypeRowComponent', () => {
   let fixture: ComponentFixture<CostTypeRowComponent>;
   let costTypeService: CosttypeService;
   let allCostTypes: EditingCostTypeRow[] = [];
-  const allCostTypeDtos: CostTypeDto[] = [];
+  let allCostTypeDtos: CostTypeDto[] = [];
   let newCostType: EditingCostTypeRow;
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
@@ -97,6 +97,9 @@ describe('CostTypeRowComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    allCostTypeDtos = [];
+
     fixture = TestBed.createComponent(CostTypeRowComponent);
     component = fixture.componentInstance;
     costTypeService = TestBed.inject(CosttypeService);
@@ -286,7 +289,7 @@ describe('CostTypeRowComponent', () => {
   });
 
   describe('onMoreMenuItem', () => {
-    it('should perform delete ct check', () => {
+    it('should emit newRowDelete and hasError when deleting a new cost type, and call deleteCostType for existing cost type', () => {
       //new ct delete
       component.setCostType = newCostType;
       jest.spyOn(component.newRowDelete, 'emit');
@@ -295,8 +298,8 @@ describe('CostTypeRowComponent', () => {
       expect(component.newRowDelete.emit).not.toHaveBeenCalled();
       component.onMoreMenuItem(MoreKeys.Delete);
       expect(component.isDisabled).toBeFalsy();
-      expect(component.newRowDelete.emit).toHaveBeenCalled();
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
+      expect(component.newRowDelete.emit).toHaveBeenCalledWith(newCostType);
+      expect(hasErrorEmitSpy).toHaveBeenCalledWith(false);
 
       // existing ct delete
       component.setCostType = allCostTypes[0];
@@ -304,11 +307,18 @@ describe('CostTypeRowComponent', () => {
       jest.spyOn(costTypeFacade, 'deleteCostType');
       component.onMoreMenuItem(MoreKeys.Delete);
       expect(component.costType.pendingDelete).toBeTruthy();
-      expect(costTypeFacade.deleteCostType).toHaveBeenCalled();
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
+      expect(costTypeFacade.deleteCostType).toHaveBeenCalledWith(allCostTypes[0].costType.id);
+      expect(hasErrorEmitSpy).toHaveBeenCalledWith(false);
 
       component.costType.pendingDelete = true;
       expect(component.isDisabled).toBeTruthy();
+    });
+
+    it('should emit the costType id when duplicate menu item is selected', () => {
+      component.setCostType = allCostTypes[0];
+      const duplicateSpy = jest.spyOn(component.duplicate, 'emit');
+      component.onMoreMenuItem(MoreKeys.Duplicate);
+      expect(duplicateSpy).toHaveBeenCalledWith(allCostTypes[0].costType.id);
     });
   });
 
@@ -364,7 +374,7 @@ describe('CostTypeRowComponent', () => {
       expect(newService).toHaveBeenCalled();
     });
 
-    it('else part for error', () => {
+    it('should handle service error when getExisitingCostTypeData fails for existing cost type', () => {
       component.costType = new EditingCostTypeRow();
       component.costType.costType = new CostTypeVM();
       const template = allCostTypeDtos.find(x => x.id === '1');
@@ -379,7 +389,7 @@ describe('CostTypeRowComponent', () => {
       expect(newService).toHaveBeenCalled();
     });
 
-    it('save or update', () => {
+    it('should call createCostType facade when saving a new cost type with no existing match', () => {
       component.costType = new EditingCostTypeRow();
       component.costType.costType = new CostTypeVM();
       const template = allCostTypeDtos.find(x => x.id === '1');
@@ -402,7 +412,7 @@ describe('CostTypeRowComponent', () => {
       expect(restoreFacade).not.toHaveBeenCalled();
     });
 
-    it('save or update part-2', () => {
+    it('should skip save when isCreateSave is true, and emit newRowDelete on error', () => {
       component.costType = new EditingCostTypeRow();
       component.costType.costType = new CostTypeVM();
       component.costType.isCreateSave = true;
@@ -473,7 +483,7 @@ describe('CostTypeRowComponent', () => {
   });
 
   describe('applyChanges', () => {
-    it('applyChanges - Update CT', () => {
+    it('should call editCostType on facade with costTypeDto and patch when applying changes to an existing cost type', () => {
       component.allCostTypes = allCostTypes;
       const facadeStub = TestBed.inject(CosttypesFacade);
       component.costType.nameLogic.value = 'test';
@@ -486,11 +496,11 @@ describe('CostTypeRowComponent', () => {
 
       const updateCostTypeSpy = jest.spyOn(facadeStub, 'editCostType');
       component.applyChanges();
-      expect(updateCostTypeSpy).toHaveBeenCalled();
+      expect(updateCostTypeSpy).toHaveBeenCalledWith(expect.objectContaining({ id: allCostTypeDtos[1].id }), expect.anything());
 
       component.costType.originalCostTypeTemplate = template;
       component.applyChanges();
-      expect(updateCostTypeSpy).toHaveBeenCalled();
+      expect(updateCostTypeSpy).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -517,14 +527,42 @@ describe('CostTypeRowComponent', () => {
   });
 
   describe('moreMenuItemsToDisplay', () => {
-    it('moreMenuItemsToDisplay', () => {
+    it('should return empty array when moreMenuItems is null', () => {
       component.moreMenuItems = null;
       expect(component.moreMenuItemsToDisplay).toEqual([]);
+    });
+
+    it('should include duplicate and delete entries when costType can be duplicated and multiple cost types exist', () => {
+      const deleteItem = new DropdownItem('delete');
+      deleteItem.key = MoreKeys.Delete;
+      const duplicateItem = new DropdownItem('duplicate');
+      duplicateItem.key = MoreKeys.Duplicate;
+      component.moreMenuItems = [deleteItem, duplicateItem];
+
+      // component.costType is allCostTypes[1] from beforeEach: id='2', not new, no error, not pending delete
+      component.costType.pendingDelete = false;
+
+      const result = component.moreMenuItemsToDisplay;
+      expect(result.some(i => i.key === MoreKeys.Duplicate)).toBeTruthy();
+      expect(result.some(i => i.key === MoreKeys.Delete)).toBeTruthy();
+    });
+
+    it('should not include duplicate entry when costType pendingDelete is true', () => {
+      const deleteItem = new DropdownItem('delete');
+      deleteItem.key = MoreKeys.Delete;
+      const duplicateItem = new DropdownItem('duplicate');
+      duplicateItem.key = MoreKeys.Duplicate;
+      component.moreMenuItems = [deleteItem, duplicateItem];
+
+      component.costType.pendingDelete = true;
+
+      const result = component.moreMenuItemsToDisplay;
+      expect(result.some(i => i.key === MoreKeys.Duplicate)).toBeFalsy();
     });
   });
 
   describe('ngOnInit', () => {
-    it('Should test call on ngOnInit - updateError$ 424', () => {
+    it('should call clearCostTypeEditError and update costTypeTemplate when updateError$ emits a 424 status error matching the current cost type', () => {
       component.costType = new EditingCostTypeRow();
       component.costType.costType = new CostTypeVM();
       component.costType.costType.id = '1';
@@ -541,9 +579,10 @@ describe('CostTypeRowComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled();
+      expect(component.costType.costTypeTemplate).toBe(CostTypeTemplates.matchTemplate(error.costType));
     });
 
-    it('Should test call on ngOnInit - updateError$', () => {
+    it('should call clearCostTypeEditError but not update costTypeTemplate when updateError$ emits a non-424 status error', () => {
       component.costType = new EditingCostTypeRow();
       component.costType.costType = new CostTypeVM();
       component.costType.costType.id = '1';

@@ -8,7 +8,7 @@ import { FocusHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
-import { LabEqRateTable } from '../labeqratetable-viewrec-manager';
+import { LabEqRateTable } from '../lab-eq-rate-table';
 import { LabEqRateTableInfoComponent } from './labeq-rate-table-info-component';
 
 describe('LabEqRateTableInfoComponent', () => {
@@ -43,6 +43,7 @@ describe('LabEqRateTableInfoComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(LabEqRateTableInfoComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -80,7 +81,7 @@ describe('LabEqRateTableInfoComponent', () => {
       expect(component.multiplierLogic.value).toEqual(component.labEqRateTable.multiplier.toString());
       expect(component.labEqRateTable).toBeDefined();
       expect(component.labEqRateTable.currency).toEqual(component.currencyLogic.value);
-      expect(component.labEqRateTable.notes).toBeDefined();
+      expect(component.labEqRateTable.notes).toEqual("");
     });
   });
 
@@ -122,10 +123,7 @@ describe('LabEqRateTableInfoComponent', () => {
       component.changeRateTableName();
 
       expect(component.labEqRateTable.name).toBe("new name");
-      // TODO fix: Random failure
-      // Error: Expected Date(Wed Mar 01 2023 12:34:23 GMT+0530 (India Standard Time)) to equal Date(Wed Mar 01 2023 12:34:23 GMT+0530 (India Standard Time)).
-      //expect(component.labEqRateTable.labEqRateTableDto.lastModified).toEqual(new Date());
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.labEqRateTable.labEqRateTableDto.id, component.labEqRateTable.labEqRateTableDto.name);
     });
   });
 
@@ -148,7 +146,7 @@ describe('LabEqRateTableInfoComponent', () => {
       component.onRateTableMultiplierChange();
 
       expect(component.labEqRateTable.multiplier).toEqual(10);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.labEqRateTable);
     });
   });
 });

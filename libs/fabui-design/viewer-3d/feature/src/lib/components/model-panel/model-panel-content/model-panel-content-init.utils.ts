@@ -31,6 +31,7 @@ interface AssemblySubscriptionContext {
   allWorkPackages: WritableSignal<IFabItem[]>;
   workPackageLoading: WritableSignal<boolean>;
   workPackageError: WritableSignal<string | null>;
+  fabricationDataInitialized: WritableSignal<boolean>;
   resetCreateForm: () => void;
   hideCreateForm: () => void;
 }
@@ -65,6 +66,7 @@ export interface ModelPanelSubscriptionsContext {
   allWorkPackages: WritableSignal<IFabItem[]>;
   workPackageLoading: WritableSignal<boolean>;
   workPackageError: WritableSignal<string | null>;
+  fabricationDataInitialized: WritableSignal<boolean>;
   showCreateForm: WritableSignal<boolean>;
   tcProjects: WritableSignal<Project[]>;
   selectedProject: WritableSignal<Project | null>;
@@ -244,6 +246,10 @@ export function wireAssemblyFacadeSubscriptions(context: AssemblySubscriptionCon
     .pipe(takeUntilDestroyed())
     .subscribe((error) => context.workPackageError.set(error));
 
+  context.assemblyFacade.fabricationDataInitialized$
+    .pipe(takeUntilDestroyed())
+    .subscribe((init) => context.fabricationDataInitialized.set(init));
+
   context.assemblyFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
     context.resetCreateForm();
     context.hideCreateForm();
@@ -320,6 +326,7 @@ export function wireModelPanelSubscriptions(context: ModelPanelSubscriptionsCont
     allWorkPackages: context.allWorkPackages,
     workPackageLoading: context.workPackageLoading,
     workPackageError: context.workPackageError,
+    fabricationDataInitialized: context.fabricationDataInitialized,
     resetCreateForm: () => context.resetCreateForm(),
     hideCreateForm: () => context.showCreateForm.set(false),
   });

@@ -1,3 +1,3 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-@import './devextreme-overrides.scss';
+@use './devextreme-overrides.scss' as *;

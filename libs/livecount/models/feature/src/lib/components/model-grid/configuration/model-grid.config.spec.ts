@@ -24,6 +24,9 @@ describe('ModelGridConfig', () => {
     version: {
       dataField: 'version',
     },
+    versionIcon: {
+      dataField: 'newestAvailableVersion',
+    },
     status: {
       dataField: 'status',
     },
@@ -60,7 +63,7 @@ describe('ModelGridConfig', () => {
   });
 
   it('should provide the right columns when model versions feature flag is enabled', () => {
-    const dataFields = ['', 'thumbnailPath', 'name', 'version', 'status', 'createdDate','previousVersions'];
+    const dataFields = ['', 'thumbnailPath', 'name', 'version', 'newestAvailableVersion', 'status', 'createdDate','previousVersions'];
     const config = TestBed.inject(ModelGridConfig);
 
     expect(featureFlagsApiStub.getFlagStatus).toHaveBeenCalledWith('LC_3DQTO_ModelVersions');
@@ -102,5 +105,15 @@ describe('ModelGridConfig', () => {
     const config = TestBed.inject(ModelGridConfig);
     expect(config.options).toBeDefined();
     expect(config.options.stateStoring.storageKey).toEqual('models-grid-user-state-1');
+  });
+
+  it('should use localStorage type for stateStoring', () => {
+    const config = TestBed.inject(ModelGridConfig);
+    expect(config.options.stateStoring.type).toEqual('localStorage');
+  });
+
+  it('should have stateStoring enabled', () => {
+    const config = TestBed.inject(ModelGridConfig);
+    expect(config.options.stateStoring.enabled).toEqual(true);
   });
 });

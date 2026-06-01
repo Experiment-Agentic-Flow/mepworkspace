@@ -197,6 +197,50 @@ function collectEntityIdsFromChildren(
   }
 }
 
+/**
+ * Stamps `assemblyId` onto each BOM part by cross-referencing its viewer entity ID
+ * against the assembly children hierarchy, mirroring the WP enrichment above.
+ */
+export function enrichBomPartsWithAssemblies(
+  parts: ModelPanelBomPart[],
+  assemblies: IFabItem[],
+  uniqueIdToEntityId: ReadonlyMap<string, number>,
+): ModelPanelBomPart[] {
+  if (assemblies.length === 0 || uniqueIdToEntityId.size === 0) {
+    return parts;
+  }
+
+  const entityIdToAssyId = new Map<number, string>();
+  for (const assy of assemblies) {
+    collectEntityIdsFromChildren(assy.children, assy.id, entityIdToAssyId);
+    if (assy.itemIds) {
+      for (const eid of assy.itemIds) {
+        const dashIdx = eid.lastIndexOf('-');
+        if (dashIdx >= 0) {
+          const num = Number(eid.substring(dashIdx + 1));
+          if (!isNaN(num)) entityIdToAssyId.set(num, assy.id);
+        }
+      }
+    }
+  }
+  if (entityIdToAssyId.size === 0) return parts;
+
+  return parts.map((part) => {
+    if (part.assemblyId) return part;
+    const ids = part.revitElementIds;
+    if (!ids?.length) return part;
+    for (const uid of ids) {
+      const entityId = uid ? uniqueIdToEntityId.get(uid) : undefined;
+      if (entityId === undefined) continue;
+      const assyId = entityIdToAssyId.get(entityId);
+      if (assyId) {
+        return { ...part, assemblyId: assyId };
+      }
+    }
+    return part;
+  });
+}
+
 export function workPackagesToFabItems(workPackages: WorkPackage[]): IFabItem[] {
   return workPackages.map(
     (wp): IFabItem => ({

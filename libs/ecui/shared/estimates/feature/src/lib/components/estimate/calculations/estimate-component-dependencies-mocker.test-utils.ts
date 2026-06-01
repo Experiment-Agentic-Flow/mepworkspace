@@ -46,12 +46,10 @@ import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
-import {
-  Estimate,
-  EstimateItem,
-  ItemExplorerComponent,
-  SharedEstimatesFeatureModule,
-} from '@hcworkspace/ecui/shared/estimates/feature';
+import { SharedEstimatesFeatureModule } from '../../../shared-estimates-feature.module';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem } from '../../../data/estimate-item';
+import { ItemExplorerComponent } from '../../item-explorer/item-explorer.component';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import {
   UnitRepository,
@@ -108,8 +106,8 @@ import { EstimateLoadData } from './estimate-load-data.test-utils';
 import { unitOfMeasureAndMetadata } from './default-units.test-utils';
 
 export async function setupEstimateComponentMocksBeforeEachAsync() {
-  const unitServiceMock = jasmine.createSpyObj<UnitService>('UnitService', ['getUnitsMetaData']);
-  unitServiceMock.getUnitsMetaData.and.returnValue(of(unitOfMeasureAndMetadata));
+  const unitServiceMock = { getUnitsMetaData: jest.fn() } as jest.Mocked<UnitService>;
+  unitServiceMock.getUnitsMetaData.mockReturnValue(of(unitOfMeasureAndMetadata));
 
   const featureFlagsApiStub = {
     get featureFlagData$() {
@@ -118,7 +116,7 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
     get flagsLoaded$() {
       return of(true);
     },
-    getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
+    getFlagStatus: jest.fn().mockReturnValue(signal(false)),
   };
 
   const estimateServiceStub = <any>{
@@ -221,11 +219,11 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
 
   const multiWindowManager = {
     multiWindowMessage$: messageSubject.asObservable(),
-    registerAsListener: jasmine.createSpy('registerAsListener'),
-    isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
-    sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
-    promoteToParent: jasmine.createSpy('promoteToParent'),
-    unregister: jasmine.createSpy('unregister'),
+    registerAsListener: jest.fn(),
+    isAnyChildRegistered: jest.fn(),
+    sendMessageToChild: jest.fn(),
+    promoteToParent: jest.fn(),
+    unregister: jest.fn(),
   };
 
   let takeoffCalculatorService: TakeoffCalculatorService;
@@ -244,7 +242,8 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
     },
   } as unknown as Storage;
 
-  spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
+  jest.spyOn(window, 'localStorage', 'get').mockReturnValue(mockLocalStorage);
+  jest.spyOn(window, 'sessionStorage', 'get').mockReturnValue(mockLocalStorage);
 
   await TestBed.configureTestingModule({
     imports: [
@@ -334,26 +333,26 @@ export function loadEstimateFixture(estimateId: string, scenarioPath: string, co
 
   // Wire up service mocks from the loaded fixture data
   const costTypeService = TestBed.inject(CosttypeService);
-  spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of(data.costTypes));
+  jest.spyOn(costTypeService, 'getAllCostTypes').mockReturnValue(of(data.costTypes));
 
   const keyQuantityTypeService = TestBed.inject(KeyQuantityTypeService);
-  spyOn(keyQuantityTypeService, 'getAllKeyQuantityTypes').and.returnValue(of(data.keyQuantityTypes));
+  jest.spyOn(keyQuantityTypeService, 'getAllKeyQuantityTypes').mockReturnValue(of(data.keyQuantityTypes));
 
   const wbsTypeService = TestBed.inject(WbsTypeService);
-  spyOn(wbsTypeService, 'getWbsTypes').and.returnValue(of(data.wbsTypeDtos));
+  jest.spyOn(wbsTypeService, 'getWbsTypes').mockReturnValue(of(data.wbsTypeDtos));
 
   const wbsItemService = TestBed.inject(WbsService);
-  spyOn(wbsItemService, 'getWbsItems').and.returnValue(of(data.wbsItemDtos));
-  spyOn(wbsItemService, 'getAllWbsEstimateIntersects').and.returnValue(of(data.wbsEstimateIntersects));
+  jest.spyOn(wbsItemService, 'getWbsItems').mockReturnValue(of(data.wbsItemDtos));
+  jest.spyOn(wbsItemService, 'getAllWbsEstimateIntersects').mockReturnValue(of(data.wbsEstimateIntersects));
 
   const estimateItemService = TestBed.inject(EstimateItemService);
-  spyOn(estimateItemService, 'getByEstimateId').and.returnValue(of(data.estimateItems));
+  jest.spyOn(estimateItemService, 'getByEstimateId').mockReturnValue(of(data.estimateItems));
 
   const estimateTotalsService = TestBed.inject(EstimateTotalsService);
-  spyOn(estimateTotalsService, 'getEstimateTotalsByEstimateId').and.returnValue(of(data.estimateTotals));
+  jest.spyOn(estimateTotalsService, 'getEstimateTotalsByEstimateId').mockReturnValue(of(data.estimateTotals));
 
   const labEqDataLoader = TestBed.inject(LabEqDataLoader);
-  spyOn(labEqDataLoader, 'loadAll').and.returnValue(of(data.labEqAllData));
+  jest.spyOn(labEqDataLoader, 'loadAll').mockReturnValue(of(data.labEqAllData));
 
   // Set the estimate instance with the ID present in the fixture
   component.estimate = new Estimate(estimateId, estimateId);

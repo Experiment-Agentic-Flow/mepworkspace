@@ -1,5 +1,8 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
-import { Observable, of, delay, map } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { combineLatest, Observable, of, delay, map } from 'rxjs';
+import { catchError, concatMap, filter, take, timeout } from 'rxjs/operators';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import {
   WorkPackage,
@@ -12,11 +15,13 @@ import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
 import {
   appendRuntimeFabricationForModel,
+  computeVisiblePrototypeCorsaIdsForMocks,
   corsaProjectIdForTrimble,
   IFabItem,
   MODEL_WP_SEED,
+  MOCK_TRIMBLE_GATE_MS,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { getProjectById, MOCK_PROJECTS } from '../mock-data/work-packages.mock';
+import { MOCK_PROJECTS } from '../mock-data/work-packages.mock';
 import { ShopStructureService } from './shop-structure.service';
 import { mapFabItemToWorkPackage } from '../utils/map-fab-item-to-work-package';
 
@@ -129,6 +134,7 @@ const PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG = 'pipe-shop';
 })
 export class WorkPackagesService {
   private shopStructure = inject(ShopStructureService);
+  private projectsFacade = inject(ProjectsFacade);
 
   private static buildInitialWorkPackagesFromRegistry(): WorkPackage[] {
     const list: WorkPackage[] = [];
@@ -147,9 +153,54 @@ export class WorkPackagesService {
   // Internal state using signals for reactivity
   private workPackagesSignal = signal<WorkPackage[]>([]);
 
+  /**
+   * After Trimble Connect user projects load (or degradation), restricts prototype mocks to Corsa projects
+   * the user may access — same IDs as Corsa sandbox project search.
+   */
+  private readonly visiblePrototypeProjectIds = signal<ReadonlySet<string> | undefined>(undefined);
+
   constructor() {
     const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
     this.workPackagesSignal.set(this.applyPrototypeAutoReleasedPipeShop(raw));
+
+    this.projectsFacade.loadCustomerProjects();
+
+    combineLatest([this.projectsFacade.allUserProjects$, this.projectsFacade.isLoaded$])
+      .pipe(
+        filter(([, loaded]) => loaded),
+        take(1),
+        timeout({ first: MOCK_TRIMBLE_GATE_MS }),
+        map(([accessibleTcProjects]) =>
+          computeVisiblePrototypeCorsaIdsForMocks(accessibleTcProjects)
+        ),
+        catchError(() => of(computeVisiblePrototypeCorsaIdsForMocks(undefined)))
+      )
+      .subscribe((ids) => {
+        this.visiblePrototypeProjectIds.set(ids);
+        this.projectsSignal.set(MOCK_PROJECTS.filter((p) => ids.has(p.id)));
+      });
+  }
+
+  /** Work packages belonging to Corsa prototype projects the current Trimble identity may access */
+  private gatedPackagesSnapshot(): WorkPackage[] {
+    const ids = this.visiblePrototypeProjectIds();
+    const all = this.workPackagesSignal();
+    if (ids === undefined) {
+      return [];
+    }
+    return all.filter((wp) => ids.has(wp.projectId));
+  }
+
+  private getVisibleProjectIds$(): Observable<ReadonlySet<string>> {
+    const current = this.visiblePrototypeProjectIds();
+    if (current !== undefined) {
+      return of(current);
+    }
+
+    return toObservable(this.visiblePrototypeProjectIds).pipe(
+      filter((ids): ids is ReadonlySet<string> => ids !== undefined),
+      take(1)
+    );
   }
 
   /**
@@ -175,23 +226,22 @@ export class WorkPackagesService {
         isReleasedToShop: true,
         releasedAt: now,
         releasedBy: 'Prototype',
-        status: wp.status === 'Draft' ? 'Ready' : wp.status,
         workAreaSlugs,
         workshopAssignments,
       };
     });
   }
 
-  private projectsSignal = signal<Project[]>([...MOCK_PROJECTS]);
+  private projectsSignal = signal<Project[]>([]);
 
   // Public readonly signals
-  readonly workPackages = this.workPackagesSignal.asReadonly();
+  readonly workPackages = computed(() => this.gatedPackagesSnapshot());
   readonly projects = this.projectsSignal.asReadonly();
   /** Workshops from the centralized shop structure */
   readonly workshops = this.shopStructure.workshops;
 
   // Computed signals for quick access
-  readonly workPackageCount = computed(() => this.workPackagesSignal().length);
+  readonly workPackageCount = computed(() => this.workPackages().length);
 
   /**
    * Scan existing packageIds for a given prefix and return the next number + padding.
@@ -262,16 +312,19 @@ export class WorkPackagesService {
    * Get all work packages with optional filtering
    */
   getWorkPackages(filter?: WorkPackageFilter): Observable<WorkPackage[]> {
-    let packages = [...this.workPackagesSignal()];
+    return this.getVisibleProjectIds$().pipe(
+      concatMap(() => {
+        let packages = [...this.gatedPackagesSnapshot()];
 
-    if (filter) {
-      packages = this.applyFilters(packages, filter);
-    }
+        if (filter) {
+          packages = this.applyFilters(packages, filter);
+        }
 
-    // Sort by priority
-    packages.sort((a, b) => a.priority - b.priority);
+        packages.sort((a, b) => a.priority - b.priority);
 
-    return this.simulateDelay(packages);
+        return this.simulateDelay(packages);
+      })
+    );
   }
 
   /**
@@ -281,49 +334,62 @@ export class WorkPackagesService {
     filter?: WorkPackageFilter,
     pagination?: PaginationOptions
   ): Observable<SearchResponse<WorkPackage>> {
-    let packages = [...this.workPackagesSignal()];
+    return this.getVisibleProjectIds$().pipe(
+      concatMap(() => {
+        let packages = [...this.gatedPackagesSnapshot()];
 
-    if (filter) {
-      packages = this.applyFilters(packages, filter);
-    }
+        if (filter) {
+          packages = this.applyFilters(packages, filter);
+        }
 
-    packages.sort((a, b) => a.priority - b.priority);
+        packages.sort((a, b) => a.priority - b.priority);
 
-    const page = pagination?.page ?? 1;
-    const pageSize = pagination?.pageSize ?? 25;
-    const totalCount = packages.length;
-    const totalPages = Math.ceil(totalCount / pageSize);
-    const pageIndex = Math.max(0, page - 1);
+        const page = pagination?.page ?? 1;
+        const pageSize = pagination?.pageSize ?? 25;
+        const totalCount = packages.length;
+        const totalPages = Math.ceil(totalCount / pageSize);
+        const pageIndex = Math.max(0, page - 1);
 
-    const startIndex = pageIndex * pageSize;
-    const data = packages.slice(startIndex, startIndex + pageSize);
+        const startIndex = pageIndex * pageSize;
+        const data = packages.slice(startIndex, startIndex + pageSize);
 
-    return this.simulateDelay<SearchResponse<WorkPackage>>({
-      data,
-      pagination: {
-        pageIndex,
-        pageSize,
-        totalItems: totalCount,
-        totalPages,
-        hasPrevious: pageIndex > 0,
-        hasNext: pageIndex < totalPages - 1,
-      },
-    });
+        return this.simulateDelay<SearchResponse<WorkPackage>>({
+          data,
+          pagination: {
+            pageIndex,
+            pageSize,
+            totalItems: totalCount,
+            totalPages,
+            hasPrevious: pageIndex > 0,
+            hasNext: pageIndex < totalPages - 1,
+          },
+        });
+      })
+    );
   }
 
   /**
    * Get a single work package by ID
    */
   getWorkPackageById(id: string): Observable<WorkPackage | undefined> {
-    const wp = this.workPackagesSignal().find((p) => p.id === id);
-    return this.simulateDelay(wp);
+    return this.getVisibleProjectIds$().pipe(
+      concatMap((ids) => {
+        const wp = this.workPackagesSignal().find((p) => p.id === id);
+        if (!wp || !ids.has(wp.projectId)) {
+          return this.simulateDelay(undefined);
+        }
+        return this.simulateDelay(wp);
+      })
+    );
   }
 
   /**
    * Get all projects
    */
   getProjects(): Observable<Project[]> {
-    return this.simulateDelay([...this.projectsSignal()]);
+    return this.getVisibleProjectIds$().pipe(
+      concatMap(() => this.simulateDelay([...this.projectsSignal()]))
+    );
   }
 
   /**

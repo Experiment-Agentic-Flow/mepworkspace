@@ -15,38 +15,19 @@ import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData, ViewInfoOperations } from '../../view/view-info';
-import {
-  BaseDropdown,
-  DropdownItem,
-  BsBaseItem
-} from '../../components/bs-dropdown/base-dropdown/base-dropdown';
+import { BaseDropdown } from '../../components/bs-dropdown/base-dropdown/base-dropdown';
+import { DropdownItem } from '../../components/bs-dropdown/base-dropdown/dropdown-item';
 import { SearchComponent } from '../../components/search/search.component';
+import { ViewSection } from './view-section';
+import { ViewItem } from './view-item';
 import { MoreKeys } from '../../components/more-menu/more-menu.component';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserAppSettingManager } from '../../user-appsettings/user-appsettings-manager';
 import { UserAppSettingsViews, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 import { SearchComponent as SearchComponent_1 } from '../search/search.component';
-
-export class ViewSection {
-  viewType: ViewInfoType;
-  title: string;
-  items: ViewItem[] = [];
-  isExpanded = false;
-
-  hovering = false;
-  focused = false;
-  get backColor(): string {
-    return this.isExpanded || (!this.focused && !this.hovering) ? 'white' : '#e2e2e7';
-  }
-}
-
-export class ViewItem extends BsBaseItem {
-  viewInfoType: string;
-  viewInfoKey: string;
-}
 
 @Component({
   selector: 'view-manager',

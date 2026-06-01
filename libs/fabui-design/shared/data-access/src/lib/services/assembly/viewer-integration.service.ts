@@ -2167,7 +2167,7 @@ export class ViewerIntegrationService {
    * **Tarball / direct `web3d-viewer`:** this is passed on `{ models, tightness }` (see `zoomToElements`).
    * **Federated iframe:** zoom uses `iframeBridge.fitToSelection()` only; this constant does not apply there.
    */
-  private static readonly ZOOM_TO_ELEMENTS_TIGHTNESS = 2.35;
+  private static readonly ZOOM_TO_ELEMENTS_TIGHTNESS = 1.15;
 
   /**
    * Zoom to elements (fit camera to view).

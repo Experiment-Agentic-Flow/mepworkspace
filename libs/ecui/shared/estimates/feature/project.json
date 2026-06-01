@@ -16,11 +16,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/estimates/feature/src/test.ts",
-        "tsConfig": "libs/ecui/shared/estimates/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/estimates/feature/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/estimates/feature/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/estimates/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-estimates-feature"]
     }

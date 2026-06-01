@@ -85,7 +85,7 @@ import {
   TitleBarMode,
   TitleBarService,
 } from '@hcworkspace/ecui/ui-common';
-import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
+import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filter-values-provider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -124,18 +124,18 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/Estimate';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
-import { TotalsPageItem, TotalsPageItemCalculatedValue } from '../../data/totalspageitem';
+import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/estimate';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/estimate-item';
+import { TotalsPageItem } from '../../data/totalspageitem';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
 import { ViewInfoLoader } from '../../views/view-info-loader';
-import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totals-page-row-item';
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
-import { EstimateDataAccess } from '../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../services/estimate-data-access';
 import { EstimateViewRecManager } from '../../data/EstimateViewRecManager';
-import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 
 import { TypeId } from '../../data/TypeId';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
@@ -168,7 +168,7 @@ import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.c
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
 import { RepriceComponent } from '../reprice/reprice.component';
-import { RepriceDetails } from '../reprice/helpers/RepriceEstimateItem';
+import { RepriceDetails } from '../reprice/helpers/reprice-details';
 import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
@@ -209,7 +209,7 @@ import {
   LabEqDataLoader,
   LabEqAllData,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { CostItem } from '../../data/CostItem';
+import { CostItem } from '../../data/cost-item';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 

@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import {
@@ -25,7 +25,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
   let stateService: TakeoffFavoritesFeatureStateServiceInterface;
   let libraryTakeoffFacade: LibraryTakeoffFacade;
   let assemblyTakeoffFacade: AssemblyTakeoffFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(() => {
     stateService = MockService(TakeoffFavoritesFeatureStateServiceInterface, {
@@ -34,7 +34,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
     libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
     assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffFinished$: EMPTY
     });
 
@@ -55,7 +55,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: LibraryTakeoffFacade, useValue: libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useValue: assemblyTakeoffFacade },
         { provide: TakeoffFavoritesFeatureStateServiceInterface, useValue: stateService },
@@ -154,7 +154,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
       it('should hide the takeoff panel after takeoff is finished', () => {
         const takeoffFinishedSubject = new Subject<void>();
-        coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+        coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
         fixture.componentInstance.showLibraryItemPanel = true;
         fixture.detectChanges();
@@ -222,7 +222,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
         it('should hide the assembly takeoff panel after takeoff has finished', () => {
           const takeoffFinishedSubject = new Subject<void>();
-          coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+          coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
           fixture.componentInstance.showAssemblyPanel = true;
           fixture.detectChanges();

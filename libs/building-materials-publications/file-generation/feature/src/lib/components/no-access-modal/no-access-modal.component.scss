@@ -1,0 +1,60 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep .no-access-modal {
+  .modus-wc-modal-box {
+    min-width: 648px;
+    height: 580px;
+    padding: 90px;
+    border-radius: 40px;
+    background-color: $col_neutral_white;
+    background-image: radial-gradient(
+        circle at top left,
+        rgba(245, 223, 238, 1) 0%,
+        rgba(245, 241, 251, 1) 38%,
+        transparent 50%
+      ),
+      radial-gradient(circle at top right, rgba(155, 144, 251, 1) 0%, rgba(220, 237, 249, 1) 38%, transparent 50%);
+
+    .modus-wc-modal-content {
+      div[slot='content'] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        height: 100%;
+
+        .logo {
+          height: 100%;
+          margin-bottom: -28px;
+        }
+
+        .title {
+          font-size: $font-size-24;
+          font-weight: $font-weight-bold;
+          margin: 0;
+          text-align: center;
+        }
+
+        .message {
+          font-size: $font-size-20;
+          font-weight: $font-weight-regular;
+          margin: 0;
+          text-align: center;
+        }
+
+        .account-info {
+          text-align: center;
+          font-size: $font-size-16;
+
+          .email {
+            font-size: $font-size-18;
+            font-weight: $font-weight-semi_bold;
+            text-align: center;
+          }
+        }
+      }
+    }
+  }
+}

@@ -14,7 +14,8 @@
         "no": "Nein",
         "save": "Speichern",
         "cancel": "Abbrechen",
-        "loadingEditor": "Editor wird geladen..."
+        "loadingEditor": "Editor wird geladen...",
+        "auto": "Automatisch"
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -24,7 +25,10 @@
             "protectedComponentName": "Name der geschützten Komponente",
             "ocpd": "OCPD",
             "rcd": "RCD",
-            "afdd": "AFDD"
+            "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD Erdschluss-Selektivität",
+      "rcdEarthFaultSelectivity": "RCD Erdschluss-Selektivität",
+      "afddEarthFaultSelectivity": "AFDD Erdschluss-Selektivität"
         }
     },
     "cable": {
@@ -70,7 +74,6 @@
         "cpc": {
             "cpc": "Schutzleiter",
             "separate": "Separat",
-            "auto": "Automatisch",
             "integral": "Integriert",
             "armoured": "Panzerung",
             "earth": "Erdleiter",
@@ -103,8 +106,7 @@
             "air": "Luft"
         },
         "thermalInsulation": {
-            "manual": "Manuell",
-            "auto": "Automatisch"
+            "manual": "Manuell"
         },
         "designAllowance": {
             "label": "Auslegungstoleranz",
@@ -124,6 +126,36 @@
             "compliant": "Konform",
             "nonCompliant": "Nicht konform",
             "compliantWithWarning": "Konform (Warnung: 30 mA Fehlerstromschutzschalter ist erforderlich)"
+        }
+    },
+    "load": {
+        "emptyState": "Keine Lasten für dieses Projekt gefunden.",
+        "loadingState": "Lade Lasten...",
+        "columns": {
+            "name": "Name",
+            "description": "Beschreibung",
+            "loadType": "Lasttyp",
+            "isDomesticLighting": "Haushaltsbeleuchtung",
+            "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
+            "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
+            "socketUsedUnderSupervision": "Steckdose unter Aufsicht",
+            "socketIsForSpecificEquipment": "Steckdose für spezielle Geräte",
+            "installedInLocationWhichRequiresAfdd": "Erfordert AFDD-Standort",
+            "lengthToFirstFitting": "Länge bis zur ersten Armatur (m)",
+            "designCurrent": "Bemessungsstrom (A)",
+            "powerFactor": "Leistungsfaktor",
+            "thirdHarmonic": "Dritte Harmonische (%)",
+            "earthFaultValue": "Fehlerstrom-Auslöseschwelle",
+            "isDuty": "Betrieb / Bereitschaft",
+            "diversityFactor": "Diversitätsfaktor",
+            "connectionType": "Anschlusstyp",
+            "maxCableSize": "Maximale Kabelgröße (mm²)",
+            "useGlobalVoltageDropLimit": "Globale Spannungsabfallgrenze verwenden",
+            "voltageDropLimitPercentage": "Spannungsabfallgrenze (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Betrieb",
+            "standby": "Bereitschaft"
         }
     }
 }

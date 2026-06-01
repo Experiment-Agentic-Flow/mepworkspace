@@ -2,7 +2,10 @@
   <div class="grid-toolbar">
     <p class="comparison-summary-title">Comparison summary</p>
     <label class="changed-only-toggle">
-      <modus-wc-switch [value]="showChangedOnly()" (inputChange)="showChangedOnly.set(!showChangedOnly())"></modus-wc-switch>
+      <modus-wc-switch
+        [value]="showChangedOnly()"
+        (inputChange)="showChangedOnly.set(!showChangedOnly())"
+      ></modus-wc-switch>
       Changed columns only
     </label>
   </div>
@@ -19,6 +22,7 @@
       [columnAutoWidth]="true"
       [remoteOperations]="{ paging: true }"
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+      [loadPanel]="{ enabled: isFirstLoadDone() }"
       (onCellPrepared)="onCellPrepared($event)"
       (onRowClick)="onRowClick($event)"
       (onRowPrepared)="onRowPrepared($event)"
@@ -32,16 +36,23 @@
         cellTemplate="statusCellTemplate"
       ></dxi-data-grid-column>
 
-
       @for (col of visibleColumns(); track col.dataField) {
-        <dxi-data-grid-column [caption]="col.caption" [dataField]="col.dataField" cellTemplate="changedCellTemplate"></dxi-data-grid-column>
+        <dxi-data-grid-column
+          [caption]="col.caption"
+          [dataField]="col.dataField"
+          cellTemplate="changedCellTemplate"
+        ></dxi-data-grid-column>
       }
 
       <div *dxTemplate="let cell of 'changedCellTemplate'" class="changed-cell-template">
-        @if (cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)) {
+        @if (
+          cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)
+        ) {
           <span #cellRef class="changed-cell-value">{{ cell.value }}</span>
           <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
-            <div *dxTemplate="let data of 'content'">Changed: {{ cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value }}</div>
+            <div *dxTemplate="let data of 'content'">
+              Changed: {{ cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value }}
+            </div>
           </dx-tooltip>
         } @else {
           {{ cell.value }}
@@ -70,7 +81,7 @@
         }
       </span>
       <button class="panel-close-btn" (click)="onPanelClose()">
-        <modus-wc-icon name="close" decorative></modus-wc-icon>
+        <modus-wc-icon name="close" custom-class="close-icon" decorative></modus-wc-icon>
       </button>
     </div>
 
@@ -130,7 +141,7 @@
               >
             </modus-wc-tooltip>
           }
-          <modus-wc-icon name="arrow_next" size="xs" class="ml-auto"></modus-wc-icon>
+          <modus-wc-icon name="arrow_next" size="xs" class="ml-auto" custom-class="arrow-icon"></modus-wc-icon>
         </div>
 
         <div *dxTemplate="let cell of 'afterCellTemplate'">
