@@ -11,7 +11,6 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
-  StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
 import {
   HcuiProjectsFeatureModule,
@@ -205,7 +204,6 @@ import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hc
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
@@ -353,10 +351,6 @@ const providers: EnvironmentProviders | Provider = [
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
   }),
-  {
-    provide: McaaFeatureStateServiceInterface,
-    useExisting: McaaFeatureStateService,
-  },
   {
     provide: ProjectsHcuiFeatureStateServiceInterface,
     useExisting: ProjectsFeatureStateService,
