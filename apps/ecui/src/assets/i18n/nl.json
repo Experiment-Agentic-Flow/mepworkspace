@@ -1018,6 +1018,9 @@
   },
   "sortingPanel": {
     "chipPanelTitle": "nl - Sorting and Grouping:",
+    "disabledText": "nl - Adding Sorts to this View is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View has a fixed sort.  Select a different View that you can sort.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View does not support sorting.  Select a different View that you can sort.",
     "addSort": "nl - Add Sort",
     "noSortApplied": "nl - No Sorts applied",
     "messageToAddSort": "nl - Click 'Add Sort' to select the field you want to sort this View by.",
@@ -1032,14 +1035,14 @@
   "filteringPanel": {
     "chipPanelTitle": "nl - Filtering:",
     "disabledText": "nl - Adding Filters is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered.  Select a different View that you can filter.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "nl - Add Filter",
     "noFiltersApplied": "nl - No Filters applied",
     "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
     "placeholderToSelectField": "nl - Select a field to filter",
     "and": "nl - AND",
-    "or": "nl - OR",
-    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered",
-    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered"
+    "or": "nl - OR"
   },
   "printOptions": {
     "title": "nl - Print Options",

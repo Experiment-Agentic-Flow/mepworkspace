@@ -132,7 +132,7 @@ describe('ViewInfo', () => {
     it('conditionsMatch InSetOfValues', () => {
       let match: boolean;
       const vcin1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
-      const vcin2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+      const vcin2 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
       vcin1.criteria = ConditionCriteria.InSetOfValues;
       vcin2.criteria = ConditionCriteria.InSetOfValues;
 

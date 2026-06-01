@@ -101,9 +101,11 @@ export class ViewConditionInfo implements ConditionInfo {
     if (cond1.fieldDisplayName !== cond2.fieldDisplayName) {
       return false;
     }
+
     if (cond1.dataType !== cond2.dataType) {
       return false;
     }
+
     if (cond1.criteria !== cond2.criteria) {
       return false;
     }
@@ -126,6 +128,12 @@ export class ViewConditionInfo implements ConditionInfo {
 
     if (cond1.not !== cond2.not) {
       return false;
+    }
+
+    if (cond1.criteria === ConditionCriteria.InSetOfValues) {
+      if (JSON.stringify(cond1.setOfValues) !== JSON.stringify(cond2.setOfValues)) {
+        return false;
+      }
     }
 
     return true;
