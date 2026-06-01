@@ -152,7 +152,7 @@ describe('TotalsPageRowItem', () => {
     });
 
     it('should return true for isCostTypeTotal when type is CostType', () => {
-      subject.type = TotalsPageRowItemType.CostType;
+      subject.type = TotalsPageRowItemType.LedgerCostType;
 
       expect(subject.isCostTypeTotal).toBe(true);
       expect(subject.isMarkup).toBe(false);
@@ -616,23 +616,16 @@ describe('TotalsPageRowItem', () => {
       EstimateDataSource.buildMockEstimate(estimate);
     });
 
-    it('should include CostType rows and a Spacer when horizontal is false', () => {
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+    it('should include CostType rows and a Spacer', () => {
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
-      const costTypeRows = result.filter(r => r.type === TotalsPageRowItemType.CostType);
-      const spacerRows = result.filter(r => r.type === TotalsPageRowItemType.Spacer);
+      const costTypeRows = result.filter(r => r.type === TotalsPageRowItemType.LedgerCostType);
+      const spacerRows = result.filter(r => r.type === TotalsPageRowItemType.LedgerSpacer);
       expect(costTypeRows.length).toBeGreaterThan(0);
       expect(spacerRows.length).toBeGreaterThan(0);
       costTypeRows.forEach(row => {
         expect(row.costTypeCode).toBeTruthy();
       });
-    });
-
-    it('should not include CostType rows when horizontal is true', () => {
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, true);
-
-      const costTypeRows = result.filter(r => r.type === TotalsPageRowItemType.CostType);
-      expect(costTypeRows.length).toBe(0);
     });
 
     it('should include Subtotal row for active Subtotal item', () => {
@@ -641,7 +634,7 @@ describe('TotalsPageRowItem', () => {
       item.active = true;
       estimate.totalsPageItems.add(item);
 
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       const subtotalRow = result.find(r => r.type === TotalsPageRowItemType.Subtotal && r.id === 'sub-1');
       expect(subtotalRow).toBeDefined();
@@ -657,7 +650,7 @@ describe('TotalsPageRowItem', () => {
       item.active = true;
       estimate.totalsPageItems.add(item);
 
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       const markupRow = result.find(r => r.type === TotalsPageRowItemType.Markup && r.id === 'markup-1');
       expect(markupRow).toBeDefined();
@@ -673,14 +666,14 @@ describe('TotalsPageRowItem', () => {
       item.active = false;
       estimate.totalsPageItems.add(item);
 
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       const inactiveRow = result.find(r => r.id === 'inactive-sub');
       expect(inactiveRow).toBeUndefined();
     });
 
     it('should assign incrementing order values to generated rows', () => {
-      const result = TotalsPageRowItem.generateFromEstimate(estimate, false);
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
 
       for (let i = 1; i < result.length; i++) {
         expect(result[i].order).toBeGreaterThan(result[i - 1].order);
