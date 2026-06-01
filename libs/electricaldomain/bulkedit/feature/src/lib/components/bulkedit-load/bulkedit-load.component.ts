@@ -396,7 +396,7 @@ export class BulkEditLoadComponent implements OnInit {
 
   constructor() {
     this.filterProvider.requestFilter('load');
-    this.extraInfoProvider.requestExtraInfo('load');
+
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
@@ -404,6 +404,7 @@ export class BulkEditLoadComponent implements OnInit {
         this.loadBulkLoads();
       }
     });
+
   }
 
   ngOnInit(): void {

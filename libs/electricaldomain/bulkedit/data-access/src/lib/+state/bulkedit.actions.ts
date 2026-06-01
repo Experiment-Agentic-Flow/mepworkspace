@@ -15,7 +15,7 @@ export const loadBulkEditFailure = createAction('[BulkEdit/API] Load BulkEdit Fa
 export const waitForFilter = createAction('[BulkEdit] Wait For Filter');
 export const waitForFilterCompleted = createAction('[BulkEdit] Wait For Filter completed');
 
-export const waitForExtraInfo = createAction('[BulkEdit] Wait For Extra Info');
+export const waitForExtraInfo = createAction('[BulkEdit] Wait For Extra Info', props<{ discriminator: string }>());
 export const waitForExtraInfoCompleted = createAction('[BulkEdit] Wait For Extra Info completed');
 export const updateExtraInfo = createAction('[BulkEdit] Update Extra Info', props<{ ExtraInfo: Partial<BulkEditExtraInfo> }>());
 export const updateExtraColumns = createAction('[BulkEdit] Update Extra Columns', props<{ Columns: CustomColumn[] }>());

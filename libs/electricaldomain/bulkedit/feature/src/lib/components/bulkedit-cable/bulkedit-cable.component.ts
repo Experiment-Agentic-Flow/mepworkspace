@@ -91,8 +91,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
-
-    this.extraInfoProvider.requestExtraInfo("cable");
   }
 
   /**

@@ -21,7 +21,7 @@ export class BulkEditExtraInfoProviderService {
   private readonly route = inject(ActivatedRoute);
   private bulkEditFacade = inject(BulkEditFacade);
 
-  shouldWaitForFilter: boolean = false;
+  shouldWaitForExtraInfo: boolean = false;
 
   private extraInfoBehaviorSubject = new BehaviorSubject<BulkEditExtraInfo | undefined>(undefined);
   public extraInfo$ = this.extraInfoBehaviorSubject.asObservable();
@@ -34,11 +34,10 @@ export class BulkEditExtraInfoProviderService {
   constructor() {
     this.route.queryParams.subscribe((params) => {
       if (params['waitForExtraInfo'] === 'true') {
-        this.shouldWaitForFilter = true;
-        this.bulkEditFacade.waitForExtraInfo();
+        this.shouldWaitForExtraInfo = true;
         this.subscribeToExtraInfoProvider();
       } else {
-        this.shouldWaitForFilter = false; // Refresh the flag in case the query params change
+        this.shouldWaitForExtraInfo = false; // Refresh the flag in case the query params change
       }
     });    
   }
@@ -49,8 +48,7 @@ export class BulkEditExtraInfoProviderService {
    * @returns 
    */
   requestExtraInfo(discriminator: string) {
-    if(!this.shouldWaitForFilter) { return; }
-    this.bulkEditFacade.waitForExtraInfo();
+    if(!this.shouldWaitForExtraInfo) { return; }
     this.webViewService.postMessage({ type: 'getextrainfo', data: discriminator });
   }
 
@@ -59,7 +57,7 @@ export class BulkEditExtraInfoProviderService {
    * @returns 
    */
   subscribeToExtraInfoProvider() {
-    if(!this.shouldWaitForFilter) { return; }
+    if(!this.shouldWaitForExtraInfo) { return; }
     this.webViewSubscription?.unsubscribe();
     this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
       if (message.type.toLowerCase() !== 'provideextrainfo') {
@@ -68,7 +66,6 @@ export class BulkEditExtraInfoProviderService {
       console.log('Received extra info:', JSON.stringify(message.data));
       const extraInfo = message.data["extraInfo"] as BulkEditExtraInfo;
       this.bulkEditFacade.updateExtraInfo(extraInfo);
-      this.bulkEditFacade.waitForExtraInfoCompleted();
     });
   }
 }
