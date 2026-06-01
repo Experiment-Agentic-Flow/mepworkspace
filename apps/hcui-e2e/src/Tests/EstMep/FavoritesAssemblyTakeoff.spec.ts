@@ -11,6 +11,7 @@ import { EstimatePage } from "../../Pages/estimate.page";
 import type { AuditTrailGridPage } from "../../Pages/audit-trail-grid.page";
 import type { IEstimateLineItem } from "../../Core/Configuration/types";
 import { generateRunId } from "../../Utils/run-id";
+import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../APIs/Favorites/Favorites";
 
 /**
  * HON-38428 — Take off a length+count Trimble Assembly from the
@@ -19,16 +20,25 @@ import { generateRunId } from "../../Utils/run-id";
  * Full flow (mirrors the ticket's 8-step plan):
  *
  *   Pre-test (API)
- *     1a. Reset every favourites list owned by the logged-in user under
- *         the `[Estimating:Favorites, <region>]` category pair, so the
- *         test starts from a known-empty favourites state. Required
- *         because favourites are user-scoped persisted state that
- *         survives across test runs; a residual list from a crashed
- *         prior run would skew step-3 list-picker results.
- *     1b. Create a new favourites list named `FavouriteList-<runId>`
- *         (unique per run — Date.now()+randomUUID suffix). The list is
- *         tagged with both categories so it surfaces in the Estimate's
- *         Favourites tab.
+ *     1a. Reset every **run-created** favourites list owned by the
+ *         logged-in user under the `[Estimating:Favorites, <region>]`
+ *         category pair — i.e. lists whose description starts with
+ *         `FAVOURITE_LIST_DESCRIPTION_PREFIX` ("FavouriteList-"). The
+ *         test starts from a known-empty state with respect to lists
+ *         this suite owns. Required because favourites are user-
+ *         scoped persisted state that survives across test runs; a
+ *         residual list from a crashed prior run would skew step-3
+ *         list-picker results. Lists a human or another tool created
+ *         against the same account with a different prefix are
+ *         preserved.
+ *     1b. Create a new favourites list named
+ *         `${FAVOURITE_LIST_DESCRIPTION_PREFIX}<runId>` (unique per
+ *         run — Date.now()+randomUUID suffix). The list is tagged
+ *         with both categories so it surfaces in the Estimate's
+ *         Favourites tab. The prefix MUST come from the shared
+ *         constant — the prefix is a contract between this site and
+ *         `deleteRunCreatedListsForCurrentUser` (see Favorites.ts
+ *         JSDoc).
  *     1c. Resolve `1 1/2" PVC in Slab - 3 #1 THHN Copper`'s Topaz
  *         `assemblyId` via catalog search, then POST the assembly to
  *         the list via `POST /contentlist/lists/{listId}/items`
@@ -71,31 +81,30 @@ import { generateRunId } from "../../Utils/run-id";
  *         them — the post-test cleanup is targeted, unlike the
  *         pre-test reset).
  *
- * Why pre-test reset deletes ALL the user's favourites
- *   The ticket explicitly calls for a clean-slate reset before
- *   creating the list-under-test. Without it, a previous crashed run
- *   (afterEach skipped) would leave a residual `FavouriteList-...`
- *   that could:
- *     - Surface in the Favourites tab's filter tree alongside the
- *       new list and confuse a developer reading the screenshot on
- *       a failure.
- *     - In theory contain a stale duplicate of the same assembly
- *       (the search results would still be unique by description
- *       across lists, so this is more cosmetic than functional).
- *   The reset is scoped to the CURRENT user's lists under
- *   `[Estimating:Favorites, region]` — bearer-token-scoped and
- *   category-scoped — so it cannot touch another user's data.
+ * Why pre-test reset is PREFIX-SCOPED, not unfiltered
+ *   The first iteration of this spec used an unfiltered
+ *   `deleteAllListsForCurrentUser()` modelled after the C#
+ *   automation repo's `EstimationMEPTestFixture.ResetData()`. The
+ *   HON-38428 review flagged the latent race: if `workers` is ever
+ *   raised above 1 (forecast as suite execution time grows), the
+ *   unfiltered sweep can delete a sibling worker's freshly-created
+ *   list between create and select, producing flake that is nearly
+ *   impossible to reproduce locally. The fix scopes the sweep to
+ *   the suite's own run-prefix (`FAVOURITE_LIST_DESCRIPTION_PREFIX`),
+ *   matching HON-38417's `deleteResidualLists(prefix)` pattern for
+ *   Custom Libraries. The reset is now:
+ *     - **Bearer-token-scoped** — only the current user's lists.
+ *     - **Category-scoped** — only `[Estimating:Favorites, region]`.
+ *     - **Prefix-scoped** — only lists this suite created.
+ *   so a residual `FavouriteList-...` from a crashed prior run is
+ *   cleaned up, but a human-curated list (or a future sibling spec's
+ *   list under a different prefix) is preserved.
  *
- * Why we do NOT reuse `customLibrariesApi`-style residual prefix
- * matching for the pre-test reset
- *   HON-38417's `deleteResidualLists(prefix)` requires the spec to
- *   commit to a stable name prefix. HON-38428's ticket asks for an
- *   unconditional reset of every list the user owns — there is no
- *   notion of "test artefact vs user-curated", because the test
- *   user IS the automation account and humans are expected to
- *   recreate any favourites they need (per the user instruction
- *   for this ticket). `deleteAllListsForCurrentUser()` reflects
- *   that contract literally.
+ *   The deliberate divergence from the C# repo's unfiltered pattern
+ *   means this method becomes the reference implementation for
+ *   prefix-scoped cleanup; when the C# resets (Projects / Estimates /
+ *   WBS / `Estimating:ItemLibrary`) are migrated, they should adopt
+ *   the same shape.
  */
 test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
   // Per-test budget. Mirrors HON-38340 / HON-38420 — the per-test
@@ -148,30 +157,45 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     favoriteListIdForCleanup = undefined;
     favoriteListDescription = undefined;
 
-    // Step 1a — unconditional reset of the user's favourites lists.
-    // Performed in beforeEach (not afterEach) for two reasons:
+    // Step 1a — prefix-scoped reset of the user's run-created
+    // favourites lists. Performed in beforeEach (not afterEach) for
+    // two reasons:
     //   - First test in a worker has no prior afterEach to lean on,
     //     so the only way to guarantee a clean start is to reset on
     //     the way IN.
     //   - If a previous test's afterEach failed (e.g. a transient
     //     500 on DELETE), the next test would inherit the residue.
     //     Resetting in beforeEach makes each test self-healing.
-    await favoritesApi.deleteAllListsForCurrentUser();
-
-    // Step 1b — create the favourites list. Unique-per-run name so a
-    // pathological scenario where the reset above silently skipped a
-    // row still cannot collide on create (`POST /contentlist/lists`
-    // enforces uniqueness within a user/category scope).
     //
-    // Sourced from the shared `generateRunId` helper rather than
-    // inlined — the helper's JSDoc explicitly calls out per-spec
-    // copies as a DRY trap (also confirmed by sibling specs
-    // CreateProject / EstimateItemTakeoff / EstimateItemTakeoffLength /
-    // EstimateCustomLibraryItemTakeoff which all import the same
-    // helper). Keeping the shape unified means a future worker-aware
-    // upgrade (e.g. mixing `workerInfo.workerIndex` into the prefix)
-    // is a one-file change across the suite.
-    favoriteListDescription = `FavouriteList-${generateRunId()}`;
+    // The sweep is scoped to `FAVOURITE_LIST_DESCRIPTION_PREFIX`
+    // (see Favorites.ts) so it cannot delete a concurrent sibling
+    // worker's freshly-created list — the HON-38428 review fix for
+    // the "workers > 1 in the future" forecast.
+    await favoritesApi.deleteRunCreatedListsForCurrentUser();
+
+    // Step 1b — create the favourites list. The description MUST
+    // start with `FAVOURITE_LIST_DESCRIPTION_PREFIX` because
+    // `deleteRunCreatedListsForCurrentUser` only sweeps lists whose
+    // description carries that prefix; any drift would orphan this
+    // list in the dev tenant forever. Both ends import the same
+    // constant from Favorites.ts so the drift is a compile error,
+    // not a runtime mystery.
+    //
+    // Unique-per-run name so a pathological scenario where the
+    // reset above silently skipped a row still cannot collide on
+    // create (`POST /contentlist/lists` enforces uniqueness within
+    // a user/category scope).
+    //
+    // `generateRunId()` is sourced from the shared `Utils/run-id`
+    // helper rather than inlined — the helper's JSDoc explicitly
+    // calls out per-spec copies as a DRY trap (also confirmed by
+    // sibling specs CreateProject / EstimateItemTakeoff /
+    // EstimateItemTakeoffLength / EstimateCustomLibraryItemTakeoff
+    // which all import the same helper). Keeping the shape unified
+    // means a future worker-aware upgrade (e.g. mixing
+    // `workerInfo.workerIndex` into the run-id) is a one-file
+    // change across the suite.
+    favoriteListDescription = `${FAVOURITE_LIST_DESCRIPTION_PREFIX}${generateRunId()}`;
     const list = await favoritesApi.createList(favoriteListDescription);
     favoriteListIdForCleanup = list.id;
 
@@ -366,6 +390,33 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
         { timeout: 30_000 }
       )
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
+
+    // Cardinality guard — fail loudly if MORE than one parent row
+    // carries this description.
+    //
+    // Why
+    //   The `findIndex` reader the cell-snapshot poll uses (and the
+    //   `expandRowByDescription` call in Step 7b) bind to the FIRST
+    //   exact text match. Without this guard, two real failure modes
+    //   silently pass:
+    //     - HON-38340 (`EstimateAssemblyTakeoff.spec.ts`) uses the
+    //       SAME `assemblyName` and shares the SAME worker-scoped
+    //       estimate (`sharedTakeoffEstimate` is `scope: "worker"`).
+    //       If HON-38340 runs first in the worker and its afterEach
+    //       fails to delete its line items, residue carries into this
+    //       test — the `find(... === assemblyName)` would silently
+    //       resolve to the stale row, the cell snapshot would happen
+    //       to match (length=10/count=5 are the same constants), and
+    //       the child verification would expand the wrong row.
+    //     - A retried takeoff (`generateLineItem$` saga emitting
+    //       twice) would produce two parent rows with identical
+    //       descriptions; we'd validate only the first.
+    //   `expectExactlyOneRow` surfaces both as a clear "expected 1,
+    //   found N" diagnostic. Sibling spec
+    //   `TrimbleAssembliesDrilldownTakeoff` adopts the same guard for
+    //   the same reasons (line 927). Added during the post-push
+    //   review pass after the reviewer flagged the silent-bind risk.
+    await auditTrail.expectExactlyOneRow(assemblyName);
 
     // Resolve the exact description on the cell (defends against an
     // i18n / typography divergence between the search term and the

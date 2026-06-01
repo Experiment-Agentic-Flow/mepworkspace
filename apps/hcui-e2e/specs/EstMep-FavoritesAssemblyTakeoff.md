@@ -117,9 +117,9 @@ tree by the backend:
 
 These are platform-owned: `DELETE /contentlist/lists/{id}` returns
 `404 ListNotFound` for them, and the UI disables the per-row delete
-icon. The `Favorites.deleteAllListsForCurrentUser()` helper filters
-these out before iterating so the pre-test reset (Step 1a) is
-noise-free. Verified against
+icon. The `Favorites.deleteRunCreatedListsForCurrentUser()` helper
+filters these out before iterating so the pre-test reset (Step 1a)
+is noise-free. Verified against
 `libs/shared/content/list-management/model/src/lib/content-list.model.ts`
 (the `isSeeded` flag).
 
@@ -202,23 +202,27 @@ Three backend resources are provisioned before the UI flow starts:
 
 ### Pre-test reset (API, top of each test)
 
-Per the ticket ("delete all the lists in the favouritelists of that
-user logged in"), the test calls
-`favoritesApi.deleteAllListsForCurrentUser()` at the top of every
-run. This deletes every USER-DELETABLE favourites list owned by the
-authenticated user under the `[Estimating:Favorites, <region>]`
-category pair — covering artefacts left behind when a prior run
-crashed before reaching its `afterEach` cleanup.
+The test calls `favoritesApi.deleteRunCreatedListsForCurrentUser()`
+at the top of every run. This deletes the favourites lists this test
+suite created — defined as user-deletable lists whose `description`
+starts with the exported constant `FAVOURITE_LIST_DESCRIPTION_PREFIX`
+(`"FavouriteList-"`) — under the `[Estimating:Favorites, <region>]`
+category pair. This covers artefacts left behind when a prior run
+crashed before reaching its `afterEach` cleanup, while leaving any
+human-curated favourites untouched.
 
-Scope guarantees:
+Scope filter chain (all must pass for a list to be deleted):
 
 - **Filtered by category pair** so we never touch lists tagged for a
   different region or category.
-- **Bearer-token-scoped** to the CURRENT user — other users sharing
-  the dev account or other automation runs are unaffected.
+- **Bearer-token-scoped** to the CURRENT authenticated user — only
+  the test user's own lists are candidates.
 - **Seeded lists skipped** — `isSeeded: true` rows ("Trimble
-  Recommendations - …") are filtered out before iterating; deletion
-  attempts would otherwise 404 and accumulate cleanup-failure noise.
+  Recommendations - …") are filtered out; deletion attempts would
+  otherwise 404 and accumulate cleanup-failure noise.
+- **Run-prefix filter** — `description.startsWith("FavouriteList-")`.
+  Lists a human (or another tool) created against the same account
+  with a different prefix are preserved.
 
 Per-list failures inside the reset log at `console.error` (CI-dashboard
 friendly) but do not throw, so a single stale list with a transient
@@ -226,12 +230,49 @@ permissions issue cannot block the rest of the cleanup from running.
 The summary line is promoted to error level when any individual
 delete failed.
 
-Why pre-test reset deletes ALL the user's favourites (not just a
-prefix-matched subset, as HON-38417 does for Custom Libraries): the
-ticket explicitly calls for a clean-slate reset — there is no notion
-of "test artefact vs user-curated", because the test user IS the
-automation account and humans are expected to recreate any favourites
-they need.
+#### Why prefix-scoped, not "delete-everything-for-user"
+
+The first iteration of this spec used an unfiltered
+`deleteAllListsForCurrentUser()` modelled after the C# automation
+repo's `EstimationMEPTestFixture.ResetData()`. The HON-38428 review
+flagged the latent race:
+
+- `playwright.config.ts` currently pins `workers: 1` +
+  `fullyParallel: false`, and CI is configured to serialise builds
+  against the dev tenant. Under TODAY's configuration the unfiltered
+  sweep is safe.
+- However, raising `workers` above 1 is on the roadmap as suite
+  execution time grows. Under that configuration, the unfiltered
+  sweep races: worker A wipes everything, worker A creates its list,
+  worker B wipes everything (including worker A's fresh list), and
+  worker A's subsequent `selectFavoriteList` call hits a "list not
+  found" timeout. The flake would be nearly impossible to reproduce
+  locally because the local run is single-worker.
+
+Prefix-scoping is the safest minimal-blast-radius fix: each test's
+delete sweep only touches lists carrying its own suite's prefix, so
+a sibling worker's freshly-created list (which carries the same
+prefix but a different run-id) is also targeted — but the create-
+then-select sequence inside any one test is now atomic with respect
+to the prefix filter, because the create happens AFTER the sweep
+inside the same `beforeEach`. The actual residual safety comes from
+the `generateRunId()` suffix ensuring no two concurrent workers ever
+pick the same list description.
+
+#### Why this deliberately diverges from the C# automation repo
+
+The C# repo's `EstimationMEPTestFixture.ResetData()` performs the
+same unfiltered "delete everything for user" sweep for Projects,
+Estimates, WBS, and `Estimating:ItemLibrary` content-lists, with no
+run-id / name-prefix marker. Those resets share the same latent race
+as the original favourites reset.
+
+Aligning with the C# repo by leaving favourites unfiltered would
+have been the lower-friction choice, but the review correctly
+flagged that the right direction of alignment is the OTHER way —
+favourites moves first, the C# resets follow. This method should be
+treated as the reference implementation for the prefix-scoped
+pattern when those migrations happen.
 
 ### Takeoff (UI → backend)
 
@@ -282,8 +323,15 @@ targeted and well-behaved).
 
 - All pre-conditions from `EstMep-EstimateAssemblyTakeoff.md` apply
   (live Cognito UI login, prod-guard, LayersTree, Trimble Assemblies
-  provider available for the seeded estimate's region / industry —
-  US/CA Electrical, UK Mechanical, or UK Electrical).
+  provider available for the seeded estimate's region / industry).
+  The Topaz assembly-search filter set in
+  `Favorites.searchAssemblyByDescription` is hardcoded to
+  `Continent: NA` + `TradeDiscipline: Electrical` — so this scenario
+  is valid ONLY for the **US/CA Electrical** estimate the test user
+  works against today. UK Mechanical / UK Electrical estimates would
+  need a matching filter-set rewrite plus matching assembly catalog
+  entries; see the "Multi-region testing" entry in the Non-goals
+  section below for the explicit out-of-scope statement.
 - The seeded Estimate's region matches the favourites list's region
   category. The `favoritesApi` fixture reads the region from the same
   `applicationSettings` localStorage slice that `sharedTakeoffEstimate`
@@ -297,11 +345,14 @@ targeted and well-behaved).
 **Steps**
 
 1. **(API setup, per-test)**
-   1. Call `favoritesApi.deleteAllListsForCurrentUser()` to delete
-      every user-deletable favourites list the test user owns under
-      the `[Estimating:Favorites, <region>]` category pair. Seeded
-      "Trimble Recommendations - …" rows are filtered out and
-      skipped.
+   1. Call `favoritesApi.deleteRunCreatedListsForCurrentUser()` to
+      delete the test suite's own residual favourites lists — i.e.
+      user-deletable lists under the
+      `[Estimating:Favorites, <region>]` category pair whose
+      `description` starts with the exported
+      `FAVOURITE_LIST_DESCRIPTION_PREFIX` ("FavouriteList-"). Seeded
+      "Trimble Recommendations - …" rows are also filtered out and
+      skipped, as are human-curated lists carrying any other prefix.
    1. Call `favoritesApi.createList("FavouriteList-<runId>")`. The
       `runId` is sourced from the shared `Utils/run-id.ts`
       `generateRunId()` helper (matches the convention in
