@@ -382,6 +382,11 @@ describe('ConditionUtils', () => {
         const condition: ConditionInfo = {fieldName: "tag", fieldDisplayName: "Tag", dataType: DataType.String, criteria: ConditionCriteria.InSetOfValues, value: undefined, value2: undefined, compareToOtherFieldName: undefined, matchCase: false, booleanOr: false, not: false, setOfValues: ["hello", "goodbye"]};
         expect(ConditionUtils.recordMatchesConditions({tag: "help"}, [condition])).toBe(false);
       });
+
+      it('should return false when field value is in the set of values when using InSetOfValues criteria exept for the "not: true"', () => {
+        const condition: ConditionInfo = {fieldName: "tag", fieldDisplayName: "Tag", dataType: DataType.String, criteria: ConditionCriteria.InSetOfValues, value: undefined, value2: undefined, compareToOtherFieldName: undefined, matchCase: false, booleanOr: false, not: true, setOfValues: ["hello", "goodbye"]};
+        expect(ConditionUtils.recordMatchesConditions({tag: "help"}, [condition])).toBe(true);
+      });      
     });
 
     describe('Boolean OR logic', () => {
@@ -409,20 +414,7 @@ describe('ConditionUtils', () => {
         qtyCondition.booleanOr = true;
         expect(ConditionUtils.recordMatchesConditions({name: undefined, qty: 5}, [nameCondition, qtyCondition])).toBe(true);
       });
-
-      const dataItem = {tag: "hello", qty: 5, isDeleted: false};
-
-      let match = ConditionUtils.recordMatchesConditions(dataItem, conditionInfos);
-      expect(match).toBeTruthy();
-
-      dataItem.tag = "help";
-      match = ConditionUtils.recordMatchesConditions(dataItem, conditionInfos);
-      expect(match).toBeFalsy();
-
-      setOfValuesNameCondition.not = true;      
-      dataItem.tag = "help";
-      match = ConditionUtils.recordMatchesConditions(dataItem, conditionInfos);
-      expect(match).toBeTruthy();      
+  
       it('should return true when both field value and condition value are undefined when OR evaluates both as matching', () => {
         qtyCondition.booleanOr = true;
         nameCondition.value = undefined;

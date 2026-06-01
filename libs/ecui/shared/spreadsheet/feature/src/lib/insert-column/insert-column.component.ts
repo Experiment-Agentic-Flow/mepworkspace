@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterVie
 
 import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { InsertColumnManager } from './insert-column-manager';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent } from '@hcworkspace/ecui/ui-common';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoDirective } from '@jsverse/transloco';
 

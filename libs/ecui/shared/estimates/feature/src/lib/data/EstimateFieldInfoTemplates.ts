@@ -12,7 +12,7 @@ import { ConversionUnitKey, CostCategory } from '@hcworkspace/ecui/shared/cost-t
 import { WbsItemDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { TotalsPageRowItem } from './totals-page-row-item';
+import { TotalsPageItemValueToTextMaps, TotalsPageRowItem } from './totals-page-row-item';
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from './totalspageitem';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { Estimate, EstimateInfo, EstimateInfoSections } from "./estimate";
