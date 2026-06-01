@@ -5,6 +5,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  CreateExportError,
   Export,
   ExportFileStatus,
   ExportParameters,
@@ -82,6 +83,8 @@ describe('FileGenerationFacade', () => {
 
   describe('used in NgModule', () => {
     beforeEach(() => {
+      jest.resetAllMocks();
+
       @NgModule({
         imports: [
           StoreModule.forFeature(FILE_GENERATION_FEATURE_KEY, fileGenerationReducer),
@@ -237,6 +240,14 @@ describe('FileGenerationFacade', () => {
       facade.createExport(exportData);
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.createExport({ exportData }));
+    });
+
+    it('should dispatch resetCreateExportError action when resetCreateExportError() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.resetCreateExportError();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.resetCreateExportError());
     });
 
     it('should dispatch downloadFile action when downloadFile() is called', () => {
@@ -445,6 +456,22 @@ describe('FileGenerationFacade', () => {
       facade.mergeExport(exportId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.mergeExport({ exportId }));
+    });
+
+    it('createExportError$ should return error after createExportFailure and null after resetCreateExportError', async () => {
+      const createExportError: CreateExportError = {
+        errorMessage: 'Unable to create export',
+      };
+
+      store.dispatch(FileGenerationActions.createExportFailure({ error: createExportError }));
+
+      let result = await firstValueFrom(facade.createExportError$);
+      expect(result).toEqual(createExportError);
+
+      store.dispatch(FileGenerationActions.resetCreateExportError());
+
+      result = await firstValueFrom(facade.createExportError$);
+      expect(result).toBeNull();
     });
   });
 });

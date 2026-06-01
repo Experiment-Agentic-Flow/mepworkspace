@@ -14,7 +14,7 @@ import {
   ProjectArchitectService,
   ProjectClientService,
 } from '@hcworkspace/ecui/shared/projects/data-access';
-import { InvitePersonsLogic } from './InvitePersonsLogic';
+import { InvitePersonsLogic } from './invite-persons-logic';
 import { SearchPersonLogic } from './SearchPersonLogic';
 import {
   TextInputLogic,
@@ -29,6 +29,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WizardHelper } from './WizardHelper';
+import { ConnectLicense } from './connect-license';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -728,15 +729,5 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   // Snackbar stuff
   public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType) {
     this._snackbarService.show('Create Project', messageType, messageId, actionType);
-  }
-}
-
-export class ConnectLicense {
-  constructor(public id: string, public name: string, public maxProjects: number = 0) {}
-
-  static fromDto(dto: any): ConnectLicense {
-    const me = new ConnectLicense(dto.id, dto.orgName);
-    me.maxProjects = dto.maxProjects;
-    return me;
   }
 }

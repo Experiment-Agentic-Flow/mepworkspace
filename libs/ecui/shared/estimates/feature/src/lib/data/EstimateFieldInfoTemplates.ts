@@ -1,20 +1,21 @@
 import { DataType, TemplateFieldInfo, DataEntryMode } from "@hcworkspace/ecui/utils-common-model";
 import { TypeId } from './TypeId';
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem } from './estimate-item';
 import { WbsItem } from './WbsItem';
 import { WbsType } from './WbsType';
-import { CostType } from './CostType';
-import { CostItem, CostItemValueToTextMaps } from './CostItem';
-import { CostCenter } from './CostCenter';
+import { CostType } from './cost-type';
+import { CostItem } from './cost-item';
+import { CostItemValueToTextMaps } from './cost-item-value-to-text-maps';
+import { CostCenter } from './cost-center';
 import { ItemDto as EstimateItemDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ConversionUnitKey, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { WbsItemDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { TotalsPageItemValueToTextMaps, TotalsPageRowItem } from './totalspagerowitem';
+import { TotalsPageRowItem } from './totals-page-row-item';
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from './totalspageitem';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { Estimate, EstimateInfo, EstimateInfoSections } from "./Estimate";
+import { Estimate, EstimateInfo, EstimateInfoSections } from "./estimate";
 import { EstimateInfoSectionClient, EstimateInfoSectionJobEstimate } from "@hcworkspace/ecui/shared/estimates/data-access";
 
 export enum DefaultFormat {

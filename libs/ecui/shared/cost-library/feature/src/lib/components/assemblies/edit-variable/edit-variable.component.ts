@@ -4,9 +4,10 @@ import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/mode
 import { VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
-import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { VariableChoiceRow } from './variable-choice-row';
 
 @Component({
   selector: 'edit-variable',
@@ -588,47 +589,5 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
     moreMenuItems.key = MoreKeys.Duplicate;
     this.choicesMoreMenuItems.push(moreMenuItems);
-  }
-}
-
-export class VariableChoiceRow {
-  public variableChoice: VariableChoice;
-  public isNewItem = false;
-  public nameLogic: TextInputLogic = new TextInputLogic();
-  public codeLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-
-  constructor(variableChoice: VariableChoice, isNewItem = false) {
-    this.isNewItem = isNewItem;
-
-    this.variableChoice = variableChoice;
-    this.nameLogic.validatorKey = () => this.validateNameKey();
-  }
-
-  validateNameKey(): boolean {
-    return TextInputValidator.validateMaxLength(this.nameLogic, VariableChoice.constraints.name.maxLength);
-  }
-
-  // just for having an id to set focus to
-  get id(): string {
-    return (this.variableChoice.code ?? "") + "_" + (this.variableChoice.name ?? "");
-  }
-
-  get name(): string {
-    return this.variableChoice.name;
-  }
-  set name(value: string) {
-    this.variableChoice.name = value;
-  }
-  get code(): number {
-    return this.variableChoice.code;
-  }
-  set code(value: number) {
-    this.variableChoice.code = value;
-  }
-  get order(): number {
-    return this.variableChoice.order;
-  }
-  set order(value: number) {
-    this.variableChoice.order = value;
   }
 }

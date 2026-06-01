@@ -1,0 +1,28 @@
+.version-icon-container {
+  display: flex;
+  align-items: center;
+}
+
+.version-add-icon-button,
+.new-version-available-button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+.version-add-icon-button {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.version-add-icon-button.row-hovered {
+  opacity: 1;
+  pointer-events: auto;
+}

@@ -66,10 +66,10 @@ const SHORTHAND_DIRECTION: Record<LayoutShorthand, 'row' | 'column'> = {
 };
 
 export const BREAKPOINT_QUERIES: Record<Breakpoint, string> = {
-  sm: '(max-width: 599.98px)',
-  md: '(min-width: 600px) and (max-width: 959.98px)',
-  lg: '(min-width: 960px) and (max-width: 1279.98px)',
-  xl: '(min-width: 1280px)',
+  sm: '(max-width: 768px)',
+  md: '(min-width: 769px) and (max-width: 992px)',
+  lg: '(min-width: 993px) and (max-width: 1200px)',
+  xl: '(min-width: 1201px)',
 };
 
 function toStyleRecord(config: LayoutItemConfig): Record<string, string> {

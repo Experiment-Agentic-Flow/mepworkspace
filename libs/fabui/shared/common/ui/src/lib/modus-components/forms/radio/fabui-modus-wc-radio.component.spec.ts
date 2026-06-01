@@ -22,10 +22,27 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Output() inputBlur = new EventEmitter<void>();
   }
 
-  return { ModusWcRadio };
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-label',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputLabel {}
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-feedback',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputFeedback {}
+
+  return { ModusWcRadio, ModusWcInputLabel, ModusWcInputFeedback };
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { FabuiModusWcRadio } from './fabui-modus-wc-radio.component';
@@ -35,6 +52,7 @@ describe('FabuiModusWcRadio', () => {
   let component: FabuiModusWcRadio;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [FabuiModusWcRadio],
     }).compileComponents();
@@ -90,6 +108,18 @@ describe('FabuiModusWcRadio', () => {
     component.setDisabledState(false);
 
     expect(component.isDisabled).toBe(false);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Inputs — disabled
+  // ---------------------------------------------------------------------------
+
+  it('should disable the underlying radio when radioDisabled input is true', () => {
+    fixture.componentRef.setInput('radioDisabled', true);
+    fixture.detectChanges();
+
+    const radio = fixture.debugElement.query(By.css('modus-wc-radio'));
+    expect(radio.componentInstance.disabled).toBe(true);
   });
 
   // ---------------------------------------------------------------------------

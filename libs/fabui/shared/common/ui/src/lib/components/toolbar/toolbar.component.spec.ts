@@ -1,3 +1,60 @@
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-button',
+    standalone: true,
+    template: '<ng-content></ng-content>',
+  })
+  class ModusWcButton {
+    @Input() @HostBinding('attr.color') color?: string;
+    @Input() @HostBinding('attr.variant') variant?: string;
+    @Input() customClass = '';
+    @HostBinding('class') get hostClass() { return this.customClass; }
+    @Input() disabled = false;
+    @Input() fullWidth = false;
+    @Input() pressed = false;
+    @Input() shape?: string;
+    @Input() size?: string;
+    @Input() type?: string;
+    @HostListener('click') _onClick() { this.buttonClick.emit(); }
+    @Output() buttonClick = new EventEmitter<void>();
+  }
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-icon',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcIcon {
+    @Input() customClass?: string;
+    @Input() decorative = false;
+    @Input() name?: string;
+    @Input() size?: string;
+    @Input() variant?: string;
+  }
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-tooltip',
+    standalone: true,
+    template: '<ng-content></ng-content>',
+  })
+  class ModusWcTooltip {
+    @Input() content?: string;
+    @Input() customClass?: string;
+    @Input() disabled = false;
+    @Input() forceOpen = false;
+    @Input() position?: string;
+    @Input() tooltipId?: string;
+    @Output() dismissEscape = new EventEmitter<void>();
+  }
+
+  return { ModusWcButton, ModusWcIcon, ModusWcTooltip };
+});
+
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
