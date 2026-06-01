@@ -65,6 +65,40 @@ describe('AssemblyMember', () => {
       expect(subject.title).toBe("B");
     });
   });
+  
+  describe('clone', () => {
+	  it('should clone', () => {
+	    let member = new AssemblyMember();
+	    
+	    member.id = 'id1';
+	    member.code = 'code1';
+	    member.description = 'description1';
+	    member.lookupVariables = ['v1', 'v2'];
+	    member.items = [new AssemblyMemberItem()];
+	    member.items[0].id = '1';
+	    member.items[0].itemId = 'id1';
+	    member.items[0].costLibraryItemCode = 'clic1';
+	    member.items[0].costLibraryItemDescription = 'clid1';
+	    member.items[0].costLibraryItemUnit = 'cliu1';
+	    member.items[0].itemId = 'iid1';
+	
+	    let cloned = member.clone();
+	    
+	    expect(cloned.id).toBe(member.id);
+	    expect(cloned.description).toBe(member.description);
+	    expect(cloned.code).toBe(member.code);
+	    expect(cloned.lookupVariables?.length).toBe(member.lookupVariables?.length);
+	    expect(cloned.lookupVariables[0]).toBe(member.lookupVariables[0]);
+	    expect(cloned.lookupVariables[1]).toBe(member.lookupVariables[1]);
+	    
+	    expect(cloned.items?.length).toBe(member.items?.length);
+	    expect(cloned.items[0].id).toBe(member.items[0].id);
+	    expect(cloned.items[0].itemId).toBe(member.items[0].itemId);
+	    expect(cloned.items[0].costLibraryItemCode).toBe(member.items[0].costLibraryItemCode);
+	    expect(cloned.items[0].costLibraryItemDescription).toBe(member.items[0].costLibraryItemDescription);
+	    expect(cloned.items[0].costLibraryItemUnit).toBe(member.items[0].costLibraryItemUnit);
+	  });  
+   });  
 
   describe('loadFromDto', () => {
     it('should map all scalar fields from dto when called with a fully populated dto', () => {

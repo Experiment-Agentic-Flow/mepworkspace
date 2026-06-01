@@ -14,13 +14,13 @@
               [rowCollection]="assemblyMembers"
               [buttonType]="ButtonTypes.Primary"
               [isDisableButton]="isDisableButton || isVariableAddDisabled"
-              (newEntryEvent)="addNewAssemblyMember($event)"
+              (newEntryEvent)="addNewAssemblyMember()"
               (rowClick)="onMemberRowClick($event)"
               [selectedRow]="selectedMemberRow"
               [dropdownButtonHeight]="'32px'"
               [moreMenuItems]="moreMenuItems"
               (onMoreMenuItem)="moreMenuItemSelectedOnMember($event)"
-              (onRowOrderChange)="onMembersRowOrderChange()"
+              (onRowOrderChange)="onMembersRowOrderChange($event)"
               [emptyStateData]="emptyStateDataMembers"
               [showDragVertIcon]="true"
               [showRowNumberColumn]="true"
@@ -50,7 +50,7 @@
               [primaryButtonHeight]="'32px'"
               [moreMenuItems]="moreMenuItems"
               (onMoreMenuItem)="moreMenuItemSelectedOnVariable($event)"
-              (onRowOrderChange)="onVariablesRowOrderChange()"
+              (onRowOrderChange)="onVariablesRowOrderChange($event)"
               [emptyStateData]="emptyStateDataVariables"
               [showDragVertIcon]="true"
               [showRowNumberColumn]="true"
@@ -81,7 +81,7 @@
                 <div class="col" style="padding-bottom: 16px">
                   @if (selectedWbsHierarchies?.length || selectedFlatWbsTypes?.length) {
                     <div
-                      id='"id-wbs"'
+                      id="id-wbs"
                       (click)="collapseWbsLists()"
                       >
                       <div style="padding-bottom: 8px">
@@ -116,14 +116,14 @@
                   } @else {
                     @if (wbsTypes && wbsTypes.length) {
                       <twineworkspace-empty-state
-                        [id]='"id-nowbs"'
+                        [id]="'id-nowbs'"
                         [maxTextWidth]="'350px'"
                         title="{{ tl('costLibrary.createAssembly.emptyCard.noWbs1') }}"
                         innerText="{{ tl('costLibrary.createAssembly.emptyCard.noWbs2') }}">
                       </twineworkspace-empty-state>
                     } @else {
                       <twineworkspace-empty-state
-                        [id]='"id-nowbstypes"'
+                        [id]="'id-nowbstypes'"
                         [maxTextWidth]="'350px'"
                         [iconWidth]="'135px'"
                         [icon]="'empty-wbs.svg'"
@@ -187,7 +187,8 @@
             [variables]="assemblyVariables"
             [library]="library"
             [selectGeneralTab]="selectedMemberIsNew"
-            (itemAdd)="onSetMemberItem($event)"
+            (itemSet)="onSetMemberItem($event)"
+            (itemUpdate)="onUpdateMemberItem($event)"
             (fieldChanged)="onChangeMember($event)"
             (tabSelectionReset)="selectedMemberIsNew = $event"
             [isAssemblyNameHasError]="isDisableButton"
@@ -264,4 +265,10 @@
     (okClicked)="assemblyVariableDeleteConfirmOk()"
     [isBubbleErrorToolTip]="true"
   ></bs-confirm-modal>
+  <bs-simple-modal 
+    #assemblyVariableDeleteNotAllowedModal 
+    [id]="'assemblyVariableDeleteNotAllowedModal'" 
+    (okClicked)="assemblyVariableDeleteNotAllowedOkClick()">
+  </bs-simple-modal>
+
 </div>

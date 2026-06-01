@@ -1,14 +1,19 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { AssemblyMember, AssemblyDto, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryData, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
-import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
-import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { FieldPath, FocusHelper, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
+import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
   selector: 'edit-assembly-member',
@@ -18,12 +23,16 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-acc
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
+  @ViewChild("addPickListMemberPopup") addPickListMemberPopup: BsComponentModalComponent;
+  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
   }
   @Input("variables") set set_variables(event: Variable[]) {
-    this.variables = event;
+    if (Array.isArray(event))
+      this.variables = [...event];
+    
     this.formulaForCalculator = this.getFormulaForCalculator();
   }
   @Input() library: LibraryData;
@@ -33,6 +42,11 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
   @Input() isAssemblyNameHasError = false;
 
+  @Output() itemSet = new EventEmitter<BrowserListItem>();
+  @Output() itemUpdate = new EventEmitter<string>();
+  @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
+  @Output() tabSelectionReset = new EventEmitter<boolean>();
+
   @ViewChild("memberPanelContainer", { static: false }) memberPanelContainer: ElementRef;
   private memberPanelHeight = signal(800);
 
@@ -41,9 +55,21 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   itemLogic: TextInputLogic = new TextInputLogic();
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
   formulaForCalculator: Formula;
+  public focusHelper = new FocusHelper();
+  buttonTypePrimary = ButtonTypes.Primary;
+  browserSingleSelectData = new BrowserSingleSelectData();
 
   showingChangeMemberBrowserPopup: boolean;
-  attributeWbsTypeIds: string[] = [];
+  showingAddPickListBrowserPopup: boolean;
+  chooseItemDialogLabel = "";
+  choosePickListDialogLabel = "";
+  pickListDifferentUnitTypeErroMessage = "";
+  pickListErrorText = "";
+  pickListColumnInfos: SimpleColumnInfo[] = [];
+  pickListRowMoreMenuItems: DropdownItem[] = [];
+  emptyStateDataPickList = new EmptyStateData();
+  pickListGetRowInfo = new TableGetRowInfo();
+  selectedPickListRow: AssemblyMemberItem;
 
   backgroundColor = "#FFFFFF";
   itemDescriptionMax = AssemblyDto.constraints.itemDescription.maxLength;
@@ -53,28 +79,138 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   unitByCodeRepository: RepositoryByKey<UnitWithCode>;
   private _warningMessage: string;
 
+  isDisabled = false;
+  attributeWbsTypeIds = [];
+
   addItemFromDialog: boolean = false;
 
-  @Output() itemAdd = new EventEmitter<BrowserListItem>();
-  @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
-  @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  public chooseItemDialogLabel = "";
+  private testCalculationLabel = "";
+  private unsubscribe = new Subject<void>();
+
+  allowLookupMemberType = false;
+  allowPickItemMemberType = true;
+  allowPickListMemberType = true;
+
+  get showMemberTypeDropList(): boolean { return this.allowLookupMemberType || this.allowPickItemMemberType  || this.allowPickListMemberType; };
+  get memberTypeIsItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Item; };
+  get memberTypeIsPickItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickItem; };
+  get memberTypeIsPickList(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickList; };
+  get memberTypeIsLookup(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Lookup; };
+  
+  get lookupTableIsPopulated(): boolean{
+    return this.assemblyMember.lookupVariables?.length > 0;
+  }
+
+  memberTypeSource: {id: string, name: string }[] = [];
+
+  get selectedMemberTypeId() { return this.assemblyMember?.memberType != undefined ? this.assemblyMember.memberType.toString() : "" };
 
   constructor(
     private translation: TranslocoService,
+    private readonly snackbarService: SnackbarService,    
     private formulaEngineManager: FormulaEngineManager,
+    private featureFlagsApi: FeatureFlagsApi,    
     private readonly unitRepository: UnitRepository
   ) {
+    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+        if (flagLoaded && data != undefined) {
+          this.allowLookupMemberType = true;//data["Twine_AssemblySpecTables"] ?? false;
+        }
+      });
+    });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.itemDescriptionLogic.validatorBlur = () => this.validateItemDescriptionBlur();
     this.itemDescriptionLogic.validatorKey = () => this.validateItemDescriptionKey();
+    
+    this.pickListGetRowInfo.getDragDropInfo = (row: AssemblyMemberItem) => this.getPickListMemberDragDropInfo(row);     
+    this.loadPickListMoreMenu();
+
     this.languageChanged();
   }
 
+  get costLibraryItems(): Item[] {
+    return this.library?.items ?? [];    
+  }
+
+  createPickListColumnInfos() {
+    this.pickListColumnInfos = [];
+    let label = this.translation.translate("costLibrary.createAssembly.pickListCardItemColumnLabel");
+    let columnInfo = new SimpleColumnInfo(FieldPath.nameof<AssemblyMemberItem>("title"), label, DataType.String, 70);
+    this.pickListColumnInfos.push(columnInfo);
+    label = this.translation.translate("costLibrary.createAssembly.pickListCardUnitColumnLabel");
+    columnInfo = new SimpleColumnInfo(FieldPath.nameof<AssemblyMemberItem>("costLibraryItemUnit"), label, DataType.String, 30);
+    this.pickListColumnInfos.push(columnInfo);
+  }
+
+  loadPickListMoreMenu() {
+    this.pickListRowMoreMenuItems.clear();
+    let moreMenuItems = new DropdownItem(this.translation.translate('delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.pickListRowMoreMenuItems.push(moreMenuItems);
+  }
+
+  getPickListMemberDragDropInfo = (row: AssemblyMemberItem): {isRowToDrag: boolean} => {
+    const dragDropInfo = {isRowToDrag: false}
+    dragDropInfo.isRowToDrag = true;
+    
+    return dragDropInfo;
+  }  
+
+  onPickListRowMoreMenu(event: { row: AssemblyMemberItem; menuItem: string }) {
+    if (event.menuItem === MoreKeys.Delete && event.row) {
+      this.assemblyMember.items.remove(event.row);
+      this.assemblyMember.items = [...this.assemblyMember.items];
+      this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
+      this.itemUpdate.emit(this.id);
+
+      this.pickListErrorText = this.memberItemsHaveDifferentUnitType(this.assemblyMember.items) ? this.pickListDifferentUnitTypeErroMessage : "";
+    }
+  }
+
+  onPickListRowOrderChange() {
+    this.assemblyMember.items = [...this.assemblyMember.items];
+    this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
+
+    this.itemUpdate.emit(this.id);
+  }
+
+  initializeEmptyStates() {
+    this.emptyStateDataPickList.isHorizontal = false;
+    this.emptyStateDataPickList.icon = "empty-variable-member.svg";
+    this.emptyStateDataPickList.title = this.translation.translate("costLibrary.createAssembly.emptyCard.noPickListMembers"); 
+    this.emptyStateDataPickList.innerText = this.translation.translate("costLibrary.createAssembly.emptyCard.noPickListMembersGuide");
+  }  
+  
+  initMemberTypeSource() {
+    this.memberTypeSource = [
+      { id: AssemblyMemberType.Item.toString(), name: this.translation.translate('costLibrary.createAssembly.general.normalMemberType') }
+    ];
+    
+    if (this.allowPickItemMemberType) {     
+      this.memberTypeSource.push({ id: AssemblyMemberType.PickItem.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickItemMemberType') });
+    }
+
+    if (this.allowPickListMemberType) {     
+      this.memberTypeSource.push({ id: AssemblyMemberType.PickList.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickListMemberType') });
+    }
+
+    if (this.allowLookupMemberType) {     
+      this.memberTypeSource.push({ id: AssemblyMemberType.Lookup.toString(), name: this.translation.translate('costLibrary.createAssembly.general.lookupMemberType') });
+    }
+  }
+
   languageChanged() {
+    this.initMemberTypeSource();
+    this.createPickListColumnInfos();
+    this.loadPickListMoreMenu();
+    this.initializeEmptyStates();    
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
+    this.choosePickListDialogLabel = this.translation.translate("addFromCostLibraryBrowser.choosePickListItemForAssembly");
+    this.pickListDifferentUnitTypeErroMessage = this.translation.translate("costLibrary.createAssembly.general.pickListDifferentUnitType");
   }
 
   ngOnDestroy() {
@@ -85,11 +221,13 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.unitRepository.getUnits().subscribe(units => {
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
+      this.pickListErrorText = this.memberItemsHaveDifferentUnitType(this.assemblyMember.items) ? this.pickListDifferentUnitTypeErroMessage : "";
     });
   }
 
   ngAfterViewChecked(): void {
     this.memberPanelHeight.set(this.memberPanelContainer?.nativeElement?.offsetHeight ?? 100);
+    this.focusHelper.setFocusOnPendingId();
   }
 
   getFormulaForCalculator() {
@@ -100,6 +238,8 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
       formulaForCalculator.unit = this.assemblyMember.unit;
       formulaForCalculator.variables = this.variables ? [...this.variables] : [];
+      
+      formulaForCalculator.name = this.testCalculationLabel;
     }
     return formulaForCalculator;
   }
@@ -121,21 +261,65 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.onChange(FieldPath.nameof<AssemblyMember>("description"), this.itemDescriptionLogic.value);
   }
 
+  onAssemblyMemberSpecTableChanged() {
+    this.itemUpdate.emit(this.id);
+  }
+
+  onMemberTypeChanged(selectedMemberTypeId: string) {
+    const newMemberType = parseInt(selectedMemberTypeId);
+    if (Number.isNaN(newMemberType) || !this.assemblyMember)
+      return;
+
+    const oldMemberType = this.assemblyMember.memberType;
+    const changed = newMemberType !== oldMemberType;
+    if (changed) {
+      if (oldMemberType === AssemblyMemberType.Lookup && this.lookupTableIsPopulated) {
+        // force the combobox to reload so it can go back to Lookup 
+        this.memberTypeSource = [...this.memberTypeSource];
+        this.showSnackbar(this.translation.translate("costLibrary.createAssembly.lookupTableIsPopulated"), SnackbarEntryMessageType.Error);
+      } else {
+        if (newMemberType === AssemblyMemberType.PickList && ! this.itemDescriptionLogic.hasValue) {
+          this.focusHelper.requestFocusOnId("itemDescription");
+      }
+
+        if (oldMemberType === AssemblyMemberType.PickList) {
+          if (newMemberType === AssemblyMemberType.Item || newMemberType === AssemblyMemberType.PickItem) {
+            if (this.assemblyMember.items.length > 1) {
+              this.assemblyMember.items = [this.assemblyMember.items[0]];
+            }
+          } else if (newMemberType === AssemblyMemberType.Lookup) {
+            this.assemblyMember.items = [];
+          }
+        }
+
+        this.itemLogic.value = this.assemblyMember.title;        
+        this.assemblyMember.memberType = newMemberType;
+
+        this.itemUpdate.emit(this.id);
+      }
+    }
+  }
+
+  onClearMemberItem() {
+    this.itemLogic.value = "";
+    this.itemDescriptionLogic.value = "";
+    const takeoffItem = new BrowserListItem();
+    this.itemSet.emit(takeoffItem);
+  }
+
   showChangeMemberBrowserPopup() {
+    this.browserSingleSelectData = new BrowserSingleSelectData();
+    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items ? this.assemblyMember.items[0]?.itemId : "";
+    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+
     if (this.changeMemberBrowserPopup) {
       this.showingChangeMemberBrowserPopup = true;
-
-      if (this.library.wbsTypes) {
-        this.attributeWbsTypeIds = this.library.wbsTypes.map(item => item.id);
-      } else {
-        this.attributeWbsTypeIds = [];
-      }
 
       this.changeMemberBrowserPopup.show();
     }
   }
 
-  closeChangeMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
+  closeChangeMemberBrowserPopup(event: { takeoffItems?: BrowserListItem[], attributeWbsTypeIds?: string[], wbsItemId?: string }, confirmClicked: boolean) {
     this.addItemFromDialog = false;
     if (this.changeMemberBrowserPopup) {
       // Hide it first or it'll cover busy spinner
@@ -144,8 +328,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
 
     if (confirmClicked && event?.takeoffItems?.length) {
       const takeoffItem = event.takeoffItems[0];
-      // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
-      this.itemLogic.value = takeoffItem.code;//takeoffCode ?? "";
+      this.itemLogic.value = takeoffItem.title;
       this.itemDescriptionLogic.value = takeoffItem.description ?? "";
       if ( ! takeoffItem.isAssembly) {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
@@ -153,8 +336,69 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
         this.addItemFromDialog = true;
         this.onFormulaDefinitionChanged(changes, takeoffItem.id);
       }
-      this.itemAdd.emit(takeoffItem);
+      this.itemSet.emit(takeoffItem);
     }
+  }
+
+  openAddPickListMemberBrowserPopup() {
+    this.browserSingleSelectData = new BrowserSingleSelectData();
+    this.browserSingleSelectData.initializeToItemId = this.assemblyMember.items?.length ? this.assemblyMember.items.last().itemId : undefined;
+    this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+
+    if (this.addPickListMemberPopup) {
+      this.showingAddPickListBrowserPopup = true;
+     
+      this.addPickListMemberPopup.show();
+    }
+  }
+
+  closeAddPickListMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
+    if (this.addPickListMemberPopup) {
+      this.showingAddPickListBrowserPopup = false;
+      this.addPickListMemberPopup.hide();
+    }
+
+    if (confirmClicked && event?.takeoffItems?.length) {
+      const takeoffItem = event.takeoffItems[0];
+      if (this.assemblyMember.items.find((item) => item.itemId === takeoffItem.id)) {
+        this.showSnackbar(this.translation.translate("costLibrary.createAssembly.noDuplicatePickListItems"), SnackbarEntryMessageType.Warning);
+      } else {
+        const dto = new AssemblyMemberItemDto();
+        dto.itemId = takeoffItem.id;
+        const memberItem = new AssemblyMemberItem(dto, this.costLibraryItems);
+        this.assemblyMember.items.push(memberItem);      
+        this.assemblyMember.items = [...this.assemblyMember.items];
+        this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
+
+        this.pickListErrorText = this.memberItemsHaveDifferentUnitType(this.assemblyMember.items) ? this.pickListDifferentUnitTypeErroMessage : "";
+
+        this.itemUpdate.emit(this.id);
+      }
+    }
+  }
+
+  memberItemsHaveDifferentUnitType(items: AssemblyMemberItem[]): boolean {
+    if (!this.units || !items || items.length <= 1) {
+      return false;
+    }
+    
+    const unitCode0 = items[0].costLibraryItemUnit;
+    const unit0 = this.units.find((unit) => unit.code === unitCode0);
+    
+    const same = items.every((item) => {
+      if (unitCode0 === item.costLibraryItemUnit) {
+        return true;
+      }
+
+      const unit = this.units.find((unit) => unit.code === item.costLibraryItemUnit);
+      return unit.unitTypeDisplayName === unit0.unitTypeDisplayName;
+    });
+
+    if (same) { 
+      return false;
+    }
+
+    return true;
   }
 
   validateItemDescriptionKey() {
@@ -233,9 +477,9 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   private itemUnitTypesMisMatchCheck(changes: FormulaDefinitionChanges, assemblyMemberItemId: string) {
     let costLibraryItem: Item;
     if (assemblyMemberItemId !== undefined) {
-      costLibraryItem = this.library?.items?.find(i => i.id === assemblyMemberItemId);
+      costLibraryItem = this.costLibraryItems.find(i => i.id === assemblyMemberItemId);
     } else if (this.assemblyMember && this.assemblyMember?.items?.length > 0) {
-      costLibraryItem = this.library?.items?.find(i => i.id === this.assemblyMember.items[0].itemId);
+      costLibraryItem = this.costLibraryItems.find(i => i.id === this.assemblyMember.items[0].itemId);
     }
     const newUnit = changes.unit;
     if (costLibraryItem?.takeoffUnit && !FormulaTools.unitTypesMatch(costLibraryItem.takeoffUnit, newUnit, this.units)) {
@@ -253,10 +497,38 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     return this.itemLogic.hasValue ? this.itemLogic.value : "";
   }
 
-  get isDisabled(): boolean {
-    if (!this.itemLogic.hasValue && !this.itemDescriptionLogic.value) {
+  get isItemDescriptionDisabled(): boolean {
+    if (this.memberTypeIsItem && !this.itemLogic.hasValue && !this.itemDescriptionLogic.value) {
       return true;
     }
+
+    return false;
+  }
+
+  get itemDescriptionLabel(): string {
+    let key = "costLibrary.createAssembly.general.itemDescriptionLabel";
+    if (this.memberTypeIsPickItem) {
+      key = "costLibrary.createAssembly.general.itemDescriptionPickItemLabel";
+    } else if (this.memberTypeIsPickList) {
+      key = "costLibrary.createAssembly.general.itemDescriptionPickListLabel";
+    } else if (this.memberTypeIsLookup) {
+      key = "costLibrary.createAssembly.general.itemDescriptionLookupLabel";
+    }
+
+    return this.translation.translate(key);
+  }
+
+  get itemDescriptionPlaceholder(): string {
+    let key = "costLibrary.createAssembly.general.itemDescriptionPlaceholder";
+    if (this.memberTypeIsPickItem) {
+      key = "costLibrary.createAssembly.general.itemDescriptionPickItemPlaceholder";
+    } else if (this.memberTypeIsPickList) {
+      key = "costLibrary.createAssembly.general.itemDescriptionPickListPlaceholder";
+    } else if (this.memberTypeIsLookup) {
+      key = "costLibrary.createAssembly.general.itemDescriptionLookupPlaceholder";
+    }
+
+    return this.translation.translate(key);
   }
 
   get warningMessage(): string {
@@ -264,5 +536,9 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       return this._warningMessage;
     }
     return "";
+  }
+
+  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
+    this.snackbarService.show("twineworkspace-edit-member", messageType, message, actionType);
   }
 }

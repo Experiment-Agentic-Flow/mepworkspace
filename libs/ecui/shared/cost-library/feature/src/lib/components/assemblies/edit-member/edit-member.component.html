@@ -1,158 +1,202 @@
-<div #memberPanelContainer *transloco="let tl" class="justify-content-between member-panel-container">
+<div #memberPanelContainer *transloco="let tl; read: 'costLibrary.createAssembly'" class="justify-content-between member-panel-container" style="margin: 0px 15px 0px 15px;">
   <div class="row" style="margin-right: 40px; align-items: center; display: flex; margin: 16px 16px 0px 0px;">
     <div id="edit-member-title" class="edit-member-title">
-      {{ tl('costLibrary.createAssembly.assemblyEditItemMemberTitle') }}
+      {{ tl('assemblyEditItemMemberTitle') }}
     </div>
   </div>
   <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor" id="calculator">
     <twn-tab
-      id="{{ id }}-tab1"
-      [tabTitle]="tl('costLibrary.createAssembly.generalTab')"
+      [id]="id + '-tab1'"
+      [tabTitle]="tl('generalTab')"
       style="background-color:#F3F3F7"
       >
-      <!-- <div class="row">
-      <div class=" row col-8 radioButton" style="float: left; margin-top: 28px; line-height: 1.5;">
-        <div class="col-4" style="margin-left: 20px; font-size: 15px;">
-          <div class="row">
-            <div class="col-auto centerVertical" tabindex="0">
-              <input type="radio" class="cursor-pointer" [checked]="true" tabindex="-1" />
-            </div>
-            <div class="col-auto centerVertical">
-              <label class="items-assemblies ml-2 mb-0">{{ tl('costLibrary.createAssembly.general.normal') }}</label>
-            </div>
+      @if (showMemberTypeDropList)
+      {
+        <div class="row align-items-center justify-content-between mt-2 mb-2">
+          <div class="col-auto ml-1 mr-2 mt-1 dropdown-label">{{ tl('memberTypeLabel') }}</div>          
+          <div class="col mr-1 mt-1">
+            <bs-combo-box
+              id="member-type-id"
+              [itemsSource]="memberTypeSource"
+              height="32px"
+              width="100%"
+              menuWidth="100%"
+              menuHeight="200px"
+              icon="arrow_drop_down"
+              iconColor="#363545"
+              iconSize="24px"
+              fontSize="14px"
+              textPath="name"
+              keyPath="id"
+              [selectedValue]="selectedMemberTypeId"
+              (onItem)="onMemberTypeChanged($event)"
+            >
+            </bs-combo-box>
           </div>
-        </div>
-        <div class="col-4 ml-4" style="font-size: 15px;">
-          <div class="row">
-            <div class="col-auto centerVertical" tabindex="0">
-              <input type="radio" class="cursor-pointer" [disabled]="true" [checked]="false" tabindex="-1" />
-            </div>
-            <div class="col-auto centerVertical">
-              <label class="items-assemblies ml-2 mb-0">{{ tl('costLibrary.createAssembly.general.pick') }}</label>
-            </div>
           </div>
-        </div>
-      </div>
-      <div class="col-4" style="float: right;"></div>
-    </div> -->
-    <div class="row" style="margin: 15px 0px 0px 10px;">
-      <div class="col">
-        <secondary-button
-          id="choose-item-button"
-          text="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"
-          title="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"
-          height="3em"
-          [darkGreyBgColor]="true"
-          [isButtonMedium]="true"
-          [disabled]="isAssemblyNameHasError"
-          (onButton)="showChangeMemberBrowserPopup()"
-        ></secondary-button>
-      </div>
-    </div>
-    <div class="row justify-content-between textinput">
-      <div class="col">
-        <text-input
-          id="item"
-          [textInput]="itemLogic"
-          [includeMagicLabel]="true"
-          label="{{ tl('costLibrary.createAssembly.general.item') }}"
-          placeHolder="{{ tl('costLibrary.createAssembly.general.itemPlaceholder') }}"
-          [title]="toolTipItem"
-          [isBubbleErrorToolTip]="true"
-          [isCssMedium]="true"
-          [alwaysShowLabel]="true"
-          [isReadOnly]="true"
-          [disabled]="false"
-          >
-        </text-input>
-      </div>
-    </div>
-    <div class="row justify-content-between textinput">
-      <div class="col">
-        <text-input
-          [id]="'itemDescription'"
-          [textInput]="itemDescriptionLogic"
-          [includeMagicLabel]="true"
-          [alwaysShowLabel]="true"
-          label="{{ tl('costLibrary.createAssembly.general.itemDescription') }}"
-          placeHolder=""
-          [maxLength]="itemDescriptionMax + 1"
-          [title]="toolTipItemDescription"
-          [isBubbleErrorToolTip]="true"
-          [isCssMedium]="true"
-          (editingComplete)="onDescriptionChange()"
-          [disabled]="isDisabled"
-          >
-        </text-input>
-      </div>
-    </div>
-    <!-- Uncomment to add member count section -->
-    <!-- <div
-    class="row justify-content-between"
-    style="font-size: 15px; margin-left: 10px; margin-right: 30px; margin-top: 25px; font-weight: 600;"
-    >
-    <div class="col">
-      <label>{{ tl('costLibrary.createAssembly.general.countTitle') }}:</label>
-    </div>
-  </div>
-  <div class="row justify-content-between" style="margin-left: 10px; margin-right: 30px;">
-    <div class="col">
-      <text-input
-        [id]="'countType'"
-        [textInput]="countType"
-        [includeMagicLabel]="true"
-        label="{{ tl('costLibrary.createAssembly.general.countType') }}"
-        [maxLength]="256"
-        [title]="countType"
-        [isBubbleErrorToolTip]="true"
-        [isCssMedium]="true"
-        [disabled] = "true"
-        >
-      </text-input>
-    </div>
-  </div>
-  <div class="row justify-content-between" style="margin-left: 10px; margin-right: 30px; margin-top: 10px;">
-    <div class="col">
-      <text-input
-        [id]="'count'"
-        [textInput]="count"
-        [includeMagicLabel]="true"
-        label="{{ tl('costLibrary.createAssembly.general.count') }}"
-        [maxLength]="256"
-        [title]="count"
-        [isBubbleErrorToolTip]="true"
-        [isCssMedium]="true"
-        [disabled] = "true"
-        >
-      </text-input>
-    </div>
-  </div> -->
-</twn-tab>
-<twn-tab id="{{ id }}-tab2" tabTitle="{{ tl('costLibrary.createAssembly.formulaTab') }}">
-  <twineworkspace-edit-formula-definition
-    [id]="assemblyMember.id+'@editMember'"
-    [formulaDefinition]="assemblyMember.formulaDefinition"
-    [unit]="assemblyMember.unit"
-    [variables]="variables"
-    [formulaMetaData]="assemblyMember.formulaMetaData"
-    [isDisable]="isAssemblyNameHasError"
-    [definitionRowCount]="10"
-    [warningMessage]="warningMessage"
-    (onChanges)="onFormulaDefinitionChanged($event)"
-  ></twineworkspace-edit-formula-definition>
-  <!-- [assemblyMemberItem] = "assemblyMember" -->
+      }
 
-</twn-tab>
-<twn-tab id="{{ id }}-tab3" tabTitle="{{ tl('costLibrary.createAssembly.formulaTestTab') }}">
-  <div class="container">
-    <twineworkspace-assemblies-formula-calculator
-      [unitByCodeRepository]="unitByCodeRepository"
-      [formula]="formulaForCalculator"
-      [isEditMember]="true"
-    ></twineworkspace-assemblies-formula-calculator>
-  </div>
-</twn-tab>
-</twn-tabs>
+      @if (memberTypeIsItem || memberTypeIsPickItem)
+      {
+        <div class="row ml-1 mr-1 align-items-center justify-content-between">
+          <div class="col-auto">
+            <secondary-button
+              id="choose-item-button"
+              [text]="tl('general.' + (memberTypeIsPickItem ? 'chooseInitialMemberItem' : 'chooseMemberItem'))"
+              [title]="tl('general.' + (memberTypeIsPickItem ? 'chooseInitialMemberItemTooltip' : 'chooseMemberItemTooltip'))"
+              height="3em"
+              [darkGreyBgColor]="true"
+              [isButtonMedium]="true"
+              [disabled]="isAssemblyNameHasError"
+              (onButton)="showChangeMemberBrowserPopup()"
+            ></secondary-button>
+          </div>
+          <div class="col ml-2 mr-1">
+            <icon-button 
+              id="clear-item-button"
+              icon="clear" 
+              [title]="tl('general.' + (memberTypeIsPickItem ? 'clearInitialMemberItemTooltip' : 'clearMemberItemTooltip'))" 
+              [disabled]="isAssemblyNameHasError"
+              (onButton)="onClearMemberItem()" 
+              iconColor="#0063A3">
+            </icon-button>          
+          </div>
+        </div>
+      }
+
+      @if (memberTypeIsItem || memberTypeIsPickItem)
+      {
+        <div class="row textinput  ml-1 mr-1">
+          <div class="col">
+            <text-input
+              id="item"
+              [textInput]="itemLogic"
+              [includeMagicLabel]="true"
+              [label]="tl('general.' + (memberTypeIsPickItem ? 'defaultItemLabel' : 'itemLabel'))"
+              [placeHolder]="tl('general.itemPlaceholder')"
+              [title]="toolTipItem"
+              [isBubbleErrorToolTip]="true"
+              [isCssMedium]="true"
+              [alwaysShowLabel]="true"
+              [isReadOnly]="true"
+              [disabled]="false"
+              >
+            </text-input>
+          </div>
+        </div>
+      }
+      <div class="row textinput ml-1 mr-1">
+        <div class="col">
+          <text-input
+            [id]="'itemDescription'"
+            [textInput]="itemDescriptionLogic"
+            [includeMagicLabel]="true"
+            [alwaysShowLabel]="true"
+            [label]="itemDescriptionLabel"
+            [placeHolder]="itemDescriptionPlaceholder"
+            [maxLength]="itemDescriptionMax + 1"
+            [title]="toolTipItemDescription"
+            [isBubbleErrorToolTip]="true"
+            [isCssMedium]="true"
+            (editingComplete)="onDescriptionChange()"
+            [disabled]="isItemDescriptionDisabled"
+            >
+          </text-input>
+        </div>
+      </div>
+
+      @if (memberTypeIsPickList)
+      {
+        <div class="row ml-1 mr-1 mt-2">
+          <div class="col container" [style.height]="'480px'" style="overflow:auto;">
+            <twineworkspace-table
+              [id]="'pick-list'"
+              [tableTitle]="tl('pickListCardTitle')"
+              [buttonText]="tl('addPickListButtonText')"
+              [smallTitle]="true"
+              [border]="true"
+              primaryButtonHeight="30px"
+              [columnInfos]="pickListColumnInfos"
+              [rowCollection]="assemblyMember.items"
+              [buttonType]="buttonTypePrimary"
+              (newEntryEvent)="openAddPickListMemberBrowserPopup()"
+              [selectedRow]="selectedPickListRow"
+              [moreMenuItems]="pickListRowMoreMenuItems"
+              (onMoreMenuItem)="onPickListRowMoreMenu($event)"
+              (onRowOrderChange)="onPickListRowOrderChange()"
+              [emptyStateData]="emptyStateDataPickList"
+              [showDragVertIcon]="true"
+              [showRowNumberColumn]="false"
+              [getRowInfo]="pickListGetRowInfo"
+              [notSortable]="true"               
+            ></twineworkspace-table>
+          </div>
+        </div>
+        @if (pickListErrorText)
+        {
+        <div class="row ml-1 mr-1 mt-2">
+          <div class="col picklist-warning-label">{{pickListErrorText}}</div>
+        </div>
+        }
+      }
+      @if (memberTypeIsLookup)
+      {
+        <div class="row mt-2">
+          <div class="col">
+              <div class="container">
+                <!-- 
+                <twineworkspace-item-spec-table
+                  [costLibraryId]="library.id"
+                  [costLibraryItems]="costLibraryItems"
+                  [variables]="variables"
+                  [assemblyMember]="assemblyMember"
+                  (assemblyMemberChanged)="onAssemblyMemberSpecTableChanged()"
+                ></twineworkspace-item-spec-table> 
+                -->
+          </div>
+        </div>
+      </div>
+      }
+    </twn-tab>
+    <twn-tab [id]="id + '-tab2'" tabTitle="{{ tl('formulaTab') }}">
+      <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor">
+        <twn-tab [id]="id + '-tab2-1'"
+          [tabTitle]="tl('formulaEditTab')"
+          style="background-color:#F3F3F7">
+          <twineworkspace-edit-formula-definition
+            [id]="assemblyMember.id+'@editMember'"
+            [formulaDefinition]="assemblyMember.formulaDefinition"
+            [unit]="assemblyMember.unit"
+            [variables]="variables"
+            [formulaMetaData]="assemblyMember.formulaMetaData"
+            [isDisable]="isAssemblyNameHasError"
+            [definitionRowCount]="10"
+            [warningMessage]="warningMessage"
+            (onChanges)="onFormulaDefinitionChanged($event)"
+          ></twineworkspace-edit-formula-definition>
+          <!-- [assemblyMemberItem] = "assemblyMember" -->
+
+        </twn-tab>
+        <twn-tab [id]="id + '-tab2-2'" [tabTitle]="tl('formulaTestTab')">
+          <div class="container">
+            <!-- 
+            <twineworkspace-takeoff-calculator
+              #takeoffCalculator
+              [isActive]="true"
+              [showAddSubButtons]="false"
+              [showPassControls]="false"
+              [unitByCodeRepository]="unitByCodeRepository"
+              [formula]="formulaForCalculator"
+              [containerHeight]="memberPanelHeight()"
+              [heightWithoutVariables]="140"
+              [titleHeight]="100"
+            ></twineworkspace-takeoff-calculator> 
+            -->
+          </div>
+        </twn-tab>
+      </twn-tabs>
+    </twn-tab>
+  </twn-tabs>
 </div>
 <twineworkspace-bs-component-modal
   #changeMemberBrowserPopup
@@ -174,3 +218,26 @@
     ></twineworkspace-add-estimate-item>
   }
 </twineworkspace-bs-component-modal>
+
+<twineworkspace-bs-component-modal
+    #addPickListMemberPopup
+    [id]="'add-pick-item-modal'"
+    [backgroundColor]="'#F3F3F7'"
+    [class]="['h-100', 'p-4']"
+    [style]="{ width: '80%', left: '10%' }"
+  >
+  @if (showingAddPickListBrowserPopup)
+  {
+    <twineworkspace-add-estimate-item
+      #addPickListMember
+      [id]="'add-pick-item'"
+      [attributeWbsTypeIds]="attributeWbsTypeIds"      
+      [singleSelectFromItemsOnly]="true"
+      [singleSelectOnlyTitle]="choosePickListDialogLabel"
+      [libraryId]="library.id"
+      (okClicked)="closeAddPickListMemberBrowserPopup($event, true)"
+      (cancelClicked)="closeAddPickListMemberBrowserPopup($event, false)"
+    ></twineworkspace-add-estimate-item>
+  }
+</twineworkspace-bs-component-modal>
+

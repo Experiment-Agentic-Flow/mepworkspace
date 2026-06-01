@@ -33,7 +33,7 @@ export class Assembly {
     dto.formulaDefinition = assembly.formulaDefinition ? assembly.formulaDefinition.trim() : "";
     dto.formulaMetaData = FormulaMetaData.toDto(assembly.formulaMetaData);
     dto.unit = assembly.unit ?? ""
-    dto.variables = assembly.variables;
+    dto.variables = assembly.variables ? assembly.variables.map((v) => Variable.clone(v)) : [];
   }
 
   static loadAssemblyMemberFormulaIntoDto(assemblyMember: AssemblyMemberDto | AssemblyMember, assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaDataDto, unit: string, variables: { name: string, unit: string }[] }) {
@@ -42,10 +42,10 @@ export class Assembly {
     dto.formulaDefinition = assemblyMember.formulaDefinition ? assemblyMember.formulaDefinition.trim() : "";
     dto.formulaMetaData = FormulaMetaData.toDto(assemblyMember.formulaMetaData);
     dto.unit = assemblyMember.unit ?? "";
-    dto.variables = assembly.variables;
+    dto.variables = assembly.variables ? assembly.variables.map((v) => Variable.clone(v)) : [];
   }
 
-  loadFromDto(dto: AssemblyDto, systemWbsItems: WbsItem[], costLibraryItems: { id: string, description: string, code: string }[]) {
+  loadFromDto(dto: AssemblyDto, systemWbsItems: WbsItem[], costLibraryItems: { id: string, description: string, code: string, takeoffUnit: string }[]) {
     this.id = dto.id;
     this.libraryId = dto.libraryId;
     this.code = dto.code;
@@ -54,10 +54,8 @@ export class Assembly {
     this.note = dto.note ?? "";
     this.imageId = dto.imageId;
     this.imageName = dto.imageName;
-    this.members = dto.members ? dto.members.map((member) => {
-      return new AssemblyMember(member, costLibraryItems)
-    }) : [];
-    this.variables = dto.variables;
+    this.members = dto.members ? dto.members.map((member) => { return new AssemblyMember(member, costLibraryItems)}) : [];
+    this.variables = dto.variables ? dto.variables.map((v) => Variable.clone(v)) : [];
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
 
@@ -86,10 +84,8 @@ export class Assembly {
     dto.note = this.note ?? "";
     dto.imageId = this.imageId;
     dto.imageName = this.imageName;
-    dto.members = this.members ? this.members.map((member) => {
-      return member.toDto()
-    }) : [];
-    dto.variables = this.variables;
+    dto.members = this.members ? this.members.map((member) => member.toDto()) : [];
+    dto.variables = this.variables ? this.variables.map((v) => Variable.clone(v)) : [];
     dto.formulaDefinition = this.formulaDefinition;
     dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
 
@@ -106,8 +102,22 @@ export class Assembly {
     return dto;
   }
 
+  clone(): Assembly {
+    const cloned = new Assembly();
+    Object.assign(cloned, this);
+    cloned.formulaMetaData = new FormulaMetaData(this.formulaMetaData);
+    cloned.variables = [];
+    if (this.variables)
+      this.variables.forEach((v) => cloned.variables.push(Variable.clone(v)));
+    cloned.members = [];
+    if (this.members)
+      this.members.forEach((m) => cloned.members.push(m.clone()));
+
+    return cloned;
+  }
+
   get isNewAssembly(): boolean {
-    return this.id == null;
+    return this.id == undefined;
   }
 
   assignWbsItemByWbsTypeCode(wbsTypeCode: string, wbs: WbsItem) {

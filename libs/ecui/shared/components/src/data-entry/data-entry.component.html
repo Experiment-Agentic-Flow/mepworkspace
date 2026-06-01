@@ -21,7 +21,7 @@
       [title]="logic.textInputLogic.value"
       (editingComplete)="logic.onEditCompleted(id, $event)"
       (focusOut)="logic.onFocusOut(id)"
-      (onFocusEvent)="onFocusEvent.next()"
+      (onFocusEvent)="onFocusEvent.emit()"
       [isBubbleErrorToolTip]="logic.isBubbleErrorToolTip"
       >
     </text-input>

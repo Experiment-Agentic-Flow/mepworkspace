@@ -1,7 +1,6 @@
 import { AssemblyMemberItem } from './assembly-member-item';
 import { AssemblyMemberType } from '../assembly-member';
 import { AssemblyMemberDto } from '../assembly-member';
-import { AssemblyMemberItemDto } from '../dto/assembly/assembly-member-item';
 import { FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 
 export class AssemblyMember {
@@ -19,7 +18,7 @@ export class AssemblyMember {
   costLibraryItemCode: string; // just for UI, copy from the relevant AssemblyMemberItem
   updateMember: boolean;
 
-  constructor(dto?: AssemblyMemberDto, costLibraryItems?: { id: string, description: string, code: string }[]) {
+  constructor(dto?: AssemblyMemberDto, costLibraryItems?: { id: string, description: string, code: string, takeoffUnit: string }[]) {
     if (dto) {
       this.loadFromDto(dto, costLibraryItems)
     }
@@ -36,19 +35,17 @@ export class AssemblyMember {
     return title;
   }
 
-  loadFromDto(dto: AssemblyMemberDto, costLibraryItems: {id: string, description: string, code: string}[]) {
+  loadFromDto(dto: AssemblyMemberDto, costLibraryItems: {id: string, description: string, code: string, takeoffUnit: string}[]) {
     this.id = dto.id;
     this.order = dto.order;
     this.code = dto.code;
     this.description = dto.description ?? "";
     this.unit = dto.unit ?? "";
     this.memberType = dto.memberType;
-    this.lookupVariables = dto.lookupVariables;
+    this.lookupVariables = dto.lookupVariables ? [...dto.lookupVariables] : [];
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
-    this.items = dto.items ? dto.items.map((itemDto) => {
-      return new AssemblyMemberItem(itemDto, costLibraryItems)
-    }) : [];
+    this.items = dto.items ? dto.items.map((itemDto) => new AssemblyMemberItem(itemDto, costLibraryItems)) : [];
     if (this.items.length === 1) {
       this.costLibraryItemDescription = this.items[0].costLibraryItemDescription;
       this.costLibraryItemCode = this.items[0].costLibraryItemCode;
@@ -64,15 +61,29 @@ export class AssemblyMember {
     dto.description = this.description ?? "";
     dto.unit = this.unit ?? "";
     dto.memberType = this.memberType;
-    dto.lookupVariables = this.lookupVariables;
+    dto.lookupVariables = this.lookupVariables ? [...this.lookupVariables] : undefined;
     dto.formulaDefinition = this.formulaDefinition;
     dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
-    dto.items = this.items ? this.items.map((item) => {
-      return item.toDto()
-    }) : [];
+    dto.items = this.items ? this.items.map((item) => item.toDto()) : [];
     dto.updateMember = dto.updateMember;
 
     return dto;
   }
+
+  clone(): AssemblyMember {
+    const cloned = new AssemblyMember();
+    Object.assign(cloned, this);
+    cloned.formulaMetaData = new FormulaMetaData(this.formulaMetaData);
+    cloned.lookupVariables = [];
+    if (this.lookupVariables) {
+      cloned.lookupVariables = [...this.lookupVariables];
 }
+
+    cloned.items = [];
+    if (this.items) {
+      cloned.items = this.items.map((item) => item.clone());
+    }
+
+    return cloned;
+  }}
 

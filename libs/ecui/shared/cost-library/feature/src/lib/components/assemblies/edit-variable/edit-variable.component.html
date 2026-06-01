@@ -97,7 +97,7 @@
               (rowClick)="onChoiceRowClick($event)"
               (nonRowClick)="onNonChoiceRowClick()"
               dropdownWidth="154px"
-              buttonType="Primary"
+              [buttonType]="buttonTypePrimary"
               (newEntryEvent)="addVariableChoice()"
               (onMoreMenuItem)="invokeCommandOnChoice($event)"
               (onRowOrderChange)="choiceOrderChanged($event)"

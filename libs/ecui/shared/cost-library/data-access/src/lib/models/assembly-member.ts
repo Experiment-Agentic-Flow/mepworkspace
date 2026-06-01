@@ -2,10 +2,10 @@ import { FormulaMetaDataDto } from '@hcworkspace/ecui/shared/formulas/model';
 import { AssemblyMemberItemDto } from './dto/assembly/assembly-member-item';
 
 export enum AssemblyMemberType {
-  Item,
-  PickItem,
-  Lookup,
-  PickList,
+  Item = 0,
+  PickItem = 1,
+  PickList = 2,
+  Lookup = 3,
 }
 
 export class AssemblyMemberDto {
