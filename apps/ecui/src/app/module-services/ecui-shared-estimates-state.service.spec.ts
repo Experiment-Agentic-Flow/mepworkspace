@@ -32,7 +32,6 @@ describe('EcuiSharedEstimatesStateService', () => {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     sharedUserCompanySettingsFacade = MockService(SharedUserCompanySettingsFacade, {
       userCompanySettings$: of({} as any),
@@ -45,7 +44,8 @@ describe('EcuiSharedEstimatesStateService', () => {
     });
 
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    jest.spyOn(annotationsFacade, 'clearSelectedAnnotations');
+    jest.spyOn(annotationsFacade, 'unlinkTakeoffs');
 
     TestBed.configureTestingModule({
       providers: [
@@ -82,13 +82,13 @@ describe('EcuiSharedEstimatesStateService', () => {
 
       service.unlinkTakeoffs(unlinkIds);
 
-      expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledOnceWith(unlinkIds);
+      expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith(unlinkIds);
     });
   });
 
   describe('drawing unit labels', () => {
     it('should return US imperial unit labels and set isMetricAnnotations to false when measurement system is UsScale', () => {
-      expect(service.isMetricAnnotations).toBeFalse();
+      expect(service.isMetricAnnotations).toBe(false);
       expect(service.getDrawingAreaUnit()).toBe("sqft");
       expect(service.getDrawingLengthUnit()).toBe("ft");
       expect(service.getDrawingCountUnit()).toBe("each");

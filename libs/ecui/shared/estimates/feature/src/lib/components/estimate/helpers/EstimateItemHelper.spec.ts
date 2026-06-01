@@ -40,11 +40,11 @@ describe('EstimateItemHelper', () => {
       EstimateItemHelper.parseEstimateItems(estimate, [header, member1, existingFooter], items);
 
       expect(items.length).toBe(3);
-      expect(items[0] instanceof EstimateItemParentHeader).toBeTrue();
+      expect(items[0] instanceof EstimateItemParentHeader).toBe(true);
       expect(items[0].description).toBe('Test Assembly');
-      expect(items[1] instanceof EstimateItemParentFooter).toBeFalse();
+      expect(items[1] instanceof EstimateItemParentFooter).toBe(false);
       expect(items[1].description).toBe('M1');
-      expect(items[2] instanceof EstimateItemParentFooter).toBeTrue();
+      expect(items[2] instanceof EstimateItemParentFooter).toBe(true);
       expect(items[2].description).toBe('(End Assembly: Test Assembly)');
       expect((items[2] as EstimateItemParentFooter).parentItemId).toBe(items[0].id);
     });
@@ -57,15 +57,15 @@ describe('EstimateItemHelper', () => {
       EstimateItemHelper.parseEstimateItems(estimate, [header, member2, normal], items);
 
       expect(items.length).toBe(4);
-      expect(items[0] instanceof EstimateItemParentHeader).toBeTrue();
+      expect(items[0] instanceof EstimateItemParentHeader).toBe(true);
       expect(items[0].description).toBe('Test Assembly');
-      expect(items[1] instanceof EstimateItemParentFooter).toBeFalse();
+      expect(items[1] instanceof EstimateItemParentFooter).toBe(false);
       expect(items[1].description).toBe('M2');
-      expect(items[2] instanceof EstimateItemParentFooter).toBeTrue();
+      expect(items[2] instanceof EstimateItemParentFooter).toBe(true);
       expect(items[2].description).toBe('(End Assembly: Test Assembly)');
       expect((items[2] as EstimateItemParentFooter).parentItemId).toBe(items[0].id);
       expect(items[3].description).toBe('Normal');
-      expect(items[3] instanceof EstimateItemParentFooter).toBeFalse();
+      expect(items[3] instanceof EstimateItemParentFooter).toBe(false);
     });
 
     it('should link generated footer back to the assembly header via parentItemId and estimateItemParentHeader', () => {
@@ -75,7 +75,7 @@ describe('EstimateItemHelper', () => {
       const generatedFooter = items[items.length - 1] as EstimateItemParentFooter;
       const parsedHeader = items[0] as EstimateItemParentHeader;
 
-      expect(generatedFooter instanceof EstimateItemParentFooter).toBeTrue();
+      expect(generatedFooter instanceof EstimateItemParentFooter).toBe(true);
       expect(generatedFooter.parentItemId).toBe(parsedHeader.id);
       expect(generatedFooter.estimateItemParentHeader).toBe(parsedHeader);
       expect(parsedHeader.estimateItemParentFooter).toBe(generatedFooter);
@@ -90,7 +90,7 @@ describe('EstimateItemHelper', () => {
       EstimateItemHelper.parseEstimateItems(estimate, [header, member1], items);
 
       const generatedFooter = items[items.length - 1];
-      expect(generatedFooter instanceof EstimateItemParentFooter).toBeTrue();
+      expect(generatedFooter instanceof EstimateItemParentFooter).toBe(true);
       expect(generatedFooter.description).toBe('(Close Assembly: Test Assembly)');
     });
 
@@ -99,12 +99,12 @@ describe('EstimateItemHelper', () => {
       EstimateItemHelper.parseEstimateItems(estimate, [header, member1, member2], items);
 
       expect(items.length).toBe(4);
-      expect(items[0] instanceof EstimateItemParentHeader).toBeTrue();
+      expect(items[0] instanceof EstimateItemParentHeader).toBe(true);
       expect(items[1].description).toBe('M1');
-      expect(items[1] instanceof EstimateItemParentFooter).toBeFalse();
+      expect(items[1] instanceof EstimateItemParentFooter).toBe(false);
       expect(items[2].description).toBe('M2');
-      expect(items[2] instanceof EstimateItemParentFooter).toBeFalse();
-      expect(items[3] instanceof EstimateItemParentFooter).toBeTrue();
+      expect(items[2] instanceof EstimateItemParentFooter).toBe(false);
+      expect(items[3] instanceof EstimateItemParentFooter).toBe(true);
       expect(items[3].description).toBe('(End Assembly: Test Assembly)');
       expect((items[3] as EstimateItemParentFooter).parentItemId).toBe(items[0].id);
       expect((items[3] as EstimateItemParentFooter).estimateItemParentHeader).toBe(items[0] as EstimateItemParentHeader);

@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'gridViewsFeature.manageView'">
+﻿<div *transloco="let t; read: 'gridViewsFeature.manageView'">
   @if (isPopupVisible$ | async) {
     <dx-popup
       [width]="420"
@@ -13,6 +13,7 @@
       [wrapperAttr]="{ class: 'create-view-dialog' }"
     >
       <mep-create-view
+        [gridId]="gridId"
         [gridState]="gridState"
         [inactiveColumnsInfo]="inactiveColumnsInfo"
       ></mep-create-view>

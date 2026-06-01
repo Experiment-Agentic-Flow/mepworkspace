@@ -7,6 +7,7 @@ import { BasePage } from "./base.page";
 import { EstimateItemsTabPage } from "./estimate-items-tab.page";
 import { AuditTrailGridPage } from "./audit-trail-grid.page";
 import { AssembliesTabPage } from "./assemblies-tab.page";
+import { EstimateAssembliesTabPage } from "./estimate-assemblies-tab.page";
 import { FavoritesTabPage } from "./favorites-tab.page";
 import { LibraryTabPage } from "./library-tab.page";
 
@@ -90,6 +91,14 @@ export class EstimatePage extends BasePage {
   readonly favoritesTabLink: Locator;
 
   /**
+   * Estimate Assemblies tab — lists every assembly already taken off into
+   * the current estimate, with a toolbar Takeoff button that re-takes off
+   * the selected assembly using its existing definition as the template
+   * (HON-38421).
+   */
+  readonly estimateAssembliesTabLink: Locator;
+
+  /**
    * "Continue" button on the takeoff-options landing page that appears when
    * an estimate has no drawings yet (`/<estimateId>/takeoff-options`-ish).
    * Routes to `/estimate-takeoff` so the takeoff sidebar can render.
@@ -106,6 +115,9 @@ export class EstimatePage extends BasePage {
     this.auditTrailTabLink = page.locator("#estimateTakeoffAuditTrail");
     this.assembliesTabLink = page.locator("#assembliesTakeoff");
     this.favoritesTabLink = page.locator("#favoritesTakeoff");
+    this.estimateAssembliesTabLink = page.locator(
+      "#estimateAssembliesTakeoff"
+    );
     this.continueWithoutDrawingsButton = page.locator("#btnNavigateAuditTrail");
   }
 
@@ -281,6 +293,25 @@ export class EstimatePage extends BasePage {
     const favorites = new FavoritesTabPage(this.page);
     await favorites.expectVisible();
     return favorites;
+  }
+
+  /**
+   * Click the Estimate Assemblies tab and return its POM (HON-38421).
+   *
+   * Mirrors {@link openAssembliesTab} — clicks the toolbar anchor and
+   * awaits the tab content's readiness probe (grid visible) before
+   * handing the POM back. The tab content is provided by
+   * `<mep-estimate-assemblies-takeoff-container>` (id
+   * `estimateAssembliesTakeoffContainer`), which wraps the per-estimate
+   * grid (`#estimateAssembliesTakeoffGrid`) and a conditionally-mounted
+   * `<mep-assembly-takeoff-panel>` for re-takeoff. See
+   * `EstimateAssembliesTabPage` for the row-select + Takeoff flow.
+   */
+  async openEstimateAssembliesTab(): Promise<EstimateAssembliesTabPage> {
+    await this.estimateAssembliesTabLink.click();
+    const estimateAssemblies = new EstimateAssembliesTabPage(this.page);
+    await estimateAssemblies.expectVisible();
+    return estimateAssemblies;
   }
 
   /**

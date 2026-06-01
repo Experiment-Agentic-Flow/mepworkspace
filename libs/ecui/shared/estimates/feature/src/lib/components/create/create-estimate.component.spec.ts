@@ -104,6 +104,8 @@ describe('CreateEstimateComponent', () => {
   );
 
   beforeEach(() => {
+    // JSDOM does not implement scrollIntoView
+    HTMLElement.prototype.scrollIntoView = jest.fn();
     fixture = TestBed.createComponent(CreateEstimateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -177,37 +179,37 @@ describe('CreateEstimateComponent', () => {
   });
   describe('ngOnInit', () => {
     it('should initialize state and handle error and navigation subscriptions', () => {
-      spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
+      jest.spyOn(TestBed.inject(UnitRepository), 'getUnits').mockReturnValue(of([unitFt, unitSqft, unitCuft]) as any);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
 
       component.ngOnInit();
       expect(component.name.value).toBe('');
 
       const loadError = new EstimateError('load', 'error');
-      const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
+      const loadErrorSpy = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(loadError) as any);
       component.ngOnInit();
       fixture.detectChanges();
       expect(loadErrorSpy).toHaveBeenCalled();
 
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const estimate = new MEPEstimateDto();
       estimate.id = '3';
-      const createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(
+      const createdEstimateSpy = jest.spyOn(estimatesFacade, 'createdEstimate$', 'get').mockReturnValue(
         of(estimate.id) as any
       );
       component.ngOnInit();
       fixture.detectChanges();
       expect(createdEstimateSpy).toHaveBeenCalled();
       expect(component.creating).toBeFalsy();
-      expect(routerSpy).toHaveBeenCalledWith([jasmine.any(String)]);
+      expect(routerSpy).toHaveBeenCalledWith([expect.any(String)]);
     });
 
     xit('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => { // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
 
       const createError = new EstimateError('create', 'estimateAlreadyExists');
-      const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(createError) as any);
+      const createErrorSpy = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(createError) as any);
       component.ngOnInit();
       expect(createErrorSpy).toHaveBeenCalled();
       fixture.detectChanges();
@@ -216,7 +218,7 @@ describe('CreateEstimateComponent', () => {
     xit('should check negative case error with estimatesFacade', () => { // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const error = new EstimateError('create', 'test');
-      const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(error) as any);
+      const createErrorSpy = jest.spyOn(estimatesFacade, 'error$').mockReturnValue(of(error) as any);
       component.ngOnInit();
       expect(createErrorSpy).toHaveBeenCalled();
     });
@@ -224,21 +226,21 @@ describe('CreateEstimateComponent', () => {
     xit('ngOnInit error check with estimatesFacade', () => { // COVERAGE_ONLY
       const estimatesFacadeSpy = TestBed.inject(EstimatesFacade);
       const error = new EstimateError('add', 'test');
-      const errorSpy = spyOnProperty(estimatesFacadeSpy, 'error$').and.returnValue(of(error) as any);
+      const errorSpy = jest.spyOn(estimatesFacadeSpy, 'error$', 'get').mockReturnValue(of(error) as any);
       component.ngOnInit();
       expect(errorSpy).toHaveBeenCalled();
     });
 
     it('should display project size and unit', () => {
-      spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
-      const psSpy = spyOn(TestBed.inject(ProjectService), 'getById');
+      jest.spyOn(TestBed.inject(ActivatedRoute), 'params', 'get').mockReturnValue(of({ projectId: '1' }) as any);
+      const psSpy = jest.spyOn(TestBed.inject(ProjectService), 'getById');
 
-      psSpy.and.returnValue(of({ id: '1', size: null, unit: null }) as any);
+      psSpy.mockReturnValue(of({ id: '1', size: null, unit: null }) as any);
       component.ngOnInit();
       //expect(component.sizeLogic.hasValue).toBeFalsy();
       expect(component.unitLogic.value).toBe('sqft');
 
-      psSpy.and.returnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
+      psSpy.mockReturnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
       component.ngOnInit();
       expect(psSpy).toHaveBeenCalled();
       expect(component.sizeLogic.value).toBe('10000');
@@ -247,7 +249,7 @@ describe('CreateEstimateComponent', () => {
       // if the user entered their own unit, then don't use the one loaded by the project
       component.unitLogic.dirty = true;
       component.unitLogic.value = 'cuft';
-      psSpy.and.returnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
+      psSpy.mockReturnValue(of({ id: '1', size: 10000, unit: 'm2' }) as any);
       component.ngOnInit();
       expect(psSpy).toHaveBeenCalled();
       expect(component.sizeLogic.value).toBe('10000');
@@ -258,7 +260,7 @@ describe('CreateEstimateComponent', () => {
 
   describe('unit validation on load', () => {
     it('should validate entered unit after units are loaded', () => {
-      spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
+      jest.spyOn(TestBed.inject(UnitRepository), 'getUnits').mockReturnValue(of([unitFt, unitSqft, unitCuft]) as any);
 
       component.unitLogic.errorCode = '';
       component.unitLogic.setInitialValue('dd');
@@ -286,11 +288,11 @@ describe('CreateEstimateComponent', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       const createDto = new CreateMEPEstimateDto('userName', 'name');
       createDto.initPayload(1000, 'sqft');
-      const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);
+      const spy = jest.spyOn(estimateFacade, 'createEstimate').mockReturnValue(createDto as any);
       component.onOk();
       expect(spy).toHaveBeenCalledTimes(0);
 
-      spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
+      jest.spyOn(TestBed.inject(UnitRepository), 'getUnits').mockReturnValue(of([unitFt, unitSqft, unitCuft]) as any);
       component.name.setValueDirect('estimate name');
 
       component.unitLogic.setValueDirect('');
@@ -302,12 +304,12 @@ describe('CreateEstimateComponent', () => {
       component.ngOnInit();
       component.onOk();
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(component.creating).toBeTrue();
+      expect(component.creating).toBe(true);
     });
 
     it('should show snackbar when units are not yet loaded and unit is dirty', () => {
       const snack = TestBed.inject(SnackbarService);
-      const spy = spyOn(snack, 'show');
+      const spy = jest.spyOn(snack, 'show');
       component.unitsAreLoaded = false;
       component.unitLogic.dirty = true;
       component.onOk();

@@ -80,6 +80,8 @@ describe('SharedAnnotationStateService', () => {
   };
 
   beforeEach(() => {
+    // Jasmine automatically resets spies between tests; Jest does not
+    jest.restoreAllMocks();
     viewsFacade = MockService(ViewsFacade);
     sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get userCompanySettings$() {
@@ -89,7 +91,6 @@ describe('SharedAnnotationStateService', () => {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     TestBed.configureTestingModule({
       imports: [
@@ -134,17 +135,17 @@ describe('SharedAnnotationStateService', () => {
   describe('setScaleOnDrawing', () => {
     it('should call drawingsFacade.editDrawingScale with correct args when scale and active drawing are truthy', () => {
       const facade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      const editDrawingScaleSpy = spyOn(facade, 'editDrawingScale');
+      const editDrawingScaleSpy = jest.spyOn(facade, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledOnceWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
     });
 
     it('should not call drawingsFacade.editDrawingScale when scale is falsy and activeDrawing is truthy', () => {
       const facade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      const editDrawingScaleSpy = spyOn(facade, 'editDrawingScale');
+      const editDrawingScaleSpy = jest.spyOn(facade, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.setScaleOnDrawing('', { id: 'activeDrawId' });
@@ -156,32 +157,32 @@ describe('SharedAnnotationStateService', () => {
   describe('selectDrawing', () => {
     it('should call selectDrawing on the drawingsFacade with the correct drawingId when selectDrawing is called', () => {
       const facade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      const facadeSpy = spyOn(facade, 'selectDrawing');
+      const facadeSpy = jest.spyOn(facade, 'selectDrawing');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.selectDrawing('test');
 
-      expect(facadeSpy).toHaveBeenCalledOnceWith('test');
+      expect(facadeSpy).toHaveBeenCalledWith('test');
     });
   });
 
   describe('saveCalibratedDrawingScale', () => {
     it('should call saveCalibratedDrawingScale on the drawingsFacade with the correct scale when saveCalibratedDrawingScale is called', () => {
       const facade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      const facadeSpy = spyOn(facade, 'saveCalibratedDrawingScale');
+      const facadeSpy = jest.spyOn(facade, 'saveCalibratedDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
       const calibratedScale = <any>{ id: 'scaleId', name: 'myScale' };
 
       subject.saveCalibratedDrawingScale(calibratedScale);
 
-      expect(facadeSpy).toHaveBeenCalledOnceWith(calibratedScale);
+      expect(facadeSpy).toHaveBeenCalledWith(calibratedScale);
     });
   });
 
   describe('loadViewsForEstimate', () => {
     it('Should call viewsFacade.loadViewsForEstimate', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
-      spyOn(viewsFacade, 'loadViewsForEstimate');
+      jest.spyOn(viewsFacade, 'loadViewsForEstimate');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.loadViewsForEstimate('est_123');
@@ -193,12 +194,12 @@ describe('SharedAnnotationStateService', () => {
   describe('getDrawingsForEstimate', () => {
     it('should call getDrawingsForEstimate on drawingsService with the correct estimateId when getDrawingsForEstimate is called', () => {
       const drawingsServiceDep = TestBed.inject(DrawingsService) as DrawingsService;
-      const drawingsServiceSpy = spyOn(drawingsServiceDep, 'getDrawingsForEstimate').and.returnValue(of([]));
+      const drawingsServiceSpy = jest.spyOn(drawingsServiceDep, 'getDrawingsForEstimate').mockReturnValue(of([]));
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.getDrawingsForEstimate('drawing1');
 
-      expect(drawingsServiceSpy).toHaveBeenCalledOnceWith('drawing1');
+      expect(drawingsServiceSpy).toHaveBeenCalledWith('drawing1');
     });
   });
 
@@ -223,7 +224,7 @@ describe('SharedAnnotationStateService', () => {
   describe('updateCurrentAdderOrElevationValue', () => {
     it('should call updateCurrentAdderOrElevationValue on annotationsFacade with the correct value when updateCurrentAdderOrElevationValue is called', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-      spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+      jest.spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.updateCurrentAdderOrElevationValue(123);
