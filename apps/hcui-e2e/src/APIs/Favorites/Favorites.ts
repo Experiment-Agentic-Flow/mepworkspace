@@ -13,6 +13,33 @@ import type {
 } from "../../Core/Configuration/types";
 
 /**
+ * Single source of truth for the description prefix used by THIS test
+ * suite when creating run-scoped favourites lists. Specs MUST build
+ * their list names by concatenating this prefix with `generateRunId()`
+ * (e.g. `${FAVOURITE_LIST_DESCRIPTION_PREFIX}${generateRunId()}`), and
+ * {@link Favorites.deleteRunCreatedListsForCurrentUser} filters its
+ * delete sweep on the same prefix.
+ *
+ * Why this is an exported constant rather than a magic string in two
+ * places
+ *   The cleanup method and the spec's list-creation site form a
+ *   prefix-contract: if either drifts, the cleanup silently stops
+ *   matching the spec's lists and we leak residue in the dev tenant
+ *   on every run. Importing both ends from the same symbol makes
+ *   that drift a compile error.
+ *
+ * Why "FavouriteList-" (with the British "u") rather than
+ * "FavoriteList-"
+ *   The original HON-38428 spec used this spelling in its visible
+ *   list names and the UI's Favourites tab is also spelled with the
+ *   "u"; aligning the prefix with the UI text keeps the diagnostic
+ *   logs (`[Favorites API] Pre-test reset … description="FavouriteList-…"`)
+ *   visually consistent with what the tester sees in the headed
+ *   browser.
+ */
+export const FAVOURITE_LIST_DESCRIPTION_PREFIX = "FavouriteList-";
+
+/**
  * API client for the **Favourites** content lists that surface in the
  * Estimate's Favourites tab.
  *
@@ -445,8 +472,9 @@ export class Favorites {
    * pair) or favourites tagged for a different region. Bearer-token
    * scoping further narrows the response to the test user's own lists.
    *
-   * Used by {@link deleteAllListsForCurrentUser} as the pre-test reset
-   * source — the response IS the list of lists to delete.
+   * Used by {@link deleteRunCreatedListsForCurrentUser} as the
+   * pre-test reset source — the response is then filtered to the
+   * run-prefix subset before deletion.
    */
   async listLists(): Promise<readonly IFavoriteList[]> {
     const params = new URLSearchParams();
@@ -500,52 +528,77 @@ export class Favorites {
   }
 
   /**
-   * Delete EVERY favourites list owned by the authenticated user under
-   * the configured region's category pair. Used as the pre-test reset:
-   * each spec run starts from a known-empty favourites state so the
-   * Estimate's Favourites tab does not surface residue from a prior
-   * crashed run.
+   * Delete the **run-created** favourites lists owned by the
+   * authenticated user under the configured region's category pair.
+   * Used as the pre-test reset: each spec run starts from a known-
+   * empty favourites state (with respect to lists this suite owns)
+   * so the Estimate's Favourites tab does not surface residue from
+   * a prior crashed run.
    *
-   * **Scope guarantees**
+   * **Scope**
    *   - Filtered by `[Estimating:Favorites, <region>]` so we never
    *     touch lists tagged for a different region or category.
-   *   - Bearer-token scoping ensures the reset only acts on the
-   *     CURRENT user's lists — other users sharing the same dev
-   *     account or other automation runs against the same env are
-   *     unaffected.
+   *   - Bearer-token scoping narrows the response to the CURRENT
+   *     authenticated user's lists.
+   *   - Filtered by description prefix
+   *     {@link FAVOURITE_LIST_DESCRIPTION_PREFIX} so the sweep
+   *     ONLY touches lists this suite created. Lists a human (or
+   *     another tool) created against the same account with a
+   *     different prefix are preserved.
+   *   - Platform-seeded lists (`isSeeded: true`, e.g. "Trimble
+   *     Recommendations - …") are skipped — they're prefix-mismatched
+   *     anyway, but the explicit skip keeps the diagnostic separate
+   *     from any future "is the prefix-filter the culprit?"
+   *     investigation.
    *
-   * **Failure handling**: each list is deleted in its own try/catch
+   * **Why prefix-scoped, not "delete-everything-for-user"**
+   *   Originally this was an unfiltered sweep modelled after the C#
+   *   automation repo's `EstimationMEPTestFixture.ResetData()`.
+   *   HON-38428 review caught the latent race: if `workers` is ever
+   *   raised above 1 (forecast as execution-time grows) OR CI ever
+   *   runs concurrent builds against the same automation user, the
+   *   unfiltered sweep can delete a sibling worker's freshly-created
+   *   list between create and select, producing flake nobody can
+   *   reproduce locally. Prefix-scoping is the safest minimal-
+   *   blast-radius fix: each run only manages the lists it labels
+   *   as its own.
+   *
+   *   This deliberately diverges from the sibling C#-repo resets
+   *   (Projects / Estimates / WBS / `Estimating:ItemLibrary`); when
+   *   those are migrated to the same shape, this method becomes the
+   *   reference implementation for the pattern.
+   *
+   * **Failure handling** — each list is deleted in its own try/catch
    * and a failed delete is logged at `error` level (not thrown), so a
    * single stale list with a permissions issue cannot block the rest
    * of the cleanup from running. The total residual count is logged
-   * at the end so CI runs surface accumulating leakage if the user's
-   * favourites are ever growing unbounded.
+   * at the end so CI runs surface accumulating leakage if the test
+   * suite is ever leaking lists faster than this method drains them.
    */
-  async deleteAllListsForCurrentUser(): Promise<void> {
+  async deleteRunCreatedListsForCurrentUser(): Promise<void> {
     const all = await this.listLists();
 
-    // Skip system-seeded lists. The `isSeeded: true` rows are the
-    // platform-curated catalog shortcuts (e.g. "Trimble
-    // Recommendations - Electrical", "Trimble Recommendations -
-    // Mechanical") that the backend mounts into every user's
-    // favourites tree but does NOT permit deletion of — `DELETE
-    // /contentlist/lists/{id}` returns `404 ListNotFound` for them
-    // (empirically reproduced on the first HON-38428 run). The
-    // product UI mirrors this: the per-row delete icon is disabled
-    // for `isSeeded: true` entries. Filtering them here keeps the
-    // reset noise-free AND aligns the test's contract with the
-    // user's intent — the ticket asks to "delete all the lists in
-    // the favouritelists of that user", and the seeded
-    // recommendations are NOT user-owned (they are platform-owned
-    // and surfaced TO the user).
+    // Skip system-seeded lists FIRST so the prefix-filter diagnostic
+    // below cannot accidentally claim the platform recommendations
+    // were "ignored by prefix" — they're a separate category of
+    // skip (delete is API-forbidden, not policy-forbidden).
+    //
+    // The `isSeeded: true` rows are the platform-curated catalog
+    // shortcuts (e.g. "Trimble Recommendations - Electrical",
+    // "Trimble Recommendations - Mechanical") that the backend
+    // mounts into every user's favourites tree but does NOT permit
+    // deletion of — `DELETE /contentlist/lists/{id}` returns
+    // `404 ListNotFound` for them (empirically reproduced on the
+    // first HON-38428 run). The product UI mirrors this: the
+    // per-row delete icon is disabled for `isSeeded: true` entries.
     //
     // Verified against
     // `libs/shared/content/list-management/model/src/lib/`
     // `content-list.model.ts:1-22` (the `isSeeded` field) and the
     // delete-icon visibility rule in the favourites UI tree
     // component.
-    const deletable = all.filter((list) => list.isSeeded !== true);
-    const seededCount = all.length - deletable.length;
+    const userOwned = all.filter((list) => list.isSeeded !== true);
+    const seededCount = all.length - userOwned.length;
     if (seededCount > 0) {
       console.log(
         `[Favorites API] Skipping ${seededCount} system-seeded favourites ` +
@@ -554,16 +607,45 @@ export class Favorites {
       );
     }
 
-    if (deletable.length === 0) {
+    // Prefix-scope filter — the load-bearing piece. Only lists
+    // whose `description` starts with the test-suite's run-prefix
+    // are deleted. Human-curated lists, lists created by a future
+    // sibling spec using a different prefix, or lists created by
+    // a concurrent CI build sharing the same user (once `workers`
+    // > 1) all survive untouched.
+    //
+    // Equality on the prefix is exact (`startsWith`), not a regex
+    // — a regex would invite future maintainers to drop a `?` or
+    // `.*` that re-broadens the sweep without anyone noticing.
+    const runCreated = userOwned.filter((list) =>
+      typeof list.description === "string" &&
+      list.description.startsWith(FAVOURITE_LIST_DESCRIPTION_PREFIX)
+    );
+    const nonMatchingCount = userOwned.length - runCreated.length;
+    if (nonMatchingCount > 0) {
+      // Log at INFO (not WARN) — non-matching lists are normal in
+      // shared dev tenants where humans curate their own favourites
+      // against the same account. WARN here would be CI-dashboard
+      // noise.
       console.log(
-        `[Favorites API] No user-deletable favourites lists found under ` +
-          `category=[${Favorites.FAVORITES_CATEGORY}, ${this.region}] — nothing to reset.`
+        `[Favorites API] Skipping ${nonMatchingCount} user-owned favourites ` +
+          `list(s) whose description does not start with ` +
+          `"${FAVOURITE_LIST_DESCRIPTION_PREFIX}" — these are outside this ` +
+          `test suite's run-scope and are preserved.`
+      );
+    }
+
+    if (runCreated.length === 0) {
+      console.log(
+        `[Favorites API] No run-created favourites lists found under ` +
+          `category=[${Favorites.FAVORITES_CATEGORY}, ${this.region}] ` +
+          `with prefix "${FAVOURITE_LIST_DESCRIPTION_PREFIX}" — nothing to reset.`
       );
       return;
     }
     let succeeded = 0;
     let failed = 0;
-    for (const list of deletable) {
+    for (const list of runCreated) {
       try {
         await this.deleteList(list.id);
         succeeded++;
@@ -578,10 +660,11 @@ export class Favorites {
       }
     }
     const summary =
-      `[Favorites API] Pre-test reset for user's favourites under category=` +
-      `[${Favorites.FAVORITES_CATEGORY}, ${this.region}] — ${succeeded} deleted, ` +
-      `${failed} failed (out of ${deletable.length} user-deletable matches; ` +
-      `${seededCount} seeded list(s) skipped).`;
+      `[Favorites API] Pre-test reset for user's run-created favourites under ` +
+      `category=[${Favorites.FAVORITES_CATEGORY}, ${this.region}] with prefix ` +
+      `"${FAVOURITE_LIST_DESCRIPTION_PREFIX}" — ${succeeded} deleted, ` +
+      `${failed} failed (out of ${runCreated.length} run-prefixed matches; ` +
+      `${nonMatchingCount} prefix-mismatched and ${seededCount} seeded list(s) skipped).`;
     if (failed > 0) {
       // Promote the summary to error level when ANY individual delete
       // failed so a CI log dashboard collapsing log-level lines still
