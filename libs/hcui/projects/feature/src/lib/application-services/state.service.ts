@@ -1,8 +1,0 @@
-import { HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { StateService as SharedProjectsStateService } from '@hcworkspace/shared/platform/projects/feature';
-import { Observable } from 'rxjs';
-
-export abstract class StateService extends SharedProjectsStateService {
-  abstract estimatesForProjectStatus$: Observable<HcuiProjectStatus>;
-  abstract clearSelectedEstimate();
-}
