@@ -79,7 +79,7 @@
                 ></sorting-column-header>
               </div>
 
-              <div id="header2" class="col-6 column-header-cell centerVertical" style="cursor: pointer">
+              <div id="header2" class="col-5 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="description"
                   label="{{ 'costLibrary.createAssembly.assemblyNameColumnLabel' | transloco }}"
@@ -88,7 +88,7 @@
                 ></sorting-column-header>
               </div>
 
-              <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
+              <div id="header3" class="col-3 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="formulaDefinition"
                   label="{{ 'costLibrary.createAssembly.formulaColumnLabel' | transloco }}"
@@ -141,7 +141,7 @@
                       <div
                         id="assembly-description"
                         style="width: 10px;"
-                        class="col-6 useEllipses assembly-cell"
+                        class="col-5 useEllipses assembly-cell"
                         [title]="assembly.description"
                         (click)="navigateToAssembly(assembly.id)"
                         >
@@ -150,7 +150,7 @@
                       <div
                         id="assembly-formulaDefinition"
                         style="width: 10px;"
-                        class="col-2 useEllipses assembly-cell"
+                        class="col-3 useEllipses assembly-cell"
                         [title]="assembly.formulaDefinition"
                         (click)="navigateToAssembly(assembly.id)"
                         >

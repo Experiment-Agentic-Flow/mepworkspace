@@ -8,7 +8,7 @@
       <section-header>
         <!-- Title -->
         @if ( ! (breadcrumbItems && breadcrumbItems.length)) {
-          <div id="{{id + '-section-title'}}" class="section-title">{{tableTitle}}</div>
+          <div id="{{id + '-section-title'}}" class="section-title" [ngClass]="smallTitle ? 'section-title-small' : 'section-title-normal'">{{tableTitle}}</div>
         }
         @if ((breadcrumbItems && breadcrumbItems.length)) {
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
@@ -18,7 +18,7 @@
         @if (findState) {
           <div class="section-action btn-group">
             @if (findState.findIsExpanded) {
-              <div style.margin-right="20px" class="text-input-wrapper">
+              <div [style.margin-right]="'20px'" class="text-input-wrapper">
                 <text-input
                   #findTextInput
                   id="{{id + '-find-text-input'}}"
@@ -75,6 +75,7 @@
               id="add-button"
               [dataTestField]="dataTestField"
               style="float: right"
+              [isButtonMedium]="smallTitle ? true : false"
               [height]="primaryButtonHeight"
               [text]="buttonText"
               (onButton)="newEntry(buttonText)"
@@ -121,6 +122,7 @@
                 [fieldName]="columnInfo.fieldName"
                 [isCssMedium]="true"
                 [label]="columnInfo.label"
+                [align]="columnInfo.align ? columnInfo.align : 'left'"
                 [columnHeadersLogic]="columnHeadersLogic"
                 [notSortable]="notSortable"
               ></sorting-column-header>
@@ -165,13 +167,13 @@
             }
             @if (showRowNumberColumn) {
               <td  style="cursor: pointer" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}"
-                (click)="onRowClick($event, row, rowIndex)"
-                (dblclick)="onDoubleClick($event, row, rowIndex)"
+                (click)="onRowClick($event, row, rowIndex, undefined)"
+                (dblclick)="onDoubleClick($event, row, rowIndex, undefined)"
                 (keyup)="onRowKeyUp($event, row)"
                 (keydown)="onRowKeyDown($event, row,rowIndex)"
                 (keypress)="onKeyPress($event)"
                 >
-                <div style.text-align="'right'">{{ '' + (rowIndex + 1) }}</div>
+                <div [style.text-align]="'right'">{{ '' + (rowIndex + 1) }}</div>
               </td>
             }
             @for (columnInfo of columnInfos; track columnInfo; let columnIndex = $index) {

@@ -25,9 +25,10 @@ import {
   BsConfirmModalComponent,
   TableComponent,
   MoreKeys,
-  UiCommonModule
+  UiCommonModule,
+  BsSimpleModalComponent
 } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, JsonPatch, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CompiledFormulaResult, FormulaEngineErrorReturn } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   AssemblyDto,
@@ -47,8 +48,8 @@ describe(EditAssembliesContainerComponent.name, () => {
   const assembliesFacadeStub = <any>{
     addAssembly: (value: any) => {},
     createdAssembly: () => {},
-    updateAssembly(id: string) {
-      return of([]);
+    updateAssembly(id: string, patch: JsonPatch) {
+      return of({});
     },
     get updatedAssembly$() {
       return of(undefined);
@@ -157,6 +158,29 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
+  describe('addAssemblyMember', () => {
+  	it('should add new assembly member', () => {
+	    let member = new AssemblyMember();
+	    member.id = '1';
+	    member.description = 'desc';
+	    component.assemblyMembers = [member];
+	    const translocoService = TestBed.inject(TranslocoService);
+	    const createTypeTextMapsSpy = jest.spyOn(component, 'createTypeTextMaps');
+	    component.tableComponent = new TableComponent(translocoService);
+	    component.addNewAssemblyMember();
+	
+	    expect(component.assemblyMembers.length).toBeGreaterThan(0);
+	    expect(component.assemblyMembers.last().memberType).toBe(AssemblyMemberType.Item);
+	    expect(createTypeTextMapsSpy).toHaveBeenCalled();
+	
+	    let variable = new Variable();
+	    variable.id = '1';
+	    component.assemblyVariables = [variable];
+	    component.addNewVariable();
+	    expect(component.assemblyVariables.length).toBeGreaterThan(0);
+  	});
+  });
+  
   describe('selectedWbsHierarchies', () => {
     it('should return selected hier wbs types', () => {
       component.library.wbsHierarchies = [];
@@ -399,14 +423,18 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('showAssemblyVariableDeleteConfirmModal', () => {
-    it('should skip modal when confirm modal is missing', () => {
-      component.assemblyVariableDeleteConfirmModal = undefined;
-      component.showAssemblyVariableDeleteConfirmModal(false);
-      expect(component.assemblyVariableDeleteConfirmModal).toBeUndefined();
-
+    it('should show modal', () => {
       component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
-      component.showAssemblyVariableDeleteConfirmModal(false);
-      expect(component.assemblyVariableDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
+      component.showAssemblyVariableDeleteConfirmModal();
+      expect(component.assemblyVariableDeleteConfirmModal.okText).toBe("delete");
+    });
+  });
+
+  describe('showAssemblyVariableDeleteNotAllowedModal', () => {
+    it('should skip when confirm modal is missing', () => {
+      component.assemblyVariableDeleteNotAllowedModal = new BsSimpleModalComponent();
+      component.showAssemblyVariableDeleteNotAllowedModal(0);
+      expect(component.assemblyVariableDeleteConfirmModal.okText).toBe("Ok");
     });
   });
 
@@ -423,7 +451,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyMember = member;
       component.assembly.members = [member, member1];
       component.assemblyMembers = [member, member1];
-      component.onMembersRowOrderChange();
+      component.onMembersRowOrderChange({ previousIndex: 0, currentIndex: 1 });
 
       expect(component.assembly.members[0].order).toEqual(1);
       expect(component.assembly.members[1].order).toEqual(2);
@@ -431,7 +459,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('onVariablesRowOrderChange', () => {
-    it('should renumber variables when row order changes', () => { // COVERAGE_ONLY
+    it('should renumber variables when row order changes', () => { 
       const variable = new Variable();
       variable.id = '1';
       variable.name = 'name';
@@ -443,11 +471,10 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariable = variable;
       component.assembly.variables = [variable, variable1];
       component.assemblyVariables = [variable, variable1];
-      component.onVariablesRowOrderChange();
+      component.onVariablesRowOrderChange({ previousIndex: 0, currentIndex: 1 });
 
-      //TODO fix it
-      // expect(component.assemblyVariables[0].order).toEqual(1);
-      // expect(component.assemblyVariables[1].order).toEqual(2);
+      expect(component.assemblyVariables[0].order).toEqual(1);
+      expect(component.assemblyVariables[1].order).toEqual(2);
     });
   });
 
@@ -479,31 +506,40 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('moreMenuItemSelectedOnVariable', () => {
-    it('should delete variable when delete menu item is selected', () => {
+    let variable = new Variable();
+    let variable1 = new Variable();    
+
+    beforeEach(() => {
       component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
       component.assembly.formulaMetaData = new FormulaMetaData();
       component.assembly.formulaMetaData.variablesUsed = ["variable1", "variable2"];
-      let variable = new Variable();
       variable.id = '1';
       variable.name = 'variable1';
       variable.order = 1;
       variable.unit = 'bag';
 
-      let variable1 = new Variable();
       variable1.id = '2';
       variable1.name = 'variable2';
-      variable.order = 2;
+      variable1.order = 2;
+      variable1.note = 'a note makes me a variable with detail';
 
       component.assemblyVariable = variable;
       component.assembly.variables = [variable, variable1];
       component.assemblyVariables = [variable, variable1];
+    });
 
-      component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Duplicate });
+    it('should tell user cannot delete when delete menu item is selected but variable is in use', () => {
+      component.deleteDefinedVariable = undefined;
+      component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Delete });
+      expect(component.deleteDefinedVariable).toBeUndefined();
+    });
 
+    it('should prompt to delete variable when delete menu item is selected and variable is nit in use', () => {
+      component.deleteDefinedVariable = undefined;
+      component.assembly.formulaMetaData.variablesUsed = [];
       component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Delete });
       expect(component.deleteDefinedVariable).toEqual(variable1);
-      expect(component.deleteDefinedMember).toBeUndefined();
-    });
+    });    
   });
 
   describe('onFormulaDefinitionChanged', () => {
@@ -947,17 +983,23 @@ describe(EditAssembliesContainerComponent.name, () => {
       itemDto.id = '1';
       itemDto.code = 'code'; //takeoffCode = 'code';
       itemDto.description = 'desc';
+      itemDto.takeoffUnit = 'ft';
 
       const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
 
       component.assembly.wbsItemsByCode = {};
 
       component.assemblyMember = new AssemblyMember();
-      component.onSetMemberItem(new BrowserListItem());
 
       component.onSetMemberItem(assemblyMemberData);
       expect(component.assemblyMember.description).toBe('desc');
       expect(component.assemblyMember.code).toBe('code');
+      expect(component.assemblyMember.costLibraryItemDescription).toBe('desc');
+      expect(component.assemblyMember.costLibraryItemCode).toBe('code');
+
+      expect(component.assemblyMember.items.length).toBe(1);
+      expect(component.assemblyMember.items[0].costLibraryItemDescription).toBe('desc');
+      expect(component.assemblyMember.items[0].costLibraryItemCode).toBe('code');
 
       const assembly = new AssemblyDto();
       assembly.id = '123';
@@ -965,6 +1007,181 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.onSetMemberItem(assemblyMemberData);
       expect(component.assemblyMember.description).toBe('desc');
       expect(component.assemblyMember.code).toBe('code');
+    });
+  });
+
+  describe('patchUpdateVariable', () => {
+    it('should patch update variable', () => {
+	    let variable = new Variable();
+	    variable.id = '1';
+      variable.name = "variable1";
+
+	    component.assemblyVariables = [variable];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchUpdateVariable(variable.id); 
+      const items = [{ op: 'replace', path: '/variables/0', value: variable }];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  describe('patchAddVariable', () => {
+    it('should patch update variable', () => {
+	    let variable = new Variable();
+	    variable.id = '1';
+      variable.name = "variable1";
+
+	    let variableAdd = new Variable();
+	    variableAdd.id = '2';
+      variableAdd.name = "variable-add";
+
+      component.assemblyVariables = [variable];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchAddVariable(variableAdd); 
+      const items = [{ op: 'add', path: '/variables/-', value: variableAdd }];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  describe('patchDeleteVariable', () => {
+    it('should patch update variable', () => {
+	    let variable = new Variable();
+	    variable.id = '1';
+      variable.name = "variable1";
+
+	    let variableDelete = new Variable();
+	    variableDelete.id = '2';
+      variableDelete.name = "variable-add";
+
+      component.assemblyVariables = [variableDelete, variable];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchDeleteVariable(0); 
+      const items = [{ op: 'remove', path: '/variables/0' }];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  describe('patchReorderVariable', () => {
+    it('should patch update variable', () => {
+	    let variable = new Variable();
+	    variable.id = '1';
+      variable.order = 2;
+      variable.name = "variable1";
+
+	    let variableMove = new Variable();
+	    variableMove.id = '2';
+      variableMove.order = 1;
+      variableMove.name = "variable-move";
+
+      // these are already in the new order
+      component.assemblyVariables = [variable, variableMove];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchReorderVariable(0, 1); 
+      const items = [
+        { op: 'move', from: '/variables/0', path: '/variables/1' },
+        { op: 'replace', path: '/variables/0/order', value: 1 },
+        { op: 'replace', path: '/variables/1/order', value: 2 },
+      ];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  
+  describe('patchUpdateMember', () => {
+    it('should patch update variable', () => {
+	    let member = new AssemblyMember();
+	    member.id = '1';
+      member.description = "member1";
+
+	    component.assemblyMembers = [member];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchUpdateMember(member.id); 
+      const items = [{ op: 'replace', path: '/members/0', value: member }];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  describe('patchAddMember', () => {
+    it('should patch update variable', () => {
+	    let member = new AssemblyMember();
+	    member.id = '1';
+      member.description = "member1";
+
+	    let memberAdd = new AssemblyMember();
+	    memberAdd.id = '2';
+      memberAdd.description = "member-add";
+
+      component.assemblyMembers = [member];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchAddMember(memberAdd); 
+      const items = [{ op: 'add', path: '/members/-', value: memberAdd }];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  describe('patchDeleteMember', () => {
+    it('should patch update member', () => {
+	    let member = new AssemblyMember();
+	    member.id = '1';
+      member.description = "member1";
+
+	    let memberDelete = new AssemblyMember();
+	    memberDelete.id = '2';
+      memberDelete.description = "member-add";
+
+      component.assemblyMembers = [memberDelete, member];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchDeleteMember(0); 
+      const items = [{ op: 'remove', path: '/members/0' }];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
+    });
+  });
+
+  describe('patchReorderMember', () => {
+    it('should patch reorder member', () => {
+	    let member = new AssemblyMember();
+	    member.id = '1';
+      member.order = 2;
+      member.description = "member1";
+
+	    let memberMove = new AssemblyMember();
+	    memberMove.id = '2';
+      memberMove.order = 1;
+      memberMove.description = "member-move";
+
+      // these are already in the new order
+      component.assemblyMembers = [member, memberMove];
+
+      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+
+      component.patchReorderMember(0, 1); 
+      const items = [
+        { op: 'move', from: '/members/0', path: '/members/1' },
+        { op: 'replace', path: '/members/0/order', value: 1 },
+        { op: 'replace', path: '/members/1/order', value: 2 },
+      ];
+
+      expect(spy).toHaveBeenCalledWith(component.assembly.id, expect.objectContaining({ items: items }));
     });
   });
 

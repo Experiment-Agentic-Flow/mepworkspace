@@ -15,6 +15,9 @@ interface WbsItemBaseDto {
 // For example, the center panel of the Add Items To Estimate browser dialog
 
 export class BrowserListItem {
+  static wbsItemSeparator = " - ";
+  static itemOrAssemblySeparator = " - ";
+
   constructor() {
   }
 
@@ -79,10 +82,9 @@ export class BrowserListItem {
       description = (this.dto as AssemblyDto).description ?? "";
     } else if (this.isWbsItemHeader) {
       const dto = this.dto as WbsItemBaseDto;
-      const separator = " - ";
 
       if (dto.code && dto.name) {
-        description = dto.code + separator + dto.name;
+        description = dto.code + BrowserListItem.wbsItemSeparator + dto.name;
       } else if (dto.code) {
         description = dto.code;
       } else if (dto.name) {
@@ -160,6 +162,27 @@ export class BrowserListItem {
     value += this.dto.code ?? "";
 
     return value;
+  }
+
+  get descValue(): string {
+    let value = "";
+
+    value += this.description;
+
+    return value;
+  }
+
+  get title(): string {
+    let title = "";
+    if (this.code && this.description) {
+      title =  this.code + BrowserListItem.itemOrAssemblySeparator + this.description;
+    } else if (this.code) {
+      title = this.code;
+    } else {
+      title = this.description;
+    }
+
+    return title;
   }
 
   get workBreakDownIds(): { [wbsTypeCode: string]: string } {

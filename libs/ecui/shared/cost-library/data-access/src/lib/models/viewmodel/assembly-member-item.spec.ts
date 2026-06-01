@@ -46,6 +46,30 @@ describe('AssemblyMemberItem', () => {
     });
   });
 
+  describe('clone', () => {
+    it('should clone', () => {
+	    let memberItem = new AssemblyMemberItem();
+	    
+	    memberItem.id = 'id1';
+	    memberItem.itemId = 'itemId1';
+	    memberItem.costLibraryItemCode = 'costLibraryItemCode1';
+	    memberItem.costLibraryItemDescription = 'costLibraryItemDescription1';
+	    memberItem.costLibraryItemUnit = 'costLibraryItemUnit1';
+	    memberItem.specifications = [new AssemblyMemberItemSpecification()];
+	
+	    let cloned = memberItem.clone();
+	
+	    expect(cloned.id).toBe(memberItem.id);
+	    expect(cloned.itemId).toBe(memberItem.itemId);
+	    expect(cloned.costLibraryItemCode).toBe(memberItem.costLibraryItemCode);
+	    expect(cloned.costLibraryItemDescription).toBe(memberItem.costLibraryItemDescription);
+	    expect(cloned.costLibraryItemUnit).toBe(memberItem.costLibraryItemUnit);
+	
+	    expect(cloned.specifications.length).toBe(1);
+	});
+  });
+
+
   describe('loadFromDto', () => {
     it('should set itemId and empty code/description when item is not found in costLibraryItems', () => {
       const dto = new AssemblyMemberItemDto();

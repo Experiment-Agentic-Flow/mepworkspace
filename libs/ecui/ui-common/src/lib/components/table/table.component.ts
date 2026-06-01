@@ -36,7 +36,7 @@ import { TableGetRowInfo } from './table-get-row-info';
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;
   private _rowCollection: {id: string}[] = [];
-  protected selectedRow: {id: string};
+  public selectedRow: {id: string};
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;
@@ -46,6 +46,7 @@ export class TableComponent implements OnInit {
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;
   @Input() isDisableButton = false;
+  @Input() smallTitle = false;
   @Input() primaryButtonHeight = '40px';
   @Input() dropdownButtonHeight = '40px';
   @Input() moreMenuItems: DropdownItem[] = [];
@@ -617,7 +618,7 @@ export class TableComponent implements OnInit {
     this.focusOnTextInput = false;
   }
 
-  textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
+  textInputEditComplete(changed: boolean, rowIndex: number, columnIndex: number) {
     let logic = this.getTextLogic(rowIndex, columnIndex);
     let row = this._rowCollection[rowIndex];
     let fieldName = this.columnInfos[columnIndex]?.fieldName;
