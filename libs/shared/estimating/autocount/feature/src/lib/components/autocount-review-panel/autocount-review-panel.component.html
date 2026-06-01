@@ -15,7 +15,7 @@
             #reviewInGridButton
             class="view-toggle-btn"
             [class.active]="!isReviewingOnDrawing()"
-            (click)="reviewInGrid.emit()"
+            (click)="onReviewInGrid()"
           >
             <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
           </button>
@@ -26,7 +26,7 @@
             #reviewOnDrawingButton
             class="view-toggle-btn"
             [class.active]="isReviewingOnDrawing()"
-            (click)="reviewOnDrawing.emit()"
+            (click)="onReviewOnDrawing()"
           >
             <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
           </button>
