@@ -1,16 +1,16 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { featureScopeName } from '../../transloco.scope';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -31,7 +31,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,
-    private stateService: StateService,
+    private hcuiEstimatesFacade: HcuiEstimatesFacade,
     private router: Router,
     private route: ActivatedRoute
   ) {
@@ -50,11 +50,11 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.estimatesForProjectStatus$
+    this.hcuiEstimatesFacade.estimatesForProjectStatus$
       .pipe(
         filter(
-          (status) =>
-            status &&
+          (status): status is HcuiProjectStatus =>
+            !!status &&
             (status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess ||
               status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed)
         ),
@@ -64,7 +64,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         this.isDataLoaded = true;
       });
 
-    this.stateService.clearSelectedEstimate();
+    this.hcuiEstimatesFacade.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
   }
 
