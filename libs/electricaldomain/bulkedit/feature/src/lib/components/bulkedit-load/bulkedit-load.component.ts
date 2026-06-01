@@ -138,7 +138,7 @@ export class BulkEditLoadComponent implements OnInit {
     return extraCols.map(col => ({
       dataField: col.dataField ?? col.colId ?? '',
       caption: col.caption ?? col.dataField ?? '',
-      cssClass: 'column-header',
+      cssClass: `column-header${col.allowEditing ? '' : ' readonly-column-header'}`,
       allowEditing: col.allowEditing ?? false,
       allowFiltering: col.allowFiltering ?? true,
       allowSorting: col.allowSorting ?? true,
