@@ -188,12 +188,10 @@ export class AutocountReviewPanelComponent {
   }
 
   onReviewInGrid() {
-    this.updateSearchStyleAndLayer(this.selectedAutoCountStyleId());
     this.reviewInGrid.emit();
   }
 
   onReviewOnDrawing() {
-    this.updateSearchStyleAndLayer(this.selectedAutoCountStyleId());
     this.reviewOnDrawing.emit();
   }
 
@@ -281,7 +279,7 @@ export class AutocountReviewPanelComponent {
 
   deleteSelectedMatches() {
     const deleteDialog = this.mepDialogService.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+    deleteDialog.afterClosed$.pipe(take(1)).subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.autocountFacade.deleteSelectedMatches();
       }

@@ -1519,7 +1519,7 @@ describe('AutocountReviewPanelComponent', () => {
       expect(component.reviewInGrid.emit).toHaveBeenCalled();
     });
 
-    it('should persist layer and style changes to primary search before emitting reviewInGrid when layer and style differ from search', () => {
+    it('should not patch style or layer when switching to review in grid even when they differ from search', () => {
       // Arrange
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
         signal([{ searchId: 'search-id' } as SearchResult])
@@ -1533,7 +1533,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onReviewInGrid();
 
       // Assert
-      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
       expect(component.reviewInGrid.emit).toHaveBeenCalled();
     });
 
@@ -1555,7 +1555,7 @@ describe('AutocountReviewPanelComponent', () => {
       expect(component.reviewInGrid.emit).toHaveBeenCalled();
     });
 
-    it('should persist layer and style changes to sub-search before emitting reviewInGrid', () => {
+    it('should not patch sub-search style or layer when switching to review in grid', () => {
       // Arrange
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
         signal([
@@ -1574,7 +1574,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onReviewInGrid();
 
       // Assert
-      expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith('search-id', 'sub-search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
       expect(component.reviewInGrid.emit).toHaveBeenCalled();
     });
   });
@@ -1595,7 +1595,7 @@ describe('AutocountReviewPanelComponent', () => {
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
     });
 
-    it('should persist layer and style changes to primary search before emitting reviewOnDrawing when layer and style differ from search', () => {
+    it('should not patch style or layer when switching to review on drawing even when they differ from search', () => {
       // Arrange
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
         signal([{ searchId: 'search-id' } as SearchResult])
@@ -1609,7 +1609,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onReviewOnDrawing();
 
       // Assert
-      expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
     });
 
@@ -1631,7 +1631,7 @@ describe('AutocountReviewPanelComponent', () => {
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
     });
 
-    it('should persist layer and style changes to sub-search before emitting reviewOnDrawing', () => {
+    it('should not patch sub-search style or layer when switching to review on drawing', () => {
       // Arrange
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
         signal([
@@ -1650,7 +1650,7 @@ describe('AutocountReviewPanelComponent', () => {
       component.onReviewOnDrawing();
 
       // Assert
-      expect(autocountFacade.patchSubSearch).toHaveBeenCalledWith('search-id', 'sub-search-id', { layerId: 'layer-id', styleId: 'style-id' });
+      expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
     });
   });
