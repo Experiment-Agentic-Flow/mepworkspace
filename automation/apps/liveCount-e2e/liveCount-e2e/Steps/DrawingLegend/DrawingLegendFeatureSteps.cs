@@ -92,7 +92,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorMovesResizesAndRotatesTheDrawingLegend()
     {
       // move Legend to new location
+      PointCoords[] SelectCoords = { new(350, 85) };
       RectangleCoords moveStartEndCoords = new(350, 85, 700, 300);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
 
       // Resize Legend
@@ -200,8 +202,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator verifies imperial quantities on the drawing legend")]
     public void ThenTheEstimatorVerifiesImperialQuantitiesOnTheDrawingLegend()
     {
+      PointCoords[] moveCoords = { new(300,300) };
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(moveCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendImperial.webp",
