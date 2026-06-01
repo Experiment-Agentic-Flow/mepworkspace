@@ -83,6 +83,7 @@ export class AutocountReviewPanelComponent {
   readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
   currentConfidence = 1;
   readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
+  private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, { initialValue: [] as MatchSelection[] });
   addToAILibrary = true;
 
   constructor(
@@ -99,13 +100,19 @@ export class AutocountReviewPanelComponent {
       // There's likely a better way to reason about this with signals.
 
       // when selecting a different search...
-      this.primarySearchId();
-      this.subSearchId();
+      const primaryId = this.primarySearchId();
+      const subId = this.subSearchId();
       this.currentConfidence = this.currentSearchConfidence();
 
-      // ...reset selected matches
+      // ...reset selected matches, but only if the search has no existing selections in the store.
+      // This prevents resetting user selections when switching view modes recreates the component
+      // for the same search.
       untracked(() => {
-        this.selectAll(true);
+        const searchId = subId || primaryId;
+        const hasExistingSelections = this.matchSelections().some((s) => s.searchId === searchId);
+        if (!hasExistingSelections) {
+          this.selectAll(true);
+        }
       });
     });
   }
@@ -178,6 +185,16 @@ export class AutocountReviewPanelComponent {
       // we make sure that the results are deselected after drawing
       this.selectAll(false);
     });
+  }
+
+  onReviewInGrid() {
+    this.updateSearchStyleAndLayer(this.selectedAutoCountStyleId());
+    this.reviewInGrid.emit();
+  }
+
+  onReviewOnDrawing() {
+    this.updateSearchStyleAndLayer(this.selectedAutoCountStyleId());
+    this.reviewOnDrawing.emit();
   }
 
   onClose() {
