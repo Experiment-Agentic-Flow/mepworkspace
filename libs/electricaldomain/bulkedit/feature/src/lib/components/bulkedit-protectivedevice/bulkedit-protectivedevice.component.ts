@@ -302,8 +302,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
 
-    this.extraInfoProvider.requestExtraInfo('pd');
-
     if (this.navigationService.isReturningWithSelection()) {
       const targetRows = this.navigationService.bulkEditTargetRows;
       const deviceField = getDeviceUITypeName(this.navigationService.deviceType);
