@@ -7,6 +7,7 @@ import { BasePage } from "./base.page";
 import { EstimateItemsTabPage } from "./estimate-items-tab.page";
 import { AuditTrailGridPage } from "./audit-trail-grid.page";
 import { AssembliesTabPage } from "./assemblies-tab.page";
+import { FavoritesTabPage } from "./favorites-tab.page";
 import { LibraryTabPage } from "./library-tab.page";
 
 /**
@@ -77,6 +78,19 @@ export class EstimatePage extends BasePage {
   readonly assembliesTabLink: Locator;
 
   /**
+   * Favourites tab — surfaces the favourites takeoff search panel
+   * (HON-38428). User clicks here to take off an item from a
+   * pre-curated favourites list (any catalog source — Trimble
+   * Assemblies, Item Library, etc., flattened across the user's
+   * lists). HON-38431 uses the same surface to drill into the
+   * platform-seeded `Trimble Recommendations - Electrical` list.
+   *
+   * Same toolbar-anchor mechanics as `assembliesTabLink` — id-by-locator
+   * survives DevExtreme's overflow-wrapper transforms.
+   */
+  readonly favoritesTabLink: Locator;
+
+  /**
    * "Continue" button on the takeoff-options landing page that appears when
    * an estimate has no drawings yet (`/<estimateId>/takeoff-options`-ish).
    * Routes to `/estimate-takeoff` so the takeoff sidebar can render.
@@ -92,6 +106,7 @@ export class EstimatePage extends BasePage {
     this.itemsTabLink = page.locator("#estimateTakeoffSearch");
     this.auditTrailTabLink = page.locator("#estimateTakeoffAuditTrail");
     this.assembliesTabLink = page.locator("#assembliesTakeoff");
+    this.favoritesTabLink = page.locator("#favoritesTakeoff");
     this.continueWithoutDrawingsButton = page.locator("#btnNavigateAuditTrail");
   }
 
@@ -246,6 +261,27 @@ export class EstimatePage extends BasePage {
     const assemblies = new AssembliesTabPage(this.page);
     await assemblies.expectVisible();
     return assemblies;
+  }
+
+  /**
+   * Click the Favourites tab and return its POM (HON-38428).
+   *
+   * Mirrors {@link openAssembliesTab}: clicks the toolbar anchor and
+   * awaits the tab content's readiness probe before handing the POM
+   * back, so callers can immediately drive search / select / takeoff
+   * without an extra wait.
+   *
+   * The Favourites tab content is provided by `<mep-favorite-takeoff>`
+   * which wraps `<mep-takeoff-search id="favoritesTakeoffSearch">`. When
+   * Takeoff is clicked on an assembly favourite, the same
+   * `<mep-assembly-takeoff-panel>` opens that the Assemblies tab uses —
+   * see `FavoritesTabPage.clickTakeoff` for the cross-POM wiring.
+   */
+  async openFavouritesTab(): Promise<FavoritesTabPage> {
+    await this.favoritesTabLink.click();
+    const favorites = new FavoritesTabPage(this.page);
+    await favorites.expectVisible();
+    return favorites;
   }
 
   /**
