@@ -393,6 +393,129 @@ export interface ICreateCustomLibraryItemRequest {
 }
 
 /**
+ * Shape of a Favourites list — the user-owned content list that surfaces
+ * in the Estimate's Favourites tab. The wire shape is identical to
+ * `ICustomLibraryList` (both are returned by
+ * `GET /contentlistmanager/contentlist/lists`); the only difference is
+ * the list's `categories` array, which is `["Estimating:Favorites", <region>]`
+ * for favourites vs `["Estimating:ItemLibrary"]` for Custom Library.
+ *
+ * Why a distinct type alias rather than reusing `ICustomLibraryList`
+ *   The two are semantically different resources at the contract level
+ *   (different categories, different consumers, different lifecycles —
+ *   Favourites are user-curated catalog shortcuts; Custom Library is a
+ *   per-user item catalog). Aliasing keeps the call sites in
+ *   `Favorites.ts` self-documenting and lets a future divergence in
+ *   the wire shape (e.g. a favourites-only metadata field) be expressed
+ *   without retroactively widening `ICustomLibraryList`.
+ */
+export interface IFavoriteList {
+  readonly id: string;
+  readonly description: string;
+  readonly parentId: string | null;
+  readonly hasChildren?: boolean;
+  readonly isSeeded?: boolean;
+  readonly orderKey?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists` when the
+ * target category is `Estimating:Favorites`. The shape matches the
+ * Custom Library create — only the `categories` values differ.
+ */
+export interface ICreateFavoriteListRequest {
+  readonly categories: readonly string[];
+  readonly description: string;
+  readonly parentId: string | null;
+}
+
+/**
+ * Shape of a favourites list item returned by
+ * `POST /contentlistmanager/contentlist/lists/{listId}/items`. Mirrors
+ * the product-side `ContentListItem` model
+ * (`libs/shared/content/list-management/model/src/lib/`
+ * `content-list-item.model.ts`).
+ *
+ * For a Trimble Assembly favourite, `source === "Assemblies"` and
+ * `sourceIdentifier` is the Topaz catalog `assemblyId`. The `itemProps`
+ * bag carries the resolver's per-source enrichment — for assemblies it's
+ * `{ itemType: <group or "Assembly"> }` per
+ * `libs/shared/estimating/content/favorites/feature/src/lib/services/`
+ * `favorites-list-item.resolver.ts:26-33`.
+ */
+export interface IFavoriteListItem {
+  readonly id: string;
+  readonly listId: string;
+  readonly description: string;
+  readonly source?: string;
+  readonly sourceIdentifier?: string;
+  readonly orderKey?: number;
+  readonly itemProps?: Readonly<Record<string, unknown>>;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists/{listId}/items`
+ * when adding a Trimble Assembly to a favourites list.
+ *
+ * Verified against the product-side resolver
+ * `libs/shared/estimating/content/favorites/feature/src/lib/services/`
+ * `favorites-list-item.resolver.ts:26-33` — the UI builds this exact shape
+ * when a user picks an assembly in the "Add Items to List" panel and
+ * clicks "Add Item".
+ *
+ *   - `description` is the assembly's catalog name (the audit-trail row's
+ *     `itemDescription` cell value).
+ *   - `sourceIdentifier` is the Topaz catalog `assemblyId` — the
+ *     content-list-management backend enforces this is non-empty
+ *     (`'Source Identifier' must not be empty.`), so callers MUST resolve
+ *     the id from the Topaz search before posting.
+ *   - `source` is the provider key — `"Assemblies"` for Trimble Assemblies
+ *     (`TOPAZ_ASSEMBLIES_PROVIDER_KEY` in the product code).
+ *   - `itemProps.itemType` is the assembly's `group` field (or `"Assembly"`
+ *     as a safe fallback when `group` is empty); the favourites takeoff
+ *     panel reads this to render the assembly's type label.
+ */
+export interface IAddFavoriteAssemblyRequest {
+  readonly description: string;
+  readonly sourceIdentifier: string;
+  readonly source: "Assemblies";
+  readonly itemProps: {
+    readonly itemType: string;
+  };
+}
+
+/**
+ * Shape of the Topaz Trimble Assemblies search response
+ * (`POST {topazAssembliesUrl}/assemblies?api-version=3`).
+ *
+ * Verified against
+ * `libs/shared/estimating/content/topaz/data-access/src/lib/services/`
+ * `assembly-search.service.ts:42-53` (URL + method) and
+ * `libs/shared/estimating/content/topaz/data-access/src/lib/adapters/`
+ * `assembly-search.adapter.ts:60-68` (response shape — `assemblyId`
+ * mapped to UI `id`).
+ *
+ * We type only the fields the test consumes (`assemblyId`, `name`,
+ * `group`). The open-ended index signature absorbs everything else
+ * (`unitPrice`, `unitLabor`, `assemblyType`, etc.) so the schema stays
+ * narrow but the response parse never throws on an unknown field.
+ */
+export interface ITopazAssembly {
+  readonly assemblyId: string;
+  readonly name: string;
+  readonly group?: string;
+  readonly [key: string]: unknown;
+}
+
+export interface ITopazAssemblySearchResponse {
+  readonly totalItems: number;
+  readonly items: readonly ITopazAssembly[];
+  readonly [key: string]: unknown;
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -441,6 +564,30 @@ export interface IEnvironmentConfiguration {
    * data mutation against production.
    */
   estimatesApiBaseUrl?: string;
+  /**
+   * Base URL for the Topaz Trimble Assemblies search API, e.g.
+   * "https://stg-topaz.mepdevelopment.net/assembly". This is the host
+   * the dev / stg HCUI app calls for the Assemblies content provider
+   * (verified against
+   * `libs/shared/estimating/content/topaz/tokens.ts:27-42` —
+   * `TOPAZ_ASSEMBLIES_URI` resolves to this exact URL for both `dev`
+   * and `stg` environments).
+   *
+   * Used by the `favoritesApi` fixture to resolve a Trimble Assembly's
+   * catalog `assemblyId` from its description before posting to the
+   * favourites list — the content-list-management backend rejects
+   * adds without a non-empty `sourceIdentifier`, and the only API
+   * route that returns the id by name is the Topaz keyword search.
+   *
+   * Falls back to the stage Topaz host when omitted (the dev tenant we
+   * currently run against shares the stage Topaz instance, per the
+   * product code's `dev / stg` switch arm).
+   *
+   * ⚠ Do NOT set this to a production hostname. The `favoritesApi`
+   * fixture applies the same allowlist guard as `projectsApi` /
+   * `estimatesApi` / `layersApi`.
+   */
+  topazAssembliesApiBaseUrl?: string;
   /**
    * Base URL for the Trimble Connect Organisation API that hosts the
    * customer's per-estimate LayersTree forest, e.g.
