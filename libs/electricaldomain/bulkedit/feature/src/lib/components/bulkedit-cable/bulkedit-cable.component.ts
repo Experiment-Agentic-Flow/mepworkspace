@@ -896,11 +896,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
     const allColumns = [...this.baseGridOptions.columns, ...extraCols];
-    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
     return {
       ...this.baseGridOptions,
       columns: allColumns,
-      width: totalWidth,
     };
   });
 
