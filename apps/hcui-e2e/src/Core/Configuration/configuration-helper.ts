@@ -422,6 +422,15 @@ export class ConfigurationHelper {
         (raw["EstimatesApiBaseUrl"] as string | undefined) ?? undefined,
       layersApiBaseUrl:
         (raw["LayersApiBaseUrl"] as string | undefined) ?? undefined,
+      // HON-38503 graphical takeoff foundation: the per-env IDs of the
+      // drawing-template estimate and its owning project, populated by
+      // running `Drawing.seed.spec.ts` once per environment and pasting
+      // the logged ids into the env JSON. The `sharedDrawingTakeoffEstimate`
+      // fixture throws with a remediation pointer if these are missing.
+      drawingTemplateEstimateId:
+        (raw["DrawingTemplateEstimateId"] as string | undefined) ?? undefined,
+      drawingTemplateProjectId:
+        (raw["DrawingTemplateProjectId"] as string | undefined) ?? undefined,
       users: {
         userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({
