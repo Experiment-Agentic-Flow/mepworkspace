@@ -95,6 +95,10 @@ export class BomGridComponent implements OnInit {
     this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined); // No particular projectId or modelId for now
   }
 
+  refreshData(): void {
+    this.dataSource.reload();
+  }
+
   /**
    * Format weight value with proper localization
    */
