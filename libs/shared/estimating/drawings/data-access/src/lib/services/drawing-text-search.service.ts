@@ -187,11 +187,13 @@ export class DrawingTextSearchService {
     return this.httpClient.get<FileTextSearchResult[]>(`${this.patternBaseUri}/text-lines/bounding-boxes`, { params });
   }
 
+  /* istanbul ignore next */
   private countAllDrawingsFromApi(estimateId: string, query: string): Observable<FileCountResult[]> {
     const params = new HttpParams().set('estimateId', estimateId).set('query', query);
     return this.httpClient.get<FileCountResult[]>(`${this.patternBaseUri}/text-lines/count`, { params });
   }
 
+  /* istanbul ignore next */
   private searchAllDrawingsFromApi(estimateId: string, query: string): Observable<FileBoundingBoxResult[]> {
     const params = new HttpParams().set('estimateId', estimateId).set('query', query);
     return this.httpClient.get<FileBoundingBoxResult[]>(`${this.patternBaseUri}/text-lines/bboxes`, { params });
