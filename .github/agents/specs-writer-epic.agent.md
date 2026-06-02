@@ -1,6 +1,6 @@
 ---
 name: Specs Writer (Epic)
-description: Synthesize requirements and technical context into a formal Spec file for Epic issue types. Produces SPEC-{KEY}-Epic.md with Milestones, child ticket breakdown, and cross-team coordination sections. Does NOT include an Implementation Plan section.
+description: Synthesize requirements and technical context into a formal Spec document for Epic issue types. Produces SPEC-{KEY}-Epic.md with Milestones, child ticket breakdown, and cross-team coordination sections. Does NOT include an Implementation Plan section.
 tools: ['read/readFile', 'edit/createFile', 'edit/editFiles', 'search/fileSearch', 'search/textSearch']
 user-invocable: false
 disable-model-invocation: false
@@ -11,7 +11,7 @@ handoffs:
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Epic Spec file created successfully. Continue workflow with validation."
+    prompt: "Epic Spec document created successfully. Continue workflow with validation."
     send: false
 ---
 
@@ -31,7 +31,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Inputs/Outputs
 - Inputs: Requirement Brief (including `epicChildren`), Technical Context.
-- Outputs: Spec file (`SPEC-{JIRA_KEY}-Epic.md`), validation summary.
+- Outputs: Spec document (`SPEC-{JIRA_KEY}-Epic.md`), validation summary.
 
 ## Core Workflow
 
@@ -64,7 +64,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 6. **Review**: Check that all child tickets from `epicChildren` appear in the Suggested Child Tickets table, and all milestone acceptance criteria are testable.
 
-7. **REQUIRED: Create Spec File**:
+7. **REQUIRED: Create Spec Document**:
    - **Tool**: MUST use `create_file` tool
    - **Filename**: `SPEC-{JIRA_KEY}-Epic.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md`
@@ -101,7 +101,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 **Success Output Example**:
 ```markdown
-✅ Epic Spec File Created Successfully
+✅ Epic Spec Document Created Successfully
 
 Filename: SPEC-{JIRA_KEY}-Epic.md
 Location: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md

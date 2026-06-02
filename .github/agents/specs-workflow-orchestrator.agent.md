@@ -1,6 +1,6 @@
 ---
 name: Specs Workflow Orchestrator
-description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to validated Spec file
+description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to validated Spec document
 tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'nx-mcp-server/*', 'web/fetch']
 user-invocable: true
 disable-model-invocation: false
@@ -27,15 +27,15 @@ handoffs:
     send: false
   - label: "Step 4: Generate Spec (Story/Task/Bug/Regression Bug)"
     agent: Specs Writer (Story)
-    prompt: "Generate the Spec file from Requirement Brief and Technical Context. Use create_file tool and resolve filename from routing matrix."
+    prompt: "Generate the Spec document from Requirement Brief and Technical Context. Use create_file tool and resolve filename from routing matrix."
     send: false
   - label: "Step 4: Generate Spec (Epic)"
     agent: Specs Writer (Epic)
-    prompt: "Generate the Epic Spec file with Milestones and child ticket breakdown."
+    prompt: "Generate the Epic Spec document with Milestones and child ticket breakdown."
     send: false
   - label: "Step 4: Generate Spec (Spike)"
     agent: Specs Writer (Spike)
-    prompt: "Generate the Spike Spec file with Experiment Plan and Success/Failure Criteria."
+    prompt: "Generate the Spike Spec document with Experiment Plan and Success/Failure Criteria."
     send: false
   - label: "Step 5: Validate Quality"
     agent: Spec Reviewer
@@ -47,7 +47,7 @@ handoffs:
 
 ## Purpose & Persona
 
-Central coordinator for the multi-agent Specs generation workflow. Manages state transitions, agent routing, error recovery, and artifact handoffs to transform a Jira ticket into a validated Spec file.
+Central coordinator for the multi-agent Specs generation workflow. Manages state transitions, agent routing, error recovery, and artifact handoffs to transform a Jira ticket into a validated Spec document.
 
 Note: This orchestrator replaces the inline workflow steps previously defined in `create-specs.prompt.md`. The prompt file now serves as the user-facing entry point while this agent handles execution.
 
@@ -66,7 +66,7 @@ Operates over: Jira tickets, workspace codebase, Spec artifacts.
 ## Inputs/Outputs
 
 - **Inputs**: Jira ticket key
-- **Outputs**: Validated Spec file, quality report, workflow summary
+- **Outputs**: Validated Spec document, quality report, workflow summary
 
 ## Single Source of Truth
 
@@ -135,7 +135,7 @@ See "Specs Workflow State Schema" section below for the full state schema.
 
 ### Step 1: Analyze Requirements (ANALYZE)
 
-**Agent**: `jira-analyst`
+**Agent**: `Jira Analyst`
 
 **Output Folder**: `docs/specs/{JIRA_KEY}/`. File: `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md`
 
@@ -251,16 +251,16 @@ artifacts:
 
 ### Step 5: Reviewer Validation (VALIDATE)
 
-**Agent**: `spec-reviewer` — dedicated Spec document quality reviewer
+**Agent**: `Spec Reviewer` — dedicated Spec document quality reviewer
 
 **Action**:
-1. Invoke the Spec Reviewer with the spec file path and Technical Context path. The subagent prompt MUST provide both paths so the reviewer can cross-validate file paths and component names:
+1. Invoke the Spec Reviewer with the Spec document path and Technical Context path. The subagent prompt MUST provide both paths so the reviewer can cross-validate file paths and component names:
    ```typescript
    const reviewResult = await runSubagent({
      agentName: "Spec Reviewer",
      description: "Spec Quality Review",
      prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
-              Spec file: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
+              Spec document: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
               Technical Context file: ${workflowState.artifacts.technicalContextPath ?? 'unavailable'}
               Read both files. Use the Technical Context to cross-validate that file paths,
               component names, and service names referenced in the Spec are accurate.
@@ -301,7 +301,7 @@ validation:
 
 **Ticket**: {JIRA_KEY}
 **Issue Type**: {issueType}
-**Spec File**: {specFilename}
+**Spec Document**: {specFilename}
 **Quality Score**: {qualityScore}/100
 **Complexity**: {complexity}
 **Risk**: {riskLevel}
@@ -443,7 +443,7 @@ const requirementBrief = await runSubagent({
   prompt: `
     Analyze Jira ticket: ${jiraKey}
     
-    Follow jira-analyst.agent.md guidelines.
+    Follow Jira Analyst guidelines in jira-analyst.agent.md.
     Return Requirement Brief with YAML frontmatter containing:
     - issueKey
     - issueType (Epic | Story | Task | Spike | Bug)
@@ -499,7 +499,7 @@ const specResult = await runSubagent({
     - issueType: ${workflowState.ticket.issueType}
 
     Follow ${workflowState.routing.specsWriterAgent}.agent.md guidelines.
-    Create the Spec file and return validation summary with filename and size.
+    Create the Spec document and return validation summary with filename and size.
   `
 });
 ```
@@ -520,7 +520,7 @@ Artifacts are passed between agents via:
 | Workflow State | Orchestrator | All agents | In-memory |
 | Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` |
 | Technical Context | Tech Researcher | Specs Writer, Reviewer | `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` |
-| Spec File | Specs Writer | Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[-Epic|-Spike].md` |
+| Spec Document | Specs Writer | Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[-Epic|-Spike].md` |
 
 ## Contract Compliance
 
@@ -618,14 +618,14 @@ The orchestrator enforces only the fields required for step transitions. Full co
 
 | Agent | Required Outputs (enforced here) | Contract Owner |
 |------|-----------------------------------|----------------|
-| `jira-analyst` | `issueType`, `requirementBriefPath` | `.github/agents/jira-analyst.agent.md` |
-| `tech-researcher-story` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-story.agent.md` |
-| `tech-researcher-epic` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-epic.agent.md` |
-| `tech-researcher-spike` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-spike.agent.md` |
-| `specs-writer-story` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-story.agent.md` |
-| `specs-writer-epic` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-epic.agent.md` |
-| `specs-writer-spike` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-spike.agent.md` |
-| `spec-reviewer` | `qualityScore`, `qualityBucket`, `validationReport` | `.github/agents/spec-reviewer.agent.md` |
+| `Jira Analyst` | `issueType`, `requirementBriefPath` | `.github/agents/jira-analyst.agent.md` |
+| `Tech Researcher (Story)` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-story.agent.md` |
+| `Tech Researcher (Epic)` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-epic.agent.md` |
+| `Tech Researcher (Spike)` | `technicalContextPath`, `backendServicesRequired`, `backendValidationPassed`, `qualityGates` | `.github/agents/tech-researcher-spike.agent.md` |
+| `Specs Writer (Story)` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-story.agent.md` |
+| `Specs Writer (Epic)` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-epic.agent.md` |
+| `Specs Writer (Spike)` | `specFilePath`, `fileCreated`, `fileSizeBytes` | `.github/agents/specs-writer-spike.agent.md` |
+| `Spec Reviewer` | `qualityScore`, `qualityBucket`, `validationReport` | `.github/agents/spec-reviewer.agent.md` |
 
 ### Universal Error Surface
 

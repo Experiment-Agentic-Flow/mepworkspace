@@ -1,14 +1,14 @@
 ---
 agent: 'agent'
 tools: ['read/readFile', 'edit/editFiles', 'execute', 'search/fileSearch']
-description: 'Record developer implementation feedback for a Spec document. Captures whether the spec was accurate to implement against, enabling a continuous quality signal from the person who actually used the spec.'
+description: 'Record developer implementation feedback for a Spec document. Captures whether the Spec was accurate to implement against, enabling a continuous quality signal from the person who actually used the Spec.'
 ---
 
 # Feedback Spec
 
 Record implementation-time feedback for a Spec document. This command is for **developers** who have implemented (or attempted to implement) a ticket from a Spec — their ground-truth signal about spec accuracy is more reliable than pre-implementation review alone.
 
-Feedback is appended to the Spec's YAML frontmatter and logged to `docs/specs/METRICS.md` as a `feedback` row.
+Feedback is appended to the Spec document's YAML frontmatter and logged to `docs/specs/METRICS.md` as a `feedback` row.
 
 ## Command Usage
 
@@ -40,7 +40,7 @@ Feedback is appended to the Spec's YAML frontmatter and logged to `docs/specs/ME
 
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket`, `status`, and any existing `implementationFeedback` array if present.
 
-3. **Append to spec frontmatter**: Add or extend the `implementationFeedback` array in the YAML frontmatter block. Do NOT overwrite existing entries — append a new entry:
+3. **Append to Spec frontmatter**: Add or extend the `implementationFeedback` array in the YAML frontmatter block. Do NOT overwrite existing entries — append a new entry:
    ```yaml
    implementationFeedback:
      - submittedAt: {ISO-8601 timestamp}

@@ -24,9 +24,9 @@ Each issue type routes to a dedicated, focused agent pair. The orchestrator read
 
 | Artifact | Filename Pattern | Location | Producer |
 |----------|------------------|----------|----------|
-| Requirement Brief | `BRIEF-{JIRA_KEY}.md` | `docs/specs/{JIRA_KEY}/` | `jira-analyst` |
-| Technical Context | `CONTEXT-{JIRA_KEY}.md` | `docs/specs/{JIRA_KEY}/` | `tech-researcher` |
-| Spec | `SPEC-{JIRA_KEY}.md` (Story/Task/Bug) or `SPEC-{JIRA_KEY}-{Epic\|Spike}.md` | `docs/specs/{JIRA_KEY}/` | `specs-writer` |
+| Requirement Brief | `BRIEF-{JIRA_KEY}.md` | `docs/specs/{JIRA_KEY}/` | `Jira Analyst` |
+| Technical Context | `CONTEXT-{JIRA_KEY}.md` | `docs/specs/{JIRA_KEY}/` | `Tech Researcher` |
+| Spec | `SPEC-{JIRA_KEY}.md` (Story/Task/Bug) or `SPEC-{JIRA_KEY}-{Epic\|Spike}.md` | `docs/specs/{JIRA_KEY}/` | `Specs Writer` |
 
 ## Policy
 

@@ -1,7 +1,7 @@
 ---
 agent: 'agent'
 tools: ['read/readFile', 'edit/editFiles', 'execute', 'search/fileSearch']
-description: 'Mark a Spec document as accepted before implementation begins. Records acceptance status in the spec frontmatter and appends to the quality metrics log.'
+description: 'Mark a Spec document as accepted before implementation begins. Records acceptance status in the Spec frontmatter and appends to the quality metrics log.'
 ---
 
 # Accept Spec
@@ -27,7 +27,7 @@ Mark a validated Spec document as accepted, recording the acceptance signal that
 
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket` if present.
 
-3. **Update spec frontmatter**: Add or update the following fields in the YAML frontmatter block:
+3. **Update Spec frontmatter**: Add or update the following fields in the YAML frontmatter block:
    ```yaml
    status: accepted
    acceptedAt: {ISO-8601 timestamp}

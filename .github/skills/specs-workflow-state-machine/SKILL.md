@@ -110,8 +110,8 @@ ticket:
 routing:
   isEpic: true | false
   isSpike: true | false
-  techResearcherAgent: "Tech Researcher (Story)" | "Tech Researcher (Epic)" | "Tech Researcher (Spike)"
-  specsWriterAgent: "Specs Writer (Story)" | "Specs Writer (Epic)" | "Specs Writer (Spike)"
+  techResearcherAgent: Tech Researcher (Story) | Tech Researcher (Epic) | Tech Researcher (Spike)
+  specsWriterAgent: Specs Writer (Story) | Specs Writer (Epic) | Specs Writer (Spike)
   specFilename: SPEC-{KEY}.md | SPEC-{KEY}-Epic.md | SPEC-{KEY}-Spike.md
 
 # Artifacts (populated as workflow progresses)
@@ -205,6 +205,8 @@ errors:
 
 #### After Jira Analysis (ANALYZE → ROUTE)
 
+Story family route (Story, Task, Bug, Regression Bug all map to this pair):
+
 ```yaml
 currentStep: route
 previousStep: analyze
@@ -216,12 +218,54 @@ ticket:
 routing:
   isEpic: false
   isSpike: false
-  techResearcherAgent: tech-researcher-story
-  specsWriterAgent: specs-writer-story
+  techResearcherAgent: Tech Researcher (Story)
+  specsWriterAgent: Specs Writer (Story)
   specFilename: SPEC-HON-123.md
 artifacts:
   requirementBrief: present
 ```
+
+Epic route:
+
+```yaml
+currentStep: route
+previousStep: analyze
+ticket:
+  key: HON-456
+  issueType: Epic
+  summary: "Modernize estimate export pipeline"
+  priority: High
+routing:
+  isEpic: true
+  isSpike: false
+  techResearcherAgent: Tech Researcher (Epic)
+  specsWriterAgent: Specs Writer (Epic)
+  specFilename: SPEC-HON-456-Epic.md
+artifacts:
+  requirementBrief: present
+```
+
+Spike route:
+
+```yaml
+currentStep: route
+previousStep: analyze
+ticket:
+  key: HON-789
+  issueType: Spike
+  summary: "Evaluate export performance alternatives"
+  priority: Medium
+routing:
+  isEpic: false
+  isSpike: true
+  techResearcherAgent: Tech Researcher (Spike)
+  specsWriterAgent: Specs Writer (Spike)
+  specFilename: SPEC-HON-789-Spike.md
+artifacts:
+  requirementBrief: present
+```
+
+Canonical routing values are derived from `.github/skills/specs-workflow-routing/SKILL.md`; do not hardcode alternate identifiers.
 
 #### After Technical Research — Passing Quality Gates (RESEARCH → GENERATE)
 
