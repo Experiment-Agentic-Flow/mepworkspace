@@ -21,7 +21,7 @@ test.describe("Create New Cost Library", () => {
 
   test.afterEach(async ({ page, request, envConfig }, testInfo) => {
     // Always attempt API cleanup regardless of test outcome
-    if (costLibraryId) {
+    if (costLibraryId && /^[a-f0-9-]+$/.test(costLibraryId)) {
       try {
         // Extract bearer token from localStorage "mepauthenticate" entry
         const storageState = await page.context().storageState();
@@ -29,8 +29,19 @@ test.describe("Create New Cost Library", () => {
         for (const origin of storageState.origins ?? []) {
           const entry = origin.localStorage.find((item) => item.name === "mepauthenticate");
           if (entry?.value) {
-            const parsed = JSON.parse(entry.value) as { token?: { accessToken?: string } };
-            token = parsed?.token?.accessToken ?? "";
+            const parsed: unknown = JSON.parse(entry.value);
+            if (
+              typeof parsed === "object" &&
+              parsed !== null &&
+              "token" in parsed &&
+              typeof (parsed as Record<string, unknown>).token === "object" &&
+              (parsed as Record<string, unknown>).token !== null
+            ) {
+              const tokenObj = (parsed as { token: Record<string, unknown> }).token;
+              if (typeof tokenObj.accessToken === "string") {
+                token = tokenObj.accessToken;
+              }
+            }
             if (token) break;
           }
         }
@@ -40,12 +51,14 @@ test.describe("Create New Cost Library", () => {
           const api = new CostLibraries(request, token, apiBaseUrl);
           await api.deleteCostLibrary(costLibraryId);
         } else {
-          console.warn("[afterEach] Could not extract bearer token for API cleanup.");
+          expect.soft(token, "[afterEach] Could not extract bearer token for API cleanup").toBeTruthy();
         }
       } catch (e) {
-        console.warn(
-          `[afterEach] Failed to delete cost library "${costLibraryId}": ${e instanceof Error ? e.message : String(e)}`
-        );
+        const safeId = costLibraryId.replace(/[^a-f0-9-]/g, "");
+        expect.soft(
+          null,
+          `[afterEach] Failed to delete cost library "${safeId}": ${e instanceof Error ? e.message : String(e)}`
+        ).toBeNull();
       }
     }
     if (testInfo.status === "passed" || testInfo.status === "skipped") {
@@ -74,15 +87,16 @@ test.describe("Create New Cost Library", () => {
     await page.getByRole("textbox", { name: /name/i }).fill(costLibraryName);
 
     // 4. Submit/confirm the creation of the new cost library
-    await page.getByRole("button", { name: /create|save|submit/i }).click();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
 
     // Wait for navigation away from the create page to the detail page
     await page.waitForURL((url) => {
       const path = url.pathname;
       return path.includes("/libraries/costs/") && !path.endsWith("/create");
     });
-    const idMatch = new URL(page.url()).pathname.match(/\/libraries\/costs\/([a-f0-9-]+)/);
+    const idMatch = new URL(page.url()).pathname.match(/\/libraries\/costs\/([a-f0-9-]{36})/);
     costLibraryId = idMatch?.[1] ?? null;
+    expect(costLibraryId, "Expected a valid UUID cost library ID in the URL").toBeTruthy();
 
     // 5. Wait for any loading spinner to clear, then click Settings
     await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 });

@@ -41,6 +41,6 @@ test.describe("Cost Library seed", () => {
     await page.locator("#content").waitFor({ state: "visible" });
 
     // Verify we are on the Cost Libraries page
-    await expect(page.getByText("Cost Libraries")).toBeVisible();
+    await expect(page.locator("#section-title")).toHaveText("Cost Libraries");
   });
 });
