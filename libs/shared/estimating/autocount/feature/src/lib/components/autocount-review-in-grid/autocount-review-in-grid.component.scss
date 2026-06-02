@@ -1,82 +1,72 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-h4 {
-  @include h4text;
-  color: #000;
-}
-h5 {
-  @include h5text;
-  color: #000;
+:host {
+  --side-panel-header-color: #{$col_neutral_gray_0};
+  --side-panel-header-height: #{$spacing-07};
+  display: block;
+  height: 100%;
 }
 
-#autoCountSearchResult {
+#autoCountReviewInGrid {
   height: 100%;
   display: flex;
-  flex-direction: column;
-  gap: $spacing-03;
+  flex-direction: row;
+  overflow: hidden;
 }
 
-#autoCountSearchResultHeader {
-  display: flex;
-  align-items: center;
-}
-
-#autoCountSearchResultHeaderDetails {
-  justify-content: flex-start;
-  flex-grow: 1;
-}
-
-#autoCountSearchResults {
+#autoCountMainContent {
   flex: 1 1 auto;
+  overflow: hidden;
+  display: flex;
+
   .autocount-result-matches {
     height: 100%;
     display: flex;
+    flex: 1;
   }
 }
 
-#autoCountSearchResultTitle {
-  margin: 0;
-}
-
-#autoCountSearchResultName {
-  margin: 0;
+aside#autoCountSidePanel {
+  width: 384px;
+  flex: 0 0 384px;
   display: flex;
-  align-items: center;
-  gap: 4px;
-}
+  flex-direction: column;
+  height: 100%;
+  background-color: white;
+  box-shadow: 0 0 8px 0 #3635454d;
+  z-index: 4;
 
-#autoCountSearchResultUncountedResults {
-  display: flex;
-
-  .uncounted-results {
-    justify-content: flex-start;
-    flex-grow: 1;
+  > header {
     display: flex;
-    gap: 32px;
-    .uncounted-results-title {
-      margin-bottom: 0;
-      align-self: center;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    background-color: var(--side-panel-header-color);
+    height: var(--side-panel-header-height);
+    flex-shrink: 0;
+
+    h3 {
+      flex: 1;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    i[role='button'] {
+      cursor: pointer;
+
+      &:hover {
+        color: $col_blue;
+      }
     }
   }
-}
 
-#autoCountSearchResultMatchesActions {
-  display: flex;
-  gap: 32px;
-  align-items: center;
-
-  mep-autocount-editable-category {
-    margin-top: -10px;
+  > div.panel-wrapper {
+    flex: 1 1 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 }
 
-.action-icon {
-  @include trimble-toolbar-icon-wrapper;
-  cursor: pointer;
-  position: inherit;
-
-  &:disabled,
-  &:disabled:hover {
-    color: $col_neutral_gray_2;
-  }
-}

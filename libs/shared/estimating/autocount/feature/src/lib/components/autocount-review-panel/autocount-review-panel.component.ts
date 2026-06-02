@@ -1,4 +1,5 @@
-import { Component, computed, effect, input, linkedSignal, output, untracked } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -9,27 +10,50 @@ import {
   MatchSelection,
   ResultsToDraw,
   SearchPatch,
-  SearchResult,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { take } from 'rxjs/operators';
-import { SearchResultService } from '../../application-services/search-result.service';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { debounceTime, map, take } from 'rxjs/operators';
+import { DxSwitchComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-autocount-draw',
-  templateUrl: './autocount-draw.component.html',
-  styleUrls: ['./autocount-draw.component.scss'],
+  selector: 'mep-autocount-review-panel',
+  templateUrl: './autocount-review-panel.component.html',
+  styleUrls: ['./autocount-review-panel.component.scss'],
   standalone: false,
 })
-export class AutocountDrawComponent {
+export class AutocountReviewPanelComponent {
+ @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+
+  readonly showMissedSymbolsToggle = input<boolean>(false);
+  readonly showCloseButton = input<boolean>(false);
+  readonly showBackButton = input<boolean>(false);
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
+  readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
+  readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
+  readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
+  readonly selectedMatchesCount = computed(() => this.uncountedMatches()?.filter((m) => m.selected).length ?? 0);
+  readonly totalMatchesCount = computed(() => this.uncountedMatches()?.length ?? 0);
+
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
-  readonly drawingRotation = input.required<number>();
 
   readonly close = output();
+  readonly reviewInGrid = output<void>();
+  readonly reviewOnDrawing = output<void>();
+
+  readonly isReviewingOnDrawing = computed(() => {
+    const type = this.autocountFacade.activeContext()?.type;
+    return type === AutocountContextType.ReviewingOnDrawing || type === AutocountContextType.AddingMissedSymbols;
+  });
+
+  addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
+    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
+  );
 
   private readonly primarySearch = computed(() => {
     return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId());
@@ -40,7 +64,6 @@ export class AutocountDrawComponent {
     if (!primarySearch) {
       return undefined;
     }
-
     const subSearchId = this.subSearchId();
     if (subSearchId) {
       return primarySearch.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
@@ -60,6 +83,7 @@ export class AutocountDrawComponent {
   readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
   currentConfidence = 1;
   readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
+  private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, { initialValue: [] as MatchSelection[] });
   addToAILibrary = true;
 
   constructor(
@@ -67,7 +91,7 @@ export class AutocountDrawComponent {
     private drawingsApi: DrawingsApi,
     private layersFacade: LayersFacade,
     private logger: Logger,
-    private searchResultService: SearchResultService,
+    private mepDialogService: MepDialogService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade
   ) {
@@ -76,13 +100,19 @@ export class AutocountDrawComponent {
       // There's likely a better way to reason about this with signals.
 
       // when selecting a different search...
-      this.primarySearchId();
-      this.subSearchId();
+      const primaryId = this.primarySearchId();
+      const subId = this.subSearchId();
       this.currentConfidence = this.currentSearchConfidence();
 
-      // ...reset selected matches
+      // ...reset selected matches, but only if the search has no existing selections in the store.
+      // This prevents resetting user selections when switching view modes recreates the component
+      // for the same search.
       untracked(() => {
-        this.selectAll(true);
+        const searchId = subId || primaryId;
+        const hasExistingSelections = this.matchSelections().some((s) => s.searchId === searchId);
+        if (!hasExistingSelections) {
+          this.selectAll(true);
+        }
       });
     });
   }
@@ -93,7 +123,7 @@ export class AutocountDrawComponent {
 
   onSelectedAutoCountLayerChanged(layer: LayerNode) {
     this.selectedAutoCountLayerId.set(layer.id);
-
+    
     if (layer.metadata?.styleReferenceId) {
       this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
     }
@@ -155,6 +185,14 @@ export class AutocountDrawComponent {
       // we make sure that the results are deselected after drawing
       this.selectAll(false);
     });
+  }
+
+  onReviewInGrid() {
+    this.reviewInGrid.emit();
+  }
+
+  onReviewOnDrawing() {
+    this.reviewOnDrawing.emit();
   }
 
   onClose() {
@@ -232,15 +270,31 @@ export class AutocountDrawComponent {
         });
       });
     });
-
     return matchSelections;
   }
 
-  getSearchTitle(searchResult: SearchResult) {
-    return this.searchResultService.getSearchTitle(searchResult);
+  toggleAddToAILibrary() {
+    this.addToAILibrary = !this.addToAILibrary;
   }
 
-  formatConfidence(value: number) {
-    return value + '%';
+  deleteSelectedMatches() {
+    const deleteDialog = this.mepDialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.pipe(take(1)).subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.autocountFacade.deleteSelectedMatches();
+      }
+    });
+  }
+
+  onToggleAddingMissedSymbols(e: { value?: boolean }) {
+    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
+    if (Boolean(e.value) !== wasAdding) {
+      this.autocountFacade.toggleAddingMissedSymbols();
+    }
+  }
+
+  toggleAddingMissedSymbolsFromLabel() {
+    const currentState = this.addingMissedSymbolsSwitch.value;
+    this.onToggleAddingMissedSymbols({ value: !currentState });
   }
 }
