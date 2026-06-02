@@ -28,16 +28,6 @@ export class ClearEstimateItemsState implements Action {
   readonly type = EstimateItemsActionTypes.ClearEstimateItemsState;
 }
 
-export interface EstimateItemDeleteRequest {
-  itemId: string;
-  estimateId: any;
-}
-
-export interface EstimateItemBatchDeleteRequest {
-  itemIds: string[];
-  estimateId: any;
-}
-
 export class SelectEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.SelectEstimateItem;
   constructor(public payload: EstimateItemModel) { }

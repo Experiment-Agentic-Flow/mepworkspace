@@ -1,7 +1,9 @@
 // TODO: Move to common if shared w/ others
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection, ChipComponent } from "../chip/chip.component";
+import { ChipItem, BaseChipConfig } from "../chip/chip-config";
+import { ChipSelectionLogic, ChipSelection } from "../chip/chip-selection";
+import { ChipComponent } from "../chip/chip.component";
 import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../expando-row/expando-row.component";
 

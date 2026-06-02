@@ -39,15 +39,30 @@ describe('CompanySetupFacade', () => {
   });
 
   describe('selectShowSpinner$', () => {
-    it('should return the showSpinner value from the store', () => {
-      // Setup the mock selector
-      store.overrideSelector(
-        CompanySetupSelectors.selectShowSpinner,
-        true
-      );
+    it('should emit true when selectShowSpinner selector returns true', (done) => {
+      store.overrideSelector(CompanySetupSelectors.selectShowSpinner, true);
+      store.refreshState();
 
       companySetupFacade.selectShowSpinner$.subscribe(value => {
         expect(value).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit false when selectShowSpinner selector returns false', (done) => {
+      store.overrideSelector(CompanySetupSelectors.selectShowSpinner, false);
+      store.refreshState();
+
+      companySetupFacade.selectShowSpinner$.subscribe(value => {
+        expect(value).toBe(false);
+        done();
+      });
+    });
+
+    it('should emit false when using the default initial state', (done) => {
+      companySetupFacade.selectShowSpinner$.subscribe(value => {
+        expect(value).toBe(false);
+        done();
       });
     });
   });

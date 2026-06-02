@@ -48,8 +48,9 @@
         dataField="changes"
         caption="Changes"
         alignment="left"
-        [minWidth]="145"
+        [minWidth]="170"
         [allowSorting]="true"
+        [calculateSortValue]="sortByChanges"
         cellTemplate="changesTemplate"
       >
         <dxo-header-filter [dataSource]="gridFiltersConfig.changes"></dxo-header-filter>
@@ -76,6 +77,7 @@
         [minWidth]="100"
         [allowSorting]="true"
         [allowFiltering]="false"
+        [calculateSortValue]="sortByPage"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="manufacturerName"
@@ -104,7 +106,6 @@
         alignment="left"
         [minWidth]="185"
         [allowSorting]="true"
-        cellTemplate="dateTemplate"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="issueDate"
@@ -141,7 +142,6 @@
         alignment="left"
         [minWidth]="185"
         [allowSorting]="true"
-        cellTemplate="dateTemplate"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeCount"
@@ -249,10 +249,6 @@
             </dx-tooltip>
           }
         }
-      </div>
-
-      <div *dxTemplate="let cell of 'dateTemplate'">
-        <span>{{ cell.value | date: 'LLL d y hh:mm a' | uppercase }}</span>
       </div>
     </dx-data-grid>
   </div>

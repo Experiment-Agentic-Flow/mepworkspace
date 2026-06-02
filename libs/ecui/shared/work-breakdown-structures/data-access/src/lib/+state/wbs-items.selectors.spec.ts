@@ -1,5 +1,5 @@
 import { WbsItemDto } from '../models/dto/wbsitem';
-import { WbsItemsPartialState } from './wbs-items.reducer';
+import { WbsItemsPartialState } from './wbs-items-state.interface';
 import { wbsItemsQuery } from './wbs-items.selectors';
 
 describe('WbsItems Selectors', () => {

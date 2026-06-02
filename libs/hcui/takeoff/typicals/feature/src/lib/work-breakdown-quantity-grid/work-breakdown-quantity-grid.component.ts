@@ -1,19 +1,23 @@
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
+  DestroyRef,
   EventEmitter,
   Input,
   OnChanges,
-  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
+  inject,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { WbsTagForTypical } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -36,6 +40,7 @@ import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-gr
     TranslocoModule,
     NgSelectModule,
     FormsModule,
+    CreateWbsTagComponent,
   ],
   providers: [
     TypicalWbsGridConfig,
@@ -48,7 +53,7 @@ import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-gr
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, OnDestroy {
+export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   @Output() onCategoryChanged: EventEmitter<{ id: string; name: string }> = new EventEmitter<{
     id: string;
     name: string;
@@ -57,20 +62,19 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   @Input() wbsTagsList?: WbsTagForTypical[];
   @Input() selectedCategory?: { id: string; name: string };
 
-  gridOptions: MEPGridOptions;
-  tagsList: any[] = [];
-  wbsCategories: { id: string; name: string }[];
-  selectedCategoryId: string;
-  estimateWbsTreeList: WorkBreakdownTree[];
-  selectedValue: { id: string; name: string } = <any>{};
-  alive = true;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly typicalWbsGridConfig = inject(TypicalWbsGridConfig);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly translocoService = inject(TranslocoService);
 
-  constructor(
-    private typicalWbsGridConfig: TypicalWbsGridConfig,
-    private hcuiWbsApi: HcuiWbsApi,
-    private hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService
-  ) {}
+  gridOptions!: MEPGridOptions;
+  tagsList: any[] = [];
+  wbsCategories!: { id: string; name: string }[];
+  selectedCategoryId!: string;
+  estimateWbsTreeList!: WorkBreakdownTree[];
+  selectedValue: { id: string; name: string } = <any>{};
+  isCreateWbsPopupVisible = signal(false);
 
   ngOnInit() {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateWbsTreeList) => {
@@ -82,11 +86,20 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
       this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
     });
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
+    this.gridOptions.noDataText = '';
+
+    this.hcuiWbsApi.createNodeSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.selectedCategoryId) {
+          this.updateDataSource();
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
-    if (changes.selectedCategory.currentValue && changes.wbsTagsList.currentValue) {
+    if (changes['selectedCategory']?.currentValue && changes['wbsTagsList']?.currentValue) {
       this.selectedCategoryId = this.selectedCategory.id;
       this.updateDataSource();
     }
@@ -174,7 +187,13 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
     );
   }
 
-  ngOnDestroy(): void {
-    this.alive = false;
+  openCreateTagPopup(): void {
+    this.hcuiWbsApi.categoryWbsTagId.set(this.selectedCategoryId);
+    this.isCreateWbsPopupVisible.set(true);
   }
+
+  closeCreateTagPopup(): void {
+    this.isCreateWbsPopupVisible.set(false);
+  }
+
 }

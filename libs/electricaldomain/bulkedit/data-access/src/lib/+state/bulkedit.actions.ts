@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, DisplayableViewLoad, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationResponse } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, DisplayableViewLoad, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationResponse, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -15,6 +15,11 @@ export const loadBulkEditFailure = createAction('[BulkEdit/API] Load BulkEdit Fa
 export const waitForFilter = createAction('[BulkEdit] Wait For Filter');
 export const waitForFilterCompleted = createAction('[BulkEdit] Wait For Filter completed');
 
+export const waitForExtraInfo = createAction('[BulkEdit] Wait For Extra Info');
+export const waitForExtraInfoCompleted = createAction('[BulkEdit] Wait For Extra Info completed');
+export const updateExtraInfo = createAction('[BulkEdit] Update Extra Info', props<{ ExtraInfo: Partial<BulkEditExtraInfo> }>());
+export const updateExtraColumns = createAction('[BulkEdit] Update Extra Columns', props<{ Columns: CustomColumn[] }>());
+export const updateExtraColumnsValues = createAction('[BulkEdit] Update Extra Columns Values', props<{ values: Record<string, Record<string,any>> }>());
 // Bulk cables actions
 export const getBulkCables = createAction('[BulkEdit] Get Bulk Cables', props<{ projectId: string, cableIds: string[] | undefined }>());
 export const getBulkCablesSuccess = createAction('[BulkEdit] Get Bulk Cables Success', props<{ cables: DisplayableViewCable[] }>());
@@ -82,7 +87,7 @@ export const batchApplyCablesFailure = createAction(
 );
 
 // Bulk loads actions
-export const getBulkLoads = createAction('[BulkEdit] Get Bulk Loads', props<{ projectId: string; loadIds?: string[] }>());
+export const getBulkLoads = createAction('[BulkEdit] Get Bulk Loads', props<{ projectId: string; loadIds?: string[] | null }>());
 export const getBulkLoadsSuccess = createAction('[BulkEdit] Get Bulk Loads Success', props<{ loads: DisplayableViewLoad[] }>());
 export const getBulkLoadsFailure = createAction('[BulkEdit] Get Bulk Loads Failure', props<{ error: any }>());
 

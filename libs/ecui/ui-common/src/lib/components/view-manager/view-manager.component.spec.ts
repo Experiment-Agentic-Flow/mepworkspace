@@ -13,7 +13,9 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
-import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
+import { ViewManagerComponent } from './view-manager.component';
+import { ViewItem } from './view-item';
+import { ViewSection } from './view-section';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 
 describe(ViewManagerComponent.name, () => {
@@ -59,6 +61,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.restoreAllMocks();
     fixture = TestBed.createComponent(ViewManagerComponent);
     component = fixture.componentInstance;
     component.id = 'vm';
@@ -72,7 +75,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('ngOnInit', () => {
-    it('ngOnInit', () => {
+    it('should load pinned views and populate visible items when initialized', () => {
       const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
 
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
@@ -92,13 +95,9 @@ describe(ViewManagerComponent.name, () => {
       expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
       expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
       expect(component.visibleSubItems[2].key).toBe(MoreKeys.Pin);
-
-      const section = new ViewSection();
-      section.focused = true;
-      expect(section.backColor).toBe('#e2e2e7');
     });
 
-    it('should not show default view for ItemTotalsByWbs', () => {
+    it('should not show default view sub-item when selected view is ItemTotalsByWbs', () => {
       testNgOnChange([
         ViewInfo.create(
           ViewInfoType.TrimbleSupplied,
@@ -114,8 +113,37 @@ describe(ViewManagerComponent.name, () => {
     });
   });
 
-  describe('general', () => {
-    it('Should focus properly', () => {
+  describe('ViewSection', () => {
+    it('should return highlight color when focused and not expanded', () => {
+      const section = new ViewSection();
+      section.focused = true;
+      expect(section.backColor).toBe('#e2e2e7');
+    });
+
+    it('should return white when expanded regardless of focus', () => {
+      const section = new ViewSection();
+      section.focused = true;
+      section.isExpanded = true;
+      expect(section.backColor).toBe('white');
+    });
+
+    it('should return white when not focused and not hovering', () => {
+      const section = new ViewSection();
+      section.focused = false;
+      section.hovering = false;
+      expect(section.backColor).toBe('white');
+    });
+
+    it('should return highlight color when hovering and not expanded', () => {
+      const section = new ViewSection();
+      section.hovering = true;
+      section.isExpanded = false;
+      expect(section.backColor).toBe('#e2e2e7');
+    });
+  });
+
+  describe('toggleExpandView', () => {
+    it('should expand a section and collapse others when toggling', () => {
       testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
       component.onFocus();
       expect(component.viewSections[0].isExpanded).toBeFalsy();
@@ -128,21 +156,29 @@ describe(ViewManagerComponent.name, () => {
       component.toggleExpandView(component.viewSections[1]);
       expect(component.viewSections[1].isExpanded).toBeTruthy();
       expect(component.viewSections[0].isExpanded).toBeFalsy();
+    });
 
-      const event = { stopPropagation: () => {} } as MouseEvent;
-      component.toggleExpandView(component.viewSections[0], event);
+    it('should collapse all expanded sections when onFocus is called', () => {
+      testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
+
+      component.toggleExpandView(component.viewSections[0]);
+      expect(component.viewSections[0].isExpanded).toBeTruthy();
 
       component.onFocus();
       expect(component.viewSections[0].isExpanded).toBeFalsy();
       expect(component.viewSections[1].isExpanded).toBeFalsy();
+    });
 
-      component.toggleSubMenu();
-      component.onFocus();
+    it('should stop event propagation when event is provided', () => {
+      testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
+      const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
+      component.toggleExpandView(component.viewSections[0], event);
+      expect(event.stopPropagation).toHaveBeenCalled();
     });
   });
 
   describe('onKeyUpItem', () => {
-    it('Should shift focus on key up and down', () => {
+    it('should invoke itemClicked when Space key is pressed', () => {
       testNgOnChange();
       component.onKeyUpItem(
         { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
@@ -222,7 +258,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('viewManaged', () => {
-    it('set viewManaged', () => {
+    it('should add, delete, and rename view items when viewManaged is set', () => {
       testNgOnChange();
 
       let vod = new ViewOperationData(MoreKeys.Duplicate);
@@ -266,7 +302,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('onSearching', () => {
-    it('search', () => {
+    it('should filter visible items and show search results when searching', () => {
       testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
       expect(component.isSearching).toBeFalsy();
 
@@ -290,7 +326,7 @@ describe(ViewManagerComponent.name, () => {
       expect(component.visibleItems.length).toBe(3);
     });
 
-    it('onSearching and onSearchCleared', () => {
+    it('should set isSearching correctly when items is undefined', () => {
       component.items = undefined;
       component.onSearching('test');
       expect(component.isSearching).toBe(true);
@@ -301,7 +337,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('onKeyDownSubMenu', () => {
-    it('onKeyDownSubMenu', () => {
+    it('should navigate focus between sub-menu items using arrow keys', () => {
       document.activeElement.id = 'default';
       component.onKeyDownSubMenu({
         key: KeyboardEventKey.ArrowDown,
@@ -325,7 +361,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('onKeyDownManageView', () => {
-    it('onKeyDownManageView', () => {
+    it('should navigate focus from manage-view button using arrow keys', () => {
       document.activeElement.id = 'manage-view';
       component.onKeyDownManageView({
         key: KeyboardEventKey.ArrowUp,
@@ -348,7 +384,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('onKeyDownSearch', () => {
-    it('onKeyDownSearch', () => {
+    it('should navigate focus from search input using arrow keys when searching', () => {
       document.activeElement.id = 'search-input';
       component.isSearching = true;
       component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
@@ -362,7 +398,7 @@ describe(ViewManagerComponent.name, () => {
       // expect(document.activeElement.id).toBe('takeoff-list');
     });
 
-    it('onKeyDownSearch1', () => {
+    it('should navigate to list when not searching and ArrowDown is pressed', () => {
       document.activeElement.id = 'search';
       component.isSearching = false;
       component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
@@ -371,7 +407,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('toggleMenu', () => {
-    it('toggleMenu', () => {
+    it('should clear search input when menu is toggled', () => {
       testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
 
       component.search.input = 'Hi';
@@ -381,29 +417,31 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('subMenuClicked', () => {
-    it('subMenuClicked', () => {
+    it('should emit onSubItem event when a sub-menu item is clicked', () => {
       const spy = jest.spyOn(component.onSubItem, 'emit');
-      component.subMenuClicked('');
-      expect(spy).toHaveBeenCalled();
+      component.subMenuClicked('duplicate');
+      expect(spy).toHaveBeenCalledWith('duplicate');
     });
   });
 
   describe('itemClicked', () => {
-    it('itemClicked', () => {
+    it('should emit promptSave when item is clicked and view is edited', () => {
       component.edited = true;
       const spy = jest.spyOn(component.promptSave, 'emit');
-      component.itemClicked({ key: '' } as ViewItem);
-      expect(spy).toHaveBeenCalled();
+      component.itemClicked({ key: 'my-view-key' } as ViewItem);
+      expect(spy).toHaveBeenCalledWith('my-view-key');
+    });
 
+    it('should emit onItem when item is clicked and view is not edited', () => {
       component.edited = false;
-      const spy1 = jest.spyOn(component.onItem, 'next');
-      component.itemClicked({ key: '' } as ViewItem);
-      expect(spy1).toHaveBeenCalled();
+      const spy = jest.spyOn(component.onItem, 'next');
+      component.itemClicked({ key: 'my-view-key' } as ViewItem);
+      expect(spy).toHaveBeenCalledWith('my-view-key');
     });
   });
 
   describe('restrictDropDownClose', () => {
-    it('restrictDropDownClose', () => {
+    it('should stop propagation when dropdown close is restricted', () => {
       const event = { stopPropagation: () => {} } as MouseEvent;
       const spy = jest.spyOn(event, 'stopPropagation');
       component.restrictDropDownClose(event);
@@ -412,7 +450,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   describe('onFocusOut', () => {
-    it('borderBottom', () => {
+    it('should show focused border when focused and clear it on focus-out', () => {
       component.focused = true;
       expect(component.borderBottom).toBe('2px solid #009AD9');
 
