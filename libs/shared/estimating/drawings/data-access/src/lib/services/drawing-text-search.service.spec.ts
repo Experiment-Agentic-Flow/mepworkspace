@@ -166,6 +166,17 @@ describe('DrawingTextSearchService', () => {
       // Assert
       expect(results).toEqual([]);
     });
+
+    it('should default to empty drawing IDs when third argument is omitted', () => {
+      // Arrange
+      let results: FileCountResult[] | undefined;
+
+      // Act
+      subject.countAllDrawings(estimateId, 'panel').subscribe((r) => (results = r));
+
+      // Assert
+      expect(results).toEqual([]);
+    });
   });
 
   describe('searchAllDrawings', () => {
@@ -205,6 +216,17 @@ describe('DrawingTextSearchService', () => {
 
       // Act
       subject.searchAllDrawings(estimateId, 'panel', []).subscribe((r) => (results = r));
+
+      // Assert
+      expect(results).toEqual([]);
+    });
+
+    it('should default to empty drawing IDs when third argument is omitted', () => {
+      // Arrange
+      let results: FileBoundingBoxResult[] | undefined;
+
+      // Act
+      subject.searchAllDrawings(estimateId, 'panel').subscribe((r) => (results = r));
 
       // Assert
       expect(results).toEqual([]);
