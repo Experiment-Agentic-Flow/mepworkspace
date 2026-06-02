@@ -133,7 +133,6 @@ import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-
 import {
   PROJECTS_FEATURE_KEY,
   ProjectsConfig,
-  ProjectsStateService as ProjectsDataAccessStateServiceInterface,
   ProjectsEffects,
   SharedPlatformProjectsDataAccessModule,
   initialState as projectsInitialState,
@@ -206,7 +205,6 @@ import { ItemLibraryFeatureStateService } from './module-services/item-library-f
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -353,10 +351,6 @@ const providers: EnvironmentProviders | Provider = [
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
   }),
-  {
-    provide: ProjectsDataAccessStateServiceInterface,
-    useExisting: ProjectsDataAccessStateService,
-  },
   {
     provide: ProjectsHcuiFeatureStateServiceInterface,
     useExisting: ProjectsFeatureStateService,
