@@ -3,8 +3,8 @@ import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "@hcworkspac
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
-import { WbsItem } from "@hcworkspace/ecui/shared/estimates/feature";
+import { EstimateItem } from "../data/estimate-item";
+import { WbsItem } from "../data/WbsItem";
 
 export class EstimateViewSortOrGroup {
   static descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");

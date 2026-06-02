@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CostItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from '../../data/estimate-item';
+import { CostItem } from '../../data/cost-item';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';

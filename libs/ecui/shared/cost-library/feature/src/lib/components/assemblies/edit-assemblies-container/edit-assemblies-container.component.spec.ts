@@ -207,7 +207,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   describe('collapseWbsLists', () => {
     it('should collapse Wbs lists', () => {
-      const spy = spyOn(component.collapseChildWbsLists, 'next');
+      const spy = jest.spyOn(component.collapseChildWbsLists, 'next');
       component.collapseWbsLists();
       expect(spy).toHaveBeenCalled();
       expect(spy).toHaveBeenCalledWith(1);
@@ -216,7 +216,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should validate error when createAssemblyError emits', () => { // COVERAGE_ONLY
-      spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(of(undefined));
+      jest.spyOn(assembliesFacadeStub, 'createAssemblyError$', 'get').mockReturnValue(of(undefined));
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
     });
@@ -235,7 +235,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       assemblyMember.memberType = AssemblyMemberType.Item;
       //assemblyMember.memberTypeName = 'Item';
       component.assemblyMembers.push(assemblyMember);
-      const showModalSpy = spyOn(component, 'showAssemblyMemberDeleteConfirmModal');
+      const showModalSpy = jest.spyOn(component, 'showAssemblyMemberDeleteConfirmModal');
       component.deleteAssemblyMember(assemblyMember);
       expect(component.deleteDefinedMember).toBeDefined();
       expect(component.deleteDefinedMember).toEqual(assemblyMember);
@@ -542,7 +542,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       changes.id = '2';
       changes.formulaDefinition = '2 + 2';
-      const spy = spyOn(component, 'saveAssembly');
+      const spy = jest.spyOn(component, 'saveAssembly');
       component.onFormulaDefinitionChanged(changes);
       // expect(spy).toHaveBeenCalled();
 
@@ -646,7 +646,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assembly.wbsItemsByCode = { ['testWbs']: wbsItem };
       component.removeWbsHierarchyIds = ['remove'];
 
-      const updateAssemblySpy = spyOn(assembliesFacadeStub, 'updateAssembly').and.returnValue(of([]) as any);
+      const updateAssemblySpy = jest.spyOn(assembliesFacadeStub, 'updateAssembly').mockReturnValue(of([]) as any);
       component.removeWbsHierarchyIds = ['removewbs'];
       expect(component.assembly.wbsItemsByCode[wbsItem.wbsType.code]).toBeUndefined();
       expect(updateAssemblySpy).toHaveBeenCalled();
@@ -685,7 +685,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.deleteDefinedMember = member;
       expect(component.assemblyMembers.length).toEqual(3);
 
-      const deleteByIdSpy = spyOn(assemblyFormulaRepositoryStub, 'deleteAssemblyMemberById');
+      const deleteByIdSpy = jest.spyOn(assemblyFormulaRepositoryStub, 'deleteAssemblyMemberById');
       component.assemblyMemberDeleteConfirmOk();
       expect(component.assemblyMembers.length).toEqual(2);
       expect(deleteByIdSpy).toHaveBeenCalledWith('1');
@@ -740,7 +740,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       member.description = 'desc';
       component.assemblyMembers = [member];
       const translocoService = TestBed.inject(TranslocoService);
-      const createTypeTextMapsSpy = spyOn(component, 'createTypeTextMaps');
+      const createTypeTextMapsSpy = jest.spyOn(component, 'createTypeTextMaps').mockImplementation(() => {});
       component.tableComponent = new TableComponent(translocoService);
       component.addNewAssemblyMember();
 
@@ -749,8 +749,8 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.memberTypeTextMap.length).toBe(0);
       expect(createTypeTextMapsSpy).toHaveBeenCalled();
       expect(component.selectedMemberRow).toBeDefined();
-      expect(component.selectedMemberIsNew).toBeTrue();
-      expect(component.showEditMemberPanel).toBeTrue();
+      expect(component.selectedMemberIsNew).toBe(true);
+      expect(component.showEditMemberPanel).toBe(true);
 
       let variable = new Variable();
       variable.id = '1';
@@ -758,8 +758,8 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.addNewVariable();
       expect(component.assemblyVariables.length).toBeGreaterThan(0);
       expect(component.selectedVariableRow).toBeDefined();
-      expect(component.selectedVariableIsNew).toBeTrue();
-      expect(component.showEditVariablePanel).toBeTrue();
+      expect(component.selectedVariableIsNew).toBe(true);
+      expect(component.showEditVariablePanel).toBe(true);
     });
 
     it('On Row click should update panel visibility when row is clicked', () => {
@@ -917,7 +917,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       result.itemPropertiesUpdated = {};
 
       const spy = TestBed.inject(FormulaEngineManager);
-      spyOn(spy, 'validateFormula').and.returnValue(of(result) as any);
+      jest.spyOn(spy, 'validateFormula').mockReturnValue(of(result) as any);
 
       component.setAssembly = assembly;
       expect(component.assembly).toBeDefined();
@@ -961,7 +961,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       const assembly = new AssemblyDto();
       assembly.id = '123';
-      spyOnProperty(assembliesFacadeStub, 'updatedAssembly$').and.returnValue(of(assembly) as any);
+      jest.spyOn(assembliesFacadeStub, 'updatedAssembly$', 'get').mockReturnValue(of(assembly) as any);
       component.onSetMemberItem(assemblyMemberData);
       expect(component.assemblyMember.description).toBe('desc');
       expect(component.assemblyMember.code).toBe('code');

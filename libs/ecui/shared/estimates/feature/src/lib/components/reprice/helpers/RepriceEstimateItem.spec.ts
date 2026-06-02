@@ -64,8 +64,8 @@ describe('RepriceEstimateItem', () => {
 
   beforeEach(() => {
     translation = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translation, 'translate');
-    translationSpy.and.returnValue("");
+    const translationSpy = jest.spyOn(translation, 'translate');
+    translationSpy.mockReturnValue("");
     getRepricedEstItemsSubject = new ReplaySubject<any>(1);
     getRepricedEstItemsObservable$ = getRepricedEstItemsSubject.asObservable();      
   });
@@ -74,7 +74,7 @@ describe('RepriceEstimateItem', () => {
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
     subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     expect(subject).toBeTruthy();
-    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.repriceComplete).toBe(false);
     expect(subject.items).toEqual([]);
     expect(subject.estimateItems).toEqual([]);
     expect(subject.modalAdapters).toEqual([adapter]);
@@ -99,7 +99,7 @@ describe('RepriceEstimateItem', () => {
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
-    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.repriceComplete).toBe(false);
     expect(subject.items.length).toBeGreaterThan(0);
     expect(subject.estimateItems.length).toBeGreaterThan(0);
     expect(subject.costLibraries).toBe(costLibraries);
@@ -124,7 +124,7 @@ describe('RepriceEstimateItem', () => {
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
-    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.repriceComplete).toBe(false);
     expect(subject.items.length).toBeGreaterThan(0);
     expect(subject.costCenterId).toBe('CostcenterID');
     expect(subject.libraryId).toBe('LibraryID');
@@ -146,11 +146,11 @@ describe('RepriceEstimateItem', () => {
     input.libraryId = 'LibraryID';
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    const spy = spyOn(adapter, 'show');
+    const spy = jest.spyOn(adapter, 'show');
     subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.repriceComplete).toBe(false);
   });
 
   describe('WBS updates', () => {  
@@ -205,12 +205,12 @@ describe('RepriceEstimateItem', () => {
       item.workBreakDownIds[wbsType.code] = wbsItem2.id
       results.push(item);
 
-      spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
 
       subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
       expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem2);
-      expect(subject.repriceComplete).toBeTrue();
+      expect(subject.repriceComplete).toBe(true);
       expect(subject.repricedItemIds).toContain(estimateItem.id);
     });
 
@@ -230,12 +230,12 @@ describe('RepriceEstimateItem', () => {
       item.workBreakDownIds[wbsType.code] = wbsItem.id
       results.push(item);
 
-      spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
 
       subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
       expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem);
-      expect(subject.repriceComplete).toBeTrue();
+      expect(subject.repriceComplete).toBe(true);
       expect(subject.repricedItemIds).toContain(estimateItem.id);
     });
 
@@ -254,13 +254,13 @@ describe('RepriceEstimateItem', () => {
       item.workBreakDownIds = {};
       results.push(item);
 
-      spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
 
       subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
       const wbsItemResult = estimateItem.wbsItemsByCode[wbsType.code];
       expect(wbsItemResult).toBe(unassignedWbsItem);
-      expect(subject.repriceComplete).toBeTrue();
+      expect(subject.repriceComplete).toBe(true);
       expect(subject.repricedItemIds).toContain(estimateItem.id);
     });      
   });
@@ -280,7 +280,7 @@ describe('RepriceEstimateItem', () => {
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
 
-    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.repriceComplete).toBe(false);
     expect(subject.items.length).toBeGreaterThan(0);
   });
 
@@ -298,11 +298,11 @@ describe('RepriceEstimateItem', () => {
     let sourceValue = new CostDto();
     sourceValue.rate = 10;
     subject.costsRepricing(estimateItem, fieldName, sourceValue, propertyName);
-    expect(subject.itemRepriced).toBeTrue();
+    expect(subject.itemRepriced).toBe(true);
 
     // zero rate becomes undefined — same as current field state, so itemRepriced stays true
     sourceValue = new CostDto();
     subject.costsRepricing(estimateItem, fieldName, sourceValue, propertyName);
-    expect(subject.itemRepriced).toBeTrue();
+    expect(subject.itemRepriced).toBe(true);
   });
 });

@@ -87,32 +87,32 @@ describe('EditMarkupComponent', () => {
 
   describe('onNameChange', () => {
     it('should emit fieldChanged with updated name when name is valid', () => {
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.nameLogic.value = 'new name';
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'name',
         newValue: 'new name'
       }));
     });
 
     it('should not emit fieldChanged when name has an error', () => {
-      const onChangeSpy = spyOn(component.fieldChanged, 'emit');
+      const onChangeSpy = jest.spyOn(component.fieldChanged, 'emit');
       component.nameLogic.errorCode = 'error';
       component.onNameChange();
       expect(onChangeSpy).not.toHaveBeenCalled();
     });
 
     it('should emit fieldChanged with updated tag when tag is valid and not emit when tag has an error', () => {
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.tagLogic.value = 'new-tag';
       component.onTagChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'tag',
         newValue: 'new-tag'
       }));
 
-      spy.calls.reset();
+      spy.mockClear();
       component.tagLogic.errorCode = 'error';
       component.onTagChange();
       expect(spy).not.toHaveBeenCalled();
@@ -121,14 +121,14 @@ describe('EditMarkupComponent', () => {
 
   describe('onValueChange', () => {
     it('should emit fieldChanged with numeric value when value is valid', () => {
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.valueLogic.value = '1';
       component.onValueChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'value',
         newValue: 1
       }));
-      expect(component.valueLogic.validateKey()).toBeTrue();
+      expect(component.valueLogic.validateKey()).toBe(true);
     });
   });
 
@@ -169,7 +169,7 @@ describe('EditMarkupComponent', () => {
 
   describe('calcTypeChanged', () => {
     it('should update selectedCalcType and emit fieldChanged when a valid calc type id is provided', () => {
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.calcTypes = [
         { id: '0', name: 'Percent' },
         { id: '1', name: 'Per Hour' },
@@ -182,8 +182,8 @@ describe('EditMarkupComponent', () => {
       });
       // emit is only fired when the value changes; Percent (0) is the default, so only two non-default changes fire
       expect(spy).toHaveBeenCalledTimes(2);
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'calcType', newValue: 1 }));
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'calcType', newValue: 2 }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'calcType', newValue: 1 }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'calcType', newValue: 2 }));
       // should do nothing when key is undefined or not found
       component.calcTypeChanged(undefined);
       component.calcTypeChanged('4');
@@ -193,7 +193,7 @@ describe('EditMarkupComponent', () => {
 
   describe('onMarkupApplyToSelected', () => {
     it('should update markupApplyToLogic value and emit fieldChanged when a non-circular selection is made', () => {
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       const dummyItems: TotalsPageItem[] = [
         new TotalsPageItem('estimate', 'subtotal3', 'Total', TotalsPageItemType.Markup, 0, 0, ['markup'])
       ];
@@ -204,7 +204,7 @@ describe('EditMarkupComponent', () => {
       component.onMarkupApplyToSelected(selection);
       expect(component.markupApplyToLogic.hasError).toBeFalsy();
       expect(component.markupApplyToLogic.value).toBe('Total');
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'applyToMarkupsAndTotals',
         newValue: ['subtotal3']
       }));
@@ -277,11 +277,11 @@ describe('EditMarkupComponent', () => {
       expect(component.valueLogic.errorCode).toBe('');
       expect(component.valueLogic.errorArgs).toBeUndefined();
 
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onRestrictToComboChanged();
       expect(component.restrictToCheckedItemCodes.length).toBe(1);
       expect(component.restrictToCheckedItemCodes[0]).toBe('Labor');
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'restrictToCostTypes',
         newValue: ['Labor']
       }));
@@ -315,10 +315,10 @@ describe('EditMarkupComponent', () => {
       component.setFieldValues(totalPageItem);
       expect(component.restrictToCheckedItemIds.length).toBe(0);
 
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onRestrictToComboChanged();
       expect(component.restrictToCheckedItemCodes.length).toBe(0);
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'restrictToCostTypes',
         newValue: []
       }));
@@ -329,10 +329,10 @@ describe('EditMarkupComponent', () => {
     it('should add a condition to allViewConditionInfo and emit fieldChanged when conditions are updated', () => {
       const condition = new ViewConditionInfo('1','test','test name',DataType.String,ConditionCriteria.IsAssigned,'','');
       component.allViewConditonInfo = [];
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onAddCondition([condition]);
       expect(component.allViewConditonInfo.length).toBe(1);
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'conditions' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'conditions' }));
       // Coverage
       condition.booleanOr = false;
       component.onUpdateCondition([condition, true]);
@@ -358,10 +358,10 @@ describe('EditMarkupComponent', () => {
       fm.name = 'test'
       fm.condition = condition;
 
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onRemoveCondition(fm);
       expect(component.allViewConditonInfo.length).toBe(0);
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'conditions' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'conditions' }));
       // else path
       component.markup.totalsPageItem.conditions = undefined;
       component.onRemoveCondition(fm);
