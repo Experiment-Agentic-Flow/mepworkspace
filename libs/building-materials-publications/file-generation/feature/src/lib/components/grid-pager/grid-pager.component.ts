@@ -26,9 +26,12 @@ export class GridPagerComponent<T = unknown> {
   private readonly effectiveItems = computed(() => this.filteredItems() ?? this.items());
   private lastFilterJson = '';
 
-  readonly currentPage = linkedSignal(() => {
-    this.effectiveItems();
-    return 1;
+  readonly currentPage = linkedSignal<T[], number>({
+    source: this.effectiveItems,
+    computation: (items, previous) => {
+      const totalPages = Math.ceil(items.length / this.pageSize()) || 1;
+      return Math.min(previous?.value ?? 1, totalPages);
+    },
   });
 
   readonly pageSize = linkedSignal<number[], number>({

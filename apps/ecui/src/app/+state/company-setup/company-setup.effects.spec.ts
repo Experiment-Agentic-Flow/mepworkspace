@@ -8,19 +8,16 @@ import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
 import * as CompanySetupActions from './company-setup.actions';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { ImportStatus } from '../../models/import-status.enum';
 
 describe('CompanySetupEffects', () => {
   let actions$: Observable<Action>;
   let effects: CompanySetupEffects;
-  let companySetupService: jasmine.SpyObj<CompanySetupService>;
+  let companySetupService: jest.Mocked<CompanySetupService>;
 
   beforeEach(() => {
-    const companySetupServiceSpy = jasmine.createSpyObj<CompanySetupService>('CompanySetupService', [
-      'importCostLibraryCompanyDataAndCheckStatus',
-      'importUnitsCompanyDataAndCheckStatus'
-    ]);
+    const companySetupServiceSpy = { 'importCostLibraryCompanyDataAndCheckStatus': jest.fn(), 'importUnitsCompanyDataAndCheckStatus': jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -31,7 +28,7 @@ describe('CompanySetupEffects', () => {
     });
 
     effects = TestBed.inject(CompanySetupEffects);
-    companySetupService = TestBed.inject(CompanySetupService) as jasmine.SpyObj<CompanySetupService>;
+    companySetupService = TestBed.inject(CompanySetupService) as jest.Mocked<CompanySetupService>;
   });
 
   describe('startImportOnLoadLicenseSuccess$', () => {
@@ -56,8 +53,8 @@ describe('CompanySetupEffects', () => {
 
   describe('startImport$', () => {
     it('should dispatch importCompleted when both imports are immediately completed', () => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.COMPLETED));
 
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
 
@@ -67,8 +64,8 @@ describe('CompanySetupEffects', () => {
     });
 
     it('should dispatch costLibraryImportCompleted and pollUnitsStatus when only cost library is completed', () => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.IN_PROGRESS));
 
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
 
@@ -81,8 +78,8 @@ describe('CompanySetupEffects', () => {
     });
 
     it('should dispatch pollCostLibraryStatus and unitsImportCompleted when only units is completed', () => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.COMPLETED));
 
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
 
@@ -95,8 +92,8 @@ describe('CompanySetupEffects', () => {
     });
 
     it('should dispatch pollCostLibraryStatus and pollUnitsStatus when both imports are in progress', () => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.IN_PROGRESS));
 
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
 
@@ -109,8 +106,8 @@ describe('CompanySetupEffects', () => {
     });
 
     it('should dispatch importCompleted and call both services when cost library throws an error', () => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(throwError(() => new Error('Network error')));
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.IN_PROGRESS));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(throwError(() => new Error('Network error')));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.IN_PROGRESS));
 
       actions$ = hot('-a', { a: CompanySetupActions.importInProgress() });
 
@@ -122,7 +119,7 @@ describe('CompanySetupEffects', () => {
 
   describe('pollImportStatusCostLibrary$', () => {
     it('should dispatch costLibraryImportCompleted when status is COMPLETED on first poll', fakeAsync(() => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
@@ -139,10 +136,7 @@ describe('CompanySetupEffects', () => {
     }));
 
     it('should dispatch pollImportStatus then costLibraryImportCompleted when status changes from IN_PROGRESS to COMPLETED', fakeAsync(() => {
-      companySetupService.importCostLibraryCompanyDataAndCheckStatus.and.returnValues(
-        of(ImportStatus.IN_PROGRESS),
-        of(ImportStatus.COMPLETED)
-      );
+      companySetupService.importCostLibraryCompanyDataAndCheckStatus.mockReturnValueOnce(of(ImportStatus.IN_PROGRESS)).mockReturnValueOnce(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollCostLibraryStatus());
 
@@ -164,7 +158,7 @@ describe('CompanySetupEffects', () => {
 
   describe('pollImportStatusUnits$', () => {
     it('should dispatch unitsImportCompleted when status is COMPLETED on first poll', fakeAsync(() => {
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValue(of(ImportStatus.COMPLETED));
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValue(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 
@@ -181,10 +175,7 @@ describe('CompanySetupEffects', () => {
     }));
 
     it('should dispatch pollImportStatus then unitsImportCompleted when status changes from IN_PROGRESS to COMPLETED', fakeAsync(() => {
-      companySetupService.importUnitsCompanyDataAndCheckStatus.and.returnValues(
-        of(ImportStatus.IN_PROGRESS),
-        of(ImportStatus.COMPLETED)
-      );
+      companySetupService.importUnitsCompanyDataAndCheckStatus.mockReturnValueOnce(of(ImportStatus.IN_PROGRESS)).mockReturnValueOnce(of(ImportStatus.COMPLETED));
 
       actions$ = of(CompanySetupActions.pollUnitsStatus());
 

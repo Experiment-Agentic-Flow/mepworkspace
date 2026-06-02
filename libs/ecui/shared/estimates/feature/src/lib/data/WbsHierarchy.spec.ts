@@ -63,9 +63,9 @@ describe('WbsHierarchy', () => {
       const wbsType = new WbsType('est-id', 'wbs-type-id', 'Type1', 'T1');
       subject = new WbsHierarchy('est-id', 'hierarchy-id', 'Test Name', undefined, [wbsType]);
 
-      expect(subject.isMyIdOrTypeId('hierarchy-id')).toBeTrue();
-      expect(subject.isMyIdOrTypeId('wbs-type-id')).toBeTrue();
-      expect(subject.isMyIdOrTypeId('unknown-id')).toBeFalse();
+      expect(subject.isMyIdOrTypeId('hierarchy-id')).toBe(true);
+      expect(subject.isMyIdOrTypeId('wbs-type-id')).toBe(true);
+      expect(subject.isMyIdOrTypeId('unknown-id')).toBe(false);
     });
   });
 

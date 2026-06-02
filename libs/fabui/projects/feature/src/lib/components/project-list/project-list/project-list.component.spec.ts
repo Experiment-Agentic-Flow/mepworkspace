@@ -604,12 +604,29 @@ describe('ProjectListComponent', () => {
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedGeneralContractor: ['ABC Contractors', 'XYZ Corp'],
+				selectedTags: [],
 				selectedDueDate: 'all',
 			};
 			const result = buildFilters(filterState, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'generalcontractor.name', operator: 'eq', values: ['ABC Contractors', 'XYZ Corp'] }],
+			});
+		});
+
+		it('should add tags condition for multiple selected tags', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedGeneralContractor: 'all',
+				selectedTags: ['urgent', 'commercial'],
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'tags', operator: 'eq', values: ['urgent', 'commercial'] }],
 			});
 		});
 

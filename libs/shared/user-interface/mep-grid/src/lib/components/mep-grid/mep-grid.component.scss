@@ -4,6 +4,13 @@
   height: 100%;
 }
 
+// Hide focus overlay during container resize (e.g. as-split panel drag).
+// Uses opacity:0 so the element stays in layout and DevExtreme can reposition it.
+:host ::ng-deep .mep-grid--container-resizing .dx-datagrid-focus-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
 :host ::ng-deep #mepGrid .dx-datagrid-group-text-content {
   margin-right: 8px;
   color: $col_trimble_brand_neutral_gray;

@@ -60,8 +60,8 @@ describe('RepriceComponent', () => {
     it('should set selectAll to true and clearAll to false when called', () => {
       component.clearAll = true;
       component.onSelectAll();
-      expect(component.selectAll).toBeTrue();
-      expect(component.clearAll).toBeFalse();
+      expect(component.selectAll).toBe(true);
+      expect(component.clearAll).toBe(false);
     });
   });
 
@@ -69,8 +69,8 @@ describe('RepriceComponent', () => {
     it('should set clearAll to true and selectAll to false when called', () => {
       component.selectAll = true;
       component.onClearAll();
-      expect(component.selectAll).toBeFalse();
-      expect(component.clearAll).toBeTrue();
+      expect(component.selectAll).toBe(false);
+      expect(component.clearAll).toBe(true);
     });
   });
 
@@ -79,8 +79,8 @@ describe('RepriceComponent', () => {
       component.selectAll = true;
       component.clearAll = true;
       component.onSelectedFieldIds(['a', 'b']);
-      expect(component.selectAll).toBeFalse();
-      expect(component.clearAll).toBeFalse();
+      expect(component.selectAll).toBe(false);
+      expect(component.clearAll).toBe(false);
       expect(component.fieldNames).toEqual(['a', 'b']);
     });
   });
@@ -90,10 +90,10 @@ describe('RepriceComponent', () => {
       component.fieldNames = ['costItemsByCode.Labor.rate'];
       component.costCenterId = 'CostcenterID';
       component.libraryId = 'LibraryID';
-      const spyEmit = spyOn(component.close, 'emit');
+      const spyEmit = jest.spyOn(component.close, 'emit');
       component.onApply();
       expect(spyEmit).toHaveBeenCalledWith({
-        repriceDetails: jasmine.objectContaining({
+        repriceDetails: expect.objectContaining({
           fieldNames: ['costItemsByCode.Labor.rate'],
           costCenterId: 'CostcenterID',
           libraryId: 'LibraryID',
@@ -114,10 +114,10 @@ describe('RepriceComponent', () => {
 
   describe('onClose', () => {
     it('should emit close without reprice details when cancelled', () => {
-      const spyEmit = spyOn(component.close, 'emit');
+      const spyEmit = jest.spyOn(component.close, 'emit');
       component.onClose();
       expect(spyEmit).toHaveBeenCalledTimes(1);
-      expect(spyEmit.calls.first().args.length).toBe(0);
+      expect(spyEmit.mock.calls[0].length).toBe(0);
     });
   });
 

@@ -80,24 +80,28 @@ export class BulkEditGridComponent implements OnDestroy {
     const originalCalculateFilterExpression = column.calculateFilterExpression;
     const shouldUseDisplayValueHeaderFilter = this.shouldUseDisplayValueHeaderFilter(column);
 
+    const needsCustomFilterExpression = shouldUseDisplayValueHeaderFilter || !!originalCalculateFilterExpression;
+
     return {
       ...column,
       ...(childColumns ? { columns: childColumns } : {}),
-      calculateFilterExpression: function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string) {
-        if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
-          return (rowData: any) => {
-            const displayValue = component.resolveColumnDisplayValue(rowData, column);
+      ...(needsCustomFilterExpression ? {
+        calculateFilterExpression: function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string) {
+          if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
+            return (rowData: any) => {
+              const displayValue = component.resolveColumnDisplayValue(rowData, column);
 
-            if (component.isBlankValue(filterValue)) {
-              return component.isBlankValue(displayValue);
-            }
+              if (component.isBlankValue(filterValue)) {
+                return component.isBlankValue(displayValue);
+              }
 
-            return String(displayValue) === String(filterValue);
-          };
-        }
+              return String(displayValue) === String(filterValue);
+            };
+          }
 
-        return originalCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
-      },
+          return originalCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
+        },
+      } : {}),
       headerFilter: {
         ...originalHeaderFilter,
         dataSource: (options: any) => {
@@ -354,6 +358,20 @@ export class BulkEditGridComponent implements OnDestroy {
   handleContentReady(event: ContentReadyEvent): void {
     const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
     if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+
+    const instance = this.dataGrid?.instance;
+    if (!instance) return;
+
+    const scrollingBefore = instance.option('scrolling.useNative');
+
+    if (scrollingBefore !== false) {
+      instance.option('scrolling.useNative', false);
+
+      setTimeout(() => {
+        instance.updateDimensions();
+      }, 0);
+    }
+
     this.gridOptions()?.onContentReady?.(event);
     this.onContentReady.emit(event);
   }
