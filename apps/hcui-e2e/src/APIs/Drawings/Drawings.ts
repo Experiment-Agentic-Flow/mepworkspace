@@ -24,9 +24,11 @@ import { DRAWING_STATUS_COMPLETE } from "../../Core/Configuration/types";
  * annotation work is possible. Replicating the front-end flow from
  * `libs/shared/estimating/drawings/data-access/...` over HTTP gives us
  * an API-driven path that runs once per environment in
- * `Drawing.seed.spec.ts`, with the result then cloned per-worker by the
- * `sharedDrawingTakeoffEstimate` fixture via
- * `Estimates.copyEstimateWithTakeoff`.
+ * `Drawing.seed.spec.ts`, producing the single shared drawing-bearing
+ * estimate that every graphical takeoff test reuses via the
+ * `sharedDrawingTakeoffEstimate` fixture. The fixture itself only
+ * READS via this client (drawing-list + scale verification); the
+ * heavy upload + convert + calibrate pipeline lives in the seed.
  *
  * Three product-side services share the same host (matching the
  * Estimates client's `/estimatedata` + `/estimatelineitem` +

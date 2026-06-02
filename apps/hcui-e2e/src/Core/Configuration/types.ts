@@ -582,56 +582,6 @@ export interface IBeginConversionRequest {
 }
 
 /**
- * `duplicateOptions` block of {@link ICopyEstimateRequest}. Mirrors the
- * product-side `DuplicateOptions` interface (used at
- * `libs/hcui/estimates/data-access/src/lib/services/estimate-data.service.spec.ts:115-120`).
- *
- * The HON-38503 fixture sets `copyDrawings: true` (the load-bearing
- * field for this entire ticket) and `copyEstimateLineItems: false` so
- * each test starts from a clean audit-trail.
- */
-export interface IDuplicateOptions {
-  readonly copyCloseout: boolean;
-  readonly copyDrawings: boolean;
-  readonly copyEstimateLineItems: boolean;
-  readonly copyEstimateWbs: boolean;
-}
-
-/**
- * Request body for `POST /estimatedata/estimateorchestrator/copy`.
- *
- * Mirrors the production payload at
- * `libs/hcui/estimates/data-access/src/lib/services/estimate-data.service.ts:29-50`
- * — the same envelope the HCUI app sends when a user clicks "Copy
- * Estimate (with Takeoff)" in the All Estimates grid.
- *
- * `workBreakdownTreeList` and `physicalDrawings` are read verbatim from
- * the template estimate's GET response by the fixture and forwarded
- * here without modification; they're typed `unknown` because the e2e
- * suite never inspects their content (the orchestrator does).
- */
-export interface ICopyEstimateRequest {
-  readonly transactionId: string;
-  readonly isNewProject: boolean;
-  readonly correlationId: string;
-  readonly templateEstimateId: string;
-  readonly newEstimate: {
-    readonly name: string;
-    readonly region?: unknown;
-    readonly industry?: unknown;
-    readonly estimatorName?: string;
-  };
-  readonly workBreakdownTreeList?: unknown;
-  readonly physicalDrawings?: unknown;
-  readonly customerForestId?: string;
-  readonly options: {
-    readonly withTakeoffs: boolean;
-    readonly duplicateOptions: IDuplicateOptions;
-    readonly bidBreakdownsFeatureFlag: boolean;
-  };
-}
-
-/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -702,14 +652,19 @@ export interface IEnvironmentConfiguration {
    */
   layersApiBaseUrl?: string;
   /**
-   * Estimate id of the "graphical takeoff template" — the one-time
-   * pre-seeded estimate that carries a converted drawing + calibrated
-   * scale and is cloned per-worker by the `sharedDrawingTakeoffEstimate`
-   * fixture (see HON-38503 and `EstMep-GraphicalTakeoffFoundation.md`).
+   * Estimate id of the single, persistent graphical-takeoff estimate
+   * that all canvas-based tests share (HON-38503). It carries a
+   * converted drawing + calibrated scale provisioned ONCE per
+   * environment by `Drawing.seed.spec.ts`; every graphical takeoff
+   * test then opens this same estimate, annotates, commits, and
+   * deletes its own line items + linked annotation groups at teardown
+   * (mirroring how `sharedTakeoffEstimate` is reused across
+   * non-graphical takeoff tests, but without the per-worker copy).
    *
-   * Populated by running `Drawing.seed.spec.ts` once per environment and
-   * copying the logged ids into the active env JSON. The fixture throws
-   * a remediation pointer if this is missing.
+   * Populated by running `Drawing.seed.spec.ts` once per environment
+   * and copying the logged ids into the active env JSON. The
+   * `sharedDrawingTakeoffEstimate` fixture throws a remediation
+   * pointer if this is missing.
    *
    * ⚠ Do NOT set this to a production estimate id. The fixture's
    * `assertNonProdHost` guard catches a prod URL, but it cannot tell
@@ -717,14 +672,14 @@ export interface IEnvironmentConfiguration {
    * always verify the id was emitted by the seed spec for this exact
    * env.
    */
-  drawingTemplateEstimateId?: string;
+  sharedDrawingTakeoffEstimateId?: string;
   /**
-   * Project id that owns {@link drawingTemplateEstimateId}. Pre-seeded
-   * by `Drawing.seed.spec.ts` alongside the estimate id. The copy
-   * orchestrator's `customerForestId` is derived from this project's
-   * Connect license at runtime.
+   * Project id that owns {@link sharedDrawingTakeoffEstimateId}.
+   * Pre-seeded by `Drawing.seed.spec.ts` alongside the estimate id.
+   * The estimate-orchestrator's `customerForestId` is derived from
+   * this project's Connect license at runtime.
    */
-  drawingTemplateProjectId?: string;
+  sharedDrawingTakeoffProjectId?: string;
   users: {
     userList: ILogin[];
   };

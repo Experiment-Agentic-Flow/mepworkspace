@@ -6,9 +6,15 @@
  * @file Drawing.seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
- * foundation (HON-38503). Creates the "drawing template" estimate that
- * every graphical takeoff scenario clones from via
- * `sharedDrawingTakeoffEstimate` in `Fixtures/index.ts`.
+ * foundation (HON-38503). Creates the single, persistent
+ * **shared drawing-bearing estimate** that every graphical takeoff
+ * scenario reuses via the `sharedDrawingTakeoffEstimate` fixture in
+ * `Fixtures/index.ts` — same model as the non-graphical
+ * `sharedTakeoffEstimate`, except this one is provisioned by an
+ * operator-invoked seed (rather than created fresh per worker)
+ * because the underlying drawing upload + conversion pipeline is
+ * expensive enough that we want to pay that cost exactly once per
+ * environment.
  *
  * Not part of normal Playwright runs
  * ----------------------------------
@@ -16,13 +22,15 @@
  *
  *     npx playwright test src/Tests/EstMep/Drawing.seed.spec.ts --grep @seed
  *
- * After it completes successfully, the **TEMPLATE IDS section of the
- * console output** carries the values you must paste into the active
- * environment JSON's `DrawingTemplateEstimateId` and
- * `DrawingTemplateProjectId` fields. Once those land in env config,
- * downstream graphical takeoff specs run against COPIES of this
- * template — fast, deterministic, and free of the upload + convert
- * cost.
+ * After it completes successfully, the **SHARED ESTIMATE IDS section
+ * of the console output** carries the values you must paste into the
+ * active environment JSON's `SharedDrawingTakeoffEstimateId` and
+ * `SharedDrawingTakeoffProjectId` fields. Once those land in env
+ * config, downstream graphical takeoff specs run against this same
+ * estimate — every test annotates, commits, and deletes only its own
+ * line items + linked annotation groups at teardown (`Estimates.deleteLineItems`
+ * accepts both lists in one atomic saga POST, identical to the
+ * payload the audit-trail "Delete" button sends).
  *
  * What the seed creates
  * ---------------------
@@ -31,7 +39,7 @@
  *      user's application settings, same pattern as
  *      `sharedTakeoffEstimate`).
  *   3. LayersTree for the new estimate so the takeoff route resolver
- *      doesn't 404 if a future test ever opens the template directly.
+ *      doesn't 404 when graphical tests open it.
  *   4. Drawing (uploaded as a PDF, converted to SVG + PNG by the
  *      Trimble Conversion service, calibrated with a deterministic
  *      Imperial scale).
@@ -44,11 +52,12 @@
  *     mutation. The operator copies the logged ids into env config by
  *     hand — same as the manual one-time setup for `*ApiBaseUrl`
  *     values.
- *   - It does **not** delete an existing template if one already exists
- *     in env config. If `DrawingTemplateEstimateId` is already set and
- *     the GET succeeds, the seed exits early without creating a
- *     duplicate. To rotate the template, delete the existing template
- *     via the UI or API first, clear the env JSON fields, then re-run.
+ *   - It does **not** delete an existing shared estimate if one
+ *     already exists in env config. If
+ *     `SharedDrawingTakeoffEstimateId` is already set and the GET
+ *     succeeds, the seed exits early without creating a duplicate. To
+ *     rotate the shared estimate, delete the existing one via the UI
+ *     or API first, clear the env JSON fields, then re-run.
  *
  * PDF asset
  * ---------
@@ -166,45 +175,45 @@ function decodeJwtSub(token: string): string {
   return parsed.sub;
 }
 
-test.describe("@seed Drawing template seed", () => {
+test.describe("@seed Shared drawing-bearing estimate seed", () => {
   // The seed walks ten API calls in sequence with a 5-minute polling
   // budget on the convert-complete step. 600 s gives 60 s headroom.
   test.setTimeout(600_000);
 
-  test("creates the drawing template estimate", async ({
+  test("creates the shared drawing-bearing estimate", async ({
     projectsApi,
     estimatesApi,
     envConfig,
   }) => {
     // -------------------------------------------------------------------------
     // Idempotency guard: if the env config already points at a usable
-    // template, log the existing ids and exit. The operator can rotate
-    // the template by clearing those fields first.
+    // shared estimate, log the existing ids and exit. The operator can
+    // rotate the shared estimate by clearing those fields first.
     // -------------------------------------------------------------------------
     if (
-      envConfig.drawingTemplateEstimateId &&
-      envConfig.drawingTemplateProjectId
+      envConfig.sharedDrawingTakeoffEstimateId &&
+      envConfig.sharedDrawingTakeoffProjectId
     ) {
       try {
         const existing = await estimatesApi.getEstimate(
-          envConfig.drawingTemplateEstimateId
+          envConfig.sharedDrawingTakeoffEstimateId
         );
         console.log(
-          `\n[Drawing.seed] Template already configured and reachable.\n` +
-            `  drawingTemplateEstimateId = "${envConfig.drawingTemplateEstimateId}"\n` +
-            `  drawingTemplateProjectId  = "${envConfig.drawingTemplateProjectId}"\n` +
-            `  existing estimate name    = "${existing.name}"\n` +
-            `  To rotate the template, delete the existing template ` +
+          `\n[Drawing.seed] Shared estimate already configured and reachable.\n` +
+            `  sharedDrawingTakeoffEstimateId = "${envConfig.sharedDrawingTakeoffEstimateId}"\n` +
+            `  sharedDrawingTakeoffProjectId  = "${envConfig.sharedDrawingTakeoffProjectId}"\n` +
+            `  existing estimate name         = "${existing.name}"\n` +
+            `  To rotate the shared estimate, delete the existing one ` +
             `via the UI/API, clear the two env-JSON fields, and re-run ` +
             `this seed.\n`
         );
         return;
       } catch (e) {
         console.warn(
-          `[Drawing.seed] Env config carries drawingTemplateEstimateId="${envConfig.drawingTemplateEstimateId}" ` +
-            `but GET /estimate/${envConfig.drawingTemplateEstimateId} failed (` +
+          `[Drawing.seed] Env config carries sharedDrawingTakeoffEstimateId="${envConfig.sharedDrawingTakeoffEstimateId}" ` +
+            `but GET /estimate/${envConfig.sharedDrawingTakeoffEstimateId} failed (` +
             `${e instanceof Error ? e.message : String(e)}). ` +
-            `Falling through to provision a fresh template.`
+            `Falling through to provision a fresh shared estimate.`
         );
       }
     }
@@ -268,7 +277,7 @@ test.describe("@seed Drawing template seed", () => {
     const runId = `${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 6)}`;
-    const projectName = `E2E-GraphicalTakeoffTemplate-${runId}`;
+    const projectName = `E2E-SharedGraphicalTakeoff-${runId}`;
     const estimateName = projectName;
     const today = new Date();
     const dueDate = new Date(today);
@@ -288,7 +297,7 @@ test.describe("@seed Drawing template seed", () => {
         id: null,
         name: projectName,
         description:
-          "Drawing-template project for graphical takeoff tests — created by Drawing.seed.spec.ts. Safe to delete.",
+          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by Drawing.seed.spec.ts. Safe to delete once env JSON is updated.",
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,
@@ -450,13 +459,13 @@ test.describe("@seed Drawing template seed", () => {
       console.log(
         `\n` +
           `===============================================================\n` +
-          `[Drawing.seed] TEMPLATE IDS\n` +
+          `[Drawing.seed] SHARED ESTIMATE IDS\n` +
           `===============================================================\n` +
           `Paste these into the active environment JSON\n` +
           `(apps/hcui-e2e/src/Core/Configuration/environments/*.json):\n` +
           `\n` +
-          `  "DrawingTemplateProjectId":  "${projectId}",\n` +
-          `  "DrawingTemplateEstimateId": "${estimateId}"\n` +
+          `  "SharedDrawingTakeoffProjectId":  "${projectId}",\n` +
+          `  "SharedDrawingTakeoffEstimateId": "${estimateId}"\n` +
           `\n` +
           `Drawing id (informational): ${drawingId}\n` +
           `Scale id   (informational): ${scaleId}\n` +
