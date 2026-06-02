@@ -162,8 +162,8 @@ describe('AssembliesContentProvider', () => {
     it('should map the details of the selected assembly', (done) => {
       const subject = TestBed.inject(AssembliesContentProvider);
       const searchService = TestBed.inject(AssemblySearchService);
-      searchService.getAssemblyDetails = jest.fn(
-        () => of({
+      searchService.getAssemblyDetails = jest.fn(() =>
+        of({
           assemblyId: '42336',
           name: '100A 480V SERVICE',
           components: [
@@ -204,7 +204,8 @@ describe('AssembliesContentProvider', () => {
             ],
           };
 
-          jest.spyOn(assemblySearchService, 'getAssemblyDetails')
+          jest
+            .spyOn(assemblySearchService, 'getAssemblyDetails')
             .mockReturnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
@@ -215,6 +216,7 @@ describe('AssembliesContentProvider', () => {
                 }),
               ])
             );
+            expect(assemblySearchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
             done();
           });
         });
@@ -232,7 +234,8 @@ describe('AssembliesContentProvider', () => {
             ],
           };
 
-          jest.spyOn(assemblySearchService, 'getAssemblyDetails')
+          jest
+            .spyOn(assemblySearchService, 'getAssemblyDetails')
             .mockReturnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
@@ -243,6 +246,7 @@ describe('AssembliesContentProvider', () => {
                 }),
               ])
             );
+            expect(assemblySearchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
             done();
           });
         });
@@ -499,6 +503,7 @@ describe('AssembliesContentProvider', () => {
         assemblyDetail.children.forEach((child) => {
           expect(child.catalog).toBe(Catalog.TopazComponent);
         });
+        expect(assemblySearchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
         done();
       });
     });
@@ -599,8 +604,7 @@ describe('AssembliesContentProvider', () => {
           ],
         };
 
-        jest.spyOn(searchService, 'getAssemblySeededDetails')
-            .mockReturnValue(of(lenghtCountAssemblyDetails));
+        jest.spyOn(searchService, 'getAssemblySeededDetails').mockReturnValue(of(lenghtCountAssemblyDetails));
 
         subject.getAssemblySeededDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail).toEqual(
@@ -621,6 +625,7 @@ describe('AssembliesContentProvider', () => {
               ],
             })
           );
+          expect(searchService.getAssemblySeededDetails).toHaveBeenCalledWith('42336');
           done();
         });
       });

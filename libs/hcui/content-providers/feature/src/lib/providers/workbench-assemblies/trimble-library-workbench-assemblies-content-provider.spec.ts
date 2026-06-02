@@ -91,13 +91,13 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
 
     jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockRejectedValue(new Error());
-
-    const promiseSpy = jest.spyOn(Promise, 'reject');
+    const updateSpy = jest
+      .spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties')
+      .mockRejectedValue(new Error('update failed'));
 
     subject.getContentDetails('id-1').subscribe({
-      error: (error) => {
-        expect(promiseSpy).toHaveBeenCalled();
+      error: () => {
+        expect(updateSpy).toHaveBeenCalledWith(children, LaborUnits.NECADifficult);
         done();
       },
     });
