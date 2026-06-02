@@ -23,6 +23,7 @@
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       [loadPanel]="{ enabled: isFirstLoadDone() }"
       (onCellPrepared)="onCellPrepared($event)"
+      (onOptionChanged)="onGridOptionChanged($event)"
       (onRowClick)="onRowClick($event)"
       (onRowPrepared)="onRowPrepared($event)"
     >
