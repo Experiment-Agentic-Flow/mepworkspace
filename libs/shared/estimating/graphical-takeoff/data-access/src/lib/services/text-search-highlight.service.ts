@@ -1,5 +1,5 @@
 import { effect, inject, Injectable, Injector } from '@angular/core';
-import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricSearchHighlight, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -14,11 +14,11 @@ const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
 @Injectable({
   providedIn: 'root',
 })
-export class OcrSearchHighlightService {
+export class TextSearchHighlightService {
   private readonly injector = inject(Injector);
 
   /** Active highlight from the previous effect run — used for the proximity-pan check. */
-  private _previousActiveHighlight: OcrSearchHighlight | null = null;
+  private _previousActiveHighlight: TextSearchHighlight | null = null;
   /** Serialized form of the previous highlights array — used to detect a new search vs. navigation. */
   private _previousHighlightsKey: string | null = null;
 
@@ -27,13 +27,13 @@ export class OcrSearchHighlightService {
     private readonly calculate: Calculate,
   ) {
     effect(() => {
-      const highlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights();
-      const activeIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex();
+      const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
+      const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
       this.applyHighlights(highlights, activeIndex);
     }, { injector: this.injector });
   }
 
-  private applyHighlights(highlights: OcrSearchHighlight[], activeIndex: number): void {
+  private applyHighlights(highlights: TextSearchHighlight[], activeIndex: number): void {
     // Compare content (not reference) to detect navigation vs. a new search.
     // The component creates a new array on every effect run, so reference equality is unreliable.
     const key = highlights.map((h) => h.boundingBox.join(',')).join('|');
@@ -56,7 +56,7 @@ export class OcrSearchHighlightService {
     }
   }
 
-  private addHighlightRects(highlights: OcrSearchHighlight[], activeIndex: number): void {
+  private addHighlightRects(highlights: TextSearchHighlight[], activeIndex: number): void {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const rects: FabricSearchHighlight[] = highlights.map((highlight, index) => {
@@ -64,8 +64,8 @@ export class OcrSearchHighlightService {
       const isActive = index === activeIndex;
 
       // Convert top-left and bottom-right from OCR coords to canvas coords, then derive the center.
-      const tl = this.calculate.getCanvasCoordsFromOcrCoords(x1, y1);
-      const br = this.calculate.getCanvasCoordsFromOcrCoords(x2, y2);
+      const tl = this.calculate.getCanvasCoordsFromTextSearchCoords(x1, y1);
+      const br = this.calculate.getCanvasCoordsFromTextSearchCoords(x2, y2);
 
       const rect = new fabric.Rect({
         left: (tl.x + br.x) / 2,
@@ -97,20 +97,20 @@ export class OcrSearchHighlightService {
   }
 
   private panToHighlight(
-    highlight: OcrSearchHighlight,
-    previousHighlight: OcrSearchHighlight | null,
+    highlight: TextSearchHighlight,
+    previousHighlight: TextSearchHighlight | null,
   ): void {
     const [x1, y1, x2, y2] = highlight.boundingBox;
-    const tl = this.calculate.getCanvasCoordsFromOcrCoords(x1, y1);
-    const br = this.calculate.getCanvasCoordsFromOcrCoords(x2, y2);
+    const tl = this.calculate.getCanvasCoordsFromTextSearchCoords(x1, y1);
+    const br = this.calculate.getCanvasCoordsFromTextSearchCoords(x2, y2);
 
     const centerX = (tl.x + br.x) / 2;
     const centerY = (tl.y + br.y) / 2;
 
     if (previousHighlight) {
       const [px1, py1, px2, py2] = previousHighlight.boundingBox;
-      const ptl = this.calculate.getCanvasCoordsFromOcrCoords(px1, py1);
-      const pbr = this.calculate.getCanvasCoordsFromOcrCoords(px2, py2);
+      const ptl = this.calculate.getCanvasCoordsFromTextSearchCoords(px1, py1);
+      const pbr = this.calculate.getCanvasCoordsFromTextSearchCoords(px2, py2);
       const prevCenterY = (ptl.y + pbr.y) / 2;
 
       const canvas = ActiveCanvas.backgroundCanvas;
