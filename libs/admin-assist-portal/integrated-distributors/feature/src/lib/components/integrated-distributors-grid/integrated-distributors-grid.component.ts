@@ -71,6 +71,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
     this.stateService.integratedDistributorsResults$.pipe(takeUntil(this.unsubscribe$)).subscribe((data: IntegratedDistributor[]) => {
       this.allIntegratedDistributors = data;
       this.totalItems = data.length;
+      this.currentPage = 1;
       this.totalPages = Math.ceil(this.totalItems / this.currentPageSize);
       this.updateGridDataSource();
     });

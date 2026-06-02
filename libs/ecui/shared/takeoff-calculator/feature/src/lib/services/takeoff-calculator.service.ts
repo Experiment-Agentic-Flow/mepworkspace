@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { share } from 'rxjs/operators';
-import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator.component";
+import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator-message-key";
 
 @Injectable({
   providedIn: 'root',

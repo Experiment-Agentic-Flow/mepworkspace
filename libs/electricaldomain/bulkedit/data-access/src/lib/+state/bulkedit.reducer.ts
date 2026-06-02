@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -11,7 +11,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   loaded: boolean; // has the BulkEdit list been loaded
   error?: string | null; // last known error (if any)
   waitForFilter?: boolean; // whether we're waiting for the filter to be provided
-
+  waitForExtraInfo?: boolean; // whether we're waiting for the extra info to be provided  
   bulkCables: DisplayableViewCable[];
   bulkCablesLoaded: boolean;
   bulkCablesError?: string | null;
@@ -63,6 +63,13 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
+
+  //additionalInfo?: AdditionalInformation[];
+  extraInfo?: BulkEditExtraInfo;
+
+  extraColumns?: CustomColumn[] | undefined;
+
+  extraColumnsValues?: Record<string,Record<string, any>>;
 }
 
 export interface BulkEditPartialState {
@@ -274,6 +281,52 @@ const reducer = createReducer(
     bulkProtectiveDevicesLoaded: true,
     bulkProtectiveDevicesError: error
   })),
+  
+  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { targetRows, changes }) => ({
+    ...state,
+    // Using a Set keeps lookup O(1) during the map pass.
+    bulkProtectiveDevices: (() => {
+      const targetSet = new Set(targetRows.map(row => `${row.ownerId}|${row.locationId}`));
+      return state.bulkProtectiveDevices.map((device) => {
+        const key = `${device.ownerId}|${device.locationId}`;
+        return targetSet.has(key) ? { ...device, ...changes } : device;
+      });
+    })(),
+    modifiedProtectiveDeviceKeys: [
+      ...state.modifiedProtectiveDeviceKeys,
+      ...targetRows.map(row => `${row.ownerId}|${row.locationId}`).filter(key => !state.modifiedProtectiveDeviceKeys.includes(key))
+    ],
+  })),
+
+  on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
+    const modifiedKey = `${ownerId}|${locationId}`;
+    const updatedDevices = state.bulkProtectiveDevices.map((device) =>
+      device.ownerId?.toString() === ownerId && device.locationId === locationId
+        ? 
+          { 
+            ...device, ...deviceCombinationEntity.currentState,
+            hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
+            hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd,
+            error: null,
+          } // update with new state from server
+        : device
+    );
+    
+    return {
+      ...state,
+      bulkProtectiveDevices: updatedDevices,
+      bulkChangingDevices: false,
+      modifiedProtectiveDeviceKeys: state.modifiedProtectiveDeviceKeys.includes(modifiedKey)
+        ? state.modifiedProtectiveDeviceKeys
+        : [...state.modifiedProtectiveDeviceKeys, modifiedKey],
+    };
+  }),
+
+  on(BulkEditActions.bulkChangeDeviceRowFailure, (state, { ownerId, locationId, error }) => ({
+    ...state,
+    bulkChangingDevices: false,
+  })),
+  
   on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) => {
     const batchKeys = devices
       .map((d) => `${d.ownerId}|${d.locationId}`)
@@ -382,6 +435,24 @@ const reducer = createReducer(
       },
     },
   })),
+    on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({
+    ...state,
+    extraInfo: {
+      ...state.extraInfo,
+      ...ExtraInfo,
+    },
+  })),
+    on(BulkEditActions.updateExtraColumns, (state, { Columns }) => ({
+    ...state,
+    extraColumns: Columns,
+    
+  })),
+  on(BulkEditActions.updateExtraColumnsValues, (state, { values }) => ({
+    ...state,
+    extraColumnsValues: values,
+    
+  })),
+  
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

@@ -52,38 +52,64 @@ describe('WbsHierarchyService', () => {
     wbsTypes
   });
 
-  beforeEach(() =>
+  let service: WbsHierarchyService;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
       providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }]
-    })
-  );
+    });
+    service = TestBed.inject(WbsHierarchyService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
 
   describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      const service: WbsHierarchyService = TestBed.inject(WbsHierarchyService);
       expect(service).toBeTruthy();
     });
   });
 
   describe('batchAddHierarchies', () => {
-    it('should post batch hierarchies when batchAddHierarchies is called', () => {
-      const service: WbsHierarchyService = TestBed.inject(WbsHierarchyService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    it('should send a POST request with the provided hierarchies when batchAddHierarchies is called', () => {
+      const wbsHierarchy1 = wbshier('1', 'code-1', 'name-1', 1, false, true, true, WbsTypeClients.estimate, 'client-1');
+      const wbsHierarchy2 = wbshier('2', 'code-2', 'name-2', 2, true, false, false, WbsTypeClients.estimate, 'client-2');
+      const expectedPayload = [wbsHierarchy1, wbsHierarchy2];
 
-      const wbsHierarchy1 = new WbsHierarchyDto();
-      const wbsHierarchy2 = new WbsHierarchyDto();
-
-      let results = [];
-      service.batchAddHierarchies([wbsHierarchy1, wbsHierarchy2]).subscribe(result => {
-        results = results.concat(result);
+      let results: WbsHierarchyDto[] = [];
+      service.batchAddHierarchies(expectedPayload).subscribe(result => {
+        results = result;
       });
 
       const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbshierarchies/batchadd`);
-      testRequest.flush([wbsHierarchy1, wbsHierarchy2]);
+      expect(testRequest.request.method).toBe('POST');
+      expect(testRequest.request.body).toEqual(expectedPayload);
+
+      testRequest.flush(expectedPayload);
 
       expect(results.length).toBe(2);
-      expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbshierarchies/batchadd`);
+      expect(results[0]).toEqual(wbsHierarchy1);
+      expect(results[1]).toEqual(wbsHierarchy2);
+    });
+
+    it('should return an empty array when batchAddHierarchies is called with an empty list', () => {
+      let results: WbsHierarchyDto[] = null;
+      service.batchAddHierarchies([]).subscribe(result => {
+        results = result;
+      });
+
+      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbshierarchies/batchadd`);
+      expect(testRequest.request.method).toBe('POST');
+      expect(testRequest.request.body).toEqual([]);
+
+      testRequest.flush([]);
+
+      expect(results).toEqual([]);
     });
   });
 });

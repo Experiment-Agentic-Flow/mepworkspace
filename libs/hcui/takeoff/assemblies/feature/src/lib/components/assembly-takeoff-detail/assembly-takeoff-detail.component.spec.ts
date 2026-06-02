@@ -1,9 +1,9 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { HcuiTakeoffCoreFeatureModule, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
@@ -16,15 +16,18 @@ import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { validateDevExtremeLicense } from 'devextreme-validator';
 
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
+      descriptionUpdated: jest.fn(),
+      generateNewItemId: jest.fn(),
+      measureTypeChanged: jest.fn(),
     });
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
@@ -62,7 +65,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         AssemblyTakeoffDetailComponent,
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: EstimatesApi, useValue: estimatesApi },
         provideZoneChangeDetection(),
@@ -76,6 +78,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     });
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
+    TestBed.overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApi });
     await TestBed.compileComponents();
   });
 
@@ -114,6 +117,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup([]);
       component.showDescription = false;
+      jest.spyOn(coreTakeoffApi, 'descriptionUpdated').mockImplementation();
+
       fixture.detectChanges();
 
       expect(component.takeoffForm.contains('description')).toBe(false);
@@ -121,16 +126,15 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
 
     it('should not update description when showDescription is false', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      jest.spyOn(coreTakeoffFacade, 'descriptionUpdated').mockImplementation();
-
       const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
       const component = fixture.componentInstance;
+
+      const descriptionUpdatedSpy = jest.spyOn(coreTakeoffApi, 'descriptionUpdated').mockImplementation();
       component.takeoffForm = new FormGroup([]);
       component.showDescription = false;
       fixture.detectChanges();
 
-      expect(coreTakeoffFacade.descriptionUpdated).not.toHaveBeenCalled();
+      expect(descriptionUpdatedSpy).not.toHaveBeenCalled();
     });
 
     it('should not remove the description control on destroy when showDescription is false', () => {
@@ -151,8 +155,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
   describe('Description', () => {
     it('should only load description once for each new takeoff', () => {
       const takeoffSubject = new Subject<ActiveTakeoff>();
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
       const fixture = setupFixture();
       const setValueSpy = jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
 
@@ -167,8 +170,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should only load description which is not empty', () => {
       const takeoffSubject = new Subject<ActiveTakeoff>();
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
       const fixture = setupFixture();
       const setValueSpy = jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
 
@@ -291,11 +293,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       it('should validate using the current estimateId, description, and originalItemId', () => {
         const estimatesApi = TestBed.inject(EstimatesApi);
-        const coreTakeoffFacadeStub = TestBed.inject(CoreTakeoffFacade);
         const estimateId = '123estimateId';
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
         const itemId = 'originalItemId';
-        coreTakeoffFacadeStub.activeTakeoff$ = of({
+        coreTakeoffApi.activeTakeoff$ = of({
           description: 'original description',
           itemId: itemId,
           catalog: Catalog.EstimateAssembly,
@@ -313,6 +314,86 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription, 'originalItemId');
       });
+
+      it('should validate using latest generated itemId when not in edit mode', fakeAsync(() => {
+        // Arrange
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        const estimateId = '123estimateId';
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
+
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.EstimateAssembly);
+
+        const takeoffSubject = new BehaviorSubject<ActiveTakeoff>({
+          description: 'original description',
+          itemId: 'originalItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
+
+        const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+        const component = fixture.componentInstance;
+        component.takeoffForm = new FormGroup([]);
+        component.isEditMode = false;
+        fixture.detectChanges();
+
+        jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
+
+        // Act
+        component.takeoffForm.controls.description.setValue('new description');
+        takeoffSubject.next({
+          description: 'new description',
+          itemId: 'generatedItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        tick();
+
+        // Assert
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, 'new description', 'generatedItemId');
+      }));
+
+      it('should keep validating with originalItemId in edit mode when a new itemId is emitted', fakeAsync(() => {
+        // Arrange
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        const estimateId = '123estimateId';
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
+
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.EstimateAssembly);
+
+        const takeoffSubject = new BehaviorSubject<ActiveTakeoff>({
+          description: 'original description',
+          itemId: 'originalItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
+
+        const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+        const component = fixture.componentInstance;
+        component.takeoffForm = new FormGroup([]);
+        component.isEditMode = true;
+        fixture.detectChanges();
+
+        jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
+
+        // Act
+        component.takeoffForm.controls.description.setValue('new description');
+        takeoffSubject.next({
+          description: 'new description',
+          itemId: 'generatedItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        tick();
+
+        // Assert
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, 'new description', 'originalItemId');
+      }));
 
       describe('Error Message', () => {
         it('should display an error message when the description is not unique ', fakeAsync(() => {
@@ -353,8 +434,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       describe('Catalog Change', () => {
         it('should update initialCatalog when catalog changes via activeTakeoff$', () => {
           const takeoffSubject = new Subject<ActiveTakeoff>();
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
 
           const fixture = setupFixture();
 
@@ -367,8 +447,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         it('should not trigger validator when catalog changes', () => {
           const takeoffSubject = new Subject<ActiveTakeoff>();
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
           const fixture = setupFixture();
           const updateValueAndValiditySpy = jest.spyOn(
@@ -387,8 +465,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         it('should not re-validate description when catalog changes from Assemblies to EstimateAssembly', () => {
           const takeoffSubject = new Subject<ActiveTakeoff>();
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
 
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
           jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
@@ -487,57 +564,52 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(takeoffMeasureComponent.isLengthDisabled).toBe(false);
     });
 
-    it('should call measureTypeChanged with a measure type of length on the coreTakeoffFacade if the assembly type changes and the type is length', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
+    it('should call measureTypeChanged with a measure type of length on the CoreTakeoffApi if the assembly type changes and the type is length', () => {
       setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.Length);
 
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
 
-    it('should call measureTypeChanged with a measure type of length on the coreTakeoffFacade if the assembly type changes and the type is Length and count', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
+    it('should call measureTypeChanged with a measure type of length on the CoreTakeoffApi if the assembly type changes and the type is Length and count', () => {
       setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
 
     it('should allow count values to be specified when the assembly type changes to Length and Count', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
     });
 
-    it('should call measureTypeChanged with a measure type of count on the coreTakeoffFacade if the assembly type changes and the type is count', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
+    it('should call measureTypeChanged with a measure type of count on the CoreTakeoffApi if the assembly type changes and the type is count', () => {
       setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.Count);
 
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
 
     it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(undefined);
 
-      expect(coreTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled();
+      expect(coreTakeoffApi.measureTypeChanged).not.toHaveBeenCalled();
     });
 
     it('should set isFocused on true for takeoff measure component', () => {
@@ -556,8 +628,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       jest.spyOn(assemblyFacade, 'countChanged').mockImplementation();
 
       const takeoffSubject = new Subject<ActiveTakeoff>();
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
 
       setupFixture();
 
@@ -574,8 +645,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       jest.spyOn(assemblyFacade, 'lengthChanged').mockImplementation();
 
       const takeoffSubject = new Subject<ActiveTakeoff>();
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
 
       setupFixture();
 
@@ -588,9 +658,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
   describe('Component destroyed', () => {
     it('should unsubcribe takeoff data subscription', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const takeoffSubject = new Subject<any>();
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
 
       const fixture = setupFixture();
       fixture.destroy();

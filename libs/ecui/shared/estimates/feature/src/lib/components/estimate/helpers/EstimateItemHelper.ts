@@ -3,8 +3,8 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 //import { environment } from 'apps/ecui/src/environments/environment';
 import { Guid } from 'guid-typescript';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
 
 export class EstimateItemHelper {
   static readonly endAssemblyConst = "End Assembly";

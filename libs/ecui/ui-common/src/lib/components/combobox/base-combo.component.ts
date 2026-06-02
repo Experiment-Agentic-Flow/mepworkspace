@@ -1,4 +1,4 @@
-import { Component, Input, AfterContentChecked, HostListener } from "@angular/core"
+import { Component, Input, AfterContentChecked } from "@angular/core"
 
 // Base class for combo box like components
 @Component({
@@ -75,20 +75,6 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
       this.divDropDown.style.width = this.divBar.offsetWidth + 'px';
       // TODO: Pop above input in future
       this.divDropDown.style.top = this.divBar.offsetTop + this.divBar.offsetHeight + 'px';
-    }
-  }
-}
-
-export class ComboHelper {
-  static scrollIfNeeded(element, container) {
-    if (element.offsetTop < container.scrollTop) {
-      container.scrollTop = element.offsetTop;
-    } else {
-      const offsetBottom = element.offsetTop + element.offsetHeight;
-      const scrollBottom = container.scrollTop + container.offsetHeight;
-      if (offsetBottom > scrollBottom) {
-        container.scrollTop = offsetBottom - container.offsetHeight;
-      }
     }
   }
 }

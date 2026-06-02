@@ -4,6 +4,7 @@
 
 import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
 
 /**
  * The two measure modes the "Create and Takeoff Estimate Item" side panel
@@ -169,23 +170,18 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // located on `page` rather than scoped to `this.panel`.
     this.measureTypeSelect = this.panel.locator("ng-select#measureType");
 
-    // Known fragility: `.dx-texteditor-input-container` is a
-    // DevExtreme-internal CSS class and will break silently on a
-    // DevExtreme major upgrade. The outer `[data-test-input]` anchor is
-    // under test-author control; the long-term fix is to add a
-    // `data-test-*` to the inner `<input>` via `[inputAttr]` in the
-    // app-side `takeoff-measure.component.html`, then drop the
-    // internal-class leg. Tracked as a follow-up rather than expanding
-    // this e2e PR into the HCUI app templates.
-    //
-    // Verified against DevExtreme 25.2.6 (see workspace package.json) —
-    // re-check this selector chain after any DevExtreme major bump.
+    // Outer `[data-test-input]` lives on the `<dx-number-box>` wrapper,
+    // not the inner `<input>`; chain the shared
+    // `DX_NUMBER_BOX_INPUT_SELECTOR` constant so typing actions hit the
+    // real input. See the constant's JSDoc for the upgrade path
+    // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
+    // and the centralised DevExtreme-version stamp.
     this.countInput = this.panel
       .locator('[data-test-input="count"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
     this.lengthInput = this.panel
       .locator('[data-test-input="length"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
 
     this.pricingGrid = this.panel.locator("#takeoffPricingGrid");
     this.laborGrid = this.panel.locator("#takeoffLaborGrid");

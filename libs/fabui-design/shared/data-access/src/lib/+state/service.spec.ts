@@ -1,20 +1,115 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
-import { of, throwError } from 'rxjs';
-import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
-import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import {
+  MOCK_PROJECTS,
+  MOCK_TASKS,
+  MOCK_WORKERS,
+  collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics,
+  computeVisiblePrototypeCorsaProjectMocks,
+  filterMockProjectsByAccessibleTrimbleProjects,
+} from '../mock-database.data';
+import { Project, ProjectStatus } from '../models/project.model';
 import { buildProjectListSearchRequest } from '../mappers/project.mapper';
 import { DataAccessFacade } from './facade';
 import { DataAccessService } from './service';
+
+describe('filterMockProjectsByAccessibleTrimbleProjects', () => {
+  it('should retain only mocks with no Trimble Connect id when accessible TC projects is empty', () => {
+    const mocks = [
+      { id: 'A', trimbleConnect: { projectId: 'tc-a', region: 'na' as const } },
+      { id: 'B', trimbleConnect: { projectId: 'tc-b', region: 'na' as const } },
+      { id: 'OrphanOnly' },
+    ] as Project[];
+
+    const out = filterMockProjectsByAccessibleTrimbleProjects(mocks, []);
+    expect(out.map((p) => p.id)).toEqual(['OrphanOnly']);
+  });
+
+  it('should keep mocks with no Trimble Connect id', () => {
+    const mocks = [
+      { id: 'NoTcProj' },
+      { id: 'B', trimbleConnect: { projectId: 'tc-b', region: 'na' as const } },
+    ] as Project[];
+    const out = filterMockProjectsByAccessibleTrimbleProjects(mocks, [{ id: 'tc-other' }]);
+    expect(out.map((p) => p.id)).toEqual(['NoTcProj']);
+  });
+
+  it('should filter to mocks whose Trimble Connect id is in accessible list', () => {
+    const mocks = [
+      { id: 'A', trimbleConnect: { projectId: 'tc-a', region: 'na' as const } },
+      { id: 'B', trimbleConnect: { projectId: 'tc-b', region: 'na' as const } },
+    ] as Project[];
+    const out = filterMockProjectsByAccessibleTrimbleProjects(mocks, [{ id: 'tc-b' }]);
+    expect(out).toHaveLength(1);
+    expect(out[0].id).toBe('B');
+  });
+});
+
+describe('computeVisiblePrototypeCorsaProjectMocks', () => {
+  it('should apply collapse after full mocks when Trimble payload is unavailable', () => {
+    const collapsed = collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics([...MOCK_PROJECTS], [
+      'PROJ-001',
+      'PROJ-006',
+    ]);
+    expect(computeVisiblePrototypeCorsaProjectMocks(undefined, ['PROJ-001', 'PROJ-006'])).toEqual(collapsed);
+  });
+
+  it('should omit contractor parenthetical display names when Trimble payload is unavailable', () => {
+    const out = computeVisiblePrototypeCorsaProjectMocks(undefined, ['PROJ-001', 'PROJ-006']);
+    expect(out.every((p) => !/\([^)]*\)\s*$/.test(p.name))).toBe(true);
+    expect(out.map((p) => p.id).sort()).toEqual(['PROJ-001', 'PROJ-006']);
+  });
+
+  it('should filter by TC ids before collapse when given an array', () => {
+    const onlyProj6 = MOCK_PROJECTS.find((p) => p.id === 'PROJ-006');
+    const tcId = onlyProj6?.trimbleConnect?.projectId;
+    expect(tcId).toBeTruthy();
+
+    const out = computeVisiblePrototypeCorsaProjectMocks([{ id: tcId! }], ['PROJ-001', 'PROJ-006']);
+    expect(out.map((p) => p.id)).toEqual(['PROJ-006']);
+  });
+});
+
+describe('collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics', () => {
+  const mockRow = { id: 'PROJ-001-BR', trimbleConnect: { projectId: 'same', region: 'na' as const } } as Project;
+
+  it('should keep only bases when proto map lists only PROJ-001 and PROJ-006 keys', () => {
+    const many = [...MOCK_PROJECTS];
+    const out = collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics(many, ['PROJ-001', 'PROJ-006']);
+    expect(out).toHaveLength(2);
+    expect(out.map((p) => p.id).sort()).toEqual(['PROJ-001', 'PROJ-006']);
+  });
+
+  it('should not collapse when variant keys exist', () => {
+    const out = collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics([mockRow], ['PROJ-001-BR']);
+    expect(out).toHaveLength(1);
+  });
+
+  it('should not collapse when extra keys indicate full map', () => {
+    const out = collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics(MOCK_PROJECTS.slice(0, 4), [
+      'PROJ-001',
+      'PROJ-006',
+      'PROJ-001-DM',
+    ]);
+    expect(out).toHaveLength(4);
+  });
+});
 
 describe('DataAccessService', () => {
   let service: DataAccessService;
   let httpClient: jest.Mocked<HttpClient>;
   let facade: jest.Mocked<DataAccessFacade>;
+  let tcProjectsBs: BehaviorSubject<{ id: string }[]>;
+  let tcLoadedBs: BehaviorSubject<boolean>;
   const corsaApiUri = 'https://test-corsa-api.example.com/corsaservice';
 
   beforeEach(() => {
+    tcProjectsBs = new BehaviorSubject<{ id: string }[]>([]);
+    tcLoadedBs = new BehaviorSubject<boolean>(false);
+
     const httpClientMock = {
       post: jest.fn(),
       get: jest.fn(),
@@ -27,12 +122,29 @@ describe('DataAccessService', () => {
       sandboxMode: jest.fn().mockReturnValue(false),
     };
 
+    const projectsFacadeMock: Pick<ProjectsFacade, 'loadCustomerProjects' | 'allUserProjects$' | 'isLoaded$'> = {
+      loadCustomerProjects: jest.fn(() => {
+        const uniq = new Set<string>();
+        MOCK_PROJECTS.forEach((p) => {
+          const id = p.trimbleConnect?.projectId;
+          if (id) {
+            uniq.add(id);
+          }
+        });
+        tcProjectsBs.next([...uniq].map((id) => ({ id })));
+        tcLoadedBs.next(true);
+      }),
+      allUserProjects$: tcProjectsBs.asObservable(),
+      isLoaded$: tcLoadedBs.asObservable(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         DataAccessService,
         { provide: FABUI_DESIGN_CORSA_API_URI, useValue: corsaApiUri },
         { provide: HttpClient, useValue: httpClientMock },
         { provide: DataAccessFacade, useValue: facadeMock },
+        { provide: ProjectsFacade, useValue: projectsFacadeMock },
       ],
     });
 
@@ -190,9 +302,36 @@ describe('DataAccessService', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
       service.getProjects(1, 200).subscribe((result) => {
-        expect(result.data.length).toEqual(MOCK_PROJECTS.length);
+        // Default env map is base-only keys → Trimble-filtered list is collapsed to PROJ-001 + PROJ-006.
+        expect(result.data.length).toEqual(2);
+        expect(result.pagination.totalItems).toEqual(2);
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
+        done();
+      });
+    });
+
+    it('should dispatch load for Trimble Connect user projects when mockDataMode is enabled', (done) => {
+      facade.mockDataMode.mockReturnValue(true);
+      const loadSpy = jest.spyOn(TestBed.inject(ProjectsFacade), 'loadCustomerProjects');
+
+      service.getProjects(1, 200).subscribe(() => {
+        expect(loadSpy).toHaveBeenCalled();
+        loadSpy.mockRestore();
+        done();
+      });
+    });
+
+    it('should return no prototype mocks when Trimble returns zero projects (successful load)', (done) => {
+      facade.mockDataMode.mockReturnValue(true);
+      jest.spyOn(TestBed.inject(ProjectsFacade), 'loadCustomerProjects').mockImplementation(() => {
+        tcProjectsBs.next([]);
+        tcLoadedBs.next(true);
+      });
+
+      service.getProjects(1, 200).subscribe((result) => {
+        expect(result.data).toHaveLength(0);
+        expect(result.pagination.totalItems).toBe(0);
         done();
       });
     });
@@ -266,8 +405,6 @@ describe('DataAccessService', () => {
       location: 'Test Location',
       description: 'Test Description',
       status: ProjectStatus.Planning,
-      priority: ProjectPriority.High,
-      materialType: 'steel',
       budget: 100000,
       startDate: new Date('2024-01-01'),
     };
@@ -286,8 +423,6 @@ describe('DataAccessService', () => {
           expect(result.location).toBe(mockProjectData.location);
           expect(result.description).toBe(mockProjectData.description);
           expect(result.status).toBe(mockProjectData.status);
-          expect(result.priority).toBe(mockProjectData.priority);
-          expect(result.materialType).toBe(mockProjectData.materialType);
           expect(result.budget).toBe(mockProjectData.budget);
           expect(result.createInfo?.fullName).toBe('current-user');
           expect(result.updateInfo?.fullName).toBe('current-user');
@@ -306,8 +441,6 @@ describe('DataAccessService', () => {
           expect(result.location).toBe('');
           expect(result.description).toBe('No description');
           expect(result.status).toBe(ProjectStatus.Planning);
-          expect(result.priority).toBe(ProjectPriority.Medium);
-          expect(result.materialType).toBe('mixed');
           expect(result.budget).toBe(0);
           expect(result.spent).toBe(0);
           expect(result.completion).toBe(0);
@@ -365,8 +498,6 @@ describe('DataAccessService', () => {
           name: mockProjectData.name!,
           description: mockProjectData.description!,
           status: mockProjectData.status! as string,
-          priority: mockProjectData.priority! as string,
-          materialType: mockProjectData.materialType!,
           startDate: '2024-01-01T00:00:00.000Z',
         };
 
@@ -400,8 +531,6 @@ describe('DataAccessService', () => {
           location: 'europe',
           description: 'No description',
           status: ProjectStatus.Planning,
-          priority: ProjectPriority.Medium,
-          materialType: 'mixed',
           budget: 0,
           spent: 0,
           completion: 0,
@@ -421,13 +550,9 @@ describe('DataAccessService', () => {
           const callArgs = httpClient.post.mock.calls[0][1] as {
             description: string;
             status: string;
-            priority: string;
-            materialType: string;
           };
           expect(callArgs.description).toBe('No description');
           expect(callArgs.status).toBe(ProjectStatus.Planning);
-          expect(callArgs.priority).toBe(ProjectPriority.Medium);
-          expect(callArgs.materialType).toBe('mixed');
           done();
         });
       });
@@ -495,8 +620,6 @@ describe('DataAccessService', () => {
       location: 'Test Location',
       description: 'Test Description',
       status: ProjectStatus.Active,
-      priority: ProjectPriority.High,
-      materialType: 'steel',
       teamSize: 5,
       budget: 100000,
       spent: 25000,
@@ -607,8 +730,6 @@ describe('DataAccessService', () => {
           location: '',
           description: '',
           status: ProjectStatus.Planning,
-          priority: ProjectPriority.Low,
-          materialType: 'mixed',
           teamSize: 1,
           budget: 0,
           spent: 0,

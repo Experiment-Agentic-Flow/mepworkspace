@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { FilterCondition } from "./filter-conditions"
+import { FilterCondition } from "./filter-condition";
 import { TranslocoDirective } from "@jsverse/transloco";
 
 import { FormsModule } from "@angular/forms";

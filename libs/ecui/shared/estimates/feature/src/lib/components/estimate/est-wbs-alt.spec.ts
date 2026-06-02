@@ -34,7 +34,7 @@ function onAlternateItemCheckedTest(component: EstimateComponent) {
 
   estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
   component.updateEstimateInfo({fieldName: component.fieldNameForAlternateIds, oldValue: []});
-  expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
+  expect(estimate.alternateWbsTypeCodes).toEqual([wbsType.code]);
 
   // Coverage
   const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
@@ -51,11 +51,18 @@ function applyRequiredUpdatesTest(component: EstimateComponent) {
   component.updatesRequired.calculateTotalsPage = true;
 
   component.applyRequiredUpdates();
+
+  expect(component.updatesRequired.updateAlternateActivation).toBeFalsy();
   expect(component.updatesRequired.refreshGrid).toBeFalsy();
+  expect(component.updatesRequired.refreshGridReasonSorts).toBeFalsy();
+  expect(component.updatesRequired.calculateTotalsPage).toBeFalsy();
 
   component.updatesRequired.refreshGrid = true;
   component.updatesRequired.refreshGridReasonConditions = true;
   component.applyRequiredUpdates();
+
+  expect(component.updatesRequired.refreshGrid).toBeFalsy();
+  expect(component.updatesRequired.refreshGridReasonConditions).toBeFalsy();
 }
 
 function gridNeedsRefreshForWbsChangeTest(component: EstimateComponent) {
@@ -67,16 +74,19 @@ function gridNeedsRefreshForWbsChangeTest(component: EstimateComponent) {
 
   view.conditions = [new ViewConditionInfo(EstimateItem.typeId, 'wbsItemsByCode.code', 'Code', DataType.String)];
   needy = component.gridNeedsRefreshForWbsChange(undefined, ChangeType.Update);
+  expect(needy.needsRefresh).toBe(true);
   expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
 
   view.conditions.clear();
   const wt = new WbsType(component.estimate, '1', "EstWbs", "EstWbs");
   view.sorts = [new ViewSortInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
   needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
+  expect(needy.needsRefresh).toBe(true);
   expect(needy.reason).toBe(ViewTableRowsChangedReason.sorts);
 
   view.conditions = [new ViewConditionInfo(EstimateItem.typeId, `wbsItemsByCode.${wt.code}.code`, wt.name, DataType.String)];
   needy = component.gridNeedsRefreshForWbsChange([wt], ChangeType.Update);
+  expect(needy.needsRefresh).toBe(true);
   expect(needy.reason).toBe(ViewTableRowsChangedReason.conditions);
 }
 
@@ -89,13 +99,22 @@ function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
   component.estimate.wbsTypes.add(wbsType);
   component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
 
-  const spy = spyOn(component, 'gridNeedsRefreshForWbsChange');
-  spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.conditions} as any);
-  component.refreshOnWbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
-  expect(spy).toHaveBeenCalled();
+  const view = component.viewState.getViewInfo();
+  const refreshGridSpy = jest.spyOn(component.viewState, 'refreshGrid');
+  const wbsFieldPrefix = EstimateItem.composeWbsItemFieldName(wbsType);
 
-  spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.sorts} as any);
+  // Conditions branch: view condition matches the wbs type field
+  view.conditions = [new ViewConditionInfo(EstimateItem.typeId, `${wbsFieldPrefix}.code`, wbsType.name, DataType.String)];
+  view.sorts = [];
   component.refreshOnWbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
+  expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.conditions);
+
+  // Sorts branch: view sort matches the wbs type field
+  refreshGridSpy.mockClear();
+  view.conditions.clear();
+  view.sorts = [new ViewSortInfo(EstimateItem.typeId, `${wbsFieldPrefix}.code`, wbsType.name, DataType.String)];
+  component.refreshOnWbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
+  expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.sorts);
 }
 
 // Test run for WBS and alternate of EstimateComponent
@@ -106,3 +125,9 @@ export function estWbsAlterTests(component: EstimateComponent) {
   gridNeedsRefreshForWbsChangeTest(component);
   wbsItemAddedUpdatedDeletedTest(component);
 }
+
+// This file is a helper module used by estimate.component.spec.ts.
+// Jest requires at least one test per spec file.
+it('est-wbs-alt helper module loaded', () => {
+  expect(estWbsAlterTests).toBeDefined();
+});

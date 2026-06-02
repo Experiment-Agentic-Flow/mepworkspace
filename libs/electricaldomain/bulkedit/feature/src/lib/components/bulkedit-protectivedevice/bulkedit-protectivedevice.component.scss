@@ -1,7 +1,33 @@
 @use '../../../../../../common/styles/common.styles.scss';
 
 :host {
-	display: block;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+
+   & > div {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  bulkedit-grid {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 :host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell {
