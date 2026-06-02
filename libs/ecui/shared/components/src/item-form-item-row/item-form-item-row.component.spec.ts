@@ -142,9 +142,9 @@ describe('ItemFormItemRowComponent', () => {
     // simulate angular reporting changes to inputs
 
     const itemService = TestBed.inject(CostLibraryItemService);
-    addSpy = spyOn(itemService,"add").and.returnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
-    updateSpy = spyOn(itemService,"update");
-    updateSpy.and.returnValue(throwError({status: 404}) as any);
+    addSpy = jest.spyOn(itemService,"add").mockReturnValue(of({idFieldName: 'fname', imageFieldName:"image"}) as any);
+    updateSpy = jest.spyOn(itemService,"update");
+    updateSpy.mockReturnValue(throwError({status: 404}) as any);
 
     component.ngOnChanges({
       itemRow: new SimpleChange(undefined, undefined, true)
@@ -449,7 +449,7 @@ describe('ItemFormItemRowComponent', () => {
 
       const updatedItem = new ItemUpdate<Item>();
       component.updated$ = new Observable();
-      //let spy = spyOn(component.updated$, 'subscribe');
+      //let spy = jest.spyOn(component.updated$, 'subscribe');
       updatedItem.item = component.item as Item; //new Item();
 
       updatedItem.item.description = descriptionText;
@@ -477,14 +477,14 @@ describe('ItemFormItemRowComponent', () => {
       component.initFromUpdated();
       expect(component.dataEntryLogics[0].isCustomCheckBoxChecked).toBeTruthy();
 
-      //spyOn(component.updated$,'subscribe').and.returnValue(throwError("error"));
+      //jest.spyOn(component.updated$,'subscribe').mockReturnValue(throwError("error"));
 
     });
   });
 
   describe('onFocus', () => {
     it('should emit true when focused and false when focus is lost', () => {
-      const spy = spyOn(component.focusChanged, 'emit');
+      const spy = jest.spyOn(component.focusChanged, 'emit');
       component.onFocus();
       expect(spy).toHaveBeenCalledWith(true);
       expect(spy).toHaveBeenCalledTimes(1);
@@ -705,7 +705,7 @@ describe('ItemFormItemRowComponent', () => {
       expect(component.item).toBeUndefined();
 
       const snackBar = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackBar, 'show');
+      const spy = jest.spyOn(snackBar, 'show');
 
       component.showSnackbar('test', SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
       expect(spy).toHaveBeenCalledTimes(1);
@@ -720,7 +720,7 @@ describe('ItemFormItemRowComponent', () => {
       costType.name = 'labor';
       costType.code = '111';
 
-      updateSpy.and.returnValue(throwError("error") as any);
+      updateSpy.mockReturnValue(throwError("error") as any);
       component.costItemAdd(costType);
 
       const mockCostTypes = CostTypeTemplates.getMockCostTypes();
@@ -773,7 +773,7 @@ describe('ItemFormItemRowComponent', () => {
     it('should not show snackbar when cost item remove succeeds and show nothing when item is an estimate item', () => {
       const snackbarService = TestBed.inject(SnackbarService);
 
-      const snackBarSpy = spyOn(snackbarService,'show');
+      const snackBarSpy = jest.spyOn(snackbarService,'show');
 
       component.itemRow.item = new EstimateItem('1','111');
       component.itemRow.item.code = '101';
@@ -781,7 +781,7 @@ describe('ItemFormItemRowComponent', () => {
       component.itemRow.item["estimate"] = new Estimate('1');
 
       component.costItemRemove(new CostType());
-      updateSpy.and.returnValue(of({}) as any);
+      updateSpy.mockReturnValue(of({}) as any);
 
       component.costItemRemove(new CostType());
       expect(snackBarSpy).not.toHaveBeenCalled();

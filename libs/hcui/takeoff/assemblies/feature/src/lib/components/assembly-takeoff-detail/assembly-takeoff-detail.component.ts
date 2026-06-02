@@ -11,7 +11,16 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoModule } from '@jsverse/transloco';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  map,
+  switchMap,
+  take,
+  takeUntil,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { DxNumberBoxModule } from 'devextreme-angular';
 
@@ -37,7 +46,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() isEditMode = false;
   @Input() showDescription = true;
   private isDestroyed$ = new Subject<void>();
-  private initialItemId: string;
+  private originalItemId: string;
   private initialCatalog: string;
   private initialDescription: string;
 
@@ -58,9 +67,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     private assemblyFacade: AssemblyFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private estimatesApi: EstimatesApi
-  ) {
-    
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initialCatalog = this.assemblyFacade.assemblyCatalog();
@@ -80,14 +87,13 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffApi.activeTakeoff$
       .pipe(
-        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly && !this.initialItemId),
-        takeUntil(this.isDestroyed$)
+        filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly && !this.originalItemId),
+        takeUntil(this.isDestroyed$),
+        take(1)
       )
       .subscribe((takeoff) => {
-        this.initialItemId = takeoff?.itemId;
+        this.originalItemId = takeoff?.itemId;
       });
-
-      
   }
 
   private handleAllAbsoluteChange() {
@@ -222,10 +228,24 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       return of({ notUniqueDescription: true });
     }
 
-    // Rule 2: Check uniqueness for custom assemblies or modified catalog assemblies that are being updated to custom
-    return this.assemblyTakeoffService
-      .assemblyItemExists(this.estimatesApi.selectedEstimateId(), currentDescription, this.initialItemId)
-      .pipe(map((exists: boolean) => (exists ? { notUniqueDescription: true } : null)));
+    // Rule 2: Check uniqueness for custom assemblies or modified catalog assemblies.
+    // Single-instance audit trail behavior:
+    // - Edit existing instance: keep using originalItemId so the current assembly is excluded from duplicate check.
+    //   This allows editing the same assembly (with any changes) without a false "not unique" error.
+    // - Takeoff same assembly again: use the latest generated itemId so this is treated as a new instance,
+    //   and duplicate description validation is correctly enforced.
+    return this.coreTakeoffApi.activeTakeoff$.pipe(
+      debounceTime(0),
+      take(1),
+      switchMap((takeoff) => {
+        return this.assemblyTakeoffService.assemblyItemExists(
+          this.estimatesApi.selectedEstimateId(),
+          currentDescription,
+          this.isEditMode ? this.originalItemId : takeoff.itemId
+        );
+      }),
+      map((exists: boolean) => (exists ? { notUniqueDescription: true } : null))
+    );
   }
 
   private allAbsoluteAssembly(control: AbstractControl) {

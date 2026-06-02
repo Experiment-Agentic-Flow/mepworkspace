@@ -21,10 +21,10 @@ describe("InvitePersonsLogic", () => {
   describe("init", () => {
     it("should add owner as first listed person with project owner role when initialized with session token", () => {
       expect(subject.listedPersons.length).toBe(1);
-      expect(subject.listedPersons[0].isOwner).toBeTrue();
+      expect(subject.listedPersons[0].isOwner).toBe(true);
       expect(subject.listedPersons[0].fullname).toBe("Someone");
-      expect(subject.listedPersons[0].matches('owner@example.com')).toBeTrue();
-      expect(subject.listedPersons[0].matches('user1@example.com')).toBeFalse();
+      expect(subject.listedPersons[0].matches('owner@example.com')).toBe(true);
+      expect(subject.listedPersons[0].matches('user1@example.com')).toBe(false);
       expect(subject.listedPersons[0].role).toBeDefined();
       expect(subject.listedPersons[0].role.nameKey).toBe(RoleDto.nameKeys.projectOwner);
     });
@@ -34,16 +34,16 @@ describe("InvitePersonsLogic", () => {
     it("should add new person with viewer role and not add duplicate when same email is added twice", () => {
       subject.addPerson("user1@example.com", true);
       expect(subject.listedPersons.length).toBe(2);
-      expect(subject.listedPersons[1].isOwner).toBeFalse();
+      expect(subject.listedPersons[1].isOwner).toBe(false);
       expect(subject.listedPersons[1].fullname).toBe("user1@example.com");
-      expect(subject.listedPersons[1].matches('user1@example.com')).toBeTrue();
+      expect(subject.listedPersons[1].matches('user1@example.com')).toBe(true);
       expect(subject.listedPersons[1].role).toBeDefined();
       expect(subject.listedPersons[1].role.nameKey).toBe(RoleDto.nameKeys.twineViewer);
 
       // Adding same email again should not create a duplicate
       subject.addPerson("user1@example.com", true);
       expect(subject.listedPersons.length).toBe(2);
-      expect(subject.listedPersons[1].isOwner).toBeFalse();
+      expect(subject.listedPersons[1].isOwner).toBe(false);
     });
   });
 

@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
-import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 
 @Injectable()
@@ -76,6 +76,10 @@ export class BulkEditFacade {
 
   waitForFilterCompleted() { this.store.dispatch(BulkEditActions.waitForFilterCompleted()); }
 
+  waitForExtraInfo() { this.store.dispatch(BulkEditActions.waitForExtraInfo()); }
+
+  waitForExtraInfoCompleted() { this.store.dispatch(BulkEditActions.waitForExtraInfoCompleted()); }
+
   /**
    * Updates a single cable row in the NgRx state after a cell edit.
    */
@@ -136,6 +140,10 @@ export class BulkEditFacade {
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
   loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
+  // Extra columns
+  extraColumnsSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumns);
+  extraColumnsValuesSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumnsValues);
+
   getBulkLoads(projectId: string, loadIds?: string[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
   }
@@ -146,5 +154,9 @@ export class BulkEditFacade {
 
   getRowOptionsForLoad(loadId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
+  }
+
+  updateExtraInfo(extraInfo: BulkEditExtraInfo): void {
+      this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
   }
 }

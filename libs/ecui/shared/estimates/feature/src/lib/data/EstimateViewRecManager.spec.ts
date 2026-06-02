@@ -48,7 +48,7 @@ describe('EstimateViewRecManager', () => {
     it('should return an EstimateItem when typeId is EstimateItem.typeId', () => {
       const blank = estimateViewRecManager.createBlankItem(EstimateItem.typeId);
       expect(blank).toBeTruthy();
-      expect(blank instanceof EstimateItem).toBeTrue();
+      expect(blank instanceof EstimateItem).toBe(true);
     });
 
     it('should return undefined when typeId is unknown', () => {
@@ -287,7 +287,7 @@ describe('EstimateViewRecManager', () => {
         },
       };
 
-      const spyCalculateTotalsPage = spyOn(estimateViewRecManager, 'calculateTotalsPage');
+      const spyCalculateTotalsPage = jest.spyOn(estimateViewRecManager, 'calculateTotalsPage');
 
       estimateViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.RowDelete);
       expect(estimateViewRecManager.batchLevel).toBe(1);
@@ -352,8 +352,8 @@ describe('EstimateViewRecManager', () => {
 
       rows[1].combinedLikeItems = combineTotalItem.childItems.map(child => new ViewRow(child));
 
-      spyOn(estimateViewRecManager.viewState, 'getRowCount').and.returnValue(rows.length);
-      spyOn(estimateViewRecManager.viewState, 'getRowAtIndex').and.callFake((index) => {
+      jest.spyOn(estimateViewRecManager.viewState, 'getRowCount').mockReturnValue(rows.length);
+      jest.spyOn(estimateViewRecManager.viewState, 'getRowAtIndex').mockImplementation((index) => {
         return rows[index];
       });
 
@@ -533,7 +533,7 @@ describe('EstimateViewRecManager', () => {
 
   describe('destroy', () => {
     it('should unsubscribe totals page engine resources', () => {
-      const totalsPageEngineSub = jasmine.createSpyObj('Subscription', ['unsubscribe']);
+      const totalsPageEngineSub = { unsubscribe: jest.fn() } as any;
 
       (estimateViewRecManager as any).totalsPageEngineSub = totalsPageEngineSub;
 

@@ -71,6 +71,7 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
@@ -510,3 +511,28 @@ export interface DisplayableLoadType {
   socketUsedUnderSupervisionAvailable?: boolean | null;
   socketNotInDwellingAvailable?: boolean | null;
 }
+
+export interface CustomColumn {
+  colId?: string;
+  dataField?: string;
+  caption?: string;
+  dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
+  width?: number;
+  allowEditing?: boolean;
+  allowFiltering?: boolean;
+  allowSorting?: boolean;
+  visibleIndex?: number;
+}
+
+export interface BulkEditExtraColumnInfo {
+  Name?: string;
+  Values?: Record<string, any>;
+  ColumnIndex?: number;
+  Caption?: string;
+  Width?: number;
+}
+
+export interface BulkEditExtraInfo {
+  Columns?: BulkEditExtraColumnInfo[];
+}
+
