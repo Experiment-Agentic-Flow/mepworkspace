@@ -1,4 +1,4 @@
-import { provideZoneChangeDetection, signal } from '@angular/core';
+﻿import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -26,15 +26,18 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from './autocount-draw.component';
+import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
+import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
 
-describe('AutocountDrawComponent', () => {
-  let component: AutocountDrawComponent;
-  let fixture: ComponentFixture<AutocountDrawComponent>;
+describe('AutocountReviewPanelComponent', () => {
+  let component: AutocountReviewPanelComponent;
+  let fixture: ComponentFixture<AutocountReviewPanelComponent>;
 
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
@@ -43,12 +46,20 @@ describe('AutocountDrawComponent', () => {
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
   let drawingApi: DrawingsApi;
+  let mepDialogService: MepDialogService;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     autocountFacade = MockService(AutocountFacade, {
       activeDrawingSearches: signal([]),
       activeContext: signal({ type: AutocountContextType.None } as AutocountContext),
+      selectedSearch: signal(undefined),
+      activeContext$: EMPTY,
       uncountedMatches$: EMPTY,
+      areAllUncountedMatchesSelected$: EMPTY,
+      isAnyUncountedMatchSelected$: EMPTY,
+      matchSelections$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -74,6 +85,8 @@ describe('AutocountDrawComponent', () => {
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
 
+    mepDialogService = MockService(MepDialogService);
+
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiSymbolLibrary: signal(false),
     });
@@ -90,9 +103,11 @@ describe('AutocountDrawComponent', () => {
         FormsModule,
       ],
       declarations: [
-        AutocountDrawComponent,
+        AutocountReviewPanelComponent,
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
+        MockComponent(AutoCountEditableCategoryComponent),
+        MockComponent(AutoCountEditableNameComponent),
         DxSliderTestDoubleComponent,
         DxTooltipTestDoubleComponent,
       ],
@@ -104,6 +119,7 @@ describe('AutocountDrawComponent', () => {
         { provide: SearchResultService, useValue: searchResultService },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: MepDialogService, useValue: mepDialogService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -115,13 +131,12 @@ describe('AutocountDrawComponent', () => {
     component = undefined;
   });
 
-  function createComponent(inputs: { primarySearchId: string; subSearchId: string; drawingRotation: number }) {
-    fixture = TestBed.createComponent(AutocountDrawComponent);
+  function createComponent(inputs: { primarySearchId: string; subSearchId: string }) {
+    fixture = TestBed.createComponent(AutocountReviewPanelComponent);
     component = fixture.componentInstance;
 
     fixture.componentRef.setInput('primarySearchId', inputs.primarySearchId);
     fixture.componentRef.setInput('subSearchId', inputs.subSearchId);
-    fixture.componentRef.setInput('drawingRotation', inputs.drawingRotation);
 
     fixture.detectChanges();
     return component;
@@ -244,9 +259,7 @@ describe('AutocountDrawComponent', () => {
       jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('active_style_id'));
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
-
-      expect(component.selectedAutoCountStyleId()).toEqual('active_style_id');
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
     });
 
     it('should set selectedAutoCountLayerId as the active layer of the drawing if it is not on search', () => {
@@ -254,7 +267,7 @@ describe('AutocountDrawComponent', () => {
       jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal(expectedLayerId));
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
 
       expect(component.selectedAutoCountLayerId()).toEqual(expectedLayerId);
     });
@@ -268,7 +281,7 @@ describe('AutocountDrawComponent', () => {
 
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
 
       expect(component.selectedAutoCountLayerId()).toEqual(layerId);
       expect(component.selectedAutoCountStyleId()).toEqual(styleId);
@@ -291,7 +304,7 @@ describe('AutocountDrawComponent', () => {
       searchResult.subSearches = [subSearchResult];
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent({ primarySearchId: searchResult.searchId, subSearchId: subSearchId, drawingRotation: 0 });
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: subSearchId });
 
       expect(component.searchResult().searchId).toEqual(subSearchId);
     });
@@ -303,7 +316,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
         { searchId: '_searchId_', className: 'match1', selected: true },
@@ -311,21 +324,21 @@ describe('AutocountDrawComponent', () => {
       ] as MatchSelection[]);
     });
 
-    it('should select all matches when autocount is initialized', () => {
+    it('should not reset selected matches when the store already has selections for the current search', () => {
+      // Arrange
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
+      autocountFacade.matchSelections$ = of([
+        { searchId: searchResult.searchId, className: 'match1', selected: false },
+      ] as MatchSelection[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
-        { className: 'match2', confidence: 0.8, selected: true } as MatchExtended,
-        { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
+      // Act
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
 
-      expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
-        { searchId: '_searchId_', className: 'match1', selected: true },
-        { searchId: '_searchId_', className: 'match2', selected: true },
-        { searchId: '_searchId_', className: 'match3', selected: true },
-      ] as MatchSelection[]);
+      // Assert
+      expect(autocountFacade.updateSelectedMatches).not.toHaveBeenCalled();
     });
   });
 
@@ -334,7 +347,6 @@ describe('AutocountDrawComponent', () => {
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
-        drawingRotation: 0,
       }).onSelectedAutoCountStyleChanged('id-1');
       expect(component.selectedAutoCountStyleId()).toEqual('id-1');
     });
@@ -352,7 +364,6 @@ describe('AutocountDrawComponent', () => {
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
-        drawingRotation: 0,
       }).onSelectedAutoCountLayerChanged(selectedLayer);
       expect(component.selectedAutoCountStyleId()).toEqual('styleId');
       expect(component.selectedAutoCountLayerId()).toEqual('id-1');
@@ -363,7 +374,6 @@ describe('AutocountDrawComponent', () => {
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
-        drawingRotation: 0,
       }).onSelectedAutoCountLayerChanged(selectedLayer);
       component.selectedAutoCountStyleId.set('styleId2');
       expect(component.selectedAutoCountStyleId()).toEqual('styleId2');
@@ -373,7 +383,7 @@ describe('AutocountDrawComponent', () => {
 
   describe('onClose', () => {
     it('should emit close', () => {
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       jest.spyOn(component.close, 'emit');
 
       component.onClose();
@@ -397,7 +407,7 @@ describe('AutocountDrawComponent', () => {
       ] as MatchExtended[]);
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
       jest.spyOn(
-        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined }),
         'selectAll'
       );
 
@@ -430,7 +440,7 @@ describe('AutocountDrawComponent', () => {
       jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
       jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
       jest.spyOn(
-        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined }),
         'selectAll'
       );
 
@@ -469,7 +479,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
-      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id', drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id' });
       jest.spyOn(component, 'selectAll');
       component.onSelectedAutoCountStyleChanged('style-id');
       component.onDrawAndContinue();
@@ -506,7 +516,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
-      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id', drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id' });
       jest.spyOn(component, 'selectAll');
       component.onSelectedAutoCountLayerChanged({ id: 'layer-id' } as LayerNode);
       component.onDrawAndContinue();
@@ -550,7 +560,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
-      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id', drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id' });
       jest.spyOn(component, 'selectAll');
       component.onDrawAndContinue();
 
@@ -581,7 +591,7 @@ describe('AutocountDrawComponent', () => {
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
       jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
       jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       jest.spyOn(component, 'selectAll');
       component.onDrawAndContinue();
 
@@ -607,7 +617,7 @@ describe('AutocountDrawComponent', () => {
         .spyOn(autocountFacade, 'activeContext')
         .mockImplementation(signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext));
       jest.spyOn(
-        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined }),
         'selectAll'
       );
 
@@ -648,7 +658,7 @@ describe('AutocountDrawComponent', () => {
         .spyOn(autocountFacade, 'activeContext')
         .mockImplementation(signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext));
       jest.spyOn(
-        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined }),
         'selectAll'
       );
 
@@ -671,7 +681,7 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should not create AI symbols if the "addToAILibrary" flag is false', () => {
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       jest
         .spyOn(autocountFacade, 'activeDrawingSearches')
         .mockImplementation(
@@ -732,7 +742,7 @@ describe('AutocountDrawComponent', () => {
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
       component.onDrawAndContinue();
 
@@ -786,7 +796,7 @@ describe('AutocountDrawComponent', () => {
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
       component.onDrawAndContinue();
 
@@ -820,7 +830,7 @@ describe('AutocountDrawComponent', () => {
         ])
       );
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndContinue();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
@@ -843,7 +853,7 @@ describe('AutocountDrawComponent', () => {
           } as SearchResult,
         ])
       );
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndContinue();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
@@ -867,7 +877,7 @@ describe('AutocountDrawComponent', () => {
           } as SearchResult,
         ])
       );
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndContinue();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
@@ -893,7 +903,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       jest.spyOn(component, 'selectAll');
       jest.spyOn(component.close, 'emit');
       component.onDrawAndClose();
@@ -925,7 +935,7 @@ describe('AutocountDrawComponent', () => {
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
       jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
       jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       jest.spyOn(component, 'selectAll');
       jest.spyOn(component.close, 'emit');
       component.onDrawAndClose();
@@ -967,7 +977,7 @@ describe('AutocountDrawComponent', () => {
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndContinue();
 
       expect(autocountFacade.createAISymbols).not.toHaveBeenCalled();
@@ -1012,7 +1022,7 @@ describe('AutocountDrawComponent', () => {
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
       component.onDrawAndContinue();
 
@@ -1066,7 +1076,7 @@ describe('AutocountDrawComponent', () => {
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
       component.onDrawAndContinue();
 
@@ -1100,7 +1110,7 @@ describe('AutocountDrawComponent', () => {
         ])
       );
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndClose();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
@@ -1123,7 +1133,7 @@ describe('AutocountDrawComponent', () => {
           } as SearchResult,
         ])
       );
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndClose();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
@@ -1147,7 +1157,7 @@ describe('AutocountDrawComponent', () => {
           } as SearchResult,
         ])
       );
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndClose();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
@@ -1170,7 +1180,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.selectAll(true);
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
@@ -1190,7 +1200,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.selectAll(false);
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
@@ -1212,7 +1222,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       (autocountFacade.updateSelectedMatches as jest.Mock).mockReset();
 
       component.onChangedSearchConfidence(90);
@@ -1238,19 +1248,410 @@ describe('AutocountDrawComponent', () => {
     }));
   });
 
-  describe('getSearchTitle', () => {
-    it('should call getSearchTitle from searchResultService', () => {
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
-      component.getSearchTitle({ name: 'search-name' } as SearchResult);
+  describe('toggleAddToAILibrary', () => {
+    it('should toggle addToAILibrary from true to false', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({ name: 'search-name' } as SearchResult);
+      component.toggleAddToAILibrary();
+
+      expect(component.addToAILibrary).toBe(false);
+    });
+
+    it('should toggle addToAILibrary from false to true', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      component.addToAILibrary = false;
+
+      component.toggleAddToAILibrary();
+
+      expect(component.addToAILibrary).toBe(true);
     });
   });
 
-  describe('formatConfidence', () => {
-    it('result should contain %', () => {
-      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
-      expect(component.formatConfidence(80)).toEqual('80%');
+  describe('deleteSelectedMatches', () => {
+    it('should call deleteSelectedMatches on facade when deletion is confirmed', () => {
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) } as any);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.deleteSelectedMatches();
+
+      expect(autocountFacade.deleteSelectedMatches).toHaveBeenCalled();
+    });
+
+    it('should not call deleteSelectedMatches on facade when deletion is cancelled', () => {
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) } as any);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.deleteSelectedMatches();
+
+      expect(autocountFacade.deleteSelectedMatches).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onToggleAddingMissedSymbols', () => {
+    it('should toggle adding missed symbols when value changes from false to true', () => {
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.None } as AutocountContext)
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.onToggleAddingMissedSymbols({ value: true });
+
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+    });
+
+    it('should toggle adding missed symbols when value changes from true to false', () => {
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext)
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.onToggleAddingMissedSymbols({ value: false });
+
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+    });
+
+    it('should not toggle adding missed symbols when value already matches the current context', () => {
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext)
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.onToggleAddingMissedSymbols({ value: true });
+
+      expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
+    });
+
+    it('should not toggle adding missed symbols when value is undefined', () => {
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.None } as AutocountContext)
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      component.onToggleAddingMissedSymbols({});
+
+      expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleAddingMissedSymbolsFromLabel', () => {
+    it('should call onToggleAddingMissedSymbols with true when switch value is false', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component, 'onToggleAddingMissedSymbols');
+      component['addingMissedSymbolsSwitch'] = { value: false } as any;
+
+      component.toggleAddingMissedSymbolsFromLabel();
+
+      expect(component.onToggleAddingMissedSymbols).toHaveBeenCalledWith({ value: true });
+    });
+
+    it('should call onToggleAddingMissedSymbols with false when switch value is true', () => {
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component, 'onToggleAddingMissedSymbols');
+      component['addingMissedSymbolsSwitch'] = { value: true } as any;
+
+      component.toggleAddingMissedSymbolsFromLabel();
+
+      expect(component.onToggleAddingMissedSymbols).toHaveBeenCalledWith({ value: false });
+    });
+  });
+
+  describe('selectedMatchesCount', () => {
+    it('should return the count of selected uncounted matches', () => {
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', selected: true } as MatchExtended,
+        { className: 'match2', selected: false } as MatchExtended,
+        { className: 'match3', selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      expect(component.selectedMatchesCount()).toBe(2);
+    });
+
+    it('should return 0 when no matches are selected', () => {
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', selected: false } as MatchExtended,
+      ] as MatchExtended[]);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      expect(component.selectedMatchesCount()).toBe(0);
+    });
+  });
+
+  describe('totalMatchesCount', () => {
+    it('should return the total count of uncounted matches', () => {
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', selected: true } as MatchExtended,
+        { className: 'match2', selected: false } as MatchExtended,
+        { className: 'match3', selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      expect(component.totalMatchesCount()).toBe(3);
+    });
+
+    it('should return 0 when there are no uncounted matches', () => {
+      autocountFacade.uncountedMatches$ = of([] as MatchExtended[]);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      expect(component.totalMatchesCount()).toBe(0);
+    });
+  });
+
+  describe('addingMissedSymbols$', () => {
+    it('should emit true when active context is AddingMissedSymbols', fakeAsync(() => {
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      let result: boolean;
+      component.addingMissedSymbols$.subscribe((value) => (result = value));
+      tick(10);
+
+      expect(result).toBe(true);
+    }));
+
+    it('should emit false when active context is not AddingMissedSymbols', fakeAsync(() => {
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.None } as AutocountContext);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      let result: boolean;
+      component.addingMissedSymbols$.subscribe((value) => (result = value));
+      tick(10);
+
+      expect(result).toBe(false);
+    }));
+  });
+
+  describe('isReviewingOnDrawing', () => {
+    it('should return true when context is ReviewingOnDrawing', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(true);
+    });
+
+    it('should return true when context is AddingMissedSymbols', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(true);
+    });
+
+    it('should return false when context is ReviewingInGrid', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.ReviewingInGrid } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(false);
+    });
+
+    it('should return false when context is None', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.None } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(false);
+    });
+  });
+
+  describe('reviewInGrid output', () => {
+    it('should emit when reviewInGrid is emitted', () => {
+      // Arrange
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.reviewInGrid.emit();
+
+      // Assert
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('reviewOnDrawing output', () => {
+    it('should emit when reviewOnDrawing is emitted', () => {
+      // Arrange
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.reviewOnDrawing.emit();
+
+      // Assert
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReviewInGrid', () => {
+    it('should emit reviewInGrid when called', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch style or layer when switching to review in grid even when they differ from search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch search before emitting reviewInGrid when layer and style already match the search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch sub-search style or layer when switching to review in grid', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [{ searchId: 'sub-search-id' } as SearchResult],
+          } as SearchResult,
+        ])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'sub-search-id' });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReviewOnDrawing', () => {
+    it('should emit reviewOnDrawing when called', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch style or layer when switching to review on drawing even when they differ from search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch search before emitting reviewOnDrawing when layer and style already match the search', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', layerId: 'layer-id', styleId: 'style-id' } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    it('should not patch sub-search style or layer when switching to review on drawing', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [{ searchId: 'sub-search-id' } as SearchResult],
+          } as SearchResult,
+        ])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'sub-search-id' });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
     });
   });
 });

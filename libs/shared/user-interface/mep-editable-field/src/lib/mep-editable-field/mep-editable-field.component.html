@@ -4,6 +4,7 @@
     [class.h5text]="textStyle() === 'h5text'"
     [class.h6text]="textStyle() === 'h6text'"
     [title]="fieldValue()"
+    [style.max-width]="maxWidth() != null ? maxWidth() + 'px' : '100%'"
   >
     @if (isEditing()) {
       <input
