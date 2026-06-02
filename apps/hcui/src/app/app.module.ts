@@ -43,7 +43,6 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -203,7 +202,6 @@ import { GraphicalTakeoffStateService } from './module-services/graphical-takeof
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
@@ -399,7 +397,6 @@ const providers: EnvironmentProviders | Provider = [
     provide: MepEmailConfig,
     useValue: mepEmailConfig,
   },
-  { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   OrchestrationFacade,
   MenuConfigFactory,
   { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
