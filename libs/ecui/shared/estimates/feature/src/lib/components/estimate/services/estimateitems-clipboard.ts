@@ -20,10 +20,10 @@ import {
   EstimateItem,
   EstimateItemParentFooter,
   EstimateItemParentHeader,
-} from '../../../data/EstimateItem';
+} from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateDataSource } from '../../../data/EstimateDataSource';
+import { Estimate } from '../../../data/estimate';
+import { EstimateDataSource } from '../../../data/estimate-data-source';
 import { WbsHierarchy as WbsHierarchyForService, WbsItemDto, WbsLoadSaveService, WbsTypeClients, WbsHierarchyDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { Guid } from 'guid-typescript';

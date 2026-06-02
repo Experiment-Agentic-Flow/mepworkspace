@@ -11,8 +11,9 @@ import {
   ClearCreatedUnit,
   ClearRestoredUnit
 } from './units.actions';
-import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
-import { UnitSystemDto } from '../models/dto/unitsystem';
+import { UnitsState, initialStateUnits } from './units-state.interface';
+import { unitsReducer } from './units.reducer';
+import { UnitSystemDto } from '../models/dto/unit-system-dto';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitDto } from '../models/dto/unit-dto';
 import { UnitTypeDto } from '../models/dto/unittype';

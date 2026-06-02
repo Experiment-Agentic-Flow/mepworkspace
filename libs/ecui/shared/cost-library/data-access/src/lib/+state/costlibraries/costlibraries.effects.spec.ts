@@ -27,7 +27,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 import { CostLibraryService } from '../../services/costlibrary.service';
-import { CostLibraryCreateDto, CostLibraryDto } from '../../models/dto/costlibraries/costlibrary';
+import { CostLibraryDto } from '../../models/dto/costlibraries/cost-library-dto.interface';
+import { CostLibraryCreateDto } from '../../models/dto/costlibraries/cost-library-create-dto.interface';
 import { hot, cold } from 'jasmine-marbles';
 
 describe(CostLibrariesEffects.name, () => {

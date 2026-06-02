@@ -1,4 +1,10 @@
-import { ViewsState, initialGridViewsState, gridViewsReducer } from './grid-views.reducer';
+import {
+  GridViewsSlice,
+  ViewsState,
+  initialGridViewsSlice,
+  initialGridViewsState,
+  gridViewsReducer,
+} from './grid-views.reducer';
 import * as GridViewsActions from './grid-views.actions';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 
@@ -6,7 +12,15 @@ describe('gridViewsReducer', () => {
   const defaultView: View = { id: 'd-1', name: 'Default' };
   const view1: View = { id: '1', name: 'View 1' };
   const view2: View = { id: '2', name: 'View 2' };
-  const views: View[] = [defaultView, view1, view2];
+
+  // Builds a ViewsState with a single grid slice under the given key ('' = default backward-compat slot)
+  const withSlice = (slice: Partial<GridViewsSlice>, gridId = ''): ViewsState => ({
+    ...initialGridViewsState,
+    grids: { [gridId]: { ...initialGridViewsSlice, ...slice } },
+  });
+
+  // Reads the slice for the given key from state
+  const getSlice = (state: ViewsState, gridId = '') => state.grids[gridId];
 
   it('should return the initial state', () => {
     const action = {} as any;
@@ -15,124 +29,290 @@ describe('gridViewsReducer', () => {
     expect(state).toEqual(initialGridViewsState);
   });
 
-  it('should toggle create view dialog', () => {
-    const action = GridViewsActions.showCreateViewDialog({ show: true });
-    const state = gridViewsReducer(initialGridViewsState, action);
+  describe('showCreateViewDialog', () => {
+    it('should set createViewPopupVisible to true', () => {
+      const action = GridViewsActions.showCreateViewDialog({ show: true });
+      const state = gridViewsReducer(initialGridViewsState, action);
 
-    expect(state.createViewPopupVisible).toBe(true);
-  });
-
-  it('should get all grid views success', () => {
-    const action = GridViewsActions.getAllGridViewsSuccess({ views });
-    const state = gridViewsReducer(initialGridViewsState, action);
-
-    expect(state.views).toEqual(views);
-  });
-
-  it('should save grid view success', () => {
-    const newView: View = { id: '3', name: 'View 3' };
-    const action = GridViewsActions.saveGridViewSuccess({ view: newView });
-    const state = gridViewsReducer(initialGridViewsState, action);
-
-    expect(state.views).toEqual([newView]);
-    expect(state.selectedViewId).toEqual(newView.id);
-  });
-
-  it('should update grid view success', () => {
-    const updatedView: View = { id: '2', name: 'Updated View 2' };
-    const action = GridViewsActions.updateGridViewSuccess({ view: updatedView });
-    const state = gridViewsReducer({ ...initialGridViewsState, views }, action);
-
-    expect(state.views).toEqual([defaultView, view1, updatedView]);
-    expect(state.selectedViewId).toEqual(updatedView.id);
-    expect(state.gridViewUpdated).toEqual(true);
-  });
-
-  it('should set selected view', () => {
-    const action = GridViewsActions.setSelectedView({ view: view2 });
-    const state = gridViewsReducer({ ...initialGridViewsState, views }, action);
-
-    expect(state.selectedViewId).toEqual(view2.id);
-  });
-
-  it('should check if application settings group exists', () => {
-    const action = GridViewsActions.checkAppSettingsGroupExists();
-    const state = gridViewsReducer(initialGridViewsState, action);
-
-    expect(state.isApplicationSettingsGroupExists).toBe(undefined);
-  });
-
-  describe('applicationSettingsGroupCheckSuccess action', () => {
-    it('should update isApplicationSettingsGroupExists when exists is true', () => {
-      const initialState: ViewsState = {
-        ...initialGridViewsState,
-        views: [{ id: 'view1', name: 'Test View' }],
-        isApplicationSettingsGroupExists: undefined,
-      };
-
-      const action = GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: true });
-
-      const resultState = gridViewsReducer(initialState, action);
-
-      expect(resultState.isApplicationSettingsGroupExists).toBe(true);
-      expect(resultState.views).toEqual([{ id: 'view1', name: 'Test View' }]);
-      expect(resultState.views).toBe(initialState.views);
+      expect(state.createViewPopupVisible).toBe(true);
     });
 
-    it('should update isApplicationSettingsGroupExists and clear views when exists is false', () => {
-      const initialState: ViewsState = {
-        ...initialGridViewsState,
-        views: [
-          { id: 'view1', name: 'First View' },
-          { id: 'view2', name: 'Second View' },
-        ],
-        isApplicationSettingsGroupExists: undefined,
-      };
+    it('should set createViewPopupVisible to false', () => {
+      const action = GridViewsActions.showCreateViewDialog({ show: false });
+      const state = gridViewsReducer({ ...initialGridViewsState, createViewPopupVisible: true }, action);
 
-      const action = GridViewsActions.applicationSettingsGroupCheckSuccess({ isExists: false });
-
-      const resultState = gridViewsReducer(initialState, action);
-
-      expect(resultState.isApplicationSettingsGroupExists).toBe(false);
-      expect(resultState.views).toEqual([]);
+      expect(state.createViewPopupVisible).toBe(false);
     });
   });
 
-  it('should set view updated flag on updateMepGridView action', () => {
-    const action = GridViewsActions.updateGridView({ id: '1', propertyPath: '', value: {} });
-    const state = gridViewsReducer({ ...initialGridViewsState }, action);
+  describe('getAllGridViews', () => {
+    it('should reset gridViewUpdated to false in the default slot', () => {
+      // Arrange
+      const initial = withSlice({ gridViewUpdated: true });
 
-    expect(state.gridViewUpdated).toEqual(false);
+      // Act
+      const state = gridViewsReducer(initial, GridViewsActions.getAllGridViews({ gridId: undefined }));
+
+      // Assert
+      expect(getSlice(state).gridViewUpdated).toBe(false);
+    });
+
+    it('should reset gridViewUpdated to false in a named gridId slot', () => {
+      // Arrange
+      const initial = withSlice({ gridViewUpdated: true }, 'my-grid');
+
+      // Act
+      const state = gridViewsReducer(initial, GridViewsActions.getAllGridViews({ gridId: 'my-grid' }));
+
+      // Assert
+      expect(getSlice(state, 'my-grid').gridViewUpdated).toBe(false);
+    });
   });
 
-  it('should set IsGridUpdatedFlag', () => {
-    const action = GridViewsActions.setIsGridUpdated({ isUpdated: true });
-    const state = gridViewsReducer({ ...initialGridViewsState, views }, action);
+  describe('getAllGridViewsSuccess', () => {
+    it('should set views in the default slot when gridId is undefined', () => {
+      const action = GridViewsActions.getAllGridViewsSuccess({ gridId: undefined, views: [view1, view2] });
+      const state = gridViewsReducer(initialGridViewsState, action);
 
-    expect(state.gridViewUpdated).toEqual(true);
+      expect(getSlice(state).views).toEqual([view1, view2]);
+    });
+
+    it('should set views in a named gridId slot', () => {
+      const action = GridViewsActions.getAllGridViewsSuccess({ gridId: 'bid-grid', views: [view2] });
+      const state = gridViewsReducer(initialGridViewsState, action);
+
+      expect(getSlice(state, 'bid-grid').views).toEqual([view2]);
+    });
+
+    it('should not affect other gridId slots', () => {
+      // Arrange
+      const initial = withSlice({ views: [view1] }, 'other-grid');
+
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.getAllGridViewsSuccess({ gridId: 'bid-grid', views: [view2] })
+      );
+
+      // Assert
+      expect(getSlice(state, 'other-grid').views).toEqual([view1]);
+    });
   });
 
-  it('should set IsGridUpdated Flag to false on getAllMepGridViews action', () => {
-    const action = GridViewsActions.getAllGridViews();
-    const state = gridViewsReducer(initialGridViewsState, action);
+  describe('saveGridViewSuccess', () => {
+    it('should append view and set selectedViewId in the default slot', () => {
+      const action = GridViewsActions.saveGridViewSuccess({ gridId: undefined, view: view1 });
+      const state = gridViewsReducer(initialGridViewsState, action);
 
-    expect(state.gridViewUpdated).toEqual(false);
+      expect(getSlice(state).views).toEqual([view1]);
+      expect(getSlice(state).selectedViewId).toBe(view1.id);
+    });
+
+    it('should append view and set selectedViewId in a named slot', () => {
+      const action = GridViewsActions.saveGridViewSuccess({ gridId: 'bid-grid', view: view2 });
+      const state = gridViewsReducer(initialGridViewsState, action);
+
+      expect(getSlice(state, 'bid-grid').views).toEqual([view2]);
+      expect(getSlice(state, 'bid-grid').selectedViewId).toBe(view2.id);
+    });
   });
 
-  it('should delete selected view and set selected view as default on delete view success', () => {
-    const action = GridViewsActions.deleteGridViewSuccess({ deletedView: view2 });
-    const state = gridViewsReducer({ ...initialGridViewsState, views }, action);
+  describe('updateGridView', () => {
+    it('should reset gridViewUpdated to false', () => {
+      // Arrange
+      const initial = withSlice({ gridViewUpdated: true });
 
-    expect(state.views.length).toEqual(2);
-    expect(state.selectedViewId).toEqual(defaultView.id);
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.updateGridView({ gridId: undefined, id: '1', propertyPath: '', value: {} })
+      );
+
+      // Assert
+      expect(getSlice(state).gridViewUpdated).toBe(false);
+    });
+  });
+
+  describe('updateGridViewSuccess', () => {
+    it('should replace the updated view, update selectedViewId and set gridViewUpdated=true', () => {
+      // Arrange
+      const updatedView: View = { id: '2', name: 'Updated View 2' };
+      const initial = withSlice({ views: [view1, view2] });
+
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.updateGridViewSuccess({ gridId: undefined, view: updatedView })
+      );
+
+      // Assert
+      expect(getSlice(state).views).toEqual([view1, updatedView]);
+      expect(getSlice(state).selectedViewId).toBe(updatedView.id);
+      expect(getSlice(state).gridViewUpdated).toBe(true);
+    });
+
+    it('should only update the targeted gridId slot', () => {
+      // Arrange
+      const updatedView: View = { id: '1', name: 'Updated' };
+      const initial: ViewsState = {
+        ...initialGridViewsState,
+        grids: {
+          '': { ...initialGridViewsSlice, views: [view1] },
+          'my-grid': { ...initialGridViewsSlice, views: [view1] },
+        },
+      };
+
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.updateGridViewSuccess({ gridId: 'my-grid', view: updatedView })
+      );
+
+      // Assert
+      expect(getSlice(state, 'my-grid').views[0].name).toBe('Updated');
+      expect(getSlice(state).views[0].name).toBe('View 1'); // untouched
+    });
+  });
+
+  describe('setSelectedView', () => {
+    it('should update selectedViewId in the default slot', () => {
+      const initial = withSlice({ views: [view1, view2] });
+      const state = gridViewsReducer(initial, GridViewsActions.setSelectedView({ gridId: undefined, view: view2 }));
+
+      expect(getSlice(state).selectedViewId).toBe(view2.id);
+    });
+
+    it('should update selectedViewId in a named slot', () => {
+      const initial = withSlice({ views: [view1, view2] }, 'my-grid');
+      const state = gridViewsReducer(initial, GridViewsActions.setSelectedView({ gridId: 'my-grid', view: view2 }));
+
+      expect(getSlice(state, 'my-grid').selectedViewId).toBe(view2.id);
+    });
+  });
+
+  describe('checkAppSettingsGroupExists', () => {
+    it('should reset isApplicationSettingsGroupExists to undefined', () => {
+      // Arrange
+      const initial = withSlice({ isApplicationSettingsGroupExists: true });
+
+      // Act
+      const state = gridViewsReducer(initial, GridViewsActions.checkAppSettingsGroupExists({ gridId: undefined }));
+
+      // Assert
+      expect(getSlice(state).isApplicationSettingsGroupExists).toBeUndefined();
+    });
+  });
+
+  describe('applicationSettingsGroupCheckSuccess', () => {
+    it('should set isApplicationSettingsGroupExists=true and preserve views when exists is true', () => {
+      // Arrange
+      const initial = withSlice({ views: [view1], isApplicationSettingsGroupExists: undefined });
+
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.applicationSettingsGroupCheckSuccess({ gridId: undefined, isExists: true })
+      );
+
+      // Assert
+      expect(getSlice(state).isApplicationSettingsGroupExists).toBe(true);
+      expect(getSlice(state).views).toEqual([view1]);
+    });
+
+    it('should set isApplicationSettingsGroupExists=false and clear views when exists is false', () => {
+      // Arrange
+      const initial = withSlice({ views: [view1, view2], isApplicationSettingsGroupExists: undefined });
+
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.applicationSettingsGroupCheckSuccess({ gridId: undefined, isExists: false })
+      );
+
+      // Assert
+      expect(getSlice(state).isApplicationSettingsGroupExists).toBe(false);
+      expect(getSlice(state).views).toEqual([]);
+    });
+  });
+
+  describe('setIsGridUpdated', () => {
+    it('should set gridViewUpdated to true', () => {
+      const state = gridViewsReducer(
+        initialGridViewsState,
+        GridViewsActions.setIsGridUpdated({ gridId: undefined, isUpdated: true })
+      );
+
+      expect(getSlice(state).gridViewUpdated).toBe(true);
+    });
+
+    it('should set gridViewUpdated to false', () => {
+      const initial = withSlice({ gridViewUpdated: true });
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.setIsGridUpdated({ gridId: undefined, isUpdated: false })
+      );
+
+      expect(getSlice(state).gridViewUpdated).toBe(false);
+    });
+  });
+
+  describe('deleteGridViewSuccess', () => {
+    it('should remove the deleted view and fall back to defaultView as selectedViewId', () => {
+      // Arrange
+      const initial = withSlice({ views: [view1, view2], defaultView });
+
+      // Act
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.deleteGridViewSuccess({ gridId: undefined, deletedView: view2 })
+      );
+
+      // Assert
+      expect(getSlice(state).views).toEqual([view1]);
+      expect(getSlice(state).selectedViewId).toBe(defaultView.id);
+    });
+
+    it('should fall back to the first remaining view when no defaultView is present', () => {
+      const initial = withSlice({ views: [view1, view2] });
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.deleteGridViewSuccess({ gridId: undefined, deletedView: view1 })
+      );
+
+      expect(getSlice(state).selectedViewId).toBe(view2.id);
+    });
+
+    it('should set selectedViewId to empty string when no views remain and no defaultView', () => {
+      const initial = withSlice({ views: [view1] });
+      const state = gridViewsReducer(
+        initial,
+        GridViewsActions.deleteGridViewSuccess({ gridId: undefined, deletedView: view1 })
+      );
+
+      expect(getSlice(state).selectedViewId).toBe('');
+    });
   });
 
   describe('setDefaultView', () => {
-    it('should set the default view', () => {
-      const action = GridViewsActions.setDefaultView({ defaultView });
-      const state = gridViewsReducer(initialGridViewsState, action);
+    it('should set the defaultView in the default slot', () => {
+      const state = gridViewsReducer(
+        initialGridViewsState,
+        GridViewsActions.setDefaultView({ gridId: undefined, defaultView })
+      );
 
-      expect(state.defaultView).toEqual(defaultView);
+      expect(getSlice(state).defaultView).toEqual(defaultView);
+    });
+
+    it('should set the defaultView in a named slot without affecting other slots', () => {
+      // Arrange
+      const initial = withSlice({ views: [view1] }); // default '' slot exists
+
+      // Act
+      const state = gridViewsReducer(initial, GridViewsActions.setDefaultView({ gridId: 'my-grid', defaultView }));
+
+      // Assert
+      expect(getSlice(state, 'my-grid').defaultView).toEqual(defaultView);
+      expect(getSlice(state).defaultView).toBeUndefined(); // '' slot untouched
     });
   });
 });

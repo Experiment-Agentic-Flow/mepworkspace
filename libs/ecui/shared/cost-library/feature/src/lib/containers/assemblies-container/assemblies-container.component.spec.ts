@@ -55,7 +55,7 @@ describe('AssembliesContainerComponent', () => {
   };
 
   const routerStub = <any>{
-    navigate: jasmine.createSpy('navigate'),
+    navigate: jest.fn(),
     queryParams: { id: "isNotFound" }
   };
 
@@ -101,37 +101,38 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should load assemblies and update state when costLibraryId is set', () => {
+    it('should load assemblies and populate menuItems when costLibraryId is set', () => {
       component.costLibraryId = '12';
       const assembly = new AssemblyDto();
       assembly.libraryId = '12';
       const assemblies = [assembly];
 
-      spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$').and.returnValue(of(assemblies) as any);
+      jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of(assemblies) as any);
       component.ngOnInit();
       expect(component.assemblies.length).toBeGreaterThan(0);
       expect(component.columnHeadersLogic.rows.length).toBeGreaterThan(0);
+      expect(component.menuItems.length).toBe(2);
+      expect(component.menuItems[0].key).toBe(MoreKeys.Duplicate);
+      expect(component.menuItems[1].key).toBe(MoreKeys.Delete);
 
       component.resortedRows('');
       expect(component.assemblies.length).toBeGreaterThan(0);
+    });
 
-      component.showSnackbar('', SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
-
-      component.onKeyPress({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-
+    it('should stop propagation when Space key is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
       component.onKeyPress(event);
       expect(event.stopPropagation).toHaveBeenCalled();
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
 
-      //TODO: fix it
-      // spyOnProperty(TestBed.inject(AssembliesFacade), 'error$').and.returnValue(throwError('error'));
-      // component.ngOnInit();
-      // expect(component.showSnackbar).toBeTruthy();
-
-      // spyOnProperty(TestBed.inject(AssembliesFacade), 'deleteAssemblyError$').and.returnValue(throwError('error'));
-      // component.ngOnInit();
-      // expect(component.showSnackbar).toBeTruthy();
+    it('should not stop propagation when non-Space key is pressed', () => {
+      const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      jest.spyOn(event, 'stopPropagation');
+      component.onKeyPress(event);
+      expect(event.stopPropagation).not.toHaveBeenCalled();
     });
 
     it('should update assembly when createdAssembly$ emits', () => {
@@ -141,7 +142,7 @@ describe('AssembliesContainerComponent', () => {
       assembly.code = '2';
       assembly.note = 'test';
 
-      spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(assembly));
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(assembly));
       const fixture = TestBed.createComponent(AssembliesContainerComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -152,20 +153,20 @@ describe('AssembliesContainerComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call clearDeletedAssembly when destroyed', () => {
-      spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(undefined) as any);
-      spyOnProperty(assembliesFacadeStub, 'createAssemblyError$', 'get').and.returnValue(of(undefined) as any);
-      const deletedAssemblyId = spyOnProperty(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
-      deletedAssemblyId.and.returnValue(of('102') as any);
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'createAssemblyError$', 'get').mockReturnValue(of(undefined) as any);
+      const deletedAssemblyId = jest.spyOn(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
+      deletedAssemblyId.mockReturnValue(of('102') as any);
       component.ngOnInit();
 
-      spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
+      jest.spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
       component.ngOnDestroy();
       expect(assembliesFacadeStub.clearDeletedAssembly).toHaveBeenCalled();
     });
   });
 
   describe('moreClicked', () => {
-    it('should delete assembly directly if it has no details associated', () => {
+    it('should call deleteAssembly directly when assembly has no members or variables', () => {
       const assembly = new Assembly();
       assembly.id = '1';
       assembly.description = 'sample';
@@ -175,13 +176,14 @@ describe('AssembliesContainerComponent', () => {
       component.assemblies = [];
 
       component.assemblies.push(assembly.toDto());
-      spyOn(assembliesFacadeStub, 'deleteAssembly');
+      jest.spyOn(assembliesFacadeStub, 'deleteAssembly');
       component.moreClicked(MoreKeys.Delete, assembly.id);
-      expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalled();
+      expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalledWith(assembly.id);
       expect(component.deleteAssemblyhasDetails).toBe(false);
+      expect(component.idRemoving).toBe(assembly.id);
     });
 
-    it('should delete assembly if it has no details associated', () => {
+    it('should set deleteAssemblyhasDetails to true when assembly has members or variables', () => {
       const assembly = new Assembly();
       assembly.id = '2';
       assembly.description = 'sample assembly';
@@ -202,7 +204,7 @@ describe('AssembliesContainerComponent', () => {
       expect(component.deleteAssemblyhasDetails).toBe(true);
     });
 
-    it('no other option should perform delete If more key selected as delete in more button', () => {
+    it('should not delete when MoreKeys.Edit is given and should handle undefined assemblyDeleteConfirmModal', () => {
       component.moreClicked(MoreKeys.Edit, undefined);
 
       // Else part for showAssemblyDeleteConfirmModal
@@ -211,7 +213,7 @@ describe('AssembliesContainerComponent', () => {
       expect(component.idRemoving).toBe(undefined);
     });
 
-    it('should edit assembly', () => {
+    it('should add duplicate assembly with modified description when Duplicate action is clicked', () => {
       const library = new LibraryDataVM();
       component.library = library;
       const assemblies: AssemblyDto[] = [];
@@ -222,9 +224,14 @@ describe('AssembliesContainerComponent', () => {
       assembly.note = 'test';
       assemblies.push(assembly);
       component.assemblies = assemblies;
+      jest.spyOn(assembliesFacadeStub, 'addAssembly');
 
       component.moreClicked(MoreKeys.Duplicate, assembly.id);
       expect(component.assemblies.length).toBeGreaterThan(0);
+      expect(assembliesFacadeStub.addAssembly).toHaveBeenCalled();
+      const addedAssembly = (assembliesFacadeStub.addAssembly as jest.Mock).mock.calls.at(-1)[0] as AssemblyDto;
+      expect(addedAssembly.originalId).toBe('1');
+      expect(addedAssembly.id).toBeUndefined();
 
       assembly.description = "Copy of test";
       component.moreClicked(MoreKeys.Duplicate, assembly.id);
@@ -237,7 +244,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('assemblyDeleteConfirmOk', () => {
-    it('should delete assembly when user confirm OK to delete', () => {
+    it('should call deleteAssembly with the correct assembly id when user confirms OK', () => {
       component.idRemoving = '1';
       const assembly = new Assembly();
       assembly.id = '1';
@@ -248,14 +255,14 @@ describe('AssembliesContainerComponent', () => {
       component.assemblies = [];
 
       component.assemblies.push(assembly.toDto());
-      spyOn(assembliesFacadeStub, 'deleteAssembly');
+      jest.spyOn(assembliesFacadeStub, 'deleteAssembly');
       component.assemblyDeleteConfirmOk();
-      expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalled();
+      expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalledWith('1');
     });
   });
 
   describe('assemblyDeleteConfirmCancel', () => {
-    it('should abort delete assembly operation when user confirm cancel to delete', () => {
+    it('should set idRemoving to undefined when user cancels delete', () => {
       component.idRemoving = '1';
       component.assemblyDeleteConfirmCancel();
       expect(component.idRemoving).toBe(undefined);
@@ -281,7 +288,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('initializeEmptyState', () => {
-    it('should initializeEmptyState', () => {
+    it('should set emptyStateData title based on loading state, assemblies count, search state, and selectedWbsItem', () => {
       const assemblyDto = new AssemblyDto();
       component.isLoading = true;
       component.initializeEmptyState();
@@ -317,7 +324,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('formatListLabels', () => {
-    it('should formatListLabels', () => {
+    it('should format list labels based on assembly rows count, search state, and selected wbs item', () => {
       const assemblyDto = new AssemblyDto();
       component.assemblies = [ ];
       component.assemblyRows = [ ];
@@ -355,7 +362,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('setSearchState', () => {
-    it('should setSearchState', () => {
+    it('should filter assembly rows and update labels based on search input, matchWholeWord, and matchCase options', () => {
       const searchState = new SearchState();
       const assembly = new AssemblyDto();
       const assembly2 = new AssemblyDto();
@@ -399,7 +406,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('checkForHasDetails', () => {
-    it('should checkForHasDetails', () => {
+    it('should set deleteAssemblyhasDetails to false when assembly has no members or variables', () => {
       const assembly = new AssemblyDto();
 
       assembly.members = [];
@@ -415,24 +422,32 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('onBrowseByWbsChanged', () => {
-    it('should onBrowseByWbsChanged', () => {
-      const spy = spyOn(component, 'browseByWbsChanged');
+    it('should emit browseByWbsHierarchyChanged and delegate to browseByWbsChanged when wbs hierarchy changes', () => {
+      const spy = jest.spyOn(component, 'browseByWbsChanged');
+      let emittedValue: string;
+      component.browseByWbsHierarchyChanged.subscribe(v => emittedValue = v);
       component.onBrowseByWbsChanged("1");
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith("1");
+      expect(emittedValue).toBe("1");
     });
   });
 
   describe('onBrowserWbsItemClicked', () => {
-    it('should onBrowserWbsItemClicked', () => {
+    it('should delegate to setSelectedWbsItem, update selectedWbsItemId, and emit browserWbsItemClicked when wbs item is clicked', () => {
       const selectedWbsItem = new BrowserListWbsItem();
-      const spy = spyOn(component, 'setSelectedWbsItem');
+      selectedWbsItem.id = 'wbs1';
+      const spy = jest.spyOn(component, 'setSelectedWbsItem');
+      let emittedId: string;
+      component.browserWbsItemClicked.subscribe(v => emittedId = v);
       component.onBrowserWbsItemClicked(selectedWbsItem);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(selectedWbsItem);
+      expect(emittedId).toBe('wbs1');
+      expect(component.selectedWbsItemId).toBe('wbs1');
     });
   });
 
   describe('setSelectedWbsItem', () => {
-    it('should selectWbsItem', () => {
+    it('should update selectedWbsItem and filter assemblyRows based on wbs item when selected', () => {
       const assembly = new AssemblyDto();
 
       assembly.members = [];
@@ -460,13 +475,14 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('initializeFromWbsHierarchies', () => {
-    it('should initializeFromWbsHierarchies', () => {
+    it('should populate wbsHierarchies and wbsHierarchiesAndNone with a None option appended when initialized', () => {
       let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
       component.initializeFromWbsHierarchies(wbsHierarchies);
       expect(component.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
       expect(component.wbsHierarchiesAndNone[0].id).toBe(wbsHierarchies[0].id);
       expect(component.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
+      expect(component.wbsHierarchiesAndNone[wbsHierarchies.length].id).toBe(WbsHierarchy.noneWbsId);
     });
   });
 
@@ -498,9 +514,9 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('set_wbsHierarchies', () => {
-    it('should set_wbsHierarchies', () => {
+    it('should not call browseByWbsChanged when browseByWbsHierarchyId is undefined, and call it when defined', () => {
       const assembly = new AssemblyDto();
-      const spy = spyOn(component, 'browseByWbsChanged');
+      const spy = jest.spyOn(component, 'browseByWbsChanged');
 
       assembly.members = [];
       assembly.variables = [];
@@ -522,7 +538,7 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('set_browseByWbsHierarchyId', () => {
-    it('should set_browseByWbsHierarchyId', () => {
+    it('should set browseByWbsHierarchyId to noneWbsId when value is falsy', () => {
       component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
       component.browseByWbsHierarchyId = undefined;
       component.set_browseByWbsHierarchyId = "1";
@@ -531,14 +547,14 @@ describe('AssembliesContainerComponent', () => {
   });
 
   describe('setSelectedWbsItemById', () => {
-    it('should setSelectedWbsItemById', () => {
+    it('should update selectedWbsItemId when set', () => {
       component.setSelectedWbsItemById("1");
       expect(component.selectedWbsItemId).toBe("1");
     });
   });
 
   describe('cloneAssembly', () => {
-    it('should cloneAssembly', () => {
+    it('should create a clone with originalId set, new id undefined, and matching members and variables count', () => {
       let dto = new AssemblyDto();
       dto.id = "1";
       dto.members = [new AssemblyMemberDto()];
@@ -546,9 +562,10 @@ describe('AssembliesContainerComponent', () => {
 
       let cloned = component.cloneAssembly(dto);
       expect(cloned.originalId).toBe("1");
-
+      expect(cloned.id).toBeUndefined();
       expect(Object.keys(dto.members).length).toBe(Object.keys(cloned.members).length);
       expect(Object.keys(dto.variables).length).toBe(Object.keys(cloned.variables).length);
+      expect(cloned.members[0].id).not.toBe(dto.members[0].id);
     });
   });
 

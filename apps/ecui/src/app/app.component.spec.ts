@@ -140,13 +140,13 @@ const sharedEstimateServiceStub = {
 const multiWindowManagerStub = {
   multiWindowMessage$: new Subject<MultiWindowMessage>(),
   multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
-  scheduleRegisterAsChild: jasmine.createSpy('scheduleRegisterAsChild'),
-  sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
-  sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
-  isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
-  promoteToParent: jasmine.createSpy('promoteToParent').and.returnValue(true),
-  registerAsListener: jasmine.createSpy('registerAsListener').and.returnValue(true),
-  unregister: jasmine.createSpy('unregister'),
+  scheduleRegisterAsChild: jest.fn(),
+  sendMessageToChild: jest.fn(),
+  sendMessageToParent: jest.fn(),
+  isAnyChildRegistered: jest.fn(),
+  promoteToParent: jest.fn().mockReturnValue(true),
+  registerAsListener: jest.fn().mockReturnValue(true),
+  unregister: jest.fn(),
 };
 
 @Component({
@@ -185,7 +185,7 @@ describe('AppComponent', () => {
       }
     } as unknown as Storage; // Avoid mocking unused methods
 
-    spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
+    jest.spyOn(window, 'localStorage', 'get').mockReturnValue(mockLocalStorage);
 
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
@@ -269,6 +269,14 @@ describe('AppComponent', () => {
   });
 
   beforeEach(() => {
+    multiWindowManagerStub.scheduleRegisterAsChild.mockClear();
+    multiWindowManagerStub.sendMessageToChild.mockClear();
+    multiWindowManagerStub.sendMessageToParent.mockClear();
+    multiWindowManagerStub.isAnyChildRegistered.mockClear();
+    multiWindowManagerStub.promoteToParent.mockClear();
+    multiWindowManagerStub.registerAsListener.mockClear();
+    multiWindowManagerStub.unregister.mockClear();
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
@@ -278,7 +286,7 @@ describe('AppComponent', () => {
     component.features.TwoDTO = false;
 
     const location = TestBed.inject(Location);
-    locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
+    locationSpy = jest.spyOn(location, 'path').mockReturnValue('/estimates/');
 
     fixture.detectChanges();
   });
@@ -296,23 +304,29 @@ describe('AppComponent', () => {
   });
 
   describe('clickMenuExpandCollapse', () => {
-    it('should expand menu', () => {
+    it('should call setIsSidebarExpanded with toggled value when clickMenuExpandCollapse is called', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      const spy = jest.spyOn(navigationFacade, 'setIsSidebarExpanded');
+
       component.isMenuExpanded.set(true);
       component.clickMenuExpandCollapse();
+      expect(spy).toHaveBeenCalledWith(false);
 
-      expect(component.isMenuExpanded()).toBe(true);
+      component.isMenuExpanded.set(false);
+      component.clickMenuExpandCollapse();
+      expect(spy).toHaveBeenCalledWith(true);
     });
   });
 
   describe('navMenuWidth', () => {
-    it('navigation menu expand width', () => {
+    it('should set menuWidth to expanded width when isMenuExpanded is true', () => {
       component.isMenuExpanded.set(true);
       component.navMenuWidth();
 
       expect(component.menuWidth).toBe('256px');
     });
 
-    it('navigation menu collapsed width', () => {
+    it('should set menuWidth to collapsed width when isMenuExpanded is false', () => {
       component.isMenuExpanded.set(false);
       component.navMenuWidth();
 
@@ -321,15 +335,13 @@ describe('AppComponent', () => {
   });
 
   describe('onKeyMenu', () => {
-    it('menu onKey press using enter key', () => {
-      let menuId = 'left-nav-menu-item-estimate';
-      let menuLink = 'estimates';
-      fixture.detectChanges();
+    it('should navigate to menu link when enter key is pressed on menu item', () => {
+      const menuId = 'left-nav-menu-item-estimate';
+      const menuLink = 'estimates';
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuId, menuLink);
-      component.clickMenu(menuId, menuLink);
 
       expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
     });
@@ -338,21 +350,27 @@ describe('AppComponent', () => {
   describe('clickMenu', () => {
     it('should not navigate to menu if menu link is undefined', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       component.clickMenu('left-nav-menu-item-cost-library', undefined);
       expect(routerSpy).not.toHaveBeenCalled();
     });
 
-    it('should click menu items', () => {
-      const spy = spyOn(component, 'navigateTo');
-      let menuId = 'left-nav-menu-item-estimate';
-      let link = 'estimates';
+    it('should navigate to menu link and select menu item when menu item is clicked', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const menuId = 'left-nav-menu-item-estimate';
+      const link = 'estimates';
+      const localMenuItems = featureMenuItems.map(item => ({ ...item }));
       component.showRightNavMenu = true;
-      component.featureMenuItems = featureMenuItems;
+      component.featureMenuItems = localMenuItems;
+
       component.clickMenu(menuId, link);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+
+      expect(routerSpy).toHaveBeenCalledWith([link], {});
+      const selectedItem = localMenuItems.find(mi => mi.id === menuId);
+      expect(selectedItem?.selected).toBe(true);
     });
   });
 
@@ -373,14 +391,15 @@ describe('AppComponent', () => {
   });
 
   describe('setLanguage', () => {
-    it('set active language', () => {
+    it('should call setActiveLang with the given language when setLanguage is called', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'setActiveLang');
+      const translationSpy = jest.spyOn(translocoService, 'setActiveLang');
 
-      let lang = 'en-US';
+      const lang = 'en-US';
       component.setLanguage(lang);
 
       expect(translationSpy).toHaveBeenCalledTimes(1);
+      expect(translationSpy).toHaveBeenCalledWith(lang);
     });
   });
 
@@ -407,32 +426,64 @@ describe('AppComponent', () => {
   });
 
   describe('titleBarItemChanged', () => {
-    it('should titleBarItemChanged', () => {
-      let titleBarItem = new Estimate('abc');
+    it('should set titleBarItem to undefined when called with undefined', () => {
+      component.titleBarItem.set(new Estimate('abc'));
       component.titleBarItemChanged(undefined);
-      component.setTitleBarMode(TitleBarMode.Estimate);
-      component.titleBarItemChanged(titleBarItem);
-      component.titleBarItemNameChange(undefined);
-      component.titleBarItemNameChange(titleBarItem);
+      expect(component.titleBarItem()).toBeUndefined();
+    });
 
+    it('should set titleBarItem to undefined when called with an item whose id is not in the current URL', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/estimates');
+      const titleBarItem = new Estimate('abc');
+
+      component.titleBarItemChanged(titleBarItem);
+
+      expect(component.titleBarItem()).toBeUndefined();
+      expect(component.allTitleBarItems).toBeUndefined();
+    });
+
+    it('should set titleBarItem to the item when its id is found in the current URL', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/estimates/abc');
+      const titleBarItem = new Estimate('abc');
+
+      component.titleBarItemChanged(titleBarItem);
+
+      expect(component.titleBarItem()).toBe(titleBarItem);
+    });
+
+    it('should update the name of a matching item when titleBarItemNameChange is called with a known id', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/estimates/abc');
+      const titleBarItem = new Estimate('abc');
+      titleBarItem.name = 'Old Name';
       component.allTitleBarItems = [titleBarItem];
-      component.titleBarItemNameChange(titleBarItem);
-      component.setTitleBarMode(TitleBarMode.LabEqDatabase);
-      component.titleBarItemChanged(titleBarItem);
-      component.setTitleBarMode(TitleBarMode.LabEqRateTable);
-      component.titleBarItemChanged(titleBarItem);
-      expect(component.titleBarItem()).toBe(undefined);
+
+      const result = component.titleBarItemNameChange({ id: 'abc', name: 'New Name' });
+
+      expect(titleBarItem.name).toBe('New Name');
+      expect(result).toBe(titleBarItem);
+    });
+
+    it('should return the nameAndId as-is when allTitleBarItems is not set', () => {
+      component.allTitleBarItems = undefined;
+      const nameAndId = { id: 'xyz', name: 'Some Name' };
+
+      const result = component.titleBarItemNameChange(nameAndId);
+
+      expect(result).toBe(nameAndId);
     });
   });
   describe('constructor', () => {
-    it('should check constructor calls', async () => {
+    it('should hide right nav menu and schedule register as child when navigating to drawings', async () => {
       const mockEstimate = { id: '1', name: 'Estimate 1' };
       const mockUrl = '/drawings?estimateId=1';
       const router = TestBed.inject(Router);
 
       component.allEstimates = [mockEstimate] as MEPEstimateDto[];
 
-      spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
+      jest.spyOn(router.events, 'pipe').mockReturnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
       expect(component.showVerticalMenu).toBe(false);
       expect(component.showRightNavMenu).toBe(true);
@@ -476,14 +527,14 @@ describe('AppComponent', () => {
       fixture.detectChanges();
     });
 
-    it('should check constructor calls for graphical-takeoff', async () => {
+    it('should hide right nav menu when navigating to graphical-takeoff', async () => {
       const mockEstimate = { id: '1', name: 'Estimate 1' };
       const mockUrl = '/graphical-takeoff';
       const router = TestBed.inject(Router);
 
       component.allEstimates = [mockEstimate] as MEPEstimateDto[];
 
-      spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
+      jest.spyOn(router.events, 'pipe').mockReturnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
       expect(component.showVerticalMenu).toBe(false);
       expect(component.showRightNavMenu).toBe(true);
@@ -510,13 +561,12 @@ describe('AppComponent', () => {
 
   describe('ngOnInit', () => {
     beforeEach(() => {
-      component.featureMenuItems = featureMenuItems;
       component.loadMenuItems();
     });
 
     it('should select the projects menu item', async () => {
       component.projectURL = 'projects';
-      locationSpy.and.returnValue('/projects');
+      locationSpy.mockReturnValue('/projects');
 
       component.ngOnInit();
       expect(component.featureMenuItems[2].selected).toBeTruthy();
@@ -525,9 +575,9 @@ describe('AppComponent', () => {
 
     it('should check behavior of the drawings path', async () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
-      locationSpy.and.returnValue('/drawings');
+      locationSpy.mockReturnValue('/drawings');
       component.ngOnInit();
 
       expect(locationSpy).toHaveBeenCalled();
@@ -545,8 +595,8 @@ describe('AppComponent', () => {
         component.features.CostLibrary = true;
         component.features.Estimates = false;
         const router = TestBed.inject(Router);
-        const routerSpy = spyOn(router, 'navigate');
-        spyOnProperty(router, 'url', 'get').and.returnValue(path);
+        const routerSpy = jest.spyOn(router, 'navigate');
+        jest.spyOn(router, 'url', 'get').mockReturnValue(path);
 
         component.ngOnInit();
 
@@ -559,8 +609,8 @@ describe('AppComponent', () => {
         component.features.CostLibrary = false;
         component.features.Estimates = true;
         const router = TestBed.inject(Router);
-        const routerSpy = spyOn(router, 'navigate');
-        spyOnProperty(router, 'url', 'get').and.returnValue(path);
+        const routerSpy = jest.spyOn(router, 'navigate');
+        jest.spyOn(router, 'url', 'get').mockReturnValue(path);
 
         component.ngOnInit();
 
@@ -572,7 +622,7 @@ describe('AppComponent', () => {
       component.features.CostLibrary = false;
       component.features.Estimates = false;
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.ngOnInit();
 
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ACCESS_FORBIDDEN]);
@@ -589,14 +639,14 @@ describe('AppComponent', () => {
 
     it('should update the title bar name', fakeAsync(() => {
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/estimates/1');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/estimates/1');
 
       let titleBarItem = { id: '1', name: 'new' };
       component.allTitleBarItems = [titleBarItem];
 
       let titleBarService = TestBed.inject(TitleBarService);
-      spyOnProperty(titleBarService, 'titleBarItemName$').and.returnValue(of({ id: '1', name: 'name' }));
-      spyOnProperty(titleBarService, 'titleBarItem$').and.returnValue(of({ id: '1', name: 'name' }));
+      jest.spyOn(titleBarService, 'titleBarItemName$', 'get').mockReturnValue(of({ id: '1', name: 'name' }));
+      jest.spyOn(titleBarService, 'titleBarItem$', 'get').mockReturnValue(of({ id: '1', name: 'name' }));
       component.ngOnInit();
       tick(0);
       expect(component.titleBarItem().name).toEqual('name');
@@ -606,7 +656,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
       const logRocketService = TestBed.inject(LogRocketService);
-      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+      const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });
@@ -617,7 +667,7 @@ describe('AppComponent', () => {
       mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
@@ -635,7 +685,7 @@ describe('AppComponent', () => {
       });
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       const subject = fixture.componentInstance;
@@ -646,7 +696,7 @@ describe('AppComponent', () => {
     });
 
     it('should select the costlibraries menu item if the location is libraries', async () => {
-      locationSpy.and.returnValue('libraries');
+      locationSpy.mockReturnValue('libraries');
       component.featureMenuItems = featureMenuItems;
       component.loadMenuItems();
 
@@ -658,7 +708,7 @@ describe('AppComponent', () => {
 
     ['estimates', ''].forEach((path) => {
       it(`should select the estimates menu item if the location is ${path}`, async () => {
-        locationSpy.and.returnValue(path);
+        locationSpy.mockReturnValue(path);
         component.featureMenuItems = featureMenuItems;
         component.loadMenuItems();
         component.ngOnInit();
@@ -669,10 +719,10 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('multiWindow communication', () => {
     it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
+      const openingCanvasTabSpy = jest.spyOn(estimatesFacade, 'openingCanvasTab');
       component.estimateId = '123';
 
       // Find the drawings menu item in featureMenuItems
@@ -745,7 +795,7 @@ describe('AppComponent', () => {
     it('should update estimates store and title bar item when estimate info name changes', () => {
       const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+      const updateEstimateSpy = jest.spyOn(estimatesFacade, 'updateEstimate');
 
       // Simulate a message received through the multiWindowManager
       const message = {
@@ -771,13 +821,13 @@ describe('AppComponent', () => {
   describe('navigateTo', () => {
     it('should navigate to drawings url', () => {
       // Mock that there's no registered child window
-      multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
+      multiWindowManagerStub.isAnyChildRegistered.mockReturnValue(false);
 
       component.drawingsURL = '/drawings';
       component.estimateOpenedURL = '/estimates/';
       const location = TestBed.inject(Location);
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'serializeUrl');
+      const routerSpy = jest.spyOn(router, 'serializeUrl');
       component.estimateId = '1213';
 
       component.navigateTo(component.drawingsURL);
@@ -786,12 +836,12 @@ describe('AppComponent', () => {
 
     it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
       const router = TestBed.inject(Router);
-      const serializeUrlSpy = spyOn(router, 'serializeUrl');
-      spyOn(window, 'open');
+      const serializeUrlSpy = jest.spyOn(router, 'serializeUrl');
+      jest.spyOn(window, 'open');
       component.estimateId = '1213';
 
       // Mock that there's no registered child window
-      multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
+      multiWindowManagerStub.isAnyChildRegistered.mockReturnValue(false);
 
       // Call navigateTo to trigger the private navigateToDrawingsPage method
       component.navigateTo(component.drawingsURL);
@@ -819,7 +869,7 @@ describe('AppComponent', () => {
 
     it('should return true when the current path contains drawingsURL', () => {
       // Arrange
-      locationSpy.and.returnValue('/drawings/123');
+      locationSpy.mockReturnValue('/drawings/123');
 
       // Act
       const result = component.isSharedPage;
@@ -831,7 +881,7 @@ describe('AppComponent', () => {
 
     it('should return true when the current path contains graphicalTakeoffURL', () => {
       // Arrange
-      locationSpy.and.returnValue('/graphical-takeoff');
+      locationSpy.mockReturnValue('/graphical-takeoff');
 
       // Act
       const result = component.isSharedPage;
@@ -843,7 +893,7 @@ describe('AppComponent', () => {
 
     it('should return true when the current path contains settingsURL', () => {
       // Arrange
-      locationSpy.and.returnValue('/settings');
+      locationSpy.mockReturnValue('/settings');
 
       // Act
       const result = component.isSharedPage;
@@ -855,7 +905,7 @@ describe('AppComponent', () => {
 
     it('should return true when the current path contains eula', () => {
       // Arrange
-      locationSpy.and.returnValue('/eula/downloads');
+      locationSpy.mockReturnValue('/eula/downloads');
 
       // Act
       const result = component.isSharedPage;
@@ -867,7 +917,7 @@ describe('AppComponent', () => {
 
     it('should return false when the current path does not contain any special URLs', () => {
       // Arrange
-      locationSpy.and.returnValue('/estimates');
+      locationSpy.mockReturnValue('/estimates');
 
       // Act
       const result = component.isSharedPage;
@@ -879,7 +929,7 @@ describe('AppComponent', () => {
 
     it('should return false when the current path is empty', () => {
       // Arrange
-      locationSpy.and.returnValue('');
+      locationSpy.mockReturnValue('');
 
       // Act
       const result = component.isSharedPage;
@@ -951,7 +1001,7 @@ describe('AppComponent', () => {
       const navigationEndEvent = new NavigationEnd(1, `/${ROUTE_PATHS.CUSTOMERS}`, `/${ROUTE_PATHS.CUSTOMERS}`);
 
       // Act
-      const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
+      const eventsPipe = jest.spyOn(router.events, 'pipe').mockReturnValue(of(navigationEndEvent));
 
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
@@ -968,7 +1018,7 @@ describe('AppComponent', () => {
       const navigationEndEvent = new NavigationEnd(1, '/estimates', '/estimates');
 
       // Act
-      const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
+      const eventsPipe = jest.spyOn(router.events, 'pipe').mockReturnValue(of(navigationEndEvent));
 
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
@@ -981,11 +1031,11 @@ describe('AppComponent', () => {
   });
 
   describe('general', () => {
-    it('should not click menu with invalid key()', () => {
+    it('should not call clickMenu or clickMenuExpandCollapse when a non-enter non-space key is pressed', () => {
       let menuId = 'left-nav-menu-item-estimate';
       let menuLink = 'estimates';
-      const clickMenuNavSpy = spyOn(component, 'clickMenu');
-      const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
+      const clickMenuNavSpy = jest.spyOn(component, 'clickMenu');
+      const clickMenuExpandCollapseSpy = jest.spyOn(component, 'clickMenuExpandCollapse');
 
       component.loadMenuItems();
       component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuId, menuLink);
@@ -993,10 +1043,6 @@ describe('AppComponent', () => {
 
       expect(clickMenuNavSpy).not.toHaveBeenCalled();
       expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
-    });
-
-    it('should return the drawingCompareSettings', () => { // COVERAGE_ONLY
-      expect(environment.drawingCompareSettings).toBeDefined();
     });
 
     it('should return the drawingCompareSettings', () => { // COVERAGE_ONLY

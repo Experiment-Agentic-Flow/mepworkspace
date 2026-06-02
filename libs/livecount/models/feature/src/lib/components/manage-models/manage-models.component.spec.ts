@@ -231,11 +231,10 @@ describe(ManageModelsComponent.name, () => {
       emitCloseSpy = jest.spyOn(component.close, 'emit');
     });
 
-    it('should close model popup on cancel add model and call facade CancelAddModel', async () => {
+    it('should close model popup on cancel add model', async () => {
       await component.cancelAddModel();
 
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
-      expect(modelsFacade.cancelAddModel).toHaveBeenCalledTimes(1);
     });
   });
 

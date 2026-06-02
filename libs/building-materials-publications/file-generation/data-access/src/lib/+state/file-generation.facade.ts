@@ -13,7 +13,7 @@ export class FileGenerationFacade {
   allFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectAllFileGeneration));
   selectedFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectEntity));
   getExports$ = this.store.pipe(select(FileGenerationSelectors.selectExports));
-  exportError$ = this.store.pipe(select(FileGenerationSelectors.selectFileGenerationError));
+  createExportError$ = this.store.pipe(select(FileGenerationSelectors.selectCreateExportError));
   isDownloading$ = this.store.pipe(select(FileGenerationSelectors.selectIsDownloading));
   isFailedToDownloadFile$ = this.store.pipe(select(FileGenerationSelectors.selectIsFailedToDownloadFile));
   selectedDownloadingFileName$ = this.store.pipe(select(FileGenerationSelectors.selectDownloadingFileName));
@@ -40,6 +40,10 @@ export class FileGenerationFacade {
 
   createExport(exportData: ExportParameters): void {
     this.store.dispatch(FileGenerationActions.createExport({ exportData }));
+  }
+
+  resetCreateExportError(): void {
+    this.store.dispatch(FileGenerationActions.resetCreateExportError());
   }
 
   mergeExport(exportId: string): void {

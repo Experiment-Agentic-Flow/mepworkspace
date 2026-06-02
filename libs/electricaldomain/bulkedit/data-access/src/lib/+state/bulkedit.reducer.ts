@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -11,7 +11,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   loaded: boolean; // has the BulkEdit list been loaded
   error?: string | null; // last known error (if any)
   waitForFilter?: boolean; // whether we're waiting for the filter to be provided
-
+  waitForExtraInfo?: boolean; // whether we're waiting for the extra info to be provided  
   bulkCables: DisplayableViewCable[];
   bulkCablesLoaded: boolean;
   bulkCablesError?: string | null;
@@ -63,6 +63,13 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
+
+  //additionalInfo?: AdditionalInformation[];
+  extraInfo?: BulkEditExtraInfo;
+
+  extraColumns?: CustomColumn[] | undefined;
+
+  extraColumnsValues?: Record<string,Record<string, any>>;
 }
 
 export interface BulkEditPartialState {
@@ -291,11 +298,6 @@ const reducer = createReducer(
     ],
   })),
 
-  on(BulkEditActions.bulkChangeDevice, (state, { targetRows }) => ({
-    ...state,
-    bulkChangingDevices: true,
-  })),
-
   on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
     const modifiedKey = `${ownerId}|${locationId}`;
     const updatedDevices = state.bulkProtectiveDevices.map((device) =>
@@ -433,6 +435,24 @@ const reducer = createReducer(
       },
     },
   })),
+    on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({
+    ...state,
+    extraInfo: {
+      ...state.extraInfo,
+      ...ExtraInfo,
+    },
+  })),
+    on(BulkEditActions.updateExtraColumns, (state, { Columns }) => ({
+    ...state,
+    extraColumns: Columns,
+    
+  })),
+  on(BulkEditActions.updateExtraColumnsValues, (state, { values }) => ({
+    ...state,
+    extraColumnsValues: values,
+    
+  })),
+  
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

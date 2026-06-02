@@ -17,7 +17,11 @@
       "noItemsToDisplay": "Il n'y a pas d'éléments à afficher. Effacer les filtres.",
       "models": "Modèles",
       "all": "Tous",
-      "selectAll": "Sélectionner tout"
+      "selectAll": "Sélectionner tout",
+      "dropdownOptions": {
+        "manageProperties": "Gérer les propriétés et colonnes",
+        "mergeProperties": "Fusionner les propriétés"
+      }
     },
     "inlineCustomProperty": {
       "propertyName": "Nom de la propriété",

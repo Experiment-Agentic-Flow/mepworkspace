@@ -177,6 +177,7 @@ describe('UnitComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(UnitComponent);
     component = fixture.componentInstance;
     component.unitTypes = [
@@ -222,7 +223,7 @@ describe('UnitComponent', () => {
 
   describe('ngOnInit', () => {
 
-    it('should check ngOnInit calls - allUnitOfMeasureAndMetadata', () => {
+    it('should populate unit rows, types, systems, and displayed rows when allUnitOfMeasureAndMetadata$ emits data', () => {
       component.allUnitRows = [];
       component.allUnitsDto = [];
       const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
@@ -231,41 +232,46 @@ describe('UnitComponent', () => {
         unitSystem: unitSystems
       };
       const unitsFacade = TestBed.inject(UnitsFacade);
-      const allUnits = jest.spyOn(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
-      allUnits.mockReturnValue(of(unitOfMeasureAndMetadata) as any);
+      const allUnitsSpy = jest.spyOn(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
+      allUnitsSpy.mockReturnValue(of(unitOfMeasureAndMetadata) as any);
       component.ngOnInit();
       expect(component.allUnitRows.length).toBe(allUnitDtos.length);
       expect(component.allUnitsDto.length).toBe(allUnitDtos.length);
       expect(component.unitTypes.length).toBe(unitTypes.length);
       expect(component.unitSystems.length).toBe(unitSystems.length);
+      expect(component.displayedUnitRows.length).toBe(allUnitDtos.length);
+      expect(component.columnHeadersLogic.rows.length).toBe(allUnitDtos.length);
     });
     ///* rewrite these
-    it('should check ngOnInit calls - deletedUnit 1', () => {
+    it('should clear pendingDelete and show snackbar with undo action when deletedUnit$ emits a valid unit id', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const snackbarService = TestBed.inject(SnackbarService);
       const deletedUnit = jest.spyOn(unitsFacade, 'deletedUnit$', 'get');
+      jest.spyOn(unitsFacade, 'clearDeletedUnit');
+      jest.spyOn(unitsFacade, 'restoreUnit');
       component.allUnitRows[1].pendingDelete = true;
       deletedUnit.mockReturnValue(of('2') as any);
       component.ngOnInit();
       expect(component.allUnitRows[1].pendingDelete).toBeFalsy();
       expect(component.snackBarIsOpen).toBeTruthy();
-      jest.spyOn(unitsFacade, 'restoreUnit');
+      expect(unitsFacade.clearDeletedUnit).toHaveBeenCalled();
       snackbarService.invokeAction();
       expect(component.allUnitRows[1].unit.isDeleted).toBeFalsy();
       expect(component.allUnitRows[1].pendingRestore).toBeTruthy();
       expect(unitsFacade.restoreUnit).toHaveBeenCalledWith(component.allUnitRows[1].unit.id);
     });
 
-    it('should check ngOnInit calls - deletedUnit 2', () => {
+    it('should call clearDeletedUnit without showing snackbar when deletedUnit$ emits an unknown unit id', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const deletedUnit = jest.spyOn(unitsFacade, 'deletedUnit$', 'get');
       deletedUnit.mockReturnValue(of('102') as any);
       jest.spyOn(unitsFacade, 'clearDeletedUnit');
       component.ngOnInit();
       expect(unitsFacade.clearDeletedUnit).toHaveBeenCalled();
+      expect(component.snackBarIsOpen).toBeFalsy();
     });
 
-    it('should check ngOnInit calls - errorUnit 1', () => {
+    it('should not show cant-delete modal when error type is restore', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'restore' }) as any);
@@ -274,7 +280,7 @@ describe('UnitComponent', () => {
       expect(component.unitCantDeleteModal.show).not.toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - errorUnit 2', () => {
+    it('should show cant-delete modal when error type is delete with 424 code', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }) as any);
@@ -283,7 +289,7 @@ describe('UnitComponent', () => {
       expect(component.unitCantDeleteModal.show).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - errorUnit 3', () => {
+    it('should not throw when unitCantDeleteModal is undefined and error type is delete with 424 code', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }) as any);
@@ -292,7 +298,7 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows[1].pendingDelete).toBeFalsy();
     });
 
-    it('should check ngOnInit calls - errorUnit 4', () => {
+    it('should set pendingDelete to false when error type is delete without 424 code', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: 'UnitDeleteError', type: 'delete' }) as any);
@@ -301,17 +307,18 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows[1].pendingDelete).toBeFalsy();
     });
 
-    it('should check ngOnInit calls - errorUnit 5', () => {
+    it('should set isDeleted to true and pendingRestore to false when error type is restore', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }) as any);
       component.allUnitRows[1].pendingRestore = true;
+      component.allUnitRows[1].unit.isDeleted = false;
       component.ngOnInit();
       expect(component.allUnitRows[1].pendingRestore).toBeFalsy();
       expect(component.allUnitRows[1].unit.isDeleted).toBeTruthy();
     });
 
-    it('should check ngOnInit calls - errorUnit 6', () => {
+    it('should call clearUnitsError when error type is restore', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }) as any);
@@ -320,7 +327,7 @@ describe('UnitComponent', () => {
       expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - errorUnit 7', () => {
+    it('should call clearUnitsError when error has unknown unit id', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '102', message: 'UnitRestoreError', type: 'restore' }) as any);
@@ -329,34 +336,40 @@ describe('UnitComponent', () => {
       expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - errorUnit 8', () => {
+    it('should show error snackbar and call clearUnitsError when error type is create', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
+      const snackbarService = TestBed.inject(SnackbarService);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: 'UnitRestoreError', type: 'create' }) as any);
       jest.spyOn(unitsFacade, 'clearUnitsError');
+      jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
       expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
+      expect(snackbarService.show).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - errorUnit 9', () => {
+    it('should call clearUnitsError without showing snackbar when error message is undefined', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
+      const snackbarService = TestBed.inject(SnackbarService);
       const unitsError = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
       unitsError.mockReturnValue(of({ id: '2', message: undefined, type: 'create' }) as any);
       jest.spyOn(unitsFacade, 'clearUnitsError');
+      jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
       expect(unitsFacade.clearUnitsError).toHaveBeenCalled();
+      expect(snackbarService.show).not.toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - createUnit 2', () => {
+    it('should call clearCreatedUnit when getCreated$ emits an unknown unit id', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
-      const createdUnit = jest.spyOn(unitsFacade, 'createdId$', 'get');
-      createdUnit.mockReturnValue(of('102') as any);
+      const getCreated = jest.spyOn(unitsFacade, 'getCreated$', 'get');
+      getCreated.mockReturnValue(of({ id: '102' } as any));
       jest.spyOn(unitsFacade, 'clearCreatedUnit');
       component.ngOnInit();
       expect(unitsFacade.clearCreatedUnit).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - restoreUnit 1', () => {
+    it('should set pendingRestore to false when restoredUnit$ emits a valid unit id', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const restoredUnit = jest.spyOn(unitsFacade, 'restoredUnit$', 'get');
       component.allUnitRows[1].pendingRestore = true;
@@ -365,7 +378,7 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows[1].pendingRestore).toBeFalsy();
     });
 
-    it('should check ngOnInit calls - restoreUnit 2', () => {
+    it('should call clearRestoredUnit when restoredUnit$ emits an unknown unit id', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const restoredUnit = jest.spyOn(unitsFacade, 'restoredUnit$', 'get');
       restoredUnit.mockReturnValue(of('102') as any);
@@ -374,7 +387,7 @@ describe('UnitComponent', () => {
       expect(unitsFacade.clearRestoredUnit).toHaveBeenCalled();
     });
 
-    it('should check ngOnInit calls - unitOfMeasureAndMetadataLoaded', () => {
+    it('should keep unitsLoaded as false when unitOfMeasureAndMetadataLoaded$ emits false', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       const unitOfMeasureAndMetadataLoaded = jest.spyOn(unitsFacade, 'unitOfMeasureAndMetadataLoaded$', 'get');
       component.unitsLoaded = false;
@@ -387,17 +400,20 @@ describe('UnitComponent', () => {
 
   describe('onNewRowDelete', () => {
 
-    it('should check new row delete', () => {
+    it('should remove the specified unit row from allUnitRows and displayedUnitRows when onNewRowDelete is called', () => {
+      component.displayedUnitRows = [...component.allUnitRows];
       component.onNewRowDelete(allUnits[1]);
       expect(component.allUnitRows.length).toBe(7);
       expect(component.allUnitRows.find(unit => unit.unit.id === '2')).toBeUndefined();
+      expect(component.displayedUnitRows.find(unit => unit.unit.id === '2')).toBeUndefined();
+      expect(component.columnHeadersLogic.rows).toBe(component.displayedUnitRows);
     });
 
   });
 
   describe('unitCantDeleteOkClick', () => {
 
-    it('should check unit cant delete ok click', () => {
+    it('should call setFocusOnErrorElement on the unit with an error when unitCantDeleteOkClick is called', () => {
       const unit = component.allUnitRows[0];
       component.allUnitRows = [component.allUnitRows[0]];
       jest.spyOn(unit, 'setFocusOnErrorElement');
@@ -412,18 +428,24 @@ describe('UnitComponent', () => {
 
   describe('onUndoDelete', () => {
 
-    it('should check undo delete', () => {
+    it('should not call restoreUnit when onUndoDelete is called with undefined data, and should restore unit when called with valid data', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'restoreUnit');
       component.onUndoDelete(undefined);
       expect(unitsFacade.restoreUnit).not.toHaveBeenCalled();
+
+      const targetUnit = component.allUnitRows[0];
+      component.onUndoDelete(targetUnit);
+      expect(targetUnit.unit.isDeleted).toBeFalsy();
+      expect(targetUnit.pendingRestore).toBeTruthy();
+      expect(unitsFacade.restoreUnit).toHaveBeenCalledWith(targetUnit.unit.id);
     });
 
   });
 
   describe('addUnit', () => {
 
-    it('should check add unit 1', () => {
+    it('should add one new unit row and prevent adding more when hasUnitError is true', () => {
       component.allUnitRows = [];
       component.addUnit();
       expect(component.allUnitRows.length).toBe(1);
@@ -432,7 +454,7 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows.length).toBe(1);
     });
 
-    it('should check add unit 2', () => {
+    it('should set unit type, unit system, and targetUnitID when addUnit is called with existing units', () => {
       component.allUnitRows = [component.allUnitRows[2]];
       component.addUnit();
       expect(component.allUnitRows.length).toBe(2);
@@ -442,7 +464,7 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows[1].targetUnitID).toBe(component.allUnitRows[0].unit.id);
     });
 
-    it('should check add unit - mock editing unit row to check focus', () => {
+    it('should add unit row and set focus when unitInput is present', () => {
       component.allUnitRows = [];
       const newUnit = allUnits[0];
       newUnit.unit.id = undefined;
@@ -454,7 +476,7 @@ describe('UnitComponent', () => {
     });
 
     //Some weirdness happening not calling both function in setTimeout. So i seperated it.
-    it('should check add unit- mock editing unit row to check scrollIntoView', () => {
+    it('should add unit row and scroll into view when divUnitRow is present', () => {
       component.allUnitRows = [];
       const newUnit = allUnits[0];
       newUnit.unit.id = undefined;
@@ -469,7 +491,7 @@ describe('UnitComponent', () => {
 
   describe('setUpUnits', () => {
 
-    it('should check setup units', () => {
+    it('should build unit rows correctly given various existing unit states when setUpUnits is called', () => {
       component.setUpUnits([]);
       expect(component.allUnitRows.length).toBe(0);
       component.allUnitRows = [allUnits[0]];
@@ -494,7 +516,7 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
     });
 
-    it('should check setup units - with lastfocuselement', () => {
+    it('should handle scroll focus when lastFocusElement is inside divUnitRow', () => {
       component.setUpUnits([]);
       expect(component.allUnitRows.length).toBe(0);
       component.allUnitRows = [allUnits[0]];
@@ -514,7 +536,7 @@ describe('UnitComponent', () => {
       expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
     });
 
-    it('should check setup units 3 - new unit without focus element', () => {
+    it('should set isCreateSave to false when setUpUnits is called and new unit has no focus element', () => {
       component.setUpUnits([]);
       expect(component.allUnitRows.length).toBe(0);
       component.allUnitRows = [allUnits[0]];
@@ -531,7 +553,7 @@ describe('UnitComponent', () => {
 
   describe('showSpaceOnNewRowError', () => {
 
-    it('should cover showSpaceOnNewRowError',()=>{
+    it('should set showSpace to true when showSpaceOnNewRowError is called with true', () => {
       component.showSpace = false;
       component.allUnitRows = allUnits;
       component.allUnitRows[component.allUnitRows.length - 1].divUnitRow = undefined;
@@ -548,18 +570,19 @@ describe('UnitComponent', () => {
 
   describe('onSearchGo', () => {
 
-    it('should onSearchGo', () => {
+    it('should filter displayed rows to only matching units when onSearchGo is called with search text', () => {
       component.allUnitRows = allUnits;
       component.searchState.searchInputText = "acre";
       component.onSearchGo();
       expect(component.columnHeadersLogic.rows.length).toBe(1);
+      expect(component.columnHeadersLogic.rows[0].unitCode).toBe('acre');
     });
 
   });
 
   describe('onSearchClear', () => {
 
-    it('should onSearchClear', () => {
+    it('should restore all unit rows to displayedUnitRows when onSearchClear is called', () => {
       component.allUnitRows = allUnits;
       component.searchState.searchInputText = "acre";
       component.onSearchClear();
@@ -570,11 +593,12 @@ describe('UnitComponent', () => {
 
   describe('resortedRows', () => {
 
-    it('should resortedRows', () => {
+    it('should update displayedUnitRows to reflect current columnHeadersLogic rows when resortedRows is called', () => {
       component.columnHeadersLogic.rows = allUnits;
       component.displayedUnitRows = [];
       component.resortedRows();
-      expect(component.displayedUnitRows.length).toBe(component.allUnitRows.length);
+      expect(component.displayedUnitRows.length).toBe(allUnits.length);
+      expect(component.displayedUnitRows).toEqual(allUnits);
     });
 
   });
