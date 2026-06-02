@@ -164,7 +164,7 @@ export class BulkEditEffects {
       exhaustMap((action) => {
         const request: BatchUpdateDeviceCombinationRequest = {
           devicesToUpdate: action.devices,
-          appliedState: action.toBeAppliedState
+          appliedStates: action.toBeAppliedStates
         };
 
         return this.bulkEditService.batchUpdateDeviceCombinations(action.projectId, request).pipe(

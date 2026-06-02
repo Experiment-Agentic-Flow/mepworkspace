@@ -128,8 +128,8 @@ export class BulkEditFacade {
   batchUpdateProtectiveDevices(
     projectId: string,
     devices: DisplayableDeviceCombination[],
-    toBeAppliedState: DisplayableDeviceCombination): void {
-      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedState }));
+    toBeAppliedStates: DisplayableDeviceCombination[]): void {
+      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedStates }));
   }
   
   batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {
