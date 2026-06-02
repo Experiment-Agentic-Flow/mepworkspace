@@ -25,6 +25,8 @@ import { of } from 'rxjs';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { MockService } from 'ng-mocks';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -47,19 +49,6 @@ describe('LoginOrchestrationEffects', () => {
     const aptrinsicServiceStub = {
       aptrinsicIdentify: () => {},
     };
-
-
-
-
-    const stateServiceStub = {
-      get subscriptionIdSKU$() {
-        return of();
-      },
-    } as StateService;
-
-
-
-
 
     customerApiStub = {
       customer: signal({} as Customer),
@@ -102,6 +91,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: UserProfileConfigService, useValue: userProfileConfigService },
+        { provide: LOGIN_ORCHESTRATION_SKU, useValue: 'test-estimationmepSku' },
         provideMockActions(() => actions$),
       ],
     });
@@ -370,10 +360,6 @@ describe('LoginOrchestrationEffects', () => {
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
 
-
-jest.spyOn(stateService, 'subscriptionIdSKU$', 'get').mockReturnValue(of('estimationmepSku'));
-
-
       customerApiStub.customer.set(customer);
       applicationSettingsApiStub.applicationSettings$ = of({ region: 'region' } as any);
       licenseApiStub.license$ = of(null);
@@ -418,10 +404,6 @@ jest.spyOn(stateService, 'subscriptionIdSKU$', 'get').mockReturnValue(of('estima
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
-
-
-jest.spyOn(stateService, 'subscriptionIdSKU$', 'get').mockReturnValue(of('estimationmepSku '));
-
       customerApiStub.customer.set(customer);
       applicationSettingsApiStub.applicationSettings$ = of({ region: 'region' } as any);
       licenseApiStub.license$ = of({ sku: 'productSku' } as any);
@@ -470,10 +452,6 @@ jest.spyOn(stateService, 'subscriptionIdSKU$', 'get').mockReturnValue(of('estima
       const appSettings = {
         region: 'US',
       } as ApplicationSettings;
-
-
-jest.spyOn(stateService, 'subscriptionIdSKU$', 'get').mockReturnValue(of('estimationmepSku'));
-
 
       applicationSettingsApiStub.applicationSettings$ = of(appSettings);
       licenseApiStub.license$ = of({ productSku: 'productSku' } as TrimbleLicense);
