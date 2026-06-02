@@ -1,21 +1,45 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, DestroyRef, effect } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs/operators';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { map, switchMap } from 'rxjs';
+import { EMPTY } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 import { ProjectDetailsComponent } from './project-details/project-details.component';
 import { DxSplitterModule } from 'devextreme-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { FabuiToolbarComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
+import { ProjectSummaryComponent } from './project-summary/project-summary.component';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project } from '@hcworkspace/fabui/projects/model';
+import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
+import { getReturnUrlParam } from '../../return-url.helper';
 
 @Component({
   selector: 'fabui-project-details-page',
   standalone: true,
-  imports: [ProjectDetailsComponent, DxSplitterModule, FabuiLayoutComponent, FabuiToolbarComponent],
+  imports: [ProjectDetailsComponent, DxSplitterModule, FabuiLayoutComponent, FabuiToolbarComponent, ProjectSummaryComponent],
   templateUrl: './project-details-page.component.html',
   styleUrls: ['./project-details-page.component.scss'],
 })
 export class ProjectDetailsPageComponent {
-  toolbarTools = computed((): readonly ToolbarToolId[] => ['info', 'filter', 'settings', 'zoom-in', 'zoom-out', 'pan', 'select', 'delete', 'refresh', 'close']);
+  private readonly projectsFacade = inject(ProjectsFacade);
+  private readonly workPackagesFacade = inject(WorkPackagesFacade);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly projectId = signal<string | null>(null);
+  readonly project = signal<Project | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal<unknown | null>(null);
+  readonly returnUrl = signal<string | null>(null);
+
+  readonly totalWorkPackages = signal<number>(0);
+  readonly completedWorkPackages = signal<number>(0);
+  readonly activeWorkPackages = signal<number>(0);
+
+  private readonly projectId$ = toObservable(this.projectId);
+
+  toolbarTools = computed((): readonly ToolbarToolId[] => ['info']);
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
 
@@ -33,6 +57,68 @@ export class ProjectDetailsPageComponent {
       .pipe(map((result) => (result.matches ? 'horizontal' : 'vertical'))),
     { initialValue: 'horizontal' }
   );
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = params.get('projectId');
+      if (!id || id === this.projectId()) {
+        return;
+      }
+      this.projectId.set(id);
+      this.projectsFacade.getProjectById(id, 'project-details');
+    });
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const returnUrl = getReturnUrlParam(params);
+      if (returnUrl !== this.returnUrl()) {
+        this.returnUrl.set(returnUrl);
+      }
+    });
+
+    this.projectsFacade.selectedProjectLoading$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((loading) => this.loading.set(loading));
+
+    this.projectsFacade.error$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((error) => this.error.set(error ?? null));
+
+    this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((project) => {
+      const currentId = this.projectId();
+      if (!project || !currentId || project.id !== currentId) {
+        return;
+      }
+      this.project.set(project);
+    });
+
+    effect(() => {
+      const project = this.project();
+      if (project?.id) {
+        this.workPackagesFacade.getWorkPackagesByProject(project.id, { pagination: { pageNumber: 1, pageSize: 500 } });
+      }
+    });
+
+    this.projectId$
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        switchMap((id) => (id ? this.workPackagesFacade.selectTotalWorkPackagesForProject(id) : EMPTY))
+      )
+      .subscribe((total) => this.totalWorkPackages.set(total));
+
+    this.projectId$
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        switchMap((id) => (id ? this.workPackagesFacade.selectCompletedWorkPackagesForProject(id) : EMPTY))
+      )
+      .subscribe((completed) => this.completedWorkPackages.set(completed));
+
+    this.projectId$
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        switchMap((id) => (id ? this.workPackagesFacade.selectInProgressWorkPackagesForProject(id) : EMPTY))
+      )
+      .subscribe((active) => this.activeWorkPackages.set(active));
+  }
 
   togglePanel(): void {
     this.isPanelOpen.set(!this.isPanelOpen());
