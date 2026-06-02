@@ -2,12 +2,24 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BulkEditApplyService, BulkEditColumnOptions, BulkEditDeviceQpProviderService, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditApplyService,
+  BulkEditColumnOptions,
+  BulkEditDeviceQpProviderService,
+  BulkEditExtraInfoProviderService,
+  BulkEditFacade,
+  BulkEditFilterProviderService,
+  BulkEditGridOptions,
+  DeviceOwnershipFilter,
+  DisplayableDeviceCombination,
+  EarthFaultSelectivityDeviceField,
+  EarthFaultSelectivityRowData,
+  RcdSelectionRowData,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DefaultRegulation, 
   DeviceCombinationOptions,
-  DeviceOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
   getDeviceUITypeName,
@@ -24,8 +36,6 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
-type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
-
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
   imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
@@ -34,7 +44,8 @@ type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
- private readonly bulkEditFacade = inject(BulkEditFacade);
+
+  private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
   private readonly router = inject(Router);
@@ -737,7 +748,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
   
   private getEarthFaultSelectivityValue(
-    rowData: { ownerId?: string; hasRcd?: boolean; ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null } | null | undefined,
+    rowData: EarthFaultSelectivityRowData | null | undefined,
     ): boolean | null {
     const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
     if (!deviceField) {
@@ -750,7 +761,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private setEarthFaultSelectivityValue(
     newData: Record<string, any>,
-    currentRowData: { hasRcd?: boolean; ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null } | null | undefined,
+    currentRowData: EarthFaultSelectivityRowData | null | undefined,
     value: unknown,
   ): void {
     const checked = Boolean(value);
@@ -773,7 +784,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   private getEarthFaultSelectivityDeviceField(
-    rowData: { ownerId?: string; hasRcd?: boolean; ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null; ocpdOptions?: DeviceOptions; rcdOptions?: DeviceOptions } | null | undefined,
+    rowData: EarthFaultSelectivityRowData | null | undefined,
   ): EarthFaultSelectivityDeviceField | null {
     const protectiveDeviceOptions = rowData?.ownerId ? this.getProtectiveDeviceOptions(rowData.ownerId.toString()) : null;
     const rcdOptions = rowData?.rcdOptions ?? protectiveDeviceOptions?.rcdOptions ?? null;
@@ -801,7 +812,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   private isEarthFaultSelectivityEditable(
-    rowData: { ownerId?: string; hasRcd?: boolean; ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null } | null | undefined,
+    rowData: EarthFaultSelectivityRowData | null | undefined,
     protectiveDeviceOptions: DeviceCombinationOptions,
   ): boolean {
     const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
@@ -816,7 +827,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     return Boolean(protectiveDeviceOptions.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
   }
 
-  private isRcdSelectionDisabled(rowData: { hasRcd?: boolean } | null | undefined): boolean {
+  private isRcdSelectionDisabled(rowData: RcdSelectionRowData | null | undefined): boolean {
     return Boolean(rowData?.hasRcd);
   }
 
