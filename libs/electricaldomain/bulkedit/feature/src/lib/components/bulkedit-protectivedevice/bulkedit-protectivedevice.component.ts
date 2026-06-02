@@ -83,7 +83,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     { value: true, text: 'Yes' },
     { value: false, text: 'No' },
   ];
-  private readonly EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -275,7 +274,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
       const perRowAppliedStates = devices.map(device => {
         const existingDevice = device[deviceField.toLowerCase() as 'ocpd' | 'rcd' | 'afdd'];
-        const newDevice = this.buildSelectedDevice(existingDevice?.id || this.EMPTY_GUID);
+        const newDevice = this.buildSelectedDevice(existingDevice?.id);
 
         return {
           ...device,
@@ -542,7 +541,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
-  private buildSelectedDevice(existingDeviceId: string) : ProtectiveDevice {
+  private buildSelectedDevice(existingDeviceId: string | undefined) : ProtectiveDevice {
     return {
       protectiveDeviceType: {
         pdKey: {
@@ -561,8 +560,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       type: this.navigationService.deviceData?.type ?? null,
       protection: this.navigationService.deviceData?.protection ?? null,
       isExemptFromEarthFaultSelectivityChecks: false,
-      } as ProtectiveDevice;
-    }
+    } as ProtectiveDevice;
+  }
 
   private applyDevicesChanges(): void {
     const projectId = this.projectId;
