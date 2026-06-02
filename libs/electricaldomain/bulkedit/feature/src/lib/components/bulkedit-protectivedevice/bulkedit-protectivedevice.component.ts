@@ -60,6 +60,29 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     return false as const;
   });
 
+  /*
+    DevExtreme can't deduplicate objects by reference. 
+    Since ocpd data field is an object, a method was created to return unique {text, value} pairs for header filter based on the display value.
+    But given the fact that the display values can be the same for different objects(e.g: identical OCPD), a Set is used to ensure unique display values are returned for the header filter.
+   */
+  readonly ocpdHeaderFilterDataSource = computed(() =>
+    this.buildDeviceFilterDataSource(
+      (row) => getDeviceName(row.ocpd, this.translocoService.translate("common.device.auto"), null)
+    )
+  );
+
+  readonly rcdHeaderFilterDataSource = computed(() =>
+    this.buildDeviceFilterDataSource(
+      (row) => getDeviceName(row.rcd, this.translocoService.translate("common.device.auto"), null)
+    )
+  );
+
+  readonly afddHeaderFilterDataSource = computed(() =>
+    this.buildDeviceFilterDataSource(
+      (row) => getDeviceName(row.afdd, this.translocoService.translate("common.device.auto"), null)
+    )
+  );
+
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
@@ -152,13 +175,25 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'ocpd',
+        // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
+        // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
+        dataType: 'string', 
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
+        allowHeaderFiltering: true,
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showOcpd(),
         calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'ocpd'),
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null)),
+        // The source is required for the header filter row lookup to work, even if the filter itself is not a dropdown. 
+        // DevExtreme applies the filter expression function to the values in the data source to determine which rows match the filter.
+        headerFilter: {
+          dataSource: (options: any) => { options.dataSource = this.ocpdHeaderFilterDataSource()},
+          // Enabling search on the header filter to allow users to easily find the desired OCPD, especially when there are many devices.
+          search: { enabled: true, searchExpr: 'text'}
+        }
       }, 
       {
         dataField: 'ocpdEarthFaultSelectivity',
@@ -187,6 +222,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'rcd',
+        dataType: 'string',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
@@ -194,6 +230,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 300,
         visible: this.deviceQpProvider.showRcd(),
         calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'rcd'),
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null)),
+        headerFilter: {
+          dataSource: (options: any) => { options.dataSource = this.rcdHeaderFilterDataSource()},
+          search: { enabled: true, searchExpr: 'text'}
+        }
       }, 
       {
         dataField: 'rcdEarthFaultSelectivity',
@@ -222,6 +263,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'afdd',
+        dataType: 'string',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
@@ -229,6 +271,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 300,
         visible: this.deviceQpProvider.showAfdd(),
         calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'afdd'),
+        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null)),
+        headerFilter: {
+          dataSource: (options: any) => { options.dataSource = this.afddHeaderFilterDataSource()},
+          search: { enabled: true, searchExpr: 'text'}
+        }
       }, 
       {
         dataField: 'afddEarthFaultSelectivity',
@@ -543,6 +590,23 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       }
 
       this.navigationService.bulkEditSelectedKeys = [...this.selectedRowKeys()];
+
+      const gridInstance = this.bulkEditGrid()?.gridInstance;
+      if (gridInstance) {
+        const columnCount = gridInstance.columnCount();
+        // TODO Iterate only through the columns that were filtered instead of all columns.
+        const savedFilters : Record<string, { filterValues? : any[]; filterValue?: any, selectedFilterOperation? : string}> = {};
+        for (let i = 0; i < columnCount; i++) {
+          const dataField = gridInstance.columnOption(i, 'dataField');
+          const filterValues = gridInstance.columnOption(i, 'filterValues');
+          const filterValue = gridInstance.columnOption(i, 'filterValue');
+          const selectedFilterOperation = gridInstance.columnOption(i, 'selectedFilterOperation');
+          if (filterValues || filterValue) {
+            savedFilters[dataField] = { filterValues, filterValue, selectedFilterOperation };
+          }
+        }
+        this.navigationService.bulkEditFilterState = savedFilters;
+      }
       
       this.router.navigate(['/pd/selector'], {
         queryParams: { reg: this.regulation },
@@ -559,6 +623,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       this.bulkEditFacade.batchUpdateProtectiveDevices(this.projectId, devices, selectedDevice);
       
       this.preserveGridSelection(event.component, selectedKeys);
+      const updatedField = getDeviceUITypeName(this.navigationService.deviceType).toLowerCase();
+      this.restoreFilterState(event.component, updatedField);
       return;
     }
 
@@ -569,6 +635,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
     if (this.navigationService.isReturningWithCancel()) {
       this.preserveGridSelection(event.component, this.navigationService.bulkEditSelectedKeys);
+      this.restoreFilterState(event.component);
     }
     Promise.resolve().then(() => this.navigationService.clearNavigationState());
   }
@@ -652,6 +719,63 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     this.bulkEditFacade.batchApplyProtectiveDevices(projectId, proposedStates, this.bulkEditFilter ?? null);
   }
 
+  private createLookupFilterExpression(displayResolver: (rowData: any) => string | null | undefined) {
+    // The assignment is needed to call Angular component methods(e.g:calculateLookupTextFilterExpression)
+    const component = this;
+    return function (this: any, filterValue: unknown, selectedFilterOperation: string | null, target: string) {
+      //Inside the function this is used to access DevExtreme's column API
+      if (target === 'filterRow') {
+        return component.calculateLookupTextFilterExpression(filterValue, target, displayResolver);
+      }
+      if (target === 'headerFilter') {
+        if (filterValue === null) {
+          return (rowData: any) => !displayResolver(rowData);
+        }
+        const selectedValue = (filterValue ?? '').toString();
+        return (rowData: any) => (displayResolver(rowData) ?? '').toString() === selectedValue;
+      }
+      return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+    };
+  }
+
+  private calculateLookupTextFilterExpression(
+    filterValue: unknown,
+    target: string,
+    displayResolver: (rowData: any) => string | null | undefined
+  ): ((rowData: any) => boolean) | undefined {
+    if (target !== 'filterRow') return undefined;
+
+    const normalized = (filterValue ?? '').toString().trim().toLowerCase();
+    if (!normalized) return undefined;
+
+    return (rowData: any) => {
+      const resolved = displayResolver(rowData);
+      return (resolved ?? '').toString().toLowerCase().includes(normalized);
+    };
+  }
+
+  private buildDeviceFilterDataSource(displayResolver: (rowData: any) => string | null | undefined) : { text: string; value: string }[] {
+    const rows = this.gridDataSource();
+    const seen = new Set<string>();
+    const items: { text: string; value: string }[] = [];
+    let hasBlank = false;
+    
+    for (const row of rows) {
+      const display = displayResolver(row);
+      if (!display || seen.has(display)){
+        hasBlank = true;
+        continue;
+      } 
+      seen.add(display);
+      items.push({ text: display, value: display });
+    }
+    items.sort((a, b) => a.text.localeCompare(b.text));
+    if (hasBlank) {
+      items.push({ text: '(Blanks)', value: null});
+    }
+    return items;
+  }
+  
   private getDeviceEarthFaultSelectivityValue(
     rowData: { ownerId?: string; ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null; afdd?: ProtectiveDevice | null } | null | undefined,
     deviceField: 'ocpd' | 'rcd' | 'afdd',
@@ -675,6 +799,30 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     const dataField = `${deviceField}EarthFaultSelectivity`;
     newData[dataField] = checked;
   }
-}  
-//#endregion
 
+  private restoreFilterState(grid: ContentReadyEvent['component'], excludedDataField?: string): void {
+    const toBeRestoredDevices = this.navigationService.bulkEditFilterState;
+    if (!toBeRestoredDevices) {
+      return;
+    }
+    for (const [dataField, filter] of Object.entries(toBeRestoredDevices)) {
+      // Skip restoring the filter for the column that was batch updated and caused the navigation, to avoid confusion for the user. 
+      // The rest of the filters will be preserved.
+      if (dataField === excludedDataField) continue;
+      if (filter && typeof filter === 'object') { 
+        if ('filterValues' in filter && filter.filterValues) {
+          grid.columnOption(dataField, 'filterValues', filter.filterValues);
+        }
+        // Restores filter row text value
+        // if ('filterValue' in filter && filter.filterValue != null) {
+        //   grid.columnOption(dataField, 'filterValue', filter.filterValue);
+        // }
+        // Restores the magnifying glass filter operation (e.g: contains, equals, startsWith)
+        // if ('selectedFilterOperation' in filter && filter.selectedFilterOperation) {
+        //   grid.columnOption(dataField, 'selectedFilterOperation', filter.selectedFilterOperation);
+        // } 
+      } 
+    } 
+  }
+//#endregion
+}
