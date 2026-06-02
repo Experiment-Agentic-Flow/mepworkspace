@@ -6,7 +6,6 @@ import {
   effect,
   input,
   linkedSignal,
-  signal,
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
@@ -22,12 +21,8 @@ export class GridPagerComponent<T = unknown> {
   readonly pageSizeOptions = input<number[]>([10, 25, 50, 100]);
   readonly grid = input<DxDataGridComponent | null>(null);
 
-  private readonly filteredItems = signal<T[] | null>(null);
-  private readonly effectiveItems = computed(() => this.filteredItems() ?? this.items());
-  private lastFilterJson = '';
-
   readonly currentPage = linkedSignal<T[], number>({
-    source: this.effectiveItems,
+    source: this.items,
     computation: (items, previous) => {
       const totalPages = Math.ceil(items.length / this.pageSize()) || 1;
       return Math.min(previous?.value ?? 1, totalPages);
@@ -42,7 +37,7 @@ export class GridPagerComponent<T = unknown> {
     },
   });
 
-  protected readonly totalCount = computed(() => this.effectiveItems().length);
+  protected readonly totalCount = computed(() => this.items().length);
   protected readonly totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()) || 1);
 
   protected readonly startRecord = computed(() =>
@@ -55,48 +50,27 @@ export class GridPagerComponent<T = unknown> {
     this.pageSizeOptions().map((size) => ({ label: String(size), value: String(size) }))
   );
 
-  readonly pagedItems = computed(() => {
-    const start = (this.currentPage() - 1) * this.pageSize();
-    return this.effectiveItems().slice(start, start + this.pageSize());
-  });
-
   constructor() {
-    effect(() => {
-      this.items();
-      this.lastFilterJson = '';
-      this.filteredItems.set(null);
-    });
-
     effect((onCleanup) => {
       const gridInstance = this.grid()?.instance;
-      this.filteredItems.set(null);
-      this.lastFilterJson = '';
       if (!gridInstance) {
         return;
       }
 
-      const onContentReady = () => {
-        const combinedFilter = gridInstance.getCombinedFilter();
-        const filterJson = combinedFilter ? JSON.stringify(combinedFilter) : '';
+      const onOptionChanged = (e: { fullName: string }) => {
+        const isSort = e.fullName.includes('.sortOrder') || e.fullName.includes('.sortIndex');
+        const isPageIndex = e.fullName === 'paging.pageIndex';
 
-        if (filterJson === this.lastFilterJson) {
-          return;
-        }
-        this.lastFilterJson = filterJson;
-
-        if (combinedFilter) {
-          gridInstance
-            .getDataSource()
-            .store()
-            .load({ filter: combinedFilter })
-            .then((items) => this.filteredItems.set(items as T[]));
-        } else {
-          this.filteredItems.set(null);
+        if (isSort || isPageIndex) {
+          const expected = this.currentPage() - 1;
+          if (gridInstance.pageIndex() !== expected) {
+            gridInstance.pageIndex(expected);
+          }
         }
       };
 
-      gridInstance.on('contentReady', onContentReady);
-      onCleanup(() => gridInstance.off('contentReady', onContentReady));
+      gridInstance.on('optionChanged', onOptionChanged);
+      onCleanup(() => gridInstance.off('optionChanged', onOptionChanged));
     });
   }
 
