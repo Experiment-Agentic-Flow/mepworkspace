@@ -72,7 +72,7 @@ describe('AlternateComponent', () => {
       component.alternateWbsTypeIds = [wbsHierarchy.id];
       fixture.detectChanges();
 
-      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
+      const spy = jest.spyOn(component.alternateTypeIdsChanged, 'emit');
 
       component.selectedWbsHierarchyIdChanged("hierId2");
 
@@ -86,7 +86,7 @@ describe('AlternateComponent', () => {
       component.alternateWbsTypeIds = [wbsHierarchy.id];
       fixture.detectChanges();
 
-      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
+      const spy = jest.spyOn(component.alternateTypeIdsChanged, 'emit');
 
       component.selectedWbsHierarchyIdChanged("hierId1");
 
@@ -100,7 +100,7 @@ describe('AlternateComponent', () => {
       component.alternateWbsTypeIds = [wbsHierarchy.id];
       fixture.detectChanges();
 
-      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
+      const spy = jest.spyOn(component.alternateTypeIdsChanged, 'emit');
 
       component.selectedWbsHierarchyIdChanged("");
 
@@ -145,7 +145,7 @@ describe('AlternateComponent', () => {
 
   describe('anAlternateIsSelected', () => {
     it("should return false when no hierarchy is selected", () => {
-      expect(component.anAlternateIsSelected).toBeFalse();
+      expect(component.anAlternateIsSelected).toBe(false);
     });
 
     it("should return true when a hierarchy is selected", () => {
@@ -153,13 +153,13 @@ describe('AlternateComponent', () => {
       component.wbsHierarchies = [wbsHierarchy];
       component.alternateWbsTypeIds = [wbsHierarchy.id];
 
-      expect(component.anAlternateIsSelected).toBeTrue();
+      expect(component.anAlternateIsSelected).toBe(true);
     });
   });
 
   describe('onItemsChecked', () => {
     it("should emit activationChanged with the checked items when onItemsChecked is called", () => {
-      const spy = spyOn(component.activationChanged, 'emit');
+      const spy = jest.spyOn(component.activationChanged, 'emit');
       const checkedItems = [{id: 'hierId1', checked: true}];
 
       component.onItemsChecked(checkedItems);
@@ -176,7 +176,7 @@ describe('AlternateComponent', () => {
       component.alternateWbsTypeIds = [wbsHierarchy.id];
       fixture.detectChanges();
 
-      const spy = spyOn(component.openWbsItems, 'emit');
+      const spy = jest.spyOn(component.openWbsItems, 'emit');
       component.editTable();
 
       expect(spy).toHaveBeenCalledWith({wbsTypeId: wbsHierarchy.id, caller: 'alternate'});
@@ -190,7 +190,7 @@ describe('AlternateComponent', () => {
       component.wbsHierarchies = estimate.wbsHierarchies.getAll();
       fixture.detectChanges();
 
-      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
+      const spy = jest.spyOn(component.alternateTypeIdsChanged, 'emit');
       component.changeTable();
 
       component.closeChangeTableModal(wbsHierarchy.id);

@@ -2,12 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { of } from 'rxjs';
-import { catchError, exhaustMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { from, merge, of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest } from './bulkedit.models';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
+import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 
 @Injectable()
 export class BulkEditEffects {
@@ -15,6 +16,7 @@ export class BulkEditEffects {
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
   private webViewService = inject(WebViewService);
+  private extraInfoProviderService = inject(BulkEditExtraInfoProviderService);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -36,9 +38,12 @@ export class BulkEditEffects {
        * Remark: switchMap is the opposite of exhaustMap
        */
       switchMap((action) =>
-        this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
-          map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
-          catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'cable' })),
+          this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
+            map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
+            catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
+          )
         )
       )
     )
@@ -135,9 +140,12 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkProtectiveDevices),
       switchMap((action) =>
-        this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
-          map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
-          catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'pd' })),
+          this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
+            map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+            catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+          )
         )
       )
     )
@@ -230,14 +238,26 @@ export class BulkEditEffects {
     )
   );
 
-  
+  waitForExtraInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.waitForExtraInfo),
+      tap((action) => {
+        this.extraInfoProviderService.requestExtraInfo(action.discriminator);
+      })
+    ),
+    { dispatch: false }
+  );
+
   getBulkLoads$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkLoads),
       switchMap((action) =>
-        this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
-          map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
-          catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+            map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
+            catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
+          )
         )
       )
     )
@@ -270,6 +290,47 @@ export class BulkEditEffects {
             of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
           )
         );
+      })
+    )
+  );
+
+  updateExtraInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.updateExtraInfo),
+      withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
+      switchMap(([action, extraInfo]) => {        
+        let columns = action.ExtraInfo.Columns ?? [];
+        console.log('Columns length:', columns.length);
+        if(!columns || columns.length === 0) {
+          console.log('No columns found in action payload, falling back to extraInfo from state');
+          columns = extraInfo?.Columns as BulkEditExtraColumnInfo[] ?? []; 
+        }
+        const customColumns: CustomColumn[] = columns.map(col => ({
+          colId: col.Name,
+          dataField: col.Name,
+          caption: col.Caption,
+          visibleIndex: col.ColumnIndex,
+          width: col.Width,
+          allowSorting: true,
+          allowFiltering: true,
+        }));
+
+        const columnValues: Record<string, Record<string, any>> = {};
+        columns
+          .filter(col => col.Name != null && col.Values != null)
+          .forEach(col => {
+            Object.entries(col.Values!).forEach(([key, value]) => {
+              if (!columnValues[key]) {
+                columnValues[key] = {};
+              }
+              columnValues[key][col.Name!] = value;
+            });
+          });
+
+        return from([
+          BulkEditActions.updateExtraColumns({ Columns: customColumns }),
+          BulkEditActions.updateExtraColumnsValues({ values: columnValues }),
+        ]);
       })
     )
   );

@@ -198,7 +198,7 @@ describe('ItemExplorerComponent', () => {
     });
 
     it('should set estimateItem properties and mark imageUploaded as false when downloadImage succeeds', () => {
-      spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(of(<any>{byteLength: 0}) as any);
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').mockReturnValue(of(<any>{byteLength: 0}) as any);
       const estItem = new EstimateItem(estimate, '1');
       estItem.imageId = '2';
 
@@ -212,8 +212,8 @@ describe('ItemExplorerComponent', () => {
     });
 
     it('should set imageUploaded to false and show snackbar when downloadImage returns an error', () => {
-      spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error') as any);
-      const showSnackbarSpy = spyOn(component, 'showSnackbar');
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').mockReturnValue(throwError('error') as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
       const estItem = new EstimateItem(estimate, '1');
       estItem.imageId = '2';
 
@@ -291,8 +291,8 @@ describe('ItemExplorerComponent', () => {
       costItem.costType = new CostType('1', '3', 'name', 'code');
       costItem.costType.code = 'code';
 
-      spyOnProperty(component.itemRow, 'costItems').and.returnValue([costItem] as any);
-      const costItemUpdatedSpy = spyOn(component.itemRow, 'costItemUpdated').and.callThrough();
+      jest.spyOn(component.itemRow, 'costItems', 'get').mockReturnValue([costItem] as any);
+      const costItemUpdatedSpy = jest.spyOn(component.itemRow, 'costItemUpdated');
 
       component.grandCostItemFieldChanged(component.itemRow, { costItemsByCode: { code: { someField: 'val' } } });
 
@@ -301,7 +301,7 @@ describe('ItemExplorerComponent', () => {
     });
 
     it('should set itemHasChanged and call itemUpdated when non-costItemsByCode values are provided', () => {
-      const itemUpdatedSpy = spyOn(component.itemRow, 'itemUpdated');
+      const itemUpdatedSpy = jest.spyOn(component.itemRow, 'itemUpdated');
 
       component.grandCostItemFieldChanged(component.itemRow, { wbses: { costItem } });
 
@@ -317,7 +317,7 @@ describe('ItemExplorerComponent', () => {
       costItem.costType.code = 'code';
       costItem.conversionAdjusted = 65;
 
-      const itemUpdatedSpy = spyOn(component.itemRow, 'itemUpdated');
+      const itemUpdatedSpy = jest.spyOn(component.itemRow, 'itemUpdated');
 
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'conversionAdjusted',
@@ -334,7 +334,7 @@ describe('ItemExplorerComponent', () => {
       costItem.costType = new CostType('1', '3', 'name', 'code');
       costItem.costType.code = 'code';
 
-      const costItemUpdatedSpy = spyOn(component.itemRow, 'costItemUpdated').and.callThrough();
+      const costItemUpdatedSpy = jest.spyOn(component.itemRow, 'costItemUpdated');
 
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'costItemsByCode',
@@ -350,7 +350,7 @@ describe('ItemExplorerComponent', () => {
       costItem.costType = new CostType('1', '3', 'name', 'code');
       costItem.costType.code = 'code';
 
-      const costItemUpdatedSpy = spyOn(component.itemRow, 'costItemUpdated').and.callThrough();
+      const costItemUpdatedSpy = jest.spyOn(component.itemRow, 'costItemUpdated');
 
       component.costItemFieldChanged(component.itemRow, costItem, {
         fieldName: 'flags',
@@ -386,7 +386,7 @@ describe('ItemExplorerComponent', () => {
 
   describe('onClose', () => {
     it('should emit undefined when itemHasChanged is false', () => {
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       component.itemHasChanged = false;
       component.onClose();
       expect(spy).toHaveBeenCalledWith(undefined);
@@ -394,7 +394,7 @@ describe('ItemExplorerComponent', () => {
     });
 
     it('should emit estimateItem when itemHasChanged is true', () => {
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       const estimateItem = new EstimateItem('3', '3');
       component.itemHasChanged = true;
       component.onClose(estimateItem);
@@ -405,7 +405,7 @@ describe('ItemExplorerComponent', () => {
 
   describe('collapseWbsLists', () => {
     it('should emit next value when collapseWbsLists is called', () => {
-      const spy = spyOn(component.collapseChildWbsLists, 'next');
+      const spy = jest.spyOn(component.collapseChildWbsLists, 'next');
       component.collapseWbsLists('');
       expect(spy).toHaveBeenCalledWith(1);
     });
@@ -414,7 +414,7 @@ describe('ItemExplorerComponent', () => {
   describe('fileBrowse', () => {
     it('should browse file', () => {
       const event = { stopImmediatePropagation: () => {} } as MouseEvent;
-      const spy = spyOn(event, 'stopImmediatePropagation');
+      const spy = jest.spyOn(event, 'stopImmediatePropagation');
       component.fileBrowse(event);
       expect(spy).toHaveBeenCalled();
 
@@ -435,7 +435,7 @@ describe('ItemExplorerComponent', () => {
     it('should upload file and set imageId when a valid file with acceptable name length is provided', () => {
       component.setFile({ target: {} });
 
-      spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(of("1234") as any);
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').mockReturnValue(of("1234") as any);
       component.file = 'file';
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 
@@ -445,7 +445,7 @@ describe('ItemExplorerComponent', () => {
 
       const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
 
-      const spy = spyOn(component.close, 'emit');
+      const spy = jest.spyOn(component.close, 'emit');
       component.setFile({ target: { files: file1 } });
       expect(component.file).toBe(null);
       expect(component.showSnackbar).toBeTruthy();
@@ -454,7 +454,7 @@ describe('ItemExplorerComponent', () => {
     });
 
     it('should set errorCode and clear file when upload fails', () => {
-      spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').mockReturnValue(throwError('error') as any);
       component.file = 'file';
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
 

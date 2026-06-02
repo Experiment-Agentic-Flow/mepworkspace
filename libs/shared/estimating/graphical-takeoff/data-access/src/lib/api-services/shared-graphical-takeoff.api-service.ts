@@ -6,7 +6,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   ExportDrawingOptions,
-  OcrSearchHighlight,
+  TextSearchHighlight,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -21,7 +21,7 @@ import {
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
-import { OcrSearchHighlightService } from '../services/ocr-search-highlight.service';
+import { TextSearchHighlightService } from '../services/text-search-highlight.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
 
@@ -125,9 +125,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
-  readonly ocrSearchHighlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights;
+  readonly textSearchHighlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights;
 
-  readonly activeOcrHighlightIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex;
+  readonly activeTextHighlightIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -135,7 +135,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
     private selectionRectangleService: SelectionRectangleService,
-    private ocrSearchHighlightService: OcrSearchHighlightService,
+    // Injected to trigger instantiation — its internal effect() draws text-search highlights on the canvas.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    private textSearchHighlightService: TextSearchHighlightService,
     private drawingCompareManager: DrawingCompareManager
   ) {}
 
@@ -268,12 +270,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.closeSearchText();
   }
 
-  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
-    this.sharedGraphicalTakeoffFacade.highlightOcrSearchResults(highlights, activeIndex);
+  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
+    this.sharedGraphicalTakeoffFacade.highlightTextSearchResults(highlights, activeIndex);
   }
 
-  clearOcrSearchHighlights(): void {
-    this.sharedGraphicalTakeoffFacade.clearOcrSearchHighlights();
+  clearTextSearchHighlights(): void {
+    this.sharedGraphicalTakeoffFacade.clearTextSearchHighlights();
   }
 
   removeOverlayImage(): void {

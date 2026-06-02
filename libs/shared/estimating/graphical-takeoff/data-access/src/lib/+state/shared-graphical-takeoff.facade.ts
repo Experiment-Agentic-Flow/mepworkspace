@@ -16,7 +16,7 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
-  OcrSearchHighlight,
+  TextSearchHighlight,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -232,9 +232,9 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly isSearchTextVisible = signal<boolean>(false);
 
-  readonly ocrSearchHighlights = signal<OcrSearchHighlight[]>([]);
+  readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
 
-  readonly activeOcrHighlightIndex = signal<number>(-1);
+  readonly activeTextHighlightIndex = signal<number>(-1);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -303,7 +303,7 @@ export class SharedGraphicalTakeoffFacade {
 
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
 
-    if (runInfo?.isNew) {
+    if (runInfo) {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
@@ -779,13 +779,13 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
-    this.ocrSearchHighlights.set(highlights);
-    this.activeOcrHighlightIndex.set(activeIndex);
+  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
+    this.textSearchHighlights.set(highlights);
+    this.activeTextHighlightIndex.set(activeIndex);
   }
 
-  clearOcrSearchHighlights(): void {
-    this.ocrSearchHighlights.set([]);
-    this.activeOcrHighlightIndex.set(-1);
+  clearTextSearchHighlights(): void {
+    this.textSearchHighlights.set([]);
+    this.activeTextHighlightIndex.set(-1);
   }
 }

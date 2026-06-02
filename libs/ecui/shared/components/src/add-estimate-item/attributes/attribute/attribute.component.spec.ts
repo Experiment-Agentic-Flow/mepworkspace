@@ -237,7 +237,7 @@ describe('AttributeComponent', () => {
     setupComponent();
     const elem = document.createElement("div");
     elem.appendChild(document.createElement('div'));
-    spyOn(document, 'getElementById').and.returnValue(elem as any);
+    jest.spyOn(document, 'getElementById').mockReturnValue(elem as any);
 
     fixture.detectChanges();
   });
@@ -339,7 +339,7 @@ describe('AttributeComponent', () => {
       let element = document.createElement("div");
       element.id = component.attribute.wbsHierarchy.name + 'FilterText';
       document.body.append(element);
-      spyOn(element, 'focus').and.callThrough();
+      jest.spyOn(element, 'focus');
 
       component.clickWbs(1);
       component.setSelectedTakeoffItems(takeoffItems);
@@ -372,7 +372,7 @@ describe('AttributeComponent', () => {
       let element = document.createElement("div");
       element.id = component.attribute.wbsHierarchy.name + 'FilterText';
       document.body.append(element);
-      spyOn(element, 'focus').and.callThrough();
+      jest.spyOn(element, 'focus');
       component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
 
@@ -380,7 +380,7 @@ describe('AttributeComponent', () => {
       expect(component.attribute.drilledWbsItems.length).toBe(0);
       expect(component.filterText).toBe('');
       expect(component.breadcrumbs.length).toBe(0);
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
       expect(component.attribute.wbsItemsList.length).toBe(3);
     });
 
@@ -391,7 +391,7 @@ describe('AttributeComponent', () => {
       expect(component.attribute.wbsItemsList.length).toBe(2);
       expect(component.attribute.wbsItemsList[0].code).toBe('W11');
       expect(component.attribute.wbsItemsList[1].code).toBe('W12');
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
       expect(component.filterText).toBe('');
     });
 
@@ -402,9 +402,9 @@ describe('AttributeComponent', () => {
       component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      expect(component.dropdownVisible).toBeFalse();
+      expect(component.dropdownVisible).toBe(false);
       expect(component.filterText).toBe('W11 WBS 11');
-      expect(component.attribute.expanded).toBeFalse();
+      expect(component.attribute.expanded).toBe(false);
     });
 
     it('should stay at bottom level and update filterText when clicking a different bottom-level item', () => {
@@ -456,7 +456,7 @@ describe('AttributeComponent', () => {
       expect(component.attribute.drilledWbsItems.length).toBe(0);
       expect(component.attribute.wbsItemsList.length).toBe(3); // back to all top-level items
       expect(component.filterText).toBe('');
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
     });
 
     it('should click second level breadcrumb in three level wbs', () => {
@@ -471,7 +471,7 @@ describe('AttributeComponent', () => {
       expect(component.breadcrumbs.length).toBe(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.filterText).toBe('');
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
 
       const takeoffItems: AddEstimateTakeoffItem[] = [];
       const takeoffItem = new AddEstimateTakeoffItem();
@@ -503,8 +503,8 @@ describe('AttributeComponent', () => {
 
   describe('clickTitle', () => {
     it('should expand and collapse attribute and emit respective events when title is clicked', () => {
-      const expandSpy = spyOn(component.expandAttributeEvent, 'emit');
-      const collapseSpy = spyOn(component.collapseAttributeEvent, 'emit');
+      const expandSpy = jest.spyOn(component.expandAttributeEvent, 'emit');
+      const collapseSpy = jest.spyOn(component.collapseAttributeEvent, 'emit');
 
       component.clickTitle();
 
@@ -526,10 +526,10 @@ describe('AttributeComponent', () => {
 
   describe('removeAttribute', () => {
     it('should emit removeAttributeEvent with hierarchy id and call preventDefault and stopPropagation when called', () => {
-      let spy = spyOn(component.removeAttributeEvent, 'emit');
+      let spy = jest.spyOn(component.removeAttributeEvent, 'emit');
       let event = {
-        preventDefault: jasmine.createSpy('preventDefault'),
-        stopPropagation: jasmine.createSpy('stopPropagation')
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn()
       } as unknown as MouseEvent;
       component.removeAttribute(event);
       expect(spy).toHaveBeenCalledWith(component.attribute.wbsHierarchy.id);
@@ -540,7 +540,7 @@ describe('AttributeComponent', () => {
 
   describe('keyUpTrashcan', () => {
     it('should emit removeAttributeEvent when Enter or Space key is pressed but not for other keys', () => {
-      const spy = spyOn(component.removeAttributeEvent, 'emit');
+      const spy = jest.spyOn(component.removeAttributeEvent, 'emit');
 
       const deleteEvent = { key: KeyboardEventKey.Delete } as KeyboardEvent;
       component.keyUpTrashcan(deleteEvent);
@@ -577,17 +577,17 @@ describe('AttributeComponent', () => {
 
   describe('keyUpDropdownExpandCollapse', () => {
     it('should toggle dropdown visibility when Space or Enter key is pressed but not for other keys', () => {
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
       const deleteEvent = { key: KeyboardEventKey.Delete } as KeyboardEvent;
       component.keyUpDropdownExpandCollapse(deleteEvent);
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
 
       const spaceEvent = { key: KeyboardEventKey.Space } as KeyboardEvent;
       component.keyUpDropdownExpandCollapse(spaceEvent);
-      expect(component.dropdownVisible).toBeFalse();
+      expect(component.dropdownVisible).toBe(false);
 
       component.keyUpDropdownExpandCollapse(spaceEvent);
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
     });
   });
 
@@ -596,17 +596,17 @@ describe('AttributeComponent', () => {
       component.dropdownVisible = false;
       let event = { key: KeyboardEventKey.Shift, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.onKeyUpTextEdit(event);
-      expect(component.dropdownVisible).toBeFalse();
+      expect(component.dropdownVisible).toBe(false);
 
       event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.onKeyUpTextEdit(event);
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
 
       component.dropdownVisible = false;
       component.filterText = 'W1';
       event = { key: 'a', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.onKeyUpTextEdit(event);
-      expect(component.dropdownVisible).toBeTrue();
+      expect(component.dropdownVisible).toBe(true);
       expect(component.attribute.wbsItemsList.length).toBe(1);
       expect(component.attribute.wbsItemsList[0].code).toBe('W1');
     });

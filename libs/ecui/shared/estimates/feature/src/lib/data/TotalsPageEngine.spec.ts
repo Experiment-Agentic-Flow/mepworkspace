@@ -13,7 +13,7 @@ describe('TotalsPageEngine', () => {
 
   beforeEach(() => {
     engine = new TotalsPageEngine();
-    expect(engine.isCalculating).toBeFalse();
+    expect(engine.isCalculating).toBe(false);
 
     const markup0 = new TotalsPageItem(eid, '0');
     markup0.type = TotalsPageItemType.NetCosts;
@@ -77,10 +77,10 @@ describe('TotalsPageEngine', () => {
   describe('start', () => {
     it('should calculate gross totals and rows when markup types include percent, margin, per hour, and lump sum', (done: DoneFn) => {
       engine.start();
-      expect(engine.isCalculating).toBeTrue();
+      expect(engine.isCalculating).toBe(true);
 
       engine.done$.subscribe(() => {
-        expect(engine.isCalculating).toBeFalse();
+        expect(engine.isCalculating).toBe(false);
         expect(engine.gross.length).toBe(6); // one entry per totals page item
         expect(engine.gross[5].length).toBe(1); // one item
         expect(engine.gross[5][0].length).toBe(1); // one cost type

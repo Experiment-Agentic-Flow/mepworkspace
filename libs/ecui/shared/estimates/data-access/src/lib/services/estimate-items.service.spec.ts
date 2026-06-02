@@ -53,6 +53,7 @@ describe('EstimateItemService', () => {
 
   afterEach(() => {
     httpTestingController.verify(); // Verify that no unmatched requests are outstanding
+    jest.restoreAllMocks();
   })
 
   describe('service creation', () => {
@@ -67,7 +68,7 @@ describe('EstimateItemService', () => {
 
     it('should set Accept-Language header from localStorage when languageId is set', () => {
       const customLanguageId = 'fr-FR';
-      spyOn(localStorage, 'getItem').and.callFake((key) => key === 'languageId' ? customLanguageId : null);
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => key === 'languageId' ? customLanguageId : null);
 
       service.getByEstimateId(estimateId).subscribe();
 
@@ -181,9 +182,9 @@ describe('EstimateItemService', () => {
       expect(results.filter(item => item.id.startsWith('page1-')).length).toBe(pageSize);
       expect(results.filter(item => item.id.startsWith('page2-')).length).toBe(pageSize);
       expect(results.filter(item => item.id.startsWith('page3-')).length).toBe(totalItems - (pageSize * 2));
-      expect(results.some(item => item.id.startsWith('page1-'))).toBeTrue();
-      expect(results.some(item => item.id.startsWith('page2-'))).toBeTrue();
-      expect(results.some(item => item.id.startsWith('page3-'))).toBeTrue();
+      expect(results.some(item => item.id.startsWith('page1-'))).toBe(true);
+      expect(results.some(item => item.id.startsWith('page2-'))).toBe(true);
+      expect(results.some(item => item.id.startsWith('page3-'))).toBe(true);
     });
 
     it('should limit concurrent page requests when concurrencyLimit is set', (done: DoneFn) => {
@@ -243,7 +244,7 @@ describe('EstimateItemService', () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should return items only from non-empty pages when a page response contains empty items array', () => {
@@ -270,7 +271,7 @@ describe('EstimateItemService', () => {
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
-      expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+      expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
     });
 
     it('should return empty array when page response has undefined items property', () => {

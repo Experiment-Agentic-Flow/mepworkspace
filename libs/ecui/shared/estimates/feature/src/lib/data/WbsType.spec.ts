@@ -158,28 +158,28 @@ describe('WbsType', () => {
       const wbsType = recs[0];
 
       wbsType.wbsItemsHaveCodes = true;
-      expect(wbsType.wbsItemsHaveCodes).toBeTrue();
+      expect(wbsType.wbsItemsHaveCodes).toBe(true);
 
       wbsType.wbsItemsHaveCodes = false;
-      expect(wbsType.wbsItemsHaveCodes).toBeFalse();
+      expect(wbsType.wbsItemsHaveCodes).toBe(false);
 
       wbsType.codeIsKey = true;
-      expect(wbsType.codeIsKey).toBeTrue();
+      expect(wbsType.codeIsKey).toBe(true);
 
       wbsType.codeIsKey = false;
-      expect(wbsType.codeIsKey).toBeFalse();
+      expect(wbsType.codeIsKey).toBe(false);
 
       wbsType.nameIsKey = true;
-      expect(wbsType.nameIsKey).toBeTrue();
+      expect(wbsType.nameIsKey).toBe(true);
 
       wbsType.nameIsKey = false;
-      expect(wbsType.nameIsKey).toBeFalse();
+      expect(wbsType.nameIsKey).toBe(false);
 
       wbsType.isKeyType = true;
-      expect(wbsType.isKeyType).toBeTrue();
+      expect(wbsType.isKeyType).toBe(true);
 
       wbsType.isKeyType = false;
-      expect(wbsType.isKeyType).toBeFalse();
+      expect(wbsType.isKeyType).toBe(false);
     });
 
     it('should expose simple properties when populated', () => { // COVERAGE_ONLY
