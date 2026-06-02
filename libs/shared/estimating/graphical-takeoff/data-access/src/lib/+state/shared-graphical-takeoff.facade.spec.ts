@@ -859,13 +859,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
       // Arrange
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.isSearchTextVisible.set(true);
-      jest.spyOn(subject, 'clearOcrSearchHighlights');
+      jest.spyOn(subject, 'clearTextSearchHighlights');
 
       // Act
       subject.closeSearchText();
 
       // Assert
-      expect(subject.clearOcrSearchHighlights).toHaveBeenCalled();
+      expect(subject.clearTextSearchHighlights).toHaveBeenCalled();
       expect(subject.isSearchTextVisible()).toBe(false);
     });
 
@@ -873,13 +873,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
       // Arrange
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.isSearchTextVisible.set(false);
-      jest.spyOn(subject, 'clearOcrSearchHighlights');
+      jest.spyOn(subject, 'clearTextSearchHighlights');
 
       // Act
       subject.closeSearchText();
 
       // Assert
-      expect(subject.clearOcrSearchHighlights).not.toHaveBeenCalled();
+      expect(subject.clearTextSearchHighlights).not.toHaveBeenCalled();
       expect(subject.isSearchTextVisible()).toBe(false);
     });
   });
