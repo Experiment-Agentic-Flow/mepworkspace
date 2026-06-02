@@ -6,12 +6,7 @@ import { FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
-export class Breadcrumb {
-  text: string;
-  wbsItem: WbsItem;
-  level: number;
-}
+import { Breadcrumb } from './breadcrumb';
 
 @Component({
   selector: 'wbs-attribute',

@@ -298,6 +298,14 @@ export class ImportItemsEffects {
             });
           },
           abortSignal: signal,
+          metadata: {
+            ...(file.name.toLowerCase().endsWith('.csv')
+              ? {
+                  source: 'Csv',
+                  database: file.name.slice(0, file.name.lastIndexOf('.'))
+                }
+              : {}),
+          },
         })
         .then(() => {
           observer.next({ success: true });

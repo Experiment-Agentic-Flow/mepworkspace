@@ -1,3 +1,27 @@
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+  };
+});
+
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -9,8 +33,22 @@ import { ProjectEditorIntegrationsComponent } from './project-editor-integration
 describe('ProjectEditorIntegrationsComponent', () => {
   let component: ProjectEditorIntegrationsComponent;
   let fixture: ComponentFixture<ProjectEditorIntegrationsComponent>;
+  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'loading$' | 'updateProjectSuccess$' | 'getTCProjects'>;
+  let sharedProjectsFacadeMock: Pick<SharedProjectsFacade, 'allUserProjects$' | 'loadCustomerProjects'>;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+    projectsFacadeMock = {
+      tcProjects$: of([]),
+      loading$: of(false),
+      updateProjectSuccess$: of({ project: null } as any),
+      getTCProjects: jest.fn(),
+    };
+    sharedProjectsFacadeMock = {
+      allUserProjects$: of([]),
+      loadCustomerProjects: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         ProjectEditorIntegrationsComponent,
@@ -22,18 +60,11 @@ describe('ProjectEditorIntegrationsComponent', () => {
       providers: [
         {
           provide: FabuiProjectsFacade,
-          useValue: {
-            tcProjects$: of([]),
-            updateProjectSuccess$: of({ project: null } as any),
-            getTCProjects: jest.fn(),
-          },
+          useValue: projectsFacadeMock,
         },
         {
           provide: SharedProjectsFacade,
-          useValue: {
-            allUserProjects$: of([]),
-            loadCustomerProjects: jest.fn(),
-          },
+          useValue: sharedProjectsFacadeMock,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],

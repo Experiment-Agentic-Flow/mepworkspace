@@ -253,7 +253,7 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.updateModelVersionField),
       concatMap((_action) => {
-        return this.modelsService.updateModelVersion(_action.request).pipe(
+        return this.modelsService.updateModelVersionField(_action.request).pipe(
           map((isSuccess) => {
             if (isSuccess) {
               return ModelsActions.updateModelFieldSuccess({

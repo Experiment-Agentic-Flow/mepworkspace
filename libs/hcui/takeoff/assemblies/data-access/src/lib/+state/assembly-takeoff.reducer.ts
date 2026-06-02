@@ -9,6 +9,7 @@ import {
   AssemblyChangeTracking,
   AssemblyItem,
   SpecializedStageItem,
+  StageHeader,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -24,7 +25,11 @@ import {
   trackComponentRemoved,
   trackHeaderUpdated,
 } from '@hcworkspace/hcui/takeoff/assemblies/util';
+import { Guid } from 'guid-typescript';
 export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
+
+/** Map of StageHeader arrays keyed by AssemblyCategory */
+type StageHeadersMap = Record<string, StageHeader[]>;
 
 export interface AssemblyTakeoffState {
   contentCatalog: string;
@@ -32,6 +37,9 @@ export interface AssemblyTakeoffState {
   assemblyCategory: AssemblyCategory | undefined;
   specializedAssemblyDescription: string | undefined;
   specializedItems: SpecializedStageItem[];
+  stageHeaders: StageHeadersMap;
+  selectedStageHeaderKey: string | undefined;
+  selectedStageItem: SpecializedStageItem | undefined;
   assemblyItems: AssemblyItem[] | undefined;
   previewItems: AssemblyItem[];
   previewTotalPrice: number;
@@ -53,6 +61,9 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCategory: undefined,
   specializedAssemblyDescription: undefined,
   specializedItems: [],
+  selectedStageHeaderKey: undefined,
+  stageHeaders: {},
+  selectedStageItem: undefined,
   assemblyItems: undefined,
   previewItems: [],
   previewTotalPrice: undefined,
@@ -79,6 +90,8 @@ export const assemblyTakeoffReducer = createReducer(
     contentCatalog: action.catalog,
     isExistingAssembly: false,
     specializedItems: [],
+    stageHeaders: {},
+    assemblyItems: [],
     previewItems: [],
     previewTotalPrice: 0,
     previewTotalLabor: 0,
@@ -124,8 +137,16 @@ export const assemblyTakeoffReducer = createReducer(
       laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
     })),
   })),
+  on(AssemblyAction.assemblyCategoryChanged, (state, action) => ({
+    ...state,
+    assemblyCategory: action.category,
+  })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
-    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
+    // Guard: In stage context the core measure component re-emits stale base assembly values.
+    // This cannot be solved at effect level alone because reducers run synchronously before effects,
+    // so the state would be corrupted before any effect can react.
+    if (state.selectedStageItem) return state;
+    const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
 
     return {
       ...state,
@@ -149,7 +170,11 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyAction.assemblyLengthChanged, (state, action) => {
-    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
+    // Guard: In stage context the core measure component re-emits stale base assembly values.
+    // This cannot be solved at effect level alone because reducers run synchronously before effects,
+    // so the state would be corrupted before any effect can react.
+    if (state.selectedStageItem) return state;
+    const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
 
     return {
       ...state,
@@ -192,11 +217,12 @@ export const assemblyTakeoffReducer = createReducer(
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     item.quantity = action.count;
+    const header = findSelectedStageHeader(state);
     item.totalQuantity = calculateAssemblyItemTotalQuantity(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      state.assemblyParallelRuns
+      header ? header.runsToFill : state.assemblyParallelRuns
     );
     item.quantityManuallyChanged = true;
 
@@ -219,11 +245,12 @@ export const assemblyTakeoffReducer = createReducer(
     item.frequencyManuallyChanged = true;
 
     if (item.calculationBase === CalculationBaseType.Count || item.calculationBase === CalculationBaseType.Length) {
+      const header = findSelectedStageHeader(state);
       item.totalQuantity = calculateAssemblyItemTotalQuantity(
         item,
         state.assemblyCount,
         state.assemblyLength,
-        state.assemblyParallelRuns
+        header ? header.runsToFill : state.assemblyParallelRuns
       );
     }
 
@@ -250,30 +277,36 @@ export const assemblyTakeoffReducer = createReducer(
       item.frequencyManuallyChanged = false;
     }
 
+    const header = findSelectedStageHeader(state);
     item.totalQuantity = calculateAssemblyItemTotalQuantity(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      state.assemblyParallelRuns
+      header ? header.runsToFill : state.assemblyParallelRuns
     );
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
       lineItemId: item.assemblyItemId,
       calculationBaseType: action.calculationBase,
     });
+    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
     return {
       ...state,
       assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
-      assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
+      assemblyType: newAssemblyType,
       isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+      stageHeaders: state.selectedStageHeaderKey
+        ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { assemblyType: newAssemblyType })
+        : state.stageHeaders,
     };
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     let addedItems: AssemblyItem[] = cloneDeep(action.item);
     let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
+    const header = findSelectedStageHeader(state);
     addedItems.forEach((item) => {
       item.calculationBase = getCalculationBase(item);
       alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
@@ -290,7 +323,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItem,
         state.assemblyCount,
         state.assemblyLength,
-        state.assemblyParallelRuns
+        header ? header.runsToFill : state.assemblyParallelRuns
       );
 
       items.unshift(assemblyItem);
@@ -315,11 +348,12 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
 
+    const header = findSelectedStageHeader(state);
     assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
       assemblyItem,
       state.assemblyCount,
       state.assemblyLength,
-      state.assemblyParallelRuns
+      header ? header.runsToFill : state.assemblyParallelRuns
     );
     items.unshift(assemblyItem);
 
@@ -351,14 +385,168 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     specializedAssemblyDescription: action.description,
   })),
-  on(AssemblyAction.assemblyItemsAddedToPreview, (state) => ({
+  on(AssemblyAction.specializedStageItemSelected, (state, action) => {
+    return {
+      ...state,
+      selectedStageItem: action.item,
+      assemblyItems: [],
+      selectedStageHeaderKey: undefined,
+    };
+  }),
+  on(AssemblyAction.specializedStageItemDetailsLoaded, (state, action) => {
+    if (!state.selectedStageItem) return state;
+    const items = action.items.map((item) => ({
+      ...item,
+      totalQuantity: calculateAssemblyItemTotalQuantity(item, 0, 0, state.assemblyParallelRuns),
+      priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+      laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+    }));
+    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
+    const selectedStageItem = state.selectedStageItem;
+    const header = createStageHeader(
+      {
+        ...state,
+        assemblyCount: undefined,
+        assemblyLength: undefined,
+        assemblyType: newAssemblyType,
+      },
+      selectedStageItem.category,
+      selectedStageItem.id,
+      selectedStageItem.description,
+      true
+    );
+    return {
+      ...state,
+      assemblyItems: items,
+      assemblyType: newAssemblyType,
+      isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+      assemblyCount: undefined,
+      assemblyLength: undefined,
+      selectedStageHeaderKey: header?.headerKey,
+      stageHeaders: {
+        ...state.stageHeaders,
+        [selectedStageItem.category]: [...(state.stageHeaders[selectedStageItem.category] ?? []), header],
+      },
+    };
+  }),
+  on(AssemblyAction.specializedStageItemDetailsLoadFailure, (state) => ({
     ...state,
-    previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+    assemblyItems: [],
   })),
-  on(AssemblyAction.previewPriceAndLaborCalculated, (state, action) => ({
+  // Stage-specific (for accessories/wiring stage detail)
+  on(AssemblyAction.stageCountChanged, (state, { count }) => {
+    if (!state.selectedStageItem) return state;
+    const header = findSelectedStageHeader(state);
+    return {
+      ...state,
+      assemblyCount: count,
+      stageHeaders: state.selectedStageHeaderKey
+        ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { count })
+        : state.stageHeaders,
+      assemblyItems: state.assemblyItems.map((item) => {
+        if (item.calculationBase !== CalculationBaseType.Count) {
+          return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+        }
+        return {
+          ...item,
+          totalQuantity: calculateAssemblyItemTotalQuantity(item, count, header.length ?? 0, header.runsToFill),
+        };
+      }),
+    };
+  }),
+  on(AssemblyAction.stageLengthChanged, (state, { length }) => {
+    const header = findSelectedStageHeader(state);
+    return {
+      ...state,
+      assemblyLength: length,
+      stageHeaders: state.selectedStageHeaderKey
+        ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { length })
+        : state.stageHeaders,
+      assemblyItems: state.assemblyItems.map((item) => {
+        if (item.calculationBase !== CalculationBaseType.Length) {
+          return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+        }
+        return {
+          ...item,
+          totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count ?? 0, length, header.runsToFill),
+        };
+      }),
+    };
+  }),
+  on(AssemblyAction.stageRunsToFillChanged, (state, { runsToFill }) => {
+    const header = findSelectedStageHeader(state);
+    const updatedHeaders = state.selectedStageHeaderKey
+      ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { runsToFill })
+      : state.stageHeaders;
+    return {
+      ...state,
+      stageHeaders: updatedHeaders,
+      assemblyItems: state.assemblyItems.map((item) => ({
+        ...item,
+        totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count, header.length, runsToFill),
+      })),
+    };
+  }),
+  on(AssemblyAction.stageItemAddedToPreview, (state, action) => {
+    // If in stage context (selectedStageHeaderKey exists), mark the header as committed.
+    // Otherwise (base assembly Add), create a new committed header.
+    let updatedHeaders = state.stageHeaders;
+    if (state.selectedStageHeaderKey) {
+      updatedHeaders = updateStageHeader(updatedHeaders, state.selectedStageHeaderKey, { isEditing: false });
+    } else {
+      const category = state.assemblyCategory ?? AssemblyCategory.SpecializedBase;
+      const header = createStageHeader(
+        state,
+        category,
+        action.itemId,
+        state.specializedAssemblyDescription,
+        false,
+        action.totalPrice ?? 0,
+        action.totalLabor ?? 0
+      );
+      updatedHeaders = {
+        ...updatedHeaders,
+        [category]: [...(updatedHeaders[category] ?? []), header],
+      };
+    }
+
+    //Calculate preview total price and labor by summing the totals of all stage headers committed and in preview
+    const allHeaders = Object.values(updatedHeaders).flat();
+    const previewTotalPrice = allHeaders.reduce((sum, h) => sum + h.totalPrice, 0);
+    const previewTotalLabor = allHeaders.reduce((sum, h) => sum + h.totalLabor, 0);
+
+    return {
+      ...state,
+      previewItems: cloneDeep(state.previewItems.concat(state.assemblyItems)),
+      assemblyItems: [],
+      assemblyCount: undefined,
+      assemblyLength: undefined,
+      selectedStageItem: undefined,
+      selectedStageHeaderKey: undefined,
+      stageHeaders: updatedHeaders,
+      previewTotalPrice,
+      previewTotalLabor,
+    };
+  }),
+  on(AssemblyAction.stagePriceAndLaborCalculated, (state, action) => ({
     ...state,
-    previewTotalPrice: action.totalPrice,
-    previewTotalLabor: action.totalLabor,
+    stageHeaders: state.selectedStageHeaderKey
+      ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, {
+          totalPrice: action.totalPrice,
+          totalLabor: action.totalLabor,
+        })
+      : state.stageHeaders,
+  })),
+  on(AssemblyAction.specializedStageItemDeselected, (state) => ({
+    ...state,
+    selectedStageItem: undefined,
+    assemblyCount: undefined,
+    assemblyLength: undefined,
+    assemblyItems: [],
+    stageHeaders: state.selectedStageHeaderKey
+      ? removeStageHeader(state.stageHeaders, state.selectedStageHeaderKey)
+      : state.stageHeaders,
+    selectedStageHeaderKey: undefined,
   })),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { description: action.description });
@@ -434,4 +622,62 @@ const calculateAssemblyItemTotalQuantity = (
 
   // Preserve existing behavior for legacy items that do not expose a calculation base.
   return item.totalQuantity ?? 0;
+};
+
+/** Create a new StageHeader with a unique key */
+const createStageHeader = (
+  state: AssemblyTakeoffState,
+  category: AssemblyCategory,
+  headerId: string,
+  description: string,
+  isEditing: boolean,
+  totalPrice = 0,
+  totalLabor = 0
+): StageHeader => ({
+  headerKey: Guid.create().toString(),
+  assemblyHeaderId: headerId,
+  description,
+  count: state.assemblyCount ?? 0,
+  length: state.assemblyLength ?? 0,
+  runsToFill: state.assemblyParallelRuns,
+  category,
+  assemblyType: state.assemblyType,
+  totalPrice,
+  totalLabor,
+  isEditing,
+});
+
+/** Update a specific header in the stageHeaders map by its headerKey */
+const updateStageHeader = (
+  stageHeaders: StageHeadersMap,
+  headerKey: string,
+  updates: Partial<StageHeader>
+): StageHeadersMap => {
+  const result: StageHeadersMap = {};
+  for (const [category, headers] of Object.entries(stageHeaders)) {
+    result[category] = headers.map((h) => (h.headerKey === headerKey ? { ...h, ...updates } : h));
+  }
+  return result;
+};
+
+/** Remove a header from the stageHeaders map by its headerKey */
+const removeStageHeader = (stageHeaders: StageHeadersMap, headerKey: string): StageHeadersMap => {
+  const result: StageHeadersMap = {};
+  for (const [category, headers] of Object.entries(stageHeaders)) {
+    const filtered = headers.filter((h) => h.headerKey !== headerKey);
+    if (filtered.length > 0) {
+      result[category] = filtered;
+    }
+  }
+  return result;
+};
+
+/** Find the selected stage header */
+const findSelectedStageHeader = (state: AssemblyTakeoffState): StageHeader | undefined => {
+  if (!state.selectedStageHeaderKey) return undefined;
+  for (const headers of Object.values(state.stageHeaders)) {
+    const found = headers.find((h) => h.headerKey === state.selectedStageHeaderKey);
+    if (found) return found;
+  }
+  return undefined;
 };

@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -34,6 +34,7 @@ describe(ListManagerComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ListManagerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -53,21 +54,23 @@ describe(ListManagerComponent.name, () => {
   });
 
   describe('clickList1', () => {
-    it('should set selectedItemList1 when clicked', () => {
+    it('should set selectedItemList1 to given index when item in list1 is clicked', () => {
       component.clickList1(1);
       expect(component.selectedItemList1).toBe(1);
+      expect(component.selectedItemList2).toBe(0); // list2 selection unaffected
     });
   });
 
   describe('clickList2', () => {
-    it('should set selectedItemList2 when clicked', () => {
+    it('should set selectedItemList2 to given index when item in list2 is clicked', () => {
       component.clickList2(1);
       expect(component.selectedItemList2).toBe(1);
+      expect(component.selectedItemList1).toBe(0); // list1 selection unaffected
     });
   });
 
   describe('onKeyDown', () => {
-    it('should focus list1 when key "1" is pressed', () => {
+    it('should focus list1 when key "1" is pressed on the container', () => {
       const list1 = fixture.nativeElement.querySelector("#list-manager-list1");
       let spy = jest.spyOn(list1, 'focus');
 
@@ -79,7 +82,7 @@ describe(ListManagerComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should focus list2 when key "2" is pressed', () => {
+    it('should focus list2 when key "2" is pressed on the container', () => {
       const list2 = fixture.nativeElement.querySelector("#list-manager-list2");
       let spy = jest.spyOn(list2, 'focus');
 
@@ -105,7 +108,7 @@ describe(ListManagerComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should handle Enter, Arrow keys with ctrl, Delete and navigation on list1', () => {
+    it('should assign, move, and remove items when Enter/Arrow/Delete keys are pressed on list1', () => {
       setupLists();
       component.selectedItemList1 = 0;
       component.selectedItemList2 = 0;
@@ -119,26 +122,26 @@ describe(ListManagerComponent.name, () => {
       event = new KeyboardEvent('keydown', {key: 'ArrowDown', ctrlKey: true});
       list1.dispatchEvent(event);
       fixture.detectChanges();
-      expect(component.mappedItems[0]).toBeFalsy;
+      expect(component.mappedItems[0][component.keyPath]).toBe("description");
       expect(component.mappedItems[1][component.keyPath]).toBe("one");
 
       event = new KeyboardEvent('keydown', {key: 'ArrowDown', ctrlKey: true});
       list1.dispatchEvent(event);
       fixture.detectChanges();
-      expect(component.mappedItems[0]).toBeFalsy; //no change because already at the bottom
+      expect(component.mappedItems[0][component.keyPath]).toBe("description"); //no change because already at the bottom
       expect(component.mappedItems[1][component.keyPath]).toBe("one"); //no change because already at the bottom
 
       event = new KeyboardEvent('keydown', {key: 'ArrowUp', ctrlKey: true});
       list1.dispatchEvent(event);
       fixture.detectChanges();
       expect(component.mappedItems[0][component.keyPath]).toBe("one");
-      expect(component.mappedItems[1]).toBeFalsy;
+      expect(component.mappedItems[1][component.keyPath]).toBe("description");
 
       event = new KeyboardEvent('keydown', {key: 'ArrowUp', ctrlKey: true});
       list1.dispatchEvent(event);
       fixture.detectChanges();
       expect(component.mappedItems[0][component.keyPath]).toBe("one"); //no change because already at the top
-      expect(component.mappedItems[1]).toBeFalsy; //no change because already at the top
+      expect(component.mappedItems[1][component.keyPath]).toBe("description"); //no change because already at the top
 
       event = new KeyboardEvent('keydown', {key: 'ArrowDown'});
       list1.dispatchEvent(event);
@@ -163,16 +166,18 @@ describe(ListManagerComponent.name, () => {
   });
 
   describe('onKeyUpList1', () => {
-    it('should handle Enter key up on list1', () => {
+    it('should suppress default event behavior and not modify state when Enter key is released on list1', () => {
       setupLists();
       component.selectedItemList1 = 0;
       component.selectedItemList2 = 0;
 
       const list1 = fixture.nativeElement.querySelector("#list-manager-list1");
-      const event = new KeyboardEvent('keyup', {key: 'Enter'});
+      const event = new KeyboardEvent('keyup', {key: 'Enter', bubbles: true, cancelable: true});
       list1.dispatchEvent(event);
       fixture.detectChanges();
+      // mappedItems state must remain unchanged — keyup Enter only suppresses the event
       expect(component.mappedItems[0][component.keyPath]).toBe("code");
+      expect(component.mappedItems.length).toBe(2);
 
       const eventz = new KeyboardEvent('keyup', {key: 'z'});
       list1.dispatchEvent(eventz);
@@ -193,7 +198,7 @@ describe(ListManagerComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should handle Enter and Arrow navigation on list2', () => {
+    it('should assign item from available list and navigate when Enter/Arrow keys are pressed on list2', () => {
       setupLists();
       component.selectedItemList1 = 0;
       component.selectedItemList2 = 0;
@@ -235,16 +240,18 @@ describe(ListManagerComponent.name, () => {
   });
 
   describe('onKeyUpList2', () => {
-    it('should handle Enter key up on list2', () => {
+    it('should suppress default event behavior and not modify state when Enter key is released on list2', () => {
       setupLists();
       component.selectedItemList1 = 0;
       component.selectedItemList2 = 0;
 
       const list2 = fixture.nativeElement.querySelector("#list-manager-list2");
-      const event = new KeyboardEvent('keyup', {key: 'Enter'});
+      const event = new KeyboardEvent('keyup', {key: 'Enter', bubbles: true, cancelable: true});
       list2.dispatchEvent(event);
       fixture.detectChanges();
+      // mappedItems and availableItems must remain unchanged — keyup Enter only suppresses the event
       expect(component.mappedItems[0][component.keyPath]).toBe("code");
+      expect(component.availableItems.length).toBe(3);
 
       const eventz = new KeyboardEvent('keyup', {key: 'z'});
       list2.dispatchEvent(eventz);
@@ -253,7 +260,7 @@ describe(ListManagerComponent.name, () => {
   });
 
   describe('doubleClickList2', () => {
-    it('should handle double click on list2 then list1', () => {
+    it('should assign item and auto-advance list1 selection when double-clicking list2, and remove item when double-clicking list1', () => {
       setupLists();
       component.selectedItemList1 = 0;
       component.selectedItemList2 = 0;
@@ -264,6 +271,7 @@ describe(ListManagerComponent.name, () => {
       item.dispatchEvent(event);
       fixture.detectChanges();
       expect(component.mappedItems[0][component.keyPath]).toBe("one");
+      expect(component.selectedItemList1).toBe(1); // auto-advanced to next row
 
       component.selectedItemList1 = 0;
       item = fixture.nativeElement.querySelector("#list-manager-list1-item1");
@@ -275,22 +283,34 @@ describe(ListManagerComponent.name, () => {
   });
 
   describe('onAssign', () => {
-    it('should assign and remove buttons', waitForAsync(() => {
+    it('should assign available item to mapped list, update available items, and emit validateMappedItems when onAssign is called', () => {
       setupLists();
       component.selectedItemList1 = 1;
       component.selectedItemList2 = 0;
 
       const spy = jest.spyOn(component.validateMappedItems, "emit");
       component.onAssign();
-      expect(component.mappedItems[0][component.keyPath]).toBe("code");
+
+      expect(component.mappedItems[1][component.keyPath]).toBe("one");
       expect(component.availableItems.length).toBe(2);
       expect(component.availableItems[0][component.keyPath]).toBe("two");
-      expect(spy).toHaveBeenCalled();
+      expect(component.availableItems[1][component.keyPath]).toBe("three");
+      expect(spy).toHaveBeenCalledWith(component.mappedItems);
       fixture.detectChanges();
+    });
+  });
+
+  describe('onRemove', () => {
+    it('should clear the mapped item and restore it to available items when onRemove is called', () => {
+      setupLists();
+      component.selectedItemList1 = 1;
+      component.selectedItemList2 = 0;
 
       component.onRemove();
+
       expect(component.mappedItems[1][component.keyPath]).toBeFalsy();
       expect(component.availableItems.length).toBe(3);
-    }));
+    });
   });
+
 });

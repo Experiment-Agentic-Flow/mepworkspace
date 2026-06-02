@@ -4,6 +4,13 @@
   height: 100%;
 }
 
+// Hide focus overlay during container resize (e.g. as-split panel drag).
+// Uses opacity:0 so the element stays in layout and DevExtreme can reposition it.
+:host ::ng-deep .mep-grid--container-resizing .dx-datagrid-focus-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
 // The row-selector column (showRowSelector: true) renders a div.dx-template-wrapper
 // that inherits a white background from dx-datagrid-overrides. Making it transparent
 // lets the parent td's background show through — including hover and selection states.

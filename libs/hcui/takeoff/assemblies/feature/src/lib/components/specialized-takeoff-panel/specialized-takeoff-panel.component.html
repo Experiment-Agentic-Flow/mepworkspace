@@ -22,6 +22,7 @@
                   [collapsible]="true"
                   [dataSource]="takeoffStages()"
                   [selectedIndex]="selectedStageIndex"
+                  (onSelectionChanged)="onStageChanged($event?.addedItems?.[0]?.key)"
                 >
                   <div *dxTemplate="let item of 'title'">
                     {{ item.title }}

@@ -425,9 +425,22 @@ describe('FileGenerationEffects', () => {
       });
     });
 
-    it('should dispatch downloadFileFailure when file type is not pdf', (done) => {
-      const fileBlob = new Blob(['test content'], { type: 'text/plain' });
+    it('should dispatch downloadFileSuccess and call saveAs', (done) => {
+      const fileBlob = new Blob(['test content'], { type: 'application/octet-stream' });
       fileGenerationService.getFileStream.mockReturnValue(of(fileBlob));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
+        expect(saveAs).toHaveBeenCalledWith(fileBlob, fileName);
+        expect(action).toEqual(FileGenerationActions.downloadFileSuccess());
+        done();
+      });
+    });
+
+    it('should dispatch downloadFileFailure when service returns empty blob', (done) => {
+      fileGenerationService.getFileStream.mockReturnValue(of(null));
 
       actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
 
@@ -435,7 +448,7 @@ describe('FileGenerationEffects', () => {
         expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
         expect(saveAs).not.toHaveBeenCalled();
         expect(action).toEqual(
-          FileGenerationActions.downloadFileFailure({ error: 'Unexpected file type: text/plain' })
+          FileGenerationActions.downloadFileFailure({ error: `File blob is empty for export ID: ${exportId}` })
         );
         done();
       });
