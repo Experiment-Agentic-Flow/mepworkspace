@@ -28,6 +28,7 @@ import { SchedulesFacade } from './schedules.facade';
 import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -52,6 +53,7 @@ export class SchedulesEffects {
     protected store: Store<SchedulesPartialState>,
     private estimatesApi: EstimatesApi,
     private schedulesFacade: SchedulesFacade,
+    private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -175,7 +177,7 @@ export class SchedulesEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description})
+                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId})
                 ]
           }));
           
@@ -277,7 +279,7 @@ export class SchedulesEffects {
               map((assemblies) =>
                 SchedulesActions.loadSchedulesSuccess({
                   schedules: loadedLists.map((list) => ({
-                    id: Guid.create().toString(),
+                    id: list.id,
                     drawingId: '',
                     designations: assemblies
                       .filter((assembly) => assembly.listId === list.id && !!assembly.key)
@@ -317,6 +319,21 @@ export class SchedulesEffects {
         const isDuplicate = existsInContentLists || existsInAiSchedules;
         const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
         return SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: this.schedulesFacade.currentSchedule().id, drawingId: action.requestId});
+      })
+    )
+  );
+
+  listDeletedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.listDeletedSuccess),
+      map((action) => {
+        if (this.schedulesFacade.schedulesLoaded()) {
+          return SchedulesActions.deleteLoadedScheduleSuccess({ listId: action.listId });
+        }
+        const listCategories = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()
+              ? [['Estimating:Schedules'], ['Estimating:Designations']]
+              : [['Estimating:Schedules']];
+        return SchedulesActions.loadSchedules({ estimateId: this.estimatesApi.selectedEstimateId(), listCategories: listCategories });
       })
     )
   );

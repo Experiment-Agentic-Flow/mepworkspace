@@ -190,31 +190,35 @@ const schedulesReducer = createReducer(
     };
   }),
 
-  on(SchedulesActions.createAiDesignationsSuccess, SchedulesActions.createAiDesignationsFailed, (state, action) => {
+  on(SchedulesActions.createAiDesignationsSuccess, (state, action) => {
     const foundSchedule = state.aiSchedulesPending.find((schedule) => schedule.name === action.description);
 
     if (!foundSchedule) {
       return state;
     }
 
-    const updatedSchedule = {
-      ...foundSchedule,
-      status:
-        action.type === SchedulesActions.createAiDesignationsSuccess.type
-          ? AIScheduleStatus.success
-          : AIScheduleStatus.failure,
-    };
-
-    const loadedSchedules =
-      updatedSchedule.status === AIScheduleStatus.success
-        ? [...state.loadedSchedules, updatedSchedule]
-        : [...state.loadedSchedules];
+    const updatedSchedule = { ...foundSchedule, id: action.listId, status: AIScheduleStatus.success };
 
     return {
       ...state,
       aiSchedulesCreated: [...state.aiSchedulesCreated, updatedSchedule],
       showAISchedulesPreviewPanel: false,
-      loadedSchedules: loadedSchedules,
+      loadedSchedules: [...state.loadedSchedules, updatedSchedule],
+    };
+  }),
+  on(SchedulesActions.createAiDesignationsFailed, (state, action) => {
+    const foundSchedule = state.aiSchedulesPending.find((schedule) => schedule.name === action.description);
+
+    if (!foundSchedule) {
+      return state;
+    }
+
+    const updatedSchedule = { ...foundSchedule, status: AIScheduleStatus.failure };
+
+    return {
+      ...state,
+      aiSchedulesCreated: [...state.aiSchedulesCreated, updatedSchedule],
+      showAISchedulesPreviewPanel: false,
     };
   }),
   on(SchedulesActions.loadSchedulesFailed, (state) => {
@@ -247,6 +251,12 @@ const schedulesReducer = createReducer(
     return {
       ...state,
       aiSchedulesPending: [],
+    };
+  }),
+  on(SchedulesActions.deleteLoadedScheduleSuccess, (state, action) => {
+    return {
+      ...state,
+      loadedSchedules: state.loadedSchedules.filter((schedule) => schedule.id !== action.listId),
     };
   })
 );

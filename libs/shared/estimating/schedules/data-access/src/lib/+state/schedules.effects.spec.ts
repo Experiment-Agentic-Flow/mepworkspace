@@ -27,6 +27,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesFacade } from './schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
 import * as SchedulesActions from './schedules.actions';
 
@@ -56,6 +57,7 @@ describe('SchedulesEffects', () => {
   let toastService: MepToastService;
   let estimatesApi: EstimatesApi;
   let schedulesFacade: SchedulesFacade;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   const aiDesignationsSagaHub = {
     hubName: 'updateAssemblyHub',
@@ -80,6 +82,10 @@ describe('SchedulesEffects', () => {
 
     schedulesService = MockService(SchedulesService);
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiTakeoffDesignations: signal(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -100,6 +106,7 @@ describe('SchedulesEffects', () => {
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: SchedulesFacade, useValue: schedulesFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useFactory: () => sharedGraphicalTakeoffFeatures },
       ],
     });
   });
@@ -285,7 +292,8 @@ describe('SchedulesEffects', () => {
         }}),
         AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
           drawingId: 'Test_1234',
-          description: 'AI Generated List'
+          description: 'AI Generated List',
+          listId: 'list-5678',
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -1345,6 +1353,25 @@ describe('SchedulesEffects', () => {
       expect(emits).toEqual([SchedulesActions.loadSchedulesSuccess({ schedules: [] })]);
     });
 
+    it('should set schedule id to the content list id when mapping loaded lists', () => {
+      // Arrange
+      const loadedLists = [{ id: 'list-abc', description: 'My Schedule' }];
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
+      actions$ = of(
+        SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
+        success
+      );
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[0].schedules[0].id).toBe('list-abc');
+    });
+
     it('should not emit when loadingInProgress is false', () => {
       // Arrange
       schedulesFacade.loadingInProgress = signal(false);
@@ -1365,6 +1392,61 @@ describe('SchedulesEffects', () => {
 
       // Assert
       expect(emits).toEqual([]);
+    });
+  });
+
+  describe('listDeletedSuccess$', () => {
+    it('should dispatch deleteLoadedScheduleSuccess when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesFacade.schedulesLoaded = signal(true);
+      actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.listDeletedSuccess$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits).toEqual([SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'list-123' })]);
+    });
+
+    it('should dispatch loadSchedules with Schedules only when schedulesLoaded is false and aiTakeoffDesignations is false', () => {
+      // Arrange
+      schedulesFacade.schedulesLoaded = signal(false);
+      estimatesApi.selectedEstimateId = signal('est-999');
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(false);
+      actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.listDeletedSuccess$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits).toEqual([
+        SchedulesActions.loadSchedules({ estimateId: 'est-999', listCategories: [['Estimating:Schedules']] }),
+      ]);
+    });
+
+    it('should dispatch loadSchedules with Schedules and Designations when schedulesLoaded is false and aiTakeoffDesignations is true', () => {
+      // Arrange
+      schedulesFacade.schedulesLoaded = signal(false);
+      estimatesApi.selectedEstimateId = signal('est-999');
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(true);
+      actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.listDeletedSuccess$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits).toEqual([
+        SchedulesActions.loadSchedules({
+          estimateId: 'est-999',
+          listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
+        }),
+      ]);
     });
   });
 
