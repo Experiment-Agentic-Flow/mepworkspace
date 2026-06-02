@@ -76,18 +76,16 @@ describe('TopazComponentContentProvider', () => {
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+        jest.spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').mockReturnValue({ componentProp: 'value' } as any);
 
         const searchService = TestBed.inject(DiscoverySearchService);
-        spyOn(searchService, 'getItemDetails')
-          .withArgs('id-1')
-          .and.returnValue(of(<DiscoveryItemResponse>{}));
+        jest.spyOn(searchService, 'getItemDetails')
+          .mockReturnValue(of(<DiscoveryItemResponse>{}));
 
         const estimatesApi = TestBed.inject(EstimatesApi);
         estimatesApi.laborUnits$ = of(LaborUnits.NECANormal);
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{}, LaborUnits.NECANormal)
-          .and.returnValue(<DiscoveryItem>{
+        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .mockReturnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
             itemDescription: 'item-description-1',
@@ -106,7 +104,7 @@ describe('TopazComponentContentProvider', () => {
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
             catalogNumber: 'catalog-number-1',
             itemDescription: 'item-description-1',
@@ -131,17 +129,15 @@ describe('TopazComponentContentProvider', () => {
       const laborUnits = LaborUnits[key];
       it(`should get labor hours according to selected labor unit ${laborUnits}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+        jest.spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').mockReturnValue({ componentProp: 'value' } as any);
 
         const searchService = TestBed.inject(DiscoverySearchService);
-        spyOn(searchService, 'getItemDetails')
-          .withArgs('id-1')
-          .and.returnValue(of(<DiscoveryItemResponse>{}));
+        jest.spyOn(searchService, 'getItemDetails')
+          .mockReturnValue(of(<DiscoveryItemResponse>{}));
         const estimatesApi = TestBed.inject(EstimatesApi);
         estimatesApi.laborUnits$ = of(laborUnits);
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{}, laborUnits)
-          .and.returnValue(<DiscoveryItem>{
+        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .mockReturnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
             itemDescription: 'item-description-1',
@@ -160,7 +156,7 @@ describe('TopazComponentContentProvider', () => {
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(jasmine.objectContaining({
+        expect(item).toEqual(expect.objectContaining({
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',

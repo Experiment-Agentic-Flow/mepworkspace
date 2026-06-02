@@ -25,7 +25,6 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
     estimateApi.selectedEstimate$ = of({
       id: '1111',
     } as Estimate);
-    spyOnAllFunctions(estimateApi);
     estimateApi.laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
 
     trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
@@ -59,7 +58,7 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
     subject.getContentDetails(assemblyId).subscribe((result) => {
       expect(assembliesContentProvider.getContentDetails).toHaveBeenCalledWith(assemblyId);
@@ -73,15 +72,12 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
+    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(Promise.resolve([]));
 
     subject.getContentDetails('id-1').subscribe(() => {
-      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
-        children,
-        LaborUnits.NECADifficult
-      );
+      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([[children, LaborUnits.NECADifficult]]);
       done();
     });
   });
@@ -93,11 +89,11 @@ describe('TrimbleLibraryWorkbenchAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
+    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockRejectedValue(new Error());
 
-    const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
+    const promiseSpy = jest.spyOn(Promise, 'reject');
 
     subject.getContentDetails('id-1').subscribe({
       error: (error) => {
