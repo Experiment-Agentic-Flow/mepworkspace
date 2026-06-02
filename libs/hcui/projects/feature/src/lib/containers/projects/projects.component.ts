@@ -10,7 +10,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { featureScopeName } from '../../transloco.scope';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -31,7 +31,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,
-    private hcuiEstimatesFacade: HcuiEstimatesFacade,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
     private router: Router,
     private route: ActivatedRoute
   ) {
@@ -50,7 +50,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.hcuiEstimatesFacade.estimatesForProjectStatus$
+    this.hcuiEstimatesApi.estimatesForProjectStatus$
       .pipe(
         filter(
           (status): status is HcuiProjectStatus =>
@@ -64,7 +64,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         this.isDataLoaded = true;
       });
 
-    this.hcuiEstimatesFacade.clearSelectedEstimate();
+    this.hcuiEstimatesApi.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
   }
 

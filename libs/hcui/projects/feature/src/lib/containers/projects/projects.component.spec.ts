@@ -15,10 +15,8 @@ import {
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MockService } from 'ng-mocks';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
 
 describe('ProjectsComponent', () => {
@@ -58,7 +56,7 @@ describe('ProjectsComponent', () => {
       },
     };
 
-    const estimatesFacadeStub = <any>{
+    const estimatesApiStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       clearSelectedEstimate: jest.fn(),
     };
@@ -92,7 +90,7 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesApi, useFactory: () => estimatesApiStub },
         { provide: Router, useFactory: () => router },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         provideZoneChangeDetection()
@@ -136,13 +134,13 @@ describe('ProjectsComponent', () => {
     });
 
     it('should clear the selected estimate', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      jest.spyOn(estimatesFacade, 'clearSelectedEstimate');
+      const estimatesApi = TestBed.inject(HcuiEstimatesApi);
+      jest.spyOn(estimatesApi, 'clearSelectedEstimate');
 
       fixture.detectChanges();
       component.ngOnInit();
 
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
+      expect(estimatesApi.clearSelectedEstimate).toHaveBeenCalled();
     });
 
     it('should set user data', () => {
@@ -184,8 +182,8 @@ describe('ProjectsComponent', () => {
 
   describe('delete estimates for project is successful', () => {
     it('should set isDataLoaded to true if component is done loading', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
+        const estimatesApi = TestBed.inject(HcuiEstimatesApi);
+        estimatesApi.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1234569');
 
