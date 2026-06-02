@@ -27,7 +27,7 @@ describe('SplitWindowButtonComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       isSearchTextVisible: signal(false),
-      clearOcrSearchHighlights: jest.fn(),
+      clearTextSearchHighlights: jest.fn(),
       toggleSearchText: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffApi);
@@ -112,19 +112,19 @@ describe('SplitWindowButtonComponent', () => {
 
       component.combinePrimaryDrawingWindow();
 
-      expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
       expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call clearOcrSearchHighlights or toggleSearchText when search is not visible', () => {
+    it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible', () => {
       sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
       initComponent();
       component.isPrimaryDrawingDetached = true;
 
       component.combinePrimaryDrawingWindow();
 
-      expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalledTimes(1);
     });

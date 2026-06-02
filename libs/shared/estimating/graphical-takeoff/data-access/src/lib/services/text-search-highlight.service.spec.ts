@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { MockService } from 'ng-mocks';
-import { OcrSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
-import { OcrSearchHighlightService } from './ocr-search-highlight.service';
+import { TextSearchHighlightService } from './text-search-highlight.service';
 
 const MOCK_IMAGE = {
   angle: 0,
@@ -21,27 +21,27 @@ const MOCK_IMAGE = {
   originY: 'top',
 } as unknown as fabric.Image;
 
-const MOCK_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 200, 160, 220], pageNumber: 1 };
-const MOCK_HIGHLIGHT_2: OcrSearchHighlight = { boundingBox: [300, 400, 380, 420], pageNumber: 1 };
+const MOCK_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 200, 160, 220], pageNumber: 1 };
+const MOCK_HIGHLIGHT_2: TextSearchHighlight = { boundingBox: [300, 400, 380, 420], pageNumber: 1 };
 
-describe('OcrSearchHighlightService', () => {
-  let service: OcrSearchHighlightService;
-  let ocrSearchHighlightsSignal: WritableSignal<OcrSearchHighlight[]>;
-  let activeOcrHighlightIndexSignal: WritableSignal<number>;
+describe('TextSearchHighlightService', () => {
+  let service: TextSearchHighlightService;
+  let textSearchHighlightsSignal: WritableSignal<TextSearchHighlight[]>;
+  let activeTextHighlightIndexSignal: WritableSignal<number>;
   let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
-  let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromOcrCoords'>>;
+  let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromTextSearchCoords'>>;
 
   beforeEach(() => {
-    ocrSearchHighlightsSignal = signal<OcrSearchHighlight[]>([]);
-    activeOcrHighlightIndexSignal = signal<number>(-1);
+    textSearchHighlightsSignal = signal<TextSearchHighlight[]>([]);
+    activeTextHighlightIndexSignal = signal<number>(-1);
 
     mockFacade = {
-      ocrSearchHighlights: ocrSearchHighlightsSignal,
-      activeOcrHighlightIndex: activeOcrHighlightIndexSignal,
+      textSearchHighlights: textSearchHighlightsSignal,
+      activeTextHighlightIndex: activeTextHighlightIndexSignal,
     };
 
     mockCalculate = MockService(Calculate, {
-      getCanvasCoordsFromOcrCoords: jest.fn().mockImplementation((x: number, y: number) => ({ x, y })),
+      getCanvasCoordsFromTextSearchCoords: jest.fn().mockImplementation((x: number, y: number) => ({ x, y })),
     }) as any;
 
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
@@ -59,13 +59,13 @@ describe('OcrSearchHighlightService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        OcrSearchHighlightService,
+        TextSearchHighlightService,
         { provide: SharedGraphicalTakeoffFacade, useValue: mockFacade },
         { provide: Calculate, useValue: mockCalculate },
       ],
     });
 
-    service = TestBed.inject(OcrSearchHighlightService);
+    service = TestBed.inject(TextSearchHighlightService);
   });
 
   it('should be created', () => {
@@ -74,7 +74,7 @@ describe('OcrSearchHighlightService', () => {
 
   describe('applyHighlights (via signal effect)', () => {
     it('should not add rects when highlights array is empty', () => {
-      ocrSearchHighlightsSignal.set([]);
+      textSearchHighlightsSignal.set([]);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.backgroundCanvas.add).not.toHaveBeenCalled();
@@ -82,7 +82,7 @@ describe('OcrSearchHighlightService', () => {
 
     it('should not add rects when backgroundCanvas has no backgroundImage', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = null;
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.backgroundCanvas.add).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe('OcrSearchHighlightService', () => {
 
     it('should not add rects when backgroundCanvas is undefined', () => {
       ActiveCanvas.backgroundCanvas = undefined;
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
       // no crash and no add call
@@ -98,7 +98,7 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should add a rect to backgroundCanvas for each highlight', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT, MOCK_HIGHLIGHT_2]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT, MOCK_HIGHLIGHT_2]);
       TestBed.flushEffects();
 
       const objects = ActiveCanvas.backgroundCanvas.getObjects();
@@ -107,8 +107,8 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should use yellow fill for inactive highlights', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      activeOcrHighlightIndexSignal.set(-1);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(-1);
       TestBed.flushEffects();
 
       const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
@@ -116,8 +116,8 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should use orange fill for the active highlight', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT, MOCK_HIGHLIGHT_2]);
-      activeOcrHighlightIndexSignal.set(1);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT, MOCK_HIGHLIGHT_2]);
+      activeTextHighlightIndexSignal.set(1);
       TestBed.flushEffects();
 
       const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any[];
@@ -126,7 +126,7 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should set globalCompositeOperation to multiply on each rect', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
       const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
@@ -134,7 +134,7 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should set groupType to ocrSearchHighlight on each rect', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
       const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
@@ -142,17 +142,17 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should call requestRenderAll on backgroundCanvas after adding rects', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.backgroundCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should remove previous highlights before drawing new ones', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT_2]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT_2]);
       TestBed.flushEffects();
 
       const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
@@ -160,10 +160,10 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should clear all highlights when highlights signal is set to empty', () => {
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
 
-      ocrSearchHighlightsSignal.set([]);
+      textSearchHighlightsSignal.set([]);
       TestBed.flushEffects();
 
       const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
@@ -179,12 +179,12 @@ describe('OcrSearchHighlightService', () => {
     });
 
     it('should call absolutePan centered on the active highlight', () => {
-      // identity mock: getCanvasCoordsFromOcrCoords(x, y) = {x, y}
+      // identity mock: getCanvasCoordsFromTextSearchCoords(x, y) = {x, y}
       // MOCK_HIGHLIGHT = [100, 200, 160, 220] → tl={100,200}, br={160,220}
       // centerX=130, centerY=210, zoom=1, width=800, height=600
       // panPoint = {130*1 - 800/2, 210*1 - 600/2} = {-270, -90}
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      activeOcrHighlightIndexSignal.set(0);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: -90 }));
@@ -192,8 +192,8 @@ describe('OcrSearchHighlightService', () => {
 
     it('should not call absolutePan when activeIndex is -1', () => {
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      activeOcrHighlightIndexSignal.set(-1);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(-1);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
@@ -202,8 +202,8 @@ describe('OcrSearchHighlightService', () => {
     it('should account for zoom level when calculating the pan point', () => {
       // zoom=2: panPoint = {130*2 - 800/2, 210*2 - 600/2} = {-140, 120}
       (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(2);
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      activeOcrHighlightIndexSignal.set(0);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -140, y: 120 }));
@@ -213,7 +213,7 @@ describe('OcrSearchHighlightService', () => {
       // NEARBY_HIGHLIGHT center Y = (205+225)/2 = 215 (identity mock)
       // MOCK_HIGHLIGHT center Y = (200+220)/2 = 210
       // screenDist = |215 - 210| * zoom(1) = 5 < threshold(600*0.1=60) → skip
-      const NEARBY_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
       // Same content on both calls to simulate component recreating the array with .map()
       const makeHighlights = () => [
         { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
@@ -221,14 +221,14 @@ describe('OcrSearchHighlightService', () => {
       ];
 
       // First: navigate to index 0 (no previous → pan happens)
-      ocrSearchHighlightsSignal.set(makeHighlights());
-      activeOcrHighlightIndexSignal.set(0);
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
 
       // Navigate to index 1 — new array instance but same content (same bounding boxes) → skip pan
-      ocrSearchHighlightsSignal.set(makeHighlights());
-      activeOcrHighlightIndexSignal.set(1);
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(1);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
@@ -238,19 +238,19 @@ describe('OcrSearchHighlightService', () => {
       // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
       // MOCK_HIGHLIGHT center Y = 210
       // screenDist = |910 - 210| * 1 = 700 > threshold(60) → pan
-      const FAR_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 900, 160, 920], pageNumber: 1 };
+      const FAR_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 900, 160, 920], pageNumber: 1 };
       const makeHighlights = () => [
         { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
         { boundingBox: [100, 900, 160, 920] as [number,number,number,number], pageNumber: 1 },
       ];
 
-      ocrSearchHighlightsSignal.set(makeHighlights());
-      activeOcrHighlightIndexSignal.set(0);
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
 
-      ocrSearchHighlightsSignal.set(makeHighlights());
-      activeOcrHighlightIndexSignal.set(1);
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(1);
       TestBed.flushEffects();
 
       // FAR_HIGHLIGHT pan: centerX=130, centerY=910, zoom=1, w=800, h=600
@@ -260,15 +260,15 @@ describe('OcrSearchHighlightService', () => {
 
     it('should always pan when highlights content changes (new search)', () => {
       // Navigate within first search
-      ocrSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
-      activeOcrHighlightIndexSignal.set(0);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
 
       // New search — different content (different boundingBox) → always pan even if Y is close
-      const NEARBY_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
-      ocrSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
-      activeOcrHighlightIndexSignal.set(0);
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      textSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
 
       expect(ActiveCanvas.absolutePan).toHaveBeenCalled();
@@ -279,14 +279,14 @@ describe('OcrSearchHighlightService', () => {
       const highlights = () => [{ boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
                                 { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 }];
 
-      ocrSearchHighlightsSignal.set(highlights()); // first render with index 0
-      activeOcrHighlightIndexSignal.set(0);
+      textSearchHighlightsSignal.set(highlights()); // first render with index 0
+      activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
 
       // Navigate to index 1 — same content but new array object (as component does with .map())
-      ocrSearchHighlightsSignal.set(highlights()); // new array, same content
-      activeOcrHighlightIndexSignal.set(1);
+      textSearchHighlightsSignal.set(highlights()); // new array, same content
+      activeTextHighlightIndexSignal.set(1);
       TestBed.flushEffects();
 
       // centerY delta = |215 - 210| * zoom(1) = 5 < threshold(60) → skip

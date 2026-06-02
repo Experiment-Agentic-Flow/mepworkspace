@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditFacade, BulkEditGridOptions, DisplayableViewLoad, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import CustomStore from 'devextreme/data/custom_store';
@@ -10,6 +10,7 @@ import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -22,6 +23,7 @@ export class BulkEditLoadComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
+  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
@@ -29,6 +31,9 @@ export class BulkEditLoadComponent implements OnInit {
   bulkLoadsSignal = this.bulkEditFacade.bulkLoadsSignal;
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
+
+  private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
+  private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
   private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
 
@@ -119,11 +124,18 @@ export class BulkEditLoadComponent implements OnInit {
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
           ? (load.loadType?.installedInLocationWhichRequiresAfdd ?? null)
           : null,
+        // Spread extra column values for this load row (keyed by column name)
+        ...(this.extraColumnsValuesSignal()?.[load.id ?? ''] ?? {}),
       };
     })
   );
 
-  readonly gridOptions: BulkEditGridOptions = {
+  /**
+   * Converts extra columns from the store into grid column definitions.
+   */
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
+
+  private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
      paging: {
       enabled: true,
@@ -354,15 +366,30 @@ export class BulkEditLoadComponent implements OnInit {
     ],
   };
 
+  /**
+   * Final grid options that merge the static base columns with dynamic extra columns.
+   * Recomputed whenever extra columns change in the store.
+   */
+  readonly gridOptions = computed<BulkEditGridOptions>(() => {
+    const extraCols = this.extraGridColumns();
+    const allColumns = [...this.baseGridOptions.columns, ...extraCols];
+        return {
+      ...this.baseGridOptions,
+      columns: allColumns,
+    };
+  });
+
   constructor() {
     this.filterProvider.requestFilter('load');
+  
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
+    this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && filter !== undefined) {
-        this.loadBulkLoads();
-      }
+    if (this.projectId && this.filterProvider.shouldWaitForFilter && filter !== undefined && !this.isWaitingForFilterSignal()) {
+         this.loadBulkLoads();
+     }
     });
+
   }
 
   ngOnInit(): void {
