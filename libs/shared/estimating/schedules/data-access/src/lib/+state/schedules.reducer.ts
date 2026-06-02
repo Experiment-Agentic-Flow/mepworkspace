@@ -258,6 +258,15 @@ const schedulesReducer = createReducer(
       ...state,
       loadedSchedules: state.loadedSchedules.filter((schedule) => schedule.id !== action.listId),
     };
+  }),
+  on(SchedulesActions.deleteDesignationFromLoadedSchedule, (state, action) => {
+    return {
+      ...state,
+      loadedSchedules: state.loadedSchedules.map((schedule) => ({
+        ...schedule,
+        designations: schedule.designations.filter((designation) => designation.id !== action.assemblyId),
+      })),
+    };
   })
 );
 

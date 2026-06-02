@@ -27,8 +27,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SchedulesFacade } from './schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import * as SchedulesActions from './schedules.actions';
 
 describe('SchedulesEffects', () => {
@@ -57,7 +57,6 @@ describe('SchedulesEffects', () => {
   let toastService: MepToastService;
   let estimatesApi: EstimatesApi;
   let schedulesFacade: SchedulesFacade;
-  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   const aiDesignationsSagaHub = {
     hubName: 'updateAssemblyHub',
@@ -82,10 +81,6 @@ describe('SchedulesEffects', () => {
 
     schedulesService = MockService(SchedulesService);
 
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiTakeoffDesignations: signal(false),
-    });
-
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -106,7 +101,6 @@ describe('SchedulesEffects', () => {
         { provide: AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE, useFactory: () => aiDesignationsSagaHub },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: SchedulesFacade, useValue: schedulesFacade },
-        { provide: SharedGraphicalTakeoffFeatures, useFactory: () => sharedGraphicalTakeoffFeatures },
       ],
     });
   });
@@ -1396,9 +1390,8 @@ describe('SchedulesEffects', () => {
   });
 
   describe('listDeletedSuccess$', () => {
-    it('should dispatch deleteLoadedScheduleSuccess when schedulesLoaded is true', () => {
+    it('should dispatch deleteLoadedScheduleSuccess with the listId from the action', () => {
       // Arrange
-      schedulesFacade.schedulesLoaded = signal(true);
       actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
 
       // Act
@@ -1409,44 +1402,20 @@ describe('SchedulesEffects', () => {
       // Assert
       expect(emits).toEqual([SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'list-123' })]);
     });
+  });
 
-    it('should dispatch loadSchedules with Schedules only when schedulesLoaded is false and aiTakeoffDesignations is false', () => {
+  describe('deleteAssemblySuccess$', () => {
+    it('should dispatch deleteDesignationFromLoadedSchedule with the assemblyId from the action', () => {
       // Arrange
-      schedulesFacade.schedulesLoaded = signal(false);
-      estimatesApi.selectedEstimateId = signal('est-999');
-      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(false);
-      actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
+      actions$ = of(AssembliesActions.deleteAssemblySuccess({ assemblyId: 'assembly-abc' }));
 
       // Act
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
-      subject.listDeletedSuccess$.subscribe((result) => emits.push(result));
+      subject.deleteAssemblySuccess$.subscribe((result) => emits.push(result));
 
       // Assert
-      expect(emits).toEqual([
-        SchedulesActions.loadSchedules({ estimateId: 'est-999', listCategories: [['Estimating:Schedules']] }),
-      ]);
-    });
-
-    it('should dispatch loadSchedules with Schedules and Designations when schedulesLoaded is false and aiTakeoffDesignations is true', () => {
-      // Arrange
-      schedulesFacade.schedulesLoaded = signal(false);
-      estimatesApi.selectedEstimateId = signal('est-999');
-      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(true);
-      actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
-
-      // Act
-      const subject = TestBed.inject(SchedulesEffects);
-      const emits = [];
-      subject.listDeletedSuccess$.subscribe((result) => emits.push(result));
-
-      // Assert
-      expect(emits).toEqual([
-        SchedulesActions.loadSchedules({
-          estimateId: 'est-999',
-          listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
-        }),
-      ]);
+      expect(emits).toEqual([SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'assembly-abc' })]);
     });
   });
 
