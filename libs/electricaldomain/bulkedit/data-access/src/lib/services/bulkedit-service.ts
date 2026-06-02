@@ -93,14 +93,6 @@ export class BulkEditService{
     console.log(url);
     return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
   }
-
-  getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DisplayableDeviceCombination) : Observable<DeviceCombinationEntity> {
-    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
-    console.log('%cGetCombinationOptionsWithCurrentState URL:', 'background: black; color: Orange');
-    console.log(url);
-    return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
-  }
-
   /**
    * Sends a batch-apply request for protective devices with the proposed changes.
    * @param projectId The project ID for which to apply the changes.

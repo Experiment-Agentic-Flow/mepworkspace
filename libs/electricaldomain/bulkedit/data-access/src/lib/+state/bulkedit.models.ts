@@ -105,12 +105,6 @@ export interface BulkEditGridOptions {
   headerFilter?: {
     visible?: boolean;
   };
-  stateStoring?: {
-    enabled?: boolean,
-    type: 'custom',
-    customSave?: (state: any) => void,
-    customLoad?: () => any
-  };
 
   showBorders?: boolean;
   showColumnLines?: boolean;
