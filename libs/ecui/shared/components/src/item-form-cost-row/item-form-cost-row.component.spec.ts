@@ -61,10 +61,8 @@ describe(ItemFormCostRowComponent.name, () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
-    spyOn(localStorage, 'setItem')
-      .and.callFake(mockLocalStorage.setItem);
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(mockLocalStorage.getItem);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent],
@@ -161,7 +159,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     const elem = document.createElement('div');
     elem.className = "show";
-    spyOn(document, 'getElementById').and.returnValue(elem);
+    jest.spyOn(document, 'getElementById').mockReturnValue(elem);
   });
   describe('component creation', () => {
 
@@ -273,7 +271,7 @@ describe(ItemFormCostRowComponent.name, () => {
       component.itemRow = new ItemRow(item, collections, []);
 
       const snackbarService = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackbarService, 'show');
+      const spy = jest.spyOn(snackbarService, 'show');
 
       component.initFromInputs();
 
@@ -339,7 +337,7 @@ describe(ItemFormCostRowComponent.name, () => {
       component.itemRow = new ItemRow(item, collections, []);
 
       const snackbarService = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackbarService, 'show');
+      const spy = jest.spyOn(snackbarService, 'show');
 
       component.initFromInputs();
 
@@ -642,7 +640,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
       const databaseLogic = {
         dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
-        setUpLabEqDatabases: jasmine.createSpy('setUpLabEqDatabases'),
+        setUpLabEqDatabases: jest.fn(),
       } as unknown as DataEntryLogic;
 
       component.setUpLabEqRateTableAutoCompletes(databaseLogic);
@@ -672,10 +670,10 @@ describe(ItemFormCostRowComponent.name, () => {
       collections.labEqCrews = [laborCrew, otherCrew];
       collections.labEqLaborRateTables = [laborRateTable, otherRateTable];
 
-      const setUpLabEqDatabasesSpy = jasmine.createSpy('setUpLabEqDatabases');
-      const setUpCrewsSpy = jasmine.createSpy('setUpCrews');
-      const setUpLabEqRateTablesSpy = jasmine.createSpy('setUpLabEqRateTables');
-      const setUpLabEqRateTableColumnsSpy = jasmine.createSpy('setUpLabEqRateTableColumns');
+      const setUpLabEqDatabasesSpy = jest.fn();
+      const setUpCrewsSpy = jest.fn();
+      const setUpLabEqRateTablesSpy = jest.fn();
+      const setUpLabEqRateTableColumnsSpy = jest.fn();
 
       const databaseLogic = {
         dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
@@ -700,10 +698,10 @@ describe(ItemFormCostRowComponent.name, () => {
 
       expect(setUpLabEqDatabasesSpy).toHaveBeenCalledWith([laborDatabase]);
 
-      const crewArgs = setUpCrewsSpy.calls.mostRecent().args[0];
+      const crewArgs = setUpCrewsSpy.mock.calls[setUpCrewsSpy.mock.calls.length - 1][0];
       expect(crewArgs.length).toBe(2);
-      expect(crewArgs[0] instanceof LabEqCrewDto).toBeTrue();
-      expect(crewArgs[1]).toEqual(jasmine.objectContaining({ id: 'crew-1' }));
+      expect(crewArgs[0] instanceof LabEqCrewDto).toBe(true);
+      expect(crewArgs[1]).toEqual(expect.objectContaining({ id: 'crew-1' }));
 
       expect(setUpLabEqRateTablesSpy).toHaveBeenCalledWith([laborRateTable]);
       expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
@@ -870,11 +868,11 @@ describe(ItemFormCostRowComponent.name, () => {
       component.costItem = estimateCostItem as any;
       component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
 
-      const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
-      const emitSpy = spyOn(component.fieldChanged, 'emit');
-      spyOn(FieldUtils, 'getFieldValue').and.returnValue('old-value');
-      spyOn(FieldUtils, 'setFieldValue').and.stub();
-      spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+      const setupSpy = jest.spyOn(component, 'setUpLabEqRateTableAutoCompletes').mockImplementation(() => {});
+      const emitSpy = jest.spyOn(component.fieldChanged, 'emit');
+      jest.spyOn(FieldUtils, 'getFieldValue').mockReturnValue('old-value');
+      jest.spyOn(FieldUtils, 'setFieldValue').mockImplementation(() => {});
+      jest.spyOn(EstimateItem, 'recalcOnFieldChange').mockReturnValue({ toValues: {} } as TrackableChangeUpdate);
 
       const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
       (component as any).valueChanged('test-id', fieldName, DataType.String, 'new-value');
@@ -896,11 +894,11 @@ describe(ItemFormCostRowComponent.name, () => {
       component.costItem = estimateCostItem as any;
       component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
 
-      const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
-      const emitSpy = spyOn(component.fieldChanged, 'emit');
-      spyOn(FieldUtils, 'getFieldValue').and.returnValue('current');
-      spyOn(FieldUtils, 'setFieldValue').and.stub();
-      spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+      const setupSpy = jest.spyOn(component, 'setUpLabEqRateTableAutoCompletes').mockImplementation(() => {});
+      const emitSpy = jest.spyOn(component.fieldChanged, 'emit');
+      jest.spyOn(FieldUtils, 'getFieldValue').mockReturnValue('current');
+      jest.spyOn(FieldUtils, 'setFieldValue').mockImplementation(() => {});
+      jest.spyOn(EstimateItem, 'recalcOnFieldChange').mockReturnValue({ toValues: {} } as TrackableChangeUpdate);
 
       const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
       (component as any).valueChanged('test-id', fieldName, DataType.String, 'updated');

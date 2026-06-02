@@ -108,7 +108,7 @@ describe('EstimatesReducer', () => {
 
       const result = estimatesReducer(stateWithUpdated, action);
 
-      expect(result.loaded).toBeTrue();
+      expect(result.loaded).toBe(true);
       expect(result.estimateList).toEqual(estimates);
       expect(result.estimateList.length).toBe(2);
       expect(result.updated).toBeNull();
@@ -230,8 +230,8 @@ describe('EstimatesReducer', () => {
 
       expect(result.deletedEstimateId).toBe('2');
       expect(result.estimateList.length).toBe(2);
-      expect(result.estimateList[1].isDeleted).toBeTrue();
-      expect(result.estimateList[0].isDeleted).toBeFalse();
+      expect(result.estimateList[1].isDeleted).toBe(true);
+      expect(result.estimateList[0].isDeleted).toBe(false);
     });
   });
 
@@ -299,7 +299,7 @@ describe('EstimatesReducer', () => {
       expect(result.createdEstimateId).toBe(null);
       expect(result.error).toBe(null);
       expect(result.selectedEstimate).toBe(null);
-      expect(result.loaded).toBeFalse();
+      expect(result.loaded).toBe(false);
       expect(result.estimateList.length).toBe(0);
     });
   });

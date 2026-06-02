@@ -19,14 +19,15 @@ const TWO_MEMBERS = [
 describe(ProjectMemberComponent.name, () => {
   let component: ProjectMemberComponent;
   let fixture: ComponentFixture<ProjectMemberComponent>;
-  let projectServiceStub: jasmine.SpyObj<ProjectService>;
+  let projectServiceStub: jest.Mocked<Pick<ProjectService, 'getMembers' | 'inviteMember' | 'removeMember' | 'changeRole'>>;
 
   beforeEach(async () => {
-    projectServiceStub = jasmine.createSpyObj('ProjectService', ['getMembers', 'inviteMember', 'removeMember', 'changeRole']);
-    projectServiceStub.getMembers.and.returnValue(of({ members: [] }) as any);
-    projectServiceStub.inviteMember.and.returnValue(of({}) as any);
-    projectServiceStub.removeMember.and.returnValue(of(null) as any);
-    projectServiceStub.changeRole.and.returnValue(of(null) as any);
+    projectServiceStub = {
+      getMembers: jest.fn().mockReturnValue(of({ members: [] }) as any),
+      inviteMember: jest.fn().mockReturnValue(of({}) as any),
+      removeMember: jest.fn().mockReturnValue(of(null) as any),
+      changeRole: jest.fn().mockReturnValue(of(null) as any),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -58,7 +59,7 @@ describe(ProjectMemberComponent.name, () => {
   });
 
   const setupWithTwoMembers = () => {
-    projectServiceStub.getMembers.and.returnValue(of({ members: TWO_MEMBERS }) as any);
+    projectServiceStub.getMembers.mockReturnValue(of({ members: TWO_MEMBERS }) as any);
     component.projectId = '1';
   };
 
@@ -81,10 +82,10 @@ describe(ProjectMemberComponent.name, () => {
       expect(component.members.length).toBe(2);
       expect(component.members[0].fullname).toBe('Jane Doe');
       expect(component.members[0].email).toBe('someone@example.com');
-      expect(component.members[0].isAdmin).toBeTrue();
+      expect(component.members[0].isAdmin).toBe(true);
       expect(component.members[1].fullname).toBe('John Smith');
       expect(component.members[1].email).toBe('another@example.com');
-      expect(component.members[1].isAdmin).toBeFalse();
+      expect(component.members[1].isAdmin).toBe(false);
     });
   });
 
@@ -93,22 +94,22 @@ describe(ProjectMemberComponent.name, () => {
       setupWithTwoMembers();
       component.connectRole = ConnectRoles.User;
 
-      expect(component.canRemove(component.members[0])).toBeFalse();
-      expect(component.canRemove(component.members[1])).toBeFalse();
+      expect(component.canRemove(component.members[0])).toBe(false);
+      expect(component.canRemove(component.members[1])).toBe(false);
     });
 
     it('should return false for the sole admin when connectRole is Admin', () => {
       setupWithTwoMembers();
       component.connectRole = ConnectRoles.Admin;
 
-      expect(component.canRemove(component.members[0])).toBeFalse();
+      expect(component.canRemove(component.members[0])).toBe(false);
     });
 
     it('should return true for a non-admin member when connectRole is Admin', () => {
       setupWithTwoMembers();
       component.connectRole = ConnectRoles.Admin;
 
-      expect(component.canRemove(component.members[1])).toBeTrue();
+      expect(component.canRemove(component.members[1])).toBe(true);
     });
   });
 
@@ -121,7 +122,7 @@ describe(ProjectMemberComponent.name, () => {
 
       expect(projectServiceStub.changeRole).toHaveBeenCalledWith('1', john.id, ConnectRoles.Admin);
       expect(john.role).toBe(ConnectRoles.Admin);
-      expect(john.isAdmin).toBeTrue();
+      expect(john.isAdmin).toBe(true);
     });
 
     it('should demote member to User and call service with correct role when admin is changed', () => {
@@ -132,7 +133,7 @@ describe(ProjectMemberComponent.name, () => {
 
       expect(projectServiceStub.changeRole).toHaveBeenCalledWith('1', jane.id, ConnectRoles.User);
       expect(jane.role).toBe(ConnectRoles.User);
-      expect(jane.isAdmin).toBeFalse();
+      expect(jane.isAdmin).toBe(false);
     });
   });
 
@@ -154,7 +155,7 @@ describe(ProjectMemberComponent.name, () => {
     it('should add invited member to list and clear email field when invite succeeds', () => {
       setupWithTwoMembers();
       const newMember = {id: '3', email: 'new@example.com', firstName: 'New', lastName: 'User', role: ConnectRoles.User};
-      projectServiceStub.inviteMember.and.returnValue(of(newMember) as any);
+      projectServiceStub.inviteMember.mockReturnValue(of(newMember) as any);
       component.inviteLogic.value = 'new@example.com';
 
       component.invite();
@@ -170,23 +171,23 @@ describe(ProjectMemberComponent.name, () => {
     it('should return true and leave no error when email field is empty', () => {
       setupWithTwoMembers();
 
-      expect(component.inviteLogic.validateBlur()).toBeTrue();
-      expect(component.inviteLogic.hasError).toBeFalse();
+      expect(component.inviteLogic.validateBlur()).toBe(true);
+      expect(component.inviteLogic.hasError).toBe(false);
     });
 
     it('should return false and disable invite button when email exceeds maximum length', () => {
       setupWithTwoMembers();
       component.inviteLogic.value = 'a'.repeat(10) + '@' + 'b'.repeat(250);
 
-      expect(component.validateInviteBlur()).toBeFalse();
-      expect(component.inviteDisabled).toBeTrue();
+      expect(component.validateInviteBlur()).toBe(false);
+      expect(component.inviteDisabled).toBe(true);
     });
 
     it('should return false and set invalidEmailAddress error when email format is invalid', () => {
       setupWithTwoMembers();
       component.inviteLogic.value = 'a@b';
 
-      expect(component.validateInviteBlur()).toBeFalse();
+      expect(component.validateInviteBlur()).toBe(false);
       expect(component.inviteLogic.errorCode).toBe('invalidEmailAddress');
     });
 
@@ -194,7 +195,7 @@ describe(ProjectMemberComponent.name, () => {
       setupWithTwoMembers();
       component.inviteLogic.value = 'another@example.com';
 
-      expect(component.validateInviteBlur()).toBeFalse();
+      expect(component.validateInviteBlur()).toBe(false);
       expect(component.inviteLogic.errorCode).toBe('emailAddressInProject');
     });
 
@@ -202,25 +203,25 @@ describe(ProjectMemberComponent.name, () => {
       setupWithTwoMembers();
       component.inviteLogic.value = 'dev.b1@mxcloud.mxdev.pro';
 
-      expect(component.validateInviteBlur()).toBeTrue();
-      expect(component.inviteLogic.hasError).toBeFalse();
+      expect(component.validateInviteBlur()).toBe(true);
+      expect(component.inviteLogic.hasError).toBe(false);
     });
   });
 
   describe('validateInviteKey', () => {
     it('should return true when field has no error', () => {
-      expect(component.validateInviteKey()).toBeTrue();
+      expect(component.validateInviteKey()).toBe(true);
     });
 
     it('should clear error and return true when field is emptied after a validation error', () => {
       component.inviteLogic.value = 'a@b';
       component.validateInviteBlur();
-      expect(component.inviteLogic.hasError).toBeTrue();
+      expect(component.inviteLogic.hasError).toBe(true);
 
       component.inviteLogic.setInitialValue('');
 
-      expect(component.validateInviteKey()).toBeTrue();
-      expect(component.inviteLogic.hasError).toBeFalse();
+      expect(component.validateInviteKey()).toBe(true);
+      expect(component.inviteLogic.hasError).toBe(false);
     });
   });
 
@@ -246,7 +247,7 @@ describe(ProjectMemberComponent.name, () => {
 
       component.onKeyDown({ key: 'x' } as KeyboardEvent);
 
-      expect(component.inviteLogic.hasError).toBeFalse();
+      expect(component.inviteLogic.hasError).toBe(false);
     });
   });
 });

@@ -110,7 +110,7 @@ describe(CreateCostlibraryComponent.name, () => {
   describe('ngOnInit', () => {
     it('should filter and sort online system WBS hierarchies when initialized', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-      spyOn(wbsLoadSaveStub, 'getWbsHierarchies').and.returnValue(
+      jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchies').mockReturnValue(
         of([
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' },
           { isOnline: false, wbsTypeClient: WbsTypeClients.system, name: 'offline' },
@@ -124,7 +124,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
       expect(subject.wbsHierarchies).toBeTruthy();
       expect(subject.wbsHierarchies.length).toBe(2);
-      expect(subject.wbsHierarchies.every(h => h.isOnline && h.wbsTypeClient === WbsTypeClients.system)).toBeTrue();
+      expect(subject.wbsHierarchies.every(h => h.isOnline && h.wbsTypeClient === WbsTypeClients.system)).toBe(true);
       expect(subject.wbsHierarchies[0].name).toBe('name1');
       expect(subject.wbsHierarchies[1].name).toBe('name2');
     });
@@ -132,7 +132,7 @@ describe(CreateCostlibraryComponent.name, () => {
     it('should assign cost libraries from facade when initialized', () => {
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
       const mockLibraries = [{ id: '1', name: 'My Library', isOnline: true }] as any[];
-      spyOnProperty(costLibrariesFacadestub, 'allCostlibraries$').and.returnValue(of(mockLibraries) as any);
+      jest.spyOn(costLibrariesFacadestub, 'allCostlibraries$', 'get').mockReturnValue(of(mockLibraries) as any);
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
@@ -145,11 +145,11 @@ describe(CreateCostlibraryComponent.name, () => {
 
     it('should check loadError$ observables.', () => { // COVERAGE_ONLY
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costLibrariesFacadestub, 'loadError$').and.returnValue(of('error') as any);
+      jest.spyOn(costLibrariesFacadestub, 'loadError$', 'get').mockReturnValue(of('error') as any);
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
-      const spy = spyOn(costLibrariesFacadestub, 'clearCostLibraryError');
+      const spy = jest.spyOn(costLibrariesFacadestub, 'clearCostLibraryError');
       testFixture.detectChanges();
 
       expect(subject.showSnackbar).toBeTruthy();
@@ -239,8 +239,8 @@ describe(CreateCostlibraryComponent.name, () => {
 
       costLibraryService = TestBed.inject(CostLibraryService);
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const serviceSpy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const serviceSpy = jest.spyOn(costLibraryService, 'createCostLibrary').mockReturnValue(
         of({ id: '1', name: 'name', isOnline: true }) as any
       );
       component.createCostLibrary();
@@ -260,8 +260,8 @@ describe(CreateCostlibraryComponent.name, () => {
 
       costLibraryService = TestBed.inject(CostLibraryService);
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const spy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const spy = jest.spyOn(costLibraryService, 'createCostLibrary').mockReturnValue(
         of({ id: undefined, name: 'name', isOnline: true }) as any
       );
       component.createCostLibrary();
@@ -361,7 +361,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
   describe('onTabKeySwitchGroup', () => {
     it('should switch cost center toggle when Enter or Space is pressed', () => {
-      const spy = spyOn(component, 'setSwitchOnOrOff');
+      const spy = jest.spyOn(component, 'setSwitchOnOrOff');
       component.onTabKeySwitchGroup({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
 
@@ -380,8 +380,8 @@ describe(CreateCostlibraryComponent.name, () => {
       component.cancel();
 
       const router = TestBed.inject(Router);
-      const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/libraries/costs/create' as any);
-      const spy = spyOn(router, 'navigate');
+      const routeSpy = jest.spyOn(router, 'url', 'get').mockReturnValue('/libraries/costs/create' as any);
+      const spy = jest.spyOn(router, 'navigate');
 
       component.createCostLibraryURL = '/libraries/costs/create';
       component.cancel();
@@ -392,31 +392,31 @@ describe(CreateCostlibraryComponent.name, () => {
 
   describe('keyboard event handlers', () => {
     it('should not call cancel when Tab key is pressed on onKeyUp', () => {
-      const spy = spyOn(component, 'cancel');
+      const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
     });
 
     it('should call cancel when Escape key is pressed on onKeyUp', () => {
-      const spy = spyOn(component, 'cancel');
+      const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should not call cancel when Tab key is pressed on onTabKeyEscape', () => {
-      const spy = spyOn(component, 'cancel');
+      const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
     });
 
     it('should call cancel when Enter key is pressed on onTabKeyEscape', () => {
-      const spy = spyOn(component, 'cancel');
+      const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should call cancel when Space key is pressed on onTabKeyEscape', () => {
-      const spy = spyOn(component, 'cancel');
+      const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });

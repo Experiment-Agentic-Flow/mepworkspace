@@ -25,10 +25,11 @@
     </div>
   </ng-template>
   <ng-template #viewSelectorTemplate>
-    <mep-view-selector></mep-view-selector>
+    <mep-view-selector [gridId]="gridId"></mep-view-selector>
   </ng-template>
   <ng-template #viewOptionsTemplate>
     <mep-view-options
+      [gridId]="gridId"
       (saveViewChanges)="onSaveViewChanges()"
       (discardViewChanges)="onDiscardViewChanges()"
     ></mep-view-options>
@@ -70,4 +71,4 @@
   </ng-template>
 </mep-grid>
 
-<mep-manage-view [gridState]="currentGridState()" [inactiveColumnsInfo]="[]"></mep-manage-view>
+<mep-manage-view [gridId]="gridId" [gridState]="currentGridState()" [inactiveColumnsInfo]="[]"></mep-manage-view>
