@@ -19,10 +19,7 @@ import { EmptyFileProcessingScreenComponent } from '../../components/empty-file-
 import { FileProcessingDashboardGridComponent } from '../../components/file-processing-dashboard-grid/file-processing-dashboard-grid.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import {
-  FileJob,
-  ToastNotificationType,
-} from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileMetadata, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
@@ -66,7 +63,7 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
             this.toastService.show({
               message: `Job ${file.fileName} was completed.`,
               type: ToastNotificationType.Success,
-            }),
+            })
         );
       },
       { injector: this.injector }
@@ -100,5 +97,9 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
 
   collapseAll(): void {
     this.dashboardGrid()?.collapseAll();
+  }
+
+  onMetadataChange(event: { fileId: string; changes: Partial<FileMetadata> }): void {
+    this.fileProcessingFacade.saveFileMetadata(event.fileId, event.changes);
   }
 }

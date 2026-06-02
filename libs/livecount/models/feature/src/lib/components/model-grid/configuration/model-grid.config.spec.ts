@@ -106,4 +106,14 @@ describe('ModelGridConfig', () => {
     expect(config.options).toBeDefined();
     expect(config.options.stateStoring.storageKey).toEqual('models-grid-user-state-1');
   });
+
+  it('should use localStorage type for stateStoring', () => {
+    const config = TestBed.inject(ModelGridConfig);
+    expect(config.options.stateStoring.type).toEqual('localStorage');
+  });
+
+  it('should have stateStoring enabled', () => {
+    const config = TestBed.inject(ModelGridConfig);
+    expect(config.options.stateStoring.enabled).toEqual(true);
+  });
 });

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BulkEditApplyService, BulkEditDeviceQpProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditColumnOptions, BulkEditDeviceQpProviderService, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DefaultRegulation, 
@@ -42,6 +42,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'ocpdEarthFaultSelectivity', 'rcdEarthFaultSelectivity', 'afddEarthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
+  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   private regulation: Regulation = DefaultRegulation;
 
@@ -88,6 +89,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
+  private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
+  private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
   selectedRowKeys = signal<string[]>([]);
@@ -95,13 +99,34 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   bulkEditFilter: DeviceOwnershipFilter[] | undefined = undefined;
 
   gridDataSource = computed(() => {const devices = this.bulkProtectiveDevicesSignal();
+    const extraValues = this.extraColumnsValuesSignal();
     return devices.map(device => ({
     ...device,
-    compositeKey: `${device.ownerId.toString()}|${device.locationId}` // Create a composite key for selection and updates
+    compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
+    ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
   } 
   ))});
 
-  readonly gridOptions: BulkEditGridOptions = {
+  /**
+   * Converts extra columns from the store into grid column definitions.
+   */
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => {
+    const extraCols = this.extraColumnsSignal();
+    if (!extraCols?.length) return [];
+    return extraCols.map(col => ({
+      dataField: col.dataField ?? col.colId ?? '',
+      caption: col.caption ?? col.dataField ?? '',
+      cssClass: 'column-header',
+      allowEditing: col.allowEditing ?? false,
+      allowFiltering: col.allowFiltering ?? true,
+      allowSorting: col.allowSorting ?? true,
+      width: col.width ?? 120,
+      minWidth: 80,
+      visibleIndex : col.visibleIndex ?? Number.MAX_SAFE_INTEGER, // Place columns without a specified index at the end
+    }));
+  });
+
+  private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'compositeKey',
     columns: [
       {
@@ -251,8 +276,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     onContentReady: (event) => this.onContentReady(event),
   };
 
+  /**
+   * Final grid options that merge the static base columns with dynamic extra columns.
+   */
+  gridOptions = computed<BulkEditGridOptions>(() => {
+    const extraCols = this.extraGridColumns();
+    return {
+      ...this.baseGridOptions,
+      columns: [...this.baseGridOptions.columns, ...extraCols],
+    };
+  });
+
   constructor() {
-    this.filterProvider.requestFilter('protectiveDevice');
+    console.log("BulkEditProtectiveDeviceComponent - constructor called with projectId: ", this.projectId); 
+    this.filterProvider.requestFilter('pd');
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
       // Only when the filter is received we should call the API to get the protective devices.
@@ -264,6 +301,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     // Find alternative for getting the regulation
     this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
     this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
+
+    this.extraInfoProvider.requestExtraInfo('pd');
 
     if (this.navigationService.isReturningWithSelection()) {
       const targetRows = this.navigationService.bulkEditTargetRows;
@@ -289,6 +328,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
   }
   ngOnInit(): void {
+    console.log("BulkEditProtectiveDeviceComponent - ngOnInit called with projectId: ", this.projectId);
     const projectId = this.projectId;
     if (projectId && this.navigationService.shouldLoadFresh()) {
       this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);

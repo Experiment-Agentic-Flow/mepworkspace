@@ -433,9 +433,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Project metadata
   projectManager = computed(() => this.project()?.projectManager || 'Unassigned');
   foreman = computed(() => this.project()?.foreman || 'Unassigned');
-  priority = computed(() => this.project()?.priority || 'medium');
   projectType = computed(() => this.project()?.projectType || 'Not specified');
-  materialType = computed(() => this.project()?.materialType || 'mixed');
   buildingType = computed(() => this.project()?.buildingType || 'Not specified');
 
   // Dates

@@ -315,6 +315,86 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription, 'originalItemId');
       });
 
+      it('should validate using latest generated itemId when not in edit mode', fakeAsync(() => {
+        // Arrange
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        const estimateId = '123estimateId';
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
+
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.EstimateAssembly);
+
+        const takeoffSubject = new BehaviorSubject<ActiveTakeoff>({
+          description: 'original description',
+          itemId: 'originalItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
+
+        const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+        const component = fixture.componentInstance;
+        component.takeoffForm = new FormGroup([]);
+        component.isEditMode = false;
+        fixture.detectChanges();
+
+        jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
+
+        // Act
+        component.takeoffForm.controls.description.setValue('new description');
+        takeoffSubject.next({
+          description: 'new description',
+          itemId: 'generatedItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        tick();
+
+        // Assert
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, 'new description', 'generatedItemId');
+      }));
+
+      it('should keep validating with originalItemId in edit mode when a new itemId is emitted', fakeAsync(() => {
+        // Arrange
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        const estimateId = '123estimateId';
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
+
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.EstimateAssembly);
+
+        const takeoffSubject = new BehaviorSubject<ActiveTakeoff>({
+          description: 'original description',
+          itemId: 'originalItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        coreTakeoffApi.activeTakeoff$ = takeoffSubject.asObservable();
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
+
+        const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+        const component = fixture.componentInstance;
+        component.takeoffForm = new FormGroup([]);
+        component.isEditMode = true;
+        fixture.detectChanges();
+
+        jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
+
+        // Act
+        component.takeoffForm.controls.description.setValue('new description');
+        takeoffSubject.next({
+          description: 'new description',
+          itemId: 'generatedItemId',
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
+        tick();
+
+        // Assert
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, 'new description', 'originalItemId');
+      }));
+
       describe('Error Message', () => {
         it('should display an error message when the description is not unique ', fakeAsync(() => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);

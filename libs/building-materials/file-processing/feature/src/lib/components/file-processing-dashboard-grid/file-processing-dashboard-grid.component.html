@@ -82,18 +82,54 @@
         </div>
       </dx-tooltip>
     </div>
-    <dxi-data-grid-column caption="Priority" cellTemplate="priorityTemplate" dataField="priority" />
+    <dxi-data-grid-column caption="Priority" cellTemplate="priorityTemplate" dataField="priority" [minWidth]="130" />
     <div *dxTemplate="let cell of 'priorityTemplate'">
-      @if (cell.value) {
-        <div [class]="'priority-cell ' + (cell.value.toLowerCase() || '')">
-          <modus-wc-icon
-            custom-class="priority-icon mr-1"
-            size="xs"
-            [name]="fileJobPriorityIcon[cell.value]"
-          ></modus-wc-icon>
-          <span class="priority-label">{{ cell.value }}</span>
-        </div>
-      }
+      <modus-wc-tooltip
+        position="bottom"
+        [content]="'No editing allowed. Job is ' + cell.data.status"
+        [disabled]="!priorityReadOnlyStatuses.has(cell.data.status)"
+      >
+        <dx-select-box
+          class="priority-select"
+          itemTemplate="priorityItemTpl"
+          [dataSource]="priorities"
+          [dropDownOptions]="priorityDropDownOptions"
+          [readOnly]="priorityReadOnlyStatuses.has(cell.data.status)"
+          [value]="cell.value"
+          (onValueChanged)="onPriorityChange(cell.data, $event)"
+        >
+          <dxo-select-box-field-addons beforeTemplate="priorityBeforeAddon" afterTemplate="priorityAfterAddon" />
+          <div *dxTemplate="let val of 'priorityBeforeAddon'">
+            @if (val) {
+              <div [class]="'priority-cell ' + val.toLowerCase()">
+                <div class="priority-content">
+                  <modus-wc-icon
+                    custom-class="priority-icon mr-1"
+                    size="xs"
+                    [name]="fileJobPriorityIcon[val]"
+                  ></modus-wc-icon>
+                  <span class="priority-label">{{ val }}</span>
+                </div>
+              </div>
+            }
+          </div>
+          <div *dxTemplate="let val of 'priorityAfterAddon'">
+            @if (val) {
+              <modus-wc-icon custom-class="priority-caret" name="caret_down" size="xs"></modus-wc-icon>
+            }
+          </div>
+          <div *dxTemplate="let item of 'priorityItemTpl'">
+            <div [class]="'priority-cell ' + item.toLowerCase()">
+              <modus-wc-icon
+                custom-class="priority-icon mr-1"
+                size="xs"
+                [name]="fileJobPriorityIcon[item]"
+              ></modus-wc-icon>
+              <span class="priority-label">{{ item }}</span>
+            </div>
+          </div>
+        </dx-select-box>
+      </modus-wc-tooltip>
     </div>
     <dxi-data-grid-column
       caption="Price Effective Date"
@@ -112,7 +148,41 @@
     />
     <dxi-data-grid-column caption="Uploaded By" dataField="uploadedBy" />
     <dxi-data-grid-column caption="Uploaded Date" dataField="uploadedAt" dataType="date" format="MM/dd/yyyy" />
-    <dxi-data-grid-column caption="Country" dataField="countries" [minWidth]="80" />
+    <dxi-data-grid-column caption="Country" cellTemplate="countriesTemplate" dataField="countries" [minWidth]="130" />
+    <div *dxTemplate="let cell of 'countriesTemplate'">
+      <modus-wc-tooltip
+        position="bottom"
+        [content]="'No editing allowed. Job is ' + cell.data.status"
+        [disabled]="!priorityReadOnlyStatuses.has(cell.data.status)"
+      >
+        <dx-tag-box
+          class="country-tag-box"
+          itemTemplate="countryItemTpl"
+          [dataSource]="countryOptions"
+          [displayExpr]="'country'"
+          [valueExpr]="'shortCountry'"
+          [readOnly]="priorityReadOnlyStatuses.has(cell.data.status)"
+          [showSelectionControls]="true"
+          [value]="cell.value"
+          (onValueChanged)="onCountriesChange(cell.data, $event)"
+        >
+          <dxo-tag-box-field-addons beforeTemplate="countriesBeforeAddon" afterTemplate="countriesAfterAddon" />
+          <div *dxTemplate="let vals of 'countriesBeforeAddon'">
+            <div class="country-cell">
+              <span class="country-label">{{ getCountryLabels(vals) }}</span>
+            </div>
+          </div>
+          <div *dxTemplate="let vals of 'countriesAfterAddon'">
+            @if (vals?.length) {
+              <modus-wc-icon custom-class="country-caret" name="caret_down" size="xs"></modus-wc-icon>
+            }
+          </div>
+          <div *dxTemplate="let item of 'countryItemTpl'">
+            <div class="country-item">{{ item.country }}</div>
+          </div>
+        </dx-tag-box>
+      </modus-wc-tooltip>
+    </div>
     <dxi-data-grid-column caption="Currency" dataField="currency" [minWidth]="80" />
     <dxi-data-grid-column
       caption=""

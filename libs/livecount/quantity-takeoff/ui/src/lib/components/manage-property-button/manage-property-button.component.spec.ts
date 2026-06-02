@@ -1,17 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ManagePropertyButtonComponent } from './manage-property-button.component';
+import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ItemClickEvent } from 'devextreme/ui/drop_down_button';
+import { MockComponent } from 'ng-mocks';
+import { ManagePropertyContainerComponent } from '../manage-property-container/manage-property-container.component';
+import { DxDropDownButtonComponent, DxDropDownButtonModule, DxPopupModule } from 'devextreme-angular';
 
 describe('ManagePropertyButtonComponent', () => {
   let component: ManagePropertyButtonComponent;
   let fixture: ComponentFixture<ManagePropertyButtonComponent>;
+  let featureFlagSignal: WritableSignal<boolean>;
+  let mockFeatureFlagsApi: { getFlagStatus: jest.Mock };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
+    featureFlagSignal = signal(false);
+    mockFeatureFlagsApi = { getFlagStatus: jest.fn().mockReturnValue(featureFlagSignal) };
+
     await TestBed.configureTestingModule({
-      declarations: [ManagePropertyButtonComponent],
       imports: [
+        ManagePropertyButtonComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -20,10 +33,19 @@ describe('ManagePropertyButtonComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    }).compileComponents();
+      providers: [provideZoneChangeDetection(), { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi }],
+    })
+      .overrideComponent(ManagePropertyButtonComponent, {
+        set: {
+          imports: [
+            TranslocoModule,
+            DxPopupModule,
+            DxDropDownButtonModule,
+            MockComponent(ManagePropertyContainerComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyButtonComponent);
     component = fixture.componentInstance;
@@ -44,7 +66,7 @@ describe('ManagePropertyButtonComponent', () => {
   it('should close the property column options modal on cancel', () => {
     expect(component.showManagePropertyModal).toBeFalsy();
     component.showManagePropertyModal = true;
-    let panelCloseSpy = jest.spyOn(component.managePropertyPopupClosed, 'emit');
+    const panelCloseSpy = jest.spyOn(component.managePropertyPopupClosed, 'emit');
 
     component.hideManagePropertyPopup();
     expect(component.showManagePropertyModal).toBeFalsy();
@@ -52,8 +74,8 @@ describe('ManagePropertyButtonComponent', () => {
   });
 
   it('should close popup and emit column configuration when changes are applied', () => {
-    let applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
-    component.applyAndClosePropertyPopup([{id:'itemType', name:'Item Type'}]);
+    const applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
+    component.applyAndClosePropertyPopup([{ id: 'itemType', name: 'Item Type' }]);
 
     expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
     expect(component.showManagePropertyModal).toBeFalsy();
@@ -90,6 +112,69 @@ describe('ManagePropertyButtonComponent', () => {
       // Assert
       expect(button.nativeElement.disabled).toBeFalse();
       expect(component.showManagePropertyPopup).toHaveBeenCalled();
+    });
+  });
+
+  it('should not render dx-drop-down-button when feature flag is OFF', () => {
+    const dropdownButton = fixture.debugElement.query(By.css('dx-drop-down-button'));
+    expect(dropdownButton).toBeNull();
+  });
+
+  it('should render plain #managePropertyButton when feature flag is OFF', () => {
+    const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+    expect(button).not.toBeNull();
+  });
+
+  describe('when MergeProperties feature flag is enabled', () => {
+    beforeEach(() => {
+      featureFlagSignal.set(true);
+      fixture.detectChanges();
+    });
+
+    it('should render dx-drop-down-button instead of plain button when FF is ON', () => {
+      const dropdownButton = fixture.debugElement.query(By.css('dx-drop-down-button'));
+      expect(dropdownButton).not.toBeNull();
+    });
+
+    it('should not render the plain #managePropertyButton when FF is ON', () => {
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      expect(button).toBeNull();
+    });
+
+    it('should call showManagePropertyPopup when manage option is clicked', () => {
+      // Arrange
+      jest.spyOn(component, 'showManagePropertyPopup');
+      const event = { itemData: { key: 'manage' } } as ItemClickEvent;
+
+      // Act
+      component.onPropertyDropdownItemClick(event);
+
+      // Assert
+      expect(component.showManagePropertyPopup).toHaveBeenCalled();
+    });
+
+    it('should not call showManagePropertyPopup when merge option is clicked', () => {
+      // Arrange
+      jest.spyOn(component, 'showManagePropertyPopup');
+      const event = { itemData: { key: 'merge' } } as ItemClickEvent;
+
+      // Act
+      component.onPropertyDropdownItemClick(event);
+
+      // Assert
+      expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
+    });
+
+    it('should disable the dropdown button when disabled input is true', () => {
+      // Arrange
+      component.disabled = true;
+      fixture.detectChanges();
+
+      // Act
+      const dropdownButton = fixture.debugElement.query(By.directive(DxDropDownButtonComponent));
+
+      // Assert
+      expect(dropdownButton.componentInstance.disabled).toBe(true);
     });
   });
 });

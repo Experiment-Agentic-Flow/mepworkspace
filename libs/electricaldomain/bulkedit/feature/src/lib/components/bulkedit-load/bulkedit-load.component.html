@@ -1,20 +1,25 @@
-<!-- TODO: add @if(isWaitingForFilterSignal()) filtering — see bulkedit-cable.component.html -->
-@defer (when bulkLoadsLoadedSignal()) {
-  @if (bulkLoadsSignal().length === 0) {
-    <p>No loads found for this project.</p>
+<div *transloco="let t; scope: 'bulkedit'">
+  @if (isWaitingForFilterSignal()) {
+    <p>{{ t('bulkedit.window.waitingState') }}</p>
   } @else {
-    <!-- TODO: add [loading]="gridLoadingMessage()" -->
-    <!-- TODO: add (onValidationErrorsChanged)="onValidationErrorsChanged($event)" -->
-    <bulkedit-grid
-      [dataSource]="gridDataSource()"
-      [gridOptions]="gridOptions"
-    >
-    </bulkedit-grid>
+      @defer (when bulkLoadsLoadedSignal()) {
+        @if (bulkLoadsSignal().length === 0) {
+        <p>{{ t('bulkedit.load.emptyState') }}</p>
+      } @else {
+        <!-- TODO: add [loading]="gridLoadingMessage()" -->
+        <!-- TODO: add (onValidationErrorsChanged)="onValidationErrorsChanged($event)" -->
+        <bulkedit-grid
+          [dataSource]="gridDataSource()"
+          [gridOptions]="gridOptions"
+        >
+        </bulkedit-grid>
+      }
+      } @loading {
+        <div>
+          <p>{{ t('bulkedit.load.loadingState') }}</p>
+        </div>
+      } @placeholder {
+        <p>{{ t('bulkedit.window.fetchingState') }}</p>
+      }
   }
-} @loading {
-  <div>
-    <p>Loading loads...</p>
-  </div>
-} @placeholder {
-  <p>Fetching data...</p>
-}
+</div>

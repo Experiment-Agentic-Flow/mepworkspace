@@ -1,30 +1,10 @@
-import { CostCenterDto } from '../../models/dto/costlibraries/costcenter';
 import { CostLibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
+import { CostLibrary, LibraryForSpreadsheet } from './cost-library.interface';
 
 export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 
-/**
- * Interface for the 'Costlibraries' data used in
- *  - CostlibrariesState, and
- *  - costlibrariesReducer
- *
- *  Note: replace if already defined in another module
- */
-
 // TODO: (ED - 061719) Need to rectify these with the LibraryDataDto objects.
 // Did we decide CostLibrary needed to be in the store?  Not sure it does.
-
-export interface CostLibrary {
-  id: string; //uniqueid
-  name: string;
-  isOnline: boolean;
-  WorkBreakDownTypeIds?: string[];
-  costCenters?: CostCenterDto[];
-}
-
-export interface LibraryForSpreadsheet extends CostLibrary {
-  costCenters: any[];
-}
 
 export interface CostLibrariesState {
   // The list is updated everytime libraries are loaded

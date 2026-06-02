@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { selectionInfo, SourceInfo } from './selection-model';
+import { selectionInfo } from './selection-info';
+import { SourceInfo } from './source-info';
 import { BsComboBoxComponent, CustomCheckBoxComponent, IconButtonComponent, ModalAdapterComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';

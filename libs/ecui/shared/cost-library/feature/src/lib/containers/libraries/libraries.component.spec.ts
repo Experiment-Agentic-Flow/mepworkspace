@@ -7,7 +7,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -24,6 +24,7 @@ import { LibrariesComponent } from './libraries.component';
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
   let fixture: ComponentFixture<LibrariesComponent>;
+  let titleBarService: TitleBarService;
 
   const licenseFacadeStub = {
     get featureFlagData$() {
@@ -78,6 +79,7 @@ describe(LibrariesComponent.name, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(LibrariesComponent);
     component = fixture.componentInstance;
+    titleBarService = TestBed.inject(TitleBarService);
     fixture.detectChanges();
   });
 
@@ -87,10 +89,38 @@ describe(LibrariesComponent.name, () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should set showLoader to true when ngOnInit runs', () => {
+  describe('showLoader state', () => {
+    it('should set showLoader to true when initialized', () => {
+      component.showLoader = false;
       component.ngOnInit();
-      expect(component.showLoader).toBeTruthy();
+      expect(component.showLoader).toBe(true);
+    });
+
+    it('should set showLoader to true when loaderStatusChanged is called with showLoader true', () => {
+      component.showLoader = false;
+      component.loaderStatusChanged({ showLoader: true });
+      expect(component.showLoader).toBe(true);
+    });
+
+    it('should set showLoader to false when loaderStatusChanged is called with showLoader false', () => {
+      component.showLoader = true;
+      component.loaderStatusChanged({ showLoader: false });
+      expect(component.showLoader).toBe(false);
+    });
+  });
+
+  describe('title bar setup', () => {
+    it('should configure title bar with Name mode and translated title when setupTitleBarItem runs', () => {
+      jest.spyOn(titleBarService, 'setTitleBarItem');
+      component.setupTitleBarItem();
+      expect(titleBarService.titleBarMode).toBe('name');
+      expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith(expect.objectContaining({ id: '' }));
+    });
+
+    it('should clear title bar when destroyed', () => {
+      jest.spyOn(titleBarService, 'clear');
+      component.ngOnDestroy();
+      expect(titleBarService.clear).toHaveBeenCalledTimes(1);
     });
   });
 });
