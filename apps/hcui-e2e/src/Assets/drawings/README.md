@@ -5,10 +5,10 @@ Files in this folder are consumed by the Graphical Takeoff seed spec
 
 ## `foundation-grid.pdf` — required, not committed to git
 
-A single-page PDF used by the seed spec to create the "drawing template"
-estimate that all graphical takeoff tests clone from. The file is
-**not** tracked in this repository — you must drop a PDF here once
-before running the seed for the first time.
+A single-page PDF used by the seed spec to create the **shared
+drawing-bearing estimate** that all graphical takeoff tests reuse. The
+file is **not** tracked in this repository — you must drop a PDF here
+once before running the seed for the first time.
 
 ### Requirements
 
@@ -28,10 +28,11 @@ Replace the file whenever you want downstream graphical takeoff tests
 to render against a different drawing (e.g. a real CAD drawing for
 visual regression review). After replacing:
 
-1. Delete the existing template estimate (`drawingTemplateEstimateId`
-   from your env config) via the API or UI.
-2. Clear the `drawingTemplateEstimateId` and
-   `drawingTemplateProjectId` fields from the active env JSON.
+1. Delete the existing shared estimate
+   (`SharedDrawingTakeoffEstimateId` from your env config) via the API
+   or UI.
+2. Clear the `SharedDrawingTakeoffEstimateId` and
+   `SharedDrawingTakeoffProjectId` fields from the active env JSON.
 3. Re-run `Drawing.seed.spec.ts`.
 
 ### Why this file is not in git
