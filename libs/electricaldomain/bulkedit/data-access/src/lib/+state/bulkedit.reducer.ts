@@ -102,6 +102,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyingProtectiveDevices: false,
   batchApplyErrorProtectiveDevices: null,
   batchApplyResponseProtectiveDevices: null,
+  waitForFilter: false,
+  waitForExtraInfo: false,
 });
 
 const reducer = createReducer(
@@ -261,6 +263,18 @@ const reducer = createReducer(
     ...state,
     waitForFilter: false,  
     loaded: true,
+  })),
+
+  on(BulkEditActions.waitForExtraInfo, (state) => ({
+    ...state,
+    waitForExtraInfo: true,
+    extraColumns: undefined,
+    extraColumnsValues: undefined,
+  })),
+
+  on(BulkEditActions.waitForExtraInfoCompleted, (state) => ({
+    ...state,
+    waitForExtraInfo: false,
   })),
 
   //#region Bulk protective devices reducers
