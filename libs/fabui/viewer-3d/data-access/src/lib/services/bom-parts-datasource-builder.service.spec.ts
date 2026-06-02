@@ -1,14 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
-import { buildDxQueryParams } from '@hcworkspace/hcui/takeoff/shared/util';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LoadOptions } from 'devextreme/data';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { of, throwError } from 'rxjs';
 
 import { BomPartsDataSourceBuilderService } from './bom-parts-datasource-builder.service';
+
+declare const require: (moduleName: string) => unknown;
 
 jest.mock('devextreme/data/custom_store', () => ({
   __esModule: true,
@@ -20,13 +19,32 @@ jest.mock('devextreme/data/data_source', () => ({
   default: jest.fn(),
 }));
 
+jest.mock('@hcworkspace/fabui/shared/data-access', () => ({
+  API_SERVICE_BASE_URI: Symbol('API_SERVICE_BASE_URI'),
+}));
+
 jest.mock('@hcworkspace/hcui/takeoff/shared/util', () => ({
   buildDxQueryParams: jest.fn(),
 }));
 
+jest.mock('@hcworkspace/shared/user-interface/mep-toast', () => ({
+  MepToastService: class {
+    error = jest.fn();
+  },
+}));
+
+const { API_SERVICE_BASE_URI } = require('@hcworkspace/fabui/shared/data-access') as {
+  API_SERVICE_BASE_URI: unknown;
+};
 const MockCustomStoreCtor = CustomStore as unknown as jest.Mock;
 const MockDataSourceCtor = DataSource as unknown as jest.Mock;
+const { buildDxQueryParams } = require('@hcworkspace/hcui/takeoff/shared/util') as {
+  buildDxQueryParams: jest.Mock;
+};
 const mockBuildDxQueryParams = buildDxQueryParams as jest.Mock;
+const { MepToastService } = require('@hcworkspace/shared/user-interface/mep-toast') as {
+  MepToastService: unknown;
+};
 
 describe('BomPartsDataSourceBuilderService', () => {
   const CORSA_BASE = 'https://corsa.example.com/api';
@@ -191,7 +209,7 @@ describe('BomPartsDataSourceBuilderService', () => {
         partType: 'Standard',
         quantity: 3,
         length: 10,
-        totalWeight: 5,
+        totalWeight: 15,
         status: '',
         size: '2in',
         weight: 5,

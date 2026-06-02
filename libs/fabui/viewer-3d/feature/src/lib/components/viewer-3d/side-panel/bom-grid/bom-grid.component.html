@@ -76,74 +76,76 @@
       <dxo-data-grid-group-panel [visible]="true" [allowColumnDragging]="true"></dxo-data-grid-group-panel>
 
       <!-- Paging -->
-      <dxo-data-grid-paging [pageSize]="50"></dxo-data-grid-paging>
-      <dxo-data-grid-pager
+      <!-- <dxo-data-grid-paging [pageSize]="50"></dxo-data-grid-paging> -->
+      <!-- <dxo-data-grid-pager
         [showPageSizeSelector]="true"
         [allowedPageSizes]="[25, 50, 100, 250]"
         [showInfo]="true"
         [showNavigationButtons]="true"
-      ></dxo-data-grid-pager>
+      ></dxo-data-grid-pager> -->
 
       <!-- Summary -->
-      <dxo-data-grid-summary>
-        <!-- Visual-only: show selected-items count in PART ID total cell for count-option visibility -->
-        <!-- <dxi-data-grid-total-item
+      @if (false) {
+        <dxo-data-grid-summary>
+          <!-- Visual-only: show selected-items count in PART ID total cell for count-option visibility -->
+          <!-- <dxi-data-grid-total-item
           column="partId"
           summaryType="count"
           [showInColumn]="'partId'"
           [customizeText]="formatSelectedItemsCount"
         ></dxi-data-grid-total-item> -->
 
-        <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-data-grid-total-item>
-        <dxi-data-grid-total-item
-          column="totalWeight"
-          summaryType="sum"
-          displayFormat="{0} lb"
-          valueFormat="#,##0.00"
-        ></dxi-data-grid-total-item>
-        <dxi-data-grid-total-item
-          column="length"
-          summaryType="sum"
-          displayFormat="{0} ft"
-          valueFormat="#,##0.00"
-        ></dxi-data-grid-total-item>
+          <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-data-grid-total-item>
+          <dxi-data-grid-total-item
+            column="totalWeight"
+            summaryType="sum"
+            displayFormat="{0} lb"
+            valueFormat="#,##0.00"
+          ></dxi-data-grid-total-item>
+          <dxi-data-grid-total-item
+            column="length"
+            summaryType="sum"
+            displayFormat="{0} ft"
+            valueFormat="#,##0.00"
+          ></dxi-data-grid-total-item>
 
-        <dxi-data-grid-group-item
-          column="quantity"
-          summaryType="sum"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'quantity'"
-          [customizeText]="formatGroupQuantity"
-        ></dxi-data-grid-group-item>
+          <dxi-data-grid-group-item
+            column="quantity"
+            summaryType="sum"
+            [showInGroupFooter]="false"
+            [alignByColumn]="true"
+            [showInColumn]="'quantity'"
+            [customizeText]="formatGroupQuantity"
+          ></dxi-data-grid-group-item>
 
-        <dxi-data-grid-group-item
-          column="totalWeight"
-          summaryType="sum"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'totalWeight'"
-          [customizeText]="formatGroupWeight"
-        ></dxi-data-grid-group-item>
+          <dxi-data-grid-group-item
+            column="totalWeight"
+            summaryType="sum"
+            [showInGroupFooter]="false"
+            [alignByColumn]="true"
+            [showInColumn]="'totalWeight'"
+            [customizeText]="formatGroupWeight"
+          ></dxi-data-grid-group-item>
 
-        <dxi-data-grid-group-item
-          column="length"
-          summaryType="sum"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'length'"
-          [customizeText]="formatGroupLength"
-        ></dxi-data-grid-group-item>
+          <dxi-data-grid-group-item
+            column="length"
+            summaryType="sum"
+            [showInGroupFooter]="false"
+            [alignByColumn]="true"
+            [showInColumn]="'length'"
+            [customizeText]="formatGroupLength"
+          ></dxi-data-grid-group-item>
 
-        <!-- Count of items in group -->
-        <!-- <dxi-data-grid-group-item
+          <!-- Count of items in group -->
+          <!-- <dxi-data-grid-group-item
           summaryType="count"
           [showInGroupFooter]="false"
           [alignByColumn]="true"
           [showInColumn]="'partId'"
           [customizeText]="formatGroupCount"
         ></dxi-data-grid-group-item> -->
-      </dxo-data-grid-summary>
+        </dxo-data-grid-summary>
+      }
 
       <!-- Columns -->
       <!-- <dxi-data-grid-column

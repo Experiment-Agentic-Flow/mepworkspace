@@ -93,6 +93,8 @@ export class BomPartsDataSourceBuilderService {
   }
 
   private mapPartToBOMItem(part: any): BOMItem {
+    const qty = part.quantity ?? 0;
+    const wgt = part.data.weight ?? 0;
     return {
       id: part.id,
       partId: part.partId, // TODO: Drop this eventually
@@ -100,12 +102,12 @@ export class BomPartsDataSourceBuilderService {
       domain: part.data.domain,
       category: part.data.category,
       partType: part.data.partType,
-      quantity: part.quantity,
-      length: part.data.length,
-      totalWeight: part.data.weight,
-      status: '',
       size: part.data.size,
-      weight: part.data.weight,
+      quantity: qty,
+      length: part.data.length,
+      weight: wgt,
+      totalWeight: wgt * qty,
+      status: '',
     };
   }
 }
