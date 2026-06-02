@@ -2333,42 +2333,42 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('highlightOcrSearchResults()', () => {
-    it('should set ocrSearchHighlights and activeOcrHighlightIndex', () => {
+  describe('highlightTextSearchResults()', () => {
+    it('should set textSearchHighlights and activeTextHighlightIndex', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
 
-      facade.highlightOcrSearchResults(highlights, 0);
+      facade.highlightTextSearchResults(highlights, 0);
 
-      expect(facade.ocrSearchHighlights()).toEqual(highlights);
-      expect(facade.activeOcrHighlightIndex()).toBe(0);
+      expect(facade.textSearchHighlights()).toEqual(highlights);
+      expect(facade.activeTextHighlightIndex()).toBe(0);
     });
 
-    it('should update activeOcrHighlightIndex when called again', () => {
+    it('should update activeTextHighlightIndex when called again', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const highlights = [
         { boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 },
         { boundingBox: [70, 80, 100, 110] as [number, number, number, number], pageNumber: 1 },
       ];
 
-      facade.highlightOcrSearchResults(highlights, 0);
-      facade.highlightOcrSearchResults(highlights, 1);
+      facade.highlightTextSearchResults(highlights, 0);
+      facade.highlightTextSearchResults(highlights, 1);
 
-      expect(facade.ocrSearchHighlights()).toEqual(highlights);
-      expect(facade.activeOcrHighlightIndex()).toBe(1);
+      expect(facade.textSearchHighlights()).toEqual(highlights);
+      expect(facade.activeTextHighlightIndex()).toBe(1);
     });
   });
 
-  describe('clearOcrSearchHighlights()', () => {
-    it('should reset ocrSearchHighlights to empty array and activeOcrHighlightIndex to -1', () => {
+  describe('clearTextSearchHighlights()', () => {
+    it('should reset textSearchHighlights to empty array and activeTextHighlightIndex to -1', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-      facade.highlightOcrSearchResults(highlights, 0);
+      facade.highlightTextSearchResults(highlights, 0);
 
-      facade.clearOcrSearchHighlights();
+      facade.clearTextSearchHighlights();
 
-      expect(facade.ocrSearchHighlights()).toEqual([]);
-      expect(facade.activeOcrHighlightIndex()).toBe(-1);
+      expect(facade.textSearchHighlights()).toEqual([]);
+      expect(facade.activeTextHighlightIndex()).toBe(-1);
     });
   });
 });
