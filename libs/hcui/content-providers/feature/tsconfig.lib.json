@@ -15,6 +15,6 @@
     "enableResourceInlining": true,
     "strictTemplates": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"],
+  "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
   "include": ["**/*.ts"]
 }
