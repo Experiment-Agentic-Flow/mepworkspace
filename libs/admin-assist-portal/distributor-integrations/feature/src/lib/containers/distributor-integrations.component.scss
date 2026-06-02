@@ -1,9 +1,81 @@
-.page-container {
+.flex-column {
   display: flex;
   flex-direction: column;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.page-container {
+  @extend .flex-column;
   gap: 25px;
   height: 100%;
   width: 100%;
+}
+
+.header-container {
+  @extend .flex-column;
+  gap: 15px;
+}
+
+.card-container {
+  @extend .flex-column;
+  gap: 35px;
+}
+
+.filters-container {
+  @extend .flex-row;
+  gap: 15px;
+}
+
+.flex-space-between {
+  @extend .flex-row;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+}
+
+.title {
+  font-weight: 400;
+  font-size: 30px;
+  color: #171C1E;
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 24px;
+  color: #171C1E;
+}
+
+.subtitle {
+  font-weight: 400;
+  font-size: 16px;
+  color: #000000;
+}
+
+:host ::ng-deep {
+  .modus-wc-card-body {
+    gap: 25px;
+    padding: 25px;
+  }
+
+  .modus-wc-card-title, 
+  .modus-wc-card-subtitle,
+  .modus-wc-card-actions {
+    display: none;
+  }
+  
+
+  .modus-wc-text-input {
+    width: 375px !important;
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    border-color: #6A6E79;
+    flex-direction: row-reverse;
+
+    &:focus-within {
+      outline-color: #217cbb;
+    }
+  }
 }
