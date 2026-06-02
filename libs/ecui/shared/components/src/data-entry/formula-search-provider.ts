@@ -1,24 +1,6 @@
-import { ISearchType, SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
+import { SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-
-export class FormulaSearchType implements ISearchType {
-  constructor(public readonly namedValue: { id: string, name: string}, public readonly text: string) {
-    this.namedValue = namedValue;
-  }
-
-  toString(): string {
-    return this.text;
-  }
-
-  getValue() {
-    return this.namedValue;
-  }
-
-  getValueText() {
-    return this.namedValue.name;
-  }
-
-}
+import { FormulaSearchType } from './formula-search-type';
 
 export class FormulaSearchProvider extends SearchProvider {
   private items = new Array<FormulaSearchType>();

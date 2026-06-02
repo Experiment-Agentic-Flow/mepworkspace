@@ -1,8 +1,9 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of } from 'rxjs';
@@ -28,8 +29,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Alpha',
       number: 'P001',
       status: ProjectStatus.Active,
-      priority: ProjectPriority.High,
       projectType: 'commercial',
+      tags: ['urgent', 'commercial'],
       assignedShop: 'Shop A',
       generalContractor: { id: 'gc-1', name: 'Builder One' },
       company: 'Company A',
@@ -40,8 +41,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Beta',
       number: 'P002',
       status: ProjectStatus.Planning,
-      priority: ProjectPriority.Medium,
       projectType: 'residential',
+      tags: [],
       assignedShop: 'Shop B',
       generalContractor: { id: 'gc-2', name: 'Builder Two' },
       company: 'Company B',
@@ -52,8 +53,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Gamma',
       number: 'P003',
       status: ProjectStatus.Completed,
-      priority: ProjectPriority.Low,
       projectType: 'industrial',
+      tags: null,
       assignedShop: 'Shop A',
       generalContractor: null,
       company: 'Company A',
@@ -64,7 +65,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
   const mockInitialFilterState: TestFilterState = {
     searchTerm: '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
@@ -75,12 +75,10 @@ describe('ProjectsFilterPanelContentComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     mockDataAccessFacade = {
-      priorityPicklist$: of([
-        { key: ProjectPriority.High, value: 'High' },
-        { key: ProjectPriority.Medium, value: 'Medium' },
-        { key: ProjectPriority.Low, value: 'Low' },
-      ]),
+      picklistsRead: signal(false),
+      getPicklists: jest.fn(),
       projectTypePicklist$: of([
         { key: 'commercial', value: 'Commercial' },
         { key: 'residential', value: 'Residential' },
@@ -95,7 +93,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
     TestBed.overrideComponent(ProjectsFilterPanelContentComponent, {
       set: {
         imports: [],
-        schemas: [NO_ERRORS_SCHEMA],
         template: '',
       },
     });
@@ -178,7 +175,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const filterState: TestFilterState = {
         ...mockInitialFilterState,
         selectedStatus: ProjectStatus.Active,
-        selectedPriority: ProjectPriority.High,
       };
       fixture.componentRef.setInput('currentFilterState', filterState);
       fixture.componentRef.setInput('projects', mockProjects);
@@ -249,6 +245,17 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(generalContractorSection?.options).toEqual([{ value: '', label: '', count: 0 }]);
     });
 
+    it('should include tags section below due date with placeholder option before API options are loaded', () => {
+      const config = component.filterConfig();
+      const dueDateIndex = config.sections.findIndex((s) => s.id === 'dueDate');
+      const tagsIndex = config.sections.findIndex((s) => s.id === 'tags');
+      const tagsSection = config.sections.find((s) => s.id === 'tags');
+
+      expect(dueDateIndex).toBeGreaterThanOrEqual(0);
+      expect(tagsIndex).toBeGreaterThan(dueDateIndex);
+      expect(tagsSection?.options).toEqual([{ value: '', label: '', count: 0 }]);
+    });
+
     it('should include general contractor options and undefined option after API options are loaded', () => {
       // Arrange — simulate API response with two named contractors and one empty entry (no GC assigned)
       mockProjectsService.getProjectGrouping = jest.fn(() =>
@@ -277,6 +284,46 @@ describe('ProjectsFilterPanelContentComponent', () => {
           expect.objectContaining({ value: '', count: 1 }),
         ])
       );
+    });
+
+    it('should include tags options and exclude undefined option when API options are loaded', () => {
+      // Arrange
+      const longTag = 'abcdefghijklmnopqrstuvwxyz';
+      mockProjectsService.getProjectGrouping = jest.fn(() =>
+        of({
+          data: [
+            { groupKey: [{ field: 'tags', value: 'urgent' }], itemCount: 2 },
+            { groupKey: [{ field: 'tags', value: 'commercial' }], itemCount: 1 },
+            { groupKey: [{ field: 'tags', value: longTag }], itemCount: 4 },
+            { groupKey: [{ field: 'tags', value: '' }], itemCount: 3 },
+          ],
+        })
+      );
+
+      // Act
+      component.onSectionExpandedChanged({ sectionId: 'tags', expanded: true });
+      fixture.detectChanges();
+
+      // Assert
+      const config = component.filterConfig();
+      const tagsSection = config.sections.find((s) => s.id === 'tags');
+      expect(tagsSection).toBeDefined();
+      const longTagOption = tagsSection?.options.find((option) => option.value === longTag);
+
+      expect(tagsSection?.options).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ value: 'urgent', count: 2 }),
+          expect.objectContaining({ value: 'commercial', count: 1 }),
+        ])
+      );
+      expect(longTagOption).toEqual(
+        expect.objectContaining({
+          value: longTag,
+          label: 'abcdefghijklmnopqrst...',
+          count: 4,
+        })
+      );
+      expect(tagsSection?.options.some((option) => option.value === '')).toBe(false);
     });
 
     it('should cascade due date range to other section counts', () => {
@@ -413,6 +460,19 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const statusSection = config.sections.find((s) => s.id === 'status');
       const activeCount = statusSection?.selectedValues.filter((v) => v === ProjectStatus.Active).length;
       expect(activeCount).toBe(1);
+    });
+
+    it('should emit selectedTags when tags are selected', () => {
+      const emitSpy = jest.spyOn(component.filterChange, 'emit');
+
+      component.onFilterChange({
+        sectionId: 'tags',
+        value: 'urgent',
+        selected: true,
+      });
+
+      const emittedState = emitSpy.mock.calls[0][0];
+      expect(emittedState.selectedTags).toEqual(['urgent']);
     });
   });
 
@@ -672,6 +732,15 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(getMulti('status', ['active', 'planning'])).toEqual(['active', 'planning']);
       expect(getMulti('status', 'all')).toEqual([]);
     });
+
+    it('should truncate tag label when label is longer than 20 characters', () => {
+      expect(component['truncateTagLabel']('abcdefghijklmnopqrstuvwxyz')).toBe('abcdefghijklmnopqrst...');
+    });
+
+    it('should keep tag label unchanged when label has 20 or fewer characters', () => {
+      expect(component['truncateTagLabel']('short label')).toBe('short label');
+      expect(component['truncateTagLabel']('12345678901234567890')).toBe('12345678901234567890');
+    });
   });
 
   describe('Edge Cases', () => {
@@ -801,7 +870,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const getSectionMode = component['getSectionMode'].bind(component);
 
       expect(getSectionMode('status')).toBe('multi');
-      expect(getSectionMode('priority')).toBe('multi');
       expect(getSectionMode('assignedShop')).toBe('multi');
       expect(getSectionMode('unknown' as unknown as string)).toBe('multi');
     });
@@ -954,7 +1022,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       component.mainSearchTerm.set('status');
       expect(component.filterConfig().sections.length).toBeGreaterThan(0);
 
-      component.mainSearchTerm.set('priority');
+      component.mainSearchTerm.set('status');
       expect(component.filterConfig().sections.length).toBeGreaterThan(0);
 
       component.mainSearchTerm.set('');

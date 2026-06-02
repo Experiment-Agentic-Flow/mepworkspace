@@ -1,4 +1,33 @@
-import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcSkeleton: makeStub('modus-wc-skeleton'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+    ModusWcMenu: makeStub('modus-wc-menu'),
+    ModusWcMenuItem: makeStub('modus-wc-menu-item'),
+    ModusWcAccordion: makeStub('modus-wc-accordion'),
+    ModusWcCollapse: makeStub('modus-wc-collapse'),
+  };
+});
+
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -26,6 +55,7 @@ describe('ProjectEditorComponent', () => {
   let deleteProject: jest.Mock;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     paramMap$ = new BehaviorSubject(convertToParamMap({ projectId: 'proj-1' }));
     queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     selectedProjectLoading$ = new Subject<boolean>();
@@ -79,7 +109,6 @@ describe('ProjectEditorComponent', () => {
           },
         },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     });
 
     TestBed.overrideComponent(ProjectEditorComponent, {
@@ -95,7 +124,6 @@ describe('ProjectEditorComponent', () => {
             multi: true,
           },
         ],
-        schemas: [NO_ERRORS_SCHEMA],
       },
     });
 
@@ -184,6 +212,55 @@ describe('ProjectEditorComponent', () => {
     component.onDraftChange(null as unknown as Record<string, never>);
 
     expect(component.draft()).toEqual({ name: 'Project A' });
+  });
+
+  it('should report no changes when project is missing', () => {
+    component.project.set(null);
+    component.draft.set({ name: 'Project A' });
+
+    expect(component.hasChanges()).toBe(false);
+  });
+
+  it('should report changes when draft differs from project', () => {
+    const project = { id: 'proj-1', name: 'Project A', tags: ['alpha'] } as Project;
+    component.project.set(project);
+    component.draft.set({ ...project });
+
+    expect(component.hasChanges()).toBe(false);
+
+    component.draft.set({ ...project, name: 'Updated' });
+
+    expect(component.hasChanges()).toBe(true);
+  });
+
+  it('should keep draft unchanged when reset is called without project', () => {
+    component.project.set(null);
+    component.draft.set({ name: 'Draft Name', tags: ['draft'] });
+
+    component.resetDraft();
+
+    expect(component.draft()).toEqual({ name: 'Draft Name', tags: ['draft'] });
+  });
+
+  it('should reset draft tags when project has tags', () => {
+    const project = { id: 'proj-1', name: 'Project A', tags: ['alpha'] } as Project;
+    component.project.set(project);
+    component.draft.set({ name: 'Draft Name', tags: ['beta'] });
+
+    component.resetDraft();
+
+    expect(component.draft()).toEqual(expect.objectContaining({ id: 'proj-1', tags: ['alpha'] }));
+    expect(component.draft().tags).not.toBe(project.tags);
+  });
+
+  it('should reset draft tags to empty when project has none', () => {
+    const project = { id: 'proj-1', name: 'Project A' } as Project;
+    component.project.set(project);
+    component.draft.set({ name: 'Draft Name', tags: ['beta'] });
+
+    component.resetDraft();
+
+    expect(component.draft()).toEqual(expect.objectContaining({ id: 'proj-1', tags: [] }));
   });
 
   it('should update tab validity when validity changes', () => {
@@ -305,7 +382,6 @@ describe('ProjectEditorComponent', () => {
   it('should open delete confirmation when delete is allowed', () => {
     component.projectId.set('proj-1');
     component.loading.set(false);
-    component.saving.set(false);
 
     component.requestDelete();
 
@@ -360,7 +436,6 @@ describe('ProjectEditorComponent', () => {
     error$.next('boom');
 
     expect(component.loading()).toBe(true);
-    expect(component.saving()).toBe(true);
     expect(component.error()).toBe('boom');
 
     error$.next(null);

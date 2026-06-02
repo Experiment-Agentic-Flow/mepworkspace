@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ElementRef } from '@angular/core';
-import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
-import { WbsHierarchy } from '../../../item-row';
+import { Expanded } from '../ItemsContainer/expanded';
+import { WbsHierarchy } from '../../../wbs-type.interface';
 import { ItemRow, GrandCostItem, Item, RecalcedChanges, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Subject, Observable, Subscription } from 'rxjs';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';

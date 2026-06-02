@@ -59,7 +59,7 @@ export interface BulkEditColumnOptions {
   };
   headerFilter?: {
     dataSource?: any;
-    search?: { enabled?: boolean };
+    search?: { enabled?: boolean, searchExpr?: string | string[] };
   };
   validationRules?: any[];
   columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
@@ -71,6 +71,7 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
@@ -103,6 +104,12 @@ export interface BulkEditGridOptions {
   };
   headerFilter?: {
     visible?: boolean;
+  };
+  stateStoring?: {
+    enabled?: boolean,
+    type: 'custom',
+    customSave?: (state: any) => void,
+    customLoad?: () => any
   };
 
   showBorders?: boolean;
@@ -191,6 +198,7 @@ export interface DisplayableViewCable extends ViewCable {
   displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
   displayableParallelCablesSettings?: DisplayableParallelCablesSettings | null;
   displayableGroupedCablesSettings?: DisplayableGroupedCablesSettings | null;
+  displayableCableCalculation?: DisplayableCableCalculation | null;
 }
 
 export interface DisplayableCableType {
@@ -278,6 +286,12 @@ export interface DisplayableGroupedCablesSettings {
   groupingArrangementDisplayName?: string | null; 
   noOfSupportsAvailable?: boolean | null; 
   spacingModeSelectionAvailable?: boolean | null;
+}
+
+export interface DisplayableCableCalculation {
+  calculatedPhaseSizeDisplayName?: string | null;
+  calculatedNeutralSizeDisplayName?: string | null;
+  calculatedSeparateCpcSizeDisplayName?: string | null;
 }
 
 /**
@@ -503,3 +517,28 @@ export interface DisplayableLoadType {
   socketUsedUnderSupervisionAvailable?: boolean | null;
   socketNotInDwellingAvailable?: boolean | null;
 }
+
+export interface CustomColumn {
+  colId?: string;
+  dataField?: string;
+  caption?: string;
+  dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
+  width?: number;
+  allowEditing?: boolean;
+  allowFiltering?: boolean;
+  allowSorting?: boolean;
+  visibleIndex?: number;
+}
+
+export interface BulkEditExtraColumnInfo {
+  Name?: string;
+  Values?: Record<string, any>;
+  ColumnIndex?: number;
+  Caption?: string;
+  Width?: number;
+}
+
+export interface BulkEditExtraInfo {
+  Columns?: BulkEditExtraColumnInfo[];
+}
+

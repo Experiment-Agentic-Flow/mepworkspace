@@ -2,11 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { from, of } from 'rxjs';
 import { catchError, exhaustMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest } from './bulkedit.models';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -270,6 +270,47 @@ export class BulkEditEffects {
             of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
           )
         );
+      })
+    )
+  );
+
+  updateExtraInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.updateExtraInfo),
+      withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectExtraInfo))),
+      switchMap(([action, extraInfo]) => {        
+        let columns = action.ExtraInfo.Columns ?? [];
+        console.log('Columns length:', columns.length);
+        if(!columns || columns.length === 0) {
+          console.log('No columns found in action payload, falling back to extraInfo from state');
+          columns = extraInfo?.Columns as BulkEditExtraColumnInfo[] ?? []; 
+        }
+        const customColumns: CustomColumn[] = columns.map(col => ({
+          colId: col.Name,
+          dataField: col.Name,
+          caption: col.Caption,
+          visibleIndex: col.ColumnIndex,
+          width: col.Width,
+          allowSorting: true,
+          allowFiltering: true,
+        }));
+
+        const columnValues: Record<string, Record<string, any>> = {};
+        columns
+          .filter(col => col.Name != null && col.Values != null)
+          .forEach(col => {
+            Object.entries(col.Values!).forEach(([key, value]) => {
+              if (!columnValues[key]) {
+                columnValues[key] = {};
+              }
+              columnValues[key][col.Name!] = value;
+            });
+          });
+
+        return from([
+          BulkEditActions.updateExtraColumns({ Columns: customColumns }),
+          BulkEditActions.updateExtraColumnsValues({ values: columnValues }),
+        ]);
       })
     )
   );

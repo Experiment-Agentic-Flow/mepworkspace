@@ -5,6 +5,8 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
+import { ColumnOperationData } from './column-operation-data';
+import { ColumnInfoOperations } from './column-info-operations';
 
 
 @Component({
@@ -477,15 +479,4 @@ export class ColumnPopupComponent implements OnDestroy {
       this.onCancel();
     }
   }
-}
-
-export class ColumnOperationData {
-  constructor (public operation: string, public columnInfo: ColumnInfo, public columnIndex: number) {
-
-  }
-}
-
-export enum ColumnInfoOperations {
-  EditColumnFormat = "columnFormat",
-  EditColumnLabel = "columnLabel"
 }
