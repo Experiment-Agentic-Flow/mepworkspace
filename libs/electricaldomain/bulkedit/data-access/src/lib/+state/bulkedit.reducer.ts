@@ -265,6 +265,18 @@ const reducer = createReducer(
     loaded: true,
   })),
 
+  on(BulkEditActions.waitForExtraInfo, (state) => ({
+    ...state,
+    waitForExtraInfo: true,
+    extraColumns: undefined,
+    extraColumnsValues: undefined,
+  })),
+
+  on(BulkEditActions.waitForExtraInfoCompleted, (state) => ({
+    ...state,
+    waitForExtraInfo: false,
+  })),
+
   //#region Bulk protective devices reducers
 
   on(BulkEditActions.getBulkProtectiveDevices, (state) => ({
