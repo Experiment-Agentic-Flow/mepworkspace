@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
 
 @Injectable({
   providedIn: 'root'

@@ -1,9 +1,10 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
-import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "../../view/view-info";
+import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewInfoKeys } from "../../view/view-info";
+import { ViewColumnInfo } from "../../view/view-column-info";
 import { TextInputLogic, TextInputValidator } from '../../components/textinput/logic/text-input-logic';
-import { DropdownItem } from '../../components/bs-dropdown/base-dropdown/base-dropdown';
+import { DropdownItem } from '../../components/bs-dropdown/base-dropdown/dropdown-item';
 import { MoreKeys } from '../../components/more-menu/more-menu.component';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';

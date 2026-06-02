@@ -9,6 +9,7 @@ import {
   orchestrateCopyAnnotationsCancelRequested,
   restoreDrawingVersion,
   restoreDrawingVersionSuccess,
+  restoreDrawingVersionErrored,
 } from './version-drawings.actions';
 import { stopSignalRHub } from 'ngrx-signalr-core';
 import { createSignalRHub } from 'ngrx-signalr-core';
@@ -28,6 +29,7 @@ export class VersionDrawingsFacade {
   newRequests$ = this.store.select(VersionDrawingsQuery.getNewRequests);
 
   restoreDrawingVersionSuccess$ = this.actions$.pipe(ofType(restoreDrawingVersionSuccess));
+  restoreDrawingVersionErrored$ = this.actions$.pipe(ofType(restoreDrawingVersionErrored));
 
   orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
     this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests }));
