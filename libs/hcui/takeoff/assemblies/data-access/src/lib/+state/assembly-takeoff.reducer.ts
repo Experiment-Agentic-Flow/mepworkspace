@@ -410,15 +410,60 @@ export const assemblyTakeoffReducer = createReducer(
     );
     items.unshift(assemblyItem);
 
-    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+    const assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
+    const isAllAbsoluteAssembly = AssemblyCalc.isAllAbsoluteAssembly(items);
+    const isSpecializedCategory =
+      state.assemblyCategory === AssemblyCategory.SpecializedAccessories ||
+      state.assemblyCategory === AssemblyCategory.SpecializedWiring;
+
+    if (state.selectedStageHeaderKey) {
+      return {
+        ...state,
+        assemblyItems: items,
+        assemblyType: newAssemblyType,
+        isAllAbsoluteAssembly,
+        stageHeaders: updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, {
+          assemblyType: newAssemblyType,
+        }),
+      };
+    }
+
+    if (isSpecializedCategory) {
+      const description = assemblyItem.itemDescription;
+
+      const header = createStageHeader(
+        { ...state, assemblyType: newAssemblyType, assemblyCount: undefined, assemblyLength: undefined },
+        state.assemblyCategory,
+        Guid.create().toString(),
+        description,
+        true
+      );
+
+      return {
+        ...state,
+        assemblyChanges,
+        contentCatalog: Catalog.EstimateAssembly,
+        assemblyItems: items,
+        assemblyType: newAssemblyType,
+        assemblyCount: undefined,
+        assemblyLength: undefined,
+        isAllAbsoluteAssembly,
+        selectedStageHeaderKey: header.headerKey,
+        stageHeaders: {
+          ...state.stageHeaders,
+          [state.assemblyCategory]: [...(state.stageHeaders[state.assemblyCategory] ?? []), header],
+        },
+      };
+    }
 
     return {
       ...state,
       assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
-      assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
-      isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+      assemblyType: newAssemblyType,
+      isAllAbsoluteAssembly,
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {

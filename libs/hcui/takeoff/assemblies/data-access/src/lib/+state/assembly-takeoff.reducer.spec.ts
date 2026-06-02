@@ -1963,6 +1963,116 @@ describe('AssemblyTakeoffReducer ', () => {
       // count: 2, quantity: 1, frequency: 1, runsToFill: 4 => 2 * 1 * 4 = 8
       expect(result.assemblyItems[0].totalQuantity).toBe(8);
     });
+
+    it('should create and select a new stage header when adding a custom item in specialized category', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        assemblyCount: 6,
+        assemblyLength: 12,
+        assemblyParallelRuns: 3,
+        assemblyChanges: {
+          headerUpdates: {},
+          newComponents: {},
+          componentUpdates: {},
+          deletedComponentIds: [],
+        },
+        assemblyItems: [
+          <any>{
+            calculationBase: CalculationBaseType.Length,
+            quantity: 1,
+            frequency: 1,
+            itemId: 'existing-item',
+          },
+        ],
+        assemblyType: AssemblyType.Length,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyCustomItemAdded({
+          item: <any>{
+            assemblyItemId: 'custom-stage-item-1',
+            itemDescription: 'New Stage Header Description',
+            calculationBase: CalculationBaseType.Count,
+            quantity: 1,
+            itemId: 'new-item-id',
+          },
+        })
+      );
+
+      const headers = result.stageHeaders[AssemblyCategory.SpecializedAccessories];
+      const createdHeader = headers[headers.length - 1];
+
+      expect(result.selectedStageHeaderKey).toBe(createdHeader.headerKey);
+      expect(headers.length).toBe(1);
+      expect(createdHeader.description).toBe('New Stage Header Description');
+      expect(createdHeader.count).toBe(0);
+      expect(createdHeader.length).toBe(0);
+      expect(createdHeader.runsToFill).toBe(3);
+      expect(createdHeader.assemblyType).toBe(AssemblyType.LengthAndCount);
+      expect(result.assemblyCount).toBeUndefined();
+      expect(result.assemblyLength).toBeUndefined();
+      expect(result.contentCatalog).toBe(Catalog.EstimateAssembly);
+      expect(result.assemblyChanges.newComponents['custom-stage-item-1']).toBeDefined();
+    });
+
+    it('should update selected stage header assembly type when adding a custom item in stage context', () => {
+      const headerKey = 'selected-stage-header';
+      const existingHeader = {
+        headerKey,
+        assemblyHeaderId: 'stage-item-id',
+        description: 'Existing Header',
+        count: 2,
+        length: 10,
+        runsToFill: 4,
+        category: AssemblyCategory.SpecializedAccessories,
+        assemblyType: AssemblyType.Length,
+        totalPrice: 0,
+        totalLabor: 0,
+        isEditing: true,
+      };
+
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        selectedStageHeaderKey: headerKey,
+        assemblyCount: 2,
+        assemblyLength: 10,
+        assemblyItems: [
+          <any>{
+            calculationBase: CalculationBaseType.Length,
+            quantity: 1,
+            frequency: 1,
+            itemId: 'existing-item',
+          },
+        ],
+        assemblyType: AssemblyType.Length,
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [existingHeader],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyCustomItemAdded({
+          item: <any>{
+            assemblyItemId: 'custom-stage-item-2',
+            calculationBase: CalculationBaseType.Count,
+            quantity: 1,
+            itemId: 'new-item-id-2',
+          },
+        })
+      );
+
+      expect(result.assemblyType).toBe(AssemblyType.LengthAndCount);
+      expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].assemblyType).toBe(
+        AssemblyType.LengthAndCount
+      );
+      expect(result.contentCatalog).toBe(Catalog.Assemblies);
+      expect(result.assemblyChanges).toEqual(testState.assemblyChanges);
+    });
   });
 
   describe('assemblyItemDetailsLoaded', () => {
