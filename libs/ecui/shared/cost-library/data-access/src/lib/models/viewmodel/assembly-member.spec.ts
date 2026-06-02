@@ -2,6 +2,7 @@ import { FormulaMetaData, FormulaMetaDataDto } from '@hcworkspace/ecui/shared/fo
 import { AssemblyMemberDto, AssemblyMemberType } from "../assembly-member";
 import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
 import { AssemblyMember } from "./assembly-member";
+import { AssemblyMemberItem } from './assembly-member-item';
 
 describe('AssemblyMember', () => {
   let subject: AssemblyMember;

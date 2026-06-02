@@ -77,7 +77,7 @@ export class AssemblyMember {
     cloned.lookupVariables = [];
     if (this.lookupVariables) {
       cloned.lookupVariables = [...this.lookupVariables];
-}
+  }   
 
     cloned.items = [];
     if (this.items) {
