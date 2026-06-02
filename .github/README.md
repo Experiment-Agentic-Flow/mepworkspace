@@ -25,7 +25,7 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 | **HLD + ADRs** | `/create-high-level-design <JIRA-EPIC-KEY>` | Produce high-level design and ADRs aligned to the existing impact map |
 | **Specs Gen** | `/create-specs <JIRA-KEY>` | Run multi-agent Jira → Spec workflow |
 | **Unit Tests** | `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate via Nx tests |
-| **Implementation** | `/start-implementation [JIRA_KEY]` | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec file |
+| **Implementation** | `/start-implementation [JIRA_KEY]` | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document |
 | **Accept Spec** | `/accept-spec <JIRA_KEY>` | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md` |
 | **Reject Spec** | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md |
 | **Feedback Spec** | `/feedback-spec <JIRA_KEY> --accuracy <level>` | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md |
@@ -45,7 +45,7 @@ These agents can be called directly in Copilot Chat or via a slash command promp
 | --------- | --------- | --------- |
 | **Angular Reviewer** | `/review pr <ID>` or `/review branch` | Review Angular 21+/Nx changes for architecture, security, performance, and tests |
 | **Git Operator** | (invoked by orchestrators) | Safely manage branch creation, commits, and pushes for agent-generated files |
-| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]` | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec file |
+| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]` | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document |
 | **Jira Analyst** | (first step of `/create-specs`) | Produces a concise, verifiable Requirement Brief from a Jira ticket |
 | **Specs Workflow Orchestrator** | `/create-specs <JIRA_KEY>` | Orchestrates the full Jira → Spec multi-agent pipeline |
 | **Unit Test Generator** | `/create-unit-tests [base-branch]` | Generates or updates unit tests from branch diff using local project conventions |
@@ -58,9 +58,9 @@ These agents are invoked automatically by orchestrators and are not meant to be 
 | --------- | --------- | --------- |
 | **Backend Service Discovery** | Tech Researcher agents | Discovers backend API Swagger specs, DTOs, and auth requirements |
 | **Spec Reviewer** | Specs Workflow Orchestrator | Quality-gates a Spec document against the Technical Context |
-| **Specs Writer (Story)** | Specs Workflow Orchestrator | Generates Spec files for Story, Task, and Bug issue types |
-| **Specs Writer (Epic)** | Specs Workflow Orchestrator | Generates Spec files for Epic issue types (Milestones, child ticket breakdown) |
-| **Specs Writer (Spike)** | Specs Workflow Orchestrator | Generates Spec files for Spike issue types (Experiment Plan, Timebox) |
+| **Specs Writer (Story)** | Specs Workflow Orchestrator | Generates Spec documents for Story, Task, and Bug issue types |
+| **Specs Writer (Epic)** | Specs Workflow Orchestrator | Generates Spec documents for Epic issue types (Milestones, child ticket breakdown) |
+| **Specs Writer (Spike)** | Specs Workflow Orchestrator | Generates Spec documents for Spike issue types (Experiment Plan, Timebox) |
 | **Tech Researcher (Story)** | Specs Workflow Orchestrator | Codebase research for Story/Task/Bug tickets, including root cause analysis |
 | **Tech Researcher (Epic)** | Specs Workflow Orchestrator | Codebase research for Epic tickets (milestone planning, cross-team coordination) |
 | **Tech Researcher (Spike)** | Specs Workflow Orchestrator | Codebase research for Spike tickets (experiment design, success criteria) |

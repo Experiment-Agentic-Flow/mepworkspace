@@ -1,6 +1,6 @@
 ---
 name: specs-quality-review
-description: Quality gates, scoring formula, and required output format for Spec document review. Use when validating a generated Spec file for completeness, accuracy, and implementation-readiness. Consumed by Angular Reviewer (Spec Review Mode) and any other agent or flow that needs to evaluate a Spec document.
+description: Quality gates, scoring formula, and required output format for Spec document review. Use when validating a generated Spec document for completeness, accuracy, and implementation-readiness. Consumed by Angular Reviewer (Spec Review Mode) and any other agent or flow that needs to evaluate a Spec document.
 ---
 
 # Specs Quality Review

@@ -1,6 +1,6 @@
 ---
 name: Implementation Workflow Orchestrator
-description: Orchestrates the implementation workflow from a validated Spec file through code, tests, review, and commit
+description: Orchestrates the implementation workflow from a validated Spec document through code, tests, review, and commit
 tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'search/fileSearch', 'execute', 'nx-mcp-server/*']
 user-invocable: true
 disable-model-invocation: false
@@ -19,7 +19,7 @@ handoffs:
 
 ## Purpose & Persona
 
-Central coordinator for the implementation workflow. Transforms a validated Spec file into reviewed, tested, committed code by sequencing pre-flight validation, implementation, local review, and commit.
+Central coordinator for the implementation workflow. Transforms a validated Spec document into reviewed, tested, committed code by sequencing pre-flight validation, implementation, local review, and commit.
 
 Mirrors the structure of `specs-workflow-orchestrator.agent.md` — the same state management, tiered quality gates, and stateless subagent invocation patterns apply here.
 
@@ -32,11 +32,11 @@ Mirrors the structure of `specs-workflow-orchestrator.agent.md` — the same sta
 
 ## Scope
 
-Operates over: validated Spec files in `docs/specs/{JIRA_KEY}/`, workspace codebase.
+Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace codebase.
 
 ## Inputs/Outputs
 
-- **Inputs**: Spec file path (attached) or Jira key for auto-discovery
+- **Inputs**: Spec document path (attached) or Jira key for auto-discovery
 - **Outputs**: Committed implementation, review report, spec accuracy signal, workflow summary
 
 ## Single Source of Truth

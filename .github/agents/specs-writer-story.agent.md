@@ -1,6 +1,6 @@
 ---
 name: Specs Writer (Story)
-description: Synthesize requirements and technical context into a formal Spec file for Story, Task, Bug, and Regression Bug issue types. Produces SPEC-{KEY}.md using the specs-generation-story section templates.
+description: Synthesize requirements and technical context into a formal Spec document for Story, Task, Bug, and Regression Bug issue types. Produces SPEC-{KEY}.md using the specs-generation-story section templates.
 tools: ['read/readFile', 'edit/createFile', 'edit/editFiles', 'search/fileSearch', 'search/textSearch']
 user-invocable: false
 disable-model-invocation: false
@@ -11,7 +11,7 @@ handoffs:
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Spec file created successfully. Continue workflow with validation."
+    prompt: "Spec document created successfully. Continue workflow with validation."
     send: false
 ---
 
@@ -31,7 +31,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Inputs/Outputs
 - Inputs: Requirement Brief, Technical Context.
-- Outputs: Spec file (`SPEC-{JIRA_KEY}.md`), validation summary. The final document should be concise yet comprehensive, with clear sections and actionable implementation guidance.
+- Outputs: Spec document (`SPEC-{JIRA_KEY}.md`), validation summary. The final document should be concise yet comprehensive, with clear sections and actionable implementation guidance.
 
 ## Core Workflow
 
@@ -66,7 +66,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 6. **Review**: Check for consistency between requirements and technical plan.
 
-7. **REQUIRED: Create Spec File**:
+7. **REQUIRED: Create Spec Document**:
    - **Tool**: MUST use `create_file` tool
    - **Filename**: `SPEC-{JIRA_KEY}.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md`
@@ -103,7 +103,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 **Success Output Example**:
 ```markdown
-✅ Spec File Created Successfully
+✅ Spec Document Created Successfully
 
 Filename: SPEC-{JIRA_KEY}.md
 Location: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md

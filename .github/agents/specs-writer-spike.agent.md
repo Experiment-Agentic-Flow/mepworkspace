@@ -1,6 +1,6 @@
 ---
 name: Specs Writer (Spike)
-description: Synthesize requirements and technical context into a formal Spec file for Spike issue types. Produces SPEC-{KEY}-Spike.md with Experiment Plan, Timebox, Success/Failure Criteria, and Follow-up Story sections. Does NOT include an Implementation Plan section.
+description: Synthesize requirements and technical context into a formal Spec document for Spike issue types. Produces SPEC-{KEY}-Spike.md with Experiment Plan, Timebox, Success/Failure Criteria, and Follow-up Story sections. Does NOT include an Implementation Plan section.
 tools: ['read/readFile', 'edit/createFile', 'edit/editFiles', 'search/fileSearch', 'search/textSearch']
 user-invocable: false
 disable-model-invocation: false
@@ -11,7 +11,7 @@ handoffs:
     send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Spike Spec file created successfully. Continue workflow with validation."
+    prompt: "Spike Spec document created successfully. Continue workflow with validation."
     send: false
 ---
 
@@ -31,7 +31,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Inputs/Outputs
 - Inputs: Requirement Brief, Technical Context.
-- Outputs: Spec file (`SPEC-{JIRA_KEY}-Spike.md`), validation summary.
+- Outputs: Spec document (`SPEC-{JIRA_KEY}-Spike.md`), validation summary.
 
 ## Core Workflow
 
@@ -68,7 +68,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Total experiment time fits within the stated timebox
    - Follow-up stories reference which experiment result they depend on
 
-7. **REQUIRED: Create Spec File**:
+7. **REQUIRED: Create Spec Document**:
    - **Tool**: MUST use `create_file` tool
    - **Filename**: `SPEC-{JIRA_KEY}-Spike.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md`
@@ -105,7 +105,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 **Success Output Example**:
 ```markdown
-✅ Spike Spec File Created Successfully
+✅ Spike Spec Document Created Successfully
 
 Filename: SPEC-{JIRA_KEY}-Spike.md
 Location: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md

@@ -63,7 +63,7 @@ Failure action: log metrics only.
 | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md` | Specs Writer | Final Spec (Epic variant) |
 | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md` | Specs Writer | Final Spec (Spike variant) |
 
-> **Note**: Only ONE Spec file is produced per ticket. The variant depends on issue type (see `.github/skills/specs-workflow-routing/SKILL.md`).
+> **Note**: Only ONE Spec document is produced per ticket. The variant depends on issue type (see `.github/skills/specs-workflow-routing/SKILL.md`).
 
 ### Enforcement Rules
 

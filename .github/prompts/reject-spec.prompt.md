@@ -1,7 +1,7 @@
 ---
 agent: 'agent'
 tools: ['read/readFile', 'edit/editFiles', 'execute', 'search/fileSearch']
-description: 'Mark a Spec document as rejected before or during implementation. Records the rejection reason to feed the spec quality feedback loop.'
+description: 'Mark a Spec document as rejected before or during implementation. Records the rejection reason to feed the Spec quality feedback loop.'
 ---
 
 # Reject Spec
@@ -40,7 +40,7 @@ Mark a Spec document as rejected with a categorized reason, recording the reject
 
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket` if present.
 
-3. **Update spec frontmatter**: Add or update the following fields in the YAML frontmatter block:
+3. **Update Spec frontmatter**: Add or update the following fields in the YAML frontmatter block:
    ```yaml
    status: rejected
    rejectedAt: {ISO-8601 timestamp}

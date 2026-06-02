@@ -1,12 +1,12 @@
 ---
 agent: 'Implementation Workflow Orchestrator'
 tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'search/fileSearch', 'execute', 'nx-mcp-server/*']
-description: 'Implement the solution defined in a validated Spec file, with pre-flight quality check, local review, spec accuracy signal, and guided commit.'
+description: 'Implement the solution defined in a validated Spec document, with pre-flight quality check, local review, spec accuracy signal, and guided commit.'
 ---
 
 # Start Implementation
 
-Implement the solution defined in the attached Spec file using the **Implementation Workflow Orchestrator**.
+Implement the solution defined in the attached Spec document using the **Implementation Workflow Orchestrator**.
 
 ## Command Usage
 
