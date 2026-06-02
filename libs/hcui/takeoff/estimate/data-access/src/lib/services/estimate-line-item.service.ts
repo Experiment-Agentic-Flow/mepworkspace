@@ -1,6 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Inject, Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
@@ -16,9 +15,6 @@ import { take, tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
-import { FilterOptions } from '../models/filter-options';
-import { RequestOptions } from '../models/request-options';
-import { AssemblyCalculationService } from './assembly-calculation.service';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +29,6 @@ export class EstimateLineItemService {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
-    private assemblyCalculationService: AssemblyCalculationService,
     private authenticateApi: AuthenticateApi
   ) {}
 
@@ -96,86 +91,6 @@ export class EstimateLineItemService {
     return this.httpClient.get<number>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
     );
-  }
-
-  getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
-    if (!requestOptions.filterOptions.estimateId)
-      throw new Error('Invalid options provided: estimate id was not provided!');
-
-    let loadUrl: string;
-
-    if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl = `${this.estimateLineItemBaseURI}/v1/${requestOptions.filterOptions.estimateId}/components`;
-    } else {
-      loadUrl = `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`;
-    }
-
-    let errorHandler: (error) => void;
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {
-        options.cache = true;
-
-        if (method === 'update' && options.data?.values) {
-          options.data.estimateId = requestOptions.filterOptions.estimateId;
-
-          const parsed = JSON.parse(options.data.values);
-
-          const propertyName = Object.keys(parsed)[0];
-          switch (propertyName) {
-            case 'netPrice':
-            case 'labor':
-            case 'discountMultiplier':
-              this.updateRequestWithComponentIdentifiers(datasource, options);
-              break;
-          }
-        }
-
-        errorHandler = (error) => this.onErrorHandler(method, error);
-        return this.authenticateApi.accessToken$
-          .pipe(
-            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-            take(1)
-          )
-          .toPromise();
-      },
-      loadUrl: loadUrl,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
-      errorHandler: (error) => errorHandler(error),
-    };
-
-    options.loadParams = {
-      requireTotalCount: true,
-      distinctBy: requestOptions.distinctBy,
-      estimateId: requestOptions.filterOptions.estimateId,
-    };
-    const store = AspNetData.createStore(options);
-
-    const wrappedStore = new CustomStore({
-      key: 'id',
-      load: (loadOptions) =>
-        new Promise((resolve, reject) => {
-          const loadPromise = store.load(loadOptions as any) as any;
-          loadPromise
-            .done((data: any, extra: any) => {
-              resolve({ data, totalCount: extra?.totalCount });
-            })
-            .fail(reject);
-        }),
-      byKey: (key) => store.byKey(key),
-      update: (key, values) => store.update(key, values),
-    });
-
-    datasource = new DataSource({
-      store: wrappedStore,
-      filter: this.buildFilter(requestOptions.filterOptions),
-      onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
-      reshapeOnPush: true,
-    });
-
-    this.auditTrailDataSource = datasource;
-
-    return datasource;
   }
 
   getAuditTrailDataSource(estimateId: string) {
@@ -325,11 +240,4 @@ export class EstimateLineItemService {
     }
   }
 
-  private buildFilter(filterOptions: FilterOptions) {
-    const filter = [['estimateId', '=', filterOptions.estimateId]];
-    if (filterOptions.catalog) {
-      filter.push(['catalog', '=', filterOptions.catalog]);
-    }
-    return filter;
-  }
 }

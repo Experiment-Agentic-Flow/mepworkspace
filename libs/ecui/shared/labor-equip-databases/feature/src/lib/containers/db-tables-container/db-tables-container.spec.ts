@@ -13,7 +13,8 @@ import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-
 import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
-import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
+import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { LabEqDbTableDefinition, TableType } from "../../models/tables";
@@ -123,6 +124,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(LabEqDatabaseTablesContainer);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -135,36 +137,37 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('onTradeCreateItem', () => {
-    it('should call createTrade when OnTradeCreateItem', () => {
+    it('should call createTrade with databaseId set when onTradeCreateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createTrade');
-      const item = <LabEqItem>{
+      const item = <LabEqTradeDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
       component.database = selectedDb;
       component.onTradeCreateItem(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
+      expect(item.databaseId).toBe(selectedDb.id);
     });
   });
 
   describe('onTradeUpdateItem', () => {
-    it('should call updateTrade when OnUpdateItem', () => {
+    it('should call updateTrade with item when onTradeUpdateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'updateTrade');
-      const item = <LabEqItem>{
+      const item = <LabEqTradeDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
       component.onTradeUpdateItem(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
   });
 
   describe('onTradeDeleteItem', () => {
-    it('should call deleteTrade when OnTradeDeleteItem', () => {
+    it('should call deleteTrade and set tableLoading to true when onTradeDeleteItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'deleteTrade');
       const item = <LabEqItem>{
@@ -174,6 +177,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       }
       component.onTradeDeleteItem(item.id);
       expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+      expect(component.tableLoading).toBe(true);
     });
   });
 
@@ -191,35 +195,37 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('onCrewCreateItem', () => {
-    it('should call createLabEqCrew when OnCrewCreateItem', () => {
+    it('should call createCrew with databaseId set when onCrewCreateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createCrew');
-      const item = <LabEqItem>{
+      const item = <LabEqCrewDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
+      component.database = selectedDb;
       component.onCrewCreateItem(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
+      expect(item.databaseId).toBe(selectedDb.id);
     });
   });
 
   describe('onCrewUpdateItem', () => {
-    it('should call updateLabEqCrew when OnCrewUpdateItem', () => {
+    it('should call updateCrew with item when onCrewUpdateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'updateCrew');
-      const item = <LabEqItem>{
+      const item = <LabEqCrewDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
       component.onCrewUpdateItem(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
   });
 
   describe('onCrewDeleteItem', () => {
-    it('should call deleteLabEqCrewById when OnCrewDeleteItem', () => {
+    it('should call deleteCrewById with id when onCrewDeleteItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'deleteCrewById');
       const item = <LabEqItem>{
@@ -233,35 +239,37 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('onBlendedRateTableCreate', () => {
-    it('should call BlendedRateTable when OnBlendedRateTableCreate', () => {
+    it('should call createBlendedRateTable with databaseId set when onBlendedRateTableCreate is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createBlendedRateTable');
-      const item = <LabEqItem>{
+      const item = <LabEqBlendedRateTableDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
+      component.database = selectedDb;
       component.onBlendedRateTableCreate(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqBlendedRateTableDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
+      expect(item.databaseId).toBe(selectedDb.id);
     });
   });
 
   describe('onBlendedRateTableUpdate', () => {
-    it('should call updateLabEqCrew when OnBlendedRateTableUpdate', () => {
+    it('should call updateBlendedRateTable with item when onBlendedRateTableUpdate is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'updateBlendedRateTable');
-      const item = <LabEqItem>{
+      const item = <LabEqBlendedRateTableDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
       component.onBlendedRateTableUpdate(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqBlendedRateTableDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
   });
 
   describe('onBlendedRateTableDelete', () => {
-    it('should call deleteLabEqCrewById when OnBlendedRateTableDelete', () => {
+    it('should call deleteBlendedRateTableById with id when onBlendedRateTableDelete is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'deleteBlendedRateTableById');
       const item = <LabEqItem>{
@@ -275,39 +283,40 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('onRateTableCreateItem', () => {
-    it('should call createLabEqRateTable when OnRateTableCreate', () => {
+    it('should call createRateTable with default columns and databaseId set when onRateTableCreateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createRateTable');
-      const item = <LabEqItem>{
+      const item = <LabEqRateTableDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
-      const updatedItem = item as LabEqRateTableDto;
+      component.database = selectedDb;
       component.onRateTableCreateItem(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
-      expect(updatedItem.baseRateColumns.length).toBe(2);
-      expect(updatedItem.userRateColumns.length).toBe(3);
-      expect(updatedItem.userRateColumns[0].name).toBe(component.defaultColumnDisplayName("userRate", 1));
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
+      expect(item.databaseId).toBe(selectedDb.id);
+      expect(item.baseRateColumns.length).toBe(2);
+      expect(item.userRateColumns.length).toBe(3);
+      expect(item.userRateColumns[0].name).toBe(component.defaultColumnDisplayName("userRate", 0));
     });
   });
 
   describe('onRateTableUpdateItem', () => {
-    it('should call updateLabEqRateTable when OnRateTableUpdate', () => {
+    it('should call updateRateTable with item when onRateTableUpdateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'updateRateTable');
-      const item = <LabEqItem>{
+      const item = <LabEqRateTableDto>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
       }
       component.onRateTableUpdateItem(item);
-      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
   });
 
   describe('onRateTableDeleteItem', () => {
-    it('should call deleteRateTableById when OnRateTableDelete', () => {
+    it('should call deleteRateTableById with id when onRateTableDeleteItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'deleteRateTableById');
       const item = <LabEqItem>{
@@ -321,7 +330,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('selectedTableRow', () => {
-    it('should clear unrelated selected rows when another table is selected', () => {
+    it('should clear unrelated selected rows and preserve the active table row when selectedTableRow is called', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const item = <LabEqItem>{
         id: 'test-1',
@@ -337,15 +346,18 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       component.crewsTable = new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, undefined);
       component.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, translocoServiceStub, undefined);
       component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, undefined);
+      const tradesRow = new LabEqItemRow(TableType.trades, item);
+      component.tradesTable.selectedRow = tradesRow;
       component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, undefined));
       expect(component.crewsTable.selectedRow).toBe(undefined);
       expect(component.rateTablesTable.selectedRow).toBe(undefined);
       expect(component.blendTable.selectedRow).toBe(undefined);
+      expect(component.tradesTable.selectedRow).toBe(tradesRow);
     });
   });
 
   describe('validateDatabaseNameKey', () => {
-    it('should validate DatabaseName onKey', ()=> {
+    it('should return falsy when name exceeds max length and truthy when name is valid when validating on key press', ()=> {
       component.databaseNameLogic.value = undefined;
       expect(component.databaseNameLogic.errorCode).toBe('');
 
@@ -358,7 +370,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('validateDatabaseNameBlur', () => {
-    it('should validate DatabaseName onBlur', ()=> {
+    it('should enforce length limits and detect duplicate names when validating on blur', ()=> {
       component.databaseNameLogic.value = '';
       expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
 
@@ -417,14 +429,16 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('onDatabaseNameChanged', () => {
-    it('should update the database name when changed', () => {
+    it('should update database name and call updateLabEqDb when onDatabaseNameChanged is called', () => {
       let database = new LabEqDbDto();
       database.id = '1';
       database.name = 'DB 1';
       component.database = database;
+      component.databaseNameLogic.value = 'New Name';
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const spy = jest.spyOn(facadeStub, 'updateLabEqDb');
       component.onDatabaseNameChanged();
+      expect(database.name).toBe('New Name');
       expect(spy).toHaveBeenCalledWith(database);
     });
   });

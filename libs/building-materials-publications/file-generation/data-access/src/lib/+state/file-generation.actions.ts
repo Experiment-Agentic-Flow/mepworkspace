@@ -1,4 +1,5 @@
 import {
+  CreateExportError,
   CreateExportResponse,
   Export,
   ExportParameters,
@@ -6,6 +7,7 @@ import {
   FileGenerationEntity,
   Format,
   Manufacturer,
+  MergeExportResponse,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { createAction, props } from '@ngrx/store';
@@ -38,6 +40,10 @@ export const loadExportsFailure = createAction(
   props<{ error: string }>()
 );
 
+export const loadExport = createAction('[FileGeneration Page] Load Export', props<{ exportId: string }>());
+export const loadExportSuccess = createAction('[FileGeneration Page] Load Export Success', props<{ export: Export }>());
+export const loadExportFailure = createAction('[FileGeneration Page] Load Export Failure', props<{ error: string }>());
+
 export const createExport = createAction(
   '[FileGeneration Page] Create Export',
   props<{ exportData: ExportParameters }>()
@@ -48,8 +54,10 @@ export const createExportSuccess = createAction(
 );
 export const createExportFailure = createAction(
   '[FileGeneration Page] Create Export Failure',
-  props<{ error: string }>()
+  props<{ error: CreateExportError }>()
 );
+
+export const resetCreateExportError = createAction('[FileGeneration Page] Reset Create Export Error');
 
 export const deleteExport = createAction('[FileGeneration Page] Delete Export', props<{ exportId: string }>());
 export const deleteExportSuccess = createAction(
@@ -68,6 +76,16 @@ export const downloadFile = createAction(
 export const downloadFileSuccess = createAction('[FileGeneration Page] Download File Success');
 export const downloadFileFailure = createAction(
   '[FileGeneration Page] Download File Failure',
+  props<{ error: string }>()
+);
+
+export const mergeExport = createAction('[FileGeneration Page] Merge Export', props<{ exportId: string }>());
+export const mergeExportSuccess = createAction(
+  '[FileGeneration Page] Merge Export Success',
+  props<{ response: MergeExportResponse }>()
+);
+export const mergeExportFailure = createAction(
+  '[FileGeneration Page] Merge Export Failure',
   props<{ error: string }>()
 );
 
@@ -113,3 +131,5 @@ export const loadFieldSetsFailure = createAction(
   '[FileGeneration Page] Load FieldSets Failure',
   props<{ error: string }>()
 );
+
+export const stopExportPolling = createAction('[FileGeneration Page] Stop Export Polling');

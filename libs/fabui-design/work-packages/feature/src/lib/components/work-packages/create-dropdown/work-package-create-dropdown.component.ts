@@ -39,6 +39,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { extractModusValue, extractModusExpandedState } from '@hcworkspace/fabui-design/shared/util';
 import { FSObject } from 'trimble-connect-sdk';
 import { Store } from '@ngrx/store';
+import { MODEL_WP_SEED } from '@hcworkspace/fabui-design/shared/data-access';
 
 export interface CreateWorkPackageFormData {
   projectId: string;
@@ -207,15 +208,40 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     });
   });
 
+  /** Prefer TC `FSObject` rows whose name matches a seeded model for this project. */
+  readonly registryMatchedTcFiles = computed((): FSObject[] => {
+    const fromTc = this.availableModels();
+    const proj = this.activeProject();
+    if (!proj?.id) return [];
+    const seeds = MODEL_WP_SEED.filter((s) => s.trimbleConnectProjectId === proj.id);
+    const out: FSObject[] = [];
+    for (const seed of seeds) {
+      const hit = fromTc.find((f) => (f.nm || '').toLowerCase() === seed.modelFileName.toLowerCase());
+      if (hit) out.push(hit);
+    }
+    return out;
+  });
+
+  readonly mergedModelPickList = computed(() => {
+    const byId = new Map<string, FSObject>();
+    for (const f of this.registryMatchedTcFiles()) {
+      if (f.id) byId.set(f.id, f);
+    }
+    for (const f of this.availableModels()) {
+      if (f.id) byId.set(f.id, f);
+    }
+    return Array.from(byId.values());
+  });
+
   readonly modelOptions = computed(() => [
     { label: 'Select a model', value: '', disabled: true },
-    ...this.availableModels().map((f) => ({
+    ...this.mergedModelPickList().map((f) => ({
       label: `${f.nm || 'Unknown'} (${this.formatFileSize(f.sz)})`,
       value: f.id,
     })),
   ]);
 
-  readonly selectedModel = computed(() => this.availableModels().find((f) => f.id === this.selectedModelId()));
+  readonly selectedModel = computed(() => this.mergedModelPickList().find((f) => f.id === this.selectedModelId()));
 
   // Accordion state – only one section open at a time, null = all collapsed
   readonly activeSection = signal<'details' | 'dates' | 'tags' | null>('details');
@@ -611,9 +637,10 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       const wp = this.workPackage();
       if (!wp) return;
       this.updated.emit({ id: wp.id, data: this.buildFormData() });
-    } else {
-      this.created.emit(this.buildFormData());
+      return;
     }
+
+    this.onCreateAdd3DClick();
   }
 
   onCreateIn3DViewer(): void {

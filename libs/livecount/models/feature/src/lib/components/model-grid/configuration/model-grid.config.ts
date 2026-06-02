@@ -21,6 +21,10 @@ export class ModelGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
+      stateStoring: {
+        enabled: true,
+        type: 'localStorage',
+      },
     });
 
     this.authenticateApi.userId$
@@ -28,7 +32,9 @@ export class ModelGridConfig {
         take(1),
         map((userId) => `models-grid-user-state-${userId}`)
       )
-      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
+      .subscribe((gridStorageKey) => {
+        this.options.stateStoring!.storageKey = gridStorageKey;
+      });
   }
 
   public getGridOptions() {
@@ -36,8 +42,16 @@ export class ModelGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, version, status, uploaded } = this.columnDefinitions;
+    const { selection, thumbnailPath, name, version, versionIcon, status, uploaded, showHidePreviousVersions } = this.columnDefinitions;
     const hasModelVersionsFeatureFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions')();
-    return [selection, thumbnailPath, name, ...(hasModelVersionsFeatureFlag ? [version] : []), status, uploaded];
+    return [
+      selection, 
+      thumbnailPath, 
+      name, 
+      ...(hasModelVersionsFeatureFlag ? [version, versionIcon] : []), 
+      status, 
+      uploaded,
+      ...(hasModelVersionsFeatureFlag ? [showHidePreviousVersions] : []),
+    ];
   }
 }

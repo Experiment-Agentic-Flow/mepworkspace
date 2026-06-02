@@ -1,14 +1,8 @@
-import { ProjectStatus } from '@hcworkspace/fabui/projects/model';
-import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
+import { ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 
-export type FilterAccessorKey =
-  | 'status'
-  | 'priority'
-  | 'projectType'
-  | 'assignedShop'
-  | 'company';
+export type FilterAccessorKey = 'status' | 'projectType' | 'assignedShop' | 'generalContractor' | 'tags';
 
-export type PicklistKey = 'priorityPicklist' | 'projectTypePicklist';
+export type PicklistKey = 'projectTypePicklist';
 
 export type SelectionMode = 'single' | 'multi';
 
@@ -23,24 +17,18 @@ export const PICKLIST_SECTION_CONFIG: Array<{
   id: string;
   titleKey: string;
   accessorKey: FilterAccessorKey;
+  /** Field name sent to the grouped-projects API in `groupBy[0].field`. */
+  apiField: string;
   picklistKey: PicklistKey;
   labelPrefix: string;
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
 }> = [
   {
-    id: 'priority',
-    titleKey: 'projects.sidebar.priority',
-    accessorKey: 'priority',
-    picklistKey: 'priorityPicklist',
-    labelPrefix: 'projects.picklists.priority',
-    selectedKey: 'selectedPriority',
-    mode: 'multi',
-  },
-  {
     id: 'projectType',
     titleKey: 'projects.filter.projectType',
     accessorKey: 'projectType',
+    apiField: 'projectType',
     picklistKey: 'projectTypePicklist',
     labelPrefix: 'projects.picklists.projectType',
     selectedKey: 'selectedProjectType',
@@ -52,21 +40,34 @@ export const UNIQUE_SECTION_CONFIG: Array<{
   id: string;
   titleKey: string;
   accessorKey: FilterAccessorKey;
+  /** Field name sent to the grouped-projects API in `groupBy[0].field`. */
+  apiField: string;
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
 }> = [
+  // Assigned Shop filter temporarily removed; this will be re-added in a future update.
+  // {
+  //   id: 'assignedShop',
+  //   titleKey: 'projects.filter.assignedShop',
+  //   accessorKey: 'assignedShop',
+  //   apiField: 'assignedShop',
+  //   selectedKey: 'selectedAssignedShop',
+  //   mode: 'multi',
+  // },
   {
-    id: 'assignedShop',
-    titleKey: 'projects.filter.assignedShop',
-    accessorKey: 'assignedShop',
-    selectedKey: 'selectedAssignedShop',
+    id: 'generalContractor',
+    titleKey: 'projects.filter.generalContractor',
+    accessorKey: 'generalContractor',
+    apiField: 'generalcontractor.name',
+    selectedKey: 'selectedGeneralContractor',
     mode: 'multi',
   },
   {
-    id: 'company',
-    titleKey: 'projects.filter.company',
-    accessorKey: 'company',
-    selectedKey: 'selectedCompany',
+    id: 'tags',
+    titleKey: 'projects.filter.tags',
+    accessorKey: 'tags',
+    apiField: 'tags',
+    selectedKey: 'selectedTags',
     mode: 'multi',
   },
 ];

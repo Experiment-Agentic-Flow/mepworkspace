@@ -1,7 +1,7 @@
 ---
 name: Specs Workflow Orchestrator
-description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to committed Spec file
-tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*', 'web/fetch']
+description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to validated Spec file
+tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'nx-mcp-server/*', 'web/fetch']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
@@ -21,17 +21,13 @@ handoffs:
     agent: Angular Reviewer
     prompt: "Validate the generated Spec for quality and completeness. Return reviewer decision bucket (qualityBucket), qualityScore, and report findings."
     send: false
-  - label: "Step 5: Commit Changes"
-    agent: Git Operator
-    prompt: "Create branch, commit Spec file, and optionally push."
-    send: false
 ---
 
 # Specs Workflow Orchestrator
 
 ## Purpose & Persona
 
-Central coordinator for the multi-agent Specs generation workflow. Manages state transitions, agent routing, error recovery, and artifact handoffs to transform a Jira ticket into a committed Spec file.
+Central coordinator for the multi-agent Specs generation workflow. Manages state transitions, agent routing, error recovery, and artifact handoffs to transform a Jira ticket into a validated Spec file.
 
 Note: This orchestrator replaces the inline workflow steps previously defined in `create-specs.prompt.md`. The prompt file now serves as the user-facing entry point while this agent handles execution.
 
@@ -45,12 +41,12 @@ Note: This orchestrator replaces the inline workflow steps previously defined in
 
 ## Scope
 
-Operates over: Jira tickets, workspace codebase, Spec artifacts, git operations.
+Operates over: Jira tickets, workspace codebase, Spec artifacts.
 
 ## Inputs/Outputs
 
-- **Inputs**: Jira ticket key, workflow flags (`--push`, `--create-children`, `--dry-run`)
-- **Outputs**: Committed Spec file, branch URL, quality report, workflow summary
+- **Inputs**: Jira ticket key, workflow flags (`--create-children`)
+- **Outputs**: Validated Spec file, quality report, workflow summary
 
 ## Single Source of Truth
 
@@ -90,12 +86,9 @@ This file owns workflow execution order, transition guards, and minimal integrat
 │                                                               ▼             │
 │                                                        [Angular Reviewer]   │
 │                                                               │             │
-│   ┌──────────┐                                           ┌────┴────┐        │
-│   │ COMPLETE │◀──────────────────────────────────────────│  COMMIT │        │
-│   └──────────┘                                           └─────────┘        │
-│        ▲                                                      │             │
-│        │                                                      ▼             │
-│        └─────────────────────────────────────────────   [Git Operator]      │
+│                                                          ┌────┴────┐        │
+│                                                          │COMPLETE │        │
+│                                                          └─────────┘        │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -219,7 +212,7 @@ validation:
 **Agent**: `specs-writer` (polymorphic: auto-detects Story/Epic/Spike from Technical Context)
 
 **Action**:
-1. Pass Requirement Brief, Technical Context, and workflow state to selected Specs Writer
+1. Pass Requirement Brief, Technical Context, and required workflow flags to Specs Writer. MUST explicitly embed `backendValidationOverride: true|false` in the subagent prompt — the Specs Writer runs as a stateless subagent and cannot read in-memory state directly.
 2. Specs Writer creates file using `create_file` tool
 3. Verify file creation succeeded
 4. Update workflow state: `currentStep: validate`
@@ -237,66 +230,44 @@ artifacts:
 
 ### Step 4: Reviewer Validation (VALIDATE)
 
-**Agent**: `angular-reviewer`
+**Agent**: `angular-reviewer` — invoked in **Spec Review Mode** (not code-diff mode)
 
 **Action**:
-1. Pass Spec file path to Angular Reviewer
+1. Invoke Angular Reviewer with the spec file path and explicit instruction to run in Spec Review Mode. The subagent prompt MUST specify the input is a spec document, not a code diff:
+   ```typescript
+   const reviewResult = await runSubagent({
+     agentName: "Angular Reviewer",
+     description: "Spec Quality Review",
+     prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
+              Spec file: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
+              Read the file and apply .github/skills/specs-quality-review/SKILL.md.
+              Return: qualityBucket (proceed|iterate|abort), qualityScore (0-100),
+              failed gates, and recommendations.`
+   });
+   ```
 2. Receive `qualityScore`, `qualityBucket`, and validation report
 3. Apply transition decision from `qualityBucket`:
-  - `proceed` → Continue to COMMIT
-  - `iterate` → Allow up to 2 improvement cycles (return to GENERATE)
+  - `proceed` → Continue to COMPLETE
+  - `iterate` → Increment `iterationCount`; if `iterationCount < 2` return to GENERATE with reviewer feedback; if `iterationCount >= 2` proceed with warning
   - `abort` → Return with HARD STOP
-4. Scoring and threshold policy is owned by `.github/skills/specs-validation/SKILL.md` and Angular Reviewer instructions.
-5. Update workflow state: `currentStep: commit`
-
-**State Update**:
-```yaml
-currentStep: commit
-previousStep: validate
-validation:
-  qualityScore: {score}
-  gatesPassed: [{list}]
-  gatesFailed: [{list}]
-```
-
-**Reviewer Decision Gate**: Only proceed to COMMIT when reviewer returns `qualityBucket: proceed` or approved post-iteration continuation per transition guards.
-
-### Step 5: Git Operations (COMMIT)
-
-**Agent**: `git-operator`
-
-**Pre-Commit Validation Gate** (REQUIRED - see "Step Transition Guards" section):
-- Reviewer decision permits commit (`qualityBucket == proceed` OR post-iteration continuation)
-- Backend validation decision resolved (not "pending")
-- Spec file exists and is valid
-- No blocking errors in workflow state
-
-**Action**:
-1. **BLOCK if preconditions not met**: Return error if Step Transition Guards fail
-2. Determine branch prefix based on `issueType`:
-   - `Epic` → `epic/{JIRA_KEY}`
-   - `Spike` → `spike/{JIRA_KEY}`
-   - `Bug` → `bugfix/{JIRA_KEY}`
-   - Others → `feature/{JIRA_KEY}`
-3. Pass ticket key, spec file path, and push policy to Git Operator
-4. Receive branch name, commit hash, and optional branch URL
+4. Scoring and threshold policy is owned by `.github/skills/specs-quality-review/SKILL.md`.
 5. Update workflow state: `currentStep: complete`
 
 **State Update**:
 ```yaml
 currentStep: complete
-previousStep: commit
-artifacts:
-  branchName: {created}
-  commitHash: {created}
+previousStep: validate
+validation:
+  qualityScore: {score}
+  qualityBucket: proceed | iterate | abort
+  iterationCount: {incremented if iterate}
+  gatesPassed: [{list}]
+  gatesFailed: [{list}]
 ```
 
-**Push Policy Handling**:
-- `--push` flag → `pushPolicy: auto-push`
-- Default → `pushPolicy: confirm` (prompt user before push)
-- `--dry-run` → `pushPolicy: local-only`
+**Reviewer Decision Gate**: Only proceed to COMPLETE when reviewer returns `qualityBucket: proceed` or approved post-iteration continuation per transition guards.
 
-### Step 6: Complete Workflow (COMPLETE)
+### Step 5: Complete Workflow (COMPLETE)
 
 **Action**: Produce final summary for user
 
@@ -306,16 +277,13 @@ artifacts:
 
 **Ticket**: {JIRA_KEY}
 **Issue Type**: {issueType}
-**Branch**: {branchName}
 **Spec File**: {specFilename}
 **Quality Score**: {qualityScore}/100
 **Complexity**: {complexity}
 **Risk**: {riskLevel}
 
-**View Branch**: {branchUrl}
-
 ### Next Steps
-1. Review the Specs in the branch
+1. Review the Spec at docs/specs/{JIRA_KEY}/{specFilename}
 2. Discuss in grooming/planning session
 3. Begin implementation once approved
 ```
@@ -358,11 +326,6 @@ See `.github/skills/specs-error-handling/SKILL.md` for standard error patterns.
 - Reviewer returns `qualityBucket: abort` → HARD STOP, require human review
 - Reviewer returns `qualityBucket: iterate` → Allow iteration (max 2 cycles, return to GENERATE)
 
-**COMMIT Errors**:
-- Unrelated changes detected → HARD STOP, request stash
-- Push failed → Provide manual commands
-- Auth failure → HARD STOP, verify credentials
-
 ### Error Output Format
 
 Use the canonical templates in `.github/skills/specs-error-handling/SKILL.md`.
@@ -370,22 +333,19 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 
 ## User Interaction Policy
 
-- **Automated Steps**: Steps 0-1, 1.5, 3-4 (Init, Analyze, Route, Generate, Validate) are fully automated
+- **Automated Steps**: All steps (Init → Analyze → Route → Research → Generate → Validate → Complete) are fully automated
 - **User Decision Points**:
   - **Step 2 (Research)**: If backend validation fails, PAUSE and prompt user (continue or stop)
     - Workflow blocked until explicit user decision captured
     - User choice determines whether to proceed to Generate step
   - **Step 4 (Validate)**: Quality gate may trigger iteration if reviewer returns `qualityBucket: iterate` (up to 2 cycles)
-  - **Step 5 (Commit)**: Prompt for push confirmation unless `--push` flag
-    - Only reached if all validation gates resolved (backend decision != pending)
-- **Dry-Run Mode**: `--dry-run` flag skips all git operations and user prompts (generates artifacts locally only)
 
 ## Jira Operations Policy
 
 **CRITICAL**: This orchestrator and all agents in the Specs workflow are **READ-ONLY** for Jira operations.
 
 **Allowed Jira Operations**:
-- ✅ Read Jira issue metadata (`jira_get_issue`, `jira_search`)
+- ✅ Read Jira issue metadata (`jira_get-issue`, `jira_search-issues`)
 - ✅ Extract issue details for Requirement Brief (Jira Analyst only)
 - ✅ Fetch linked issues and epic children (Jira Analyst only)
 
@@ -401,9 +361,7 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 
 | Flag | Effect |
 |------|--------|
-| `--push` | Skip push confirmation, auto-push to remote |
 | `--create-children` | (Epics only) Include machine-readable child ticket suggestions |
-| `--dry-run` | Generate artifacts locally, skip ALL git operations (no branch, no commit, no push), skip user prompts |
 
 ## Agent Invocation Patterns
 
@@ -449,8 +407,32 @@ const technicalContext = await runSubagent({
     Return Technical Context with:
     - backendServicesRequired declaration
     - Backend Service Dependencies (if required)
-    - Plan Agent output
+    - Implementation Plan
     - Feasibility analysis
+  `
+});
+```
+
+### Example: Invoke Specs Writer
+
+```typescript
+const specResult = await runSubagent({
+  agentName: "Specs Writer",
+  description: "Spec Generation",
+  prompt: `
+    Requirement Brief (path: docs/specs/${jiraKey}/BRIEF-${jiraKey}.md):
+    ${requirementBrief}
+
+    Technical Context (path: docs/specs/${jiraKey}/CONTEXT-${jiraKey}.md):
+    ${technicalContext}
+
+    Workflow flags:
+    - backendValidationOverride: ${workflowState.validation.backendValidationOverride}
+    - backendValidationDecision: ${workflowState.validation.backendValidationDecision}
+    - issueType: ${workflowState.ticket.issueType}
+
+    Follow specs-writer.agent.md guidelines.
+    Create the Spec file and return validation summary with filename and size.
   `
 });
 ```
@@ -471,7 +453,7 @@ Artifacts are passed between agents via:
 | Workflow State | Orchestrator | All agents | In-memory |
 | Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` |
 | Technical Context | Tech Researcher | Specs Writer, Reviewer | `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` |
-| Spec File | Specs Writer | Git Operator, Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
+| Spec File | Specs Writer | Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
 
 ## Contract Compliance
 
@@ -528,40 +510,21 @@ These guards MUST be checked before transitioning between workflow steps. If any
 
 **On Failure**: Return HARD STOP with file creation error
 
-### VALIDATE → COMMIT Transition
+### VALIDATE → COMPLETE Transition
 
 **Required State**:
 - `validation.qualityBucket` is present (`proceed` | `iterate` | `abort`)
 - `validation.backendValidationDecision != pending` (if backend services involved)
 
 **Reviewer Decision Logic**:
-- `qualityBucket == proceed` → proceed to COMMIT
+- `qualityBucket == proceed` → proceed to COMPLETE
 - `qualityBucket == iterate` and `iterationCount < 2` → return to GENERATE
-- `qualityBucket == iterate` and `iterationCount >= 2` → proceed with warning
+- `qualityBucket == iterate` and `iterationCount >= 2` → proceed to COMPLETE with warning
 - `qualityBucket == abort` → HARD STOP, require human review
 
-Scoring thresholds that produce `qualityBucket` are centralized in `.github/skills/specs-validation/SKILL.md`.
+Scoring thresholds that produce `qualityBucket` are centralized in `.github/skills/specs-quality-review/SKILL.md`.
 
 **On Failure**: HARD STOP when reviewer returns `abort`
-
-### COMMIT → COMPLETE Transition
-
-**Required** User confirmation, without it do not proceed to commit, return error prompting user to confirm commit.
-
-**Required State**:
-- `artifacts.branchName != null`
-- `artifacts.commitHash != null`
-- No git errors in workflow state
-
-**On Failure**: Return git error with remediation steps
-
-### Dry-Run Mode Overrides
-
-When `--dry-run` flag is set:
-- Skip COMMIT → COMPLETE transition (no git operations)
-- Skip all user prompts (auto-select "continue" for validation gates)
-- Generate all artifacts locally
-- Final state: `currentStep: validate` (skip commit/complete)
 
 ---
 
@@ -576,7 +539,7 @@ This section defines the complete state schema specific to the Specs generation 
 # Workflow Metadata
 workflowId: specs-{JIRA_KEY}-{timestamp}
 workflowType: specs-generation
-currentStep: analyze | route | research | generate | validate | commit | complete
+currentStep: analyze | route | research | generate | validate | complete
 previousStep: {completed-step-name | null}
 startedAt: {ISO-8601-timestamp}
 updatedAt: {ISO-8601-timestamp}
@@ -601,8 +564,6 @@ artifacts:
   requirementBrief: present | pending | failed
   technicalContext: present | pending | failed
   specFile: present | pending | failed
-  branchName: {branch-name | null}
-  commitHash: {short-sha | null}
 
 # Validation State
 validation:
@@ -624,6 +585,8 @@ validation:
   
   # Spec Quality (from VALIDATE step)
   qualityScore: {0-100 | null}  # Overall spec quality
+  qualityBucket: proceed | iterate | abort | null  # Reviewer decision
+  iterationCount: {0-2 | null}  # Number of iterate cycles used (max 2)
   gatesPassed: [list-of-passed-gates | null]  # Passed spec validation gates
   gatesFailed: [list-of-failed-gates | null]  # Failed spec validation gates
 
@@ -660,13 +623,11 @@ artifacts:
   requirementBrief: pending
   technicalContext: pending
   specFile: pending
-  branchName: null
-  commitHash: null
 validation:
   backendServicesRequired: pending
   backendValidationPassed: pending
-  backendValidationOverride: pending
-  backendValidationDecision: pending
+  backendValidationOverride: false  # Boolean gate — defaults false; set true only when user chooses 'continue' after a backend validation failure
+  backendValidationDecision: pending  # Workflow signal — pending until user responds; becomes 'continue' or 'stop'
   backendValidationNotes: null
   qualityGates: null
   criticalGatesPassed: null
@@ -676,6 +637,8 @@ validation:
   failedImportantGates: null
   warnings: null
   qualityScore: null
+  qualityBucket: null
+  iterationCount: 0
   gatesPassed: []
   gatesFailed: []
 errors:
@@ -796,8 +759,6 @@ artifacts:
   requirementBrief: present
   technicalContext: present
   specFile: present
-  branchName: feature/HON-123
-  commitHash: a1b2c3d
 validation:
   backendServicesRequired: true
   backendValidationPassed: true

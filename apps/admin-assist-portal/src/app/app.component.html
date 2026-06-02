@@ -94,11 +94,11 @@
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
-          <modus-wc-tooltip [content]="t('viewIntegration')" position="right">
+          <modus-wc-tooltip [content]="t('integratedDistributors')" position="right">
             <modus-wc-menu-item
-              id="viewIntegration"
+              id="integratedDistributors"
               [ngClass]="{ 'custom-width': !expanded }"
-              [label]="expanded ? t('viewIntegration') : ''"
+              [label]="expanded ? t('integratedDistributors') : ''"
               [selected]="selectedPath === adminAssistPortalRoutes.IntegratedDistributors"
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.IntegratedDistributors)"
             >

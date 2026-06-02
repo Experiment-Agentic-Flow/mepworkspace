@@ -1,7 +1,10 @@
 <div class="file-processing-header-container">
-  @if (isFileLoading()) {
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  } @else {
+  @if (isFileLoading() || stepLoadingService.isLoading()) {
+    <div class="step-loading-overlay" [mepSpinner]="true" mepSpinnerSize="small" mepSpinnerPosition="centre">
+      <span class="step-loading-text">Loading data...</span>
+    </div>
+  }
+  @if (!isFileLoading()) {
     <div class="header">
       <div class="header-top">
         <modus-wc-tooltip [content]="file()?.fileName ?? ''" position="bottom">
@@ -9,7 +12,7 @@
         </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
-          [class]="'step-dropdown status-content-dropdown ' + currentStepStatusClass()"
+          [class]="'step-dropdown status-content-dropdown ' + (currentStepStatus()?.toLowerCase() ?? '')"
           button-aria-label="Step selection"
           button-color="primary"
           button-size="xs"
@@ -35,21 +38,21 @@
         @if (showStatusButtons()) {
           <div class="status-buttons">
             <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
-              <button class="status-btn status-success">
+              <button class="status-btn status-success" [class.active]="isMappedFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Mapped)">
                 <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
                 <span>{{ mappingStatusCounts()?.mapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
-              <button class="status-btn status-danger">
+              <button class="status-btn status-danger" [class.active]="isUnmappedFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Unmapped)">
                 <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
                 <span>{{ mappingStatusCounts()?.unmapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
-              <button class="status-btn status-ignored">
+              <button class="status-btn status-ignored" [class.active]="isIgnoredFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Ignored)">
                 <img
                   src="/assets/images/icons/circle-ignore-outline-icon.svg"
                   alt="Ignored"
@@ -90,14 +93,20 @@
           </div>
         }
 
-        @if (showComparisonSummary()) {
+        @if (isComparisonStep()) {
           <div class="status-buttons">
-            <span class="summary-tag total-tag">Total: {{ comparisonSummary()?.summary?.totalProducts }}</span>
-            <span class="summary-tag new-tag">New: {{ comparisonSummary()?.summary?.newProducts }}</span>
-            <span class="summary-tag updated-tag">Updated: {{ comparisonSummary()?.summary?.updatedProducts }}</span>
-            <span class="summary-tag unchanged-tag"
-              >Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts }}</span
-            >
+            <button class="summary-tag total-tag" [class.active]="isTotalFilterActive()" (click)="onTotalFilterClick()">
+              Total: {{ comparisonSummary()?.summary?.totalProducts | number:'1.0-0' }}
+            </button>
+            <button class="summary-tag new-tag" [class.active]="isNewFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.New)">
+              New: {{ comparisonSummary()?.summary?.newProducts | number:'1.0-0' }}
+            </button>
+            <button class="summary-tag updated-tag" [class.active]="isUpdatedFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.Updated)">
+              Updated: {{ comparisonSummary()?.summary?.updatedProducts | number:'1.0-0' }}
+            </button>
+            <button class="summary-tag unchanged-tag" [class.active]="isUnchangedFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.Unchanged)">
+              Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts | number:'1.0-0' }}
+            </button>
           </div>
         }
 
@@ -143,7 +152,7 @@
             </modus-wc-button>
           }
 
-          @if (isApproveButton()) {
+          @if (isComparisonStep()) {
             <modus-wc-dropdown-menu
               #approveDropdown
               button-color="primary"
@@ -152,12 +161,21 @@
               menu-placement="bottom-start"
               [disabled]="isContinueDisabled()"
             >
-              <div slot="button" style="display: flex; align-items: center; gap: 8px;">
-                {{ continueButtonText() }}
-                @if (isSaving()) {
-                  <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+              <div slot="button" style="display: flex; align-items: center; gap: 8px">
+                @if (isComparisonStep()) {
+                  @if (isSaving()) {
+                    <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                  } @else {
+                    <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
+                  }
+                   {{ continueButton().text }}
                 } @else {
-                  <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+                  {{ continueButton().text }}
+                  @if (isSaving()) {
+                    <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                  } @else {
+                    <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
+                  }
                 }
               </div>
               <div slot="menu" class="approve-confirmation">
@@ -188,32 +206,32 @@
               [disabled]="isContinueDisabled()"
               (buttonClick)="onContinue()"
             >
-              {{ continueButtonText() }}
+              {{ continueButton().text }}
               @if (isSaving()) {
                 <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
               } @else {
-                <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+                <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
               }
             </modus-wc-button>
           }
           @if (showSaveDraft()) {
-          <modus-wc-dropdown-menu
-            button-color="tertiary"
-            button-size="xs"
-            button-variant="borderless"
-            custom-class="options-dropdown"
-            menu-placement="bottom-start"
-            menu-size="md"
-          >
-            <div slot="button">
-              <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
-            </div>
-            <div slot="menu">
-              <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
-                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
-              </modus-wc-menu-item>
-            </div>
-          </modus-wc-dropdown-menu>
+            <modus-wc-dropdown-menu
+              button-color="tertiary"
+              button-size="xs"
+              button-variant="borderless"
+              custom-class="options-dropdown"
+              menu-placement="bottom-start"
+              menu-size="md"
+            >
+              <div slot="button">
+                <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+              </div>
+              <div slot="menu">
+                <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
+                  <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
+                </modus-wc-menu-item>
+              </div>
+            </modus-wc-dropdown-menu>
           }
         </div>
       </div>

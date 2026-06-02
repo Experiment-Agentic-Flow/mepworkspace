@@ -414,21 +414,16 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   applyFiltersByQuery(params: Params): void {
     const manufacturers = params['manufacturers'] || DEFAULT_FILTER_VALUE;
-    const alternateManufacturers = params['alternateManufacturers'] || DEFAULT_FILTER_VALUE;
-    const brands = params['brands'] || DEFAULT_FILTER_VALUE;
     const categories = params['categories'] || DEFAULT_FILTER_VALUE;
     const materials = params['materials'] || DEFAULT_FILTER_VALUE;
     const installTypes = params['installTypes'] || DEFAULT_FILTER_VALUE;
     const productTypes = params['productTypes'] || DEFAULT_FILTER_VALUE;
     const materialSchedule = params['materialSchedule'] || DEFAULT_FILTER_VALUE;
     const pressureClass = params['pressureClass'] || DEFAULT_FILTER_VALUE;
-    const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
       manufacturers,
-      alternateManufacturers,
-      brands,
       categories,
       materials,
       installTypes,
@@ -437,10 +432,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       pressureClass,
       touched: true,
     };
-
-    if (fergusonFeatured) {
-      this.filtersState.fergusonFeatured = 'true';
-    }
 
     this.searchFacade.setFiltersState(this.filtersState);
 

@@ -1,4 +1,4 @@
-import { ActiveModelVersion, AddModelVersionDetails, ConnectFileVersion, Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { ActiveModelVersion, AddModelVersionDetails, ConnectFileVersion, Model3D, PropertyInfo, Update3DModelRequest, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -918,6 +918,428 @@ describe('Models Reducer', () => {
       expect(result.modelsList[0].newestAvailableVersion).toEqual(newerVersion);
       // model2 already has the latest version
       expect(result.modelsList[1].newestAvailableVersion).toBeNull();
+    });
+
+    it('should not set baseVersionDetails when latestVersionAvailableInList is true (early return)', () => {
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [
+          {
+            id: 'model1',
+            estimateId: 'est1',
+            customerId: 'cust1',
+            status: 'active',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectFileId: 'cf1',
+              connectVersionId: 'v-new', // User already has the latest version
+              name: 'Model 1',
+              versionNumber: 1,
+              isModelConverted: true,
+              uploadedAt: '2024-01-01',
+            },
+            versions: [],
+          } as any,
+        ],
+      };
+      const action = ModelsActions.checkVersionAvailability({
+        fileVersions: [
+          {
+            modelId: 'model1',
+            tcVersions: [
+              { id: 'fv1', versionId: 'v-base', revision: 1 },
+              { id: 'fv2', versionId: 'v-new', revision: 5 }, // Latest TC version
+            ],
+          },
+        ],
+      });
+      const result = modelsReducer(state, action);
+
+      expect(result.modelsList[0].baseVersionDetails).toBeNull();
+      expect(result.modelsList[0].newestAvailableVersion).toBeNull();
+    });
+
+    it('should set baseVersionDetails when update is available', () => {
+      const newerVersion: ConnectFileVersion = { id: 'fv2', versionId: 'v-new', revision: 5 };
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [
+          {
+            id: 'model1',
+            estimateId: 'est1',
+            customerId: 'cust1',
+            status: 'active',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectFileId: 'cf1',
+              connectVersionId: 'v-active',
+              name: 'Model 1',
+              versionNumber: 1,
+              isModelConverted: true,
+              uploadedAt: '2024-01-01',
+            },
+            versions: [
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v-base',
+                name: 'Model 1 base',
+                versionNumber: 1,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+            ],
+          } as any,
+        ],
+      };
+      const action = ModelsActions.checkVersionAvailability({
+        fileVersions: [
+          {
+            modelId: 'model1',
+            tcVersions: [
+              { id: 'fv1', versionId: 'v-base', revision: 1 },
+              newerVersion,
+            ],
+          },
+        ],
+      });
+      const result = modelsReducer(state, action);
+
+      expect(result.modelsList[0].baseVersionDetails).toBeDefined();
+      expect(result.modelsList[0].baseVersionDetails?.versionId).toBe('v-base');
+      expect(result.modelsList[0].baseVersionDetails?.id).toBe('fv1');
+      expect(result.modelsList[0].baseVersionDetails?.revision).toBe(1);
+      expect(result.modelsList[0].newestAvailableVersion).toBe(newerVersion);
+    });
+
+    it('should find the minimum version number when model has multiple versions', () => {
+      const newerVersion: ConnectFileVersion = { id: 'fv4', versionId: 'v-newest', revision: 10 };
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [
+          {
+            id: 'model1',
+            estimateId: 'est1',
+            customerId: 'cust1',
+            status: 'active',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectFileId: 'cf1',
+              connectVersionId: 'v-active',
+              name: 'Model 1 Active',
+              versionNumber: 5,
+              isModelConverted: true,
+              uploadedAt: '2024-01-01',
+            },
+            versions: [
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v3',
+                name: 'Model 1 v3',
+                versionNumber: 3,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v1',
+                name: 'Model 1 v1',
+                versionNumber: 1,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v2',
+                name: 'Model 1 v2',
+                versionNumber: 2,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+            ],
+          } as any,
+        ],
+      };
+      const action = ModelsActions.checkVersionAvailability({
+        fileVersions: [
+          {
+            modelId: 'model1',
+            tcVersions: [
+              { id: 'fv1', versionId: 'v1', revision: 1 },
+              { id: 'fv2', versionId: 'v2', revision: 2 },
+              { id: 'fv3', versionId: 'v3', revision: 3 },
+              newerVersion,
+            ],
+          },
+        ],
+      });
+      const result = modelsReducer(state, action);
+
+      // Should find v1 (versionNumber: 1) as the minimum among [v3:3, v1:1, v2:2]
+      expect(result.modelsList[0].baseVersionDetails).toBeDefined();
+      expect(result.modelsList[0].baseVersionDetails?.versionId).toBe('v1');
+      expect(result.modelsList[0].baseVersionDetails?.id).toBe('fv1');
+      expect(result.modelsList[0].baseVersionDetails?.revision).toBe(1);
+      expect(result.modelsList[0].newestAvailableVersion).toBe(newerVersion);
+    });
+  });
+
+  describe('updateModelFieldSuccess', () => {
+    /**
+     * fieldName / updatedValue use versionText — a real field on ModelVersionConfig,
+     * shared by both activeVersion and versions[] entries.
+     */
+    const buildModelWithVersions = (): Model3D =>
+      createTestModel({
+        id: 'model-1',
+        activeVersion: {
+          connectVersionId: 'cv-3',
+          connectFileId: 'cf-3',
+          name: 'active-version',
+          versionNumber: 3,
+          isModelConverted: true,
+          uploadedAt: '2025-01-01',
+          versionText: 'v3-original',
+        },
+        versions: [
+          {
+            connectFileId: 'cf-1',
+            connectVersionId: 'cv-1',
+            name: 'version-1',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+          },
+          {
+            connectFileId: 'cf-2',
+            connectVersionId: 'cv-2',
+            name: 'version-2',
+            versionNumber: 2,
+            isModelConverted: false,
+            uploadedAt: '2024-06-01',
+          },
+        ],
+      });
+
+    describe('when versionNumber matches activeVersion.versionNumber', () => {
+      it('should update versionText on activeVersion', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v3.0',
+          versionNumber: 3,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [buildModelWithVersions()] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].activeVersion.versionText).toBe('v3.0');
+      });
+
+      it('should preserve all other activeVersion fields when updating versionText', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v3.0',
+          versionNumber: 3,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [buildModelWithVersions()] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        const av = result.modelsList[0].activeVersion;
+        expect(av.name).toBe('active-version');
+        expect(av.versionNumber).toBe(3);
+        expect(av.connectFileId).toBe('cf-3');
+        expect(av.connectVersionId).toBe('cv-3');
+        expect(av.isModelConverted).toBe(true);
+        expect(av.uploadedAt).toBe('2025-01-01');
+      });
+
+      it('should not modify entries in versions[] when updating activeVersion', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v3.0',
+          versionNumber: 3,
+        };
+        const model = buildModelWithVersions();
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [model] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].versions[0]).toBe(model.versions[0]);
+        expect(result.modelsList[0].versions[1]).toBe(model.versions[1]);
+      });
+    });
+
+    describe('when versionNumber matches a previous version in versions[]', () => {
+      it('should update versionText on the matching previous version', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v1.0',
+          versionNumber: 1,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [buildModelWithVersions()] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].versions[0].versionText).toBe('v1.0');
+      });
+
+      it('should preserve all other fields on the updated previous version', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v1.0',
+          versionNumber: 1,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [buildModelWithVersions()] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        const v = result.modelsList[0].versions[0];
+        expect(v.name).toBe('version-1');
+        expect(v.versionNumber).toBe(1);
+        expect(v.connectFileId).toBe('cf-1');
+        expect(v.connectVersionId).toBe('cv-1');
+        expect(v.isModelConverted).toBe(true);
+        expect(v.uploadedAt).toBe('2024-01-01');
+      });
+
+      it('should not modify other previous versions that do not match versionNumber', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v1.0',
+          versionNumber: 1,
+        };
+        const model = buildModelWithVersions();
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [model] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].versions[1]).toBe(model.versions[1]);
+      });
+
+      it('should not modify activeVersion when updating a previous version', () => {
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v1.0',
+          versionNumber: 1,
+        };
+        const model = buildModelWithVersions();
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [model] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0].activeVersion).toBe(model.activeVersion);
+      });
+    });
+
+    describe('when modelId does not match', () => {
+      it('should return the non-matching model by reference unchanged', () => {
+        const otherModel = createTestModel({
+          id: 'model-2',
+          activeVersion: { name: 'model-2-active', versionNumber: 5 },
+          versions: [],
+        });
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v3.0',
+          versionNumber: 3,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = {
+          modelsList: [buildModelWithVersions(), otherModel],
+        };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[1]).toBe(otherModel);
+      });
+
+      it('should not update a different model that happens to share the same versionNumber', () => {
+        // Arrange: model-2 has versionNumber 3 in both activeVersion and versions[] — same as the request
+        const collidingModel = createTestModel({
+          id: 'model-2',
+          activeVersion: {
+            name: 'model-2-active',
+            versionNumber: 3,
+            connectVersionId: 'cv-model2-active',
+            versionText: 'v3-active-original',
+          },
+          versions: [
+            {
+              connectFileId: 'cf-model2',
+              connectVersionId: 'cv-model2-prev',
+              name: 'model-2-prev',
+              versionNumber: 3,
+              isModelConverted: false,
+              uploadedAt: '2024-01-01',
+              versionText: 'v3-prev-original',
+            },
+          ],
+        });
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'model-1',
+          fieldName: 'versionText',
+          updatedValue: 'v3.0',
+          versionNumber: 3,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = {
+          modelsList: [buildModelWithVersions(), collidingModel],
+        };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        // model-2 must be the exact same reference — versionText unchanged on both activeVersion and versions[]
+        expect(result.modelsList[1]).toBe(collidingModel);
+        expect(result.modelsList[1].activeVersion.versionText).toBe('v3-active-original');
+        expect(result.modelsList[1].versions[0].versionText).toBe('v3-prev-original');
+      });
+
+      it('should leave the modelsList unchanged when no model matches the modelId', () => {
+        const model = buildModelWithVersions();
+        const request: UpdateModelVersionFieldRequest = {
+          modelId: 'non-existent-model',
+          fieldName: 'versionText',
+          updatedValue: 'v3.0',
+          versionNumber: 3,
+        };
+        const state: Pick<ModelsState, 'modelsList'> = { modelsList: [model] };
+        const action = ModelsActions.updateModelFieldSuccess({ request });
+        const result: ModelsState = modelsReducer(<any>state, action);
+
+        expect(result.modelsList[0]).toBe(model);
+      });
+    });
+
+    it('should not modify other top-level state properties', () => {
+      const request: UpdateModelVersionFieldRequest = {
+        modelId: 'model-1',
+        fieldName: 'versionText',
+        updatedValue: 'v3.0',
+        versionNumber: 3,
+      };
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [buildModelWithVersions()],
+        isModelsOperationInProgress: true,
+        modelsLoaded: true,
+      };
+      const action = ModelsActions.updateModelFieldSuccess({ request });
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.isModelsOperationInProgress).toBe(true);
+      expect(result.modelsLoaded).toBe(true);
     });
   });
 });

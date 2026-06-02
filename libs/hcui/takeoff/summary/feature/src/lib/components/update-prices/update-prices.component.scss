@@ -1,0 +1,41 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+::ng-deep .update-prices-dialog {
+  & .dx-overlay-content {
+    padding: 0;
+  }
+  & .dx-popup-title.dx-toolbar {
+    padding: 16px 25px 0px 16px;
+    border-bottom: 0;
+  }
+  & .dx-popup-content {
+    padding: 16px;
+  }
+}
+
+.update-prices-overwrite {
+  margin-left: 25px;
+  display: flex;
+  align-items: center;
+
+  .label-disabled {
+    color: $col_neutral_gray_2;
+  }
+}
+
+.description-area {
+  font-size: $font-size-14;
+  margin-bottom: 16px;
+
+  &.bold {
+    font-weight: $font-weight-bold;
+  }
+}
+
+.buttons-area {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $spacing-02;
+  margin-top: 32px;
+}

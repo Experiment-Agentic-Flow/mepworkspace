@@ -164,18 +164,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/ecui/src/test.ts",
-        "polyfills": "apps/ecui/src/polyfills.ts",
-        "tsConfig": "apps/ecui/tsconfig.spec.json",
-        "karmaConfig": "apps/ecui/karma.conf.js",
-        "styles": ["apps/ecui/src/styles.css"],
-        "scripts": ["node_modules/jquery/dist/jquery.js"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/ecui/src/styles"]
-        },
-        "assets": ["apps/ecui/src/favicon.ico", "apps/ecui/src/assets"]
+        "jestConfig": "apps/ecui/jest.config.ts",
+        "tsConfig": "apps/ecui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui"]
     },

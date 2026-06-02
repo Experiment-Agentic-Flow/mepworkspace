@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { computed, Inject, Injectable, Signal } from '@angular/core';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import {
   AddModelDetails,
@@ -20,19 +20,50 @@ import {
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { map, switchMap } from 'rxjs/operators';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI, MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
+  private readonly addModelsGroupId: Signal<string>;
+  private readonly deleteModelsGroupId: Signal<string>;
+
   constructor(
     @Inject(ProjectsConfig) private projectsConfig: ProjectsConfig,
     private httpClient: HttpClient,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
-    private modelsOrchestratorApi: ModelsOrchestratorApi
-  ) {}
+    @Inject(MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI) private modelSagaHubURI,
+    private authenticateApi: AuthenticateApi,
+    private customerApi: CustomerApi,
+    private estimatesApi: EstimatesApi
+  ) {
+    this.addModelsGroupId = computed(
+      () =>
+        `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_ADD_MODEL`
+    );
+    this.deleteModelsGroupId = computed(
+      () =>
+        `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_MODELS`
+    );
+  }
+
+  getAddModelsHub() {
+    return {
+      url: `${this.modelSagaHubURI.url}?groupId=${this.addModelsGroupId()}`,
+      hubName: this.modelSagaHubURI.hubName,
+    };
+  }
+
+  getDeleteModelsHub() {
+    return {
+      url: `${this.model3DQuantityTakeoffBaseURI}/deletemodelshub?groupId=${this.deleteModelsGroupId()}`,
+      hubName: 'DeleteModelsHub',
+    };
+  }
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean): Observable<Model3D[]> {
     const params = new HttpParams().set('includeFileDownloadURL', String(includeFileDownloadURL));
@@ -42,9 +73,9 @@ export class ModelsService {
     );
   }
 
-  deleteModels(jobId: string, groupId: string, modelIds: string[]): Observable<void> {
+  deleteModels(jobId: string, modelIds: string[]): Observable<void> {
     let params = new HttpParams();
-    params = params.append('groupId', groupId);
+    params = params.append('groupId', this.deleteModelsGroupId());
     params = params.append('jobId', jobId);
     modelIds.forEach((id) => {
       params = params.append('modelIds', id);
@@ -66,8 +97,7 @@ export class ModelsService {
       activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
-      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+      notificationGroupId: this.addModelsGroupId()
     };
 
     return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
@@ -79,8 +109,7 @@ export class ModelsService {
       versionId: details.versionId,
       name: details.name,
       thumbnailPath: details.thumbnailPath,
-      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
-      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+      notificationGroupId: this.addModelsGroupId()
     };
 
     return this.httpClient.post<Model3D>(
@@ -93,7 +122,7 @@ export class ModelsService {
    * Updates the active version for a single model.
    * Used when switching model versions in the UI.
    */
-  updateModelVersion(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
+  updateModelVersionField(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
     const updateRequest = {
       fieldName: updateModelVersionRequest.fieldName,
       updatedValue: updateModelVersionRequest.updatedValue,

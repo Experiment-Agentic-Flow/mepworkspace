@@ -30,6 +30,9 @@ import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mo
 export class SearchTextPopupComponent {
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffApi.isSearchTextVisible;
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  readonly filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
+  readonly allDrawingsBtn = viewChild<ElementRef<HTMLButtonElement>>('allDrawingsBtn');
+  readonly allDrawingsList = viewChild<ElementRef<HTMLElement>>('allDrawingsList');
 
   readonly searchText = signal('');
   readonly searchResultsTotal = signal<number | null>(null);
@@ -58,9 +61,12 @@ export class SearchTextPopupComponent {
   });
 
   private readonly currentDrawingId!: Signal<string | undefined>;
+  private readonly previousDrawingId = signal<string | undefined>(undefined);
 
   /** Set to true when a search is aborted (close/clear) to prevent async completions from applying highlights. */
   private searchAborted = false;
+  /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
+  private isNavigatingFromSearch = false;
 
   private readonly injector = inject(Injector);
   private readonly drawingsFacade = inject(DrawingsFacade);
@@ -84,6 +90,26 @@ export class SearchTextPopupComponent {
 
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
     this.currentDrawingId = toSignal(sharedGraphicalTakeoffApi.loadedDrawingId$);
+
+    effect(() => {
+      const curr = this.currentDrawingId();
+      const prev = this.previousDrawingId();
+      if (curr && prev && curr !== prev && this.hasSearchBeenPerformed()) {
+        if (this.isNavigatingFromSearch) {
+          this.isNavigatingFromSearch = false;
+          this.switchToDrawing(curr);
+        } else {
+          this.closeSearchTextContainer();
+        }
+      }
+      this.previousDrawingId.set(curr);
+    });
+
+    effect(() => {
+      if (this.isAllDrawingsDropdownOpen()) {
+        afterNextRender(() => this.focusFilterInput(), { injector: this.injector });
+      }
+    });
 
     effect(() => {
       if (this.isSearchTextVisible()) {
@@ -139,24 +165,20 @@ export class SearchTextPopupComponent {
     this.searchAborted = false;
     this.isSearching.set(true);
     this.resetAllDrawingsSearch();
-    const query = this.searchText().toLowerCase();
-    const matches: SearchResultMatch[] = [];
-    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real OCR API call.
-    // For now, attribute all mock results to the current loaded drawing so highlights are visible.
-    const activeDrawingId = this.currentDrawingId();
 
-    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
-      for (const element of drawing.ocrElements ?? []) {
-        if (element.text.toLowerCase().includes(query)) {
-          matches.push({ drawingId: activeDrawingId ?? drawing.drawingId, element });
-        }
-      }
-    }
-
+    const matches = this.computeMatchesForDrawing(this.currentDrawingId());
     this.searchResultMatches.set(matches);
     this.searchResultsTotal.set(matches.length);
     this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
     this.isSearching.set(false);
+  }
+
+  selectDrawingFromResults(result: DrawingSearchResult): void {
+    this.closeAllDrawingsDropdown();
+    if (result.drawing.id !== this.currentDrawingId()) {
+      this.isNavigatingFromSearch = true;
+      this.drawingsFacade.selectDrawing(result.drawing.id);
+    }
   }
 
   handleSearchAllDrawingsClick(): void {
@@ -174,6 +196,43 @@ export class SearchTextPopupComponent {
     this.isAllDrawingsDropdownOpen.set(false);
   }
 
+  closeDropdownAndReturnFocus(): void {
+    this.closeAllDrawingsDropdown();
+    this.allDrawingsBtn()?.nativeElement.focus();
+  }
+
+  handleDropdownFilterKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation(); // prevent bubbling to toolbar's (keydown.escape) which would close the whole popup
+      this.closeDropdownAndReturnFocus();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.focusDrawingItemByIndex(0);
+    }
+  }
+
+  handleDrawingItemKeydown(event: KeyboardEvent, index: number, result: DrawingSearchResult): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.selectDrawingFromResults(result);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.focusDrawingItemByIndex(index + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (index === 0) {
+        this.focusFilterInput();
+      } else {
+        this.focusDrawingItemByIndex(index - 1);
+      }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation(); // prevent bubbling to toolbar's (keydown.escape) which would close the whole popup
+      this.closeDropdownAndReturnFocus();
+    }
+  }
+
   navigatePrevious(): void {
     const total = this.searchResultsTotal() ?? 0;
     if (total === 0) return;
@@ -186,8 +245,12 @@ export class SearchTextPopupComponent {
     this.currentResultIndex.update((i) => (i < total ? i + 1 : 1));
   }
 
-  focusInput(): void {
+  private focusInput(): void {
     this.searchInput()?.nativeElement.focus();
+  }
+
+  private focusFilterInput(): void {
+    this.filterInput()?.nativeElement.focus();
   }
 
   private searchAllDrawings(): void {
@@ -252,6 +315,38 @@ export class SearchTextPopupComponent {
       this.isSearchingAllDrawings.set(false);
       this.isAllDrawingsDropdownOpen.set(true);
     }, 500);
+  }
+
+  private computeMatchesForDrawing(drawingId: string | undefined): SearchResultMatch[] {
+    if (!drawingId) return [];
+    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real per-drawing OCR API call.
+    // For now, attribute all mock results to the given drawing so highlights are visible.
+    const query = this.searchText().toLowerCase();
+    const matches: SearchResultMatch[] = [];
+    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
+      for (const element of drawing.ocrElements ?? []) {
+        if (element.text.toLowerCase().includes(query)) {
+          matches.push({ drawingId, element });
+        }
+      }
+    }
+    return matches;
+  }
+
+  private switchToDrawing(drawingId: string): void {
+    const matches = this.computeMatchesForDrawing(drawingId);
+    this.searchResultMatches.set(matches);
+    this.searchResultsTotal.set(matches.length);
+    this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+  }
+
+  private focusDrawingItemByIndex(index: number): void {
+    const list = this.allDrawingsList()?.nativeElement;
+    if (!list) return;
+    const items = list.querySelectorAll<HTMLElement>('[data-drawing-item]');
+    // Arrow keys clamp at the boundaries; Tab naturally exits the panel (intentional — WCAG 2.1 SC 2.1.2 allows Tab-out).
+    const clamped = Math.max(0, Math.min(index, items.length - 1));
+    items[clamped]?.focus();
   }
 
   private resetAllDrawingsSearch(): void {

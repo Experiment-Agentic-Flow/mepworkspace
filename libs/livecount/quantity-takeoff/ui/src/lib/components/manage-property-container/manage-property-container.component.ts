@@ -1,4 +1,8 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { AngularSplitModule } from 'angular-split';
+import { DxScrollViewModule, DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,14 +11,26 @@ import {
   FilterableItem,
   FilterCategoryType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
+import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
+import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
 
 @Component({
   selector: 'mep-manage-property-container',
   templateUrl: './manage-property-container.component.html',
   styleUrls: ['./manage-property-container.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    AngularSplitModule,
+    DxScrollViewModule,
+    DxButtonModule,
+    DxTooltipModule,
+    ManagePropertyRowComponent,
+    AddCustomPropertyComponent,
+  ],
 })
 export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Input() activeColumnsList: PropertyInfo[] = [];
@@ -24,6 +40,9 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   private unsubscribe$ = new Subject<void>();
 
+  private readonly modelsFacade = inject(ModelsFacade);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   readonly isCustomPropertiesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_CustomProperties');
   isInlineEditInProgress = signal(false);
   fixedActiveColumnsList: PropertyInfo[] = [];
@@ -49,12 +68,6 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   private currentModelSelection: Set<string> = new Set();
   private currentPropertySetSelection: Set<string> = new Set();
   private currentPropertyTypeSelection: Set<string> = new Set();
-
-  constructor(
-    private modelsFacade: ModelsFacade,
-    private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
-  ) {}
 
   ngOnInit() {
     this.originalInactiveColumnsList = this.inactiveColumnsList.map((col) => ({ ...col }));
@@ -170,7 +183,16 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   onInlineEditConfirmed(event: { name: string; type: number }): void {
-    // Save functionality will be implemented as part of a separate story
+    // Create PropertyInfo object for custom property
+    const customProperty: PropertyInfo = {
+      id: Guid.create().toString(),
+      name: event.name,
+      type: event.type as PropertyType,
+      isHidden: false,
+      isCustomProperty: true,
+      activatedDate: new Date(),
+    };
+    this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, customProperty];
     this.isInlineEditInProgress.set(false);
   }
 

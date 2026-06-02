@@ -21,7 +21,7 @@
     <mep-style-selector
       #styleSelector
       data-product-id="activeStyleSelector"
-      [selectedStyle]="this.stateService.activeStyleId$ | async"
+      [selectedStyleId]="this.stateService.activeStyleId$ | async"
       (styleSelectionChanged)="this.stateService.setActiveStyle($event)"
     ></mep-style-selector>
   </div>

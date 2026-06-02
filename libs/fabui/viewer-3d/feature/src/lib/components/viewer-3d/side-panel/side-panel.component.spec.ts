@@ -1,6 +1,6 @@
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { SimpleChange } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { SidePanelComponent } from './side-panel.component';
@@ -34,9 +34,11 @@ describe('SidePanelComponent', () => {
   const mockItems: BOMItem[] = [
     {
       id: '1',
-      partNumber: 'PN-1',
-      name: 'Pipe',
+      partId: 'PART-1',
+      productName: 'Pipe',
+      domain: 'Mechanical',
       category: 'Pipe',
+      partType: 'Standard',
       quantity: 2,
       length: 10,
       totalWeight: 15,
@@ -331,9 +333,7 @@ describe('SidePanelComponent', () => {
     component.onGridOptionChanged(event);
     tick();
 
-    expect(channel.postMessage).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'GRID_STATE_CHANGE' })
-    );
+    expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
   }));
 
   it('should not broadcast grid state while applying remote state', fakeAsync(() => {
@@ -522,5 +522,202 @@ describe('SidePanelComponent', () => {
     expect(errorSpy).toHaveBeenCalled();
 
     errorSpy.mockRestore();
+  });
+
+  it('should route header toolbar detach action', () => {
+    const detachSpy = jest.spyOn(component, 'detach').mockImplementation(() => undefined);
+    component.onHeaderToolSelected({ id: 'detach' } as any);
+    expect(detachSpy).toHaveBeenCalled();
+  });
+
+  it('should route header toolbar refresh action', () => {
+    const retrySpy = jest.spyOn(component.retry, 'emit');
+    component.onHeaderToolSelected({ id: 'refresh' } as any);
+    expect(retrySpy).toHaveBeenCalled();
+  });
+
+  it('should route header toolbar close action', () => {
+    const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
+    component.onHeaderToolSelected({ id: 'close' } as any);
+    expect(closeSpy).toHaveBeenCalled();
+  });
+
+  it('should not throw for unknown header tool id', () => {
+    expect(() => component.onHeaderToolSelected({ id: 'unknown' } as any)).not.toThrow();
+  });
+
+  it('should open panel when open input changes to true', fakeAsync(() => {
+    component.panelCollapsed.set(true);
+    component.ngOnChanges({ open: new SimpleChange(false, true, false) });
+    tick(0);
+    expect(component.panelCollapsed()).toBe(false);
+  }));
+
+  it('should close panel when open input changes to false', fakeAsync(() => {
+    component.panelCollapsed.set(false);
+    (component as unknown as { bomGrid: unknown }).bomGrid = { hideColumnChooser: jest.fn() };
+    component.ngOnChanges({ open: new SimpleChange(true, false, false) });
+    tick(0);
+    expect(component.panelCollapsed()).toBe(true);
+  }));
+
+  it('should apply size when size input changes with positive value', fakeAsync(() => {
+    component.ngOnChanges({ size: new SimpleChange(600, 800, false) });
+    tick(0);
+    expect(component.panelWidth()).toBe(800);
+  }));
+
+  it('should skip applying size when size input change is not positive', fakeAsync(() => {
+    const initialWidth = component.panelWidth();
+    component.ngOnChanges({ size: new SimpleChange(600, 0, false) });
+    tick(0);
+    expect(component.panelWidth()).toBe(initialWidth);
+  }));
+
+  it('should call updateDimensions and repaint on scheduled layout refresh', fakeAsync(() => {
+    const updateDimensions = jest.fn();
+    const repaint = jest.fn();
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      dataGrid: { instance: { updateDimensions, repaint } },
+      hideColumnChooser: jest.fn(),
+    };
+    component.ngOnChanges({ position: new SimpleChange('left', 'right', false) });
+    tick(0);
+    expect(updateDimensions).toHaveBeenCalled();
+    expect(repaint).toHaveBeenCalled();
+  }));
+
+  it('should skip grid refresh when dataGrid instance is absent', fakeAsync(() => {
+    (component as unknown as { bomGrid: unknown }).bomGrid = {
+      dataGrid: { instance: null },
+      hideColumnChooser: jest.fn(),
+    };
+    component.ngOnChanges({ size: new SimpleChange(600, 750, false) });
+    tick(0);
+    expect(component.panelWidth()).toBe(750);
+  }));
+
+  it('should not transfer session token when none is stored', () => {
+    sessionStorage.clear();
+    const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
+    jest.spyOn(window, 'open').mockReturnValue(detachedWindowMock);
+    jest.spyOn(component, 'close').mockImplementation(() => undefined);
+
+    component.detach();
+
+    expect((detachedWindowMock as unknown as { postMessage: jest.Mock }).postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'FABUI_SESSION_TOKEN' }),
+      expect.anything()
+    );
+  });
+
+  it('should skip postMessage when detached window is already closed during token transfer', () => {
+    sessionStorage.setItem('fabui_session_token', 'token-xyz');
+    const closedWindowMock = { closed: true, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
+    jest.spyOn(window, 'open').mockReturnValue(closedWindowMock);
+    jest.spyOn(component, 'close').mockImplementation(() => undefined);
+
+    component.detach();
+
+    expect((closedWindowMock as unknown as { postMessage: jest.Mock }).postMessage).not.toHaveBeenCalled();
+  });
+
+  it('should handle token transfer postMessage errors gracefully', () => {
+    sessionStorage.setItem('fabui_session_token', 'token-xyz');
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const errorWindowMock = {
+      closed: false,
+      close: jest.fn(),
+      postMessage: jest.fn().mockImplementation(() => {
+        throw new Error('postMessage failed');
+      }),
+    } as unknown as Window;
+    jest.spyOn(window, 'open').mockReturnValue(errorWindowMock);
+    jest.spyOn(component, 'close').mockImplementation(() => undefined);
+
+    expect(() => component.detach()).not.toThrow();
+    expect(warnSpy).toHaveBeenCalled();
+
+    warnSpy.mockRestore();
+  });
+
+  it('should handle BroadcastChannel constructor error gracefully', () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    (globalThis as unknown as { BroadcastChannel: unknown }).BroadcastChannel = () => {
+      throw new Error('not supported');
+    };
+
+    const newFixture = TestBed.createComponent(SidePanelComponent);
+    expect(() => newFixture.detectChanges()).not.toThrow();
+    expect(warnSpy).toHaveBeenCalled();
+
+    (globalThis as unknown as { BroadcastChannel: typeof BroadcastChannelMock }).BroadcastChannel =
+      BroadcastChannelMock;
+    warnSpy.mockRestore();
+  });
+
+  it('should handle postMessage errors in sendBroadcastMessage gracefully', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    channel.postMessage.mockImplementationOnce(() => {
+      throw new Error('send failed');
+    });
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(() =>
+      (component as unknown as { sendBroadcastMessage: (msg: unknown) => void }).sendBroadcastMessage({
+        type: 'DATA_UPDATE',
+        timestamp: Date.now(),
+      })
+    ).not.toThrow();
+    expect(warnSpy).toHaveBeenCalled();
+
+    warnSpy.mockRestore();
+  });
+
+  it('should handle non-Error throws in sendBroadcastMessage', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    channel.postMessage.mockImplementationOnce(() => {
+      throw 'connection lost';
+    });
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(() =>
+      (component as unknown as { sendBroadcastMessage: (msg: unknown) => void }).sendBroadcastMessage({
+        type: 'DATA_UPDATE',
+        timestamp: Date.now(),
+      })
+    ).not.toThrow();
+    expect(warnSpy).toHaveBeenCalled();
+
+    warnSpy.mockRestore();
+  });
+
+  it('should clear previous reset timer when new GRID_STATE_CHANGE arrives', fakeAsync(() => {
+    const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
+    const applyGridState = jest.fn();
+    const channel = BroadcastChannelMock.instances[0];
+    (component as unknown as { bomGrid: unknown }).bomGrid = { applyGridState, hideColumnChooser: jest.fn() };
+    (component as unknown as { resetApplyingRemoteStateId: number | null }).resetApplyingRemoteStateId = 42;
+
+    channel.emitMessage({
+      type: 'GRID_STATE_CHANGE',
+      payload: { columns: [] },
+      timestamp: Date.now(),
+    });
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(42);
+    tick();
+  }));
+
+  it('should ignore DATA_UPDATE with non-object payload', () => {
+    const channel = BroadcastChannelMock.instances[0];
+
+    channel.emitMessage({
+      type: 'DATA_UPDATE',
+      payload: 'not-an-object',
+      timestamp: Date.now(),
+    });
+
+    expect(channel.postMessage).not.toHaveBeenCalled();
   });
 });

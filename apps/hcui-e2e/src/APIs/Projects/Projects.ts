@@ -59,6 +59,20 @@ export class Projects {
   /**
    * Creates a new Project via POST.
    *
+   * Why an explicit per-request timeout
+   *   `APIRequestContext.post()` inherits Playwright's `actionTimeout`
+   *   (10 s) when the context is created inside a test fixture.
+   *   Trimble Connect Stage (`app.stage.connect.trimble.com`) is
+   *   intermittently slow — direct curl probes against
+   *   `/tc/api/2.0/projects` have observed 10.5 s response times on
+   *   normal-load days. Sticking with the 10 s default makes the
+   *   `sharedTakeoffEstimate` fixture race the backend on every
+   *   worker startup. 60 s is a defensive ceiling that covers
+   *   observed slow days without masking a genuinely dead backend
+   *   (the 90 s saga deadline in `Estimates.waitForEstimateByName`
+   *   sits above this so a slow create still has room to complete
+   *   without the LIST poll giving up first).
+   *
    * @param data - Project fields for the create request.
    * @returns The created project including the server-assigned `id`.
    */
@@ -66,6 +80,7 @@ export class Projects {
     const response = await this.request.post(`${this.apiBaseUrl}${this.projectsPath}`, {
       headers: this.authHeaders,
       data,
+      timeout: 60_000,
     });
     await this.assertOk(response, `POST ${this.projectsPath}`);
     return (await response.json()) as IProject;
