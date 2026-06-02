@@ -58,13 +58,13 @@ export function validateEstimateCalculations(
   const reportedDifferences = differences.slice(0, maxReportedDifferences);
   const omittedDifferencesCount = differences.length - reportedDifferences.length;
 
-  expect(differences).withContext(
-    differences.length > 0
-      ? `Estimate calculation mismatches (${differences.length}, showing ${reportedDifferences.length}${
-        omittedDifferencesCount > 0 ? `, omitted ${omittedDifferencesCount}` : ''
-      }):\n${reportedDifferences.join('\n')}`
-      : 'Estimate calculation outputs match expected fixture'
-  ).toEqual([]);
+  if (differences.length > 0) {
+    const omittedNote = omittedDifferencesCount > 0 ? `, omitted ${omittedDifferencesCount}` : '';
+    throw new Error(
+      `Estimate calculation mismatches (${differences.length}, showing ${reportedDifferences.length}${omittedNote}):\n${reportedDifferences.join('\n')}`
+    );
+  }
+  expect(differences).toEqual([]);
 }
 
 /**

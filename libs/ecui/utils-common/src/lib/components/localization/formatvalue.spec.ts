@@ -3,10 +3,11 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from './formatvalue';
-import { TranslationLanguageChanged } from './translation-utils';
+import { TranslationLanguageChanged } from './translation-language-changed';
 
 describe('FormatValue', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -22,64 +23,94 @@ describe('FormatValue', () => {
   });
 
   describe('format', () => {
-    it('should format number', () => {
-      let result = FormatValue.format(undefined, undefined, undefined, undefined, undefined);
-      result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Number, '');
+    it('should return empty string when all arguments are undefined', () => {
+      const result = FormatValue.format(undefined, undefined, undefined, undefined, undefined);
+      expect(result).toBe('');
+      expect(typeof result).toBe('string');
+    });
+
+    it('should return formatted number string when value is a valid number', () => {
+      const result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Number, '');
       expect(result).toBe('30');
+      expect(typeof result).toBe('string');
+    });
 
-      result = FormatValue.format({ name: 'hello', qty: -0.000000000001 }, -0.000000000001, 'qty', DataType.Number, 'N0');
+    it('should round near-zero number to zero string when format is N0', () => {
+      const result = FormatValue.format({ name: 'hello', qty: -0.000000000001 }, -0.000000000001, 'qty', DataType.Number, 'N0');
       expect(result).toBe('0');
-
-      result = FormatValue.format({ name: 'hello' }, undefined, 'qty', DataType.Number, '');
-      expect(result).toBe('');
-
-      result = FormatValue.format({ name: true }, undefined, 'qty', DataType.Boolean, '');
-      expect(result).not.toBe('Yes')
-
-      result = FormatValue.format({ name: true }, undefined, 'qty', DataType.Number, '');
-      expect(result).toBe('');
-
-      // Sometimes, bamboo build fails here, so commented it out
-      //result = FormatValue.format({ name: 'hello' }, true, 'qty', DataType.Boolean, '');
-      //expect(result).toBe('Yes');
-
-      // result = FormatValue.format({ name: new Date() }, undefined, 'qty', DataType.Date, '');
-      // expect(result).toBe('');
-
-      // result = FormatValue.format({ name: new Date() }, new Date(), 'qty', DataType.Date, '');
-      // expect(result).toBe(new Date().toString());
-
-      // result = FormatValue.format(null, undefined, 'qty', DataType.Date, '');
-      // expect(result).toBe('');
+      expect(typeof result).toBe('string');
     });
 
-    it('should format boolean', () => {
+    it('should return empty string when number value is undefined and field is not in dataItem', () => {
+      const result = FormatValue.format({ name: 'hello' }, undefined, 'qty', DataType.Number, '');
+      expect(result).toBe('');
+    });
+
+    it('should return No when value is undefined and expected dataType is Boolean', () => {
+      const result = FormatValue.format({ name: true }, undefined, 'qty', DataType.Boolean, '');
+      expect(result).toBe('No');
+      expect(typeof result).toBe('string');
+    });
+
+    it('should return empty string when number field is absent and expected dataType is Number', () => {
+      const result = FormatValue.format({ name: true }, undefined, 'qty', DataType.Number, '');
+      expect(result).toBe('');
+    });
+
+    it('should return Yes when boolean value is true', () => {
       const result = FormatValue.format({ name: 'hello', disabled: true }, true, 'disabled', DataType.Boolean, '');
-      expect(result).not.toBe('No');
+      expect(result).toBe('Yes');
+      expect(typeof result).toBe('string');
     });
 
-    it('should format date', () => {
-      const date = new Date();
+    it('should return the string value when dataType is String', () => {
+      const result = FormatValue.format({ name: 'hello', qty: 30 }, 'hello', 'name', DataType.String, '');
+      expect(result).toBe('hello');
+      expect(typeof result).toBe('string');
+    });
+
+    it('should return a non-empty string when date value is a valid Date', () => {
+      const date = new Date(2024, 0, 15);
       const result = FormatValue.format({ name: 'hello', modified: date }, date, 'modified', DataType.Date, '');
-
-      expect(result).toBeTruthy();
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
+      expect(result).not.toBe('');
     });
 
-    it('should not format', () => {
-      let result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Object, '');
+    it('should return empty string when dataType is Object', () => {
+      const result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Object, '');
       expect(result).toBe('');
+    });
 
-      result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Array, '');
+    it('should return empty string when dataType is Array', () => {
+      const result = FormatValue.format({ name: 'hello', qty: 30 }, 30, 'qty', DataType.Array, '');
       expect(result).toBe('');
     });
   });
 
   describe('displayUndefinedOrNullAs', () => {
-    it('should format string', () => {
-      const result = FormatValue.format({ name: 'hello', qty: 30 }, 'hello', 'name', DataType.String, '');
+    it('should return false when dataType is Boolean and value is not null', () => {
+      const result = FormatValue.displayUndefinedOrNullAs('isActive', DataType.Boolean, false);
+      expect(result).toBe(false);
+      expect(typeof result).toBe('boolean');
+    });
 
-      expect(result).toBe('hello');
-      expect(FormatValue.displayUndefinedOrNullAs('boolean', DataType.Boolean, false)).toBeFalsy();
+    it('should return false when dataType is Boolean and value is null', () => {
+      const result = FormatValue.displayUndefinedOrNullAs('isActive', DataType.Boolean, true);
+      expect(result).toBe(false);
+      expect(typeof result).toBe('boolean');
+    });
+
+    it('should return 0 when dataType is Number', () => {
+      const result = FormatValue.displayUndefinedOrNullAs('qty', DataType.Number, false);
+      expect(result).toBe(0);
+      expect(typeof result).toBe('number');
+    });
+
+    it('should return empty string when dataType is String', () => {
+      const result = FormatValue.displayUndefinedOrNullAs('name', DataType.String, false);
+      expect(result).toBe('');
+      expect(typeof result).toBe('string');
     });
   });
 

@@ -19,7 +19,6 @@ import { ProjectsFilterState } from '../../projects-filter/projects-filter.compo
  */
 const FILTER_FIELD_MAP: Record<string, keyof Project> = {
   status: 'status',
-  priority: 'priority',
   projectType: 'projectType',
   buildingType: 'buildingType',
   assignedShop: 'assignedShop',

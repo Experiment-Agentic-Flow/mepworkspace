@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+﻿import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { ReactiveFormsModule, AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -22,7 +22,8 @@ import { featureScopeFactory } from '../../transloco.scope';
     },
   ],
 })
-export class CreateViewComponent implements OnInit {
+export class CreateViewComponent implements OnInit, OnDestroy {
+  @Input() gridId?: string;
   @Input() gridState: any;
   @Input() inactiveColumnsInfo: string[];
 
@@ -30,17 +31,16 @@ export class CreateViewComponent implements OnInit {
   views: View[] = [];
   private unsubscribe$ = new Subject<void>();
 
-  constructor(
-    public formBuilder: FormBuilder,
-    private gridViewsFacade: GridViewsFacade
-  ) {}
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly gridViewsFacade = inject(GridViewsFacade);
 
   ngOnInit(): void {
     this.createViewForm = this.formBuilder.group({
       name: ['', [Validators.required]],
     });
 
-    this.gridViewsFacade.views$
+    this.gridViewsFacade
+      .views$(this.gridId)
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((views) => views.length > 0)
@@ -48,7 +48,6 @@ export class CreateViewComponent implements OnInit {
       .subscribe((views) => {
         this.views = views;
       });
-
   }
 
   ngOnDestroy() {
@@ -75,8 +74,8 @@ export class CreateViewComponent implements OnInit {
       inactiveColumnsInfo: this.inactiveColumnsInfo,
     };
 
-    this.gridViewsFacade.saveGridView(view);
+    this.gridViewsFacade.saveGridView(view, this.gridId);
     this.gridViewsFacade.showCreateViewDialog(false);
-    this.gridViewsFacade.setGridEdited(false);      
+    this.gridViewsFacade.setGridEdited(false);
   }
 }

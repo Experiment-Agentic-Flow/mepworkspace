@@ -8,15 +8,24 @@ import { AptrinsicService } from '../../../../libs/shared/platform/gainsight/uti
 import { environment } from '../environments/environment';
 import { GainsightAccount, GainsightUser } from '../../../../libs/shared/platform/gainsight/model/src';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { loadMessages } from 'devextreme/localization';
+import { loadMessages, locale } from 'devextreme/localization';
+import { TranslocoService } from '@jsverse/transloco';
 
 validateDevExtremeLicense();
 
 // DevExtreme messages localization
 loadMessages({
   en: {
-    // The DevExtreme message shown when a user presses on a drop down and the options are loaded
+    // English: The DevExtreme message shown when a user presses on a drop down and the options are loaded
     'dxList-pageLoadingText': 'Loading…',
+  },
+  nl: {
+    // Dutch: The DevExtreme message shown when a user presses on a drop down and the options are loaded
+    'dxList-pageLoadingText': 'Laden…',
+  },
+  de: {
+    // German: The DevExtreme message shown when a user presses on a drop down and the options are loaded
+    'dxList-pageLoadingText': 'Laden…',
   },
 });
 
@@ -31,9 +40,18 @@ export class AppComponent implements OnInit, OnDestroy {
   
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private aptrinsicService: AptrinsicService) {}
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
+    // Set initial DevExtreme locale
+    locale(this.translocoService.getActiveLang());
+
+    // Keep DevExtreme locale in sync when Transloco language changes
+    this.translocoService.langChanges$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((lang) => locale(lang));
+
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         filter((token) => token !== null),

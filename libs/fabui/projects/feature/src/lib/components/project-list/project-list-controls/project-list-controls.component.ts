@@ -48,6 +48,7 @@ export class ProjectListControlsComponent {
     createdat: 'Create Date',
     description: 'Description',
     estimatedcompletion: 'Estimated Completion',
+    'generalcontractor.name': 'General Contractor',
     jobsitecity: 'Jobsite City',
     jobsitecountry: 'Jobsite Country',
     jobsitepostalcode: 'Jobsite Postal Code',
@@ -56,9 +57,6 @@ export class ProjectListControlsComponent {
     notes: 'Notes',
     number: 'Number',
     prefix: 'Prefix',
-    primarymaterial: 'Primary Material',
-    priority: 'Priority',
-    projectmaterialtype: 'Project Material Type',
     projecttype: 'Project Type',
     sequence: 'Sequence',
     startdate: 'Start Date',
@@ -82,7 +80,6 @@ export class ProjectListControlsComponent {
     name: 'Name',
     notes: 'Notes',
     number: 'Number',
-    primarymaterial: 'Primary Material',
   };
 
   readonly searchFieldOptions = computed(() =>

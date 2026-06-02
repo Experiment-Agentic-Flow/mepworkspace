@@ -1,6 +1,6 @@
 @if (isSearchTextVisible()) {
   <div class="search-text-popup-wrapper">
-    <div class="search-text-popup-dropdown">
+    <div class="search-text-popup-dropdown" (keydown.escape)="closeSearchTextContainer()">
       <div class="search-text-section">
         <div class="search-input-wrapper">
           <input
@@ -67,11 +67,13 @@
 
       <div class="search-text-section">
         <button
+          #allDrawingsBtn
           type="button"
           class="search-text-nav-btn search-all-drawings-btn"
           [class.search-all-drawings-btn--active]="isAllDrawingsDropdownOpen()"
           [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
           [disabled]="!hasSearchBeenPerformed() || isSearching()"
+          aria-haspopup="menu"
           (click)="handleSearchAllDrawingsClick(); $event.stopPropagation()"
         >
           @if (isSearchingAllDrawings()) {
@@ -102,11 +104,6 @@
     </div>
 
     @if (isAllDrawingsDropdownOpen()) {
-      <div
-        class="search-all-drawings-backdrop"
-        (click)="closeAllDrawingsDropdown()"
-        aria-hidden="true"
-      ></div>
       <div class="search-all-drawings-panel" (click)="$event.stopPropagation()">
         <div class="search-all-drawings-filter-wrapper">
           <div class="search-all-drawings-filter-input-wrapper">
@@ -122,6 +119,7 @@
               [placeholder]="'sharedGraphicalTakeoffFeature.canvas.filterDrawings' | transloco"
               [ngModel]="allDrawingsFilter()"
               (ngModelChange)="allDrawingsFilter.set($event)"
+              (keydown)="handleDropdownFilterKeydown($event)"
             />
             @if (allDrawingsFilter()) {
               <button
@@ -135,11 +133,21 @@
         <div class="search-all-drawings-header">
           {{ 'sharedGraphicalTakeoffFeature.canvas.resultsOnAllDrawings' | transloco }}
         </div>
-        <ul class="search-all-drawings-list">
+        <ul
+          #allDrawingsList
+          class="search-all-drawings-list"
+          role="menu"
+          [attr.aria-label]="'sharedGraphicalTakeoffFeature.canvas.resultsOnAllDrawings' | transloco"
+        >
           @for (result of filteredDrawingsWithResults(); track result.drawing.id) {
             <li
               class="search-all-drawings-item"
               [class.search-all-drawings-item--current]="result.drawing.id === currentDrawingIdValue()"
+              tabindex="0"
+              role="menuitem"
+              data-drawing-item
+              (click)="selectDrawingFromResults(result)"
+              (keydown)="handleDrawingItemKeydown($event, $index, result)"
             >
               <span class="search-all-drawings-item-name">{{ result.drawing.name }}</span>
               <span class="search-all-drawings-item-count">{{ result.count }}</span>

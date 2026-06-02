@@ -1,9 +1,7 @@
-import { inject, Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { FeatureFlags } from '../../../.././../../takeoff-flags';
 import { featureScopeName } from '../../../transloco.scope';
 
 /**
@@ -14,21 +12,16 @@ import { featureScopeName } from '../../../transloco.scope';
  */
 @Injectable()
 export class TakeoffAuditTrailGridToolbarHelperService {
-  private featureFlagsApi = inject(FeatureFlagsApi);
-
   constructor(private translocoService: TranslocoService) {}
 
-  isReplaceAssemblyEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_ReplaceAssembly);
-
   /**
-   * Determines if the replace button should be disabled based on selection and the TruEst_ReplaceAssembly feature flag.
+   * Determines if the replace button should be disabled based on selection.
    *
    * The button is disabled if:
    * - No row or multiple rows are selected
    * - The selected row is a typical or a designation
-   * - The selected row is an assembly and the feature flag TruEst_ReplaceAssembly is disabled
    *
-   * The button is enabled only for a single selected item or assembly when TruEst_ReplaceAssembly is enabled.
+   * The button is enabled for a single selected item or assembly.
    *
    * @param rows - Currently selected rows
    * @returns true if replace button should be disabled, false otherwise
@@ -46,39 +39,28 @@ export class TakeoffAuditTrailGridToolbarHelperService {
       return true;
     }
 
-    // Assembly
-    if (selectedItem.isAssembly) {
-      return !this.isReplaceAssemblyEnabled();
-    }
-
-    // Regular item is always enabled
+    // Regular item and assembly are always enabled
     return false;
   }
 
   /**
-   * Returns the appropriate tooltip text for the replace button based on selection and the TruEst_ReplaceAssembly feature flag.
+   * Returns the appropriate tooltip text for the replace button based on selection.
    *
    * Tooltip logic:
-   * - If no row or multiple rows are selected:
-   *     - With FF TruEst_ReplaceAssembly enabled: returns "To replace an item or assembly, select one row"
-   *     - With FF disabled: returns "To replace an item, select one row"
+   * - If no row or multiple rows are selected: returns "To replace an item or assembly, select one row"
    * - If a typical is selected: returns "Typicals cannot be replaced"
    * - If a designation is selected: returns "Designations cannot be replaced"
-   * - If an assembly is selected:
-   *     - With FF enabled: returns "Replace assembly"
-   *     - With FF disabled: returns "Assemblies cannot be replaced"
+   * - If an assembly is selected: returns "Replace assembly"
    * - If a regular item is selected: returns "Replace item"
    *
    * @param rows - Currently selected rows in the grid
-   * @returns Tooltip text appropriate for current selection and feature flag state
+   * @returns Tooltip text appropriate for current selection
    */
   getReplaceButtonTooltip(rows: EstimateLineItem[]): string {
     // No selection or multiple selection
     if (rows.length !== 1) {
       return this.translocoService.translate(
-        this.isReplaceAssemblyEnabled()
-          ? `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`
-          : `${featureScopeName}.disabledReplaceButtonTooltip`
+        `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`
       );
     }
 
@@ -96,11 +78,7 @@ export class TakeoffAuditTrailGridToolbarHelperService {
 
     // Assembly
     if (selectedItem.isAssembly) {
-      if (this.isReplaceAssemblyEnabled()) {
-        return this.translocoService.translate(`${featureScopeName}.enabledReplaceAssemblyButtonTooltip`);
-      } else {
-        return this.translocoService.translate(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
-      }
+      return this.translocoService.translate(`${featureScopeName}.enabledReplaceAssemblyButtonTooltip`);
     }
 
     // Regular item

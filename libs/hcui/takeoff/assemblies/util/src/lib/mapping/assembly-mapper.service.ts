@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem, NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  Assembly,
+  AssemblyItem,
+  NewAssemblyComponent,
+  AssemblyDefinition,
+  AssemblyComponentDefinition,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
@@ -11,9 +17,8 @@ import { Guid } from 'guid-typescript';
 export class AssemblyMapperService {
   mapContentItemToAssembly = (assemblyContent: ContentItem) => {
     const assembly: Assembly = {
-      id: undefined, //doesn't have an id yet until it is taken off
       assemblyType: assemblyContent.assemblyType,
-      assemblyCategory: assemblyContent.assemblyCategory, // default to Assembly if not specified
+      assemblyCategory: assemblyContent.assemblyCategory,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
@@ -48,7 +53,6 @@ export class AssemblyMapperService {
       laborQuantity: assemblyItemContent.laborQuantity,
       laborValues: assemblyItemContent.laborValues,
       manufacturer: assemblyItemContent.manufacturerName,
-      material: assemblyItemContent.materialName,
       measureType: assemblyItemContent.measureType,
       priceQuantity: assemblyItemContent.priceQuantity,
       quantity: assemblyItemContent.quantity,
@@ -65,15 +69,11 @@ export class AssemblyMapperService {
     return item;
   };
 
-  mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>): AssemblyItem => {
-    // when choosing a custom item from the custom item tab, you get an array of ids for the possibly multiple
-    // custom items that get grouped in that view.  So if we get an array, take the first element as the id
-    let estimateLineItemId = Array.isArray(lineItem.id) ? lineItem.id[0] : lineItem.id;
-
+  mapCustomLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>): AssemblyItem => {
     const assemblyItem: AssemblyItem = {
-      estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
+      componentProperties: lineItem.componentProperties,
       calculationBase: this.getCalculationBaseType(lineItem),
       frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
@@ -83,7 +83,6 @@ export class AssemblyMapperService {
       laborQuantity: lineItem.laborQuantity,
       laborValues: lineItem.laborValues,
       manufacturer: lineItem.manufacturer,
-      material: lineItem.material,
       measureType: lineItem.measureType,
       priceQuantity: lineItem.priceQuantity,
       quantity: lineItem.assemblyProperties?.itemQuantity,
@@ -129,7 +128,6 @@ export class AssemblyMapperService {
       laborValues: assemblyItem.laborValues,
       laborQuantity: assemblyItem.laborQuantity,
       manufacturer: assemblyItem.manufacturer,
-      material: assemblyItem.material,
       measureType: assemblyItem.measureType,
       priceQuantity: assemblyItem.priceQuantity,
       quantity: assemblyItem.totalQuantity,
@@ -144,6 +142,94 @@ export class AssemblyMapperService {
 
     return lineItem;
   };
+
+  mapDefinitionToAssembly(assemblyDefinition: AssemblyDefinition): Assembly {
+    return {
+      assemblyType: assemblyDefinition.assemblyType,
+      assemblyCategory: assemblyDefinition.assemblyCategory,
+      catalog: assemblyDefinition.catalog,
+      description: assemblyDefinition.itemDescription,
+      itemId: assemblyDefinition.itemId,
+      items: assemblyDefinition.components.map((c) => {
+        return {
+          assemblyItemId: Guid.create().toString(),
+          calculationBase: c.calculationBase,
+          catalog: c.catalog,
+          catalogNumber: c.catalogNumber,
+          componentProperties: {
+            color: c.color,
+            finish: c.finish,
+            installationType: c.installationType,
+            material: c.material,
+            upc: c.upc,
+            tsi: c.tsi,
+          },
+          discountMultiplier: c.discountMultiplier,
+          frequency: c.itemFrequency,
+          itemDescription: c.itemDescription,
+          itemId: c.itemId,
+          itemType: c.itemType,
+          laborHours: c.labor,
+          laborOrigin: c.laborOrigin,
+          laborQuantity: c.laborQuantity,
+          laborType: c.laborType,
+          laborValues: c.laborValues,
+          manufacturer: c.manufacturer,
+          measureType: c.measureType,
+          netPrice: c.netPrice,
+          priceOrigin: c.priceOrigin,
+          priceQuantity: c.priceQuantity,
+          quantity: c.itemQuantity,
+          size: c.sizeString,
+          unitPrice: c.unitPrice,
+        };
+      }),
+      measureType: assemblyDefinition.measureType,
+    } as Assembly;
+  }
+
+  mapComponentDefinitionToLineItem(
+    assemblyComponentDefinition: AssemblyComponentDefinition
+  ): Partial<EstimateLineItem> {
+    const def = assemblyComponentDefinition;
+    const lineItem: Partial<EstimateLineItem> = {
+      id: Guid.create().toString(),
+      assemblyProperties: {
+        calculationBase: def.calculationBase,
+        itemFrequency: def.itemFrequency,
+        itemQuantity: def.itemQuantity,
+      },
+      catalog: def.catalog as Catalog,
+      catalogNumber: def.catalogNumber,
+      componentProperties: {
+        color: def.color,
+        finish: def.finish,
+        installationType: def.installationType,
+        material: def.material,
+        upc: def.upc,
+        tsi: def.tsi,
+      },
+      discountMultiplier: def.discountMultiplier,
+      itemDescription: def.itemDescription,
+      itemId: def.itemId,
+      itemType: def.itemType,
+      labor: def.labor,
+      laborOrigin: def.laborOrigin,
+      laborQuantity: def.laborQuantity,
+      laborType: def.laborType,
+      laborValues: def.laborValues,
+      manufacturer: def.manufacturer,
+      measureType: def.measureType,
+      netPrice: def.netPrice,
+      origin: def.origin,
+      priceOrigin: def.priceOrigin,
+      priceQuantity: def.priceQuantity,
+      quantity: def.itemQuantity,
+      sizeString: def.sizeString,
+      unitPrice: def.unitPrice,
+    };
+    return lineItem;
+  }
 
   mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
     return {
@@ -183,7 +269,7 @@ export class AssemblyMapperService {
       laborType: item.laborType,
       laborValues: item.laborValues,
       manufacturer: item.manufacturer,
-      material: item.material,
+      material: item.componentProperties?.material,
       measureType: item.measureType,
       netPrice: item.netPrice,
       origin: Origin.Manual,

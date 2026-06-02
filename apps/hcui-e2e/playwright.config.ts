@@ -3,7 +3,6 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
-import { join } from 'path';
 import { ConfigurationHelper } from './src/Core/Configuration/configuration-helper';
 
 /**
@@ -31,6 +30,12 @@ export default defineConfig({
   testDir: './src/Tests',
 
   // Resolve Azure App Config credentials once before any worker starts.
+  // global-setup.ts ALSO performs an initial headless Cognito login and writes
+  // .auth/ProjectOwner.json so tests that read AUTH_FILE before the worker
+  // fixture has run (none in the EstMep suite, but defensive) still see a
+  // valid storageState. The EstMep-ProjectOwner project additionally re-logs
+  // in per worker via the `loggedInContext` worker fixture in src/Fixtures
+  // (preserves the in-memory NgRx state the takeoff route resolver needs).
   globalSetup: require.resolve('./global-setup'),
 
   /**
@@ -55,9 +60,28 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
 
   /**
-   * Always 1 worker to enforce sequential execution and prevent shared-environment
-   * data collisions when manipulating Estimates or Projects. Scale up only after
-   * full test isolation is validated.
+   * Always 1 worker. Two independent constraints currently force this:
+   *   1. Shared environment data — the EstMep suite mutates Estimates,
+   *      Projects, and Layers in the dev tenant. Parallel workers would
+   *      collide on resource names and the per-test teardown sequence
+   *      can race a peer worker's create. Resource-name suffixes
+   *      (see `Utils/run-id.ts`) handle within-worker collisions only.
+   *   2. Shared auth file — `AUTH_FILE` (`.auth/ProjectOwner.json`) is
+   *      a single static path. The `loggedInContext` worker fixture in
+   *      `src/Fixtures/index.ts` writes the live storageState to that
+   *      path so the API helpers can read the bearer token from disk.
+   *      With >1 worker, peer workers would race overwriting writes
+   *      and any concurrent `extractBearerToken(AUTH_FILE)` read could
+   *      see a partial JSON document, surfacing as a cryptic parse
+   *      error instead of an auth failure.
+   *
+   * `loggedInContext` enforces (2) at runtime: it throws on
+   * `workerInfo.config.workers > 1` with a pointer to the migration
+   * steps, so this constraint cannot be silently violated.
+   *
+   * To scale workers, both (1) and (2) must be addressed — make
+   * AUTH_FILE per-worker AND audit every shared resource name for
+   * inter-worker collision.
    */
   workers: 1,
 
@@ -82,6 +106,13 @@ export default defineConfig({
      */
     navigationTimeout: 30_000,
 
+    /**
+     * Run headless on CI, headed locally. Playwright already defaults to
+     * headless when CI=true, but being explicit here makes the intent clear
+     * and searchable.
+     */
+    headless: isCI,
+
     /** Collect a trace on the first retry of a failed test for debugging. */
     trace: 'on-first-retry',
 
@@ -96,29 +127,31 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
-      // EstMep specs require authenticated storageState — they run exclusively
-      // under EstMep-ProjectOwner which provides it. Ignore them here to prevent
-      // unauthenticated runs that would time out waiting for protected API responses.
+      // EstMep specs go through the worker-scoped `loggedInContext`
+      // fixture in `src/Fixtures/index.ts` for their session, not the
+      // chromium project's default unauthenticated context. Skip them
+      // here so they only run under their own project below.
       testIgnore: /EstMep[\\/]/,
     },
 
-    // EstMep auth setup — runs auth.setup.ts first to generate .auth/ProjectOwner.json
-    {
-      name: 'EstMep-setup',
-      testMatch: /EstMep[\\/]auth\.setup\.ts/,
-      timeout: 90000,
-    },
-
-    // EstMep tests — run after auth setup, reuse stored session
+    // EstMep tests — each worker drives a fresh Cognito UI login on
+    // first use (see the `loggedInContext` worker fixture in
+    // `src/Fixtures/index.ts`) and reuses the resulting BrowserContext
+    // + Page for every test in the worker. We deliberately do NOT set
+    // `storageState` here: the previous `storageState`-replay design
+    // restored cookies + localStorage but lost the in-memory NgRx
+    // state populated by the login bootstrap chain, which the takeoff
+    // route resolver depends on. Keeping the live login context alive
+    // for the worker's lifetime is what the legacy Selenium suite does
+    // and is what makes the dblclick → takeoff navigation reliable.
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /EstMep[\\/].*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         viewport: { width: 1920, height: 1080 },
-        storageState: join(__dirname, '.auth', 'ProjectOwner.json'),
       },
-      dependencies: ['EstMep-setup'],
     },
   ],
 

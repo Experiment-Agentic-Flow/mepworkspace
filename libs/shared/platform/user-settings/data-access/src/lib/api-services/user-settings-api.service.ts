@@ -1,5 +1,6 @@
 import { effect, inject, Injectable, linkedSignal, WritableSignal } from '@angular/core';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { filter, firstValueFrom, map } from 'rxjs';
 import { SharedUserSettingsFacade } from '../+state/user-settings.facade';
 
 @Injectable({
@@ -9,6 +10,13 @@ export class UserSettingsApiService implements UserSettingsApi {
   private readonly sharedUserSettingsFacade = inject(SharedUserSettingsFacade);
 
   readonly userSettings = this.sharedUserSettingsFacade.userSettings;
+
+  readonly loadedPromise = firstValueFrom(
+    this.sharedUserSettingsFacade.IsUserSettingsLoaded$.pipe(
+      filter((isLoaded) => isLoaded),
+      map(() => undefined)
+    )
+  );
 
   updateUserSettings(
     propertyKey: string,

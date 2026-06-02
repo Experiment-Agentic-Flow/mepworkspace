@@ -1,8 +1,5 @@
 <div class="business-rules-configuration-step">
-  @if (!calculationRows().length) {
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  } @else {
-    <dx-data-grid
+  <dx-data-grid
       class="bm-grid file-processing-step-grid"
       [dataSource]="calculationRows()"
       [showBorders]="false"
@@ -20,7 +17,7 @@
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
-        dataField="sourceFieldName"
+        dataField="sourceFields"
         caption="Source File Field"
         cellTemplate="sourceFieldCellTemplate"
         [width]="280"
@@ -39,55 +36,55 @@
       </div>
 
       <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'" class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
-        <div class="source-field-name">{{ cellData.data.sourceFieldName }}</div>
+        @let fields = cellData.data.sourceFields;
+        @let firstField = fields[0];
+        @let extraFields = fields.slice(1);
+        <div class="source-field-name">{{ firstField?.name }}
+          @if (extraFields.length > 0) {
+            <span class="source-fields-more" [id]="cellData.data.targetField + '-extra'"><strong>+{{ extraFields.length }}</strong></span>
+            <dx-tooltip [target]="'#' + cellData.data.targetField + '-extra'" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
+              <div *dxTemplate="let d of 'content'">{{ cellData.data.extraFieldsTooltip }}</div>
+            </dx-tooltip>
+          }
+        </div>
         <div class="sample-values">
-          @if (overflow.collapsedSampleValues()[cellData.data.targetField]) {
-            @let visibleCount = overflow.visibleValuesCount()[cellData.data.targetField] || 1;
-            @for (val of cellData.data.sampleValues.slice(0, visibleCount); track $index; let isLast = $last) {
-              <span class="sample-chip">{{ val }}</span>
+          @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.targetField];
+          @let visibleCount = overflow.visibleValuesCount()[cellData.data.targetField] || 1;
+          @let chipValues = isCollapsed ? firstField?.sampleValues?.slice(0, visibleCount) : firstField?.sampleValues;
+          <div [attr.data-row-id]="isCollapsed ? null : cellData.data.targetField">
+            @for (val of chipValues; track $index; let isLast = $last) {
+              <span mepTextOverflow #chipOverflow="textOverflow" class="sample-chip" [id]="cellData.data.targetField + '-chip-' + $index">{{ val }}</span>
+              @if (chipOverflow.isOverflowing()) {
+                <dx-tooltip [target]="'#' + cellData.data.targetField + '-chip-' + $index" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
+                  <div *dxTemplate="let d of 'content'">{{ val }}</div>
+                </dx-tooltip>
+              }
               @if (!isLast) {
                 <span>, </span>
               }
             }
-            @if (cellData.data.sampleValues.length > visibleCount) {
-              <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(visibleCount).join(', ')" position="bottom">
-                <span class="sample-values-more">+{{ cellData.data.sampleValues.length - visibleCount }}</span>
-              </modus-wc-tooltip>
-            }
-          } @else {
-            <div [attr.data-row-id]="cellData.data.targetField">
-              @for (val of cellData.data.sampleValues; track $index; let isLast = $last) {
-                <span class="sample-chip">{{ val }}</span>
-                @if (!isLast) {
-                  <span>, </span>
-                }
-              }
-            </div>
+          </div>
+          @if (isCollapsed && (firstField?.sampleValues?.length ?? 0) > visibleCount) {
+            <span class="sample-values-more" [id]="cellData.data.targetField + '-more'">+{{ firstField.sampleValues.length - visibleCount }}</span>
+            <dx-tooltip [target]="'#' + cellData.data.targetField + '-more'" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
+              <div *dxTemplate="let d of 'content'">{{ cellData.data.hiddenSamplesTooltip(visibleCount) }}</div>
+            </dx-tooltip>
           }
         </div>
       </div>
 
       <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-        @if (formulaTooltips()[cellData.data.targetField]) {
-          <modus-wc-tooltip [content]="formulaTooltips()[cellData.data.targetField]" position="bottom">
-            <div class="formula-readonly-box">
-              <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
-              @if (cellData.data.formula) {
-                <span class="formula-text">{{ cellData.data.formula }}</span>
-              }
-            </div>
-          </modus-wc-tooltip>
-        } @else {
-          <div
-            class="formula-readonly-box"
-            (mouseenter)="checkFormulaOverflow($event, cellData.data.formula, cellData.data.targetField)"
-          >
-            <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
-            @if (cellData.data.formula) {
-              <span class="formula-text">{{ cellData.data.formula }}</span>
+        <div class="formula-readonly-box">
+          <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
+          @if (cellData.data.formula) {
+            <span mepTextOverflow #formulaOverflow="textOverflow" class="formula-text" [id]="cellData.data.targetField + '-formula'">{{ cellData.data.formula }}</span>
+            @if (formulaOverflow.isOverflowing()) {
+              <dx-tooltip [target]="'#' + cellData.data.targetField + '-formula'" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
+                <div *dxTemplate="let d of 'content'">{{ cellData.data.formula }}</div>
+              </dx-tooltip>
             }
-          </div>
-        }
+          }
+        </div>
       </div>
     </dx-data-grid>
     <div class="grid-actions">
@@ -96,5 +93,4 @@
         Select EDMS Target Field
       </modus-wc-button>
     </div>
-  }
 </div>

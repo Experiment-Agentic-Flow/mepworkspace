@@ -1,14 +1,14 @@
 <div *transloco="let t">
   @if(isWaitingForFilterSignal()) {
-    <p>Waiting for filter...</p>
+    <p>{{ t('bulkedit.window.waitingState') }}</p>
   } @else {  
   @defer (when bulkCablesLoadedSignal()) {
     @if (bulkCablesSignal().length === 0) {
-    <p>No cables found for this project.</p>
+    <p>{{ t('bulkedit.cable.emptyState') }}</p>
     } @else {
       <bulkedit-grid
         [dataSource]="gridDataSource()"
-        [gridOptions]="gridOptions"
+        [gridOptions]="gridOptions()"
         [loading]="gridLoadingMessage()"
         (onValidationErrorsChanged)="onValidationErrorsChanged($event)"
         >
@@ -16,10 +16,10 @@
     }
   } @loading {
     <div>
-      <p>Loading cables...</p>
+      <p>{{ t('bulkedit.cable.loadingState') }}</p>
     </div>
   } @placeholder {
-    <p>Fetching data...</p>
+    <p>{{ t('bulkedit.window.fetchingState') }}</p>
   }
 }
 </div>

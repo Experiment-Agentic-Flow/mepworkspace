@@ -322,8 +322,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     postalCode: '',
     description: '',
     status: ProjectStatus.Planning,
-    priority: ProjectPriority.Medium,
-    materialType: 'mixed' as const,
     teamSize: 1,
     budget: 0,
     spent: 0,
@@ -470,20 +468,34 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.totalAvgCompletion.set(stats?.totalAvgCompletion ?? 0);
         this.applyFilters();
 
-        if (this.initialLoad() && safeProjects.length > 0) {
-          this.initialLoad.set(false);
-          this.loading.set(false);
-        }
-        this.loadingMore.set(false);
-
         const totalCount = pagination?.totalItems ?? 0;
         const hasMorePages = safeProjects.length < totalCount;
         this.hasMore.set(hasMorePages);
+        
+        // If we already have projects cached, we don't need the initial skeleton
+        if (this.initialLoad() && safeProjects.length > 0) {
+          this.initialLoad.set(false);
+        }
       });
 
+    let hasStartedLoading = false;
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
+      
+      if (loading) {
+        hasStartedLoading = true;
+      }
+      
+      // If loading just finished after an API call
+      if (!loading && hasStartedLoading) {
+        this.loadingMore.set(false);
+        
+        // Clear initial load state since loading has completed
+        if (this.initialLoad()) {
+          this.initialLoad.set(false);
+        }
+      }
     });
 
     // Subscribe to project creation success to close modal
@@ -502,7 +514,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Load first page of projects
     this.loading.set(true); // Set loading state for skeleton display
-    this.loadingMore.set(true);
+    // Do not set loadingMore to true on initial load
     this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
@@ -697,11 +709,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       filtered = filtered.filter((p) => p.status !== ProjectStatus.Completed);
     }
 
-    // Apply priority filter
-    if (filterState.selectedPriority !== 'all') {
-      filtered = filtered.filter((p) => matchesFilter(p.priority, filterState.selectedPriority));
-    }
-
     // Apply project type filter
     if (filterState.selectedProjectType !== 'all') {
       filtered = filtered.filter((p) => matchesFilter(p.projectType, filterState.selectedProjectType));
@@ -807,7 +814,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
 
         const matchesDetails =
-          (p.materialType && p.materialType.toLowerCase().includes(search)) ||
           (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
           (p.company && p.company.toLowerCase().includes(search)) ||
           (p.generalContractor && p.generalContractor.toLowerCase().includes(search)) ||
@@ -820,8 +826,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
 
         const matchesStatusPriority =
-          (p.status && p.status.toLowerCase().includes(search)) ||
-          (p.priority && p.priority.toLowerCase().includes(search));
+          (p.status && p.status.toLowerCase().includes(search));
 
         const matchesProjectNumber =
           (p.number && p.number.toLowerCase().includes(search)) ||
@@ -1103,8 +1108,6 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       postalCode: '',
       description: '',
       status: ProjectStatus.Planning,
-      priority: ProjectPriority.Medium,
-      materialType: 'mixed',
       teamSize: 1,
       budget: 0,
       spent: 0,
@@ -1465,7 +1468,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
     const saved = localStorage.getItem(STORAGE_KEYS.projectsViewMode);
-    return saved === 'list' || saved === 'grid' || saved === 'table' ? (saved as 'grid' | 'list' | 'table') : 'grid';
+    if (saved === 'grid' || saved === 'table') return saved;
+    return 'grid';
   }
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
@@ -1483,11 +1487,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               number: project.number,
               statusColor: this.getStatusColor(project.status),
               statusText: this.getStatusLabel(project.status),
-              priorityColor: this.getPriorityColor(project.priority),
-              priorityText: this.getPriorityLabel(project.priority),
               location: getProjectAddress(project as Project),
               teamSize: project.teamSize,
-              materialType: project.materialType,
               estimatedCompletion: project.estimatedCompletion,
               actualCompletion: project.actualCompletion,
               completion: project.completion,

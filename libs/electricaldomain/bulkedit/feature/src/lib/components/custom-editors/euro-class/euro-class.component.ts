@@ -14,7 +14,7 @@ import {
   CableEuroClassification,
   EuroClass, 
 } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { MatToolbar } from '@angular/material/toolbar';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -49,7 +49,9 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
       this.sub = undefined;
     }
   }
-  private cableService = inject(CableService);
+  private readonly cableService = inject(CableService);
+  private readonly translocoService = inject(TranslocoService);
+
   private sub: Subscription;
   showPopup = false;
 
@@ -88,6 +90,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     this.ec = getNormalizedEuroClassification(this.ec, this.opts);
     this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
     this.value = displayValue; // Update the component's value property for immediate display
+    const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
 
     const dpNameParts = [
       this.opts?.euroClass?.available
@@ -102,9 +105,9 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
       this.opts?.acidity?.available
         ? (this.opts.acidity.availableOptions.find(o => o.value === this.ec.acidity)?.displayValue ?? null)
         : null,
-    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== 'Undefined')
+    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
 
-    this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : 'Undefined';
+    this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
   }
 
   onCancel(): void {

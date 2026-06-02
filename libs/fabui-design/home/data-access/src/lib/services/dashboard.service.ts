@@ -11,12 +11,12 @@ import {
   DataAccessFacade,
   Project,
   ProjectStatus,
-  ProjectPriority,
+  WpFocusParentProjectRef,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { DashboardMetrics, DashboardProject, DashboardWorkPackage, DashboardIssue } from '../models/dashboard.model';
 import { IssuesService } from './issues.service';
 
-const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Ready', 'In Progress', 'At Risk'];
+const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready', 'In Progress', 'At Risk'];
 
 const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Active]: 'Active',
@@ -25,12 +25,6 @@ const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Planning]: 'Planning',
 };
 
-const PRIORITY_DISPLAY: Record<string, string> = {
-  [ProjectPriority.Low]: 'Low',
-  [ProjectPriority.Medium]: 'Medium',
-  [ProjectPriority.High]: 'High',
-  [ProjectPriority.Critical]: 'Critical',
-};
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -40,9 +34,7 @@ export class DashboardService {
   private readonly dataAccessFacade = inject(DataAccessFacade);
 
   private readonly userName = signal('');
-  private readonly allWorkPackages = signal<WorkPackage[]>([]);
   private readonly allIssues = signal<DashboardIssue[]>([]);
-  private readonly dataLoaded = signal(false);
   private readonly issuesLoaded = signal(false);
   /**
    * Single source of truth for the projects list shown on the Home dashboard.
@@ -51,13 +43,19 @@ export class DashboardService {
    */
   private readonly facadeProjects = signal<Project[]>([]);
 
-  readonly loading = computed(() => !this.dataLoaded());
+  readonly loading = computed(() => this.facadeProjects().length === 0);
 
   readonly greeting = computed(() => {
     const name = this.userName();
     const firstName = name ? name.split(' ')[0] : '';
     return firstName ? `Welcome back, ${firstName}` : 'Welcome to Corsa';
   });
+
+  /**
+   * Canonical work packages list — includes both seeded and runtime-created WPs
+   * across all projects. Sourced from {@link WorkPackagesService.workPackages}.
+   */
+  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackages());
 
   readonly metrics = computed<DashboardMetrics>(() => {
     const wps = this.allWorkPackages();
@@ -68,11 +66,12 @@ export class DashboardService {
     return {
       notReleased: wps.filter((wp) => wp.status === 'Ready' && !wp.isReleasedToShop).length,
       dueThisWeek: wps.filter((wp) => {
-        const needBy = new Date(wp.needByDate);
+        const needBy = wp.needByDate ? new Date(wp.needByDate) : now;
         return needBy >= startOfWeek && needBy <= endOfWeek && wp.status !== 'Complete';
       }).length,
       onHold: wps.filter((wp) => wp.status === 'Hold').length,
       overdue: wps.filter((wp) => {
+        if (!wp.needByDate) return false;
         const needBy = new Date(wp.needByDate);
         return needBy < now && wp.status !== 'Complete';
       }).length,
@@ -82,35 +81,28 @@ export class DashboardService {
   readonly activeProjects = computed<DashboardProject[]>(() => {
     const wps = this.allWorkPackages();
     const projects = this.facadeProjects();
-    const mockMode = this.dataAccessFacade.mockDataMode();
 
-    return projects
-      .map((project) => {
-        const projectWps = wps.filter((wp) => wp.projectId === project.id);
-        const completedCount = projectWps.filter((wp) => wp.status === 'Complete').length;
-        const total = projectWps.length;
+    return projects.map((project) => {
+      const projectWps = wps.filter((wp) => wp.projectId === project.id);
+      const completedCount = projectWps.filter((wp) => wp.status === 'Complete').length;
+      const total = projectWps.length;
 
-        return {
-          id: project.id,
-          name: project.name,
-          color: project.color ?? '#6b7280',
-          number: project.number,
-          description: project.description,
-          location: project.location,
-          status: project.status ? STATUS_DISPLAY[project.status] ?? project.status : undefined,
-          priority: project.priority ? PRIORITY_DISPLAY[project.priority] ?? project.priority : undefined,
-          estimatedCompletion: project.estimatedCompletion,
-          generalContractor: project.generalContractor,
-          totalWorkPackages: total,
-          completedWorkPackages: completedCount,
-          completion: total > 0 ? Math.round((completedCount / total) * 100) : 0,
-        };
-      })
-      // In mock mode, preserve legacy behaviour of hiding projects with no work packages
-      // (the mock WP fixtures only cover a handful of seed projects). In DB mode we show
-      // every real Corsa project even when its WP count is 0 — work packages are still
-      // sourced from mocks until the WP Corsa endpoint is wired up.
-      .filter((p) => !mockMode || p.totalWorkPackages > 0);
+      return {
+        id: project.id,
+        name: project.name,
+        color: project.color ?? '#6b7280',
+        number: project.number,
+        description: project.description,
+        location: project.location,
+        status: project.status ? STATUS_DISPLAY[project.status] ?? project.status : undefined,
+        priority: undefined,
+        estimatedCompletion: project.estimatedCompletion,
+        generalContractor: project.generalContractor,
+        totalWorkPackages: total,
+        completedWorkPackages: completedCount,
+        completion: total > 0 ? Math.round((completedCount / total) * 100) : 0,
+      };
+    });
   });
 
   readonly activeProjectCount = computed(() => this.activeProjects().length);
@@ -139,11 +131,10 @@ export class DashboardService {
 
     return wps
       .sort((a, b) => {
-        const aDate = new Date(a.needByDate).getTime();
-        const bDate = new Date(b.needByDate).getTime();
+        const aDate = new Date(a.needByDate ?? 0).getTime();
+        const bDate = new Date(b.needByDate ?? 0).getTime();
         return aDate - bDate;
       })
-      .slice(0, 10)
       .map((wp) => {
         const wpProject = wpProjectIndex.get(wp.projectId);
         const facadeProject = facadeProjectIndex.get(wp.projectId);
@@ -162,9 +153,6 @@ export class DashboardService {
       .pipe(takeUntilDestroyed())
       .subscribe((projects) => this.facadeProjects.set(projects ?? []));
 
-    // Fire issue lookup as soon as the facade has any projects. Re-firing on every
-    // subsequent emission would re-hit Trimble Connect unnecessarily, so we gate on
-    // the first non-empty list. A page navigation back to home triggers a refresh.
     this.dataAccessFacade.projects$
       .pipe(
         filter((projects) => !!projects && projects.length > 0),
@@ -175,11 +163,17 @@ export class DashboardService {
 
   loadDashboardData(): void {
     this.dataAccessFacade.getProjects(1, 100);
+  }
 
-    this.wpService.getWorkPackages().subscribe((wps) => {
-      this.allWorkPackages.set(wps);
-      this.dataLoaded.set(true);
-    });
+  /** Maps Corsa project id → Trimble mapping for WP→viewer navigation from Home. */
+  resolveWpFocusParent(corsaProjectId: string): WpFocusParentProjectRef | undefined {
+    const p = this.facadeProjects().find((x) => x.id === corsaProjectId);
+    if (!p) return undefined;
+    return {
+      id: p.id!,
+      name: p.name ?? undefined,
+      trimbleConnect: p.trimbleConnect?.projectId ? { projectId: p.trimbleConnect.projectId } : undefined,
+    };
   }
 
   private loadIssuesFor(projects: readonly Project[]): void {

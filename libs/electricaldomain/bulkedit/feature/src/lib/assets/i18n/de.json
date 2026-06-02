@@ -2,19 +2,160 @@
     "window": {
         "headerTitle": "Massenbearbeitung",
         "applyBtn": "Anwenden",
-        "applyingState": "Anwenden"
+        "applying": "Anwenden",
+        "waitingState": "Warten auf Filter...",
+        "fetchingState": "Daten werden abgerufen...",
+        "updatingState": "Aktualisierung...",
+        "applyingState": "Änderungen werden angewendet...",
+        "loadingState": "Laden..."
+    },
+    "common": {
+        "yes": "Ja",
+        "no": "Nein",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "loadingEditor": "Editor wird geladen...",
+        "auto": "Automatisch"
     },
     "protectiveDevice": {
-        "waitingState": "Warten auf Filter...",
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
         "loadingState": "Schutzgeräte werden geladen...",
-        "fetchingState": "Daten werden abgerufen...",
         "columns": {
             "ownerName": "Eigentümername",
             "protectedComponentName": "Name der geschützten Komponente",
             "ocpd": "OCPD",
             "rcd": "RCD",
-            "afdd": "AFDD"
+            "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD Erdschluss-Selektivität",
+      "rcdEarthFaultSelectivity": "RCD Erdschluss-Selektivität",
+      "afddEarthFaultSelectivity": "AFDD Erdschluss-Selektivität"
+        }
+    },
+    "cable": {
+        "emptyState": "Keine Kabel für dieses Projekt gefunden.",
+        "loadingState": "Kabel werden geladen...",
+        "columns": {
+            "name": "Name",
+            "description": "Beschreibung",
+            "cableTypeId": "Kabeltyp",
+            "installationMethodId": "Installationsmethode",
+            "euroClassification": "Euroklasse",
+            "sizeValue": "Größe",
+            "configurationValue": "Konfiguration",
+            "conduitTrunkingMaterialValue": "Leerrohr / Kabelkanal",
+            "depthOfLay": "Verlegetiefe (m)",
+            "soilThermalResistivityValue": "Thermischer Widerstand des Bodens (K.m/W)",
+            "isInGroundDisplay": "Temperaturmodus",
+            "temperature": "Temperatur (°C)",
+            "earthFaultValue": "Grenzwert für Abschaltung bei Erdschluss",
+            "distance": "Abstand (mm)",
+            "ciMode": "Ci-Modus",
+            "ciOverride": "Ci",
+            "cableNeutralSettingValue": "Dimensionierung des Neutralleiters",
+            "connectionType": "Verbindungstyp",
+            "compliesTo5226201Or5226204": "In Decken oder Böden verlegte Kabel: Entspricht Vorschrift 522.6.201 und/oder 522.6.204",
+            "compliesTo5226202Or5226203": "In Wänden oder Trennwänden verlegte Kabel: Entspricht Vorschrift 522.6.202 und/oder 522.6.203",
+            "compliesTo5226204": "In Wänden oder Trennwänden verlegte Kabel: Entspricht Vorschrift 522.6.204",
+            "complianceRulesResult": "Konformität von verdeckten Kabeln",
+            "length": "Länge (m)",
+            "noInParallel": "Anzahl parallel (pro Phase)",
+            "isSpacedMoreThanTwo": "Abstand mehr als zwei Kabeldurchmesser (Gruppierung nicht angewendet)",
+            "noInGroup": "Anzahl in Gruppe (Gesamtanzahl der gruppierten Stromkreise)",
+            "groupingArrangementValue": "Anordnung",
+            "noOfSupports": "Anzahl der Stützen",
+            "numberOfSupportsPerGroup": "Anzahl der Befestigungen pro Gruppe",
+            "spacing": "Abstand"
+        },
+        "validation": {
+            "required": "{{propertyName}} ist erforderlich.",
+            "mustBeNumber": "{{propertyName}} muss eine gültige Zahl sein.",
+            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein."
+        },
+        "cpc": {
+            "cpc": "Schutzleiter",
+            "separate": "Separat",
+            "integral": "Integriert",
+            "armoured": "Panzerung",
+            "earth": "Erdleiter",
+            "sheathed": "Kabelmantel",
+            "metallicTrunking": "Metallkabelkanal",
+            "metallicConduit": "Metallrohr",
+            "editor": "Schutzleiter-Editor",
+            "separateSize": "Größe",
+            "separateConductor": "Separater Leiter",
+            "integralConductor": "Integrierter Leiter",
+            "sheathedConductor": "Kabelmantel",
+            "earthConductor": "Erdleiter",
+            "metallicTrunkingConductor": "Metallkabelkanal",
+            "metallicConduitConductor": "Metallrohr",
+            "errors": {
+                "intSepBothChecked": "Separater und integrierter PE-Leiter können nicht zusammen ausgewählt werden",
+                "atleastOneCpc": "Es sollte mindestens ein Schutzleiter ausgewählt werden"
+            }
+        },
+        "euroClass": {
+            "undefined": "Undefiniert",
+            "editor": "Euroklasse Editor",
+            "euroClass": "Euroklasse",
+            "smokeProduction": "Rauchentwicklung",
+            "flamingDroplets": "Brennende Tropfen",
+            "acidity": "Säuregehalt"
+        },
+        "thermalSettings": {
+            "ground": "Boden",
+            "air": "Luft"
+        },
+        "thermalInsulation": {
+            "manual": "Manuell"
+        },
+        "designAllowance": {
+            "label": "Auslegungstoleranz",
+            "editorLabel": "Auslegungstoleranz Editor",
+            "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
+            "setDesignAllowance": "Auslegungstoleranz festlegen",
+            "meters": "Meter",
+            "percentage": "Prozentsatz",
+            "overriddenDesignAllowance": "Überschriebene Auslegungstoleranz",
+            "calcDesignAllowance": "Berechnete Auslegungstoleranz (m)",
+            "totalLength": "Gesamtlänge (m)",
+            "errors": {
+                "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen."
+            }
+        },
+        "complianceRules": {
+            "compliant": "Konform",
+            "nonCompliant": "Nicht konform",
+            "compliantWithWarning": "Konform (Warnung: 30 mA Fehlerstromschutzschalter ist erforderlich)"
+        }
+    },
+    "load": {
+        "emptyState": "Keine Lasten für dieses Projekt gefunden.",
+        "loadingState": "Lade Lasten...",
+        "columns": {
+            "name": "Name",
+            "description": "Beschreibung",
+            "loadType": "Lasttyp",
+            "isDomesticLighting": "Haushaltsbeleuchtung",
+            "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
+            "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
+            "socketUsedUnderSupervision": "Steckdose unter Aufsicht",
+            "socketIsForSpecificEquipment": "Steckdose für spezielle Geräte",
+            "installedInLocationWhichRequiresAfdd": "Erfordert AFDD-Standort",
+            "lengthToFirstFitting": "Länge bis zur ersten Armatur (m)",
+            "designCurrent": "Bemessungsstrom (A)",
+            "powerFactor": "Leistungsfaktor",
+            "thirdHarmonic": "Dritte Harmonische (%)",
+            "earthFaultValue": "Fehlerstrom-Auslöseschwelle",
+            "isDuty": "Betrieb / Bereitschaft",
+            "diversityFactor": "Diversitätsfaktor",
+            "connectionType": "Anschlusstyp",
+            "maxCableSize": "Maximale Kabelgröße (mm²)",
+            "useGlobalVoltageDropLimit": "Globale Spannungsabfallgrenze verwenden",
+            "voltageDropLimitPercentage": "Spannungsabfallgrenze (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Betrieb",
+            "standby": "Bereitschaft"
         }
     }
 }

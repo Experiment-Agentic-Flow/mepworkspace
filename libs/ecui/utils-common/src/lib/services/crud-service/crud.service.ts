@@ -1,0 +1,133 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { JsonPatch } from './json-patch';
+
+// Base class for all CRUD services (which can be used in persist layer) based on oldtwine's
+// Or you can use them w/o persist!
+
+export class CrudService {
+  // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
+  // area: E.g. libraries. Must match of controller's
+  constructor(serviceUri: string, area: string, protected client: HttpClient) {
+    // TODO: Move costlibraries to micro services in case they have different URI
+    this.apiUri = `${serviceUri}/${area}`;
+  }
+
+  get getHeaders(): HttpHeaders {
+    const languageId = localStorage.getItem('languageId');
+    if (languageId) {
+      this.setHeader(CrudService.keyAcceptLanguage, languageId);
+    }
+    return this.headers;
+  }
+
+  protected setHeader(key: string, value: string | string[]) {
+    this.headers = this.headers.set(key, value);
+  }
+
+  protected headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US' });
+  protected readonly apiUri: string;
+
+  protected static readonly keyContentType = 'Content-Type';
+  protected static readonly keyAcceptLanguage = 'Accept-Language';
+
+  // TODO: (ED - 061619)  The generic type parameter really should be on the class, not the method.
+  // On the method, it doesn't really type protect anything.
+
+  // Public CRUD ops
+  get<T>(): Observable<T> {
+    return this.getRequest<T>('');
+  }
+
+  getDeleted<T>(): Observable<T> {
+    return this.getRequest<T>('deleted');
+  }
+
+  getById<T>(id: string): Observable<T> {
+    return this.getRequest<T>(id);
+  }
+
+  // Prefer shorter name to create
+  add<T>(value: T): Observable<T> {
+    return this.postRequest<T>('', value);
+  }
+
+  update<T>(id: string, patch: JsonPatch): Observable<T> {
+    return this.patchRequest<T>(id, patch);
+  }
+
+  patch<T>(id: string, ids: string[]): Observable<T> {
+    return this.updateRequest<T>(id, ids);
+  }
+
+  delete(id: string): Observable<boolean> {
+    return this.deleteRequest<boolean>(id); // = Observable<any>
+  }
+
+  // For entities that support soft-delete
+  restore<T>(id: string): Observable<T> {
+    return this.getRequest<T>(`${id}/restore`);
+  }
+
+  // We can uncomment when this need
+  // duplicate<T>(id: string): Observable<T> {
+  //   return this.getRequest<T>(`${id}/duplicate`);
+  // }
+
+  // CRUD impl. (asynchrounous)
+  protected getRequest<T>(requestTarget: string): Observable<T> {
+    requestTarget = this.getApiUri(requestTarget);
+    return this.client
+      .get<T>(requestTarget, { headers: this.getHeaders })
+      .pipe(catchError((error) => this.handleError(requestTarget, error)));
+  }
+  protected postRequest<T>(requestTarget: string, value: any | undefined): Observable<T> {
+    requestTarget = this.getApiUri(requestTarget);
+    return this.client
+      .post<T>(requestTarget, value, { headers: this.getHeaders })
+      .pipe(catchError((error) => this.handleError(requestTarget, error)));
+  }
+  protected postForm<T>(requestTarget: string, formData: FormData): Observable<T> {
+    // Clear Content-Type so that multipart/form-data is used
+    this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });
+    return this.client.post<any>(this.getApiUri(requestTarget), formData, { headers: this.headers });
+  }
+  protected putRequest<T>(requestTarget: string, value: any | undefined): Observable<T> {
+    requestTarget = this.getApiUri(requestTarget);
+    return this.client
+      .put<T>(requestTarget, value, { headers: this.getHeaders })
+      .pipe(catchError((error) => this.handleError(requestTarget, error)));
+  }
+  // requestTarget could just be entity's id
+  // Must use JSON patch format: http://jsonpatch.com/
+  protected patchRequest<T>(requestTarget: string, patch: JsonPatch): Observable<T> {
+    requestTarget = this.getApiUri(requestTarget);
+    //console.log("patchRequest", requestTarget)
+    return this.client
+      .patch<T>(requestTarget, patch.items, { headers: this.getHeaders })
+      .pipe(catchError((error) => this.handleError(requestTarget, error)));
+  }
+
+  protected updateRequest<T>(requestTarget: string, ids: string[]): Observable<T> {
+    requestTarget = this.getApiUri(requestTarget);
+    return this.client
+      .patch<T>(requestTarget, ids, { headers: this.getHeaders })
+      .pipe(catchError((error) => this.handleError(requestTarget, error)));
+  }
+
+  protected deleteRequest<T>(requestTarget: string): Observable<T> {
+    requestTarget = this.getApiUri(requestTarget);
+    return this.client
+      .delete<T>(requestTarget, { headers: this.getHeaders })
+      .pipe(catchError((error) => this.handleError(requestTarget, error)));
+  }
+
+  private handleError(requestTarget: string, error: { status: number }): Observable<any> {
+    return throwError(error);
+  }
+  // Helpers
+  protected getApiUri(requestTarget: string): string {
+    return `${this.apiUri}/${requestTarget}`;
+  }
+}

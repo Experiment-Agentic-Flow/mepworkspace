@@ -1,13 +1,3 @@
-<!--
-	@if (loading()) {
-		
-	}
-  
-	@if (hasError()) {
-
-	}
--->
-
 @if (viewMode() === 'table') {
   <dx-data-grid
     class="PROJECTS__PROJECT-LIST--TABLE"
@@ -23,11 +13,12 @@
     [columnResizingMode]="'nextColumn'"
     [allowColumnReordering]="true"
     [keyExpr]="'id'"
+    (onRowClick)="onProjectRowClick($event)"
   >
     <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 
     <dxo-data-grid-sorting mode="multiple" [showSortIndexes]="true"></dxo-data-grid-sorting>
-    
+
     <dxo-data-grid-paging [pageSize]="projectListPageSize()"></dxo-data-grid-paging>
     <dxo-data-grid-pager [showPageSizeSelector]="true" [allowedPageSizes]="[projectListPageSize(), 50, 100]" [showInfo]="true"></dxo-data-grid-pager>
 
@@ -54,6 +45,13 @@
       [allowFiltering]="false"
       [caption]="'projects.viewTable.columns.name' | transloco"
       cellTemplate="nameCell"
+    ></dxi-data-grid-column>
+        <dxi-data-grid-column
+      dataField="generalContractor.name"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.generalContractor' | transloco"
+      cellTemplate="generalContractorCell"
     ></dxi-data-grid-column>
     <dxi-data-grid-column
       dataField="projectType"
@@ -100,9 +98,13 @@
       </b>
     </div>
 
+    <div *dxTemplate="let cellData of 'generalContractorCell'">
+      <span>{{ getGeneralContractorName(cellData.data) }}</span>
+    </div>
+
     <div *dxTemplate="let cellData of 'statusCell'">
       <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
-        <span class="pn-txt-ellipsis">{{ ('projects.status.' + cellData.value) | transloco}}</span>
+        <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
       </modus-wc-badge>
     </div>
 
@@ -116,11 +118,13 @@
             active="true"
             label="{{ tag }}"
             variant="filled"
+            data-project-nav-ignore="true"
             (click)="setSearchTags(tag)"
           ></modus-wc-chip>
         }
       </div>
     </div>
+
 
   </dx-data-grid>
 }
@@ -166,7 +170,15 @@
     [focusStateEnabled]="false"
     >
     <div *dxTemplate="let item of 'item'">
-      <div class="project-list__list-item">
+      <div
+        class="project-list__list-item project-list__list-item--clickable"
+        role="link"
+        tabindex="0"
+        [attr.aria-label]="'Open project ' + item.name"
+        (click)="onProjectItemActivate($event, item.id)"
+        (keydown.enter)="onProjectItemActivate($event, item.id)"
+        (keydown.space)="onProjectItemActivate($event, item.id)"
+      >
         <div class="project-list__list-color-bar" [style.backgroundColor]="item.color ? item.color : ''"></div>
         <div class="project-list__list-picture">
           <img [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'" alt="{{ item.name }}"
@@ -183,7 +195,7 @@
                 modus-wc-btn-filled
                 project-color"
             >
-              <span class="pn-txt-ellipsis"># {{ item.number }}</span>
+              <span class="pn-txt-ellipsis" [ngClass]="{'text-light': isLightColor(item.color ?? ''), 'text-dark': !isLightColor(item.color ?? '')}"># {{ item.number }}</span>
             </button>
           </div>
           <div class="project-list__list-picture-paction">
@@ -193,7 +205,7 @@
             </a>
             <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
-              <modus-wc-icon name="settings" size="sm"></modus-wc-icon>
+              <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
             </a>
           </div>
         </div>
@@ -224,15 +236,18 @@
               }
             </div>
             -->
+            @if (getGeneralContractorName(item)) {
+              <div class="project-list__list-metadata">
+                <modus-wc-icon name="hard_hat" size="sm" class="summary-item-icon"></modus-wc-icon>
+                <span>{{ getGeneralContractorName(item) }}</span>
+              </div>
+            }
           </div>
         </div>
         <div class="project-list__list-actions">
           <div class="project-list__list-actions--top">
             <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-              <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
-            </modus-wc-badge>
-            <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-              <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
+              <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
             </modus-wc-badge>
           </div>
           <div class="project-list__list-actions--bottom"></div>
@@ -282,7 +297,7 @@
               </div>
               <div class="project-list__card-progress" [style.width.%]="100" [style.height.rem]="'0.6'" [style.marginTop.rem]="'0.5'">
                 <modus-wc-skeleton width="100%" height="100%"></modus-wc-skeleton>
-              </div>                      
+              </div>
             </div>
             <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
           </div>
@@ -301,7 +316,15 @@
     [dataSource]="projectsDataSource()"
     >
     <div *dxTemplate="let item of 'item'">
-      <div class="project-list__card-item">
+      <div
+        class="project-list__card-item project-list__card-item--clickable"
+        role="link"
+        tabindex="0"
+        [attr.aria-label]="'Open project ' + item.name"
+        (click)="onProjectItemActivate($event, item.id)"
+        (keydown.enter)="onProjectItemActivate($event, item.id)"
+        (keydown.space)="onProjectItemActivate($event, item.id)"
+      >
         <div class="project-list__card-color-bar" [style.backgroundColor]="item.color ? item.color : ''"></div>
         <div class="project-list__card-picture">
           <img class="project-list__card-picture--img" [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'" alt="{{ item.name }}">
@@ -317,7 +340,7 @@
                 modus-wc-btn-filled
                 project-color"
             >
-              <span class="pn-txt-ellipsis"># {{ item.number }}</span>
+              <span class="pn-txt-ellipsis" [ngClass]="{'text-light': isLightColor(item.color ?? ''), 'text-dark': !isLightColor(item.color ?? '')}"># {{ item.number }}</span>
             </button>
           </div>
           <div class="project-list__card-picture-paction">
@@ -327,7 +350,7 @@
             </a>
             <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
               class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
-              <modus-wc-icon name="settings" size="sm"></modus-wc-icon>
+              <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
             </a>
           </div>
         </div>
@@ -340,10 +363,7 @@
             </div>
             <div class="project-list__card-actions">
               <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-                <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
-              </modus-wc-badge>
-              <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-                <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
+                <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
               </modus-wc-badge>
             </div>
           </div>
@@ -351,12 +371,20 @@
             <div class="project-list__card-description">
               <span class="pn-txt-nl2br">{{ item.description }}</span>
             </div>
-            
+
             <div class="project-list__card-summary">
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="map_marker" size="sm" class="summary-item-icon"></modus-wc-icon>
-                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.country) {
-                  <span>{{ item.jobsiteAddress?.city }}{{ item.jobsiteAddress?.city? ', ' : '' }}{{ item.jobsiteAddress?.country }}</span>
+                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.state || item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) {
+                  <span class="pn-txt-ellipsis">
+                    {{ item.jobsiteAddress?.addressLine1 }}
+                    {{ item.jobsiteAddress?.addressLine1 && item.jobsiteAddress?.addressLine2 ? ', ' : '' }}
+                    {{ item.jobsiteAddress?.addressLine2 }}
+                    {{ (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) && (item.jobsiteAddress?.city || item.jobsiteAddress?.state) ? ', ' : '' }}
+                    {{ item.jobsiteAddress?.city }}
+                    {{ item.jobsiteAddress?.city && item.jobsiteAddress?.state ? ', ' : '' }}
+                    {{ item.jobsiteAddress?.state }}
+                  </span>
                 } @else {
                   <span>Location not specified</span>
                 }
@@ -365,9 +393,15 @@
                 <modus-wc-icon name="calendar_clock" size="sm" class="summary-item-icon"></modus-wc-icon>
                 <span>{{ item.estimatedCompletion | formatDateTime:'date' }}</span>
               </div>
+              @if (getGeneralContractorName(item)) {
+                <div class="project-list__card-summary--summary-item">
+                  <modus-wc-icon name="hard_hat" size="sm" class="summary-item-icon"></modus-wc-icon>
+                  <span>{{ getGeneralContractorName(item) }}</span>
+                </div>
+              }
               <div class="project-list__card-summary--summary-item">
                 <span>Type:</span>
-                <span>{{ item.projectType }}</span>
+                <span>{{ getProjectTypeLabel(item.projectType) }}</span>
               </div>
             </div>
             <div class="project-list__card-tags">
@@ -379,6 +413,7 @@
                   active="true"
                   label="{{ tag }}"
                   variant="filled"
+                  data-project-nav-ignore="true"
                   (click)="setSearchTags(tag)"
                 ></modus-wc-chip>
               }
@@ -393,7 +428,7 @@
                 color="primary"
               ></modus-wc-progress>
             </div>
-          
+
           </div>
           <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
         </div>

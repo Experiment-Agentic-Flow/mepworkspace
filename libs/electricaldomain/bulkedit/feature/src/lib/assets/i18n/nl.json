@@ -2,19 +2,160 @@
     "window": {
         "headerTitle": "Bulk bewerken",
         "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    },
-    "protectiveDevice": {
+        "applying": "Aan het toepassen",
         "waitingState": "Wachten op filter...",
+        "fetchingState": "Gegevens ophalen...",
+        "updatingState": "Bijwerken...",
+        "applyingState": "Wijzigingen toepassen...",
+        "loadingState": "Laden..."
+    },
+    "common": {
+        "yes": "Ja",
+        "no": "Nee",
+        "save": "Opslaan",
+        "cancel": "Annuleren",
+        "loadingEditor": "Editor laden...",
+        "auto": "Automatisch"
+    },
+    "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
         "loadingState": "Beveiligingsapparaten laden...",
-        "fetchingState": "Gegevens ophalen...",
         "columns": {
             "ownerName": "Naam eigenaar",
             "protectedComponentName": "Naam beschermd onderdeel",
             "ocpd": "OCPD",
             "rcd": "RCD",
-            "afdd": "AFDD"
+            "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD aardlekselectiviteit",
+      "rcdEarthFaultSelectivity": "RCD aardlekselectiviteit",
+      "afddEarthFaultSelectivity": "AFDD aardlekselectiviteit"
+        }
+    },
+    "cable": {
+        "emptyState": "Geen kabels gevonden voor dit project.",
+        "loadingState": "Kabels worden geladen...",
+        "columns": {
+            "name": "Naam",
+            "description": "Beschrijving",
+            "cableTypeId": "Kabel type",
+            "installationMethodId": "Installatiemethode",
+            "euroClassification": "Euroklasse",
+            "sizeValue": "Doorsnede",
+            "configurationValue": "Configuratie",
+            "conduitTrunkingMaterialValue": "Buis / Kabelgoot",
+            "depthOfLay": "Diepte van ligging (m)",
+            "soilThermalResistivityValue": "Thermisch weerstandsvermogen bodem (K.m/W)",
+            "isInGroundDisplay": "Temperatuurmodus",
+            "temperature": "Temperatuur (°C)",
+            "earthFaultValue": "Grenswaarde voor afschakeling wegens aardlekstroom",
+            "distance": "Afstand (mm)",
+            "ciMode": "Ci-modus",
+            "ciOverride": "Ci",
+            "cableNeutralSettingValue": "Dimensionering nulgeleider",
+            "connectionType": "Type Aansluiting",
+            "compliesTo5226201Or5226204": "In plafonds of vloeren verborgen kabels: Voldoet aan norm 522.6.201 en/of 522.6.204",
+            "compliesTo5226202Or5226203": "In wanden of afscheidingen verborgen kabels: Voldoet aan norm 522.6.202 en/of 522.6.203",
+            "compliesTo5226204": "In wanden of afscheidingen verborgen kabels: Voldoet aan norm 522.6.204",
+            "complianceRulesResult": "Verborgen kabels conformiteit",
+            "length": "Lengte (m)",
+            "noInParallel": "Aantal parallel (per fase)",
+            "isSpacedMoreThanTwo": "Met tussenruimtes van meer dan twee kabeldiameters (groepering niet toegepast)",
+            "noInGroup": "Aantal in groep (Totaal aantal gegroepeerde circuits)",
+            "groupingArrangementValue": "Rangschikking",
+            "noOfSupports": "Aantal Dragers",
+            "numberOfSupportsPerGroup": "Totaal aantal dragers per groep",
+            "spacing": "Tussenruimte"
+        },
+        "validation": {
+            "required": "{{propertyName}} is verplicht.",
+            "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
+            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
+        },
+        "cpc": {
+            "cpc": "Beveiligingsgeleider",
+            "separate": "Afzonderlijk",
+            "integral": "Geïntegreerd",
+            "armoured": "Aardegeleider",
+            "earth": "Aardscherm",
+            "sheathed": "Afscherming",
+            "metallicTrunking": "Metalen kabelgoten",
+            "metallicConduit": "Metalen buis",
+            "editor": "Beveiligingsgeleider editor",
+            "separateSize": "Afzonderlijke doorsnede",
+            "separateConductor": "Afzonderlijke geleider",
+            "integralConductor": "Geïntegreerde geleider",
+            "sheathedConductor": "Afscherming",
+            "earthConductor": "Aardscherm",
+            "metallicTrunkingConductor": "Metalen kabelgoten",
+            "metallicConduitConductor": "Metalen buis",
+            "errors": {
+                "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
+                "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
+            }
+        },
+        "euroClass": {
+            "undefined": "Ongedefinieerd",
+            "editor": "Euroklasse editor",
+            "euroClass": "Euroklasse",
+            "smokeProduction": "Rook ontwikkeling",
+            "flamingDroplets": "Brandende Druppels",
+            "acidity": "Zuurgraad"
+        },
+        "thermalSettings": {
+            "ground": "Grond",
+            "air": "Lucht"
+        },
+        "thermalInsulation": {
+            "manual": "Handmatig"
+        },
+        "designAllowance": {
+            "label": "Ontwerptolerantie",
+            "editorLabel": "Ontwerptolerantie editor",
+            "resetDesignAllowance": "Ontwerptolerantie resetten",
+            "setDesignAllowance": "Ontwerptolerantie instellen",
+             "meters": "meters",
+             "percentage": "percentage",
+             "overriddenDesignAllowance": "Overschreven ontwerptolerantie",
+             "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
+             "totalLength": "Totale lengte (m)",
+             "errors": {
+                "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn."
+             }
+        },
+        "complianceRules": {
+            "compliant": "Conform",
+            "nonCompliant": "Niet-conform",
+            "compliantWithWarning": "Conform (Waarschuwing: 30 mA aardlekschakelaar is vereist)"
+        }
+    },
+    "load": {
+        "emptyState": "Geen lasten gevonden voor dit project.",
+        "loadingState": "Laden van lasten...",
+        "columns": {
+            "name": "Naam",
+            "description": "Beschrijving",
+            "loadType": "Lasttype",
+            "isDomesticLighting": "Huishoudelijke verlichting",
+            "socketUsedByInstructedOrSkilledPerson": "Stopcontact — Opgeleide/Bevoegde Persoon",
+            "socketNotInDwelling": "Stopcontact niet in woning",
+            "socketUsedUnderSupervision": "Stopcontact onder toezicht",
+            "socketIsForSpecificEquipment": "Stopcontact voor specifieke apparatuur",
+            "installedInLocationWhichRequiresAfdd": "Vereist AFDD-locatie",
+            "lengthToFirstFitting": "Lengte tot eerste armatuur (m)",
+            "designCurrent": "Ontwerpstroom (A)",
+            "powerFactor": "Vermogensfactor",
+            "thirdHarmonic": "Derde harmonische (%)",
+            "earthFaultValue": "Aardfoutonderbrekingslimiet",
+            "isDuty": "Dienst / Standby",
+            "diversityFactor": "Diversiteitsfactor",
+            "connectionType": "AansluitingsType",
+            "maxCableSize": "Maximale kabelmaat (mm²)",
+            "useGlobalVoltageDropLimit": "Gebruik globale spanningsvalgrens",
+            "voltageDropLimitPercentage": "Spanningsvalgrens (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Dienst",
+            "standby": "Standby"
         }
     }
 }

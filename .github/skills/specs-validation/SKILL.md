@@ -3,25 +3,28 @@ name: specs-validation
 description: Centralized validation gates and scoring rules for the Specs workflow (Technical Context and Spec quality).
 ---
 
+> **⚠️ Scope Notice:** This skill's authority is **limited to Technical Context validation** (RESEARCH step gates, backend validation requirements, and validation summary format). It does **not** own Spec document quality scoring or quality-bucket thresholds. Those are exclusively defined in [specs-quality-review/SKILL.md](../specs-quality-review/SKILL.md). Agents and orchestrators must consult that file for `qualityScore` calculation, `qualityBucket` thresholds, and Spec review output format.
+
 # Specs Validation Gates
 
-This skill is the single source of truth for validation logic across the Specs workflow. Agents and the orchestrator must reference this document instead of duplicating gate definitions.
+This skill covers Technical Context validation logic for the Specs workflow. Agents and the orchestrator must reference this document for RESEARCH-step gate decisions.
 
 ## Scope
 
 - Technical Context validation (RESEARCH -> GENERATE)
 - Backend validation requirements
-- Quality gate scoring and warning rules
+- Artifact boundary enforcement (approved output files only)
 - Validation summary format
 
 ## Technical Context Validation (Tiered)
 
 ### Critical Gates (MUST PASS - blocking)
 
-- File `CONTEXT-{JIRA_KEY}.md` exists in repository root (no subdirectories)
+- File `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` exists at the expected artifact path
 - File size > 1KB (substantive analysis)
 - Contains `Backend services required: Yes|No` declaration prominently
 - Contains at least 2 concrete file paths with no `{placeholder}` syntax
+- **Artifact boundary respected** — see "Artifact Boundary Enforcement" section below
 
 Failure action: reject Technical Context, return to Tech Researcher with specific gaps. Orchestrator blocks progression.
 
@@ -45,6 +48,45 @@ Failure action: proceed with warning banner and record failed gates in state.
 - Documented tool usage (nx_workspace, nx_project_details, etc.)
 
 Failure action: log metrics only.
+
+## Artifact Boundary Enforcement
+
+**Rule**: The Specs workflow MUST produce exactly three files per Jira ticket, all scoped to `docs/specs/{JIRA_KEY}/`. No other files may be created anywhere in the repository as part of the Specs workflow.
+
+### Approved Files (one of each, per ticket)
+
+| File | Producer | Purpose |
+|------|----------|---------|
+| `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` | Jira Analyst | Requirement Brief |
+| `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Tech Researcher | Technical Context |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` | Specs Writer | Final Spec document |
+
+### Enforcement Rules
+
+- **No additional files** may be created under `docs/specs/{JIRA_KEY}/` (e.g., no `NOTES-*.md`, `RESEARCH-*.md`, `DRAFT-*.md`, `PLAN-*.md`).
+- **No files outside `docs/specs/`** may be created, modified, or deleted by any Specs workflow agent (e.g., no changes to `libs/`, `apps/`, `tools/`, workspace config files).
+- Agents must use `create_file` only for the three approved paths above. Any `edit` or `create` operation targeting a path outside `docs/specs/{JIRA_KEY}/` is a boundary violation.
+- **Regression Analysis** and all other sections (Implementation Plan, Nx commands, code snippets, etc.) must be embedded inside the approved files — **not** written to separate files.
+
+### Validation Check
+
+Before the orchestrator advances from RESEARCH → GENERATE or GENERATE → REVIEW, it MUST verify:
+
+1. Count files created under `docs/specs/{JIRA_KEY}/` — must be ≤ 3.
+2. Verify each file matches an approved name pattern (`BRIEF-*.md`, `CONTEXT-*.md`, `SPEC-*.md`).
+3. Verify no files were written outside `docs/specs/{JIRA_KEY}/`.
+
+If any violation is detected:
+- **Block** progression immediately.
+- **Surface** the list of unexpected files to the user with their full paths.
+- **Log** the violation in the validation summary under a new `Artifact Boundary Violations` field.
+- Do NOT delete files — each agent's `## File Creation Constraints` section is the primary prevention mechanism; the orchestrator's role here is to block and report only.
+
+### Failure Action
+
+Artifact boundary violation is a **Critical Gate failure**. The orchestrator must not advance the workflow. It must surface the full list of unexpected files to the user and wait for an explicit user decision before taking any further action.
+
+---
 
 ## Backend Validation Rules
 
@@ -74,7 +116,7 @@ Return a validation summary block in Technical Context output:
 
 **Status**: PASSED | PASSED_WITH_WARNINGS | REJECTED
 
-**Critical Gates**: {x}/4 passed
+**Critical Gates**: {x}/5 passed
 **Important Gates**: {x}/5 passed
 **Optional Gates**: {x}/6 passed
 
@@ -83,6 +125,9 @@ Return a validation summary block in Technical Context output:
 
 **Failed Important Gates**:
 - {gate}
+
+**Artifact Boundary Violations**:
+- {unexpected_file_path} (created by {agent})
 ```
 
 ## Spec Quality Validation (Reviewer)
