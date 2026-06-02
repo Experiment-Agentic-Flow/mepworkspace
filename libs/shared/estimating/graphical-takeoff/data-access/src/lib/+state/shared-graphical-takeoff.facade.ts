@@ -774,7 +774,7 @@ export class SharedGraphicalTakeoffFacade {
 
   closeSearchText(): void {
     if (this.isSearchTextVisible()) {
-      this.clearOcrSearchHighlights();
+      this.clearTextSearchHighlights();
       this.isSearchTextVisible.set(false);
     }
   }
