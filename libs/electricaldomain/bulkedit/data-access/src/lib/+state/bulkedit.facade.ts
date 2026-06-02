@@ -76,7 +76,9 @@ export class BulkEditFacade {
 
   waitForFilterCompleted() { this.store.dispatch(BulkEditActions.waitForFilterCompleted()); }
 
-  waitForExtraInfo(discriminator: string) { this.store.dispatch(BulkEditActions.waitForExtraInfo({ discriminator })); }
+  waitForExtraInfo(discriminator: string) { 
+    this.store.dispatch(BulkEditActions.waitForExtraInfo({ discriminator })); 
+  }
 
   waitForExtraInfoCompleted() { this.store.dispatch(BulkEditActions.waitForExtraInfoCompleted()); }
 

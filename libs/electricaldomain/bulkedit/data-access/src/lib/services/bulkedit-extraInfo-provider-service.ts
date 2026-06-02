@@ -63,7 +63,6 @@ export class BulkEditExtraInfoProviderService {
       if (message.type.toLowerCase() !== 'provideextrainfo') {
         return;
       }
-      console.log('Received extra info:', JSON.stringify(message.data));
       const extraInfo = message.data["extraInfo"] as BulkEditExtraInfo;
       this.bulkEditFacade.updateExtraInfo(extraInfo);
     });
