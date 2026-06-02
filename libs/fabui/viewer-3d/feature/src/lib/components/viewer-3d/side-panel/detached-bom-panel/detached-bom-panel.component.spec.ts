@@ -385,10 +385,16 @@ describe('DetachedBOMPanelComponent', () => {
     expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
   }));
 
-  it('should complete without error when refreshData is called', () => {
+  it('should refresh BOM grid when refreshData is called', () => {
     fixture.detectChanges();
+    const bomGridMock = {
+      refreshData: jest.fn(),
+    };
+    (component as unknown as { bomGrid: unknown }).bomGrid = bomGridMock;
 
-    expect(() => component.refreshData()).not.toThrow();
+    component.refreshData();
+
+    expect(bomGridMock.refreshData).toHaveBeenCalledTimes(1);
     expect(mockFacade.getBillOfMaterials).not.toHaveBeenCalled();
   });
 

@@ -325,8 +325,7 @@ export class DetachedBOMPanelComponent implements OnInit {
   }
 
   refreshData(): void {
-    // Refresh data from facade
-    // this.viewer3DFacade.getBillOfMaterials(); // TODO: Refresh BOM grid component's DataSource
+    this.bomGrid.refreshData();
   }
 
   attachPanel(): void {
