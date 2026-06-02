@@ -22,6 +22,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -110,21 +111,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   /**
    * Converts extra columns from the store into grid column definitions.
    */
-  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => {
-    const extraCols = this.extraColumnsSignal();
-    if (!extraCols?.length) return [];
-    return extraCols.map(col => ({
-      dataField: col.dataField ?? col.colId ?? '',
-      caption: col.caption ?? col.dataField ?? '',
-      cssClass: `column-header${col.allowEditing ? '' : ' readonly-column-header'}`,
-      allowEditing: col.allowEditing ?? false,
-      allowFiltering: col.allowFiltering ?? true,
-      allowSorting: col.allowSorting ?? true,
-      width: col.width ?? 120,
-      minWidth: 80,
-      visibleIndex : col.visibleIndex ?? Number.MAX_SAFE_INTEGER, // Place columns without a specified index at the end
-    }));
-  });
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'compositeKey',
