@@ -23,7 +23,7 @@ const config: EstimatesConfig = <any>{ takeoffURI: 'https://dev-takeoffTest' };
 describe('EstimateItemsFacade dispatch methods', () => {
   let facade: EstimateItemsFacade;
   let store: Store<TestSchema>;
-  let dispatchSpy: jasmine.Spy;
+  let dispatchSpy: jest.SpyInstance;
 
   beforeEach(() => {
     @NgModule({
@@ -40,7 +40,7 @@ describe('EstimateItemsFacade dispatch methods', () => {
 
     store = TestBed.inject(Store);
     facade = TestBed.inject(EstimateItemsFacade);
-    dispatchSpy = spyOn(store, 'dispatch');
+    dispatchSpy = jest.spyOn(store, 'dispatch');
   });
 
   describe('selectEstimateItems', () => {

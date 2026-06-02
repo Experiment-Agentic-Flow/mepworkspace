@@ -24,7 +24,7 @@ describe('UtilityService', () => {
 
       service.setSignOut(true);
 
-      expect(emittedValue).toBeTrue();
+      expect(emittedValue).toBe(true);
     });
 
     it('should emit false on signOut$ when called with false', () => {
@@ -33,7 +33,7 @@ describe('UtilityService', () => {
 
       service.setSignOut(false);
 
-      expect(emittedValue).toBeFalse();
+      expect(emittedValue).toBe(false);
     });
 
     it('should emit the latest value when called multiple times', () => {
@@ -46,7 +46,7 @@ describe('UtilityService', () => {
 
       expect(emittedValues).toContain(true);
       expect(emittedValues).toContain(false);
-      expect(emittedValues[emittedValues.length - 1]).toBeTrue();
+      expect(emittedValues[emittedValues.length - 1]).toBe(true);
     });
   });
 
@@ -57,7 +57,7 @@ describe('UtilityService', () => {
       let latestValue: boolean | undefined;
       service.signOut$.subscribe(value => (latestValue = value));
 
-      expect(latestValue).toBeTrue();
+      expect(latestValue).toBe(true);
     });
   });
 });

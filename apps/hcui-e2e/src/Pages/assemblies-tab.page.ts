@@ -544,6 +544,80 @@ export class AssembliesTabPage extends BasePage {
   }
 
   /**
+   * Click the result row whose visible description matches `description`
+   * exactly.
+   *
+   * Why this exists alongside {@link selectFirstResult}
+   *   `selectFirstResult` is the right tool when the test doesn't care
+   *   which row it picks (HON-38340's drilldown scenario). When a test
+   *   needs a SPECIFIC assembly (e.g. the HON-38421 seed flow needs
+   *   `1 x 15A S/P Switch (1/2" EMT)` exactly), relying on first-result
+   *   is fragile — a future catalog update that inserts another match
+   *   above the target row would silently shift the test onto the wrong
+   *   assembly. This helper asserts the row exists and that its
+   *   description matches verbatim, surfacing a clear failure when the
+   *   catalog drifts under the test.
+   *
+   * Locator strategy
+   *   We anchor on `.dx-data-row` + `hasText: description` rather than
+   *   chaining `filter({ has: <description cell> })`. DevExtreme
+   *   sometimes splits results across multiple internal tables, so the
+   *   row that owns the click target is not always the structural
+   *   ancestor of the description cell. The `hasText` variant resolves
+   *   the correct row in both layouts. After matching by `hasText` we
+   *   additionally assert the row's description text matches exactly,
+   *   so a longer-substring overlap (e.g. searching for "1 x 15A S/P
+   *   Switch" would otherwise also match "1 x 15A S/P Switch + Pilot
+   *   Light") fails loudly.
+   *
+   * @param description - Exact text the row's description cell must
+   *   render.
+   */
+  async selectResultByDescription(description: string): Promise<void> {
+    const row = this.resultRows.filter({ hasText: description });
+    await expect(row, {
+      message:
+        `No assembly search result matched the expected description ` +
+        `"${description}". Confirm the Trimble Assemblies catalog still ` +
+        `indexes this assembly for the test user's region (catalogs are ` +
+        `license-scoped — see ensureTrimbleAssembliesProvider's JSDoc).`,
+    }).toHaveCount(1, { timeout: 15_000 });
+
+    // DevExtreme grid resiliency: wait for the LoadPanel overlay to
+    // detach before clicking, so the click is not swallowed by an
+    // in-flight render. Scoped to `this.resultsPanel` so the wait
+    // does not see another grid's overlay on the same page.
+    await expect(
+      this.resultsPanel.locator(".dx-loadpanel").first()
+    ).not.toBeVisible({ timeout: 15_000 });
+
+    // Pin the action chain to the single match guaranteed by the
+    // `toHaveCount(1)` assertion above. `.scrollIntoViewIfNeeded()`
+    // throws under Playwright strict-mode when the locator resolves
+    // to more than one element. The current `hasText` filter combined
+    // with the cardinality assertion already keeps us at exactly one
+    // match, but binding to `.first()` makes the strict-mode contract
+    // explicit at the action site — and survives a future refactor
+    // that loosens the row filter back to a substring match without
+    // re-tightening the assertion.
+    const singleRow = row.first();
+    await singleRow.scrollIntoViewIfNeeded();
+    await singleRow.click();
+
+    // Selection-driven button enablement — the action-panel's Takeoff
+    // button only enables after the results-panel's selection event
+    // fires. Wait for that signal so callers can chain
+    // `clickTakeoff()` without a follow-on race.
+    await expect(this.takeoffButton, {
+      message:
+        `Selected the assembly row "${description}" but the Takeoff ` +
+        `button never enabled. The results-panel selection event likely ` +
+        `did not fire — re-check the row locator did not accidentally ` +
+        `match a non-selectable detail row.`,
+    }).toBeEnabled({ timeout: 10_000 });
+  }
+
+  /**
    * Click the first row of the search results.
    *
    * Result selection mechanics
@@ -552,6 +626,13 @@ export class AssembliesTabPage extends BasePage {
    *   unlike the Estimate Items grid). Once a row is selected,
    *   `#buttonAddItem` becomes enabled via
    *   `enableAddSearchItemButton$`.
+   *
+   * When to use {@link selectResultByDescription} instead
+   *   First-result is the deterministic choice when the test doesn't
+   *   care WHICH row it picks (e.g. HON-38340's drilldown probe). If
+   *   you need a specific assembly, prefer
+   *   `selectResultByDescription` so a catalog reorder fails the test
+   *   loudly instead of silently switching the seed.
    *
    * Strict-mode handling
    *   `.first()` keeps the locator strict-mode safe; we never need to

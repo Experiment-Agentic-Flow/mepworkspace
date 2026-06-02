@@ -259,8 +259,8 @@ describe('ProjectSettingsComponent', () => {
       data.unit = 'sqft';
 
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      const updateSpy = spyOn(projectsFacadeStub, 'updateProject');
-      const emitSpy = spyOn(component.projectSettingsSaved, 'emit');
+      const updateSpy = jest.spyOn(projectsFacadeStub, 'updateProject');
+      const emitSpy = jest.spyOn(component.projectSettingsSaved, 'emit');
       component.oldValue = data;
       component.projectId = '1';
 
@@ -278,7 +278,7 @@ describe('ProjectSettingsComponent', () => {
       component.saveSettings();
 
       expect(updateSpy).toHaveBeenCalledTimes(1);
-      expect(updateSpy).toHaveBeenCalledWith('1', jasmine.anything());
+      expect(updateSpy).toHaveBeenCalledWith('1', expect.anything());
       expect(emitSpy).toHaveBeenCalledWith(true);
     });
 
@@ -474,10 +474,8 @@ describe('ProjectSettingsComponent', () => {
       const architect = new ProjectArchitectDto();
       architect.id = '1';
       const projectArchitectServiceStub = TestBed.inject(ProjectArchitectService);
-      const architectspy = spyOn(projectArchitectServiceStub, 'add');
-      architectspy.and.returnValue(of(architect) as any);
-      const architectUpdate = spyOn(projectArchitectServiceStub, 'update');
-      architectUpdate.and.returnValue(of(architect) as any);
+      const architectspy = jest.spyOn(projectArchitectServiceStub, 'add').mockReturnValue(of(architect) as any);
+      const architectUpdate = jest.spyOn(projectArchitectServiceStub, 'update').mockReturnValue(of(architect) as any);
 
       const architectData = new ProjectArchitectDto();
       architectData.id = '1';
@@ -505,10 +503,8 @@ describe('ProjectSettingsComponent', () => {
       const client = new ProjectClientDto();
       client.id = '1';
       const projectClientServiceStub = TestBed.inject(ProjectClientService);
-      const clientadd = spyOn(projectClientServiceStub, 'add');
-      clientadd.and.returnValue(of(client) as any);
-      const clientUpdate = spyOn(projectClientServiceStub, 'update');
-      clientUpdate.and.returnValue(of(client) as any);
+      const clientadd = jest.spyOn(projectClientServiceStub, 'add').mockReturnValue(of(client) as any);
+      const clientUpdate = jest.spyOn(projectClientServiceStub, 'update').mockReturnValue(of(client) as any);
 
       const clientData = new ProjectClientDto();
       clientData.id = '1';
@@ -550,8 +546,7 @@ describe('ProjectSettingsComponent', () => {
       const client = new ProjectClientDto();
       client.id = '1';
       const projectClientServiceStub = TestBed.inject(ProjectClientService);
-      const clientUpdate = spyOn(projectClientServiceStub, 'update');
-      clientUpdate.and.returnValue(of(client) as any);
+      jest.spyOn(projectClientServiceStub, 'update').mockReturnValue(of(client) as any);
 
       component.clientAddressLogic.value = 'address';
       // clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
@@ -598,13 +593,13 @@ describe('ProjectSettingsComponent', () => {
       component.onTabPencilIcon({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       //expect(spy).toHaveBeenCalled();
 
-      const eve = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      const spy1 = spyOn(eve, 'preventDefault');
+      const eve = { key: KeyboardEventKey.Tab, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const spy1 = jest.spyOn(eve, 'preventDefault');
       component.onTabPencilIcon({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(spy1).not.toHaveBeenCalled();
 
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      const spy2 = spyOn(event, 'preventDefault');
+      const event = { key: KeyboardEventKey.Space, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+      const spy2 = jest.spyOn(event, 'preventDefault');
       component.onKeyPressPencilIcon(event);
       expect(spy2).toHaveBeenCalled();
     });

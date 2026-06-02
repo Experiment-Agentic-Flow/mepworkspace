@@ -36,6 +36,7 @@ describe('EstimateItemsEffects', () => {
   };
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -52,7 +53,7 @@ describe('EstimateItemsEffects', () => {
   describe('selectEstimateItems$', () => {
     it('should emit EstimateItemsSelected with mapped items when getByEstimateId succeeds', () => {
       const mockItems = [{ id: 'item-1', name: 'Item One' }, { id: 'item-2', name: 'Item Two' }] as any[];
-      spyOn(estimateItemService, 'getByEstimateId').and.returnValue(of(mockItems));
+      jest.spyOn(estimateItemService, 'getByEstimateId').mockReturnValue(of(mockItems));
 
       actions = hot('-a-|', { a: new SelectEstimateItems('estimate-42') });
 
@@ -66,7 +67,7 @@ describe('EstimateItemsEffects', () => {
     it('should emit SelectEstimateItemsError with the error when getByEstimateId fails', () => {
       const mockError = { message: 'Not Found', status: 404 };
       const response = cold('#', null, mockError);
-      spyOn(estimateItemService, 'getByEstimateId').and.returnValue(response);
+      jest.spyOn(estimateItemService, 'getByEstimateId').mockReturnValue(response);
 
       actions = hot('-a-|', { a: new SelectEstimateItems('estimate-42') });
 

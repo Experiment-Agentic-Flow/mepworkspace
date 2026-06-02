@@ -275,6 +275,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   beforeEach(() => {
+    jest.restoreAllMocks();
     viewState = new ViewState();
     viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);
     viewState.columns[0].hidden = true;
@@ -317,56 +318,56 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
   describe('executeFilldown', () => {
     it('should return false when filldown cannot be queried on a non-writable estimate', () => {
-      expect(subject.executeFilldown()).toBeFalse();
+      expect(subject.executeFilldown()).toBe(false);
 
       let state = new CommandState(true);
-      expect(subject.queryFilldown(state, 2)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
+      expect(subject.queryFilldown(state, 2)).toBe(false);
+      expect(state.isDisabled).toBe(true);
     });
   });
 
   describe('executeExpandAllRows', () => {
     it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryExpandAllRows(state)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(subject.executeExpandAllRows()).toBeTrue();
+      expect(subject.queryExpandAllRows(state)).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(subject.executeExpandAllRows()).toBe(true);
     });
   });
 
   describe('executeCollapseAllRows', () => {
     it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryCollapseAllRows(state)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(subject.executeCollapseAllRows()).toBeTrue();
+      expect(subject.queryCollapseAllRows(state)).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(subject.executeCollapseAllRows()).toBe(true);
     });
   });
 
   describe('executeExpandRow', () => {
     it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryExpandRow(state)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(subject.executeExpandRow()).toBeTrue();
+      expect(subject.queryExpandRow(state)).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(subject.executeExpandRow()).toBe(true);
     });
   });
 
   describe('executeCollapseRow', () => {
     it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryCollapseRow(state)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(subject.executeCollapseRow()).toBeTrue();
+      expect(subject.queryCollapseRow(state)).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(subject.executeCollapseRow()).toBe(true);
     });
   });
 
   describe('queryPrintView', () => {
     it('should return true when print and export views are queried and false when actually executed', () => {
       let state = new CommandState(true);
-      expect(subject.queryPrintView(state)).toBeTrue();
+      expect(subject.queryPrintView(state)).toBe(true);
       expect(subject.executePrintView()).toBeFalsy();
-      expect(subject.queryExportView(state)).toBeTrue();
+      expect(subject.queryExportView(state)).toBe(true);
       expect(subject.executeExportView()).toBeFalsy();
     });
   });
@@ -400,14 +401,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should always return true when executed and mark state disabled when no deleteable rows are selected', () => {
       let state = new CommandState(true);
 
-      spyOn(subject.viewState, 'getSelection').and.returnValue({
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         isSingleRowSelection: false,
         isRowSelection: true,
       } as any);
       subject.queryDelete(state, 1);
-      expect(state.isDisabled).toBeTrue();
+      expect(state.isDisabled).toBe(true);
 
-      expect(subject.executeDelete(2)).toBeTrue();
+      expect(subject.executeDelete(2)).toBe(true);
     });
   });
 
@@ -416,29 +417,29 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       let row: ViewRow;
       let col: ColumnInfo;
 
-      expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(false);
 
       row = ViewRow.createPaddingRow();
-      expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(false);
 
       row = ViewRow.createEmptyBottomRow();
-      expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(false);
 
       row = new ViewRow();
-      expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(false);
 
       row.dataItem = {};
-      expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(false);
 
       let estimateItem = new EstimateItem('1', '2');
       estimateItem.fieldChangeAllowed = () => {
         return true;
       };
       row.dataItem = estimateItem;
-      expect(subject.cellCanBeDeleted(row, col)).toBeFalse();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(false);
 
       col = { fieldName: 'test' } as ColumnInfo;
-      expect(subject.cellCanBeDeleted(row, col)).toBeTrue();
+      expect(subject.cellCanBeDeleted(row, col)).toBe(true);
     });
   });
 
@@ -478,8 +479,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should return false when doClipboardCopyRows fails or selection is not row or cell selection', () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-      let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
+      let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         isSingleRowSelection: true,
         isRowSelection: true,
       } as any);
@@ -487,13 +488,13 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       let state = new CommandState(true);
       subject.queryClipboardCut(state, 2);
 
-      spyOn(subject, 'doClipboardCopyRows').and.returnValue(false);
+      jest.spyOn(subject, 'doClipboardCopyRows').mockReturnValue(false);
       expect(subject.executeClipboardCut()).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleCell: true, isRowSelection: false } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: true, isRowSelection: false } as any);
       expect(subject.executeClipboardCut()).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, isRowSelection: false } as any);
       expect(subject.executeClipboardCut()).toBeFalsy();
     });
   });
@@ -503,45 +504,45 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       let row: ViewRow;
       let col: ColumnInfo;
 
-      expect(subject.cellCanBeCut(row, col)).toBeFalse();
+      expect(subject.cellCanBeCut(row, col)).toBe(false);
 
       row = ViewRow.createPaddingRow();
-      expect(subject.cellCanBeCut(row, col)).toBeFalse();
+      expect(subject.cellCanBeCut(row, col)).toBe(false);
 
       row = ViewRow.createEmptyBottomRow();
-      expect(subject.cellCanBeCut(row, col)).toBeFalse();
+      expect(subject.cellCanBeCut(row, col)).toBe(false);
 
       row = new ViewRow();
-      expect(subject.cellCanBeCut(row, col)).toBeFalse();
+      expect(subject.cellCanBeCut(row, col)).toBe(false);
 
       row.dataItem = {};
-      expect(subject.cellCanBeCut(row, col)).toBeFalse();
+      expect(subject.cellCanBeCut(row, col)).toBe(false);
 
       let estimateItem = new EstimateItem('1', '2');
       estimateItem.fieldChangeAllowed = () => {
         return true;
       };
       row.dataItem = estimateItem;
-      expect(subject.cellCanBeCut(row, col)).toBeFalse();
+      expect(subject.cellCanBeCut(row, col)).toBe(false);
 
       col = { fieldName: 'test' } as ColumnInfo;
-      expect(subject.cellCanBeCut(row, col)).toBeTrue();
+      expect(subject.cellCanBeCut(row, col)).toBe(true);
     });
   });
 
   describe('executeClipboardCopy', () => {
     it('should return false when selection is neither row nor cell selection', () => {
-      let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
+      let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         isSingleCell: false,
         isRowSelection: false,
       } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
       let state = new CommandState(true);
-      viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, isRowSelection: true } as any);
       subject.queryClipboardCopy(state, 2);
 
-      viewStateSpy.and.returnValue(throwError('error') as any);
+      viewStateSpy.mockReturnValue(throwError('error') as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
     });
   });
@@ -569,7 +570,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       row.dataItem.estimate.wbsHierarchies.add(wbsHierarchy);
       row.dataItem.estimate.wbsItemsByCode = { UniFormat: new WbsItem('1', '1', 'UniFormat', 'UniFormat') };
 
-      spyOn(viewState, 'getRowAtIndex').and.returnValue(row);
+      jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
       expect(
         subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])
       ).toBeTruthy();
@@ -580,17 +581,17 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should paste rows and cells correctly and return appropriate success status', () => {
       subject.clipboard = new SpreadsheetClipboard();
       subject.clipboard.clipboardRawTextEntry = 'test';
-      let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
+      let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         isSingleCell: true,
         ranges: [{ row1: 1, column1: 1 }],
       } as any);
       let viewRow = new ViewRow();
       viewRow.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      let spy = spyOn(viewState, 'getRowAtIndex').and.returnValue(viewRow);
+      let spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(viewRow);
 
       expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       expect(subject.executeClipboardPaste()).toBeFalsy();
 
       subject.clipboard = new SpreadsheetClipboard();
@@ -648,19 +649,19 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       let cell = new SpreadsheetClipboardCell(1, 1);
       cell.fieldName = 'wbsItemsByCode.UniFormat.code';
       subject.clipboard.cellEntries = [cell];
-      viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
       expect(subject.executeClipboardPaste()).toBeFalsy();
 
       subject.clipboard = new SpreadsheetClipboard();
       subject.clipboard.cellEntries = [cell, cell];
-      viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
       expect(subject.executeClipboardPaste()).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [] } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [] } as any);
       subject.clipboard.clipboardRawTextEntry = 'test';
       expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
@@ -678,7 +679,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     let existingDestEstimateItem: EstimateItem;
 
     beforeEach(() => {
-      viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
+      viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         isSingleCell: true,
         ranges: [{ row1: 0, column1: 0 }],
       } as any);
@@ -750,9 +751,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       expect(estimateDest.wbsItems.length).toBe(6);
 
       // make sure we have initialized the unassigned item refs
-      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType1.code].isUnassignedWbsItem).toBeTrue();
-      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType21.code].isUnassignedWbsItem).toBeTrue();
-      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType22.code].isUnassignedWbsItem).toBeTrue();
+      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType1.code].isUnassignedWbsItem).toBe(true);
+      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType21.code].isUnassignedWbsItem).toBe(true);
+      expect(existingDestEstimateItem.wbsItemsByCode[bottomWbsType22.code].isUnassignedWbsItem).toBe(true);
 
       expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_1level.wbsTypes[0].code)).toBeTruthy();
       expect(estimateDest.wbsTypes.find((wt) => wt.code === wbsHier_2level.wbsTypes[0].code)).toBeTruthy();
@@ -834,7 +835,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       const wbsHier_2levelDest = createSimpleHierarchy(estimateDest, 'testMerge1', 2, estimateDest.id);
 
       const simpleModal = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
-      const spyOnModal = spyOn(simpleModal, 'show');
+      const spyOnModal = jest.spyOn(simpleModal, 'show');
 
       expect(estimateDest.estimateItems.length).toBe(1);
 
@@ -856,11 +857,11 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsHierarchies = spyOn(wbsLoadSave, 'batchAddWbsHierarchies').and.returnValue(
+      const spyOnbatchAddWbsHierarchies = jest.spyOn(wbsLoadSave, 'batchAddWbsHierarchies').mockReturnValue(
         throwError(() => new Error('error')) as any
       );
-      const spyOnbatchAddWbsItems = spyOn(wbsLoadSave, 'batchAddWbsItems').and.callThrough();
-      const spyOnSnackBar = spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError').and.callThrough();
+      const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSave, 'batchAddWbsItems');
+      const spyOnSnackBar = jest.spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError');
 
       // ACT!
       subject.executeClipboardPaste();
@@ -874,10 +875,10 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       const bottomWbsType1 = wbsHier_1level.wbsTypes[0];
       ei.assignWbsItemByWbsTypeCode(bottomWbsType1.code, bottomWbsType1.wbsItems.last());
 
-      const spyOnbatchAddWbsItems = spyOn(wbsLoadSave, 'batchAddWbsItems').and.returnValue(
+      const spyOnbatchAddWbsItems = jest.spyOn(wbsLoadSave, 'batchAddWbsItems').mockReturnValue(
         throwError(() => new Error('error')) as any
       );
-      const spyOnSnackBar = spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError').and.callThrough();
+      const spyOnSnackBar = jest.spyOn(subject.estimateItemsClipboard, 'showSnackbarHttpError');
 
       // ACT!
       subject.executeClipboardPaste();
@@ -891,8 +892,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should return false when data types mismatch or paste conditions are not met', () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItemParentHeader(new Estimate('1', 'est'), '2');
-      let spy = spyOn(viewState, 'getRowAtIndex').and.returnValue(row);
-      let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
+      let spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
+      let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         ranges: [{ row1: 1, column1: 1 }],
       } as any);
 
@@ -926,14 +927,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       row.dataItem.estimate.wbsHierarchies.add(wbsHierarchy);
       row.dataItem.estimate.wbsItemsByCode = { UniFormat: new WbsItem('1', '1', 'UniFormat', 'UniFormat') };
 
-      spy.and.returnValue(row);
+      spy.mockReturnValue(row);
       expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
 
       row.dataItem.columnIndex = 100;
-      spy.and.returnValue(row);
+      spy.mockReturnValue(row);
       expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
 
-      spy.and.returnValue(new ViewRow());
+      spy.mockReturnValue(new ViewRow());
       expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
     });
   });
@@ -1123,7 +1124,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
       let row1 = new ViewRow();
       row1.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row1]);
 
       expect(subject.queryClipboardPasteInsert(new CommandState())).toBeTruthy();
     });
@@ -1142,7 +1143,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
       let row1 = new ViewRow();
       row1.dataItem = new EstimateItem(estimateDest, '2');
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row1]);
 
       expect(subject.queryClipboardPasteInsert(new CommandState())).toBeFalsy();
     });
@@ -1195,9 +1196,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
       let row1 = new ViewRow();
       row1.dataItem = ei;
-      const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+      const selectedRowsSpy = jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row1]);
 
-      spyOn(subject.viewState, 'getViewInfo').and.returnValue({ key: ViewInfoKeys.Takeoff } as ViewInfo);
+      jest.spyOn(subject.viewState, 'getViewInfo').mockReturnValue({ key: ViewInfoKeys.Takeoff } as ViewInfo);
 
       let estimateViewRecManager = new EstimateViewRecManager(
         undefined,
@@ -1217,11 +1218,11 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       row.entity = new EstimateItem('1', '1');
       subject.clipboard.rowEntries = [row];
 
-      let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
+      let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({
         isSingleCell: true,
         ranges: [{ row1: 1, column1: 1 }],
       } as any);
-      spyOn(subject.viewState.viewTable, 'getRowByIndex').and.returnValue(undefined);
+      jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(undefined);
       expect(subject.executeClipboardPasteInsert()).toBeTruthy();
       expect(subject.clipboard.rowEntries.length).toBe(1);
     });
@@ -1269,16 +1270,16 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       const state = new CommandState(false);
       viewState.viewRecTypeId = EstimateItem.typeId;
       expect(subject.queryCombineLikeItems(state)).toBe(true);
-      expect(state.isDisabled).toBeFalse();
+      expect(state.isDisabled).toBe(false);
     });
   });
 
   describe('executeCombineLikeItems', () => {
     it('should enable combineLikeItemsIsEnabled on viewState when executed', () => {
       viewState.viewRecTypeId = EstimateItem.typeId;
-      expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBe(false);
       subject.executeCombineLikeItems();
-      expect(subject.viewState.combineLikeItemsIsEnabled).toBeTrue();
+      expect(subject.viewState.combineLikeItemsIsEnabled).toBe(true);
     });
   });
 
@@ -1299,11 +1300,11 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
       estimate.readOnly = false;
       expect(subject.queryAddNew(state, 1)).toBe(true);
-      expect(state.isDisabled).toBeFalse();
+      expect(state.isDisabled).toBe(false);
 
       estimate.readOnly = true;
       expect(subject.queryAddNew(state, 1)).toBe(false);
-      expect(state.isDisabled).toBeTrue();
+      expect(state.isDisabled).toBe(true);
     });
   });
 
@@ -1328,7 +1329,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       estimateViewRecManager.viewRecParent = estimate;
       estimateViewRecManager.estimate = estimate;
       subject.viewState.viewRecManager = estimateViewRecManager;
-      const spyAdd = spyOn(estimateViewRecManager.estimateDataAccess, 'addItem').and.callThrough();
+      const spyAdd = jest.spyOn(estimateViewRecManager.estimateDataAccess, 'addItem');
       expect(subject.executeAddNew(1)).toBe(true);
       expect(spyAdd).toHaveBeenCalled();
     });
@@ -1358,7 +1359,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       subject.viewState.viewRecManager = estimateViewRecManager;
 
       let trackableChangeAdd = new TrackableChangeAddRecord(estimateItem);
-      const spy = spyOn(subject.viewState, 'gridDataHasChanged').and.callThrough();
+      const spy = jest.spyOn(subject.viewState, 'gridDataHasChanged');
       const result = { estimateId: estimate.id, trackableChanges: [trackableChangeAdd] };
       subject.addNewSuccess(estimateItem.id, result);
       expect(spy).toHaveBeenCalled();
@@ -1389,7 +1390,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       subject.viewState.viewRecManager = estimateViewRecManager;
 
       let trackableChangeAdd = new TrackableChangeAddRecord(estimateItem);
-      const spy = spyOn(subject.snackbarService, 'show').and.callThrough();
+      const spy = jest.spyOn(subject.snackbarService, 'show');
       const error = { estimateId: estimate.id, trackableChanges: [trackableChangeAdd] };
       subject.addNewFailed(estimateItem.id, error);
       expect(spy).toHaveBeenCalled();
@@ -1400,7 +1401,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should return true and enable state when queryModifyCells is called', () => {
       let state = new CommandState(true);
       expect(subject.queryModifyCells(state)).toBe(true);
-      expect(state.isDisabled).toBeFalse();
+      expect(state.isDisabled).toBe(false);
     });
   });
 

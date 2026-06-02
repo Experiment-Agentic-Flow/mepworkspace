@@ -44,7 +44,7 @@ describe('ImportEstimateComponent', () => {
   describe('component creation', () => {
     it('should create with okDisabled set to true when no data is loaded', () => {
       expect(component).toBeTruthy();
-      expect(component.okDisabled).toBeTrue();
+      expect(component.okDisabled).toBe(true);
     });
   });
 
@@ -110,9 +110,9 @@ describe('ImportEstimateComponent', () => {
       component.estimateChanged(est.id);
 
       expect(data.sourceEstimate).toBe(est);
-      expect(component.nameLogic.hasValue).toBeTrue();
+      expect(component.nameLogic.hasValue).toBe(true);
       expect(component.toolTipName).toBeTruthy();
-      expect(component.okDisabled).toBeFalse();
+      expect(component.okDisabled).toBe(false);
       expect(data.panelHeight).toBe(ImportEstimateData.panelHeightImportWithSource);
     });
   });
@@ -136,10 +136,10 @@ describe('ImportEstimateComponent', () => {
       component.checkBoxClicked(data.includeWbsesFieldName);
       component.checkBoxClicked(data.includeTotalsPageItemsFieldName);
 
-      expect(data.includeItems).toBeTrue();
-      expect(data.clearQuantities).toBeTrue();
-      expect(data.includeWbses).toBeFalse();
-      expect(data.includeTotalsPageItems).toBeFalse();
+      expect(data.includeItems).toBe(true);
+      expect(data.clearQuantities).toBe(true);
+      expect(data.includeWbses).toBe(false);
+      expect(data.includeTotalsPageItems).toBe(false);
     });
 
     it('should set clearQuantities to false when includeItems is unchecked', () => {
@@ -159,8 +159,8 @@ describe('ImportEstimateComponent', () => {
 
       component.checkBoxClicked(data.includeItemsFieldName);
 
-      expect(data.includeItems).toBeFalse();
-      expect(data.clearQuantities).toBeFalse();
+      expect(data.includeItems).toBe(false);
+      expect(data.clearQuantities).toBe(false);
     });
   });
 
@@ -181,7 +181,7 @@ describe('ImportEstimateComponent', () => {
 
       component.nameLogic.value = 'Estimate 1.1';
 
-      expect(component.nameLogic.validatorBlur()).toBeTrue();
+      expect(component.nameLogic.validatorBlur()).toBe(true);
     });
   });
 
