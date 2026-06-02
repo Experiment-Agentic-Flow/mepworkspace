@@ -303,7 +303,7 @@ export class SharedGraphicalTakeoffFacade {
 
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
 
-    if (runInfo?.isNew) {
+    if (runInfo) {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
