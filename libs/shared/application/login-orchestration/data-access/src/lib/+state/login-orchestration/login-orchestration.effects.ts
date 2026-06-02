@@ -1,4 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import * as MepAuthenticateActions from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -13,9 +14,11 @@ import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { FeatureFlags } from '../../flags';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api'; 
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -32,8 +35,10 @@ export class LoginOrchestrationEffects {
     private tokenParserService: TokenParserService,
     private aptrinsicService: AptrinsicService,
     private authenticateFacade: MepAuthenticateFacade,
-    private stateService: StateService,
-    private mepFeatureService: MepFeatureService
+    private mepFeatureService: MepFeatureService,
+    private customerApi: CustomerApi,
+    private licenseApi: LicenseApi,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {}
 
   setToken$ = createEffect(() =>
@@ -114,7 +119,7 @@ export class LoginOrchestrationEffects {
   deleteLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActions.MepAuthenticateActionTypes.DeleteLicense),
-      withLatestFrom(this.stateService.license$),
+      withLatestFrom(this.licenseApi.license$),
       map(([_, license]) => LicenseActions.deleteLicense({ licenseId: license.id }))
     )
   );
@@ -125,10 +130,10 @@ export class LoginOrchestrationEffects {
         ofType(LoginOrchestrationActions.sendGainsightInfo),
         withLatestFrom(
           this.authenticateFacade.sessionToken$,
-          this.stateService.customer$,
-          this.stateService.applicationSettings$,
-          this.stateService.license$,
-          this.stateService.subscriptionIdSKU$
+          toObservable(this.customerApi.customer),
+          this.applicationSettingsApi.applicationSettings$,
+          this.licenseApi.license$,
+this.stateService.subscriptionIdSKU$
         ),
         map(([_, sessionToken, customer, companySettings, license, subscriptionIdSKU]) => {
           const userFields = new GainsightUser();
