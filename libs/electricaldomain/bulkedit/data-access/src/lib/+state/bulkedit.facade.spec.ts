@@ -117,13 +117,14 @@ describe('BulkEditFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const projectId = 'proj-1';
       const proposedStates = [createProtectiveDeviceCombination('owner-1', 'loc-1')];
+      const filter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
 
       // Act
-      facade.batchApplyProtectiveDevices(projectId, proposedStates);
+      facade.batchApplyProtectiveDevices(projectId, proposedStates, filter);
 
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(
-        BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates })
+        BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter })
       );
     });
   });
