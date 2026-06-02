@@ -1,5 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import { AssemblyCategory, AssemblyType, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ContentProvider,
+} from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -28,6 +34,10 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { SpecializedStageService } from '../services/specialized-stage.service';
+import {
+  TrimbleLibraryContentProvider,
+  TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -46,6 +56,8 @@ export class AssemblyTakeoffEffects {
   ) {}
 
   private specializedStageService = inject(SpecializedStageService);
+  private trimbleLibraryContentProvider = inject(TrimbleLibraryContentProvider);
+  private seededWorkbenchAssembliesProvider = inject(TrimbleLibrarySeededWorkbenchAssembliesContentProvider);
 
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
@@ -54,7 +66,8 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.contentLoading({
           catalog: action.catalog,
           itemId: action.itemId,
-          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.SpecializedBase,
+          isTwoStageCommit:
+            'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.SpecializedBase,
         })
       )
     )
@@ -95,10 +108,12 @@ export class AssemblyTakeoffEffects {
               id: item.id,
               contentType: SpecializedItemContentType.Item,
               description: item.description,
-              category:item.itemProps.itemCategory as SpecializedCategory
+              category: item.itemProps.itemCategory as SpecializedCategory,
+              itemId: item.sourceIdentifier,
+              calculationBase: Object.values(CalculationBaseType)[item.itemProps.calculationBase as number]
             }));
 
-            const itemsFromAssemblies = (assemblies.items)
+            const itemsFromAssemblies = assemblies.items
               .filter((assembly) => assembly.assemblyCategory !== AssemblyCategory.SpecializedBase)
               .map((assembly) => ({
                 id: assembly.assemblyId,
@@ -114,6 +129,38 @@ export class AssemblyTakeoffEffects {
           catchError(() => of(AssemblyAction.specializedStageItemsLoadFailure()))
         )
       )
+    )
+  );
+
+  loadSpecializedStageItemDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.specializedStageItemSelected),
+      switchMap((action) => {
+        const isItem = action.item.contentType === SpecializedItemContentType.Item;
+        const provider = isItem ? this.trimbleLibraryContentProvider : this.seededWorkbenchAssembliesProvider;
+        const contentId = isItem ? action.item.itemId! : action.item.id;
+
+        return provider.getContentDetails(contentId).pipe(
+          map((contentItem) => {
+            let items =
+              action.item.contentType === SpecializedItemContentType.Assembly
+                ? contentItem.children!.map((child) => this.assemblyMapperService.mapContentItemToAssemblyItem(child))
+                : [this.assemblyMapperService.mapContentItemToAssemblyItem(contentItem)];
+
+            if (isItem) {
+              items = items.map((item) => ({
+                ...item,
+                quantity: 1,
+                frequency: 1,
+                calculationBase: action.item.calculationBase as CalculationBaseType,
+              }));
+            }
+
+            return AssemblyAction.specializedStageItemDetailsLoaded({ items });
+          }),
+          catchError(() => of(AssemblyAction.specializedStageItemDetailsLoadFailure()))
+        );
+      })
     )
   );
 
@@ -145,7 +192,7 @@ export class AssemblyTakeoffEffects {
           map((itemContent) =>
             AssemblyItemAction.addedAssemblyItemDetailsLoaded({
               // If an assembly item is added during specialized takeoff, only its children should be added as components.
-              // All assemblies will have atleast one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
+              // All assemblies will have at least one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
               item: itemContent.children!.map((child) =>
                 this.assemblyMapperService.mapContentItemToAssemblyItem(child)
               ),
@@ -293,6 +340,10 @@ export class AssemblyTakeoffEffects {
         AssemblyAction.assemblyLengthChanged,
         AssemblyAction.assemblyParallelRunsChanged,
         AssemblyAction.assemblyLoaded,
+        AssemblyAction.stageCountChanged,
+        AssemblyAction.stageLengthChanged,
+        AssemblyAction.stageRunsToFillChanged,
+        AssemblyAction.specializedStageItemDetailsLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,
         AssemblyItemAction.assemblyItemHowOftenChanged,
         AssemblyItemAction.assemblyItemMeasureTypeChanged,
@@ -304,50 +355,51 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyLibraryItemAdded
       ),
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
+      filter(([action, state]) => {
+        //Skip assembly count/length changes when in stage context (prevents stale core measure values overwriting stage inputs)
+        if (
+          state.selectedStageItem &&
+          (action.type === AssemblyAction.assemblyCountChanged.type ||
+            action.type === AssemblyAction.assemblyLengthChanged.type)
+        ) {
+          return false;
+        }
+        return true;
+      }),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
       filter(([_, state]) => state.assemblyItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
       switchMap(([_, state]) => {
+        const isStageContext = !!state.selectedStageItem;
         return this.assemblyTakeoffService
-          .calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.assemblyItems)
+          .calculateLengthCountAssemblyPriceLabor(
+            state.assemblyLength ?? 0,
+            state.assemblyCount ?? 0,
+            state.assemblyItems
+          )
           .pipe(
-            map((response) =>
-              CoreTakeoffAction.priceAndLaborCalculated({
+            switchMap((response) => {
+              const coreAction = CoreTakeoffAction.priceAndLaborCalculated({
                 price: response.unitPrice,
                 priceQuantity: 1,
                 priceTotal: response.totalPrice,
                 labor: response.unitLabor,
                 laborQuantity: 1,
                 laborTotal: response.totalLabor,
-              })
-            ),
+              });
+              if (isStageContext) {
+                return [
+                  coreAction,
+                  AssemblyAction.stagePriceAndLaborCalculated({
+                    totalPrice: response.totalPrice,
+                    totalLabor: response.totalLabor,
+                  }),
+                ];
+              }
+              return [coreAction];
+            }),
             catchError(() => {
               return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
-            })
-          );
-      })
-    )
-  );
-
-  calculatePreviewItemsPriceLabor$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssemblyAction.assemblyItemsAddedToPreview),
-      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
-      debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
-      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
-      filter(([_, state]) => state.previewItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
-      switchMap(([_, state]) => {
-        return this.assemblyTakeoffService
-          .calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.previewItems)
-          .pipe(
-            map((response) =>
-              AssemblyAction.previewPriceAndLaborCalculated({
-                totalPrice: response.totalPrice,
-                totalLabor: response.totalLabor,
-              })
-            ),
-            catchError(() => {
-              return of(AssemblyAction.previewPriceAndLaborCalculationFailure());
             })
           );
       })

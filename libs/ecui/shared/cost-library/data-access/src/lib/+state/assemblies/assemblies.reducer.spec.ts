@@ -1,6 +1,7 @@
 import { AssemblyDto } from '../../models/assembly';
 import * as AssembliesActions from './assemblies.actions';
-import { AssembliesState, initialAssembliesState, reducer } from './assemblies.reducer';
+import { AssembliesState } from './assemblies-state.interface';
+import { initialAssembliesState, reducer } from './assemblies.reducer';
 
 describe('Assemblies Reducer', () => {
   // TODO: Fix it: error TS2352: Conversion of type

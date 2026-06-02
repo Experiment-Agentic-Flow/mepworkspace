@@ -1,5 +1,6 @@
 import { Guid } from "guid-typescript";
-import { Formula, FormulaMetaData } from "./formula";
+import { Formula } from "./formula";
+import { FormulaMetaData } from "./formula-meta-data";
 import { Variable } from "./variable";
 
 export class FormulaTools {

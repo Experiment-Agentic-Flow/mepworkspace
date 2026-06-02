@@ -101,40 +101,54 @@ describe('EditAssemblyMemberComponent', () => {
   });
 
   describe('initializeFromAssemblyMember', () => {
-    it('should initialize component state from the assembly member', () => {
+    it('should initialize description logic and clear errors when assembly member is set', () => {
       const assemblyMember = new AssemblyMember();
       assemblyMember.code = '01';
       assemblyMember.description = 'item1';
       assemblyMember.unit = 'unit';
       assemblyMember.formulaDefinition = 'formula';
-      component.assemblyMember = assemblyMember;
       component.setAssemblyMember = assemblyMember;
       component.autoSelectGeneralTab = true;
       component.set_variables = [];
       component.initializeFromAssemblyMember(assemblyMember);
       fixture.detectChanges();
 
-      expect(component).toBeTruthy();
       expect(component.itemDescriptionLogic.value).toBe('item1');
+      expect(component.itemDescriptionLogic.errorCode).toBe('');
+      expect(component.warningMessage).toBe('');
+    });
 
+    it('should re-initialize correctly when assembly member code is undefined', () => {
+      const assemblyMember = new AssemblyMember();
       assemblyMember.code = undefined;
+      assemblyMember.description = 'item1';
       component.initializeFromAssemblyMember(assemblyMember);
+
       expect(component.itemDescriptionLogic.value).toBe('item1');
+      expect(component.itemDescriptionLogic.errorCode).toBe('');
+      expect(component.warningMessage).toBe('');
     });
   });
 
   describe('onDescriptionChange', () => {
-    it('should emit fieldChanged when description changes', () => {
+    it('should emit fieldChanged with description field name and current value when description changes', () => {
       component.itemDescriptionLogic = new TextInputLogic();
       component.itemDescriptionLogic.value = 'name';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.onDescriptionChange();
-      expect(spy).toHaveBeenCalled();
 
-      component.itemLogic.value = 'fromula';
-      expect(component.isDisabled).toBe(undefined)
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'description', value: 'name' }));
+    });
+  });
 
+  describe('isDisabled', () => {
+    it('should return undefined when itemLogic has a value', () => {
+      component.itemLogic.value = 'formula';
+      expect(component.isDisabled).toBe(undefined);
+    });
+
+    it('should return true when both itemLogic and itemDescriptionLogic have no value', () => {
       component.itemLogic.value = undefined;
       component.itemDescriptionLogic.value = undefined;
       expect(component.isDisabled).toBe(true);
@@ -167,7 +181,7 @@ describe('EditAssemblyMemberComponent', () => {
       component.onFormulaDefinitionChanged(changes, undefined);
 
       changes.unit = "cuyd";
-      const spy = spyOn(component.fieldChanged,'emit');
+      const spy = jest.spyOn(component.fieldChanged,'emit');
       component.onFormulaDefinitionChanged(changes, undefined);
       expect(spy).toHaveBeenCalledTimes(2);
       expect(component.warningMessage).toBe("costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
@@ -185,9 +199,11 @@ describe('EditAssemblyMemberComponent', () => {
       component.assemblyMember.formulaDefinition = "10 * 2";
 
       changes.unit = "test";
-      const spy = spyOn(component.fieldChanged,'emit');
+      const spy = jest.spyOn(component.fieldChanged,'emit');
       component.onFormulaDefinitionChanged(changes, undefined);
       expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'unit', value: 'test' }));
+      expect(component.warningMessage).toBe('');
     });
   });
 
@@ -212,16 +228,17 @@ describe('EditAssemblyMemberComponent', () => {
       let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
 
       component.library.wbsHierarchies.push(wbsHierarchy);
-      const spy1 = spyOn(component.changeMemberBrowserPopup, 'show');
+      const spy1 = jest.spyOn(component.changeMemberBrowserPopup, 'show');
       component.showChangeMemberBrowserPopup();
       expect(spy1).toHaveBeenCalled();
+      expect(component.attributeWbsTypeIds).toEqual(['1']);
 
       // Requires ids
       const item1 = new BrowserListItem();
       item1.id = 'ei1';
       item1.code = '10:0001';
       // Hide it
-      const spy2 = spyOn(component.changeMemberBrowserPopup, 'hide');
+      const spy2 = jest.spyOn(component.changeMemberBrowserPopup, 'hide');
 
       component.closeChangeMemberBrowserPopup({takeoffItems: [item1]}, true);
       expect(spy2).toHaveBeenCalled();

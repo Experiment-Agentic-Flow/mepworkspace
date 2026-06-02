@@ -1,6 +1,8 @@
 import { Component, Input, ContentChild, TemplateRef, SimpleChanges, Output, EventEmitter, OnInit, OnChanges } from "@angular/core"
 import { Router, RouterLink } from "@angular/router"
-import { BaseDropdown, BsBaseItem, DropdownItem } from "./base-dropdown/base-dropdown";
+import { BaseDropdown } from "./base-dropdown/base-dropdown";
+import { BsBaseItem } from "./base-dropdown/bs-base-item";
+import { DropdownItem } from "./base-dropdown/dropdown-item";
 import { NgClass, NgTemplateOutlet } from "@angular/common";
 
 // Declarative drop down menu based on Bootstrap 4 and supporting built-in types and objects with text/key properties

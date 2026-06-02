@@ -12,6 +12,7 @@ describe('CheckBoxComboBoxComponent', () => {
   let fixture: ComponentFixture<CheckBoxComboBoxComponent>;
 
   beforeEach(async() => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [CheckBoxComboBoxComponent, CustomCheckBoxComponent, RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
       providers: [
@@ -34,47 +35,74 @@ describe('CheckBoxComboBoxComponent', () => {
   });
 
   describe('color', () => {
-    it('should return the color based on disabled state', () => {
-      let color = component.color;
-      let backgroundColor = component.backgroundColor;
-      expect(color).toBe('#363545');
-      fixture.detectChanges();
+    it('should return default text color when component is enabled', () => {
+      expect(component.color).toBe('#363545');
+    });
 
+    it('should return disabled text color when component is disabled', () => {
       component.disabled = true;
-      color = component.color;
-      backgroundColor = component.backgroundColor;
-      expect(color).toBe('#9D9DA6');
+      expect(component.color).toBe('#9D9DA6');
+    });
 
-      component.checkedItemIds = ["1", "2", "3"];
-      const checkBoxItems = component.checkBoxItems;
-      expect(component.checkedItemIds).toBeDefined();
-      fixture.detectChanges();
+    it('should return default background color when component is enabled', () => {
+      expect(component.backgroundColor).toBe('white');
+    });
 
+    it('should return disabled background color when component is disabled', () => {
+      component.disabled = true;
+      expect(component.backgroundColor).toBe('#F9F9FB');
+    });
+  });
+
+  describe('checkBoxItems', () => {
+    it('should return true when checkedItemIds is defined', () => {
       component.checkedItemIds = ["1", "2", "3"];
-      component.isChecked({ id: '1' });
-      expect(component.checkedItemIds).toBeDefined();
+      expect(component.checkBoxItems).toBe(true);
+    });
+
+    it('should return false when checkedItemIds is undefined', () => {
+      component.checkedItemIds = undefined;
+      expect(component.checkBoxItems).toBe(false);
+    });
+  });
+
+  describe('isChecked', () => {
+    it('should return true when item id is in checkedItemIds', () => {
+      component.checkedItemIds = ["1", "2", "3"];
+      expect(component.isChecked({ id: '1' })).toBe(true);
+    });
+
+    it('should return false when item id is not in checkedItemIds', () => {
+      component.checkedItemIds = ["1", "2", "3"];
+      expect(component.isChecked({ id: '99' })).toBe(false);
     });
   });
 
   describe('borderBottom', () => {
-    it('should return the border style based on component state', () => {
+    it('should return solid border when isCssNoBorder is false', () => {
       component.isCssNoBorder = false;
-      let borderBottom = component.borderBottom;
-      fixture.detectChanges();
-      expect(borderBottom).toBe('1px solid #EAEAEF');
+      expect(component.borderBottom).toBe('1px solid #EAEAEF');
+    });
 
+    it('should return no border when isCssNoBorder is true and component is not focused or errored', () => {
       component.isCssNoBorder = true;
-      borderBottom = component.borderBottom;
-      fixture.detectChanges();
+      expect(component.borderBottom).toBe('none');
+    });
 
+    it('should return focus border when component is focused', () => {
       component.focused = true;
-      borderBottom = component.borderBottom;
-      expect(borderBottom).toBe('2px solid #009AD9');
-      fixture.detectChanges();
+      expect(component.borderBottom).toBe('2px solid #009AD9');
+    });
 
+    it('should return error border when component has an error', () => {
       component.isError = true;
-      borderBottom = component.borderBottom;
-      expect(borderBottom).toBe('2px solid #E72B2D');
+      expect(component.borderBottom).toBe('2px solid #E72B2D');
+    });
+
+    it('should prioritize error border over focus border when both isError and focused are true', () => {
+      component.isError = true;
+      component.focused = true;
+      expect(component.borderBottom).toBe('2px solid #E72B2D');
     });
   });
 
@@ -101,34 +129,41 @@ describe('CheckBoxComboBoxComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('should emit button clicks and expose enabled button states', () => {
-      component.cssBorderBottom = 'white';
-
-      component.buttonClicked = undefined;
-      component.okClicked();
-      fixture.detectChanges();
-
-      component.buttonClicked = undefined;
-      component.cancelClicked();
-      fixture.detectChanges();
-
+  describe('okClicked', () => {
+    it('should emit true when buttonClicked emitter is present', () => {
       component.buttonClicked = new EventEmitter();
-      jest.spyOn(component.buttonClicked, 'emit')
+      jest.spyOn(component.buttonClicked, 'emit');
       component.okClicked();
       expect(component.buttonClicked.emit).toHaveBeenCalledWith(true);
-      fixture.detectChanges();
+    });
 
+    it('should not throw when buttonClicked is undefined', () => {
+      component.buttonClicked = undefined;
+      expect(() => component.okClicked()).not.toThrow();
+    });
+  });
+
+  describe('cancelClicked', () => {
+    it('should emit false when buttonClicked emitter is present', () => {
       component.buttonClicked = new EventEmitter();
-      jest.spyOn(component.buttonClicked, 'emit')
+      jest.spyOn(component.buttonClicked, 'emit');
       component.cancelClicked();
       expect(component.buttonClicked.emit).toHaveBeenCalledWith(false);
+    });
 
-      const okButtonEnabled = component.okButtonEnabled;
-      expect(okButtonEnabled).toBeTruthy();
+    it('should not throw when buttonClicked is undefined', () => {
+      component.buttonClicked = undefined;
+      expect(() => component.cancelClicked()).not.toThrow();
+    });
+  });
 
-      const cancelButtonEnabled = component.cancelButtonEnabled;
-      expect(cancelButtonEnabled).toBeTruthy();
+  describe('button states', () => {
+    it('should return true for okButtonEnabled', () => {
+      expect(component.okButtonEnabled).toBe(true);
+    });
+
+    it('should return true for cancelButtonEnabled', () => {
+      expect(component.cancelButtonEnabled).toBe(true);
     });
   });
 });

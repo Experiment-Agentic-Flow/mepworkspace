@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GuardResult, Router, UrlTree } from '@angular/router';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
-import { MepAuthenticateFacade } from '../../../../../libs/shared/platform/mep-authenticate/data-access/src';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { canActivateDetachedBom } from './detached-bom-auth.guard';
 
 describe('canActivateDetachedBom', () => {

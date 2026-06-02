@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import { ViewColumnInfo } from '../../view/view-info';
+import { ViewColumnInfo } from '../../view/view-column-info';
 import { FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { NgClass } from "@angular/common";
