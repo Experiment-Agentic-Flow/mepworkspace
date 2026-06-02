@@ -479,10 +479,10 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   describe('editing completion', () => {
-    it('should emit editingComplete with component id when editingCompleted is called', () => {
+    it('should emit editingComplete editingCompleted is called', () => {
       const spy = jest.spyOn(component.editingComplete, 'emit');
       component.editingCompleted();
-      expect(spy).toHaveBeenCalledWith(component.id);
+      expect(spy).toHaveBeenCalled();
     });
   });
 

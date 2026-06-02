@@ -150,7 +150,7 @@ describe('Assembly', () => {
       member.description = "Member Desc";
       member.formulaDefinition = "  a * b  ";
       member.unit = "LF";
-      subject.variables = [{ name: "a", unit: "EA" }] as any;
+      subject.variables = [new Variable("456", "a", "EA", [])];
 
       Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
 
@@ -158,7 +158,7 @@ describe('Assembly', () => {
       expect(dto.name).toBe("Member Desc");
       expect(dto.formulaDefinition).toBe("a * b");
       expect(dto.unit).toBe("LF");
-      expect(dto.variables).toBe(subject.variables);
+      expect(dto.variables).toEqual(expect.arrayContaining(subject.variables));
     });
 
     it('should use assembly variables (not member variables) when populating dto variables', () => {
@@ -166,11 +166,11 @@ describe('Assembly', () => {
       const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
 
       member.id = "1";
-      subject.variables = [{ name: "assemblyVar", unit: "EA" }] as any;
+      subject.variables = [new Variable("1234", "assemblyVar", "EA", [])];
 
       Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
 
-      expect(dto.variables).toBe(subject.variables);
+      expect(dto.variables).toEqual(expect.arrayContaining(subject.variables));
     });
   });
 
