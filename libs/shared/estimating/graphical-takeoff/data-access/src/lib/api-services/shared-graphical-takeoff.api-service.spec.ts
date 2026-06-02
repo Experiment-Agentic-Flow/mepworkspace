@@ -812,7 +812,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('highlighttextSearchResults()', () => {
+  describe('highlightTextSearchResults()', () => {
     it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
@@ -820,7 +820,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
       api.highlightTextSearchResults(highlights, activeIndex);
 
-      expect(sharedGraphicalTakeoffFacade.highlighttextSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
+      expect(sharedGraphicalTakeoffFacade.highlightTextSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
     });
   });
 
