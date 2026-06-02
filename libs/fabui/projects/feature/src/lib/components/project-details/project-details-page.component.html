@@ -4,7 +4,16 @@
       <dx-splitter [width]="'100%'" [height]="'100%'" [separatorSize]="4" [orientation]="panelOrientation()">
         <dxi-splitter-item>
           <div class="project-details__body-container">
-            <fabui-project-details></fabui-project-details>
+            <fabui-project-details
+              [projectId]="projectId()"
+              [project]="project()"
+              [loading]="loading()"
+              [error]="error()"
+              [returnUrl]="returnUrl()"
+              [totalWorkPackages]="totalWorkPackages()"
+              [completedWorkPackages]="completedWorkPackages()"
+              [activeWorkPackages]="activeWorkPackages()"
+            ></fabui-project-details>
           </div>
         </dxi-splitter-item>
         <dxi-splitter-item
@@ -16,7 +25,14 @@
         >
           <div class="project-details__panel-container">
             <div class="project-details__panel-container__content">
-              project details - summary component goes here...
+              <fabui-project-summary
+                [project]="project()"
+                [loading]="loading()"
+                [error]="error()"
+                [totalWorkPackages]="totalWorkPackages()"
+                [completedWorkPackages]="completedWorkPackages()"
+                [activeWorkPackages]="activeWorkPackages()"
+              ></fabui-project-summary>
             </div>
           </div>
         </dxi-splitter-item>
