@@ -8,7 +8,7 @@ import {
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
 import { EstimateError } from '../models/model';
 import { estimatesQuery } from './estimates.selectors';
 
@@ -147,45 +147,77 @@ describe('estimatesQuery', () => {
   });
 
   describe('getAllEstimates', () => {
-    it('should return the list of Estimates', () => {
-      let results = estimatesQuery.getAllEstimates(storeState);
+    it('should return all estimates when loaded is true', () => {
+      const results = estimatesQuery.getAllEstimates(storeState);
 
       expect(results.length).toBe(2);
+      expect(results[0].id).toBe('1');
+      expect(results[0].name).toBe('test');
+      expect(results[0].estimatorName).toBe('ABC');
+      expect(results[0].projectId).toBe('1');
+      expect(results[0].measurementSystem).toBe(MeasurementSystem.MetricScale);
+      expect(results[0].isDeleted).toBe(false);
+      expect(results[1].id).toBe('2');
+      expect(results[1].name).toBe('test 1');
+      expect(results[1].estimatorName).toBe('XYZ');
+      expect(results[1].projectId).toBe('2');
+    });
 
+    it('should return an empty array when loaded is false', () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
           loaded: false,
         },
       };
-      results = estimatesQuery.getAllEstimates(storeState);
+
+      const results = estimatesQuery.getAllEstimates(storeState);
 
       expect(results.length).toBe(0);
     });
   });
 
   describe('getLoaded', () => {
-    it("should return the current 'loaded' status", () => {
+    it("should return true when estimates are loaded", () => {
       const result = estimatesQuery.getLoaded(storeState);
 
       expect(result).toBe(true);
     });
+
+    it("should return false when estimates are not loaded", () => {
+      storeState = { estimates: { ...storeState.estimates, loaded: false } };
+
+      const result = estimatesQuery.getLoaded(storeState);
+
+      expect(result).toBe(false);
+    });
   });
 
   describe('getError', () => {
-    it("should return the current 'error' storeState", () => {
+    it("should return the error with its type and message when an error exists", () => {
       const result = estimatesQuery.getError(storeState);
 
       expect(result.type).toBe('add');
       expect(result.message).toBe('error');
     });
+
+    it("should return undefined when there is no error", () => {
+      storeState = { estimates: { ...storeState.estimates, error: undefined } };
+
+      const result = estimatesQuery.getError(storeState);
+
+      expect(result).toBeUndefined();
+    });
   });
 
   describe('getCreatedEstimateId', () => {
-    it("should return the current 'error' storeState", () => {
-      let result = estimatesQuery.getCreatedEstimateId(storeState);
-      expect(result).toBeUndefined();
+    it("should return undefined when no estimate has been created", () => {
+      const result = estimatesQuery.getCreatedEstimateId(storeState);
 
+      expect(result).toBeUndefined();
+    });
+
+    it("should return the created estimate id when an estimate was created", () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
@@ -193,13 +225,20 @@ describe('estimatesQuery', () => {
         },
       };
 
-      result = estimatesQuery.getCreatedEstimateId(storeState);
+      const result = estimatesQuery.getCreatedEstimateId(storeState);
+
       expect(result).toBe('1');
     });
   });
 
   describe('getSelectedEstimate', () => {
-    it("should return the current 'error' storeState", () => {
+    it("should return undefined when no estimate is selected", () => {
+      const result = estimatesQuery.getSelectedEstimate(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it("should return the selected estimate when one is set", () => {
       const estimate = createEstimate(
         '1',
         'test 2',
@@ -229,9 +268,6 @@ describe('estimatesQuery', () => {
         1,
         []
       );
-      let result = estimatesQuery.getSelectedEstimate(storeState);
-      expect(result).toBeUndefined();
-
       storeState = {
         estimates: {
           ...storeState.estimates,
@@ -239,16 +275,23 @@ describe('estimatesQuery', () => {
         },
       };
 
-      result = estimatesQuery.getSelectedEstimate(storeState);
+      const result = estimatesQuery.getSelectedEstimate(storeState);
+
       expect(result).toBe(estimate);
+      expect(result.id).toBe('1');
+      expect(result.name).toBe('test 2');
+      expect(result.estimatorName).toBe('DEF');
     });
   });
 
   describe('getDeletedEstimateId', () => {
-    it("should return the current 'error' storeState", () => {
-      let result = estimatesQuery.getDeletedEstimateId(storeState);
-      expect(result).toBeUndefined();
+    it("should return undefined when no estimate has been deleted", () => {
+      const result = estimatesQuery.getDeletedEstimateId(storeState);
 
+      expect(result).toBeUndefined();
+    });
+
+    it("should return the deleted estimate id when an estimate was deleted", () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
@@ -256,16 +299,20 @@ describe('estimatesQuery', () => {
         },
       };
 
-      result = estimatesQuery.getDeletedEstimateId(storeState);
+      const result = estimatesQuery.getDeletedEstimateId(storeState);
+
       expect(result).toBe('1');
     });
   });
 
   describe('getSelectedId', () => {
-    it('should return the current selectedId storeState', () => {
-      let result = estimatesQuery.getSelectedId(storeState);
-      expect(result).toBeUndefined();
+    it('should return undefined when no estimate id is selected', () => {
+      const result = estimatesQuery.getSelectedId(storeState);
 
+      expect(result).toBeUndefined();
+    });
+
+    it('should return the selected estimate id when one is set', () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
@@ -273,32 +320,77 @@ describe('estimatesQuery', () => {
         },
       };
 
-      result = estimatesQuery.getSelectedId(storeState);
+      const result = estimatesQuery.getSelectedId(storeState);
+
       expect(result).toBe('1');
     });
   });
 
-  describe('getSelectedEstimateMeasurementSystem', () => {
-    it('should return undefined if target is false', () => {
-      storeState.estimates.selectedId = 'PRODUCT-DDD';
-      const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+  describe('getUpdated', () => {
+    it('should return undefined when updated is not set', () => {
+      const result = estimatesQuery.getUpdated(storeState);
+
       expect(result).toBeUndefined();
     });
 
-    it('should return the MeasurementSystem if target is true', () => {
+    it('should return the updated value when it is set', () => {
+      storeState = {
+        estimates: {
+          ...storeState.estimates,
+          updated: true,
+        },
+      };
+
+      const result = estimatesQuery.getUpdated(storeState);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('getSelectedEstimateMeasurementSystem', () => {
+    it('should return undefined when the selected id does not match any estimate', () => {
+      storeState.estimates.selectedId = 'PRODUCT-DDD';
+
+      const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined when no estimate is selected', () => {
+      const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return the MeasurementSystem of the selected estimate when it matches an existing estimate', () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
           selectedId: '1',
         },
       };
+
       const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+
       expect(result).toBe(MeasurementSystem.MetricScale);
+    });
+
+    it('should return undefined when selected id matches an estimate with no measurement system set', () => {
+      storeState = {
+        estimates: {
+          ...storeState.estimates,
+          selectedId: '2',
+        },
+      };
+
+      const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+
+      expect(result).toBeNull();
     });
   });
 
   describe('getCanvasTabOpening', () => {
-    it('should return the current canvas tab opening status from storeState', () => {
+    it('should return true when canvas tab is opening', () => {
       storeState = {
         estimates: {
           ...storeState.estimates,
@@ -307,7 +399,27 @@ describe('estimatesQuery', () => {
       };
 
       const result = estimatesQuery.getCanvasTabOpening(storeState);
-      expect(result).toBeTruthy();
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when canvas tab is not opening', () => {
+      storeState = {
+        estimates: {
+          ...storeState.estimates,
+          isCanvasTabOpening: false,
+        },
+      };
+
+      const result = estimatesQuery.getCanvasTabOpening(storeState);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return undefined when canvas tab opening state is not set', () => {
+      const result = estimatesQuery.getCanvasTabOpening(storeState);
+
+      expect(result).toBeUndefined();
     });
   });
 });

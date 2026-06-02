@@ -296,7 +296,7 @@
             [disabled]="!isValid()"
             (buttonClick)="onCreateAdd3DClick()"
           >
-            <modus-wc-icon name="3d_model" decorative size="md"></modus-wc-icon>
+            <modus-wc-icon name="cube" decorative size="md"></modus-wc-icon>
             Create + Add 3D
           </modus-wc-button>
         }
@@ -313,7 +313,7 @@
   @if (viewStep() === 'modelSelect') {
     <div class="dropdown-body model-select-body">
       <div class="model-step-header">
-        <modus-wc-icon name="3d_model" decorative size="md" class="model-step-icon"></modus-wc-icon>
+        <modus-wc-icon name="cube" decorative size="md" class="model-step-icon"></modus-wc-icon>
         <div class="model-step-text">
           <h4>Select a 3D Model</h4>
           <p>Choose a model file to open in the 3D viewer with your new work package.</p>
@@ -367,7 +367,7 @@
         [disabled]="!selectedModelId()"
         (buttonClick)="onCreateIn3DViewer()"
       >
-        <modus-wc-icon name="3d_model" decorative size="md"></modus-wc-icon>
+        <modus-wc-icon name="cube" decorative size="md"></modus-wc-icon>
         Create in 3D Viewer
       </modus-wc-button>
     </div>

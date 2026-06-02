@@ -4,6 +4,7 @@
 
 import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
 
 /**
  * Page Object Model for the **Takeoff** side panel (the simpler retakeoff
@@ -49,20 +50,15 @@ export class TakeoffPanelPage extends BasePage {
     // grid's own quantity column or another panel that might briefly
     // co-exist during animation overlap.
     this.panel = page.locator("#customItemTakeoffPanel");
-    // Known fragility: the inner `.dx-texteditor-input-container` is a
-    // DevExtreme-internal CSS class and will break silently if a future
-    // DevExtreme major rename restructures the wrapper. The stable outer
-    // anchor (`[data-test-field="quantity"]`) is under test-author
-    // control; the long-term fix is to add a `data-test-*` attribute to
-    // the inner `<input>` via `[inputAttr]` in the app-side
-    // `takeoff-measure.component.html`, then drop the internal-class
-    // leg. Tracked as a follow-up rather than ridden on this e2e PR.
-    //
-    // Verified against DevExtreme 25.2.6 (see workspace package.json) —
-    // re-check this selector chain after any DevExtreme major bump.
+    // Outer `[data-test-field="quantity"]` lives on the `<dx-number-box>`
+    // wrapper, not the inner `<input>`; chain the shared
+    // `DX_NUMBER_BOX_INPUT_SELECTOR` constant so typing actions hit the
+    // real input. See the constant's JSDoc for the upgrade path
+    // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
+    // and the centralised DevExtreme-version stamp.
     this.quantityInput = this.panel
       .locator('[data-test-field="quantity"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
     this.commitButton = this.panel.locator("#submitButton");
   }
 

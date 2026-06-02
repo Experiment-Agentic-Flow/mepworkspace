@@ -173,7 +173,7 @@ These conditions MUST be verified before proceeding with document extraction:
 
 #### 1. **Missing OAuth Credentials** 🔴 HARD STOP
 
-If `TRIMBLE_CLIENT_ID` or `TRIMBLE_CLIENT_SECRET` are not set, document extraction cannot proceed. The jira-analyst agent must exit with clear remediation steps.
+If `TRIMBLE_CLIENT_ID` or `TRIMBLE_CLIENT_SECRET` are not set, document extraction cannot proceed. The Jira Analyst agent must exit with clear remediation steps.
 
 #### 2. **OAuth Token Fetch Failure** 🟠 Escalate to Manual Review
 
@@ -189,7 +189,7 @@ If a critical document returns 403 Forbidden, log in Open Questions and allow Sp
 
 ### Pre-Output Validation Checklist
 
-Before returning from jira-analyst.agent.md step 3.5:
+Before returning from the Jira Analyst workflow (step 3.5 in `jira-analyst.agent.md`):
 
 - [ ] OAuth credentials validated (if missing: HARD STOP with remediation)
 - [ ] All detected Google Docs URLs processed (success or documented failure)

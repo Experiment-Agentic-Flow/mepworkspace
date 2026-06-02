@@ -333,26 +333,45 @@ describe('FileGenerationEffects', () => {
       });
     });
 
-    it('should dispatch createExportFailure with service error message', (done) => {
+    it('should dispatch createExportFailure with server validation error payload', (done) => {
       fileGenerationService.createExport.mockReturnValue(
-        throwError(() => ({ message: 'Service failed to create export' }))
+        throwError(() => ({
+          error: {
+            title: 'Service failed to create export',
+            errors: { publicationType: ['Required field'] },
+          },
+        }))
       );
 
       actions$ = of(FileGenerationActions.createExport({ exportData }));
 
       effects.createExport$.subscribe((action) => {
-        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Service failed to create export' }));
+        expect(action).toEqual(
+          FileGenerationActions.createExportFailure({
+            error: {
+              errorMessage: 'Service failed to create export',
+              formFieldsErrors: { publicationType: ['Required field'] },
+            },
+          })
+        );
         done();
       });
     });
 
-    it('should dispatch createExportFailure with fallback message when error message is missing', (done) => {
+    it('should dispatch createExportFailure with fallback message when error payload is missing', (done) => {
       fileGenerationService.createExport.mockReturnValue(throwError(() => ({ status: 500 })));
 
       actions$ = of(FileGenerationActions.createExport({ exportData }));
 
       effects.createExport$.subscribe((action) => {
-        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Create export failed' }));
+        expect(action).toEqual(
+          FileGenerationActions.createExportFailure({
+            error: {
+              errorMessage: 'Failed to create export',
+              formFieldsErrors: undefined,
+            },
+          })
+        );
         done();
       });
     });
@@ -406,9 +425,22 @@ describe('FileGenerationEffects', () => {
       });
     });
 
-    it('should dispatch downloadFileFailure when file type is not pdf', (done) => {
-      const fileBlob = new Blob(['test content'], { type: 'text/plain' });
+    it('should dispatch downloadFileSuccess and call saveAs', (done) => {
+      const fileBlob = new Blob(['test content'], { type: 'application/octet-stream' });
       fileGenerationService.getFileStream.mockReturnValue(of(fileBlob));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
+        expect(saveAs).toHaveBeenCalledWith(fileBlob, fileName);
+        expect(action).toEqual(FileGenerationActions.downloadFileSuccess());
+        done();
+      });
+    });
+
+    it('should dispatch downloadFileFailure when service returns empty blob', (done) => {
+      fileGenerationService.getFileStream.mockReturnValue(of(null));
 
       actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
 
@@ -416,7 +448,7 @@ describe('FileGenerationEffects', () => {
         expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
         expect(saveAs).not.toHaveBeenCalled();
         expect(action).toEqual(
-          FileGenerationActions.downloadFileFailure({ error: 'Unexpected file type: text/plain' })
+          FileGenerationActions.downloadFileFailure({ error: `File blob is empty for export ID: ${exportId}` })
         );
         done();
       });

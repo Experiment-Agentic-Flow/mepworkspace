@@ -43,6 +43,7 @@ Operates over: Git repository, Ticket ID, Files to commit.
       - `Epic` → `epic/{TicketKey}`
       - `Spike` → `spike/{TicketKey}`
       - `Story`/`Task` → `feature/{TicketKey}` (default)
+      - `Bug`/`Regression Bug` → `bugfix/{TicketKey}`
     - A `pushPolicy` parameter controls push behavior:
       - `confirm` — prepare branch and commit but require explicit user confirmation before pushing (default for all issue types)
       - `auto-push` — stage, commit and push automatically (enabled via `--push` flag)

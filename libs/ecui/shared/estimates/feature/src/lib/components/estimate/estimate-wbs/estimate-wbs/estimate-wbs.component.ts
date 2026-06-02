@@ -6,8 +6,8 @@ import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/wor
 import { TrackableChange, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { BsConfirmModalComponent, ConfirmModalData, DropdownItem, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { Estimate } from '../../../../data/Estimate';
-import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
+import { Estimate } from '../../../../data/estimate';
+import { EstimateDataAccess } from '../../../../services/estimate-data-access';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
 
