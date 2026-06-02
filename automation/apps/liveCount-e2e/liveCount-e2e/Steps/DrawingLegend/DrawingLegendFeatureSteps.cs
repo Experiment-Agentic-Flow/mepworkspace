@@ -300,6 +300,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Branch Wiring");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineManualCountUpdatedStyle.webp",
@@ -355,6 +356,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       // Deselect Annotation
       PointCoords[] deSelectCoords = { new(700, 700) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
     }
 
     #endregion Scenario: Verify manual count quantities of multiple types
