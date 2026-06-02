@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { BaseModalData, BsBaseModal } from "../bs-base-modal";
-import { TextInputLogic } from "../../textinput/logic/text-input-logic";
+import { BsBaseModal } from "../bs-base-modal";
 import { KeyboardEventKey } from '../../common/keyboard';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { NgClass } from "@angular/common";
@@ -8,18 +7,8 @@ import { FormsModule } from "@angular/forms";
 import { TextInputErrorComponent } from "../../textinput/text-input-error/textinput-error.component";
 import { PlusMinusTextInputComponent } from "../../plus-minus-textinput/plus-minus-textinput.component";
 import { PrimaryButtonComponent } from "../../buttons/primary-button/primary-button.component";
-
-export class ConfirmModalData extends BaseModalData {
-  // May switch back to TI when it supports not firing editComplete when clicking out
-  validatorKey: (logic: any) => boolean;
-  validatorBlur: (logic: any) => boolean;
-  inputLength: number;
-
-  inputLabel: string;
-  confirmText: string;
-
-  cancelText: string;
-}
+import { ConfirmModalData } from "./confirm-modal-data";
+import { NumberConfig } from "./number-config";
 
 @Component({
   selector: "bs-confirm-modal",
@@ -173,19 +162,3 @@ export class BsConfirmModalComponent extends BsBaseModal {
   }
 }
 
-export class NumberConfig {
-  minimumValue: number;
-  maximumValue: number;
-  incrementalMaxValue: number;
-  logic: TextInputLogic;
-
-  onFocusOut() {
-    if (this.logic.value === '') {
-      this.logic.revertToOriginal();
-    }
-  }
-
-  get okDisabled(): boolean {
-    return this.logic ? (!this.logic.hasValue || this.logic.hasError) : true;
-  }
-}

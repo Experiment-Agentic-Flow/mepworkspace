@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -14,7 +14,7 @@ import { AnnotationObjectStyler } from './annotation.object.styler';
 describe('AnnotationObjectStyler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let userSettingsApi: UserSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -22,18 +22,16 @@ describe('AnnotationObjectStyler', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    userSettingsApi = MockService(UserSettingsApi, {
-      userSettings: signal({
-        canvasSettings: {
-          unlinkedTakeoffOpacity: 20,
-        } as CanvasSettings,
-      }),
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      canvasSettings: signal({
+        unlinkedTakeoffOpacity: 20,
+      } as CanvasSettings),
     });
 
     annotationObjectStyler = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: UserSettingsApi, useValue: userSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
       ],
     }).inject(AnnotationObjectStyler);
   });

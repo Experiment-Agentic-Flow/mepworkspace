@@ -5,18 +5,23 @@ import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-libra
 import { of, throwError } from 'rxjs';
 
 describe('AssemblyFormulaRepository', () => {
-  const assemblyMember = new AssemblyMember();
-  assemblyMember.id = 'm1';
-  assemblyMember.description = 'member';
-  const assembly = new AssemblyDto();
-  assembly.id = '1';
-  assembly.description = 'header';
-  assembly.members = [assemblyMember];
-  assembly.variables = [];
+  let assemblyMember: AssemblyMember;
+  let assembly: AssemblyDto;
   let costLibraryAssemblyService: jest.Mocked<CostLibraryAssemblyService>;
   let repository: AssemblyFormulaRepository;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
+    assemblyMember = new AssemblyMember();
+    assemblyMember.id = 'm1';
+    assemblyMember.description = 'member';
+    assembly = new AssemblyDto();
+    assembly.id = '1';
+    assembly.description = 'header';
+    assembly.members = [assemblyMember];
+    assembly.variables = [];
+
     costLibraryAssemblyService = {
       getById: jest.fn()
     } as any;
@@ -31,13 +36,15 @@ describe('AssemblyFormulaRepository', () => {
   });
 
   describe('reset', () => {
-    it('should clear cached repository and force reload', fakeAsync(() => {
+    it('should clear cached repository and force reload when reset is called', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
       tick();
       expect(formula).toBeTruthy();
+      expect(formula.id).toBe('1');
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
 
       repository.reset();
 
@@ -49,18 +56,22 @@ describe('AssemblyFormulaRepository', () => {
       repository.getAssemblyFormulaById('1').subscribe(f => reloaded = f);
       tick();
       expect(reloaded).toBeTruthy();
-      expect(costLibraryAssemblyService.getById).toHaveBeenCalled();
+      expect(reloaded.id).toBe('1');
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
     }));
   });
 
   describe('getAssemblyFormulaById', () => {
-    it('should load and cache formula', fakeAsync(() => {
+    it('should load and cache formula when called for the first time', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
       tick();
       expect(formula).toBeTruthy();
+      expect(formula.id).toBe('1');
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledTimes(1);
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
 
       // second call should return cached value and not call service again
       costLibraryAssemblyService.getById.mockReset();
@@ -68,10 +79,11 @@ describe('AssemblyFormulaRepository', () => {
       repository.getAssemblyFormulaById('1').subscribe(f => cached = f);
       tick();
       expect(cached).toBeTruthy();
+      expect(cached.id).toBe('1');
       expect(costLibraryAssemblyService.getById).not.toHaveBeenCalled();
     }));
 
-    it('should propagate errors from the service', fakeAsync(() => {
+    it('should propagate errors from the service when getById fails', fakeAsync(() => {
       const err = new Error('not found');
       costLibraryAssemblyService.getById.mockReturnValue(throwError(() => err));
 
@@ -82,6 +94,7 @@ describe('AssemblyFormulaRepository', () => {
       });
       tick();
       expect(caught).toBe(err);
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
     }));
 
     it('should load formula when assembly has no members', fakeAsync(() => {
@@ -98,20 +111,22 @@ describe('AssemblyFormulaRepository', () => {
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('2');
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('2');
     }));
 
-    it('returns undefined when service returns undefined', fakeAsync(() => {
+    it('should return undefined when service returns undefined', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(undefined));
 
       let result: any;
       repository.getAssemblyFormulaById('1').subscribe(r => result = r);
       tick();
       expect(result).toBeUndefined();
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
     }));
   });
 
   describe('getAssemblyMemberFormulaById', () => {
-    it('should return member formula when it is present', fakeAsync(() => {
+    it('should return member formula when it is present in the assembly', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
@@ -119,9 +134,10 @@ describe('AssemblyFormulaRepository', () => {
       tick();
       expect(formula).toBeTruthy();
       expect(formula.id).toBe('m1');
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
     }));
 
-    it('should use cached repository when it is already loaded', fakeAsync(() => {
+    it('should use cached repository when assembly is already loaded', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       // populate cache
@@ -129,6 +145,7 @@ describe('AssemblyFormulaRepository', () => {
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
       tick();
       expect(formula).toBeTruthy();
+      expect(formula.id).toBe('1');
 
       // now call member lookup which should use repository without calling service
       costLibraryAssemblyService.getById.mockReset();
@@ -136,27 +153,30 @@ describe('AssemblyFormulaRepository', () => {
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(m => member = m);
       tick();
       expect(member).toBeTruthy();
+      expect(member.id).toBe('m1');
       expect(costLibraryAssemblyService.getById).not.toHaveBeenCalled();
     }));
 
-    it('returns undefined when service returns undefined', fakeAsync(() => {
+    it('should return undefined when service returns undefined', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(undefined));
 
       let result: any;
       repository.getAssemblyMemberFormulaById('1', 'm1').subscribe(r => result = r);
       tick();
       expect(result).toBeUndefined();
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
     }));
   });
 
   describe('deleteAssembly', () => {
-    it('should remove assembly and its members when deleteAssembly is called', fakeAsync(() => {
+    it('should remove assembly and its members and force reload when deleteAssembly is called', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
       tick();
       expect(formula).toBeTruthy();
+      expect(formula.id).toBe('1');
 
       // delete using AssemblyDto
       repository.deleteAssembly(assembly);
@@ -170,18 +190,20 @@ describe('AssemblyFormulaRepository', () => {
       tick();
       // after deleting the assembly, repository should reload from service and return the member
       expect(memberReloaded).toBeTruthy();
-      expect(costLibraryAssemblyService.getById).toHaveBeenCalled();
+      expect(memberReloaded.id).toBe('m1');
+      expect(costLibraryAssemblyService.getById).toHaveBeenCalledWith('1');
     }));
   });
 
   describe('deleteAssemblyMemberById', () => {
-    it('should remove only the member when deleteAssemblyMemberById is called', fakeAsync(() => {
+    it('should remove only the member and leave assembly intact when deleteAssemblyMemberById is called', fakeAsync(() => {
       costLibraryAssemblyService.getById.mockReturnValue(of(assembly));
 
       let formula: any;
       repository.getAssemblyFormulaById('1').subscribe(f => formula = f);
       tick();
       expect(formula).toBeTruthy();
+      expect(formula.id).toBe('1');
       repository.deleteAssemblyMemberById('m1');
 
       // subsequent member lookup should return undefined from repository and not call service
@@ -201,6 +223,7 @@ describe('AssemblyFormulaRepository', () => {
 
       expect(() => repo.deleteAssembly(assembly)).not.toThrow();
       expect(() => repo.deleteAssemblyMemberById('m1')).not.toThrow();
+      expect(costLibraryAssemblyService.getById).not.toHaveBeenCalled();
     });
   });
 });

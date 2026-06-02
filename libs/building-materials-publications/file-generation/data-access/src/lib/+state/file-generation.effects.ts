@@ -84,7 +84,7 @@ export class FileGenerationEffects {
   deleteExport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.deleteExport),
-      switchMap(({ exportId }) =>
+      mergeMap(({ exportId }) =>
         this.fileGenerationService.deleteExport(exportId).pipe(
           map(() => FileGenerationActions.deleteExportSuccess({ exportId })),
           catchError((error) =>
@@ -98,13 +98,13 @@ export class FileGenerationEffects {
   downloadFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.downloadFile),
-      switchMap(({ exportId, fileName }) =>
+      mergeMap(({ exportId, fileName }) =>
         this.fileGenerationService.getFileStream(exportId).pipe(
           tap((fileBlob: Blob) => {
-            if (fileBlob.type === 'application/pdf') {
+            if (fileBlob) {
               saveAs(fileBlob, fileName);
             } else {
-              throw new Error(`Unexpected file type: ${fileBlob.type}`);
+              throw new Error(`File blob is empty for export ID: ${exportId}`);
             }
           }),
           map(() => FileGenerationActions.downloadFileSuccess()),
@@ -119,7 +119,7 @@ export class FileGenerationEffects {
   mergeExport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.mergeExport),
-      switchMap(({ exportId }) =>
+      mergeMap(({ exportId }) =>
         this.fileGenerationService.mergeExport(exportId).pipe(
           concatMap((mergeResponse) =>
             this.fileGenerationService

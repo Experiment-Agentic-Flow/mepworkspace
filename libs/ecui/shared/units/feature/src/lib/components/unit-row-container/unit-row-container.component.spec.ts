@@ -165,6 +165,7 @@ describe('UnitRowContainerComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(UnitRowContainerComponent);
     component = fixture.componentInstance;
     allUnits = allUnitDtos.map(unitDto => {
@@ -193,56 +194,81 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('onMoreMenuItem', () => {
-    it('should perform delete with associate unit check', () => {
-      //new unit delete
+    it('should not emit newRowDelete when Duplicate key is pressed', () => {
       component.allUnitRows.push(newUnit);
       component.setUnit = newUnit;
-      jest.spyOn(component.newRowDelete, 'emit');
-      const hasErrorEmitSpy = jest.spyOn(component.hasError,"emit");
+      const newRowDeleteSpy = jest.spyOn(component.newRowDelete, 'emit');
       component.onMoreMenuItem(MoreKeys.Duplicate);
-      expect(component.newRowDelete.emit).not.toHaveBeenCalled();
-      component.onMoreMenuItem(MoreKeys.Delete);
-      expect(component.newRowDelete.emit).toHaveBeenCalled();
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
+      expect(newRowDeleteSpy).not.toHaveBeenCalled();
+    });
 
-      //existing unit delete
+    it('should emit newRowDelete and hasError when Delete key is pressed for a new unit', () => {
+      component.allUnitRows.push(newUnit);
+      component.setUnit = newUnit;
+      const newRowDeleteSpy = jest.spyOn(component.newRowDelete, 'emit');
+      const hasErrorEmitSpy = jest.spyOn(component.hasError, 'emit');
+      component.onMoreMenuItem(MoreKeys.Delete);
+      expect(newRowDeleteSpy).toHaveBeenCalledWith(newUnit);
+      expect(hasErrorEmitSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should call deleteUnit and set pendingDelete when deleting an existing non-associated unit', () => {
       component.setUnit = allUnits[1];
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'deleteUnit');
+      const hasErrorEmitSpy = jest.spyOn(component.hasError, 'emit');
       component.onMoreMenuItem(MoreKeys.Delete);
       expect(component.isDisabled).toBeTruthy();
       expect(unitsFacade.deleteUnit).toHaveBeenCalledWith('2');
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
+      expect(hasErrorEmitSpy).toHaveBeenCalledWith(false);
+    });
 
-      //exiting unit not to delete check
+    it('should not call showCantDeleteModal when it is undefined and unit is associated', () => {
       component.setUnit = allUnits[0];
-      component.onMoreMenuItem(MoreKeys.Delete);
+      const hasErrorEmitSpy = jest.spyOn(component.hasError, 'emit');
       expect(component.unitRow.showCantDeleteModal).toBeUndefined();
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
+      expect(() => component.onMoreMenuItem(MoreKeys.Delete)).not.toThrow();
+      expect(hasErrorEmitSpy).toHaveBeenCalledWith(false);
+    });
 
+    it('should call showCantDeleteModal when unit is associated with another unit', () => {
+      component.setUnit = allUnits[0];
       component.unitRow.showCantDeleteModal = () => { };
-      jest.spyOn(component.unitRow, 'showCantDeleteModal')
+      const showCantDeleteModalSpy = jest.spyOn(component.unitRow, 'showCantDeleteModal');
+      const hasErrorEmitSpy = jest.spyOn(component.hasError, 'emit');
       component.onMoreMenuItem(MoreKeys.Delete);
-      expect(component.unitRow.showCantDeleteModal).toHaveBeenCalled();
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
-    })
+      expect(showCantDeleteModalSpy).toHaveBeenCalled();
+      expect(hasErrorEmitSpy).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('onKeyupExpandOrCollapse', () => {
-    it('should check onkeyup expand or collapse 1', () => {
+    it('should expand unit when Enter key is pressed and unit is collapsed', () => {
       component.unitRow.isExpanded = false;
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(component.unitRow.isExpanded).toBeTruthy();
+    });
+
+    it('should collapse unit when Space key is pressed and unit is expanded', () => {
+      component.unitRow.isExpanded = true;
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(component.unitRow.isExpanded).toBeFalsy();
+    });
+
+    it('should not toggle isExpanded when Tab key is pressed', () => {
+      component.unitRow.isExpanded = false;
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(component.unitRow.isExpanded).toBeFalsy();
+    });
+
+    it('should not expand unit when Space key is pressed and another row has an error', () => {
+      component.unitRow.isExpanded = false;
       component.allUnitRows[1].codeLogic.errorCode = 'errorCode';
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(component.unitRow.isExpanded).toBeFalsy();
     });
 
-    it('should check onkeyup expand or collapse 2', () => {
+    it('should expand unit when Space key is pressed and divUnitRow is undefined', () => {
       component.unitRow.divUnitRow = undefined;
       component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(component.unitRow.isExpanded).toBeTruthy();
@@ -250,14 +276,17 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('onKeypressExpandOrCollapse', () => {
-    it('should check onkeypress expand or collapse', () => {
-      let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    it('should stop propagation and prevent default when Space key is pressed', () => {
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       component.onKeypressExpandOrCollapse(event);
       expect(event.preventDefault).toHaveBeenCalled();
       expect(event.stopPropagation).toHaveBeenCalled();
-      event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    });
+
+    it('should not stop propagation or prevent default when Enter key is pressed', () => {
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
       jest.spyOn(event, 'stopPropagation');
       component.onKeypressExpandOrCollapse(event);
@@ -267,33 +296,29 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('saveChanges', () => {
-    it('should check save changes - new unit 1', () => {
+    it('should call createUnit and emit hasError when saving a new unit', () => {
       component.allUnitRows.push(newUnit);
       component.setUnit = newUnit;
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'createUnit');
-      const hasErrorEmitSpy = jest.spyOn(component.hasError,"emit");
+      const hasErrorEmitSpy = jest.spyOn(component.hasError, 'emit');
       component.saveChanges();
-      expect(hasErrorEmitSpy).toHaveBeenCalled();
-
       expect(unitsFacade.createUnit).toHaveBeenCalledWith(newUnit.toUnitVM().toDto());
       expect(component.unitRow.isCreateSave).toBeTruthy();
-      //Try to save new record again(isCreateSave will be true now)
-      component.saveChanges();
       expect(hasErrorEmitSpy).toHaveBeenCalled();
     });
 
-    it('should check save changes - new unit 2', () => {
+    it('should not call createUnit again when isCreateSave is already true', () => {
       component.allUnitRows.push(newUnit);
       component.setUnit = newUnit;
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'createUnit');
       component.unitRow.isCreateSave = true;
       component.saveChanges();
-      expect(unitsFacade.createUnit).not.toHaveBeenCalled()
+      expect(unitsFacade.createUnit).not.toHaveBeenCalled();
     });
 
-    it('should check save changes - update unit 1', () => {
+    it('should call editUnit with correct patch when updating unit name and aliases', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'editUnit');
       component.setUnit = allUnits[0];
@@ -306,7 +331,7 @@ describe('UnitRowContainerComponent', () => {
       expect(unitsFacade.editUnit).toHaveBeenCalledWith(component.unitRow.toUnitVM().toDto(), patch);
     });
 
-    it('should check save changes - update unit 2', () => {
+    it('should call editUnit with updated type and update localUnitSystems visibility when changing unit type', () => {
       const unitsFacade = TestBed.inject(UnitsFacade);
       jest.spyOn(unitsFacade, 'editUnit');
       component.setUnit = allUnits[1];
@@ -319,23 +344,28 @@ describe('UnitRowContainerComponent', () => {
       expect(component.unitRow.unitSystem.id).toBe('2');
       expect(component.localUnitSystems.filter(lus => lus.visible).length).toBe(2);
     });
-
   });
 
   describe('validateUnitKey', () => {
-    it('should validate unit key', () => {
-      let valid = component.unitRow.codeLogic.validateKey();
-      expect(valid).toBeFalsy();
-
+    it('should return false and set fieldMustBeFewerChars error when code exceeds max length', () => {
       component.unitRow.codeLogic.setInitialValue('a1234567891234567');
-      valid = component.unitRow.codeLogic.validateKey();
+      const valid = component.unitRow.codeLogic.validateKey();
       expect(valid).toBeFalsy();
       expect(component.unitRow.codeLogic.errorCode).toBe('fieldMustBeFewerChars');
+    });
 
+    it('should return false when code is empty', () => {
+      const valid = component.unitRow.codeLogic.validateKey();
+      expect(valid).toBeFalsy();
+    });
+
+    it('should set unitMustBeginWithNonNumber error when code starts with a number', () => {
       component.unitRow.codeLogic.setInitialValue('1');
       component.unitRow.codeLogic.validateKey();
       expect(component.unitRow.codeLogic.errorCode).toBe('unitMustBeginWithNonNumber');
+    });
 
+    it('should set fieldMustBeSpecialUnit error when code contains invalid special characters', () => {
       component.unitRow.codeLogic.setInitialValue('a[');
       component.unitRow.codeLogic.validateKey();
       expect(component.unitRow.codeLogic.errorCode).toBe('fieldMustBeSpecialUnit');
@@ -343,36 +373,40 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('validateUnitBlur', () => {
-    it('should validate unit blur', () => {
-      let valid = component.unitRow.codeLogic.validateBlur();
+    it('should return true when unit code is valid and no conflicts exist', () => {
+      const valid = component.unitRow.codeLogic.validateBlur();
       expect(valid).toBeTruthy();
+    });
 
+    it('should return false when another unit row has an error', () => {
       component.allUnitRows[1].codeLogic.errorCode = 'errorcode';
-      valid = component.unitRow.codeLogic.validateBlur();
+      const valid = component.unitRow.codeLogic.validateBlur();
       expect(valid).toBeFalsy();
+    });
 
+    it('should set fieldIsRequired error when code is blank', () => {
       component.allUnitRows[1].codeLogic.errorCode = '';
       component.unitRow.codeLogic.setInitialValue('    ');
       component.unitRow.codeLogic.validateBlur();
       expect(component.unitRow.codeLogic.errorCode).toBe('fieldIsRequired');
+    });
 
+    it('should set unitAlreadyExists error when code matches another unit code', () => {
       component.unitRow.codeLogic.setInitialValue('cm');
       component.unitRow.codeLogic.dirty = true;
       component.unitRow.codeLogic.validateBlur();
       expect(component.unitRow.codeLogic.errorCode).toBe('unitAlreadyExists');
+    });
 
+    it('should set unitAliasAlreadyExistsinUnit error and errorArgs when code matches another unit alias', () => {
       component.allUnitRows[1].aliasesLogic.setInitialValue('cm1');
       component.unitRow.codeLogic.setInitialValue('cm1');
       component.unitRow.codeLogic.validateBlur();
       expect(component.unitRow.codeLogic.errorCode).toBe('unitAliasAlreadyExistsinUnit');
       expect(component.unitRow.codeLogic.errorArgs).toEqual({ assetType: 'cm' });
+    });
 
-      // actually, this is allowed now
-      // component.unitRow.codeLogic.setInitialValue('m');
-      // component.unitRow.aliasesLogic.setInitialValue('m');
-      // component.unitRow.codeLogic.validateBlur();
-      // expect(component.unitRow.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
-
+    it('should clear unitAliasAlreadyExists alias error when code is valid and no longer conflicts', () => {
       component.unitRow.codeLogic.setInitialValue('m');
       component.unitRow.aliasesLogic.setInitialValue('meter');
       component.unitRow.codeLogic.validateBlur();
@@ -381,14 +415,18 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('validateAliasesKey', () => {
-    it('should validate aliases key', () => {
+    it('should return true when aliases are empty', () => {
       const valid = component.unitRow.aliasesLogic.validateKey();
       expect(valid).toBeTruthy();
+    });
 
+    it('should set mustBeginWithNonNumberAlias error when alias starts with a number', () => {
       component.unitRow.aliasesLogic.setInitialValue('1');
       component.unitRow.aliasesLogic.validateKey();
       expect(component.unitRow.aliasesLogic.errorCode).toBe('mustBeginWithNonNumberAlias');
+    });
 
+    it('should set fieldMustBeSpecialAlias error when alias contains invalid special characters', () => {
       component.unitRow.aliasesLogic.setInitialValue('a[');
       component.unitRow.aliasesLogic.validateKey();
       expect(component.unitRow.aliasesLogic.errorCode).toBe('fieldMustBeSpecialAlias');
@@ -396,35 +434,44 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('validateAliasesBlur', () => {
-    it('should validate aliases blur', () => {
-      let valid = component.unitRow.aliasesLogic.validateBlur();
+    it('should return true when aliases are valid', () => {
+      const valid = component.unitRow.aliasesLogic.validateBlur();
       expect(valid).toBeTruthy();
+    });
 
+    it('should return false when another row has an alias error', () => {
       component.allUnitRows[1].aliasesLogic.errorCode = 'errorcode';
-      valid = component.unitRow.aliasesLogic.validateBlur();
+      const valid = component.unitRow.aliasesLogic.validateBlur();
       expect(valid).toBeFalsy();
+    });
 
+    it('should clear alias value when it contains only whitespace', () => {
       component.allUnitRows[1].aliasesLogic.errorCode = '';
       component.unitRow.aliasesLogic.setInitialValue('    ');
       component.unitRow.aliasesLogic.validateBlur();
       expect(component.unitRow.aliasesLogic.value).toBe('');
+    });
 
-      component.unitRow.aliasesLogic.validateBlur();
-      expect(component.unitRow.aliasesLogic.value).toBe('');
-
+    it('should set fieldMustBeSpecialAlias error when alias contains invalid characters', () => {
       component.unitRow.aliasesLogic.setInitialValue('cm[   ');
       component.unitRow.aliasesLogic.validateBlur();
       expect(component.unitRow.aliasesLogic.errorCode).toBe('fieldMustBeSpecialAlias');
+    });
 
+    it('should set unitAliasMaxCharacter error when alias exceeds max length', () => {
       component.unitRow.aliasesLogic.setInitialValue('a1234567891234567   ');
       component.unitRow.aliasesLogic.validateBlur();
       expect(component.unitRow.aliasesLogic.errorCode).toBe('unitAliasMaxCharacter');
+    });
 
+    it('should set unitAliasAlreadyDefinedInAnotherAlias error when alias is already used in another unit', () => {
       component.allUnitRows[1].aliasesLogic.setInitialValue('cm1');
       component.unitRow.aliasesLogic.setInitialValue('cm1     ');
       component.unitRow.aliasesLogic.validateBlur();
       expect(component.unitRow.aliasesLogic.errorCode).toBe('unitAliasAlreadyDefinedInAnotherAlias');
+    });
 
+    it('should set unitAliasAlreadyExists error and errorArgs when alias matches an existing unit code', () => {
       component.unitRow.aliasesLogic.setInitialValue('cm   ');
       component.unitRow.aliasesLogic.validateBlur();
       expect(component.unitRow.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
@@ -433,35 +480,41 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('validateNameKey', () => {
-    it('should validate name key', () => {
-      let valid = component.unitRow.nameLogic.validateKey();
+    it('should return true when name is valid', () => {
+      const valid = component.unitRow.nameLogic.validateKey();
       expect(valid).toBeTruthy();
+    });
 
+    it('should return false and set fieldMustBeFewerChars error when name exceeds max length', () => {
       component.unitRow.nameLogic.setInitialValue('12345677891234567789123456778912345677891234567789');
-      valid = component.unitRow.nameLogic.validateKey();
+      const valid = component.unitRow.nameLogic.validateKey();
       expect(valid).toBeFalsy();
       expect(component.unitRow.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
     });
   });
 
   describe('validateNameBlur', () => {
-    it('should validate name blur', () => {
-      let valid = component.unitRow.nameLogic.validateBlur();
+    it('should return true when name is valid', () => {
+      const valid = component.unitRow.nameLogic.validateBlur();
       expect(valid).toBeTruthy();
+    });
 
+    it('should return false when another row has a name error', () => {
       component.allUnitRows[1].nameLogic.errorCode = 'errorCode';
-      valid = component.unitRow.nameLogic.validateBlur();
+      const valid = component.unitRow.nameLogic.validateBlur();
       expect(valid).toBeFalsy();
+    });
 
+    it('should return true and trim trailing spaces from name value', () => {
       component.allUnitRows[1].nameLogic.errorCode = '';
       component.unitRow.nameLogic.setInitialValue('m    ');
-      valid = component.unitRow.nameLogic.validateBlur();
+      const valid = component.unitRow.nameLogic.validateBlur();
       expect(valid).toBeTruthy();
     });
   });
 
   describe('onUnitRowFocus', () => {
-    it('should check row focus 1', () => {
+    it('should call setFocusOnErrorElement when another row has an error on focus', () => {
       component.onUnitRowMouseDown({ pageX: 20, pageY: 20 } as MouseEvent);
       component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
       expect(component.unitRowPageX).toBe(20);
@@ -471,7 +524,10 @@ describe('UnitRowContainerComponent', () => {
       jest.spyOn(component.allUnitRows[1], 'setFocusOnErrorElement');
       component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
       expect(component.allUnitRows[1].setFocusOnErrorElement).toHaveBeenCalled();
+    });
 
+    it('should not set isRowSelected when unit is a new unsaved unit being created', () => {
+      component.onUnitRowMouseDown({ pageX: 20, pageY: 20 } as MouseEvent);
       component.allUnitRows[1].codeLogic.errorCode = '';
       component.unitRow.unit.id = undefined;
       component.unitRow.isRowSelected = false;
@@ -480,24 +536,28 @@ describe('UnitRowContainerComponent', () => {
       expect(component.unitRow.isRowSelected).toBeFalsy();
     });
 
-    it('should check row focus 2', () => {
+    it('should set isRowSelected to true when focus enters the row without prior movement', () => {
       component.onUnitRowMouseDown({ pageX: 10, pageY: 10 } as MouseEvent);
       component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent, true);
       expect(component.unitRow.isRowSelected).toBeTruthy();
-    })
+    });
   });
 
   describe('onUnitRowFocusOut', () => {
-    it('should check row focusout', () => {
+    it('should keep isRowSelected true when focus remains inside the container', () => {
       component.unitRow.unit.id = undefined;
       component.unitRow.isCreateSave = true;
       const unitRowContainer = jest.spyOn(component.unitRowContainer.nativeElement, 'contains');
       unitRowContainer.mockReturnValue(true as boolean);
       component.onUnitRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
       expect(component.unitRow.isRowSelected).toBeTruthy();
+    });
 
+    it('should not change isRowSelected when unit has an error and focus moves outside', () => {
       component.unitRow.unit.id = '1';
+      component.unitRow.isRowSelected = true;
       component.unitRow.codeLogic.errorCode = 'errorCode';
+      const unitRowContainer = jest.spyOn(component.unitRowContainer.nativeElement, 'contains');
       unitRowContainer.mockReturnValue(false as boolean);
       component.onUnitRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
       expect(component.unitRow.isRowSelected).toBeTruthy();
@@ -505,15 +565,15 @@ describe('UnitRowContainerComponent', () => {
   });
 
   describe('onChangeType', () => {
-    it('should check changing unit type to length', () => {
+    it('should set unit system to None when changing type to Count', () => {
       component.setUnit = allUnits[1];
       component.onChangeType('2');
       expect(component.unitRow.unitSystem.id).toBe('3');
-    })
+    });
   });
 
   describe('onChangeSystem', () => {
-    it('should check changing unit system to metric', () => {
+    it('should preserve unit type when changing unit system to metric', () => {
       component.setUnit = allUnits[1];
       component.onChangeSystem('2');
       expect(component.unitRow.unitType.id).toBe('1');
@@ -540,48 +600,58 @@ describe('UnitRowContainerComponent', () => {
       expect(component.unitTypes).toBeDefined();
       expect(component.allUnitRows).toBeDefined();
       expect(component.unitRow.divUnitRow).toBeDefined();
-    })
+    });
 
-    it('should check possible value of component property', () => {
+    it('should return trimmed unit code as toolTipUnitName when unit has a code value', () => {
       expect(component.toolTipUnitName).toBe('m');
+    });
+
+    it('should return trimmed alias code as toolTipAliasName when unit has alias codes', () => {
       expect(component.toolTipAliasName).toBe('meter');
+    });
+
+    it('should return null borderBottom for existing units', () => {
       expect(component.borderBottom).toBeNull();
-      component.setUnit = allUnits[1];
-      expect(component.toolTipName).toBe('cm');
+    });
+
+    it('should return empty string tooltip values and none borderBottom when unit is new', () => {
       component.allUnitRows.push(newUnit);
       component.setUnit = newUnit;
       expect(component.toolTipUnitName).toBe('');
       expect(component.toolTipAliasName).toBe('');
       expect(component.toolTipName).toBe('');
       expect(component.borderBottom).toBe('none');
+    });
 
-      //Wrong Unit Type Id and Unit System Id
-      component.unitRow.unitType.id = '10';
-      component.unitRow.unitSystem.id = '10';
-      component.unitRow.unit.unitType.id = '10'
-      component.unitRow.unit.unitSystem.id = '10'
-      component.setUnit = component.unitRow;
+    it('should return trimmed name as toolTipName when unit has a name value', () => {
+      component.setUnit = allUnits[1];
+      expect(component.toolTipName).toBe('cm');
+    });
 
-      //IsDisable with error
-      component.unitRow.codeLogic.errorCode = 'errorCode'
+    it('should not be disabled when unit has an error code', () => {
+      component.unitRow.codeLogic.errorCode = 'errorCode';
       expect(component.isDisabled).toBeFalsy();
+    });
 
-      //IsDisable with snackbar
+    it('should be disabled when snackbar has an Undo entry', () => {
       const snackbarService = TestBed.inject(SnackbarService);
       snackbarService.entry = new SnackbarEntry('units', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.Undo, null, null);
       expect(component.isDisabled).toBeTruthy();
       snackbarService.entry = undefined;
+    });
 
-      //IsDisable check
-      component.unitRow.codeLogic.errorCode = ''
+    it('should be disabled when new unit has already been submitted for creation', () => {
+      component.allUnitRows.push(newUnit);
+      component.setUnit = newUnit;
+      component.unitRow.codeLogic.errorCode = '';
       component.unitRow.isCreateSave = true;
       expect(component.isDisabled).toBeTruthy();
+    });
 
-      //check noneUnitSystemId is undefined
+    it('should retain existing noneUnitSystemId when setUnitSystems is called with empty array', () => {
       component.noneUnitSystemId = '9';
       component.setUnitSystems = [];
-      expect(component.noneUnitSystemId).toBeDefined();
       expect(component.noneUnitSystemId).toBe('9');
-    })
+    });
   });
 });

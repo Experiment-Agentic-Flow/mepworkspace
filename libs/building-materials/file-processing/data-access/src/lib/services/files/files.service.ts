@@ -20,7 +20,7 @@ export class FilesService {
     return this.httpClient.delete<void>(`${this.baseUri}/Files/${id}`);
   }
 
-  saveFileMetadata(fileId: string, metadata: FileMetadata): Observable<FileJob> {
+  saveFileMetadata(fileId: string, metadata: Partial<FileMetadata>): Observable<FileJob> {
     return this.httpClient.patch<FileJob>(`${this.baseUri}/Files/${fileId}`, metadata);
   }
 

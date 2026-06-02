@@ -48,44 +48,23 @@
   @if (showColumnsMapping) {
     <div class="columns-mapping-area" data-test-area="columns-mapping">
       <div class="description-area">{{ t('columnsMapping.description') }}</div>
-      <div class="mapping-rows">
-        @for (column of mepColumns; track column.key) {
-          <div class="mapping-row">
-            <label class="{{ column.required ? 'filled-label theme-input-required-asterisk' : 'filled-label' }}">
-              {{ t('columnsMapping.' + column.key) }}
-            </label>
-
-            <div
-              class="mapping-select"
-              [ngClass]="{
-                error: invalidMappingKeys.has(column.key),
-              }"
-            >
-              <ng-select
-                class="mapping"
-                [items]="csvFileHeaderOptions"
-                [searchable]="true"
-                [clearable]="false"
-                [placeholder]="t('columnsMapping.mappingInstruction')"
-                (change)="onMappingChanged(column, $event)"
-                [searchFn]="searchColumns"
-                appendTo="body"
-              >
-                <ng-template ng-option-tmp let-item="item">
-                  @if (item.isDefault) {
-                    <span class="mapping-default-option">{{ item.label }}</span>
-                  } @else {
-                    <span>{{ item.label }}</span>
-                  }
-                </ng-template>
-              </ng-select>
-              @if (invalidMappingKeys.has(column.key)) {
-                <div class="theme-input-error-message" data-test-text="mappingErrorMessage">
-                  <i class="ticons ticons-info_outline small-icon"></i>
-                  {{ t('columnsMapping.fieldRequired', { field: t('columnsMapping.' + column.key) }) }}
-                </div>
-              }
-            </div>
+      <div class="mapping-level-folders">
+        @for (column of levelFolderColumns; track column.key) {
+          <div class="mapping-level-folder">
+            <ng-container
+              [ngTemplateOutlet]="mappingRow"
+              [ngTemplateOutletContext]="{ $implicit: column }"
+            ></ng-container>
+          </div>
+        }
+      </div>
+      <div class="mapping-column-rows">
+        @for (column of regularColumns; track column.key) {
+          <div class="mapping-column-row">
+            <ng-container
+              [ngTemplateOutlet]="mappingRow"
+              [ngTemplateOutletContext]="{ $implicit: column }"
+            ></ng-container>
           </div>
         }
       </div>
@@ -103,6 +82,50 @@
         </button>
       </div>
     </div>
+
+    <ng-template #mappingRow let-column>
+      <label
+        [ngClass]="{
+          'theme-input-label': column.levelFolder,
+          'filled-label': !column.levelFolder,
+          'theme-input-required-asterisk': column.required,
+        }"
+      >
+        {{ t('columnsMapping.' + column.key) }}
+      </label>
+
+      <div
+        class="mapping-select"
+        [ngClass]="{
+          error: invalidMappingKeys.has(column.key),
+        }"
+      >
+        <ng-select
+          class="mapping"
+          [items]="csvFileHeaderOptions"
+          [searchable]="true"
+          [clearable]="false"
+          [placeholder]="t('columnsMapping.mappingInstruction')"
+          (change)="onMappingChanged(column, $event)"
+          [searchFn]="searchColumns"
+          appendTo="body"
+        >
+          <ng-template ng-option-tmp let-item="item">
+            @if (item.isDefault) {
+              <span class="mapping-default-option">{{ item.label }}</span>
+            } @else {
+              <span>{{ item.label }}</span>
+            }
+          </ng-template>
+        </ng-select>
+        @if (invalidMappingKeys.has(column.key)) {
+          <div class="theme-input-error-message" data-test-text="mappingErrorMessage">
+            <i class="ticons ticons-info_outline small-icon"></i>
+            {{ t('columnsMapping.fieldRequired', { field: t('columnsMapping.' + column.key) }) }}
+          </div>
+        }
+      </div>
+    </ng-template>
   }
 
   @if (!!selectedFile() && selectedFile().importStatus != ImportStatus.importSuccess) {

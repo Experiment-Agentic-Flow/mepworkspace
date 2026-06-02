@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './assembly-takeoff.reducer';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 export const getAssemblyTakeoffState = createFeatureSelector<AssemblyTakeoffState>(ASSEMBLY_TAKEOFF_FEATURE_KEY);
 
@@ -32,6 +33,18 @@ export const getPreviewTotalPrice = createSelector(
 export const getPreviewTotalLabor = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.previewTotalLabor
+);
+
+export const getSelectedStageHeader = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState): StageHeader | undefined => {
+    if (!state.selectedStageHeaderKey) return undefined;
+    for (const headers of Object.values(state.stageHeaders)) {
+      const found = headers.find((h: StageHeader) => h.headerKey === state.selectedStageHeaderKey);
+      if (found) return found;
+    }
+    return undefined;
+  }
 );
 
 export const getAssemblyCount = createSelector(
@@ -82,10 +95,7 @@ export const getSpecializedWiringItems = createSelector(getSpecializedItems, (it
   items.filter((item) => item.category === AssemblyCategory.SpecializedWiring)
 );
 
-export const getAssemblyKey = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.key
-);
+export const getAssemblyKey = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.key);
 
 export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
   var result =
@@ -97,4 +107,12 @@ export const getIsAssemblyDefinitionChanged = createSelector(getAssemblyTakeoffS
   return result;
 });
 
-export const getAssemblyCategory = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.assemblyCategory);
+export const getAssemblyCategory = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.assemblyCategory
+);
+
+export const getSelectedStageItem = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.selectedStageItem
+);

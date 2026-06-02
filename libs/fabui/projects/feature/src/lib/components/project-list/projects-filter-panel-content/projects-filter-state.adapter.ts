@@ -1,4 +1,5 @@
 import { ProjectsFilterState, ProjectsFilterValue } from '@hcworkspace/fabui/projects/model';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
 
 export interface ProjectsFilterDateRange {
@@ -6,7 +7,7 @@ export interface ProjectsFilterDateRange {
   dateTo: string | null;
 }
 
-type ProjectsFilterSectionId = 'status' | 'projectType' | 'assignedShop' | 'generalContractor';
+type ProjectsFilterSectionId = 'status' | 'projectType' | 'assignedShop' | 'generalContractor' | 'tags';
 
 type ProjectsFilterMappedStateKey =
   | 'selectedStatus'
@@ -27,6 +28,14 @@ const SECTION_MAPPINGS: ProjectsStateSectionMapping[] = [
   { sectionId: 'assignedShop', stateKey: 'selectedAssignedShop' },
   { sectionId: 'generalContractor', stateKey: 'selectedGeneralContractor' },
 ];
+
+function normalizeTags(values: string[] | undefined): string[] {
+  if (!values) {
+    return [];
+  }
+
+  return values.filter((value) => !!value && value !== 'all');
+}
 
 function toSelectionArray(value: string | string[] | undefined): string[] {
   if (!value || value === 'all') {
@@ -59,6 +68,7 @@ export function buildSelectionStateFromProjectsFilterState(state: ProjectsFilter
   SECTION_MAPPINGS.forEach(({ sectionId, stateKey }) => {
     selectionState[sectionId] = toSelectionArray(state[stateKey]);
   });
+  selectionState['tags'] = normalizeTags(state.selectedTags);
 
   return selectionState;
 }
@@ -101,6 +111,7 @@ export function buildProjectsFilterStateFromSelection(
   SECTION_MAPPINGS.forEach(({ sectionId, stateKey }) => {
     mappedState[stateKey] = toFilterValue(selectionState[sectionId]);
   });
+  nextState.selectedTags = normalizeTags(selectionState['tags']);
 
   const fromValue = dateRange.dateFrom ?? '';
   const toValue = dateRange.dateTo ?? '';

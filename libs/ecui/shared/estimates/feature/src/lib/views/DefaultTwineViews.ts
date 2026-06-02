@@ -1,14 +1,14 @@
 import { ViewInfo, ViewColumnInfo, ViewSortInfo, ViewConditionInfo, ViewInfoKeys, GroupMode, ViewInfoType } from "@hcworkspace/ecui/ui-common"
 import { ConditionCriteria, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { EstimateItem } from '../data/EstimateItem';
-import { CostItem } from '../data/CostItem';
-import { CostType } from '../data/CostType';
+import { EstimateItem } from '../data/estimate-item';
+import { CostItem } from '../data/cost-item';
+import { CostType } from '../data/cost-type';
 import { WbsItem } from '../data/WbsItem';
 import { WbsType } from '../data/WbsType';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageRowItem } from "../data/totalspagerowitem";
+import { TotalsPageRowItem } from "../data/totals-page-row-item";
 import { TypeId } from "../data/TypeId";
 import { TotalsPageItemCalculatedValue } from "../data/totalspageitem";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";

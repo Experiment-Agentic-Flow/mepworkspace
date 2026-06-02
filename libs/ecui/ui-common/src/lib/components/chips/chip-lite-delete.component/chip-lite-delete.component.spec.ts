@@ -10,6 +10,7 @@ import { ChipLiteDeleteComponent } from './chip-lite-delete.component';
 describe('ChipLiteDeleteComponent', () => {
   let component: ChipLiteDeleteComponent;
   let fixture: ComponentFixture<ChipLiteDeleteComponent>;
+  let deleteSpy: jest.SpyInstance;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
@@ -31,39 +32,58 @@ describe('ChipLiteDeleteComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ChipLiteDeleteComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    deleteSpy = jest.spyOn(component.delete, 'emit');
   });
 
-  describe('executeDelete', () => {
-    it('should emit delete event when executeDelete is called', () => {
-      const spy = jest.spyOn(component.delete, 'emit');
+  describe('default input values', () => {
+    it('should initialize with default input values when no inputs are provided', () => {
+      expect(component.isReadOnly).toBe(true);
+      expect(component.customized).toBe(false);
+      expect(component.isSvgIcon).toBe(true);
+      expect(component.focused).toBe(false);
+    });
+  });
+
+  describe('delete event emission', () => {
+    it('should emit delete event with no arguments when executeDelete is called', () => {
       component.executeDelete();
-      expect(spy).toHaveBeenCalled();
+      expect(deleteSpy).toHaveBeenCalledTimes(1);
+      expect(deleteSpy).toHaveBeenCalledWith();
+    });
+
+    it('should emit delete event with no arguments when isReadOnly is false and executeDelete is called', () => {
+      component.isReadOnly = false;
+      component.executeDelete();
+      expect(deleteSpy).toHaveBeenCalledTimes(1);
+      expect(deleteSpy).toHaveBeenCalledWith();
     });
   });
 
-  describe('onKeyUp', () => {
-    it('should emit delete event when Enter key is pressed', () => {
-      const spy = jest.spyOn(component.delete, 'emit');
-      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent,);
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+  describe('keyboard event handling', () => {
+    it('should emit delete event with no arguments when Enter key is pressed', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(deleteSpy).toHaveBeenCalledTimes(1);
+      expect(deleteSpy).toHaveBeenCalledWith();
     });
 
-    it('should emit delete event when Space key is pressed', () => {
-      const spy = jest.spyOn(component.delete, 'emit');
-      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,);
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+    it('should emit delete event with no arguments when Space key is pressed', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      expect(deleteSpy).toHaveBeenCalledTimes(1);
+      expect(deleteSpy).toHaveBeenCalledWith();
     });
 
-    it('should not emit delete event when a non-activation key is pressed', () => {
-      const spy = jest.spyOn(component.delete, 'emit');
-      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,);
-      fixture.detectChanges();
-      expect(spy).not.toHaveBeenCalled();
+    it('should not emit delete event when Tab key is pressed', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      expect(deleteSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit delete event when Escape key is pressed', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+      expect(deleteSpy).not.toHaveBeenCalled();
     });
   });
 

@@ -18,7 +18,11 @@ import { TagType } from '@hcworkspace/fabui/shared/tags/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
+import { Project } from '@hcworkspace/fabui/projects/model';
+
+import {
+  FabuiModusWcText,
+} from '@hcworkspace/fabui/shared/common/ui';
 
 type TagsFormGroup = FormGroup<{
   tag: FormControl<string>;
@@ -27,7 +31,7 @@ type TagsFormGroup = FormGroup<{
 @Component({
   selector: 'fabui-project-wizard-tags',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWcText],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -42,9 +46,9 @@ export class ProjectWizardTagsComponent {
   readonly maxTags = 5;
   readonly maxTagLength = 20;
 
-  readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
+  readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
 
-  readonly valueChange = output<Partial<ProjectWizardDraft>>();
+  readonly valueChange = output<Partial<Project>>();
   readonly validityChange = output<boolean>();
 
   private readonly formBuilder = inject(FormBuilder);
@@ -143,12 +147,12 @@ export class ProjectWizardTagsComponent {
     const current = this.tags();
     const exists = current.some((tag) => tag.toLowerCase() === value.toLowerCase());
     if (exists) {
-      this.form.controls.tag.setValue('', { emitEvent: false });
+      this.form.controls.tag.setValue('');
       this.tagQuery.set('');
       return;
     }
     this.tags.set([...current, value]);
-    this.form.controls.tag.setValue('', { emitEvent: false });
+    this.form.controls.tag.setValue('');
     this.tagQuery.set('');
   }
 
