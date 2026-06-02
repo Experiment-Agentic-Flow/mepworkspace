@@ -61,7 +61,7 @@ export const batchUpdateCablesFailure = createAction(
 
 export const batchUpdateProtectiveDevices = createAction(
   '[BulkEdit] Batch Update Protective Devices',
-  props<{ projectId: string; devices: DisplayableDeviceCombination[]; toBeAppliedState: DisplayableDeviceCombination }>()
+  props<{ projectId: string; devices: DisplayableDeviceCombination[]; toBeAppliedStates: DisplayableDeviceCombination[] }>()
 );
 export const batchUpdateProtectiveDevicesSuccess = createAction(
   '[BulkEdit] Batch Update Protective Devices Success',
