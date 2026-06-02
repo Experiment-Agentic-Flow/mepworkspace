@@ -109,3 +109,8 @@ export const deleteLoadedScheduleSuccess = createAction(
   '[AI Designations] Delete Loaded Schedule Success',
   props<{ listId: string }>()
 );
+
+export const deleteDesignationFromLoadedSchedule = createAction(
+  '[AI Designations] Delete Designation From Loaded Schedule',
+  props<{ assemblyId: string }>()
+);

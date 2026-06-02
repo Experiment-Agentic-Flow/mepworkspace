@@ -28,7 +28,7 @@ import { SchedulesFacade } from './schedules.facade';
 import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -53,7 +53,6 @@ export class SchedulesEffects {
     protected store: Store<SchedulesPartialState>,
     private estimatesApi: EstimatesApi,
     private schedulesFacade: SchedulesFacade,
-    private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -323,18 +322,17 @@ export class SchedulesEffects {
     )
   );
 
+  deleteAssemblySuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblySuccess),
+      map((action) => SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: action.assemblyId }))
+    )
+  );
+
   listDeletedSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementEvents.listDeletedSuccess),
-      map((action) => {
-        if (this.schedulesFacade.schedulesLoaded()) {
-          return SchedulesActions.deleteLoadedScheduleSuccess({ listId: action.listId });
-        }
-        const listCategories = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()
-              ? [['Estimating:Schedules'], ['Estimating:Designations']]
-              : [['Estimating:Schedules']];
-        return SchedulesActions.loadSchedules({ estimateId: this.estimatesApi.selectedEstimateId(), listCategories: listCategories });
-      })
+      map((action) => SchedulesActions.deleteLoadedScheduleSuccess({ listId: action.listId }))
     )
   );
 
