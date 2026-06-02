@@ -78,6 +78,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     selectedDevice: DisplayableDeviceCombination,
     selectedKeys: string[],
   } | null = null; 
+  private pendingRefreshSelectionKeys: string[] | null = null;
  
   private readonly yesNoLookup = [
     { value: true, text: 'Yes' },
@@ -132,7 +133,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showOcpd(),
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'ocpd'),
       }, 
       {
         dataField: 'ocpdEarthFaultSelectivity',
@@ -167,7 +168,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showRcd(),
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'rcd'),
       }, 
       {
         dataField: 'rcdEarthFaultSelectivity',
@@ -202,7 +203,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showAfdd(),
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'afdd'),
       }, 
       {
         dataField: 'afddEarthFaultSelectivity',
@@ -520,6 +521,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       this.preserveGridSelection(event.component, selectedKeys);
       return;
     }
+
+    if (this.pendingRefreshSelectionKeys) {
+      this.preserveGridSelection(event.component, this.pendingRefreshSelectionKeys);
+      this.pendingRefreshSelectionKeys = null;
+    }
+
     if (this.navigationService.isReturningWithCancel()) {
       this.preserveGridSelection(event.component, this.navigationService.bulkEditSelectedKeys);
     }
@@ -531,6 +538,31 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         component.selectRows(keys, false);
         this.selectedRowKeys.set(keys);
       }
+  }
+
+  private getProtectiveDeviceDisplayValue(
+    rowData: DisplayableDeviceCombination | null | undefined,
+    deviceField: 'ocpd' | 'rcd' | 'afdd',
+  ): string {
+    return getDeviceName(
+      rowData?.[deviceField] ?? null,
+      this.translocoService.translate('common.device.auto'),
+      this.getDeviceOptions(rowData, deviceField)?.calculatedNominalRating ?? null,
+    );
+  }
+
+  private getDeviceOptions(
+    rowData: DisplayableDeviceCombination | null | undefined,
+    deviceField: 'ocpd' | 'rcd' | 'afdd',
+  ) {
+    switch (deviceField) {
+      case 'ocpd':
+        return rowData?.ocpdOptions ?? null;
+      case 'rcd':
+        return rowData?.rcdOptions ?? null;
+      case 'afdd':
+        return rowData?.afddOptions ?? null;
+    }
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
@@ -576,7 +608,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.bulkEditFacade.batchApplyProtectiveDevices(projectId, proposedStates);
+    this.pendingRefreshSelectionKeys = [...this.selectedRowKeys()];
+    this.bulkEditFacade.batchApplyProtectiveDevices(projectId, proposedStates, this.bulkEditFilter ?? null);
   }
 
   private getDeviceEarthFaultSelectivityValue(

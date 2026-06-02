@@ -15,7 +15,7 @@ import { ApplyResponseForMultipleCables, DisplayableViewLoad } from './bulkedit.
 describe('BulkEditEffects', () => {
   let actions: Observable<Action>;
   let effects: BulkEditEffects;
-  let bulkEditServiceMock: jest.Mocked<Pick<BulkEditService, 'batchApplyProtectiveDevices'>>;
+  let bulkEditServiceMock: jest.Mocked<Pick<BulkEditService, 'batchApplyProtectiveDevices' | 'getBulkLoads'>>;
   let webViewServiceMock: jest.Mocked<Pick<WebViewService, 'postMessage'>>;
   let subscription: Subscription;
 
@@ -35,6 +35,7 @@ describe('BulkEditEffects', () => {
 
     bulkEditServiceMock = {
       batchApplyProtectiveDevices: jest.fn(),
+      getBulkLoads: jest.fn(),
     };
 
     webViewServiceMock = {
@@ -149,6 +150,7 @@ describe('BulkEditEffects', () => {
 
   describe('batchApplyProtectiveDevices$', () => {
     const projectId = 'proj-1';
+    const filter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
     const proposedStates: DisplayableDeviceCombination[] = [
       { ownerId: 'owner-1', locationId: 'loc-1', ocpd: null, rcd: null, afdd: null },
     ];
@@ -157,10 +159,12 @@ describe('BulkEditEffects', () => {
       // Arrange
       const response = createApplyResponse({ updatedProtectiveDeviceIds: ['id-1'] });
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(cold('-b|', { b: response }));
-      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }) });
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter }) });
 
       // Act & Assert
-      const expected = hot('--b-', { b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }) });
+      const expected = hot('--b-', {
+        b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId, filter, response }),
+      });
       expect(effects.batchApplyProtectiveDevices$).toBeObservable(expected);
     });
 
@@ -168,7 +172,7 @@ describe('BulkEditEffects', () => {
       // Arrange
       const error = new Error('Network error');
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(cold('-#|', {}, error));
-      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }) });
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter }) });
 
       // Act & Assert
       const expected = hot('--b-', { b: BulkEditActions.batchApplyProtectiveDevicesFailure({ error }) });
@@ -179,12 +183,14 @@ describe('BulkEditEffects', () => {
       // Arrange
       const response = createApplyResponse();
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(cold('--b|', { b: response }));
-      const applyAction = BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates });
+      const applyAction = BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter });
       // Emit two actions before the first service call completes
       actions = hot('-aa-', { a: applyAction });
 
       // Act & Assert — only one success emitted (second action was ignored)
-      const expected = hot('---b-', { b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }) });
+      const expected = hot('---b-', {
+        b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId, filter, response }),
+      });
       expect(effects.batchApplyProtectiveDevices$).toBeObservable(expected);
     });
 
@@ -193,7 +199,7 @@ describe('BulkEditEffects', () => {
       // Arrange
       const response = createApplyResponse();
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(of(response));
-      actions = of(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
+      actions = of(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter }));
 
       // Act
       await firstValueFrom(effects.batchApplyProtectiveDevices$);
@@ -206,12 +212,17 @@ describe('BulkEditEffects', () => {
   
 
   describe('batchApplyProtectiveDevicesSuccess$', () => {
-    it('should dispatch emitProtectiveDeviceTriggeredEvents with eventIds from the apply response', () => {
+    it('should dispatch emitProtectiveDeviceTriggeredEvents and reload protective devices from the apply response', () => {
+      const projectId = 'proj-1';
+      const filter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
       const response = createApplyResponse({ eventIds: ['evt-1', 'evt-2'] });
-      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }) });
+      actions = hot('-a-', {
+        a: BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId, filter, response }),
+      });
 
-      const expected = hot('-b-', {
+      const expected = hot('-(bc)-', {
         b: BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: response.eventIds }),
+        c: BulkEditActions.getBulkProtectiveDevices({ projectId, filter }),
       });
 
       expect(effects.batchApplyProtectiveDevicesSuccess$).toBeObservable(expected);
@@ -254,7 +265,7 @@ describe('BulkEditEffects', () => {
 
       actions = hot('a', { a: action });
       const response = cold('-b|', { b: loads });
-      jest.spyOn(bulkEditService, 'getBulkLoads').mockReturnValue(response);
+      bulkEditServiceMock.getBulkLoads.mockReturnValue(response);
 
       // Assert
       expect(effects.getBulkLoads$).toBeObservable(cold('-b', { b: outcome }));
@@ -268,7 +279,7 @@ describe('BulkEditEffects', () => {
 
       actions = hot('a', { a: action });
       const response = cold('-#|', {}, error);
-      jest.spyOn(bulkEditService, 'getBulkLoads').mockReturnValue(response);
+      bulkEditServiceMock.getBulkLoads.mockReturnValue(response);
 
       // Assert
       expect(effects.getBulkLoads$).toBeObservable(cold('-b', { b: outcome }));
