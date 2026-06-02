@@ -165,17 +165,10 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       body,
     });
 
-    return next
-      .handle(postRequest)
-      .pipe(map((event) => this.transformResponse(event, isGrouped, groupDepth, isBomGrouped)));
+    return next.handle(postRequest).pipe(map((event) => this.transformResponse(event, isGrouped, isBomGrouped)));
   }
 
-  private transformResponse(
-    event: HttpEvent<unknown>,
-    isGrouped: boolean,
-    groupDepth: number,
-    isBomGrouped: boolean
-  ): HttpEvent<unknown> {
+  private transformResponse(event: HttpEvent<unknown>, isGrouped: boolean, isBomGrouped: boolean): HttpEvent<unknown> {
     if (!(event instanceof HttpResponse)) return event;
 
     const body = event.body as any;
