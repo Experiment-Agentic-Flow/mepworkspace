@@ -139,9 +139,8 @@ export class BulkEditLoadComponent implements OnInit {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'never', 
+      showScrollbar: 'never',
     },
-    height: '100%',
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
     onRowClick: (event: any) => this.onRowClick(event),
     onEditingStart: (event: any) => this.onEditingStart(event),
@@ -374,6 +373,7 @@ export class BulkEditLoadComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    
     const projectId = this.projectId;
     if (projectId && !this.filterProvider.shouldWaitForFilter) {
       this.loadBulkLoads();
