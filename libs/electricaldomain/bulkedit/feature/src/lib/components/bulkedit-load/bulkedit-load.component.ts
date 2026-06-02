@@ -386,23 +386,21 @@ export class BulkEditLoadComponent implements OnInit {
   readonly gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
     const allColumns = [...this.baseGridOptions.columns, ...extraCols];
-    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
-    return {
+        return {
       ...this.baseGridOptions,
       columns: allColumns,
-      width: totalWidth,
     };
   });
 
   constructor() {
     this.filterProvider.requestFilter('load');
-
+  
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
+    this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && filter !== undefined) {
-        this.loadBulkLoads();
-      }
+    if (this.projectId && this.filterProvider.shouldWaitForFilter && filter !== undefined && !this.isWaitingForFilterSignal()) {
+         this.loadBulkLoads();
+     }
     });
 
   }

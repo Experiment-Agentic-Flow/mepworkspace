@@ -288,7 +288,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    console.log("BulkEditProtectiveDeviceComponent - constructor called with projectId: ", this.projectId); 
     this.filterProvider.requestFilter('pd');
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
@@ -326,9 +325,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
   }
   ngOnInit(): void {
-    console.log("BulkEditProtectiveDeviceComponent - ngOnInit called with projectId: ", this.projectId);
     const projectId = this.projectId;
-    if (projectId && this.navigationService.shouldLoadFresh()) {
+    if (projectId && this.navigationService.shouldLoadFresh() && !this.filterProvider.shouldWaitForFilter) {
       this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);
     }
 

@@ -82,7 +82,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
      * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
      * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
      */
-    this.filterProvider.requestFilter("cable");
+    this.filterProvider.requestFilter("cable");    
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as string[] | undefined;
       // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit). 
@@ -887,11 +887,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
     const allColumns = [...this.baseGridOptions.columns, ...extraCols];
-    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
+    //const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
     return {
       ...this.baseGridOptions,
       columns: allColumns,
-      width: totalWidth,
+      //width: totalWidth,
     };
   });
 
@@ -901,6 +901,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 
     // If shouldWaitForFilter is true, we should wait for the filter signal before calling the API, which is handled in the filter$ subscription in the constructor.
     if (projectId && !this.filterProvider.shouldWaitForFilter) {
+      console.log('Calling Get Bulk Cables from ngOnInit:');
       this.bulkEditFacade.getBulkCables(projectId);
     }
 

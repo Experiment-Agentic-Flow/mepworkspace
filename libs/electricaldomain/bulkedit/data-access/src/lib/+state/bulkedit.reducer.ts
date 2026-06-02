@@ -102,6 +102,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyingProtectiveDevices: false,
   batchApplyErrorProtectiveDevices: null,
   batchApplyResponseProtectiveDevices: null,
+  waitForFilter: false,
+  waitForExtraInfo: false,
 });
 
 const reducer = createReducer(
