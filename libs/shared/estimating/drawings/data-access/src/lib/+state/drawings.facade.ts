@@ -108,6 +108,8 @@ export class DrawingsFacade {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
 
+  readonly isTextSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
+
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
@@ -195,7 +197,8 @@ export class DrawingsFacade {
       estimateId: string,
       autoRenameDrawings: boolean,
       autoRenamePrefix?: string,
-      autoRenameSuffix?: string
+      autoRenameSuffix?: string,
+      storeFileTextData?: boolean
     }
   ) {
     this.store.dispatch(resetDrawingsConverted());
@@ -231,6 +234,7 @@ export class DrawingsFacade {
         runTitleBlockExtraction: options.autoRenameDrawings,
         autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
         autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
+        storeFileTextData: options.storeFileTextData,
       });
     });
   }
