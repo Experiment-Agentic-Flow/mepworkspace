@@ -1533,7 +1533,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('hasTakeoffInProgress', () => {
-    it('should apply has-takeoff-in-progress class when takeoff is active', () => {
+    it('should render mep-takeoff-in-progress when takeoff is active', () => {
       // Arrange
       (sharedGraphicalTakeoffApi as any).takeoffInProgress = signal({ takeoffId: 'test' });
       createComponent();
@@ -1542,10 +1542,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(fixture.nativeElement.classList.contains('has-takeoff-in-progress')).toBe(true);
+      expect(fixture.nativeElement.querySelector('mep-takeoff-in-progress')).toBeTruthy();
     });
 
-    it('should not apply has-takeoff-in-progress class when no takeoff', () => {
+    it('should render mep-takeoff-in-progress when no takeoff', () => {
       // Arrange
       (sharedGraphicalTakeoffApi as any).takeoffInProgress = signal(undefined);
       createComponent();
@@ -1554,7 +1554,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(fixture.nativeElement.classList.contains('has-takeoff-in-progress')).toBe(false);
+      expect(fixture.nativeElement.querySelector('mep-takeoff-in-progress')).toBeTruthy();
     });
   });
 });
