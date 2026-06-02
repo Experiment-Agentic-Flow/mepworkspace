@@ -19,11 +19,15 @@ import { FeatureFlags } from '../../flags';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api'; 
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+
 
 @Injectable()
 export class LoginOrchestrationEffects {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly userProfileConfigService = inject(UserProfileConfigService);
+  private readonly sku = inject(LOGIN_ORCHESTRATION_SKU);
+  private readonly subscriptionIdSKU$ = of(this.sku);
 
   readonly isNewUserProfileFFEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_ProfilePanelUpdate);
   readonly isNewUserProfileEnabled = this.userProfileConfigService.isNewUserProfileEnabled;
@@ -133,7 +137,7 @@ export class LoginOrchestrationEffects {
           toObservable(this.customerApi.customer),
           this.applicationSettingsApi.applicationSettings$,
           this.licenseApi.license$,
-this.stateService.subscriptionIdSKU$
+          this.subscriptionIdSKU$
         ),
         map(([_, sessionToken, customer, companySettings, license, subscriptionIdSKU]) => {
           const userFields = new GainsightUser();

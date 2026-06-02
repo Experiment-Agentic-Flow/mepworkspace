@@ -229,6 +229,8 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -380,6 +382,10 @@ const providers: EnvironmentProviders | Provider = [
   {
     provide: NAVIGATION_STATE_SERVICE,
     useExisting: NavigationStateService,
+  },
+  { 
+    provide: LOGIN_ORCHESTRATION_SKU, 
+    useValue: 'estimationmepSku' 
   },
   {
     provide: EstimatesConfig,
