@@ -21,6 +21,16 @@ export interface BulkEditEntity {
   name: string;
 }
 
+export type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
+
+export type EarthFaultSelectivityRowData = Pick<
+  DisplayableDeviceCombination,
+  'ownerId' | 'hasRcd' | 'ocpd' | 'rcd' | 'ocpdOptions' | 'rcdOptions'
+>;
+
+export type RcdSelectionRowData = Pick<DisplayableDeviceCombination, 'hasRcd'>;
+
+
 export type BulkEditFilterOperation =
   | '='
   | '<>'
