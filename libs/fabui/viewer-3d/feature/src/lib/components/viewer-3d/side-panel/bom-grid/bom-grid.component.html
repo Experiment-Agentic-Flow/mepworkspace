@@ -87,6 +87,17 @@
       <!-- Summary -->
       @if (false) {
         <dxo-data-grid-summary>
+          <dxi-data-grid-group-item
+            column="quantity"
+            summaryType="sum"
+            [showInGroupFooter]="false"
+            [alignByColumn]="true"
+            [showInColumn]="'quantity'"
+            [customizeText]="formatGroupQuantity"
+          ></dxi-data-grid-group-item>
+        </dxo-data-grid-summary>
+      } @else {
+        <dxo-data-grid-summary>
           <!-- Visual-only: show selected-items count in PART ID total cell for count-option visibility -->
           <!-- <dxi-data-grid-total-item
           column="partId"
