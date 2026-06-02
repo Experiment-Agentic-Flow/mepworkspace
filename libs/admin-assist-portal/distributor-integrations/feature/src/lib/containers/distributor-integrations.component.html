@@ -1,3 +1,40 @@
-<div class="page-container">
-  <h1>Welcome to Distributor Integrations Page!</h1>
+<div class="page-container" *transloco="let t; read: 'distributorIntegrations'">
+  <div class="header-container">
+    <div class="flex-column">
+      <span id="title" class="title">{{ t('title') }}</span>
+      <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
+    </div>
+
+    <modus-wc-card layout="vertical" padding="normal">
+      <div class="card-container">
+        <div class="flex-space-between">
+          <div class="flex-row">
+            <span id="searchBy" class="card-title">{{ t('searchBy') }}</span>
+
+            <modus-wc-button-group variant="borderless" color="primary" orientation="horizontal" selection-type="single"></modus-wc-button-group>
+          </div>
+
+          <modus-wc-button color="tertiary" variant="outlined" size="md"><modus-wc-icon name="export"></modus-wc-icon>{{ t('export') }}</modus-wc-button>
+        </div>
+
+        <div class="filters-container">
+          <div class="flex-column">
+            <modus-wc-text-input
+              input-id="searchCriteria"
+              [placeholder]="t('searchByNameOrId')"
+              bordered="true"
+              inputmode="text"
+              size="md"
+              type="text">
+                <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+            </modus-wc-text-input>
+
+            <span class="info-message">0 {{ t('integrationsMatching') }}</span>
+          </div>
+
+          <modus-wc-button color="primary" shape="rectangle" size="md" type="button" variant="filled">Click me</modus-wc-button>
+        </div>
+      </div>
+    </modus-wc-card>
+  </div>
 </div>

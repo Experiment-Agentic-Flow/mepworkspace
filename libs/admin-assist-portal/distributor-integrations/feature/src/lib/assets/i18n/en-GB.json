@@ -1,1 +1,13 @@
-﻿{}
+﻿{
+  "title": "Distributor Integrations in Progress",
+  "subtitle": "Track and manage distributor onboarding across all stages",
+  "searchBy": "Search by Distributor",
+  "active": "Active",
+  "inactive": "Inactive",
+  "all": "All",
+  "searchByNameOrId": "Search by Name or ID",
+  "filters": "Filters",
+  "integrationsMatching": "{{count}} integrations match filter/search criteria",
+  "export": "Export Report",
+  "infoMessage": "No integrations in progress. To start a new one, find your distributor on the Search Distributors page and select “Start Integration” from the Actions menu."
+}
