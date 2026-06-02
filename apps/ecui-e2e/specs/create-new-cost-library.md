@@ -23,15 +23,17 @@ authenticated account. Users can:
 1. Navigate to `/libraries` and wait for the page to fully render.
 2. Click the **Add Cost Library** button.
 3. In the name field, enter `Automation Cl <timestamp>` (where `<timestamp>` is generated via `Date.now()` to ensure uniqueness per run).
-4. Submit/confirm the creation of the new cost library.
-5. Click the **Settings** button for the newly created cost library.
-6. **Assert:** The name displayed in the settings matches `Automation Cl <timestamp>` (the exact name entered in step 3).
-7. **Assert:** The page breadcrumb displays the name `Automation Cl <timestamp>`.
-8. Navigate back to `/libraries`.
-9. **Assert:** A card with the name `Automation Cl <timestamp>` is visible in the libraries list.
+4. Click the **Create** button (exact label match) to confirm creation.
+5. Wait for navigation to the detail page at `/libraries/costs/<uuid>` and verify the URL contains a valid UUID for the new library.
+6. Wait for any loading spinner to clear, then click the **Settings** tab.
+7. **Assert:** The name displayed in the header matches `Automation Cl <timestamp>` (the exact name entered in step 3).
+8. **Assert:** The page breadcrumb displays the name `Automation Cl <timestamp>`.
+9. Navigate back to `/libraries`.
+10. **Assert:** A card with the name `Automation Cl <timestamp>` is visible in the libraries list.
 
 **Expected outcomes**
 
-- After creation, the settings page shows the correct cost library name.
+- After creation, the app navigates to a detail URL containing a valid UUID for the new library.
+- The settings page header shows the correct cost library name.
 - The breadcrumb reflects the newly created cost library name.
 - The libraries list (`/libraries`) contains a card with the matching name.
