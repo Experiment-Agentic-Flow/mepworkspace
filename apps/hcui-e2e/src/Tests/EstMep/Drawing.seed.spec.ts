@@ -1,0 +1,505 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+/**
+ * @file Drawing.seed.spec.ts
+ *
+ * **One-time-per-environment** API seed for the Graphical Takeoff
+ * foundation (HON-38503). Creates the "drawing template" estimate that
+ * every graphical takeoff scenario clones from via
+ * `sharedDrawingTakeoffEstimate` in `Fixtures/index.ts`.
+ *
+ * Not part of normal Playwright runs
+ * ----------------------------------
+ * This spec is tagged `@seed` and skipped by default. Run it explicitly:
+ *
+ *     npx playwright test src/Tests/EstMep/Drawing.seed.spec.ts --grep @seed
+ *
+ * After it completes successfully, the **TEMPLATE IDS section of the
+ * console output** carries the values you must paste into the active
+ * environment JSON's `DrawingTemplateEstimateId` and
+ * `DrawingTemplateProjectId` fields. Once those land in env config,
+ * downstream graphical takeoff specs run against COPIES of this
+ * template — fast, deterministic, and free of the upload + convert
+ * cost.
+ *
+ * What the seed creates
+ * ---------------------
+ *   1. Trimble Connect project (sized for a single estimate).
+ *   2. Estimate inside that project (region/industry from the test
+ *      user's application settings, same pattern as
+ *      `sharedTakeoffEstimate`).
+ *   3. LayersTree for the new estimate so the takeoff route resolver
+ *      doesn't 404 if a future test ever opens the template directly.
+ *   4. Drawing (uploaded as a PDF, converted to SVG + PNG by the
+ *      Trimble Conversion service, calibrated with a deterministic
+ *      Imperial scale).
+ *
+ * What the seed deliberately does NOT do
+ * --------------------------------------
+ *   - It does **not** persist the resulting ids back into the env JSON
+ *     automatically. The env JSON is committed source code; writing to
+ *     it from a test would couple test execution to a source-control
+ *     mutation. The operator copies the logged ids into env config by
+ *     hand — same as the manual one-time setup for `*ApiBaseUrl`
+ *     values.
+ *   - It does **not** delete an existing template if one already exists
+ *     in env config. If `DrawingTemplateEstimateId` is already set and
+ *     the GET succeeds, the seed exits early without creating a
+ *     duplicate. To rotate the template, delete the existing template
+ *     via the UI or API first, clear the env JSON fields, then re-run.
+ *
+ * PDF asset
+ * ---------
+ * Reads `src/Assets/drawings/foundation-grid.pdf`. The PDF is not
+ * tracked in git — drop a valid PDF there before running the seed.
+ * See `src/Assets/drawings/README.md` for full requirements.
+ *
+ * Why a separate seed spec instead of a CLI script
+ * ------------------------------------------------
+ * The seed needs the same authenticated context, prod-host guard, and
+ * platform-services URL resolution every other test uses. Running it
+ * as a `.spec.ts` reuses the existing `loggedInContext` +
+ * `estimatesApi` + worker-fixture machinery without re-implementing
+ * any of it. The `@seed` tag keeps it out of normal CI runs so the
+ * cost is only paid when the operator deliberately invokes it.
+ */
+
+import * as fs from "fs";
+import * as path from "path";
+import { randomUUID } from "crypto";
+
+import { test } from "../../Fixtures/index";
+import { Drawings } from "../../APIs/Drawings/Drawings";
+import {
+  DRAWING_STATUS_COMPLETE,
+  NOT_SET_SCALE_ID,
+  SCALE_TYPE_IMPERIAL,
+} from "../../Core/Configuration/types";
+import { AUTH_FILE } from "../../Auth/constants";
+import {
+  extractBearerToken,
+  readConnectLicenseId,
+  readUserApplicationSettings,
+} from "../../Auth/token-helper";
+
+/**
+ * Path the seed reads the placeholder PDF from. The file is intentionally
+ * NOT in git (see `Assets/drawings/README.md`); the seed fails fast with
+ * a remediation pointer if it's missing.
+ */
+const PDF_ASSET_PATH = path.resolve(
+  process.cwd(),
+  "src",
+  "Assets",
+  "drawings",
+  "foundation-grid.pdf"
+);
+
+/**
+ * Filename used by the seed for the uploaded asset. Stored verbatim in
+ * the drawing record (`originalFileName`) so a developer can recognise
+ * the seed's drawing in the All Estimates grid.
+ */
+const SEED_DRAWING_FILENAME = "foundation-grid.pdf";
+
+/**
+ * Imperial "1 inch on screen represents 10 feet in the drawing" scale.
+ * Chosen deterministically so downstream test math is obvious: a
+ * 100-pixel canvas line corresponds to 1000 ft of run. The actual
+ * geometry doesn't matter for the smoke test — it just needs to be
+ * NON-`NoScale` so the canvas-to-realworld translation in the
+ * `DrawingsViewPage` POM has something to anchor against.
+ */
+const SEED_SCALE = {
+  name: "FoundationTestScale-1in-eq-10ft",
+  scaleType: SCALE_TYPE_IMPERIAL,
+  screenLength: 1,
+  screenUnitType: "Inches",
+  screenUoM: {
+    id: "uom-inches",
+    name: "Inches",
+    abbreviation: "In",
+    isMetric: false,
+  },
+  drawingLength: 10,
+  drawingUnitType: "Feet",
+  drawingUoM: {
+    id: "uom-feet",
+    name: "Feet",
+    abbreviation: "ft",
+    isMetric: false,
+  },
+  category: "Imperial",
+} as const;
+
+/**
+ * Best-effort JWT payload decoder. The conversion service writes the
+ * `userId` field into its job-tracking row; we extract the Cognito
+ * `sub` claim from the access token because the product code does the
+ * same thing (`AuthenticateApi.userId$` resolves to the `sub` claim).
+ *
+ * NOT a security boundary — we never verify the signature here, this
+ * is purely a one-way read of a token we already trust the auth fixture
+ * to have validated.
+ */
+function decodeJwtSub(token: string): string {
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error(
+      `[Drawing.seed] Expected a 3-part JWT, got ${parts.length} parts. ` +
+        `The seed needs to extract the "sub" claim for the conversion ` +
+        `service's userId field. Inspect the storageState if this trips.`
+    );
+  }
+  const payloadBase64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+  const padded = payloadBase64 + "=".repeat((4 - (payloadBase64.length % 4)) % 4);
+  const json = Buffer.from(padded, "base64").toString("utf-8");
+  const parsed = JSON.parse(json) as { sub?: unknown };
+  if (typeof parsed.sub !== "string" || parsed.sub.length === 0) {
+    throw new Error(
+      `[Drawing.seed] JWT payload had no "sub" claim. The conversion ` +
+        `service requires a non-empty userId.`
+    );
+  }
+  return parsed.sub;
+}
+
+test.describe("@seed Drawing template seed", () => {
+  // The seed walks ten API calls in sequence with a 5-minute polling
+  // budget on the convert-complete step. 600 s gives 60 s headroom.
+  test.setTimeout(600_000);
+
+  test("creates the drawing template estimate", async ({
+    projectsApi,
+    estimatesApi,
+    envConfig,
+  }) => {
+    // -------------------------------------------------------------------------
+    // Idempotency guard: if the env config already points at a usable
+    // template, log the existing ids and exit. The operator can rotate
+    // the template by clearing those fields first.
+    // -------------------------------------------------------------------------
+    if (
+      envConfig.drawingTemplateEstimateId &&
+      envConfig.drawingTemplateProjectId
+    ) {
+      try {
+        const existing = await estimatesApi.getEstimate(
+          envConfig.drawingTemplateEstimateId
+        );
+        console.log(
+          `\n[Drawing.seed] Template already configured and reachable.\n` +
+            `  drawingTemplateEstimateId = "${envConfig.drawingTemplateEstimateId}"\n` +
+            `  drawingTemplateProjectId  = "${envConfig.drawingTemplateProjectId}"\n` +
+            `  existing estimate name    = "${existing.name}"\n` +
+            `  To rotate the template, delete the existing template ` +
+            `via the UI/API, clear the two env-JSON fields, and re-run ` +
+            `this seed.\n`
+        );
+        return;
+      } catch (e) {
+        console.warn(
+          `[Drawing.seed] Env config carries drawingTemplateEstimateId="${envConfig.drawingTemplateEstimateId}" ` +
+            `but GET /estimate/${envConfig.drawingTemplateEstimateId} failed (` +
+            `${e instanceof Error ? e.message : String(e)}). ` +
+            `Falling through to provision a fresh template.`
+        );
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Pre-flight: PDF asset must exist.
+    // -------------------------------------------------------------------------
+    if (!fs.existsSync(PDF_ASSET_PATH)) {
+      throw new Error(
+        `[Drawing.seed] PDF asset not found at "${PDF_ASSET_PATH}".\n` +
+          `Drop a valid single-page PDF at that path (any content; the ` +
+          `downstream tests do not inspect the PDF's visuals) and re-run.\n` +
+          `See apps/hcui-e2e/src/Assets/drawings/README.md for the full ` +
+          `requirement spec.`
+      );
+    }
+    const pdfBytes = fs.readFileSync(PDF_ASSET_PATH);
+    if (pdfBytes.length < 100) {
+      throw new Error(
+        `[Drawing.seed] PDF asset at "${PDF_ASSET_PATH}" is suspiciously ` +
+          `small (${pdfBytes.length} bytes). Real PDFs are at least a few KB. ` +
+          `Replace the placeholder with a valid PDF before re-running.`
+      );
+    }
+
+    const token = extractBearerToken(AUTH_FILE);
+    const licenseId = readConnectLicenseId(AUTH_FILE);
+    const userSettings = readUserApplicationSettings(AUTH_FILE);
+    const userId = decodeJwtSub(token);
+
+    // Reuse the same platform-services host the estimatesApi fixture
+    // resolved against. The Drawings client lives on the same host.
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    if (!apiBaseUrl) {
+      throw new Error(
+        `[Drawing.seed] No API base URL resolvable from envConfig. Set ` +
+          `EstimatesApiBaseUrl in the active environment JSON.`
+      );
+    }
+
+    // The `estimatesApi` fixture exposes its own request context; we
+    // need the same one here because creating a fresh APIRequestContext
+    // would race the storageState read inside the worker. Build a
+    // Drawings client against the same path-prefix base.
+    //
+    // Implementation note: Playwright fixtures don't surface the
+    // internal APIRequestContext to test code, but we DO have access
+    // to `estimatesApi.request` indirectly because the Drawings
+    // client is structurally compatible — both wrap the same
+    // APIRequestContext + token + base URL pattern. To stay decoupled
+    // from internal fields of the Estimates client, we build a fresh
+    // APIRequestContext here. Playwright disposes test-level fixtures
+    // before workers exit, so a per-test context is correct lifetime.
+    const { request: apiRequest } = await import("@playwright/test");
+    const ctx = await apiRequest.newContext();
+    const drawingsApi = new Drawings(ctx, token, apiBaseUrl);
+
+    const runId = `${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 6)}`;
+    const projectName = `E2E-GraphicalTakeoffTemplate-${runId}`;
+    const estimateName = projectName;
+    const today = new Date();
+    const dueDate = new Date(today);
+    dueDate.setFullYear(dueDate.getFullYear() + 1);
+    const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${envConfig.environment}`;
+
+    let projectId: string | undefined;
+    let estimateId: string | undefined;
+    let drawingId: string | undefined;
+    let scaleId: string | undefined;
+
+    try {
+      // -----------------------------------------------------------------------
+      // Step 1: Create the Connect project (so the test user owns it).
+      // -----------------------------------------------------------------------
+      const createdProject = await projectsApi.createProject({
+        id: null,
+        name: projectName,
+        description:
+          "Drawing-template project for graphical takeoff tests — created by Drawing.seed.spec.ts. Safe to delete.",
+        startDate: today.toISOString(),
+        endDate: dueDate.toISOString(),
+        licenseId,
+      });
+      if (!createdProject.id) {
+        throw new Error(
+          `[Drawing.seed] projectsApi.createProject succeeded but returned no id.`
+        );
+      }
+      projectId = createdProject.id;
+      console.log(`[Drawing.seed] step 1/7 — created project ${projectId}`);
+
+      // -----------------------------------------------------------------------
+      // Step 2: Create the estimate inside the project.
+      // -----------------------------------------------------------------------
+      const estimate = await estimatesApi.createEstimate({
+        transactionId: randomUUID(),
+        isNewProject: false,
+        correlationId: randomUUID(),
+        customerForestId,
+        projectId,
+        newEstimate: {
+          name: estimateName,
+          estimateid: "",
+          estimatorName: "Playwright",
+          industry: userSettings.industry,
+          region: userSettings.region,
+          laborUnits: "Trimble Labor",
+          availableLaborUnits: ["Trimble Labor"],
+          mcaaLaborChosen: false,
+          currency: "USD",
+          status: "Draft",
+          measurementSystem: "US customary units (feet, inches)",
+          dueDate: null,
+          version: 2,
+          isDeleted: false,
+          isModelBased: false,
+          contentLanguage: "en",
+          physicalDrawings: [],
+          projectName,
+        },
+        projectName,
+        trimbleConnectLicenseId: licenseId,
+        options: { bidBreakdownsFeatureFlag: false },
+      });
+      if (!estimate?.id) {
+        throw new Error(
+          `[Drawing.seed] estimatesApi.createEstimate succeeded but returned no id. ` +
+            `Payload: ${JSON.stringify(estimate)}`
+        );
+      }
+      estimateId = estimate.id;
+      console.log(`[Drawing.seed] step 2/7 — created estimate ${estimateId}`);
+
+      // -----------------------------------------------------------------------
+      // Step 3: Reserve the upload slot and stream the PDF blob up.
+      //
+      // The backend allocates the drawingId BEFORE the blob is uploaded
+      // (the drawing record is created in `PendingUpload` state by the
+      // GET /convert/upload call). saveDocumentToConvert + beginConversion
+      // then transition it through the conversion pipeline.
+      // -----------------------------------------------------------------------
+      const [uploadEntry] = await drawingsApi.getNewUploads(1);
+      drawingId = uploadEntry.drawingId;
+      await drawingsApi.putBlobToPresignedUrl(uploadEntry.uploadUrl, pdfBytes);
+      console.log(
+        `[Drawing.seed] step 3/7 — uploaded PDF (${pdfBytes.length} bytes) ` +
+          `to drawingId=${drawingId}`
+      );
+
+      // -----------------------------------------------------------------------
+      // Step 4: Register the DocumentToConvert against the estimate.
+      // The product code dispatches `runScaleDetectionOption = No` (`0`)
+      // unless the AI-scales feature flag is on; the seed forces No so
+      // the post-conversion scale state is deterministic and we always
+      // apply our own calibrated scale in step 6.
+      // -----------------------------------------------------------------------
+      await drawingsApi.saveDocumentToConvert({
+        documentId: drawingId,
+        estimateId,
+        scaleId: NOT_SET_SCALE_ID,
+        connectFileId: "",
+        runScaleDetectionOption: 0,
+        runTitleBlockExtraction: false,
+      });
+      console.log(`[Drawing.seed] step 4/7 — registered DocumentToConvert`);
+
+      // -----------------------------------------------------------------------
+      // Step 5: Kick off the conversion job + poll until complete.
+      // -----------------------------------------------------------------------
+      const fileNameWithoutExt = SEED_DRAWING_FILENAME.replace(/\.[^.]+$/, "");
+      const fileExt = SEED_DRAWING_FILENAME.replace(/.*\.([^.]+)$/, "$1");
+      await drawingsApi.beginConversion({
+        drawingId,
+        jobId: estimateId,
+        incomingFormat: fileExt,
+        fileName: fileNameWithoutExt,
+        outputFormat: "svg;png",
+        dpi: 150,
+        userId,
+        supportsPageReviews: false,
+      });
+      console.log(
+        `[Drawing.seed] step 5/7 — convert/begin dispatched, polling ` +
+          `for status=Complete (deadline 5 min)...`
+      );
+      const ready = await drawingsApi.pollUntilDrawingReady(
+        estimateId,
+        drawingId,
+        300_000,
+        3_000
+      );
+      if (ready.status !== DRAWING_STATUS_COMPLETE) {
+        throw new Error(
+          `[Drawing.seed] Drawing reached the polling deadline but status ` +
+            `is ${ready.status} (expected ${DRAWING_STATUS_COMPLETE}). ` +
+            `The conversion service may have errored — check the ` +
+            `Trimble Conversion logs for drawingId=${drawingId}.`
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // Step 6: Create the calibrated scale + apply it to the drawing.
+      // -----------------------------------------------------------------------
+      const scale = await drawingsApi.createScale({ ...SEED_SCALE });
+      scaleId = scale.id;
+      await drawingsApi.patchDrawingScale(drawingId, scale);
+      console.log(
+        `[Drawing.seed] step 6/7 — created scale ${scaleId} (` +
+          `1 ${SEED_SCALE.screenUoM.abbreviation} = ${SEED_SCALE.drawingLength} ${SEED_SCALE.drawingUoM.abbreviation}) ` +
+          `and applied to drawing ${drawingId}.`
+      );
+
+      // -----------------------------------------------------------------------
+      // Step 7: Verify the final state with one more list call. Confirms
+      // the projection actually reflects the applied scale before the
+      // seed exits.
+      // -----------------------------------------------------------------------
+      const finalDrawings = await drawingsApi.listDrawingsForEstimate(estimateId);
+      const finalDrawing = finalDrawings.find((d) => d.id === drawingId);
+      if (!finalDrawing) {
+        throw new Error(
+          `[Drawing.seed] Drawing ${drawingId} disappeared from the list ` +
+            `after scale was applied. Aborting before logging template ids.`
+        );
+      }
+      if (!finalDrawing.scaleId || finalDrawing.scaleId === NOT_SET_SCALE_ID) {
+        throw new Error(
+          `[Drawing.seed] Drawing ${drawingId} still has scaleId="${finalDrawing.scaleId}" ` +
+            `after patchDrawingScale succeeded. The PATCH may have raced ` +
+            `the projection — try a manual GET /drawing/list to inspect.`
+        );
+      }
+      console.log(`[Drawing.seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
+
+      // -----------------------------------------------------------------------
+      // Success: log the ids the operator must paste into env config.
+      // -----------------------------------------------------------------------
+      console.log(
+        `\n` +
+          `===============================================================\n` +
+          `[Drawing.seed] TEMPLATE IDS\n` +
+          `===============================================================\n` +
+          `Paste these into the active environment JSON\n` +
+          `(apps/hcui-e2e/src/Core/Configuration/environments/*.json):\n` +
+          `\n` +
+          `  "DrawingTemplateProjectId":  "${projectId}",\n` +
+          `  "DrawingTemplateEstimateId": "${estimateId}"\n` +
+          `\n` +
+          `Drawing id (informational): ${drawingId}\n` +
+          `Scale id   (informational): ${scaleId}\n` +
+          `===============================================================\n`
+      );
+    } catch (e) {
+      // Best-effort cleanup so a partial run doesn't litter the tenant.
+      // Defensive ordering: drawing → scale → estimate → project.
+      console.error(
+        `[Drawing.seed] FAILED — attempting cleanup. Cause: ` +
+          (e instanceof Error ? e.message : String(e))
+      );
+      if (drawingId) {
+        await drawingsApi.deleteDrawing(drawingId).catch((err) =>
+          console.warn(
+            `[Drawing.seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`
+          )
+        );
+      }
+      if (scaleId) {
+        await drawingsApi.deleteScale(scaleId).catch((err) =>
+          console.warn(
+            `[Drawing.seed] cleanup: deleteScale(${scaleId}) failed: ${err}`
+          )
+        );
+      }
+      if (estimateId) {
+        await estimatesApi.deleteEstimate(estimateId).catch((err) =>
+          console.warn(
+            `[Drawing.seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`
+          )
+        );
+      }
+      if (projectId) {
+        await projectsApi.deleteProject(projectId).catch((err) =>
+          console.warn(
+            `[Drawing.seed] cleanup: deleteProject(${projectId}) failed: ${err}`
+          )
+        );
+      }
+      throw e;
+    } finally {
+      await ctx.dispose();
+    }
+  });
+});

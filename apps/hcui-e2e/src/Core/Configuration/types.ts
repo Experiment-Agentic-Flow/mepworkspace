@@ -393,6 +393,245 @@ export interface ICreateCustomLibraryItemRequest {
 }
 
 /**
+ * Mirrors the product-side `UnitOfMeasure` interface
+ * (`libs/shared/estimating/drawing-scales/model/src/lib/models/uom-model.ts`).
+ *
+ * Surfaced as a top-level type because both {@link IScale} (drawings) and
+ * future scale-aware test code (e.g. the graphical takeoff seed) carry
+ * this shape verbatim.
+ */
+export interface IUnitOfMeasure {
+  readonly id: string;
+  readonly name: string;
+  readonly abbreviation: string;
+  readonly isMetric: boolean;
+}
+
+/**
+ * Mirrors the product-side `ScaleType` enum
+ * (`libs/shared/estimating/drawing-scales/model/src/lib/models/scale-type.ts`).
+ *
+ * Values are numeric and match the wire format the platform expects on
+ * `POST /drawings/scales` and the JSON-Patch body for
+ * `PATCH /drawings/drawing/scale/{id}`.
+ */
+export const SCALE_TYPE_METRIC = 0;
+export const SCALE_TYPE_IMPERIAL = 1;
+export const SCALE_TYPE_CUSTOM = 2;
+export const SCALE_TYPE_CALIBRATED = 3;
+export const SCALE_TYPE_NO_SCALE = 4;
+
+/**
+ * Sentinel value the platform uses for unscaled drawings. Mirrors
+ * `NOT_SET_SCALE_ID` in
+ * `libs/shared/estimating/drawing-scales/model/src/lib/models/scale.model.ts`.
+ *
+ * The seed spec writes this into the `scaleId` field of the initial
+ * `IDocumentToConvert` payload before the real scale is applied via the
+ * `Scales` create + `Drawings` scale-patch sequence.
+ */
+export const NOT_SET_SCALE_ID = "Not Set";
+
+/**
+ * Mirrors the product-side `Scale` interface
+ * (`libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model.ts:4-19`).
+ *
+ * Only the fields the seed spec actively writes or reads are required;
+ * the open-ended index signature absorbs the rest of the wire response
+ * (createdOn, createdBy, identifier, drawingId, etc.).
+ *
+ * `scaleType` is one of the `SCALE_TYPE_*` numeric constants above
+ * (kept un-narrowed to a literal union here so future product additions
+ * to the enum don't force a churn-cascade through the e2e suite).
+ */
+export interface IScale {
+  readonly id: string;
+  readonly name: string;
+  readonly scaleType: number;
+  readonly screenLength: number;
+  readonly screenUnitType?: string;
+  readonly screenUoM?: IUnitOfMeasure;
+  readonly drawingLength: number;
+  readonly drawingUnitType?: string;
+  readonly drawingUoM?: IUnitOfMeasure;
+  readonly category?: string;
+  readonly drawingId?: string;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /drawings/scales`. The product code dispatches
+ * `ScalesService.createScale` with `scale.payload` — the wire body is
+ * the same shape as {@link IScale} minus the server-allocated `id`.
+ */
+export interface ICreateScaleRequest {
+  readonly name: string;
+  readonly scaleType: number;
+  readonly screenLength: number;
+  readonly screenUnitType?: string;
+  readonly screenUoM?: IUnitOfMeasure;
+  readonly drawingLength: number;
+  readonly drawingUnitType?: string;
+  readonly drawingUoM?: IUnitOfMeasure;
+  readonly category?: string;
+}
+
+/**
+ * Mirrors the product-side `StatusType` enum
+ * (`libs/shared/estimating/drawings/model/src/lib/models/status-type.ts`).
+ *
+ * Used by the seed spec to poll
+ * `GET /drawings/drawing/list/{estimateId}` until the freshly-uploaded
+ * drawing reaches `Complete` (`2`). `NewVersion` (`3`) is the post-edit
+ * state and is not exercised by HON-38503's seed.
+ */
+export const DRAWING_STATUS_NONE = 0;
+export const DRAWING_STATUS_IN_PROGRESS = 1;
+export const DRAWING_STATUS_COMPLETE = 2;
+export const DRAWING_STATUS_NEW_VERSION = 3;
+
+/**
+ * Mirrors the product-side `Drawing` interface
+ * (`libs/shared/estimating/drawings/model/src/lib/models/drawing-model.ts:5-56`).
+ *
+ * Trimmed to the fields the e2e fixtures and POMs actually read:
+ *   - `id`, `name`, `estimateId` — fundamental identity.
+ *   - `scaleId`, `scale` — required by the smoke test's
+ *     `DrawingsViewPage.expectScaleApplied` guard.
+ *   - `status`, `isConverting` — the convert-poll loop's read targets.
+ *   - `pdfPath`, `pngPath`, `imagePath`, `thumbnailPath` — diagnostic
+ *     output when a smoke test fails (so the log carries the asset
+ *     URL the canvas tried to render).
+ *
+ * The open-ended index signature absorbs every other property
+ * (`rotation`, `pageNumber`, `transformMatrix`, `legend`, etc.) without
+ * forcing the suite to track product-side schema additions.
+ */
+export interface IDrawing {
+  readonly id: string;
+  readonly name: string;
+  readonly estimateId: string;
+  readonly scaleId?: string;
+  readonly scale?: IScale;
+  readonly status?: number;
+  readonly isConverting?: boolean;
+  readonly originalFileName?: string;
+  readonly imagePath?: string;
+  readonly pngPath?: string;
+  readonly pdfPath?: string;
+  readonly thumbnailPath?: string;
+  readonly drawingStatus?: string;
+  readonly pageNumber?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for the new-uploads endpoint that allocates a presigned
+ * URL + drawing id BEFORE the blob is uploaded. Mirrors
+ * `TrimbleConversionService.getNewUploads` in
+ * `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:38-42`.
+ */
+export interface INewUploadEntry {
+  readonly uploadUrl: string;
+  readonly drawingId: string;
+}
+
+/**
+ * Mirrors the product-side `DocumentToConvert` interface
+ * (`libs/shared/estimating/drawings/model/src/lib/models/document-to-convert.ts:7-16`).
+ *
+ * Sent as the body of `PUT /drawings/document` immediately after the
+ * presigned blob upload. The `documentId` is the `drawingId` allocated
+ * by the new-uploads endpoint; `scaleId` is `NOT_SET_SCALE_ID` ("Not
+ * Set") until the calibration step.
+ */
+export interface IDocumentToConvert {
+  readonly documentId: string;
+  readonly estimateId: string;
+  readonly scaleId: string;
+  readonly connectFileId: string;
+  /**
+   * `0` = No, `1` = YesImperial, `2` = YesMetric. The HON-38503 seed
+   * uses `0` to keep conversion output deterministic (auto-detection
+   * has been observed to flake on minimal placeholder PDFs).
+   */
+  readonly runScaleDetectionOption: number;
+  readonly runTitleBlockExtraction: boolean;
+  readonly autoRenamePrefix?: string;
+  readonly autoRenameSuffix?: string;
+}
+
+/**
+ * Request body for `POST /conversion/convert/begin`. Mirrors
+ * `TrimbleConversionService.begin` body in
+ * `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:44-65`.
+ *
+ * `outputFormat` is the semicolon-separated set the platform supports;
+ * `"svg;png"` is what the front-end sends today and what
+ * `PNG_CONVERSION_DPI` (150) applies to.
+ */
+export interface IBeginConversionRequest {
+  readonly drawingId: string;
+  readonly jobId: string;
+  readonly incomingFormat: string;
+  readonly fileName: string;
+  readonly outputFormat: string;
+  readonly dpi: number;
+  readonly userId: string;
+  readonly supportsPageReviews: boolean;
+}
+
+/**
+ * `duplicateOptions` block of {@link ICopyEstimateRequest}. Mirrors the
+ * product-side `DuplicateOptions` interface (used at
+ * `libs/hcui/estimates/data-access/src/lib/services/estimate-data.service.spec.ts:115-120`).
+ *
+ * The HON-38503 fixture sets `copyDrawings: true` (the load-bearing
+ * field for this entire ticket) and `copyEstimateLineItems: false` so
+ * each test starts from a clean audit-trail.
+ */
+export interface IDuplicateOptions {
+  readonly copyCloseout: boolean;
+  readonly copyDrawings: boolean;
+  readonly copyEstimateLineItems: boolean;
+  readonly copyEstimateWbs: boolean;
+}
+
+/**
+ * Request body for `POST /estimatedata/estimateorchestrator/copy`.
+ *
+ * Mirrors the production payload at
+ * `libs/hcui/estimates/data-access/src/lib/services/estimate-data.service.ts:29-50`
+ * — the same envelope the HCUI app sends when a user clicks "Copy
+ * Estimate (with Takeoff)" in the All Estimates grid.
+ *
+ * `workBreakdownTreeList` and `physicalDrawings` are read verbatim from
+ * the template estimate's GET response by the fixture and forwarded
+ * here without modification; they're typed `unknown` because the e2e
+ * suite never inspects their content (the orchestrator does).
+ */
+export interface ICopyEstimateRequest {
+  readonly transactionId: string;
+  readonly isNewProject: boolean;
+  readonly correlationId: string;
+  readonly templateEstimateId: string;
+  readonly newEstimate: {
+    readonly name: string;
+    readonly region?: unknown;
+    readonly industry?: unknown;
+    readonly estimatorName?: string;
+  };
+  readonly workBreakdownTreeList?: unknown;
+  readonly physicalDrawings?: unknown;
+  readonly customerForestId?: string;
+  readonly options: {
+    readonly withTakeoffs: boolean;
+    readonly duplicateOptions: IDuplicateOptions;
+    readonly bidBreakdownsFeatureFlag: boolean;
+  };
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -462,6 +701,30 @@ export interface IEnvironmentConfiguration {
    * applies the same allowlist guard as `projectsApi` / `estimatesApi`.
    */
   layersApiBaseUrl?: string;
+  /**
+   * Estimate id of the "graphical takeoff template" — the one-time
+   * pre-seeded estimate that carries a converted drawing + calibrated
+   * scale and is cloned per-worker by the `sharedDrawingTakeoffEstimate`
+   * fixture (see HON-38503 and `EstMep-GraphicalTakeoffFoundation.md`).
+   *
+   * Populated by running `Drawing.seed.spec.ts` once per environment and
+   * copying the logged ids into the active env JSON. The fixture throws
+   * a remediation pointer if this is missing.
+   *
+   * ⚠ Do NOT set this to a production estimate id. The fixture's
+   * `assertNonProdHost` guard catches a prod URL, but it cannot tell
+   * you've pointed at a real customer's estimate on a non-prod host —
+   * always verify the id was emitted by the seed spec for this exact
+   * env.
+   */
+  drawingTemplateEstimateId?: string;
+  /**
+   * Project id that owns {@link drawingTemplateEstimateId}. Pre-seeded
+   * by `Drawing.seed.spec.ts` alongside the estimate id. The copy
+   * orchestrator's `customerForestId` is derived from this project's
+   * Connect license at runtime.
+   */
+  drawingTemplateProjectId?: string;
   users: {
     userList: ILogin[];
   };

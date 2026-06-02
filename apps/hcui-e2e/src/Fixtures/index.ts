@@ -19,6 +19,8 @@ import { Projects } from "../APIs/Projects/Projects";
 import { Estimates } from "../APIs/Estimates/Estimates";
 import { Layers } from "../APIs/Layers/Layers";
 import { CustomLibraries } from "../APIs/CustomLibraries/CustomLibraries";
+import { Drawings } from "../APIs/Drawings/Drawings";
+import type { IDrawing, IScale } from "../Core/Configuration/types";
 import {
   extractBearerToken,
   readConnectLicenseId,
@@ -91,6 +93,35 @@ export interface ISharedTakeoffEstimate {
 }
 
 /**
+ * Read-only handle to the per-worker COPY of the drawing-template
+ * estimate (HON-38503). The copy carries the converted drawing + the
+ * calibrated scale brought across by
+ * `Estimates.copyEstimateWithTakeoff` with `copyDrawings: true`.
+ *
+ * Distinct from {@link ISharedTakeoffEstimate} because the two
+ * fixtures serve different workflows:
+ *   - `sharedTakeoffEstimate` is for grid-based / non-graphical
+ *     takeoff (Items tab, Favourites tab, Assemblies tab).
+ *   - `sharedDrawingTakeoffEstimate` is for canvas-based takeoff
+ *     (Drawings view, annotation tools, right-click commit).
+ *
+ * Tests that need both can depend on both — each fixture creates its
+ * own estimate independently.
+ */
+export interface ISharedDrawingTakeoffEstimate {
+  readonly projectId: string;
+  readonly estimateId: string;
+  readonly estimateName: string;
+  /** id of the (single) drawing that came across in the copy. */
+  readonly drawingId: string;
+  readonly drawingName: string;
+  /** Resolved scale applied to {@link drawingId}, including the FK id. */
+  readonly scale: IScale;
+  /** Full drawing row as returned by the platform GET /drawing/list call. */
+  readonly drawing: IDrawing;
+}
+
+/**
  * Type declaration for all custom page-object fixtures available in tests.
  * Add new page objects here as the test suite grows.
  */
@@ -121,6 +152,22 @@ export type AppFixtures = {
    * Library and clean up residuals from prior failed runs.
    */
   customLibrariesApi: CustomLibraries;
+  /**
+   * Pre-configured Drawings API client (drawings + conversion + scales
+   * sub-services) authenticated with the current session's Bearer
+   * token. Mirrors the {@link estimatesApi} pattern, including the
+   * prod-host guard.
+   *
+   * Used by:
+   *   - `Drawing.seed.spec.ts` — drives the full upload + convert +
+   *     calibrate pipeline once per environment.
+   *   - `sharedDrawingTakeoffEstimate` (worker fixture below) — reads
+   *     the drawings list after the orchestrator-copy completes, to
+   *     verify the COPY actually carried the drawing across.
+   *   - Future graphical takeoff scenario specs — annotation cleanup,
+   *     drawing-state assertions.
+   */
+  drawingsApi: Drawings;
 };
 
 export type AppWorkerFixtures = {
@@ -179,6 +226,32 @@ export type AppWorkerFixtures = {
    * `estimatesApi.deleteLineItem(...)` helper in `afterEach`).
    */
   sharedTakeoffEstimate: ISharedTakeoffEstimate;
+
+  /**
+   * Worker-scoped per-worker COPY of the drawing-template estimate
+   * (HON-38503), shared by every graphical takeoff UI test in the
+   * worker.
+   *
+   * How it's provisioned:
+   *   1. Read `envConfig.drawingTemplateEstimateId` (the template
+   *      provisioned ONCE per environment by
+   *      `Drawing.seed.spec.ts` — if it's missing the fixture throws
+   *      with a remediation pointer to the seed instructions).
+   *   2. GET the template estimate to read `region`, `industry`,
+   *      `workBreakdownTreeList`, `physicalDrawings`, and the
+   *      customerForestId — those fields ride along on the copy
+   *      payload.
+   *   3. `estimatesApi.copyEstimateWithTakeoff(...)` with
+   *      `copyDrawings: true, copyEstimateLineItems: false` — the
+   *      orchestrator saga drives the actual copy.
+   *   4. `drawingsApi.listDrawingsForEstimate(...)` to read the copy's
+   *      drawing(s) and assert the copy carried the asset over.
+   *
+   * Created via API on first use and torn down at worker close.
+   * Per-test annotation + line-item cleanup remains the test's
+   * responsibility — same model as `sharedTakeoffEstimate`.
+   */
+  sharedDrawingTakeoffEstimate: ISharedDrawingTakeoffEstimate;
 };
 
 /**
@@ -534,6 +607,20 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
+  drawingsApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    // Drawings + Conversion + Scales all live on the same Platform
+    // Services host as Estimates. Same fallback chain so any env where
+    // estimates run, drawings run too.
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "drawingsApi");
+    const api = new Drawings(request, token, apiBaseUrl);
+    await use(api);
+  },
+
   sharedTakeoffEstimate: [
     // `loggedInContext` is destructured above purely to establish fixture
     // ordering: Playwright awaits every destructured fixture before
@@ -806,6 +893,181 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             `[sharedTakeoffEstimate] Failed to delete project ${projectId}: ` +
               `${e instanceof Error ? e.message : String(e)}`
           );
+        }
+        await ctx.dispose();
+      }
+    },
+    { scope: "worker" },
+  ],
+
+  /**
+   * Worker-scoped COPY of the drawing-template estimate (HON-38503).
+   *
+   * Provisioned by cloning `envConfig.drawingTemplateEstimateId` via
+   * `POST /estimatedata/estimateorchestrator/copy` with
+   * `copyDrawings: true, copyEstimateLineItems: false`. Each test in
+   * the worker sees the same copy; per-test cleanup of annotations and
+   * line items remains the test's own responsibility.
+   *
+   * The fixture EXPLICITLY does not delete the project the copy lives
+   * inside — only the estimate. The template estimate's project may be
+   * shared by other resources (e.g. the seed itself or a manually-
+   * provisioned reference setup) and removing it would be a much
+   * larger destructive operation than this fixture is licensed to do.
+   */
+  sharedDrawingTakeoffEstimate: [
+    async (
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      { loggedInContext, envConfig },
+      use
+    ) => {
+      const token = extractBearerToken(AUTH_FILE);
+      const apiBaseUrl =
+        envConfig.estimatesApiBaseUrl ??
+        envConfig.projectsApiBaseUrl ??
+        envConfig.baseUrl;
+      assertNonProdHost(
+        apiBaseUrl,
+        "sharedDrawingTakeoffEstimate (estimates)"
+      );
+
+      if (!envConfig.drawingTemplateEstimateId) {
+        throw new Error(
+          `[sharedDrawingTakeoffEstimate] envConfig.drawingTemplateEstimateId is ` +
+            `not set. Run the one-time-per-environment seed to provision ` +
+            `a template, then paste the logged ids into the active ` +
+            `environment JSON's "DrawingTemplateEstimateId" and ` +
+            `"DrawingTemplateProjectId" fields:\n\n` +
+            `  npx playwright test src/Tests/EstMep/Drawing.seed.spec.ts --grep @seed\n\n` +
+            `See specs/EstMep-GraphicalTakeoffFoundation.md for the full ` +
+            `provisioning workflow.`
+        );
+      }
+      const templateEstimateId = envConfig.drawingTemplateEstimateId;
+
+      const ctx = await apiRequest.newContext();
+      const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
+      const drawingsApi = new Drawings(ctx, token, apiBaseUrl);
+
+      const runId = `${Date.now().toString(36)}-${Math.random()
+        .toString(36)
+        .slice(2, 6)}`;
+      const newEstimateName = `E2E-GraphicalTakeoffCopy-${runId}`;
+
+      let copiedEstimateId: string | undefined;
+      try {
+        // Step 1: read the template's metadata. The copy endpoint
+        // requires the new payload to carry `workBreakdownTreeList`
+        // and `physicalDrawings` from the source — without them the
+        // orchestrator drops the corresponding domains and the
+        // `copyDrawings` flag is silently ignored.
+        const template = await estimatesApi.getEstimate(templateEstimateId);
+        if (!template?.id) {
+          throw new Error(
+            `[sharedDrawingTakeoffEstimate] GET /estimate/${templateEstimateId} ` +
+              `returned no usable estimate. The drawingTemplateEstimateId ` +
+              `in env config may point at a deleted estimate — re-run ` +
+              `Drawing.seed.spec.ts.`
+          );
+        }
+
+        // Step 2: copy the template into a fresh worker-scoped
+        // estimate. The orchestrator returns 202; copyEstimateWithTakeoff
+        // polls until the new estimate's DETAIL endpoint is hot.
+        const copy = await estimatesApi.copyEstimateWithTakeoff(
+          templateEstimateId,
+          newEstimateName,
+          {
+            copyCloseout: true,
+            copyDrawings: true,
+            copyEstimateLineItems: false,
+            copyEstimateWbs: true,
+          },
+          {
+            region: template.region,
+            industry: template.industry,
+            estimatorName:
+              typeof template.estimatorName === "string"
+                ? template.estimatorName
+                : "Playwright",
+            workBreakdownTreeList: template.workBreakdownTreeList,
+            physicalDrawings: template.physicalDrawings,
+            customerForestId:
+              typeof template.customerForestId === "string"
+                ? template.customerForestId
+                : undefined,
+          }
+        );
+        copiedEstimateId = copy.id;
+        if (!copiedEstimateId) {
+          throw new Error(
+            `[sharedDrawingTakeoffEstimate] Orchestrator saga returned ` +
+              `no estimate id after copy. newEstimateName="${newEstimateName}", ` +
+              `templateEstimateId="${templateEstimateId}".`
+          );
+        }
+        const copiedProjectId =
+          typeof copy.projectId === "string" ? copy.projectId : "";
+        if (!copiedProjectId) {
+          throw new Error(
+            `[sharedDrawingTakeoffEstimate] Orchestrator saga returned ` +
+              `no projectId on the copy. The copy may have failed to ` +
+              `provision a Connect project — re-run with verbose ` +
+              `logging on POST /estimateorchestrator/copy.`
+          );
+        }
+
+        // Step 3: verify the copy actually carries a drawing. The
+        // `copyDrawings: true` flag is the load-bearing one for this
+        // entire ticket; if it ever stops working we want a loud
+        // failure at fixture setup, not a misleading "canvas not
+        // visible" timeout 60 seconds later.
+        const drawings = await drawingsApi.listDrawingsForEstimate(
+          copiedEstimateId
+        );
+        if (drawings.length === 0) {
+          throw new Error(
+            `[sharedDrawingTakeoffEstimate] Copy ${copiedEstimateId} has ` +
+              `zero drawings after copyDrawings=true. The orchestrator ` +
+              `may have dropped the drawings domain — inspect the saga ` +
+              `logs for the copy correlation id.`
+          );
+        }
+        // We currently expect one drawing in the template (set by
+        // Drawing.seed.spec.ts). Future templates with multiple
+        // drawings should extend ISharedDrawingTakeoffEstimate to
+        // carry the list instead of a single id.
+        const [drawing] = drawings;
+        if (!drawing.scaleId || !drawing.scale) {
+          throw new Error(
+            `[sharedDrawingTakeoffEstimate] Drawing ${drawing.id} on the ` +
+              `copy has no scale (scaleId="${drawing.scaleId}"). The seed's ` +
+              `scale calibration may have been lost in the copy — verify ` +
+              `the template estimate still has a calibrated drawing.`
+          );
+        }
+
+        await use({
+          projectId: copiedProjectId,
+          estimateId: copiedEstimateId,
+          estimateName: newEstimateName,
+          drawingId: drawing.id,
+          drawingName: drawing.name,
+          scale: drawing.scale,
+          drawing,
+        });
+      } finally {
+        // Teardown: delete ONLY the per-worker estimate (not the
+        // project — see the doc comment above for why).
+        if (copiedEstimateId) {
+          try {
+            await estimatesApi.deleteEstimate(copiedEstimateId);
+          } catch (e) {
+            console.warn(
+              `[sharedDrawingTakeoffEstimate] Failed to delete copy estimate ` +
+                `${copiedEstimateId}: ${e instanceof Error ? e.message : String(e)}`
+            );
+          }
         }
         await ctx.dispose();
       }

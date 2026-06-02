@@ -2,6 +2,8 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { randomUUID } from "crypto";
 import type {
   ICreateEstimateRequest,
+  ICopyEstimateRequest,
+  IDuplicateOptions,
   IEstimate,
   IDeleteLineItemsRequest,
 } from "../../Core/Configuration/types";
@@ -385,6 +387,133 @@ export class Estimates {
         `name="${name}", projectId="${projectId}", nameOnly=${nameOnly}. ` +
         `Last error: ${lastErr}`
     );
+  }
+
+  /**
+   * Clones the template estimate via the `estimateorchestrator/copy` saga
+   * — the same endpoint the HCUI "Copy Estimate (with Takeoff)" grid
+   * action drives. Mirrors the production payload at
+   * `libs/hcui/estimates/data-access/src/lib/services/estimate-data.service.ts:25-51`.
+   *
+   * Used by the worker-scoped `sharedDrawingTakeoffEstimate` fixture to
+   * stand up a per-worker estimate that already carries a converted
+   * drawing + calibrated scale, without paying the upload + convert cost
+   * on every worker boot. The template itself is provisioned once per
+   * env by `Drawing.seed.spec.ts`.
+   *
+   * The saga returns 202 with no body and then asynchronously populates
+   * the new estimate. We replicate the same `waitForEstimateByName` →
+   * `waitForEstimateDetail` polling chain `createEstimate` uses today;
+   * matching is by the freshly-randomised `name` field (the caller is
+   * responsible for ensuring uniqueness — typically `Copy-<runId>`).
+   *
+   * @param templateEstimateId  id of the source estimate (must be a
+   *   reachable estimate the automation user owns).
+   * @param newEstimateName     unique name to assign to the copy; used
+   *   both as the saga's identity payload and as the matcher key for
+   *   the post-POST poll.
+   * @param duplicateOptions    pass `copyDrawings: true` to bring the
+   *   drawings + scales over, and `copyEstimateLineItems: false` to
+   *   start from a clean audit-trail.
+   * @param overrides           Optional overrides for the
+   *   `customerForestId`, `workBreakdownTreeList`, `physicalDrawings`,
+   *   and other less-frequently-tuned fields. Defaults are sane for
+   *   the standard "clone for graphical takeoff" use case.
+   * @returns the new estimate's `IEstimate` once both LIST and DETAIL
+   *   projections are hot.
+   */
+  async copyEstimateWithTakeoff(
+    templateEstimateId: string,
+    newEstimateName: string,
+    duplicateOptions: IDuplicateOptions,
+    overrides?: {
+      readonly customerForestId?: string;
+      readonly workBreakdownTreeList?: unknown;
+      readonly physicalDrawings?: unknown;
+      readonly region?: unknown;
+      readonly industry?: unknown;
+      readonly estimatorName?: string;
+      readonly bidBreakdownsFeatureFlag?: boolean;
+    }
+  ): Promise<IEstimate> {
+    const correlationId = randomUUID();
+    const body: ICopyEstimateRequest = {
+      transactionId: correlationId,
+      isNewProject: false,
+      correlationId,
+      templateEstimateId,
+      newEstimate: {
+        name: newEstimateName,
+        region: overrides?.region,
+        industry: overrides?.industry,
+        estimatorName: overrides?.estimatorName,
+      },
+      workBreakdownTreeList: overrides?.workBreakdownTreeList,
+      physicalDrawings: overrides?.physicalDrawings,
+      customerForestId: overrides?.customerForestId,
+      options: {
+        withTakeoffs: true,
+        duplicateOptions,
+        bidBreakdownsFeatureFlag:
+          overrides?.bidBreakdownsFeatureFlag === true,
+      },
+    };
+
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimateorchestrator/copy`;
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: body,
+      // The copy saga is heavier than create (it carries the
+      // drawings + scales over, plus optionally WBS and line items)
+      // and we've seen first-call cold-start latency on Stage push
+      // the initial POST to ~30s before the saga begins. 60s
+      // matches createEstimate.
+      timeout: 60_000,
+    });
+    await this.assertOk(
+      response,
+      `POST ${this.estimateDataPath}/estimateorchestrator/copy`
+    );
+
+    const bodyText = (await response.text()).trim();
+    console.log(
+      `[Estimates API] POST /estimateorchestrator/copy → ${response.status()}, ` +
+        `body.length=${bodyText.length}, templateEstimateId="${templateEstimateId}", ` +
+        `newEstimateName="${newEstimateName}", copyDrawings=${duplicateOptions.copyDrawings}.`
+    );
+    // The endpoint returns Observable<void> on the product side
+    // (`estimate-data.service.ts:50`), so the response is intentionally
+    // empty in the happy path. We always fall through to polling here.
+    if (bodyText.length > 0) {
+      try {
+        const parsed = JSON.parse(bodyText) as Partial<IEstimate>;
+        if (parsed && typeof parsed.id === "string" && parsed.id.length > 0) {
+          return parsed as IEstimate;
+        }
+      } catch {
+        // empty body or unexpected shape — fall through to polling
+      }
+    }
+
+    // The copy saga doesn't tell us the new estimate's id directly; we
+    // recover it via the LIST endpoint by matching on the (caller-
+    // guaranteed unique) name we just sent. nameOnly=true because the
+    // saga determines the projectId from the template, so we don't
+    // have one to match against from this side.
+    const fromList = await this.waitForEstimateByName(
+      undefined,
+      newEstimateName,
+      /* nameOnly */ true
+    );
+    const detail = await this.waitForEstimateDetail(fromList.id, true);
+    if (
+      detail &&
+      typeof detail.projectId === "string" &&
+      detail.projectId.length > 0
+    ) {
+      return { ...fromList, ...detail } as IEstimate;
+    }
+    return fromList;
   }
 
   /**

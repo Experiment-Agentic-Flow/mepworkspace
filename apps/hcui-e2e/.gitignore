@@ -23,3 +23,8 @@ playwright-report/
 # committed with Azure App Config KEY references only — never real credentials.
 # If you temporarily replace UserName / Password with real values for local testing,
 # do NOT commit those changes. Use "git restore" to discard them before pushing.
+
+# Drawing PDF assets used by the Graphical Takeoff seed spec are environment-specific
+# and may contain license-sensitive content (see src/Assets/drawings/README.md).
+# Only the README is tracked; the actual PDFs are dropped per-developer.
+src/Assets/drawings/*.pdf
