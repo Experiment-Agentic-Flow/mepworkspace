@@ -669,15 +669,20 @@ describe('WorkbenchAssembliesContentProvider', () => {
           const estimatesApi = TestBed.inject(EstimatesApi);
           estimatesApi.laborUnits$ = of(testCase.laborUnits);
 
-          jest.spyOn(discoveryItemMapper, 'laborHoursFromLaborValue')
+          const laborHoursSpy = jest
+            .spyOn(discoveryItemMapper, 'laborHoursFromLaborValue')
             .mockReturnValue(testCase.expectedLaborHours);
 
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-          jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          const getAssemblyDetailsSpy = jest
+            .spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
             .mockReturnValue(of(assemblyDetails));
 
           let item: ContentItem;
           subject.getContentDetails('42336').subscribe((content) => (item = content));
+
+          expect(getAssemblyDetailsSpy).toHaveBeenCalledWith('42336');
+          expect(laborHoursSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), subject.laborUnits);
 
           expect(item.children).toEqual(
             expect.arrayContaining([
@@ -708,11 +713,13 @@ describe('WorkbenchAssembliesContentProvider', () => {
           ],
         };
         jest.spyOn(laborHelperService, 'getCustomItemLaborValueFromLaborValues').mockReturnValue(1);
-        jest.spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+        const getAssemblyDetailsSpy = jest
+          .spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
           .mockReturnValue(of(assemblyDetails2));
         estimatesApi.laborUnits$ = of(LaborUnits.Labor2);
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+          expect(getAssemblyDetailsSpy).toHaveBeenCalledWith('42336');
           expect(assemblyDetail.children).toEqual(
             expect.arrayContaining([
               expect.objectContaining({
