@@ -76,32 +76,39 @@ describe('TopazComponentContentProvider', () => {
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-        jest.spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').mockReturnValue({ componentProp: 'value' } as any);
+        jest
+          .spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent')
+          .mockReturnValue({ componentProp: 'value' } as any);
 
         const searchService = TestBed.inject(DiscoverySearchService);
-        jest.spyOn(searchService, 'getItemDetails')
+        const getItemDetailsSpy = jest
+          .spyOn(searchService, 'getItemDetails')
           .mockReturnValue(of(<DiscoveryItemResponse>{}));
 
         const estimatesApi = TestBed.inject(EstimatesApi);
         estimatesApi.laborUnits$ = of(LaborUnits.NECANormal);
-        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .mockReturnValue(<DiscoveryItem>{
-            catalogNumber: 'catalog-number-1',
-            id: 'id-1',
-            itemDescription: 'item-description-1',
-            itemType: 'item-type-1',
-            laborHours: 10,
-            laborQuantity: 100,
-            manufacturerName: 'manufacturer-name-1',
-            measureType: measureType.measureType,
-            priceQuantity: 100,
-            size: 'size-1',
-            unitPrice: 1000,
-          });
+        const mapToDiscoveryItemSpy = jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(<
+          DiscoveryItem
+        >{
+          catalogNumber: 'catalog-number-1',
+          id: 'id-1',
+          itemDescription: 'item-description-1',
+          itemType: 'item-type-1',
+          laborHours: 10,
+          laborQuantity: 100,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: measureType.measureType,
+          priceQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+        });
         const subject = TestBed.inject(TopazComponentContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
+
+        expect(getItemDetailsSpy).toHaveBeenCalledWith('id-1');
+        expect(mapToDiscoveryItemSpy).toHaveBeenCalledWith(expect.anything(), LaborUnits.NECANormal);
 
         expect(item).toEqual(
           expect.objectContaining({
@@ -129,49 +136,58 @@ describe('TopazComponentContentProvider', () => {
       const laborUnits = LaborUnits[key];
       it(`should get labor hours according to selected labor unit ${laborUnits}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-        jest.spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').mockReturnValue({ componentProp: 'value' } as any);
+        jest
+          .spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent')
+          .mockReturnValue({ componentProp: 'value' } as any);
 
         const searchService = TestBed.inject(DiscoverySearchService);
-        jest.spyOn(searchService, 'getItemDetails')
+        const getItemDetailsSpy = jest
+          .spyOn(searchService, 'getItemDetails')
           .mockReturnValue(of(<DiscoveryItemResponse>{}));
         const estimatesApi = TestBed.inject(EstimatesApi);
         estimatesApi.laborUnits$ = of(laborUnits);
-        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .mockReturnValue(<DiscoveryItem>{
-            catalogNumber: 'catalog-number-1',
-            id: 'id-1',
-            itemDescription: 'item-description-1',
-            itemType: 'item-type-1',
-            installationType: 'installation-type-1',
-            measureType: 'Count',
-            laborHours: 10,
-            laborQuantity: 100,
-            manufacturerName: 'manufacturer-name-1',
-            priceQuantity: 100,
-            size: 'size-1',
-            unitPrice: 1000,
-          });
+        const mapToDiscoveryItemSpy = jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(<
+          DiscoveryItem
+        >{
+          catalogNumber: 'catalog-number-1',
+          id: 'id-1',
+          itemDescription: 'item-description-1',
+          itemType: 'item-type-1',
+          installationType: 'installation-type-1',
+          measureType: 'Count',
+          laborHours: 10,
+          laborQuantity: 100,
+          manufacturerName: 'manufacturer-name-1',
+          priceQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+        });
         const subject = TestBed.inject(TopazComponentContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
-        expect(item).toEqual(expect.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          itemProps: { componentProp: 'value' },
-        }));
+        expect(getItemDetailsSpy).toHaveBeenCalledWith('id-1');
+        expect(mapToDiscoveryItemSpy).toHaveBeenCalledWith(expect.anything(), laborUnits);
+
+        expect(item).toEqual(
+          expect.objectContaining({
+            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            itemId: 'id-1',
+            itemType: 'item-type-1',
+            installationType: 'installation-type-1',
+            laborHours: 10,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            itemProps: { componentProp: 'value' },
+          })
+        );
       });
     });
   });
