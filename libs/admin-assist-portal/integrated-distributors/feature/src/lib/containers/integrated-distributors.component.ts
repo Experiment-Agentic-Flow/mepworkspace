@@ -12,7 +12,7 @@ import { IntegratedDistributorsGridComponent } from "../components/integrated-di
   standalone: false
 })
 export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
-  @ViewChild('integratedDistributorshGrid') integratedDistributorshGrid: IntegratedDistributorsGridComponent;
+  @ViewChild('integratedDistributorsGrid') integratedDistributorsGrid: IntegratedDistributorsGridComponent;
 
   openFilterPanelEvent: EventEmitter<void> = new EventEmitter();
 
@@ -93,7 +93,7 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
   }
 
   onExportClick() {
-    this.integratedDistributorshGrid.exportToExcel();
+    this.integratedDistributorsGrid.exportToExcel();
   }
 
   onFiltersClick() {

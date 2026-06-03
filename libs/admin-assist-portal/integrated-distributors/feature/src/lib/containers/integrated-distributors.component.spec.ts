@@ -236,8 +236,8 @@ describe('IntegratedDistributorsComponent', () => {
 
   describe('onExportClick', () => {
     it('should emit search subject', () => {
-      component.integratedDistributorshGrid = mockIntegratedDistributorsGrid as IntegratedDistributorsGridComponent;
-      const exportToExcelSpy = jest.spyOn(component.integratedDistributorshGrid, 'exportToExcel');
+      component.integratedDistributorsGrid = mockIntegratedDistributorsGrid as IntegratedDistributorsGridComponent;
+      const exportToExcelSpy = jest.spyOn(component.integratedDistributorsGrid, 'exportToExcel');
 
       component.onExportClick();
 
