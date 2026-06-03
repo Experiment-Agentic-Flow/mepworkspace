@@ -14,6 +14,7 @@
             type="text"
             max-length="60"
             [value]="value()?.manufacturerName"
+            [feedback]="formFieldsErrors()?.ManufacturerName"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -24,8 +25,9 @@
             name="subtitle"
             inputmode="text"
             type="text"
-            max-length="256"
+            max-length="60"
             [value]="value()?.subtitle"
+            [feedback]="formFieldsErrors()?.Subtitle"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-select
@@ -38,6 +40,7 @@
             [disabled]="true"
             [options]="publicationTypeOptions()"
             [value]="value()?.publicationType"
+            [feedback]="formFieldsErrors()?.PublicationType"
           ></modus-wc-select>
           <modus-wc-select
             class="format-input"
@@ -48,6 +51,7 @@
             [required]="true"
             [value]="value()?.formatId"
             [options]="formatsOptions()"
+            [feedback]="formFieldsErrors()?.FormatId"
             (inputChange)="inputChanged($event)"
           ></modus-wc-select>
           <modus-wc-select
@@ -59,6 +63,7 @@
             [required]="true"
             [value]="value()?.fieldSetId"
             [options]="fieldSetsOptions()"
+            [feedback]="formFieldsErrors()?.FieldSetId"
             (inputChange)="inputChanged($event)"
           ></modus-wc-select>
         </div>
@@ -74,6 +79,7 @@
             type="text"
             max-length="10"
             [value]="value()?.section"
+            [feedback]="formFieldsErrors()?.Section"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -84,8 +90,9 @@
             name="page"
             inputmode="text"
             type="text"
-            max-length="10"
+            max-length="6"
             [value]="value()?.page"
+            [feedback]="formFieldsErrors()?.Page"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -96,8 +103,9 @@
             name="issueDate"
             inputmode="text"
             type="text"
-            max-length="50"
+            max-length="30"
             [value]="value()?.issueDate"
+            [feedback]="formFieldsErrors()?.IssueDate"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -108,8 +116,9 @@
             name="cancelDate"
             inputmode="text"
             type="text"
-            max-length="50"
+            max-length="30"
             [value]="value()?.cancelDate"
+            [feedback]="formFieldsErrors()?.CancelDate"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -122,6 +131,7 @@
             type="text"
             max-length="3"
             [value]="value()?.tscZone"
+            [feedback]="formFieldsErrors()?.TscZone"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -132,8 +142,9 @@
             name="manufacturerZone"
             inputmode="text"
             type="text"
-            max-length="256"
+            max-length="10"
             [value]="value()?.manufacturerZone"
+            [feedback]="formFieldsErrors()?.ManufacturerZone"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -141,11 +152,12 @@
             size="md"
             aria-label="UCC Number input"
             label="UCC Number"
-            name="uccNumber"
+            name="manufacturerUCC"
             inputmode="text"
             type="text"
             max-length="6"
             [value]="value()?.manufacturerUCC"
+            [feedback]="formFieldsErrors()?.ManufacturerUCC"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
         </div>
@@ -158,8 +170,9 @@
             name="endDocumentNote"
             inputmode="text"
             type="text"
-            max-length="256"
+            max-length="110"
             [value]="value()?.endDocumentNote"
+            [feedback]="formFieldsErrors()?.EndDocumentNote"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
           <modus-wc-text-input
@@ -170,8 +183,9 @@
             name="endPageNote"
             inputmode="text"
             type="text"
-            max-length="256"
+            max-length="110"
             [value]="value()?.endPageNote"
+            [feedback]="formFieldsErrors()?.EndPageNote"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>
         </div>

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { WbsHierarchyTableComponent, WbsMoreKeys } from './wbs-table.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
@@ -41,11 +42,6 @@ describe('WbsHierarchyTableComponent', () => {
   const wh1 = WbsHierarchy.createSimpleHierarchy('1');
   const wh2 = WbsHierarchy.createSimpleHierarchy('2');
   const allWbsHierarchies = [wh1, wh2];
-
-  let showCalled = false;
-  let initCalled = false;
-  let showStub = () => (showCalled = true);
-  let initStub = (_data) => (initCalled = true);
 
   beforeEach(async () => {
     wh1.id = '1';
@@ -124,6 +120,7 @@ describe('WbsHierarchyTableComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(WbsHierarchyTableComponent);
     component = fixture.componentInstance;
     costLibraryService = TestBed.inject(CostLibraryService);
@@ -160,37 +157,34 @@ describe('WbsHierarchyTableComponent', () => {
       component.allWbsHierarchies = [wh1, wh2];
       component.selectedWbsHierarchy = wh1;
 
-      const spy = jest.spyOn(component, 'loadFailed');
-
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       jest.spyOn(wbsLoadSaveStub, 'wbsHierarchiesLoadFailed$', 'get').mockReturnValue(of({ error: {} }) as any);
       component.setupWbsLoadSave();
-      expect(spy).toHaveBeenCalled();
+      expect(component.wbsHierarchiesLoadFailed).toBe(true);
+      expect(component.disableCreateButton).toBe(true);
     });
 
     it('should call deleteSucceeded when the deleted stream emits', () => {
       component.allWbsHierarchies = [wh1, wh2];
       component.wbsHierarchyToDelete = wh1;
 
-      const spy = jest.spyOn(component, 'deleteSucceeded');
-
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyDeleted$', 'get').mockReturnValue(of('1') as any);
       component.setupWbsLoadSave();
-      expect(spy).toHaveBeenCalled();
+      expect(component.allWbsHierarchies.length).toBe(1);
+      expect(component.allWbsHierarchies).not.toContain(wh1);
     });
 
     it('should call deleteFailed when the delete failure stream emits', () => {
       component.allWbsHierarchies = [wh1, wh2];
       component.wbsHierarchyToDelete = wh1;
 
-      const spy = jest.spyOn(component, 'deleteFailed');
-
       const failure = { id: wh1.id, error: { error: {} } };
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyDeleteFailed$', 'get').mockReturnValue(of(failure) as any);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearDeleteWbsHierarchyFailed');
       component.setupWbsLoadSave();
-      expect(spy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
     });
   });
 
@@ -220,11 +214,17 @@ describe('WbsHierarchyTableComponent', () => {
 
   describe('initializeFindState', () => {
     it('should execute the find state callbacks when search helpers are invoked', () => { // COVERAGE_ONLY
-      component.findState.getRowCount();
-      component.findState.getColumnCount();
-      component.findState.getFindStartAt();
-      component.findState.getCellTextAt(0, 0);
-      component.findState.textWasFound(0, 0);
+      component.allWbsHierarchies = [wh1, wh2];
+      component.selectedWbsHierarchy = wh1;
+
+      expect(component.findState.getRowCount()).toBe(2);
+      expect(component.findState.getColumnCount()).toBe(1);
+      expect(component.findState.getFindStartAt()).toEqual({ rowIndex: 0, columnIndex: 0 });
+      expect(component.findState.getCellTextAt(0, 0)).toBe(wh1.name);
+      expect(component.findState.getCellTextAt(99, 0)).toBe('');
+
+      component.findState.textWasFound(1, 0);
+      expect(component.selectedWbsHierarchy).toBe(wh2);
     });
   });
 
@@ -297,60 +297,55 @@ describe('WbsHierarchyTableComponent', () => {
 
   describe('showDeleteConfirmModalData', () => {
     it('should initialize and show the delete confirm modal when it exists', () => {
-      showCalled = false;
-      initCalled = false;
-      expect(initCalled).toBe(false);
-
       component.wbsTypeDeleteConfirmModal = undefined;
       component.showDeleteConfirmModalData();
-
-      expect(showCalled).toBe(false);
-      expect(initCalled).toBe(false);
 
       component.wbsTypeDeleteConfirmModal = new BsConfirmModalComponent();
       component.showDeleteConfirmModalData();
       expect(component.wbsTypeDeleteConfirmModal.validatorBlur({ value: 'new' })).toBeTruthy();
 
-      showCalled = false;
-      initCalled = false;
-      component.wbsTypeDeleteConfirmModal.show = showStub;
-      component.wbsTypeDeleteConfirmModal.init = initStub;
+      const showFn = jest.fn();
+      const initFn = jest.fn();
+      component.wbsTypeDeleteConfirmModal.show = showFn;
+      component.wbsTypeDeleteConfirmModal.init = initFn;
       component.showDeleteConfirmModalData();
-      expect(showCalled).toBe(true);
-      expect(initCalled).toBe(true);
+      expect(showFn).toHaveBeenCalled();
+      expect(initFn).toHaveBeenCalled();
     });
   });
 
   describe('showCantChangeOnlineModal', () => {
     it('should initialize and show the offline warning modal when it exists', () => {
+      const showFn = jest.fn();
+      const initFn = jest.fn();
       const modal = new BsSimpleModalComponent();
-      modal.show = showStub;
-      modal.init = initStub;
+      modal.show = showFn;
+      modal.init = initFn;
 
-      showCalled = false;
-      initCalled = false;
       component.wbsTypeCantChangeOnlineModal = undefined;
       component.showCantChangeOnlineModal();
-      expect(showCalled).toBe(false);
-      expect(initCalled).toBe(false);
+      expect(showFn).not.toHaveBeenCalled();
+      expect(initFn).not.toHaveBeenCalled();
 
       component.wbsTypeCantChangeOnlineModal = modal;
       component.showCantChangeOnlineModal();
-      expect(showCalled).toBe(true);
-      expect(initCalled).toBe(true);
+      expect(showFn).toHaveBeenCalled();
+      expect(initFn).toHaveBeenCalled();
     });
   });
 
   describe('showCantDeleteModal', () => {
     it('should initialize and show the delete warning modal when it exists', () => {
+      const showFn = jest.fn();
+      const initFn = jest.fn();
       const modal = new BsSimpleModalComponent();
-      modal.show = showStub;
-      modal.init = initStub;
+      modal.show = showFn;
+      modal.init = initFn;
 
       component.wbsTypeCantDeleteModal = modal;
       component.showCantDeleteModal();
-      expect(showCalled).toBe(true);
-      expect(initCalled).toBe(true);
+      expect(showFn).toHaveBeenCalled();
+      expect(initFn).toHaveBeenCalled();
     });
   });
 
@@ -386,12 +381,15 @@ describe('WbsHierarchyTableComponent', () => {
   describe('navigateTo', () => {
     it('should navigate when a row is clicked or create is requested', () => {
       component.allWbsHierarchies = [wh1, wh2];
-      const spy = jest.spyOn(component, 'navigateTo');
+      const router = TestBed.inject(Router);
+      const spy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
 
       component.onRowClick({ row: wh1, textInputFieldName: '' });
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(['wbs/edit/' + wh1.id]);
+      expect(component.selectedWbsHierarchy).toBe(wh1);
 
       component.createWbsHierarchy();
+      expect(spy).toHaveBeenCalledWith(['wbs/create']);
       expect(spy).toHaveBeenCalledTimes(2);
 
       component.onNonRowClick();
@@ -399,25 +397,71 @@ describe('WbsHierarchyTableComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('should update selection and handle delete command branches', () => {
+  describe('deleteSucceeded', () => {
+    it('should select the next item when the selected hierarchy is deleted', () => {
       component.allWbsHierarchies = [wh1, wh2];
       component.selectedWbsHierarchy = wh1;
       component.deleteSucceeded(wh1);
+      expect(component.allWbsHierarchies.length).toBe(1);
       expect(component.selectedWbsHierarchy).toBe(wh2);
+    });
 
+    it('should keep the current selection when a different hierarchy is deleted', () => {
       component.allWbsHierarchies = [wh1, wh2];
       component.selectedWbsHierarchy = wh1;
       component.deleteSucceeded(wh2);
+      expect(component.allWbsHierarchies.length).toBe(1);
       expect(component.selectedWbsHierarchy).toBe(wh1);
+    });
+  });
 
+  describe('deleteFailed', () => {
+    it('should clear delete failure state when a delete fails', () => {
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearDeleteWbsHierarchyFailed');
       component.deleteFailed(wh1, { failedDelete: true });
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
 
+  describe('invokeCommandOnRow', () => {
+    it('should do nothing when event is undefined or row is missing', () => {
+      const spy = jest.spyOn(component, 'changeWbsTypeOnlineStatus');
       component.invokeCommandOnRow(undefined);
-      component.invokeCommandOnRow({ row: wh1, menuItem: MoreKeys.Delete });
-      component.invokeCommandOnRow({ row: wh1, menuItem: '' });
+      expect(spy).not.toHaveBeenCalled();
     });
 
+    it('should prompt for delete when the delete command is issued on a non-default row', () => {
+      component.allWbsHierarchies = [wh1, wh2];
+      wh1.isDefault = false;
+      const spy = jest.spyOn(component, 'promptForDelete');
+      component.invokeCommandOnRow({ row: wh1, menuItem: WbsMoreKeys.deleteWbsHierarchy });
+      expect(component.wbsHierarchyToDelete).toBe(wh1);
+      expect(spy).toHaveBeenCalledWith(wh1);
+    });
+
+    it('should show cant delete default modal when the delete command is issued on a default row', () => {
+      component.allWbsHierarchies = [wh1, wh2];
+      wh1.isDefault = true;
+      const spy = jest.spyOn(component, 'showCantDeleteDefaultWbsTypeModal');
+      component.invokeCommandOnRow({ row: wh1, menuItem: WbsMoreKeys.deleteWbsHierarchy });
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should navigate selection up when the Up command is invoked', () => {
+      component.allWbsHierarchies = [wh1, wh2];
+      component.invokeCommandOnRow({ row: wh2, menuItem: MoreKeys.Up });
+      expect(component.selectedWbsHierarchy).toBe(wh1);
+    });
+
+    it('should navigate selection down when the Down command is invoked', () => {
+      component.allWbsHierarchies = [wh1, wh2];
+      component.invokeCommandOnRow({ row: wh1, menuItem: MoreKeys.Down });
+      expect(component.selectedWbsHierarchy).toBe(wh2);
+    });
+  });
+
+  describe('general', () => {
     it('should show errors when service checks fail', () => {
       const spy = jest.spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').mockReturnValue(throwError('error') as any);
       component.changeWbsTypeOnlineStatus(allWbsHierarchies[0], false);

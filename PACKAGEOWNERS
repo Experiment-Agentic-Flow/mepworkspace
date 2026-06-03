@@ -39,8 +39,9 @@
     "@ngx-formly/bootstrap":                           @@CoreDependenciesGroup, // hcui - mep-dynamic-forms @Phoenix
     "@ngx-formly/core":                                @@CoreDependenciesGroup, // hcui - mep-dynamic-forms @Phoenix
     "@popperjs/core":                                  @@CoreDependenciesGroup,
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": @@SoftServe,
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": @@SoftServe,
+    "@ag-ui/client":                                   @@Fireflies, //@ag-ui/client is declared as a peerDependency of agentic-platform-sdk-ts
+    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": @@Fireflies,
+    "@trimble-agentic-external-npm-local/agentic-platform-sdk-ts": @@Fireflies,
     "@trimble-oss/modus-icons":                        @@CoreDependenciesGroup,
     "@trimble-oss/modus-web-components":               @@CoreDependenciesGroup,
     "@trimble-oss/moduswebcomponents":                 @@CoreDependenciesGroup,

@@ -17,18 +17,23 @@ import {
   ValidFileProcessingFormats,
 } from '@hcworkspace/livecount/models/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
-import { MockService } from 'ng-mocks';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI, MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { signal } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('ModelsService', () => {
-  const modelsOrchestratorApi = MockService(ModelsOrchestratorApi, {
-    notificationGroupIdSignal: signal(''),
-    createHubConnection: jest.fn(),
-    disconnectHub: jest.fn(),
-  });
-  const models3DConfig: Models3DConfig = <any>{
+  const mockCustomerId = 'customer-123';
+  const mockUserId = 'user-456';
+  const mockEstimateId = 'estimate-789';
+  const expectedAddGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}_ADD_MODEL`;
+  const expectedDeleteGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}_DELETE_MODELS`;
+  const sagaHubURI = { url: 'https://test-saga-hub', hubName: 'TestSagaHub' };
+  const mockAuthenticateApi = { userId: signal(mockUserId) };
+  const mockCustomerApi = { selectedCustomerId: signal(mockCustomerId) };
+  const mockEstimatesApi = { selectedEstimateId: signal(mockEstimateId) };
+  const models3DConfig = <any>{
     psetsURI: 'https://pset-test.uri.comlibs/',
   };
 
@@ -46,7 +51,10 @@ describe('ModelsService', () => {
         provideHttpClientTesting(),
         { provide: Store, useFactory: () => store },
         { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
-        { provide: ModelsOrchestratorApi, useValue: modelsOrchestratorApi },
+        { provide: MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI, useValue: sagaHubURI },
+        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
+        { provide: CustomerApi, useValue: mockCustomerApi },
+        { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
       ],
     });
@@ -100,7 +108,7 @@ describe('ModelsService', () => {
         activeProperties: [],
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
-        notificationGroupId: '',
+        notificationGroupId: expectedAddGroupId,
       });
     });
   });
@@ -130,10 +138,9 @@ describe('ModelsService', () => {
     it('should delete multiple models with query parameters', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       const jobId = 'jobID123';
-      const groupId = 'groupID456';
       const modelIds = ['modelID1', 'modelID2', 'modelID3'];
 
-      subject.deleteModels(jobId, groupId, modelIds).subscribe();
+      subject.deleteModels(jobId, modelIds).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
@@ -145,7 +152,26 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.params.getAll('modelIds')).toEqual(modelIds);
       expect(request.request.params.get('jobId')).toEqual(jobId);
-      expect(request.request.params.get('groupId')).toEqual(groupId);
+      expect(request.request.params.get('groupId')).toEqual(expectedDeleteGroupId);
+    });
+  });
+
+  describe('getAddModelsHub', () => {
+    it('should return hub config with add models groupId appended to saga hub URL', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const hub = subject.getAddModelsHub();
+      expect(hub.url).toBe(`${sagaHubURI.url}?groupId=${expectedAddGroupId}`);
+      expect(hub.hubName).toBe(sagaHubURI.hubName);
+    });
+  });
+
+  describe('getDeleteModelsHub', () => {
+    it('should return hub config with delete models groupId appended to base URI', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const hub = subject.getDeleteModelsHub();
+      expect(hub.url).toBe(`${model3DQuantityTakeoffURI}/deletemodelshub?groupId=${expectedDeleteGroupId}`);
+      expect(hub.hubName).toBe('DeleteModelsHub');
     });
   });
 
@@ -198,7 +224,7 @@ describe('ModelsService', () => {
         versionId: 'new-version-id',
         name: 'updated_model.rvt',
         thumbnailPath: 'data:image/png;base64,abc123',
-        notificationGroupId: '',
+        notificationGroupId: expectedAddGroupId,
       });
     });
   });
@@ -233,8 +259,8 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('updateModelVersion', () => {
-    it('should call the update active version PATCH API with correct request body and URL', () => {
+  describe('updateModelVersionField', () => {
+    it('should call the update version PATCH API and return full ModelVersionConfig', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       const updateRequest = {
         modelId: 'model123',
@@ -242,8 +268,18 @@ describe('ModelsService', () => {
         updatedValue: 'Updated Model Name',
         versionNumber: 1,
       };
+      const mockVersionView = {
+        versionNumber: 1,
+        connectFileId: 'cf-1',
+        connectVersionId: 'cv-1',
+        name: 'Updated Model Name',
+        versionText: 'v1',
+        uploadedAt: '2024-01-01',
+      };
 
-      subject.updateModelVersion(updateRequest).subscribe();
+      subject.updateModelVersionField(updateRequest).subscribe((result) => {
+        expect(result).toEqual(mockVersionView);
+      });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
@@ -257,6 +293,38 @@ describe('ModelsService', () => {
         updatedValue: updateRequest.updatedValue,
         versionNumber: updateRequest.versionNumber,
       });
+      request.flush(mockVersionView);
+    });
+
+    it('should return backend-generated versionText when user clears field', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'versionText',
+        updatedValue: '',
+        versionNumber: 2,
+      };
+      // Backend applies VersionText ?? $"v{N}" default
+      const mockVersionView = {
+        versionNumber: 2,
+        connectFileId: 'cf-2',
+        connectVersionId: 'cv-2',
+        name: 'Model Name',
+        versionText: 'v2',
+        uploadedAt: '2024-01-01',
+      };
+
+      subject.updateModelVersionField(updateRequest).subscribe((result) => {
+        expect(result.versionText).toBe('v2');
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush(mockVersionView);
     });
 
     it('should propagate HTTP error when server returns 400 for invalid request', (done) => {
@@ -268,7 +336,7 @@ describe('ModelsService', () => {
         versionNumber: 1,
       };
 
-      subject.updateModelVersion(updateRequest).subscribe({
+      subject.updateModelVersionField(updateRequest).subscribe({
         next: () => fail('Should have failed with 400 error'),
         error: (error) => {
           expect(error.status).toBe(400);
@@ -283,6 +351,32 @@ describe('ModelsService', () => {
       );
 
       request.flush('Invalid field name', { status: 400, statusText: 'Bad Request' });
+    });
+
+    it('should propagate HTTP 404 when model or version is not found', (done) => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'non-existent-model',
+        fieldName: 'versionText',
+        updatedValue: 'v10',
+        versionNumber: 99,
+      };
+
+      subject.updateModelVersionField(updateRequest).subscribe({
+        next: () => fail('Should have failed with 404 error'),
+        error: (error) => {
+          expect(error.status).toBe(404);
+          done();
+        },
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush('Model not found', { status: 404, statusText: 'Not Found' });
     });
   });
 

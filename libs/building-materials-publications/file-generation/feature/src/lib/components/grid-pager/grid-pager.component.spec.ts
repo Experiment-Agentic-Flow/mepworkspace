@@ -23,40 +23,6 @@ describe('GridPagerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('pagedItems', () => {
-    it('should return empty array when items is empty', () => {
-      createComponent();
-
-      expect(component.pagedItems()).toEqual([]);
-    });
-
-    it('should return first page slice when items are provided', () => {
-      createComponent();
-      const items = Array.from({ length: 25 }, (_, i) => i);
-      fixture.componentRef.setInput('items', items);
-
-      expect(component.pagedItems()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    });
-
-    it('should return correct slice for second page', () => {
-      createComponent();
-      const items = Array.from({ length: 25 }, (_, i) => i);
-      fixture.componentRef.setInput('items', items);
-      (component as any).currentPage.set(2);
-
-      expect(component.pagedItems()).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-    });
-
-    it('should return partial slice on last page', () => {
-      createComponent();
-      const items = Array.from({ length: 25 }, (_, i) => i);
-      fixture.componentRef.setInput('items', items);
-      (component as any).currentPage.set(3);
-
-      expect(component.pagedItems()).toEqual([20, 21, 22, 23, 24]);
-    });
-  });
-
   describe('currentPage', () => {
     it('should initialize to 1', () => {
       createComponent();
@@ -64,17 +30,33 @@ describe('GridPagerComponent', () => {
       expect((component as any).currentPage()).toBe(1);
     });
 
-    it('should reset to 1 when items input changes', () => {
+    it('should stay on page 1 when items update while on page 1', () => {
       createComponent();
-      fixture.componentRef.setInput(
-        'items',
-        Array.from({ length: 11 }, (_, i) => i)
-      );
-      (component as any).currentPage.set(2);
+      fixture.componentRef.setInput('items', Array.from({ length: 11 }, (_, i) => i));
 
       fixture.componentRef.setInput('items', [1, 2, 3]);
 
       expect((component as any).currentPage()).toBe(1);
+    });
+
+    it('should preserve current page when items update and page is still valid', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      (component as any).currentPage.set(2);
+
+      fixture.componentRef.setInput('items', Array.from({ length: 35 }, (_, i) => i));
+
+      expect((component as any).currentPage()).toBe(2);
+    });
+
+    it('should clamp to last page when items shrink below current page', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      (component as any).currentPage.set(3);
+
+      fixture.componentRef.setInput('items', Array.from({ length: 15 }, (_, i) => i));
+
+      expect((component as any).currentPage()).toBe(2);
     });
   });
 
@@ -270,6 +252,125 @@ describe('GridPagerComponent', () => {
 
       expect((component as any).pageSize()).toBe(25);
       expect((component as any).currentPage()).toBe(1);
+    });
+  });
+
+  describe('grid input', () => {
+    let mockGridInstance: {
+      pageIndex: jest.Mock;
+      on: jest.Mock;
+      off: jest.Mock;
+    };
+    let mockGrid: { instance: typeof mockGridInstance };
+
+    const getOptionChangedHandler = (): ((e: { fullName: string }) => void) => {
+      const registeredCall = mockGridInstance.on.mock.calls.find(([event]) => event === 'optionChanged');
+      return registeredCall![1] as (e: { fullName: string }) => void;
+    };
+
+    beforeEach(() => {
+      jest.resetAllMocks();
+      mockGridInstance = {
+        pageIndex: jest.fn(),
+        on: jest.fn(),
+        off: jest.fn(),
+      };
+      mockGrid = { instance: mockGridInstance } as unknown as { instance: typeof mockGridInstance };
+    });
+
+    it('should subscribe to optionChanged when grid is provided', () => {
+      createComponent();
+
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+
+      expect(mockGridInstance.on).toHaveBeenCalledWith('optionChanged', expect.any(Function));
+    });
+
+    it('should unsubscribe from previous grid when grid changes', () => {
+      createComponent();
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const secondGridInstance = { pageIndex: jest.fn(), on: jest.fn(), off: jest.fn() };
+
+      fixture.componentRef.setInput('grid', { instance: secondGridInstance });
+      fixture.detectChanges();
+
+      expect(mockGridInstance.off).toHaveBeenCalledWith('optionChanged', expect.any(Function));
+    });
+
+    it('should unsubscribe when grid is set to null', () => {
+      createComponent();
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+
+      fixture.componentRef.setInput('grid', null);
+      fixture.detectChanges();
+
+      expect(mockGridInstance.off).toHaveBeenCalledWith('optionChanged', expect.any(Function));
+    });
+
+    it('should restore pageIndex when sort column option changes', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      (component as any).currentPage.set(4);
+      mockGridInstance.pageIndex.mockReturnValue(0);
+
+      getOptionChangedHandler()({ fullName: 'columns[0].sortOrder' });
+
+      expect(mockGridInstance.pageIndex).toHaveBeenCalledWith(3);
+    });
+
+    it('should restore pageIndex when sortIndex option changes', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      (component as any).currentPage.set(2);
+      mockGridInstance.pageIndex.mockReturnValue(0);
+
+      getOptionChangedHandler()({ fullName: 'columns[2].sortIndex' });
+
+      expect(mockGridInstance.pageIndex).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call pageIndex for non-sort option changes', () => {
+      createComponent();
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+
+      getOptionChangedHandler()({ fullName: 'columns[0].visible' });
+
+      expect(mockGridInstance.pageIndex).not.toHaveBeenCalled();
+    });
+
+    it('should restore pageIndex when DX resets it via paging.pageIndex event', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      (component as any).currentPage.set(2);
+      mockGridInstance.pageIndex.mockReturnValue(0);
+
+      getOptionChangedHandler()({ fullName: 'paging.pageIndex' });
+
+      expect(mockGridInstance.pageIndex).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call pageIndex setter when DX pageIndex already matches currentPage', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      (component as any).currentPage.set(2);
+      mockGridInstance.pageIndex.mockReturnValue(1);
+
+      getOptionChangedHandler()({ fullName: 'paging.pageIndex' });
+
+      expect(mockGridInstance.pageIndex).toHaveBeenCalledTimes(1);
+      expect(mockGridInstance.pageIndex).not.toHaveBeenCalledWith(1);
     });
   });
 });

@@ -138,6 +138,13 @@ export class Estimates {
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data,
+      // Same rationale as `Projects.createProject` — the platform
+      // services host is intermittently slow and the inherited 10 s
+      // `actionTimeout` is too tight on normal-load Stage days. The
+      // 90 s saga-deadline poll downstream of this POST gives the
+      // create itself enough headroom even when the request takes
+      // 20-30 s.
+      timeout: 60_000,
     });
     await this.assertOk(
       response,

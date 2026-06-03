@@ -41,6 +41,14 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 
 const westminsterModelFile = 'Westminster Pipe Demo 2024.trb';
 
+/** Trimble staging file IDs baked into pasted assembly literals; hydrate rewrites these to {@link finalizeModelWpSeedForPanel}. */
+const WESTMINSTER_STAGING_TRIMBLE_FILE_ID = 'rsMneTzaHKY';
+const UNIVERSITY_STAGING_TRIMBLE_FILE_ID = 'tqMrP5EYq4w';
+
+/** `.trb-` prefix segment for loose children (tracks `environment.protoTcProjectMap` per build target). */
+const westminsterViewerEntityPrefix = `${environment.protoTcProjectMap?.['PROJ-001']?.fileId ?? WESTMINSTER_STAGING_TRIMBLE_FILE_ID}.trb-`;
+const universityViewerEntityPrefix = `${environment.protoTcProjectMap?.['PROJ-006']?.fileId ?? UNIVERSITY_STAGING_TRIMBLE_FILE_ID}.trb-`;
+
 /** Corsa / Trimble linkage for each seeded model. */
 export interface ModelWpSeed {
   /** Trimble Connect file id when known; omit or use placeholder when matching by file name only. */
@@ -279,11 +287,11 @@ function buildLooseChildren(prefix: string, wpId: string, suffixes: number[]): I
 }
 
 function westminsterLoose(wpId: string, suffixes: number[]): IFabItem[] {
-  return buildLooseChildren('rsMneTzaHKY.trb-', wpId, suffixes);
+  return buildLooseChildren(westminsterViewerEntityPrefix, wpId, suffixes);
 }
 
 function universityLoose(wpId: string, suffixes: number[]): IFabItem[] {
-  return buildLooseChildren('tqMrP5EYq4w.trb-', wpId, suffixes);
+  return buildLooseChildren(universityViewerEntityPrefix, wpId, suffixes);
 }
 
 /**
@@ -5143,14 +5151,155 @@ function buildUniversityScienceSeed(): ModelWpSeed {
 }
 
 
+/**
+ * Company-specific variants of PROJ-001 (Downtown Office Complex).
+ * Each company gets a separate TC project with the same model files duplicated.
+ */
+const DOWNTOWN_COMPANY_KEYS = [
+  'PROJ-001-BR', 'PROJ-001-DV', 'PROJ-001-DM', 'PROJ-001-FF',
+  'PROJ-001-GP', 'PROJ-001-HF', 'PROJ-001-KC', 'PROJ-001-TR',
+] as const;
+
+function buildDowntownCompanySeed(projKey: string): ModelWpSeed {
+  const base = buildWestminsterSeed();
+  const tcProjectId = environment.protoTcProjectMap?.[projKey]?.projectId ?? base.trimbleConnectProjectId;
+  const tcFileId = environment.protoTcProjectMap?.[projKey]?.fileId;
+  return {
+    ...base,
+    modelId: `westminster-seed-${projKey}`,
+    projectId: projKey,
+    trimbleConnectProjectId: tcProjectId,
+    trimbleFileId: tcFileId ?? base.trimbleFileId,
+  };
+}
+
+/**
+ * Company-specific variants of PROJ-006 (University Science Building).
+ * Mirrors Downtown keys/order (BR, DV, DM, FF, GP, HF, KC, TR).
+ */
+const UNIVERSITY_COMPANY_KEYS = [
+  'PROJ-006-BR',
+  'PROJ-006-DV',
+  'PROJ-006-DM',
+  'PROJ-006-FF',
+  'PROJ-006-GP',
+  'PROJ-006-HF',
+  'PROJ-006-KC',
+  'PROJ-006-TR',
+] as const;
+
+function buildUniversityCompanySeed(projKey: string): ModelWpSeed {
+  const base = buildUniversityScienceSeed();
+  const tcProjectId = environment.protoTcProjectMap?.[projKey]?.projectId ?? base.trimbleConnectProjectId;
+  const tcFileId = environment.protoTcProjectMap?.[projKey]?.fileId;
+  return {
+    ...base,
+    modelId: `university-seed-${projKey}`,
+    projectId: projKey,
+    trimbleConnectProjectId: tcProjectId,
+    trimbleFileId: tcFileId ?? base.trimbleFileId,
+  };
+}
+
 /** Authoritative per-model registry (extend for additional Corsa projects / TRB files). */
-export const MODEL_WP_SEED: ModelWpSeed[] = [buildWestminsterSeed(), buildUniversityScienceSeed()];
+export const MODEL_WP_SEED: ModelWpSeed[] = [
+  buildWestminsterSeed(),
+  buildUniversityScienceSeed(),
+  ...DOWNTOWN_COMPANY_KEYS.map(buildDowntownCompanySeed),
+  ...UNIVERSITY_COMPANY_KEYS.map(buildUniversityCompanySeed),
+];
 
 /** In-memory extras (viewer-created) keyed by logical model key (TC file id or seed modelId). */
 const runtimeExtraByModelKey = new Map<string, { workPackages: IFabItem[]; assemblies: IFabItem[] }>();
 
 function normalizeFileKey(name: string): string {
-  return name.trim().toLowerCase();
+  return name.trim().toLowerCase().replace('wesminster', 'westminster');
+}
+
+/** Build `{uuid}.trb-` fragment used in viewer element ids ({@see ViewerIntegrationService.parseElementId}). */
+function viewerEntityIdPrefix(trimbleFileId: string): string {
+  const base = trimbleFileId.endsWith('.trb') ? trimbleFileId.slice(0, -4) : trimbleFileId;
+  return `${base}.trb-`;
+}
+
+const WESTMINSTER_STAGING_ENTITY_PREFIX = `${WESTMINSTER_STAGING_TRIMBLE_FILE_ID}.trb-`;
+const UNIVERSITY_STAGING_ENTITY_PREFIX = `${UNIVERSITY_STAGING_TRIMBLE_FILE_ID}.trb-`;
+
+/** Deep-clone an {@link IFabItem} for the runtime registry (drops `parent` to avoid cycles). */
+function cloneFabItemWithoutParent(item: IFabItem): IFabItem {
+  const { parent: _p, children, ...rest } = item;
+  const next = { ...rest } as IFabItem;
+  if (children?.length) {
+    next.children = children.map((c) => cloneFabItemWithoutParent(c));
+  }
+  return next;
+}
+
+function rewriteFabItemViewerEntityPrefix(item: IFabItem, fromPrefix: string, toPrefix: string): void {
+  if (fromPrefix === toPrefix) {
+    return;
+  }
+  if (item.itemIds?.length) {
+    item.itemIds = item.itemIds.map((id) =>
+      id.startsWith(fromPrefix) ? `${toPrefix}${id.slice(fromPrefix.length)}` : id
+    );
+  }
+  if (item.name?.startsWith(fromPrefix)) {
+    item.name = `${toPrefix}${item.name.slice(fromPrefix.length)}`;
+  }
+  item.children?.forEach((c) => rewriteFabItemViewerEntityPrefix(c, fromPrefix, toPrefix));
+}
+
+/**
+ * Deep-clone seed fabrication trees and remap TC file prefixes to the loaded Trimble file id,
+ * so work package / assembly itemIds resolve in prod Connect deployments.
+ *
+ * Entity IDs in the seed come from two sources:
+ *  1. Hardcoded literals pasted from staging (use staging file ID prefix)
+ *  2. Dynamic `westminsterLoose()` / `universityLoose()` (use environment-aware prefix)
+ * Both must be rewritten when the loaded model has a different file ID.
+ */
+export function finalizeModelWpSeedForPanel(seed: ModelWpSeed, panelModelId: string): ModelWpSeed {
+  const isUniversity = seed.projectId.startsWith('PROJ-006');
+  const isDowntown = seed.projectId.startsWith('PROJ-001');
+
+  const stagingPrefix = isUniversity
+    ? UNIVERSITY_STAGING_ENTITY_PREFIX
+    : isDowntown
+      ? WESTMINSTER_STAGING_ENTITY_PREFIX
+      : null;
+
+  const envPrefix = isUniversity
+    ? universityViewerEntityPrefix
+    : isDowntown
+      ? westminsterViewerEntityPrefix
+      : null;
+
+  const targetPrefix = viewerEntityIdPrefix(panelModelId);
+
+  const cloned: ModelWpSeed = {
+    ...seed,
+    workPackages: seed.workPackages.map((w) => cloneFabItemWithoutParent(w)),
+    assemblies: seed.assemblies.map((a) => cloneFabItemWithoutParent(a)),
+  };
+
+  const rewriteAll = (fromPrefix: string) => {
+    for (const wp of cloned.workPackages) {
+      rewriteFabItemViewerEntityPrefix(wp, fromPrefix, targetPrefix);
+    }
+    for (const a of cloned.assemblies) {
+      rewriteFabItemViewerEntityPrefix(a, fromPrefix, targetPrefix);
+    }
+  };
+
+  if (stagingPrefix !== null && stagingPrefix !== targetPrefix) {
+    rewriteAll(stagingPrefix);
+  }
+  if (envPrefix !== null && envPrefix !== stagingPrefix && envPrefix !== targetPrefix) {
+    rewriteAll(envPrefix);
+  }
+
+  return cloned;
 }
 
 /** Resolve seed row by Trimble file id and/or file name (including after dashboard open). */
@@ -5195,16 +5344,6 @@ function mergeRuntime(panelModelId: string, seed: ModelWpSeed): ModelWpSeed {
     workPackages: [...seed.workPackages, ...extra.workPackages],
     assemblies: [...seed.assemblies, ...extra.assemblies],
   };
-}
-
-/** Deep-clone an {@link IFabItem} for the runtime registry (drops `parent` to avoid cycles). */
-function cloneFabItemWithoutParent(item: IFabItem): IFabItem {
-  const { parent: _p, children, ...rest } = item;
-  const next = { ...rest } as IFabItem;
-  if (children?.length) {
-    next.children = children.map((c) => cloneFabItemWithoutParent(c));
-  }
-  return next;
 }
 
 /** Attach viewer-created fabrication rows for this TC file id (session-only). */

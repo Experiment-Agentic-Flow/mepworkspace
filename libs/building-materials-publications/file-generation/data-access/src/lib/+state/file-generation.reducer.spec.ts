@@ -188,6 +188,58 @@ describe('FileGeneration Reducer', () => {
       expect(result.error).toBeUndefined();
     });
 
+    it('loadExportsSuccess should set lastProcessedExport when createdExportId matches an in-progress export', () => {
+      const inProgressExport: Export = { ...exports[0], status: ExportFileStatus.InProgress };
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        createdExportId: inProgressExport.id,
+      };
+      const action = FileGenerationActions.loadExportsSuccess({ exports: [inProgressExport, exports[1]] });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toEqual(inProgressExport);
+    });
+
+    it('loadExportsSuccess should set lastProcessedExport to null when createdExportId matches a completed export', () => {
+      const completedExport: Export = { ...exports[0], status: ExportFileStatus.Ready };
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        createdExportId: completedExport.id,
+      };
+      const action = FileGenerationActions.loadExportsSuccess({ exports: [completedExport, exports[1]] });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toBeNull();
+    });
+
+    it('loadExportsSuccess should set lastProcessedExport to null when createdExportId does not match any export', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        createdExportId: 'non-existent-id',
+        lastProcessedExport: exports[0],
+      };
+      const action = FileGenerationActions.loadExportsSuccess({ exports });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toBeNull();
+    });
+
+    it('loadExportsSuccess should set lastProcessedExport when createdExportId matches a MergeInProgress export', () => {
+      const mergeInProgressExport: Export = { ...exports[0], status: ExportFileStatus.MergeInProgress };
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        createdExportId: mergeInProgressExport.id,
+      };
+      const action = FileGenerationActions.loadExportsSuccess({ exports: [mergeInProgressExport, exports[1]] });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toEqual(mergeInProgressExport);
+    });
+
     it('loadExports should clear exports while loading', () => {
       const previousState: FileGenerationState = {
         ...initialFileGenerationState,
@@ -366,17 +418,25 @@ describe('FileGeneration Reducer', () => {
       expect(result.error).toBeUndefined();
     });
 
-    it('createExportFailure should clear created export id and set error', () => {
+    it('createExportFailure should clear created export id and set createExportError', () => {
       const previousState: FileGenerationState = {
         ...initialFileGenerationState,
         createdExportId: 'export-previous',
       };
-      const action = FileGenerationActions.createExportFailure({ error: 'Unable to create export' });
+      const action = FileGenerationActions.createExportFailure({
+        error: {
+          errorMessage: 'Unable to create export',
+          formFieldsErrors: { publicationType: ['Required field'] },
+        },
+      });
 
       const result: FileGenerationState = fileGenerationReducer(previousState, action);
 
       expect(result.createdExportId).toBeNull();
-      expect(result.error).toBe('Unable to create export');
+      expect(result.createExportError).toEqual({
+        errorMessage: 'Unable to create export',
+        formFieldsErrors: { publicationType: ['Required field'] },
+      });
     });
 
     it('deleteExport should clear deletedExportFileName and error', () => {

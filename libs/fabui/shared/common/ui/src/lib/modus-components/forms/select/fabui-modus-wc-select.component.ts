@@ -11,6 +11,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ISelectOption } from '@trimble-oss/moduswebcomponents';
 import { ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 export type { ISelectOption };
 
@@ -27,7 +29,7 @@ export type { ISelectOption };
 @Component({
   selector: 'fabui-modus-wc-select',
   standalone: true,
-  imports: [ModusWcSelect],
+  imports: [ModusWcSelect, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-select.component.scss',
   providers: [
@@ -38,6 +40,14 @@ export type { ISelectOption };
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-select
       [bordered]="bordered()"
       [customClass]="customClass()"
@@ -54,6 +64,13 @@ export type { ISelectOption };
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-select>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcSelect implements ControlValueAccessor {
@@ -68,6 +85,12 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   options = input<ISelectOption[]>([]);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the select. Takes precedence over `label` for Angular-controlled styling. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the select. Takes precedence over `feedback` for Angular-controlled styling. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the selected option value string whenever the selection changes. */

@@ -3,12 +3,12 @@ import { CodeAndNameSearchProvider, NameSearchProvider, SearchProvider, Suggesti
 import { AutoCompleteCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
-import { EstimateItem } from "../../data/EstimateItem";
+import { EstimateItem } from "../../data/estimate-item";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
-import { CostItem } from "../../data/CostItem";
+import { CostItem } from '../../data/cost-item';
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
-import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/Estimate";
+import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/lab-eq-types.interface";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";

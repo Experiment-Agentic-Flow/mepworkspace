@@ -1,6 +1,6 @@
 CODEOWNERS.destination_branch_pattern develop
 
-@@@OwnersGroup            radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
+@@@IncompleteCodeowners   sergiu_solomon@trimble.com
 @@@EstimationMepGroup     radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
 @@@EstimationQAGroup      ajitkartik_mohanraja@trimble.com dave_johnson@trimble.com rich_olson@trimble.com shwetha_devarajan@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com loredana_iosub@trimble.com nanina_marinescu@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com denisamadalina_iagar@trimble.com poornashree_t@trimble.com suganya_devi@trimble.com greeshma_m@trimble.com sneha_ramakrishnan@trimble.com
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
@@ -17,24 +17,26 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
-@@@Fireflies              marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com stefan_cristea@trimble.com
+@@@Fireflies              marius_golea@trimble.com stefania_bariz@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com stefan_cristea@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com rostyslav_kurylo@trimble.com
 @@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
+@@@CoreOwnersGroup        marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 
-CODEOWNERS               @@OwnersGroup
-*                        @@OwnersGroup
+CODEOWNERS                                          @@CoreOwnersGroup
+*                                                   @@IncompleteCodeowners
 
 Check(@@CoreDependenciesGroup >= 1)
 
 apps/ai-support-assistant/                          @@A-Team
 apps/analytics-portal/                              @@Analytics
-apps/building-materials/                            @@SoftServe  
+apps/building-materials/                            @@SoftServe
 apps/building-materials-publications/               @@SoftServe
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom @@Twine
+apps/ecui-e2e                                       @@Atom @@Twine
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
@@ -52,7 +54,7 @@ apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@Fireflies
 apps/vendorweb3d/                                   @@Fireflies
 apps/quick-adds-assistant/                          @@SoftServe
-apps/materials-gpt/                                 @@SoftServe marius_golea@trimble.com
+apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
@@ -61,6 +63,7 @@ automation/                                         @@EstimationQAGroup
 automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
 automation/shared/MEP.automation.drawingUpload/     @@EstimationQAGroup @@PinkPanther
 automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPanther
+automation/apps/ecui-e2e                            @@Atom
 
 assets/estimation/                                  @@EstimationMepGroup
 

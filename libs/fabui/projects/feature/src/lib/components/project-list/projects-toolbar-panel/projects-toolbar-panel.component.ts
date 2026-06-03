@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, Inject, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { Project, ProjectsFilterState, SearchCriteria } from '@hcworkspace/fabui/projects/model';
 import { FabuiPanelComponent, FabuiToolbarComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -41,14 +41,20 @@ import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel-co
 })
 export class ProjectsToolbarPanelComponent {
   private readonly translocoService = inject(TranslocoService);
+  readonly translationScopes = inject(TRANSLOCO_SCOPE);
   private readonly unsubscribe$ = new Subject<void>();
 
   // Translation signals
   private readonly filtersTranslation = signal('');
   private readonly filtersActiveTranslation = signal('');
 
-  constructor(@Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]) {
-    const translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+  constructor() {
+    const translationScopes = Array.isArray(this.translationScopes)
+      ? this.translationScopes
+      : [this.translationScopes];
+    const translationScope = translationScopes.find(
+      (scope): scope is ProviderScope => typeof scope === 'object' && scope !== null && scope.scope === featureScopeName
+    );
     this.translocoService
       .selectTranslate('toolbar.filters', {}, translationScope)
       .pipe(takeUntil(this.unsubscribe$))

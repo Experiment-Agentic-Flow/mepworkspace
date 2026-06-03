@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -12,9 +13,6 @@ import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
 import { ModelsEffects, ngrxSignalr } from './models.effects';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { signal } from '@angular/core';
 import { DeleteModelsStatus } from '../models/delete-models-status.model';
 
 describe(ModelsEffects.name, () => {
@@ -62,6 +60,10 @@ describe(ModelsEffects.name, () => {
   beforeEach(() => {
     actions$ = new ReplaySubject<any>(1);
     service = MockService(ModelsService);
+    jest.spyOn(service, 'getDeleteModelsHub').mockReturnValue({
+      url: 'model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=customerId_userId_estimateId_DELETE_MODELS',
+      hubName: 'DeleteModelsHub',
+    });
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
     licenseApi = MockService(LicenseApi, {
       get licenseAccountId$() {
@@ -71,9 +73,6 @@ describe(ModelsEffects.name, () => {
 
     const estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal('estimateId'),
-    });
-    const authenticateApi = MockService(AuthenticateApi, {
-      userId: signal('userId'),
     });
     const customerApi = MockService(CustomerApi, {
       selectedCustomerId: signal('customerId'),
@@ -89,9 +88,7 @@ describe(ModelsEffects.name, () => {
         { provide: LicenseApi, useValue: licenseApi },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: applicationId },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: AuthenticateApi, useFactory: () => authenticateApi },
         { provide: CustomerApi, useFactory: () => customerApi },
-        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'model3dQuantityTakeoffBaseURI' },
       ],
     });
   });
@@ -920,19 +917,27 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('updateModelVersionField$', () => {
-    it('should dispatch updateModelVersionFieldSuccess when service returns true', () => {
+    it('should dispatch updateModelVersionFieldSuccess when service returns ModelVersionConfig', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const request = {
-        modelId: '1',
+        modelId: 'model-1',
         fieldName: 'name',
         updatedValue: 'Updated Model Name',
         versionNumber: 1,
       };
-      const serviceSpy = jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(of(true));
+      const mockVersionView = {
+        versionNumber: 1,
+        connectFileId: 'cf-1',
+        connectVersionId: 'cv-1',
+        name: 'Updated Model Name',
+        versionText: 'v1',
+        uploadedAt: '2024-01-01',
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModelVersionField').mockReturnValue(of(mockVersionView));
 
       actions$.next(ModelsActions.updateModelVersionField({ request }));
 
-      const expected = ModelsActions.updateModelFieldSuccess({ request });
+      const expected = ModelsActions.updateModelVersionFieldSuccess({ modelId: 'model-1', version: mockVersionView });
 
       const emits: any[] = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -945,34 +950,40 @@ describe(ModelsEffects.name, () => {
       expect(serviceSpy).toHaveBeenCalledWith(request);
     });
 
-    it('should dispatch updateModelVersionFieldError when service returns false', () => {
+    it('should dispatch updateModelVersionFieldSuccess with backend-generated versionText when cleared', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const request = {
-        modelId: '1',
+        modelId: 'model-1',
         fieldName: 'versionText',
-        updatedValue: 'v2',
-        versionNumber: 1,
+        updatedValue: '',
+        versionNumber: 2,
       };
-      jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(of(false));
+      // Backend returns v{N} default when versionText is empty
+      const mockVersionView = {
+        versionNumber: 2,
+        connectFileId: 'cf-2',
+        connectVersionId: 'cv-2',
+        name: 'Model Name',
+        versionText: 'v2',
+        uploadedAt: '2024-01-01',
+      };
+      jest.spyOn(serviceStub, 'updateModelVersionField').mockReturnValue(of(mockVersionView));
 
       actions$.next(ModelsActions.updateModelVersionField({ request }));
 
-      const expected = ModelsActions.updateModelFieldError({
-        error: 'Update model active version request returned false',
-      });
-
-      const emits: any[] = [];
       const effects = TestBed.inject(ModelsEffects);
+      const emits: any[] = [];
       effects.updateModelVersionField$.subscribe((result) => {
         emits.push(result);
       });
 
-      expect(emits[0]).toEqual(expected);
+      expect(emits[0].type).toEqual(ModelsActions.updateModelVersionFieldSuccess.type);
+      expect(emits[0].version.versionText).toBe('v2');
     });
 
-    it('should emit an error action when there has been error updating model active version field', () => {
+    it('should emit an error action when there has been error updating model version field', () => {
       const request = {
-        modelId: '1',
+        modelId: 'model-1',
         fieldName: 'name',
         updatedValue: 'Updated Name',
         versionNumber: 1,
@@ -981,12 +992,12 @@ describe(ModelsEffects.name, () => {
       actions$.next(ModelsActions.updateModelVersionField({ request }));
 
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'updateModelVersionField').mockReturnValue(throwError('test-error'));
 
       const effects = TestBed.inject(ModelsEffects);
 
       effects.updateModelVersionField$.subscribe((result) => {
-        expect(result.type).toEqual(ModelsActions.updateModelFieldError.type);
+        expect(result.type).toEqual(ModelsActions.updateModelVersionFieldError.type);
       });
     });
   });

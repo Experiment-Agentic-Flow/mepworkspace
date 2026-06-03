@@ -40,7 +40,6 @@ describe('TrimbleLibraryContentProvider', () => {
     });
 
     estimateApi = MockService(EstimatesApi);
-    spyOnAllFunctions(estimateApi);
     estimateApi.laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
 
     TestBed.configureTestingModule({
@@ -65,7 +64,7 @@ describe('TrimbleLibraryContentProvider', () => {
 
       const contentItem = { itemId: 'id-1' } as ContentItem;
 
-      spyOn(topazComponentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+      jest.spyOn(topazComponentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
       subject.getContentDetails('id-1').subscribe(() => {
         expect(topazComponentProvider.getContentDetails).toHaveBeenCalledWith('id-1');
@@ -78,17 +77,14 @@ describe('TrimbleLibraryContentProvider', () => {
       (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
       const contentItem = { itemId: 'id-1' } as ContentItem;
 
-      spyOn(topazComponentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+      jest.spyOn(topazComponentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-      spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
+      jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(
         Promise.resolve([])
       );
 
       subject.getContentDetails('id-1').subscribe(() => {
-        expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
-          [contentItem],
-          LaborUnits.NECADifficult
-        );
+        expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([[[contentItem], LaborUnits.NECADifficult]]);
         done();
       });
     });
