@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
-import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { featureScopeFactory } from '../../../../transloco.scope';
 import { BomGridComponent } from '../bom-grid/bom-grid.component';
@@ -43,7 +41,7 @@ type BOMSyncMessage =
 @Component({
   selector: 'fabui-detached-bom-panel',
   standalone: true,
-  imports: [CommonModule, FabuiToolbarComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
+  imports: [CommonModule, FabuiToolbarComponent, TranslocoModule, BomGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -57,7 +55,6 @@ type BOMSyncMessage =
 })
 export class DetachedBOMPanelComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly viewer3DFacade = inject(Viewer3DFacade);
   private broadcastChannel?: BroadcastChannel;
   private isApplyingRemoteState = false;
   private pendingStateBroadcastId: number | null = null;
@@ -86,20 +83,12 @@ export class DetachedBOMPanelComponent implements OnInit {
 
   @ViewChild(BomGridComponent, { static: false }) bomGrid!: BomGridComponent;
 
-  // TODO: Drop these signals...
-  readonly items = signal<BOMItem[]>([]);
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
-
   readonly headerTools: readonly ToolbarToolId[] = ['attach', 'refresh'];
 
   ngOnInit(): void {
-    // this.setupFacadeIntegration(); // TODO: Drop
-
     this.setDetachedWindowState(true);
 
     // Setup BroadcastChannel for communication with main window
-    // this.viewer3DFacade.getBillOfMaterials(); // Initial data load // TODO: Drop
     this.setupBroadcastChannel();
 
     window.addEventListener('beforeunload', this.onWindowClosing);
@@ -169,31 +158,6 @@ export class DetachedBOMPanelComponent implements OnInit {
     });
   }
 
-  // TODO: Drop...
-  // private setupFacadeIntegration(): void {
-  //   // Listen to facade for BOM data updates
-  //   this.viewer3DFacade.billOfMaterials$
-  //     .pipe(takeUntilDestroyed(this.destroyRef))
-  //     .subscribe(items => {
-  //       this.items.set(items ?? []);
-  //       this.error.set(null);
-  //     });
-
-  //   // Listen to loading state
-  //   this.viewer3DFacade.loading$
-  //     .pipe(takeUntilDestroyed(this.destroyRef))
-  //     .subscribe(loading => {
-  //       this.loading.set(loading);
-  //     });
-
-  //   // Listen to error state
-  //   this.viewer3DFacade.error$
-  //     .pipe(takeUntilDestroyed(this.destroyRef))
-  //     .subscribe(error => {
-  //       this.error.set(error?.message ?? null);
-  //     });
-  // }
-
   private notifyMainWindow(): void {
     // Give some time for the component to fully initialize
     this.pendingMainWindowNotifyId = window.setTimeout(() => {
@@ -227,31 +191,32 @@ export class DetachedBOMPanelComponent implements OnInit {
   }
 
   private handleBroadcastMessage(message: BOMSyncMessage): void {
-    switch (message.type) {
-      case 'DATA_UPDATE':
-        // Receive BOM data update from main window
-        if (this.isBomItemsPayload(message.payload)) {
-          this.items.set(message.payload);
-        }
-        break;
-      case 'GRID_STATE_CHANGE':
-        if (message.payload && this.bomGrid) {
-          this.isApplyingRemoteState = true;
-          try {
-            this.bomGrid.applyGridState(message.payload);
-          } finally {
-            this.resetApplyingRemoteStateId = this.clearPendingTimeout(this.resetApplyingRemoteStateId);
-
-            this.resetApplyingRemoteStateId = window.setTimeout(() => {
-              this.resetApplyingRemoteStateId = null;
-              this.isApplyingRemoteState = false;
-            }, 0);
-          }
-        }
-        break;
-      default:
-        break;
-    }
+    // TODO: Re-implement state storage (poss. w/o item selection persistence)
+    //
+    // switch (message.type) {
+    //   case 'DATA_UPDATE':
+    //     // Receive BOM data update from main window
+    //     if (this.isBomItemsPayload(message.payload)) {
+    //       this.items.set(message.payload);
+    //     }
+    //     break;
+    //   case 'GRID_STATE_CHANGE':
+    //     if (message.payload && this.bomGrid) {
+    //       this.isApplyingRemoteState = true;
+    //       try {
+    //         this.bomGrid.applyGridState(message.payload);
+    //       } finally {
+    //         this.resetApplyingRemoteStateId = this.clearPendingTimeout(this.resetApplyingRemoteStateId);
+    //         this.resetApplyingRemoteStateId = window.setTimeout(() => {
+    //           this.resetApplyingRemoteStateId = null;
+    //           this.isApplyingRemoteState = false;
+    //         }, 0);
+    //       }
+    //     }
+    //     break;
+    //   default:
+    //     break;
+    // }
   }
 
   onGridOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
