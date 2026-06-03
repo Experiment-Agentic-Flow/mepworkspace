@@ -40,7 +40,9 @@
     "pointText": "Texte de puce",
     "showWhenSelected": "Afficher lorsque sélectionné",
     "showNever": "Ne jamais afficher",
-    "showAlways": "Toujours afficher"
+    "showAlways": "Toujours afficher",
+    "annotationDisplay": "Affichage des annotations",
+    "unlinkedTakeoffOpacity": "Opacité au décollage non liée"
   },
   "canvasMaximumZoomSettings": {
     "maximumZoomLevel": "Niveau de zoom maximum",
@@ -153,7 +155,7 @@
     "enterDescription": "Entrer une description",
     "mergeClassesEnabledTooltip": "Fusionner les classes",
     "mergeClassesDisabledTooltip": "Sélectionnez deux classes ou plus de la même catégorie à fusionner",
-    "deleteClassesEnabledTooltip": "Supprimer la ou les classes",
+    "deleteClassesEnabledTooltip": "Supprimer les classes",
     "deleteClassesDisabledTooltip": "Sélectionnez une ou plusieurs classes à supprimer",
     "mergeClasses": {
       "title": "Fusionner les classes",
@@ -167,7 +169,7 @@
       "title": "Supprimer les classes",
       "description": "Lorsque vous supprimez une classe, vous ne pourrez plus l'utiliser lors du décollage automatique.<br/><br/>Cette action est irréversible. Voulez-vous vraiment continuer?",
       "delete": "Supprimer",
-      "cancel": "Abbrechen"
+      "cancel": "Annuler"
     }
   }
 }

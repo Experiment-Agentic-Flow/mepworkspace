@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
-import { NameSearchProvider, SuggestionSelection, NameSearchType } from '../../autoComplete/search-providers';
+import { SuggestionSelection } from '../../autoComplete/search-provider';
+import { NameSearchType } from '../../autoComplete/name-search-type';
+import { NameSearchProvider } from '../../autoComplete/name-search-provider';
 import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';

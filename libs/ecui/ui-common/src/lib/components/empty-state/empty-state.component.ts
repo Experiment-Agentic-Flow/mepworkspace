@@ -1,4 +1,5 @@
 import { Component, Input } from "@angular/core"
+import { EmptyStateData } from "./empty-state-data";
 
 @Component({
   selector: "twineworkspace-empty-state",
@@ -20,14 +21,4 @@ export class EmptyStateComponent {
   // Can have style but not class
   @Input() backgroundColor: string = "#EEF3F6";
   @Input() titleWidth:string;
-}
-
-// optional way to pass state info
-export class EmptyStateData {
-  static noIcon = "noIcon";
-  title: string;
-  iconWidth: string = "120px"
-  icon: string = "common-empty-state-item.svg";
-  innerText: string;
-  isHorizontal: boolean = true;
 }

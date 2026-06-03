@@ -1,14 +1,14 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, output, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   ExportParameters,
   FieldSet,
-  WIZARD_STEPS_TITLE,
   Format,
+  WIZARD_STEPS_TITLE,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ISelectOption } from '@trimble-oss/moduswebcomponents';
+import { ISelectOption, IInputFeedbackProp } from '@trimble-oss/moduswebcomponents';
 
 @Component({
   selector: 'mep-export-parameters',
@@ -23,21 +23,25 @@ export class ExportParametersComponent implements OnInit {
   protected readonly title = WIZARD_STEPS_TITLE.exportParameters;
 
   readonly value = input<ExportParameters>(null);
+  readonly errors = input<Record<string, string[]>>(null);
   readonly exportParametersChanged = output<Partial<ExportParameters>>();
 
   readonly formats = toSignal<Format[]>(this.fileGenerationFacade.formats$, { initialValue: null });
   readonly fieldSets = toSignal<FieldSet[]>(this.fileGenerationFacade.fieldSets$, { initialValue: null });
-  readonly formatsOptions = computed<ISelectOption[]>(() =>
-    this.formats()?.map((format) => ({ label: format.name, value: `${format.key}` }))
+  readonly formatsOptions = computed<ISelectOption[]>(
+    () => this.formats()?.map((format) => ({ label: format.name, value: `${format.key}` })) ?? []
   );
-  readonly fieldSetsOptions = computed<ISelectOption[]>(() =>
-    this.fieldSets()?.map((fieldSet) => ({ label: fieldSet.name, value: `${fieldSet.key}` }))
+  readonly fieldSetsOptions = computed<ISelectOption[]>(
+    () => this.fieldSets()?.map((fieldSet) => ({ label: fieldSet.name, value: `${fieldSet.key}` })) ?? []
   );
   readonly publicationTypeOptions = computed<ISelectOption[]>(() => {
     const publicationType = this.value()?.publicationType;
     return publicationType ? [{ label: publicationType, value: publicationType }] : [];
   });
-  readonly loading = computed(() => !this.formats() && !this.fieldSets());
+  readonly loading = computed(() => !this.formats() || !this.fieldSets());
+  readonly formFieldsErrors = computed<Record<string, IInputFeedbackProp> | null>(() =>
+    this.mapFormFieldsErrors(this.errors())
+  );
 
   ngOnInit(): void {
     this.fileGenerationFacade.getFormats();
@@ -47,5 +51,15 @@ export class ExportParametersComponent implements OnInit {
   inputChanged(event: CustomEvent): void {
     const { name, value } = event.target as HTMLInputElement;
     this.exportParametersChanged.emit({ [name]: value } as Partial<ExportParameters>);
+  }
+
+  private mapFormFieldsErrors(errors: Record<string, string[]>): Record<string, IInputFeedbackProp> | null {
+    if (!errors) {
+      return null;
+    }
+
+    return Object.fromEntries(
+      Object.entries(errors).map(([key, value]) => [key, { level: 'error', message: value.join(', ') }])
+    );
   }
 }

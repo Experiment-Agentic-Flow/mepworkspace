@@ -39,13 +39,13 @@
         [searchEnabled]="false"
         [dataSource]="fittingPrioritizationRows"
       >
-        <dxo-item-dragging
+        <dxo-list-item-dragging
           group="tasks"
           [allowReordering]="true"
           [handle]="'.drag-handle'"
           [onReorder]="reorderLogic"
           [onDragStart]="onDragStart"
-        ></dxo-item-dragging>
+        ></dxo-list-item-dragging>
         <div *dxTemplate="let rowVm of 'item'">
           <div [ngClass]="getRowClass(rowVm)" (click)="toggleSelected(rowVm.order)">
             <fitting-prioritization-row-template [rowVm]="rowVm"> </fitting-prioritization-row-template>

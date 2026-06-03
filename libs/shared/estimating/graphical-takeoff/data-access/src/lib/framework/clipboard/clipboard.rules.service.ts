@@ -84,10 +84,13 @@ export class ClipboardRulesService {
           MiscFabricGroupType.polygonCircle,
           AnnotationGroupType.polygonWorkspace,
           MiscFabricGroupType.polygonWorkspaceCircle,
+          MiscFabricGroupType.avoidanceAreaCircle,
           AnnotationGroupType.rectangle,
           AnnotationGroupType.rectangularWorkspace,
           AnnotationGroupType.autoCountTakeoff,
           AnnotationGroupType.note,
+          AnnotationGroupType.pathway,
+          AnnotationGroupType.avoidanceArea,
         ].includes(obj.groupType)
     );
 
@@ -113,20 +116,39 @@ export class ClipboardRulesService {
   }
 
   scaleAllowsObjectsPasted(scale: Scale, objects: Array<any>): RuleResult {
+    const isIsometricDrawing = scale.scaleType === ScaleType.NoScale;
+    const restrictedGroupTypes = [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea];
     let reason: string;
 
     const canPaste = objects.every((obj) => {
-      if (obj.isIsometric && scale.scaleType !== ScaleType.NoScale) {
-        reason = this.translocoService.translate(
-          'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
-        );
-        return false;
+      if (isIsometricDrawing) {
+        const isRestrictedGroupType = restrictedGroupTypes.includes(obj.groupType);
+        const cannotPasteRestrictedObjectsOnIsometricDrawing = isRestrictedGroupType || obj.endPoint;
+
+        if (cannotPasteRestrictedObjectsOnIsometricDrawing) {
+          reason = this.translocoService.translate(
+            'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteRestrictedAnnotationOnIsometricDrawing'
+          );
+          return false;
+        }
+      } else {
+        const cannotPasteIsometricObjectOnNonIsometricDrawing = obj.isIsometric;
+
+        if (cannotPasteIsometricObjectOnNonIsometricDrawing) {
+          reason = this.translocoService.translate(
+            'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
+          );
+          return false;
+        }
       }
+
       return true;
     });
+
     if (!canPaste) {
       return this.ruleResultFactory.failed(reason);
     }
+
     return this.ruleResultFactory.success();
   }
 }

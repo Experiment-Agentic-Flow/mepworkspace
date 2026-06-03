@@ -23,6 +23,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { DxDateBoxComponent } from 'devextreme-angular';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { DxiPopupToolbarItemComponent } from 'devextreme-angular/ui/popup';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -84,6 +85,7 @@ describe('ManageProjectComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
+        MockComponent(DxiPopupToolbarItemComponent),
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({

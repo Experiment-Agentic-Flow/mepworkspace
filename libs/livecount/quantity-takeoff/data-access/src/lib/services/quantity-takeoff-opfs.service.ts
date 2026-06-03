@@ -36,13 +36,9 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import {
-  ConnectFilePsetDefinition,
-  ConnectFileVersion,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
-
 
 /**
  * Interface for the fresh data object used in reprocessing checks
@@ -208,21 +204,25 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Save connect file data to OPFS
    * @param connectFileId The ID of the connect file to save
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (null for legacy models)
    * @param connectFileData The connect file data to save
    * @returns Observable of the save operation result
    */
-  saveConnectFile(connectFileId: string, versionId: string, connectFileData: ConnectFileItem[]): Observable<boolean> {
+  saveConnectFile(
+    connectFileId: string,
+    versionId: string | null,
+    connectFileData: ConnectFileItem[]
+  ): Observable<boolean> {
     return from(this.opfsService.saveConnectFileData(connectFileId, versionId, connectFileData));
   }
 
   /**
    * Check if a connect file exists in OPFS
    * @param connectFileId The ID of the connect file to check
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (null for legacy models)
    * @returns Observable<boolean> indicating whether the connect file exists
    */
-  checkConnectFileExists(connectFileId: string, versionId: string): Observable<boolean> {
+  checkConnectFileExists(connectFileId: string, versionId: string | null): Observable<boolean> {
     return from(this.opfsService.connectFileExists(connectFileId, versionId));
   }
 
@@ -327,13 +327,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Replaces an entire item in the items.json file with an updated version
+   * Replaces one or more items in the items.json file with updated versions
    *
-   * @param updatedItem The updated item to replace the existing one
+   * @param updatedItems A single item or an array of items to replace
    * @returns Promise resolving to true if replacement was successful
    */
-  replaceEstimateItem(updatedItem: ConnectFileItem): Promise<boolean> {
-    return this.opfsService.replaceEstimateItem(this.estimateId, updatedItem);
+  replaceEstimateItems(updatedItems: ConnectFileItem | ConnectFileItem[]): Promise<boolean> {
+    return this.opfsService.replaceEstimateItems(this.estimateId, updatedItems);
   }
 
   /**
@@ -416,92 +416,124 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Delete a quantity takeoff item by ID
-   * This method deletes the item from the estimate's items.json file
-   * @param itemId The ID of the item to delete
-   * @returns Observable of boolean indicating whether the deletion was successful
+   * Deletes one or more parent items from the estimate's items.json file
+   * @param itemIds A single item ID or an array of item IDs to delete
+   * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteEstimateItem(itemId: string) {
-    // Call the OPFS service to delete the item
-    return await this.opfsService.deleteEstimateItem(this.estimateId, itemId);
+  async deleteEstimateItems(itemIds: string | string[]) {
+    // Call the OPFS service to delete the items
+    return await this.opfsService.deleteEstimateItems(this.estimateId, itemIds);
   }
 
   /**
-   * Delete a quantity takeoff element by ID
-   * This method deletes the element from its parent's elements file
-   * @param elementId The ID of the element to delete
-   * @param parentId The ID of the parent item this element belongs to
+   * Deletes specific elements from their parent's element files, grouped by parent ID
+   * Loads each parent's elements, filters out the specified IDs, and saves back
+   * @param elementsByParentId Map of parentId to array of element IDs to delete
+   * @returns Promise<boolean> indicating whether all deletions were successful
+   */
+  async deleteEstimateElements(elementsByParentId: Map<string, string[]>): Promise<boolean> {
+    for (const [parentId, elementIds] of elementsByParentId) {
+      // Load elements for this specific parent
+      const elements = await firstValueFrom(this.loadEstimateElementsByParentId(parentId));
+
+      const elementIdSet = new Set(elementIds);
+
+      // Remove the matching elements from the array
+      const updatedElements = elements.filter((element) => !elementIdSet.has(element.id!));
+
+      // If no elements were removed, log a warning but continue
+      if (updatedElements.length === elements.length) {
+        console.warn(`No elements found to delete in parent ${parentId}`);
+        continue;
+      }
+
+      // Save the updated elements back to the parent's file
+      const saved = await this.opfsService.saveEstimateElementsForParent(this.estimateId, parentId, updatedElements);
+
+      if (!saved) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Deletes entire element files for one or more parent items
+   * Used when deleting parent items to clean up their associated element data
+   *
+   * @param parentIds A single parent ID or an array of parent IDs whose element files should be removed
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteEstimateElement(elementId: string, parentId: string): Promise<boolean> {
-    // Load elements for this specific parent using our own method
-    const elements = await firstValueFrom(this.loadEstimateElementsByParentId(parentId));
+  async deleteElementsByParentIds(parentIds: string | string[]): Promise<boolean> {
+    // Call the OPFSService to delete the elements files
+    return await this.opfsService.deleteElementsFilesForParents(this.estimateId, parentIds);
+  }
 
-    // Remove the element from the array
-    const updatedElements = elements.filter((element) => element.id !== elementId);
+  /**
+   * Deletes takeoff entries from OPFS in three sequential steps:
+   * 1. Deletes parent items from items.json and removes their element files in parallel
+   * 2. Deletes specific elements from their parent's element files, grouped by parentId
+   * 3. Replaces updated parent items in items.json (reaggregated after element removal)
+   *
+   * @param itemsToDelete Array of item IDs to delete (removes both item and its elements file)
+   * @param elementsToDelete Array of { id, parentId } pairs for element-level deletions
+   * @param updatedParents Array of reaggregated parent items to replace in items.json after element deletion
+   * @returns Promise<boolean> indicating whether all OPFS operations were successful
+   * @remarks This method only handles OPFS persistence. API calls and SignalR coordination are handled by the effects layer.
+   */
+  async deleteTakeoffEntriesFromOPFS(
+    itemsToDelete: string[],
+    elementsToDelete: { id: string; parentId: string }[],
+    updatedParents: ConnectFileItem[]
+  ): Promise<boolean> {
+    try {
+      // 1. Delete items and their element files
+      if (itemsToDelete.length > 0) {
+        const [itemsDeleted, elementsFilesDeleted] = await Promise.all([
+          this.deleteEstimateItems(itemsToDelete),
+          this.deleteElementsByParentIds(itemsToDelete),
+        ]);
 
-    // If no elements were removed, the element wasn't found
-    if (updatedElements.length === elements.length) {
-      console.warn(`Element with ID ${elementId} not found in parent ${parentId}`);
+        if (!itemsDeleted || !elementsFilesDeleted) {
+          console.error('Failed to delete items from OPFS', { itemsDeleted, elementsFilesDeleted });
+          return false;
+        }
+      }
+
+      // 2. Delete specific elements grouped by parentId
+      if (elementsToDelete.length > 0) {
+        const elementsByParentId = new Map<string, string[]>();
+        for (const { parentId, id } of elementsToDelete) {
+          const ids = elementsByParentId.get(parentId) ?? [];
+          ids.push(id);
+          elementsByParentId.set(parentId, ids);
+        }
+
+        const elementsDeleted = await this.deleteEstimateElements(elementsByParentId);
+        if (!elementsDeleted) {
+          console.error('Failed to delete elements from OPFS');
+          return false;
+        }
+      }
+
+      // 3. Replace updated parent items
+      if (updatedParents.length > 0) {
+        const parentsReplaced = await this.replaceEstimateItems(updatedParents);
+        if (!parentsReplaced) {
+          console.error('Failed to replace updated parents in OPFS');
+          return false;
+        }
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error performing takeoff deletion in OPFS:', error);
       return false;
     }
-
-    // Save the updated elements back to the parent's file
-    return await this.opfsService.saveEstimateElementsForParent(this.estimateId, parentId, updatedElements);
   }
 
   /**
-   * Delete all elements associated with a parent item
-   * This removes the entire elements file for the parent
-   *
-   * @param parentId The ID of the parent item whose elements should be deleted
-   * @returns Promise<boolean> indicating whether the deletion was successful
-   */
-  async deleteElementsByParentId(parentId: string): Promise<boolean> {
-    // Call the OPFSService to delete the elements file
-    return await this.opfsService.deleteElementsFileForParent(this.estimateId, parentId);
-  }
-
-  /**
-   * Performs OPFS operations for takeoff item/element deletion
-   * @param id The ID of the item or element to delete
-   * @param parentToUpdate Optional updated parent to replace in OPFS after element deletion
-   * @returns Promise<boolean> indicating whether the OPFS operations were successful
-   * @remarks This method only handles OPFS operations. API calls are handled by the effects layer.
-   */
-  async performTakeoffDeletion(id: string, parentToUpdate?: ConnectFileItem): Promise<boolean> {
-    const parentId = parentToUpdate?.id;
-
-    if (parentId) {
-      // Element deletion: delete element and replace parent in OPFS
-      const elementDeleted = await this.deleteEstimateElement(id, parentId);
-      const parentReplaced = parentToUpdate ? await this.replaceEstimateItem(parentToUpdate) : true;
-
-      if (!elementDeleted || !parentReplaced) {
-        console.error(
-          `Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`
-        );
-        return false;
-      }
-
-      return true;
-    } else {
-      // Item deletion: delete item and all its elements
-      const itemDeleted = await this.deleteEstimateItem(id);
-      const elementsDeleted = await this.deleteElementsByParentId(id);
-
-      if (!itemDeleted || !elementsDeleted) {
-        console.error(
-          `Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`
-        );
-        return false;
-      }
-
-      return true;
-    }
-  }
-
-   /**
    * Download connect models from provided model list and save them to OPFS
    * Only downloads models that don't already exist, preserving existing connect-files
    * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
@@ -575,6 +607,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Downloads a single model if it doesn't already exist
+   * Supports both legacy models (null versionId) and versioned models
    * @param model Model metadata containing connectFileId and fileDownloadUrl
    * @returns Observable indicating download success
    */
@@ -582,8 +615,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
 
     // Validate model metadata
-    if (!connectFileId || !connectVersionId || !fileDownloadUrl) {
-      console.error('Missing required model metadata', { connectFileId, connectVersionId, fileDownloadUrl });
+    if (!connectFileId || !fileDownloadUrl) {
+      console.error('Missing required model metadata', { connectFileId, fileDownloadUrl });
       return of(false);
     }
 
@@ -603,12 +636,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Downloads and saves a connect file from a URL
+   * Supports both legacy flat structure and versioned structure
    * @param connectFileId The ID of the connect file to save
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (null for legacy models)
    * @param dataUrl The URL to download the connect file data from
    * @returns Promise<boolean> indicating whether the operation was successful
    */
-  private async downloadAndSaveConnectFile(connectFileId: string, versionId: string, dataUrl: string): Promise<boolean> {
+  private async downloadAndSaveConnectFile(
+    connectFileId: string,
+    versionId: string | null,
+    dataUrl: string
+  ): Promise<boolean> {
     try {
       // Fetch the data from the URL
       const response = await fetch(dataUrl);
@@ -675,10 +713,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Fetch fresh data from server APIs
    * Applies error fallbacks to ensure graceful degradation
    */
-  private fetchFreshData(
-    hasModels: boolean,
-    connectFileVersions: ConnectFileVersion[]
-  ): Observable<FreshData> {
+  private fetchFreshData(hasModels: boolean, connectFileVersions: ConnectFileVersion[]): Observable<FreshData> {
     return forkJoin({
       psetDefinitions: hasModels
         ? this.quantityTakeoffService.getPsetDefinitions(connectFileVersions).pipe(catchError(() => of([])))
@@ -769,10 +804,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Calculate checksums for all data sources
    * Uses SHA-256 for cryptographically secure change detection
    */
-  private async calculateDataChecksums(
-    freshData: FreshData,
-    jobModelsList: Model3D[]
-  ): Promise<DataChecksums> {
+  private async calculateDataChecksums(freshData: FreshData, jobModelsList: Model3D[]): Promise<DataChecksums> {
     // Generate checksums in parallel for better performance
     const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
       generateChecksum(freshData.changeSetDetails),
@@ -803,10 +835,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Determine if reprocessing is needed based on metadata comparison
    * Returns true if any data has changed or metadata doesn't exist
    */
-  private shouldReprocess(
-    existingMetadata: ProcessingMetadata | null,
-    currentChecksums: DataChecksums
-  ): boolean {
+  private shouldReprocess(existingMetadata: ProcessingMetadata | null, currentChecksums: DataChecksums): boolean {
     // First-time processing: no metadata exists
     if (!existingMetadata) {
       return true;
@@ -849,10 +878,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param isMetricJob Whether the job uses metric units
    * @returns Observable<boolean> indicating success or failure
    */
-  private processDataWithWorker(
-    jobModelsList: Model3D[],
-    isMetricJob: boolean
-  ): Observable<boolean> {
+  private processDataWithWorker(jobModelsList: Model3D[], isMetricJob: boolean): Observable<boolean> {
     const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
     const estimateIndustry = hasExtendedItemTypesEnabled ? this.estimatesApi.selectedEstimateIndustry() : undefined;
 

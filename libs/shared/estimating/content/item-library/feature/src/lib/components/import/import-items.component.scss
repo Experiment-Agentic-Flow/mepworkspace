@@ -173,13 +173,25 @@
 }
 
 .columns-mapping-area {
-  .mapping-rows {
+  .mapping-level-folders {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .mapping-level-folder {
+    .mapping-select {
+      width: 207px;
+    }
+  }
+
+  .mapping-column-rows {
     max-height: 270px;
     overflow-y: auto;
     padding-right: 8px;
   }
 
-  .mapping-row {
+  .mapping-column-row {
     display: grid;
     grid-template-columns: 160px 1fr;
     gap: 12px;
@@ -188,6 +200,11 @@
   .mapping-default-option {
     font-style: italic;
     color: $col_neutral_gray_5;
+  }
+
+  .theme-input-label {
+    font-weight: $font-weight-bold;
+    font-size: $font-size-12;
   }
 
   .filled-label {

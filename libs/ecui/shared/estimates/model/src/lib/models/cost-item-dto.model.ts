@@ -22,8 +22,6 @@ export interface CostItemDto {
   unitCostAdjusted: number; // Material Unit Cost - Adjusted;Equipment Unit Cost- Adjusted;
   total: number; // Labor Total;Equipment Total;Subcontractor Total;Other Total;Material Total
   totalAdjusted: number; // Labor Total - Adjusted;Equipment Total - Adjusted;Subcontractor Total - Adjusted;Other Total - Adjusted;Material Total - Adjusted
-  grossTotal: number;
-  grossUnitCost: number;
   flags: number; // costitem flags ;conversionFlags;Equipment Productivty Unit;Subcontractor Productivty Unit;Labor Productivty Unit
   rateTableDatabaseId: string;
   rateTableName: string;

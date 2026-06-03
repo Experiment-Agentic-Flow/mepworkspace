@@ -7,7 +7,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   Inject,
   input,
@@ -16,6 +15,7 @@ import {
   untracked,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AssemblyCreateRequest,
@@ -29,13 +29,17 @@ import {
   IFabItem,
   ModelClassificationService,
   ViewerIntegrationService,
+  ViewerState,
+  VIEWER_STATE_CONFIGS,
   ViewerStateMachineService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
+  ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -65,12 +69,13 @@ import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab
 import { ModelPanelBomPart } from './model-panel-content.models';
 import { getVisibleElementIdsForFilters, shouldApplyViewerFilter } from './model-panel-content-filter.utils';
 import {
-  bomAssembliesToFabItems,
+  enrichBomPartsWithAssemblies,
+  enrichBomPartsWithSystemNames,
+  enrichBomPartsWithWorkPackages,
   formatDimensionFromMillimeters,
   getUniquePartTypes,
   groupPartsByModelName,
   mapWestminsterBomItemsToPanelParts,
-  workPackagesToFabItems,
 } from './model-panel-content-bom.utils';
 import { checkConversionStatusForFiles, triggerFileConversion } from './model-panel-content-conversion.utils';
 import {
@@ -117,6 +122,7 @@ import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-pane
     ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
+    ModusWcTextInputComponent,
   ],
   templateUrl: './model-panel-content.component.html',
   styleUrls: ['./model-panel-content.component.scss'],
@@ -124,6 +130,7 @@ import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-pane
 })
 export class ModelPanelContentComponent {
   @ViewChild(WorkPackagesTabComponent) private wpTab?: WorkPackagesTabComponent;
+  @ViewChild(ModelsTabComponent) private modelsTab?: ModelsTabComponent;
 
   // Current active view (from parent component)
   activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
@@ -249,17 +256,9 @@ export class ModelPanelContentComponent {
 
   private ingestionTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  /** BOM-derived WP/assembly lists for the Filters tab (Westminster or static mock from BomDataService). */
-  private bomFilterWorkPackages = signal<IFabItem[]>([]);
-  private bomFilterAssemblies = signal<IFabItem[]>([]);
-
-  /** Prefer BOM payload lists when loaded; otherwise assembly facade lists. */
-  filtersTabWorkPackages = computed(() =>
-    this.bomFilterWorkPackages().length > 0 ? this.bomFilterWorkPackages() : this.allWorkPackages(),
-  );
-  filtersTabAssemblies = computed(() =>
-    this.bomFilterAssemblies().length > 0 ? this.bomFilterAssemblies() : this.allAssemblies(),
-  );
+  /** Facade store is the single source of truth for WPs and assemblies (seeded + user-created). */
+  filtersTabWorkPackages = computed(() => this.allWorkPackages());
+  filtersTabAssemblies = computed(() => this.allAssemblies());
 
   // Assembly-related state
   allAssemblies = signal<IFabItem[]>([]);
@@ -274,6 +273,9 @@ export class ModelPanelContentComponent {
   allWorkPackages = signal<IFabItem[]>([]);
   workPackageLoading = signal(false);
   workPackageError = signal<string | null>(null);
+
+  /** True once seed merge completes for the current model; hides empty-state flash during initial load. */
+  fabricationDataInitialized = signal(false);
 
   // Assembly creation form state
   assemblyName = signal('');
@@ -299,12 +301,26 @@ export class ModelPanelContentComponent {
 
   private actions$ = inject(Actions);
 
+  private readonly onPointerDownOutside = (ev: Event) => {
+    if (!this.showProjectDropdown()) return;
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    for (const node of ev.composedPath()) {
+      if (node === this.elementRef.nativeElement) return;
+    }
+    this.showProjectDropdown.set(false);
+  };
+
   constructor(
     private elementRef: ElementRef,
     private projectsFacade: ProjectsFacade,
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
+    document.addEventListener('pointerdown', this.onPointerDownOutside, true);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('pointerdown', this.onPointerDownOutside, true);
+    });
+
     wireModelPanelEffects({
       filterStateInput: () => this.filterStateInput(),
       setFilterState: (state) => this.filterState.set(state),
@@ -329,6 +345,61 @@ export class ModelPanelContentComponent {
       generatePreview: () => this.generatePreview(),
     });
 
+    this.viewerStateMachine.visualRulesApplied.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      void this.reapplyBomFiltersAfterVisualRulesIfNeeded();
+    });
+
+    // Re-stamp `systemName` onto already-loaded BOM rows once the connectivity index finishes
+    // building (BOM may load before the index is ready, especially on first model load).
+    effect(() => {
+      const mappingCount = this.connectivityIndex.elementIdMappingCount();
+      if (mappingCount === 0) return;
+      untracked(() => {
+        const current = this.bomParts();
+        if (current.length === 0) return;
+        const enriched = this.enrichWithSystemNames(current);
+        if (enriched.some((p, i) => p.systemName !== current[i].systemName)) {
+          this.bomParts.set(enriched);
+        }
+      });
+    });
+
+    // Stamp `workPackageId` onto BOM rows by cross-referencing WP children entity IDs
+    // with the connectivity index. Runs when WPs change or the index finishes building.
+    effect(() => {
+      const wps = this.allWorkPackages();
+      const mappingCount = this.connectivityIndex.elementIdMappingCount();
+      if (wps.length === 0 || mappingCount === 0) return;
+      untracked(() => {
+        const current = this.bomParts();
+        if (current.length === 0) return;
+        const enriched = enrichBomPartsWithWorkPackages(
+          current, wps, this.connectivityIndex.uniqueIdToEntityId,
+        );
+        if (enriched.some((p, i) => p.workPackageId !== current[i].workPackageId)) {
+          this.bomParts.set(enriched);
+        }
+      });
+    });
+
+    // Stamp `assemblyId` onto BOM rows by cross-referencing assembly children entity IDs
+    // with the connectivity index. Runs when assemblies change or the index finishes building.
+    effect(() => {
+      const assemblies = this.allAssemblies();
+      const mappingCount = this.connectivityIndex.elementIdMappingCount();
+      if (assemblies.length === 0 || mappingCount === 0) return;
+      untracked(() => {
+        const current = this.bomParts();
+        if (current.length === 0) return;
+        const enriched = enrichBomPartsWithAssemblies(
+          current, assemblies, this.connectivityIndex.uniqueIdToEntityId,
+        );
+        if (enriched.some((p, i) => p.assemblyId !== current[i].assemblyId)) {
+          this.bomParts.set(enriched);
+        }
+      });
+    });
+
     wireModelPanelSubscriptions({
       assemblyFacade: this.assemblyFacade,
       projectsFacade: this.projectsFacade,
@@ -344,6 +415,7 @@ export class ModelPanelContentComponent {
       allWorkPackages: this.allWorkPackages,
       workPackageLoading: this.workPackageLoading,
       workPackageError: this.workPackageError,
+      fabricationDataInitialized: this.fabricationDataInitialized,
       showCreateForm: this.showCreateForm,
       tcProjects: this.tcProjects,
       selectedProject: this.selectedProject,
@@ -377,8 +449,6 @@ export class ModelPanelContentComponent {
       }
       untracked(() => {
         this.bomParts.set([]);
-        this.bomFilterWorkPackages.set([]);
-        this.bomFilterAssemblies.set([]);
         if (this.showCreateForm()) {
           this.cancelCreate();
         }
@@ -403,6 +473,12 @@ export class ModelPanelContentComponent {
         clearTimeout(timer);
       }
       this.ingestionTimers.clear();
+
+      for (const url of this.fileThumbnails().values()) {
+        if (url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      }
     });
   }
 
@@ -471,6 +547,50 @@ export class ModelPanelContentComponent {
     }
   }
 
+  /**
+   * `applyVisualRules` always calls `showAllElements()` first, which clears BOM-driven
+   * isolation. Re-apply the user's filter when not in a focus state that uses its own
+   * silent filter (matches effective config in ViewerStateMachineService.applyVisualRules).
+   */
+  /**
+   * Stamps per-instance "System Name" onto BOM rows by walking each row's
+   * `revitElementIds` against the connectivity index (already built per loaded model).
+   * No-op when the index is empty (model not loaded yet, or non-fab schedule).
+   */
+  private enrichWithSystemNames(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
+    return enrichBomPartsWithSystemNames(parts, {
+      uniqueIdToEntityId: this.connectivityIndex.uniqueIdToEntityId,
+      systemNameCache: this.connectivityIndex.systemNameCache,
+    });
+  }
+
+  private enrichBomParts(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
+    let enriched = this.enrichWithSystemNames(parts);
+    enriched = enrichBomPartsWithWorkPackages(
+      enriched, this.allWorkPackages(), this.connectivityIndex.uniqueIdToEntityId,
+    );
+    enriched = enrichBomPartsWithAssemblies(
+      enriched, this.allAssemblies(), this.connectivityIndex.uniqueIdToEntityId,
+    );
+    return enriched;
+  }
+
+  private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
+    const state = this.viewerStateMachine.currentState();
+    const baseConfig = VIEWER_STATE_CONFIGS[state];
+    const subFocusActive =
+      this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
+    const effectiveConfig = subFocusActive ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus] : baseConfig;
+    if (effectiveConfig.silentFilter) {
+      return;
+    }
+    const filterState = this.filterState();
+    if (!shouldApplyViewerFilter(filterState) || this.bomParts().length === 0) {
+      return;
+    }
+    await this.applyFiltersToViewer(filterState);
+  }
+
   openAssembliesTab(): void {
     this.switchTab('assemblies');
   }
@@ -496,6 +616,15 @@ export class ModelPanelContentComponent {
     this.switchTab('workPackages');
   }
 
+  /**
+   * Expand the models-tab accordion section corresponding to the given
+   * classification so the row is visible. Forwarded from
+   * {@link ModelPanelComponent.expandModelSectionFor}.
+   */
+  expandModelSectionFor(section: 'new' | 'corsa' | 'other'): void {
+    this.modelsTab?.expandSectionFor(section);
+  }
+
   submitWpForm(): void {
     this.wpTab?.submitForm();
   }
@@ -519,27 +648,88 @@ export class ModelPanelContentComponent {
    */
   readonly pendingCorsaClassification = signal<FSObject | null>(null);
 
+  /**
+   * File awaiting user confirmation before being demoted FROM a Corsa (Fab) model
+   * to any other classification (reference / other) or removal. Demotion discards
+   * the Fab ingestion artefacts (bill of materials, assemblies, work-package
+   * associations), so we warn the user explicitly before committing.
+   */
+  readonly pendingCorsaDowngrade = signal<{
+    file: FSObject;
+    action: 'reference' | 'other' | 'remove';
+  } | null>(null);
+
+  /**
+   * Destructive-action verification phrase. The user must type this verbatim
+   * (case-insensitive, trimmed) to enable the confirm button in the Fab
+   * downgrade modal. Surfaced as a constant so the template and the matcher
+   * stay in lockstep.
+   */
+  static readonly CORSA_DOWNGRADE_CONFIRM_PHRASE = 'delete';
+
+  /** Current typed value of the Fab-downgrade verification input. */
+  readonly corsaDowngradeConfirmInput = signal('');
+
+  /**
+   * True once the user has typed the verification phrase. Bound to the
+   * `[disabled]` state of the destructive confirm button.
+   */
+  readonly canConfirmCorsaDowngrade = computed(() => {
+    const typed = this.corsaDowngradeConfirmInput().trim().toLowerCase();
+    return typed === ModelPanelContentComponent.CORSA_DOWNGRADE_CONFIRM_PHRASE;
+  });
+
   onModelClassificationAction(
     file: FSObject,
     action: 'corsa' | 'reference' | 'other' | 'remove',
   ): void {
     const pid = this.selectedProject()?.id;
     if (!pid) return;
+
+    const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
+
+    // Demoting from Fab → anything else clears BOM/assembly/WP data derived from
+    // the ingestion. Gate behind an explicit typed confirmation.
+    if (current === 'corsa' && action !== 'corsa') {
+      this.corsaDowngradeConfirmInput.set('');
+      this.pendingCorsaDowngrade.set({ file, action });
+      return;
+    }
+
+    // Promoting → Fab triggers analysis + BOM extraction. Gate behind confirm.
+    if (action === 'corsa' && current !== 'corsa') {
+      this.pendingCorsaClassification.set(file);
+      return;
+    }
+
+    this.applyClassificationAction(pid, file, action);
+  }
+
+  /**
+   * Apply a classification action without any confirmation prompts. Shared by
+   * {@link onModelClassificationAction} (direct path) and the confirmation
+   * handlers (after the user accepts the warning).
+   */
+  private applyClassificationAction(
+    projectId: string,
+    file: FSObject,
+    action: 'corsa' | 'reference' | 'other' | 'remove',
+  ): void {
+    const displayName = file.nm || 'Model';
     if (action === 'remove') {
       if (this.isModelVisible(file.id)) {
         this.toggleModelVisibility(file.id);
       }
-      this.modelClassification.removeFromProject(pid, file.id);
+      this.modelClassification.removeFromProject(projectId, file.id);
+      this.toastService.info(`${displayName} removed from this project.`);
       return;
     }
-    if (action === 'corsa') {
-      const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
-      if (current !== 'corsa') {
-        this.pendingCorsaClassification.set(file);
-        return;
-      }
+    this.modelClassification.classify(projectId, file.id, action, file.nm);
+    if (action === 'reference') {
+      this.toastService.success(`${displayName} marked as a reference model.`);
+    } else if (action === 'other') {
+      this.toastService.success(`${displayName} moved to Other models.`);
     }
-    this.modelClassification.classify(pid, file.id, action, file.nm);
   }
 
   confirmCorsaClassification(): void {
@@ -552,6 +742,40 @@ export class ModelPanelContentComponent {
 
   cancelCorsaClassification(): void {
     this.pendingCorsaClassification.set(null);
+  }
+
+  confirmCorsaDowngrade(): void {
+    // Guard against programmatic / hotkey invocation — the typed phrase is the
+    // source of truth for whether the destructive action should proceed.
+    if (!this.canConfirmCorsaDowngrade()) return;
+    const pending = this.pendingCorsaDowngrade();
+    this.pendingCorsaDowngrade.set(null);
+    this.corsaDowngradeConfirmInput.set('');
+    if (!pending) return;
+    const pid = this.selectedProject()?.id;
+    if (!pid) return;
+    this.applyClassificationAction(pid, pending.file, pending.action);
+  }
+
+  cancelCorsaDowngrade(): void {
+    this.pendingCorsaDowngrade.set(null);
+    this.corsaDowngradeConfirmInput.set('');
+  }
+
+  onCorsaDowngradeConfirmInputChange(event: CustomEvent<string> | Event): void {
+    this.corsaDowngradeConfirmInput.set(extractModusValue(event));
+  }
+
+  /**
+   * Copy shown in the Fab downgrade confirmation dialog. Bound from the
+   * template so we don't push conditional text into the component's HTML.
+   */
+  corsaDowngradeConfirmLabel(): string {
+    const action = this.pendingCorsaDowngrade()?.action;
+    if (action === 'reference') return 'Mark as Reference';
+    if (action === 'other') return 'Move to Other';
+    if (action === 'remove') return 'Remove model';
+    return 'Continue';
   }
 
   /**
@@ -625,8 +849,14 @@ export class ModelPanelContentComponent {
 
   async loadThumbnail(fileId: string): Promise<void> {
     const thumbnailUrl = await loadThumbnailUrl(this.httpClient, this.connectURI, fileId);
+    const existing = this.fileThumbnails().get(fileId);
     const nextThumbnails = withLoadedThumbnail(this.fileThumbnails(), fileId, thumbnailUrl);
-    if (nextThumbnails) this.fileThumbnails.set(nextThumbnails);
+    if (nextThumbnails) {
+      if (existing && existing.startsWith('blob:') && existing !== thumbnailUrl) {
+        URL.revokeObjectURL(existing);
+      }
+      this.fileThumbnails.set(nextThumbnails);
+    }
   }
 
   getThumbnailUrl(fileId: string): string | null {
@@ -651,12 +881,6 @@ export class ModelPanelContentComponent {
     });
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (shouldHideProjectDropdown(this.elementRef.nativeElement, event.target, this.showProjectDropdown())) {
-      this.showProjectDropdown.set(false);
-    }
-  }
 
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
     await checkConversionStatusForFiles(files, {
@@ -949,8 +1173,6 @@ export class ModelPanelContentComponent {
   async loadBOM(): Promise<void> {
     if (!this.fabricationBomAllowed()) {
       this.bomParts.set([]);
-      this.bomFilterWorkPackages.set([]);
-      this.bomFilterAssemblies.set([]);
       this.bomLoading.set(false);
       this.bomError.set(null);
       return;
@@ -978,13 +1200,9 @@ export class ModelPanelContentComponent {
 
       if (payload.workerBacked === true) {
         const result = await this.bomQueryWorker.queryAllFiltered(defaultFilter);
-        this.bomParts.set(mapWestminsterBomItemsToPanelParts(result.data));
-        this.bomFilterWorkPackages.set(workPackagesToFabItems(payload.workPackages));
-        this.bomFilterAssemblies.set(bomAssembliesToFabItems(payload.assemblies));
+        this.bomParts.set(this.enrichBomParts(mapWestminsterBomItemsToPanelParts(result.data)));
       } else {
-        this.bomParts.set(mapWestminsterBomItemsToPanelParts(payload.items));
-        this.bomFilterWorkPackages.set(workPackagesToFabItems(payload.workPackages));
-        this.bomFilterAssemblies.set(bomAssembliesToFabItems(payload.assemblies));
+        this.bomParts.set(this.enrichBomParts(mapWestminsterBomItemsToPanelParts(payload.items)));
       }
 
       await this.applyFiltersToViewer(this.filterState());

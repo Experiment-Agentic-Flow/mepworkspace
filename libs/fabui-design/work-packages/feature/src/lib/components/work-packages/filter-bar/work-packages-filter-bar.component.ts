@@ -1,14 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  inject,
   input,
   output,
   Input,
   Output,
   EventEmitter,
-  AfterViewInit,
-  signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { IconModeService } from '@hcworkspace/fabui-design/shared/util';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -32,7 +34,26 @@ import { ViewMode } from '../work-packages.component';
   styleUrls: ['./work-packages-filter-bar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackagesFilterBarComponent implements AfterViewInit {
+export class WorkPackagesFilterBarComponent {
+  private readonly iconModeService = inject(IconModeService);
+
+  /** `new`: Modus icons CSS bridge — table, board column chooser glyphs per modus-icons-css. */
+  private readonly iconSetMode = toSignal(this.iconModeService.observeMode(), {
+    initialValue: this.iconModeService.getMode(),
+  });
+
+  readonly tableViewIconName = computed(() =>
+    this.iconSetMode() === 'new' ? 'table' : 'view_list',
+  );
+
+  readonly boardPrioritizeIconName = computed(() =>
+    this.iconSetMode() === 'new' ? 'kanban' : 'dashboard',
+  );
+
+  readonly columnChooserIconName = computed(() =>
+    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns',
+  );
+
   // Using signal inputs to prevent flickering on initial render
   readonly viewMode = input<ViewMode>('table');
   readonly searchTerm = input<string>('');
@@ -52,15 +73,6 @@ export class WorkPackagesFilterBarComponent implements AfterViewInit {
   @Output() putOnHold = new EventEmitter<void>();
   @Output() clearSelection = new EventEmitter<void>();
   @Output() showColumnChooser = new EventEmitter<void>();
-
-  // View transitions
-  transitionsEnabled = signal(false);
-
-  ngAfterViewInit(): void {
-    // Enable transitions after initial render to prevent flicker
-    // Slightly longer delay to ensure web components are fully initialized
-    setTimeout(() => this.transitionsEnabled.set(true), 150);
-  }
 
   onViewModeClick(mode: ViewMode): void {
     this.viewModeChange.emit(mode);

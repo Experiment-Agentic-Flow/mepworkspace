@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Inject, Injectable, Signal } from '@angular/core';
 import { Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Guid } from 'guid-typescript';
@@ -21,7 +21,6 @@ export class EstimateDataService {
   constructor(
     @Inject(EstimatesConfig) private env: EstimatesConfig,
     @Inject(ESTIMATE_DATA_BASE_URI) public estimateDataURI,
-    @Inject(COPYJOB_ORCHESTRATOR_URI_BASE) private copyjobURI,
     public httpClient: HttpClient
   ) {
     this.requestOptions = { headers: { 'X-Application': env.applicationId ?? this.defaultApplicationId } };

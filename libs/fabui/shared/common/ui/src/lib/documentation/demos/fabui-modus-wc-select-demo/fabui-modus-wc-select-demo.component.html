@@ -1,0 +1,8 @@
+<div class="demo-stack">
+	<fabui-modus-wc-select
+		[formControl]="selectControl"
+		label="Status"
+		[options]="selectOptions"
+	></fabui-modus-wc-select>
+	<div class="demo-readout">Value: {{ selectControl.value || 'none' }}</div>
+</div>

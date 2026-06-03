@@ -3,6 +3,7 @@
   "subtitle": "Monitor distributor integration status and configurations",
   "exportBtn": "Export",
   "filterBtn": "Filters",
+  "clearAllBtn": "Clear All",
   "companyLabel": "Company or Parent Company",
   "companyPlaceholder": "Search by Name or ID",
   "failToastMessage": "Fail to return integrated distributors data",
@@ -37,5 +38,26 @@
     "excelFileTitle": "Integrated Distributors Export",
     "cellTrue": "Yes",
     "cellFalse": "No"
+  },
+  "filterPanel": {
+    "title": "Filters",
+    "filterByLabel": "Filter by",
+    "filterByPlaceholder": "Select a filter",
+    "containsLabel": "Contains",
+    "containsPlaceholder": "Enter",
+    "countLabel": "Count",
+    "countPlaceholder": "Enter a number",
+    "equalsLabel": "Equals",
+    "yesLabel": "Yes",
+    "noLabel": "No",
+    "startDateLabel": "Start Date",
+    "endDateLabel": "End Date",
+    "timeRangeLabel": "Select Time Range",
+    "startTimePlaceholder": "Start Time",
+    "endTimePlaceholder": "End Time",
+    "timeErrorMessage": "Start Time must be before end Time",
+    "addFilterBtn": "Add Filter",
+    "resetBtn": "Reset to Default",
+    "submitBtn": "Submit"
   }
 }

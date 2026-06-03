@@ -19,7 +19,6 @@ import { ProjectsFilterState } from '../../projects-filter/projects-filter.compo
  */
 const FILTER_FIELD_MAP: Record<string, keyof Project> = {
   status: 'status',
-  priority: 'priority',
   projectType: 'projectType',
   buildingType: 'buildingType',
   assignedShop: 'assignedShop',
@@ -46,6 +45,7 @@ const STATE_FIELD_MAP: Record<string, keyof ProjectsFilterState> = {
   projectManager: 'selectedProjectManager',
   shopForeman: 'selectedShopForeman',
   siteSuperintendent: 'selectedSiteSuperintendent',
+  tags: 'selectedTags',
 };
 
 interface SectionDef {
@@ -230,6 +230,25 @@ export class ProjectsFilterPanelContentComponent {
       }
     }
 
+    const tagProjects = this.getProjectsExcludingFilter('tags');
+    const uniqueTags = this.getUniqueTagValues(tagProjects);
+    if (uniqueTags.length > 0) {
+      const tagCounts = this.countByTagField(tagProjects);
+      const tagOptions = uniqueTags
+        .map((t) => ({ value: t, label: t, count: tagCounts[t] || 0 }))
+        .filter((opt) => opt.count > 0);
+
+      if (tagOptions.length > 0) {
+        sections.push({
+          id: 'tags',
+          title: 'Tags',
+          options: tagOptions,
+          selectedValues: this.getSelectedValues('tags'),
+          expanded: false,
+        });
+      }
+    }
+
     return {
       sections,
       showActiveFiltersBar: true,
@@ -247,6 +266,7 @@ export class ProjectsFilterPanelContentComponent {
         projectManager: 'tertiary',
         shopForeman: 'tertiary',
         siteSuperintendent: 'tertiary',
+        tags: 'tertiary',
       },
     };
   });
@@ -344,6 +364,16 @@ export class ProjectsFilterPanelContentComponent {
       }
     }
 
+    if (excludeFilter !== 'tags') {
+      const selectedTags = state['tags'] || [];
+      if (selectedTags.length > 0) {
+        projects = projects.filter((p) => {
+          if (!p.tags || !Array.isArray(p.tags)) return false;
+          return selectedTags.every((tag) => p.tags!.includes(tag));
+        });
+      }
+    }
+
     return projects;
   }
 
@@ -368,6 +398,30 @@ export class ProjectsFilterPanelContentComponent {
       }
     }
     return Array.from(values).sort();
+  }
+
+  private getUniqueTagValues(projects: Project[]): string[] {
+    const values = new Set<string>();
+    for (const p of projects) {
+      if (Array.isArray(p.tags)) {
+        for (const tag of p.tags) {
+          if (tag) values.add(tag);
+        }
+      }
+    }
+    return Array.from(values).sort();
+  }
+
+  private countByTagField(projects: Project[]): Record<string, number> {
+    const counts: Record<string, number> = {};
+    for (const p of projects) {
+      if (Array.isArray(p.tags)) {
+        for (const tag of p.tags) {
+          if (tag) counts[tag] = (counts[tag] || 0) + 1;
+        }
+      }
+    }
+    return counts;
   }
 
   private emitFilterChange(): void {
@@ -401,7 +455,7 @@ export class ProjectsFilterPanelContentComponent {
       selectedProjectManager: toFilterValue(state['projectManager']),
       selectedShopForeman: toFilterValue(state['shopForeman']),
       selectedSiteSuperintendent: toFilterValue(state['siteSuperintendent']),
-      selectedTags: this.currentFilterState()?.selectedTags || [],
+      selectedTags: state['tags'] || [],
       hideCompleted: this.currentFilterState()?.hideCompleted || false,
       sortBy: this.currentFilterState()?.sortBy || 'number',
     };

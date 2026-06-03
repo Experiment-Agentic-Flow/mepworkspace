@@ -18,10 +18,10 @@
 
   <!-- price and labor-->
   <div class="price-labor-wrapper">
-    <mep-takeoff-pricing-and-labor
-      [currency]="estimateCurrency()"
-      [showPriceQuantity]="false"
-      [showLaborQuantity]="false"
-    ></mep-takeoff-pricing-and-labor>
+    @if (!assemblyCategory() || assemblyCategory() === SpecializedBase) {
+      <mep-assembly-total-pricing-and-labor></mep-assembly-total-pricing-and-labor>
+    } @else {
+      <mep-stage-total-pricing-and-labor></mep-stage-total-pricing-and-labor>
+    }
   </div>
 </div>

@@ -1,5 +1,6 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   WorkPackagesService,
@@ -7,15 +8,15 @@ import {
   WorkPackageStatus,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
-  MOCK_PROJECTS as SHARED_PROJECTS,
-  projectNameToSlug,
+  DataAccessFacade,
+  Project,
   ProjectStatus,
-  ProjectPriority,
+  WpFocusParentProjectRef,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { DashboardMetrics, DashboardProject, DashboardWorkPackage, DashboardIssue } from '../models/dashboard.model';
 import { IssuesService } from './issues.service';
 
-const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Ready', 'In Progress', 'At Risk'];
+const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready', 'In Progress', 'At Risk'];
 
 const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Active]: 'Active',
@@ -24,28 +25,37 @@ const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Planning]: 'Planning',
 };
 
-const PRIORITY_DISPLAY: Record<string, string> = {
-  [ProjectPriority.Low]: 'Low',
-  [ProjectPriority.Medium]: 'Medium',
-  [ProjectPriority.High]: 'High',
-  [ProjectPriority.Critical]: 'Critical',
-};
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
-  private readonly userName = signal('');
-  private readonly allWorkPackages = signal<WorkPackage[]>([]);
-  private readonly allIssues = signal<DashboardIssue[]>([]);
-  private readonly dataLoaded = signal(false);
-  private readonly issuesLoaded = signal(false);
+  private readonly authFacade = inject(MepAuthenticateFacade);
+  private readonly wpService = inject(WorkPackagesService);
+  private readonly issuesService = inject(IssuesService);
+  private readonly dataAccessFacade = inject(DataAccessFacade);
 
-  readonly loading = computed(() => !this.dataLoaded());
+  private readonly userName = signal('');
+  private readonly allIssues = signal<DashboardIssue[]>([]);
+  private readonly issuesLoaded = signal(false);
+  /**
+   * Single source of truth for the projects list shown on the Home dashboard.
+   * Driven by `DataAccessFacade.projects$`, which transparently returns mock
+   * or real Corsa projects depending on the Settings → Project Data Source toggle.
+   */
+  private readonly facadeProjects = signal<Project[]>([]);
+
+  readonly loading = computed(() => this.facadeProjects().length === 0);
 
   readonly greeting = computed(() => {
     const name = this.userName();
     const firstName = name ? name.split(' ')[0] : '';
     return firstName ? `Welcome back, ${firstName}` : 'Welcome to Corsa';
   });
+
+  /**
+   * Canonical work packages list — includes both seeded and runtime-created WPs
+   * across all projects. Sourced from {@link WorkPackagesService.workPackages}.
+   */
+  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackages());
 
   readonly metrics = computed<DashboardMetrics>(() => {
     const wps = this.allWorkPackages();
@@ -56,11 +66,12 @@ export class DashboardService {
     return {
       notReleased: wps.filter((wp) => wp.status === 'Ready' && !wp.isReleasedToShop).length,
       dueThisWeek: wps.filter((wp) => {
-        const needBy = new Date(wp.needByDate);
+        const needBy = wp.needByDate ? new Date(wp.needByDate) : now;
         return needBy >= startOfWeek && needBy <= endOfWeek && wp.status !== 'Complete';
       }).length,
       onHold: wps.filter((wp) => wp.status === 'Hold').length,
       overdue: wps.filter((wp) => {
+        if (!wp.needByDate) return false;
         const needBy = new Date(wp.needByDate);
         return needBy < now && wp.status !== 'Complete';
       }).length,
@@ -69,34 +80,29 @@ export class DashboardService {
 
   readonly activeProjects = computed<DashboardProject[]>(() => {
     const wps = this.allWorkPackages();
-    const wpProjects = this.wpService.projects();
+    const projects = this.facadeProjects();
 
-    return wpProjects
-      .map((project) => {
-        const projectWps = wps.filter((wp) => wp.projectId === project.id);
-        const completedCount = projectWps.filter((wp) => wp.status === 'Complete').length;
-        const total = projectWps.length;
+    return projects.map((project) => {
+      const projectWps = wps.filter((wp) => wp.projectId === project.id);
+      const completedCount = projectWps.filter((wp) => wp.status === 'Complete').length;
+      const total = projectWps.length;
 
-        const sharedProject = SHARED_PROJECTS.find((sp) => sp.id === project.id);
-
-        return {
-          id: project.id,
-          name: project.name,
-          slug: projectNameToSlug(project.name),
-          color: project.color,
-          number: sharedProject?.number,
-          description: sharedProject?.description ?? project.description,
-          location: sharedProject?.location,
-          status: sharedProject ? STATUS_DISPLAY[sharedProject.status] ?? sharedProject.status : undefined,
-          priority: sharedProject ? PRIORITY_DISPLAY[sharedProject.priority] ?? sharedProject.priority : undefined,
-          estimatedCompletion: sharedProject?.estimatedCompletion,
-          generalContractor: sharedProject?.generalContractor,
-          totalWorkPackages: total,
-          completedWorkPackages: completedCount,
-          completion: total > 0 ? Math.round((completedCount / total) * 100) : 0,
-        };
-      })
-      .filter((p) => p.totalWorkPackages > 0);
+      return {
+        id: project.id,
+        name: project.name,
+        color: project.color ?? '#6b7280',
+        number: project.number,
+        description: project.description,
+        location: project.location,
+        status: project.status ? STATUS_DISPLAY[project.status] ?? project.status : undefined,
+        priority: undefined,
+        estimatedCompletion: project.estimatedCompletion,
+        generalContractor: project.generalContractor,
+        totalWorkPackages: total,
+        completedWorkPackages: completedCount,
+        completion: total > 0 ? Math.round((completedCount / total) * 100) : 0,
+      };
+    });
   });
 
   readonly activeProjectCount = computed(() => this.activeProjects().length);
@@ -120,47 +126,64 @@ export class DashboardService {
   readonly activeWorkPackages = computed<DashboardWorkPackage[]>(() => {
     const wps = this.allWorkPackages().filter((wp) => ACTIVE_WP_STATUSES.includes(wp.status));
 
-    const projects = this.wpService.projects();
+    const wpProjectIndex = new Map(this.wpService.projects().map((p) => [p.id, p]));
+    const facadeProjectIndex = new Map(this.facadeProjects().map((p) => [p.id, p]));
 
     return wps
       .sort((a, b) => {
-        const aDate = new Date(a.needByDate).getTime();
-        const bDate = new Date(b.needByDate).getTime();
+        const aDate = new Date(a.needByDate ?? 0).getTime();
+        const bDate = new Date(b.needByDate ?? 0).getTime();
         return aDate - bDate;
       })
-      .slice(0, 10)
       .map((wp) => {
-        const project = projects.find((p) => p.id === wp.projectId);
+        const wpProject = wpProjectIndex.get(wp.projectId);
+        const facadeProject = facadeProjectIndex.get(wp.projectId);
         return {
           ...wp,
-          projectName: project?.name ?? 'Unknown Project',
-          projectColor: project?.color,
+          projectName: wpProject?.name ?? facadeProject?.name ?? 'Unknown Project',
+          projectColor: wpProject?.color ?? facadeProject?.color,
         };
       });
   });
 
-  constructor(
-    private authFacade: MepAuthenticateFacade,
-    private wpService: WorkPackagesService,
-    private issuesService: IssuesService
-  ) {
+  constructor() {
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => this.userName.set(name || ''));
+
+    this.dataAccessFacade.projects$
+      .pipe(takeUntilDestroyed())
+      .subscribe((projects) => this.facadeProjects.set(projects ?? []));
+
+    this.dataAccessFacade.projects$
+      .pipe(
+        filter((projects) => !!projects && projects.length > 0),
+        takeUntilDestroyed()
+      )
+      .subscribe((projects) => this.loadIssuesFor(projects));
   }
 
   loadDashboardData(): void {
-    this.wpService.getWorkPackages().subscribe((wps) => {
-      this.allWorkPackages.set(wps);
-      this.dataLoaded.set(true);
-      this.loadIssues();
-    });
+    this.dataAccessFacade.getProjects(1, 100);
   }
 
-  private loadIssues(): void {
+  /** Maps Corsa project id → Trimble mapping for WP→viewer navigation from Home. */
+  resolveWpFocusParent(corsaProjectId: string): WpFocusParentProjectRef | undefined {
+    const p = this.facadeProjects().find((x) => x.id === corsaProjectId);
+    if (!p) return undefined;
+    return {
+      id: p.id!,
+      name: p.name ?? undefined,
+      trimbleConnect: p.trimbleConnect?.projectId ? { projectId: p.trimbleConnect.projectId } : undefined,
+    };
+  }
+
+  private loadIssuesFor(projects: readonly Project[]): void {
     const localProjectMap = new Map(
-      SHARED_PROJECTS.filter((p) => p.trimbleConnectProjectId).map((p) => [
-        p.trimbleConnectProjectId!,
-        { tcProjectId: p.trimbleConnectProjectId!, projectName: p.name, projectColor: p.color },
-      ])
+      projects
+        .filter((p) => !!p.trimbleConnect?.projectId)
+        .map((p) => {
+          const tcId = p.trimbleConnect!.projectId as string;
+          return [tcId, { tcProjectId: tcId, projectName: p.name, projectColor: p.color }];
+        })
     );
 
     this.issuesService.getAllUserIssues(localProjectMap).subscribe((issues) => {

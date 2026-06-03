@@ -8,6 +8,7 @@ import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
+import { BidBreakdownFacade } from '../..';
 
 /**
  * Concrete ReportEmbedSetupService for the bid breakdown report.
@@ -21,9 +22,13 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
   private readonly mepAuthenticateApi = inject(AuthenticateApi);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
+  private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
   readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
-    filter((config) => !!config && !!this.estimatesApi.selectedEstimate()),
+    filter(
+      (config) =>
+        !!config && !!this.estimatesApi.selectedEstimate() && !!this.bidBreakdownFacade.selectedBidBreakdownDefinition()
+    ),
     take(1),
     map((config) => {
       const estimate = this.estimatesApi.selectedEstimate();
@@ -41,6 +46,7 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
         { name: 'UserEstimateId', value: estimate.estimateid },
         { name: 'EstimateName', value: estimate.name },
         { name: 'CustomerId', value: customerId },
+        { name: 'BidBreakdownDefinitionId', value: this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.id },
       ];
 
       return {

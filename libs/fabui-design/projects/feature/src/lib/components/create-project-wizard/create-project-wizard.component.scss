@@ -256,6 +256,36 @@
   &:active {
     transform: translateY(0);
   }
+
+  &.selection-card--disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+    pointer-events: none;
+
+    &:hover {
+      border-color: var(--fab-color-border-default);
+      box-shadow: none;
+      transform: none;
+    }
+
+    .card-icon-large {
+      opacity: 0.85;
+    }
+  }
+}
+
+.selection-coming-soon-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--modus-wc-color-base-white, #fff);
+  background: var(--modus-wc-color-secondary, #6a6e79);
+  border-radius: 999px;
 }
 
 .card-icon-large {
@@ -1815,6 +1845,29 @@
   min-height: 60px;
 }
 
+// Tag chips: match the neutral gray pill style used on project cards.
+// FAB tokens are already theme-aware (light+dark), so no per-theme split needed.
+.tags-display modus-wc-chip[data-fabui-project-tag] {
+  --modus-chip-bg: var(--fab-color-surface-secondary);
+  --modus-chip-color: var(--fab-color-text-primary);
+  --modus-chip-hover-bg: var(--modus-wc-color-primary-pale, #dcedf9);
+  --modus-wc-color-base-100: var(--fab-color-surface-secondary);
+  --modus-wc-color-gray-1: var(--fab-color-border-default);
+  --modus-wc-color-base-content: var(--fab-color-text-primary);
+  --modus-wc-color-primary: var(--modus-wc-color-trimble-blue, #0063a3);
+  --modus-wc-color-primary-pale: var(--modus-wc-color-primary-pale, #dcedf9);
+}
+
+.country-dropdown .suggestion-item {
+  justify-content: space-between;
+
+  .country-code {
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
+    margin-left: 0.75rem;
+  }
+}
+
 .tag-chip {
   display: inline-flex;
   align-items: center;
@@ -1941,6 +1994,12 @@
 .disabled-section {
   opacity: 0.6;
   pointer-events: none;
+}
+
+.tc-project-select-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
 }
 
 // Dark mode support for DevExtreme DateBox — uses shared mixin from _dx-datebox-theme.scss

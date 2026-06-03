@@ -292,6 +292,7 @@
       "@hcworkspace/hcui/takeoff/automatic-fittings/feature": [
         "libs/hcui/takeoff/automatic-fittings/feature/src/index.ts"
       ],
+      "@hcworkspace/hcui/takeoff/core/api": ["libs/hcui/takeoff/core/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/core/data-access": ["libs/hcui/takeoff/core/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/core/feature": ["libs/hcui/takeoff/core/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/core/model": ["libs/hcui/takeoff/core/model/src/index.ts"],

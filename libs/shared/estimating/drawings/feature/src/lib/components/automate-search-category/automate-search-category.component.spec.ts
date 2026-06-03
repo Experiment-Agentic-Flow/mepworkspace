@@ -5,11 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import {
-  AutocountAICategory,
-  orderedElectricalAutocountAiCategories,
-  orderedMechanicalSheetMetalAutocountAiCategories,
-} from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSymbolCategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -56,7 +52,6 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     autocountApi = MockService(AutocountApi, {
-      runAIForSelectedDrawings: jest.fn(),
       runAIForSelectedDrawingsV2: jest.fn(),
       loadAISymbolCategories: jest.fn(),
       AISymbolCategories: signal([]),
@@ -71,6 +66,7 @@ describe('AutomateSearchCategoryComponent', () => {
       aiTakeoffAll: signal(false),
       aiTakeoffReceptacles: signal(false),
       aiTakeoffSchedules: signal(false),
+      aiTakeoffDesignations: signal(false),
     });
 
     toastService = MockService(MepToastService, {
@@ -141,8 +137,8 @@ describe('AutomateSearchCategoryComponent', () => {
 
         expect(component.categories().length).toBe(1);
         expect(component.categories()[0]).toEqual({
-          id: AutocountAICategory.OutletsAndReceptacles,
-          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
+          id: PatternSymbolCategory.OutletsAndReceptacles,
+          name: 'autoCount.categories.OUTLETS_AND_RECEPTACLES',
           checked: true,
         });
         expect(component.areCheckedCategories).toBeTrue();
@@ -155,9 +151,9 @@ describe('AutomateSearchCategoryComponent', () => {
         createComponent();
 
         const categoryIds = component.categories().map((c) => c.id);
-        expect(categoryIds).toContain(AutocountAICategory.SwitchesAndSensors);
-        expect(categoryIds).toContain(AutocountAICategory.LightingFixtures);
-        expect(categoryIds).not.toContain(AutocountAICategory.OutletsAndReceptacles);
+        expect(categoryIds).toContain(PatternSymbolCategory.SwitchesAndSensors);
+        expect(categoryIds).toContain(PatternSymbolCategory.LightingFixtures);
+        expect(categoryIds).not.toContain(PatternSymbolCategory.OutletsAndReceptacles);
         expect(component.areCheckedCategories).toBeTrue();
       });
 
@@ -176,7 +172,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
         createComponent();
 
-        expect(component.categories()[0].name).toBe('drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles');
+        expect(component.categories()[0].name).toBe('autoCount.categories.OUTLETS_AND_RECEPTACLES');
       });
 
       it('should set correct category id for OutletsAndReceptacles', () => {
@@ -184,7 +180,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
         createComponent();
 
-        expect(component.categories()[0].id).toBe(AutocountAICategory.OutletsAndReceptacles);
+        expect(component.categories()[0].id).toBe(PatternSymbolCategory.OutletsAndReceptacles);
       });
     });
 
@@ -196,43 +192,43 @@ describe('AutomateSearchCategoryComponent', () => {
 
       expect(component.categories()).toEqual([
         {
-          id: AutocountAICategory.LightingFixtures,
-          name: 'drawingsFeature.runAIOnDrawings.categories.lightingFixtures',
+          id: PatternSymbolCategory.LightingFixtures,
+          name: 'autoCount.categories.LIGHTING_FIXTURES',
           checked: true,
         },
         {
-          id: AutocountAICategory.OutletsAndReceptacles,
-          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
+          id: PatternSymbolCategory.OutletsAndReceptacles,
+          name: 'autoCount.categories.OUTLETS_AND_RECEPTACLES',
           checked: true,
         },
         {
-          id: AutocountAICategory.SwitchesAndSensors,
-          name: 'drawingsFeature.runAIOnDrawings.categories.switchesAndSensors',
+          id: PatternSymbolCategory.SwitchesAndSensors,
+          name: 'autoCount.categories.SWITCHES_AND_SENSORS',
           checked: true,
         },
         {
-          id: AutocountAICategory.MotorsAndControls,
-          name: 'drawingsFeature.runAIOnDrawings.categories.motorsAndControls',
+          id: PatternSymbolCategory.MotorsAndControls,
+          name: 'autoCount.categories.MOTORS_AND_CONTROLS',
           checked: true,
         },
         {
-          id: AutocountAICategory.MotorizedAndHVACEquipment,
-          name: 'drawingsFeature.runAIOnDrawings.categories.motorizedAndHVACEquipment',
+          id: PatternSymbolCategory.MotorizedAndHvacEquipment,
+          name: 'autoCount.categories.MOTORIZED_AND_HVAC_EQUIPMENT',
           checked: true,
         },
         {
-          id: AutocountAICategory.FireAlarm,
-          name: 'drawingsFeature.runAIOnDrawings.categories.fireAlarm',
+          id: PatternSymbolCategory.FireAlarm,
+          name: 'autoCount.categories.FIRE_ALARM',
           checked: true,
         },
         {
-          id: AutocountAICategory.PowerDistributionEquipment,
-          name: 'drawingsFeature.runAIOnDrawings.categories.powerDistributionEquipment',
+          id: PatternSymbolCategory.PowerDistributionEquipment,
+          name: 'autoCount.categories.POWER_DISTRIBUTION_EQUIPMENT',
           checked: true,
         },
         {
-          id: AutocountAICategory.Communications,
-          name: 'drawingsFeature.runAIOnDrawings.categories.communications',
+          id: PatternSymbolCategory.Communications,
+          name: 'autoCount.categories.COMMUNICATIONS',
           checked: true,
         },
       ]);
@@ -321,7 +317,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
     it('should set areCheckedCategories to true when schedule items are selected', () => {
       createComponent();
-      component.selectedScheduleItems = [{ key: 'schedule-1', category: 'communications' }];
+      component.selectedScheduleItems = [{ key: 'schedule-1', category: PatternSymbolCategory.Communications }];
 
       component.categorySelectionChanged();
 
@@ -565,52 +561,6 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
-  describe('runAIForSelectedDrawings', () => {
-    it('should emit onClose if no selected drawings or categories', () => {
-      createComponent();
-
-      jest.spyOn(component.onClose, 'emit');
-
-      component.runAIForSelectedDrawings();
-
-      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
-      expect(autocountApi.runAIForSelectedDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should call runAIForSelectedDrawings if selected drawings and categories', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      createComponent();
-
-      jest.spyOn(component.onClose, 'emit');
-
-      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
-      component.selectedDrawingIds = ['1'];
-
-      component.runAIForSelectedDrawings();
-
-      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledExactlyOnceWith(
-        '1',
-        ['path'],
-        [AutocountAICategory.OutletsAndReceptacles]
-      );
-    });
-
-    it('should emit onClose after calling runAIForSelectedDrawings', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      createComponent();
-
-      jest.spyOn(component.onClose, 'emit');
-
-      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
-      component.selectedDrawingIds = ['1'];
-
-      component.runAIForSelectedDrawings();
-
-      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
-      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledBefore(component.onClose.emit as jest.Mock);
-    });
-  });
-
   describe('onCancel', () => {
     it('should emit onClose', () => {
       createComponent();
@@ -666,9 +616,8 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
-  describe('runAIForSelectedDrawingsV2', () => {
+  describe('runAIForSelectedDrawings', () => {
     beforeEach(() => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
       createComponent();
     });
 
@@ -677,7 +626,7 @@ describe('AutomateSearchCategoryComponent', () => {
       drawingsFacade.allActiveDrawings$ = of([]);
       component.selectedDrawingIds = [];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
       expect(autocountApi.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
@@ -691,7 +640,7 @@ describe('AutomateSearchCategoryComponent', () => {
       component.selectedDrawingIds = ['1'];
       component.selectedScheduleItems = [];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
       expect(autocountApi.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
@@ -710,7 +659,7 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
       component.selectedDrawingIds = ['1', '2'];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
@@ -718,7 +667,7 @@ describe('AutomateSearchCategoryComponent', () => {
           { pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' },
           { pngDrawingUrl: 'drawing2.png', pdfDrawingUrl: 'drawing2.pdf' },
         ],
-        [AutocountAICategory.OutletsAndReceptacles],
+        [PatternSymbolCategory.OutletsAndReceptacles],
         []
       );
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
@@ -736,19 +685,19 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
       component.selectedDrawingIds = ['1'];
       component.selectedScheduleItems = [
-        { key: 'schedule-1', category: 'communications' },
-        { key: 'schedule-2', category: 'fireAlarm' },
+        { key: 'schedule-1', category: PatternSymbolCategory.Communications },
+        { key: 'schedule-2', category: PatternSymbolCategory.FireAlarm },
       ];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
         [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
-        [AutocountAICategory.OutletsAndReceptacles],
+        [PatternSymbolCategory.OutletsAndReceptacles],
         [
-          { key: 'schedule-1', category: 'communications' },
-          { key: 'schedule-2', category: 'fireAlarm' },
+          { key: 'schedule-1', category: PatternSymbolCategory.Communications },
+          { key: 'schedule-2', category: PatternSymbolCategory.FireAlarm },
         ]
       );
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
@@ -756,9 +705,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
     it('should set category to "uncategorized" for schedule items without category', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       jest.spyOn(component.onClose, 'emit');
       drawingsFacade.allActiveDrawings$ = of([
@@ -767,20 +714,18 @@ describe('AutomateSearchCategoryComponent', () => {
       component.selectedDrawingIds = ['1'];
       component.selectedScheduleItems = [
         { key: 'schedule-1', category: null },
-        { key: 'schedule-2', category: undefined },
-        { key: 'schedule-3', category: '' },
+        { key: 'schedule-2', category: undefined }, // TODO: this can't actually be set to undefined, `selectedScheduleItems` should not be public and set from test
       ];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
         [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
-        [AutocountAICategory.OutletsAndReceptacles],
+        [PatternSymbolCategory.OutletsAndReceptacles],
         [
-          { key: 'schedule-1', category: 'Uncategorized' },
-          { key: 'schedule-2', category: 'Uncategorized' },
-          { key: 'schedule-3', category: 'Uncategorized' },
+          { key: 'schedule-1', category: null },
+          { key: 'schedule-2', category: undefined }, // TODO: this can't actually be set to undefined, `selectedScheduleItems` should not be public and set from test
         ]
       );
     });
@@ -791,15 +736,15 @@ describe('AutomateSearchCategoryComponent', () => {
         { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
       ]);
       component.selectedDrawingIds = ['1'];
-      component.selectedScheduleItems = [{ key: 'schedule-1', category: 'communications' }];
+      component.selectedScheduleItems = [{ key: 'schedule-1', category: PatternSymbolCategory.Communications }];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
         [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
         [],
-        [{ key: 'schedule-1', category: 'communications' }]
+        [{ key: 'schedule-1', category: PatternSymbolCategory.Communications }]
       );
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
     });
@@ -818,35 +763,76 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
       component.selectedDrawingIds = ['1', '2', '3'];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
         [{ pngDrawingUrl: 'drawing1.png', pdfDrawingUrl: 'drawing1.pdf' }],
-        [AutocountAICategory.OutletsAndReceptacles],
+        [PatternSymbolCategory.OutletsAndReceptacles],
         []
       );
     });
 
-    it('should call runAIForSelectedDrawingsV2 when aiTakeoffSchedules is enabled', () => {
+    it('should call runAIForSelectedDrawingsV2 before emitting onClose', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
-      const runV2Spy = jest.spyOn(component, 'runAIForSelectedDrawingsV2');
-
+      jest.spyOn(component.onClose, 'emit');
       drawingsFacade.allActiveDrawings$ = of([
-        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
+        { id: '1', estimateId: '1', pngPath: 'path', pdfPath: 'path.pdf' } as Drawing,
       ]);
       component.selectedDrawingIds = ['1'];
 
       component.runAIForSelectedDrawings();
 
-      expect(runV2Spy).toHaveBeenCalled();
-      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalled();
-      expect(autocountApi.runAIForSelectedDrawings).not.toHaveBeenCalled();
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledBefore(component.onClose.emit as jest.Mock);
+    });
+
+    it('should handle empty selectedScheduleItems array', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+      fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.selectedDrawingIds = ['drawing-1'];
+      component.selectedScheduleItems = [];
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
+      ]);
+
+      component.runAIForSelectedDrawings();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'est-1',
+        [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
+        [PatternSymbolCategory.OutletsAndReceptacles],
+        []
+      );
+    });
+
+    it('should map schedules to uncategorized when category is null', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+      fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.selectedDrawingIds = ['drawing-1'];
+      component.selectedScheduleItems = [{ key: 'key1', category: null }];
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
+      ]);
+
+      component.runAIForSelectedDrawings();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'est-1',
+        [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
+        [PatternSymbolCategory.OutletsAndReceptacles],
+        [{ key: 'key1', category: null }]
+      );
     });
   });
 
@@ -862,29 +848,29 @@ describe('AutomateSearchCategoryComponent', () => {
           name: 'Schedule A',
           category: 'Communications',
           designations: [
-            { id: 'des-1', name: 'Designation 1', key: 'key-1' } as any,
-            { id: 'des-2', name: 'Designation 2', key: 'key-2' } as any,
+            { id: 'des-1', description: 'Designation 1', key: 'key-1' },
+            { id: 'des-2', description: 'Designation 2', key: 'key-2' },
           ],
         } as AISchedule,
         {
           id: 'schedule-2',
           name: 'Schedule B',
           category: 'FireAlarm',
-          designations: [{ id: 'des-3', name: 'Designation 3', key: 'key-3' } as any],
+          designations: [{ id: 'des-3', description: 'Designation 3', key: 'key-3' }],
         } as AISchedule,
       ];
 
       component.onScheduleSelectionChanged(mockSchedules);
 
       expect(component.selectedScheduleItems).toEqual([
-        { key: 'key-1', category: 'Communications' },
-        { key: 'key-2', category: 'Communications' },
-        { key: 'key-3', category: 'FireAlarm' },
+        { key: 'key-1', category: PatternSymbolCategory.Communications },
+        { key: 'key-2', category: PatternSymbolCategory.Communications },
+        { key: 'key-3', category: PatternSymbolCategory.FireAlarm },
       ]);
     });
 
     it('should clear selectedScheduleItems before populating', () => {
-      component.selectedScheduleItems = [{ key: 'old-1', category: 'old-category' }];
+      component.selectedScheduleItems = [{ key: 'old-1', category: PatternSymbolCategory.FireAlarm }];
 
       const mockSchedules: AISchedule[] = [
         {
@@ -897,12 +883,17 @@ describe('AutomateSearchCategoryComponent', () => {
 
       component.onScheduleSelectionChanged(mockSchedules);
 
-      expect(component.selectedScheduleItems).toEqual([{ key: 'key-1', category: 'Communications' }]);
-      expect(component.selectedScheduleItems).not.toContainEqual({ key: 'old-1', category: 'old-category' });
+      expect(component.selectedScheduleItems).toEqual([
+        { key: 'key-1', category: PatternSymbolCategory.Communications },
+      ]);
+      expect(component.selectedScheduleItems).not.toContainEqual({
+        key: 'old-1',
+        category: PatternSymbolCategory.FireAlarm,
+      });
     });
 
     it('should handle empty schedules array', () => {
-      component.selectedScheduleItems = [{ key: 'old-1', category: 'old-category' }];
+      component.selectedScheduleItems = [{ key: 'old-1', category: PatternSymbolCategory.FireAlarm }];
 
       component.onScheduleSelectionChanged([]);
 
@@ -922,6 +913,24 @@ describe('AutomateSearchCategoryComponent', () => {
       component.onScheduleSelectionChanged(mockSchedules);
 
       expect(component.selectedScheduleItems).toEqual([]);
+    });
+
+    it('should handle uncategorized schedules', () => {
+      const schedules = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: '' as ScheduleCategory, // observed in HON-36832 that uncategorized schedules have empty string as category causing this https://jira.trimble.tools/browse/HON-36832?focusedCommentId=12360024
+          designations: [{ key: 'A1' }, { key: 'A2' }],
+        },
+      ] as AISchedule[];
+
+      component.onScheduleSelectionChanged(schedules);
+
+      expect(component.selectedScheduleItems).toEqual([
+        { category: null, key: 'A1' },
+        { category: null, key: 'A2' },
+      ]);
     });
 
     it('should call setCheckedCategories after updating selectedScheduleItems', () => {
@@ -963,14 +972,17 @@ describe('AutomateSearchCategoryComponent', () => {
           id: 'schedule-1',
           name: 'Schedule A',
           category: 'Communications',
-          designations: [{ id: 'des-1', name: 'Designation 1' } as any, { id: 'des-2', name: 'Designation 2' } as any],
+          designations: [
+            { id: 'des-1', description: 'Designation 1' },
+            { id: 'des-2', description: 'Designation 2' },
+          ],
         } as AISchedule,
       ];
 
       component.onScheduleSelectionChanged(mockSchedules);
 
-      expect(component.selectedScheduleItems[0].category).toBe('Communications');
-      expect(component.selectedScheduleItems[1].category).toBe('Communications');
+      expect(component.selectedScheduleItems[0].category).toBe(PatternSymbolCategory.Communications);
+      expect(component.selectedScheduleItems[1].category).toBe(PatternSymbolCategory.Communications);
     });
 
     it('should set areCheckedCategories to false when empty schedules and no categories', () => {
@@ -1049,7 +1061,7 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(schedulesApi, 'schedulesLoaded').mockReturnValue(false);
 
       const comp = createComponent();
-      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', ['Estimating:Schedules']);
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', [['Estimating:Schedules']]);
     });
 
     it('should not load Schedules if schedules already loaded', () => {
@@ -1284,36 +1296,112 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
+  describe('loadSchedules', () => {
+    it('should not call loadSchedules when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(true);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+    });
+
+    it('should not set loadSchedulesInProgress when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(true);
+
+      // Act
+      const comp = createComponent();
+
+      // Assert
+      expect(comp.loadSchedulesInProgress).toBe(false);
+    });
+
+    it('should set loadSchedulesInProgress to true when schedulesLoaded is false', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+
+      // Act
+      const comp = createComponent();
+
+      // Assert
+      expect(comp.loadSchedulesInProgress).toBe(true);
+    });
+
+    it('should call loadSchedules with only Schedules category when aiTakeoffDesignations is false', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(false);
+      estimatesApi.selectedEstimateId = signal('estimate-123');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', [['Estimating:Schedules']]);
+    });
+
+    it('should call loadSchedules with Schedules and Designations categories when aiTakeoffDesignations is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(true);
+      estimatesApi.selectedEstimateId = signal('estimate-123');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', [
+        ['Estimating:Schedules'],
+        ['Estimating:Designations'],
+      ]);
+    });
+
+    it('should use the current selectedEstimateId when calling loadSchedules', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      estimatesApi.selectedEstimateId = signal('my-estimate-id');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('my-estimate-id', expect.any(Array));
+    });
+  });
+
   describe('categories computed signal', () => {
     it('should deduplicate when company categories overlap with trimble categories', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      (autocountApi as any).AISymbolCategories = signal([AutocountAICategory.OutletsAndReceptacles]);
+      (autocountApi as any).AISymbolCategories = signal([PatternSymbolCategory.OutletsAndReceptacles]);
 
       createComponent();
 
       const ids = component.categories().map((c) => c.id);
-      const outletsCount = ids.filter((id) => id === AutocountAICategory.OutletsAndReceptacles).length;
+      const outletsCount = ids.filter((id) => id === PatternSymbolCategory.OutletsAndReceptacles).length;
       expect(outletsCount).toBe(1);
     });
 
     it('should prioritize trimble category over company duplicate', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffAll').mockImplementation(signal(true));
-      (autocountApi as any).AISymbolCategories = signal([AutocountAICategory.OutletsAndReceptacles]);
+      (autocountApi as any).AISymbolCategories = signal([PatternSymbolCategory.OutletsAndReceptacles]);
 
       createComponent();
 
-      const outlets = component.categories().find((c) => c.id === AutocountAICategory.OutletsAndReceptacles);
-      expect(outlets.name).toBe('drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles');
+      const outlets = component.categories().find((c) => c.id === PatternSymbolCategory.OutletsAndReceptacles);
+      expect(outlets.name).toBe('autoCount.categories.OUTLETS_AND_RECEPTACLES');
     });
 
     it('should include company categories not in trimble defaults', () => {
-      (autocountApi as any).AISymbolCategories = signal([AutocountAICategory.ConduitsAndRaceways]);
+      (autocountApi as any).AISymbolCategories = signal([PatternSymbolCategory.ConduitsAndRaceways]);
 
       createComponent();
 
       const ids = component.categories().map((c) => c.id);
-      expect(ids).toContain(AutocountAICategory.ConduitsAndRaceways);
+      expect(ids).toContain(PatternSymbolCategory.ConduitsAndRaceways);
     });
 
     it('should order categories per orderedElectricalAutocountAiCategories for electrical industry', () => {
@@ -1323,37 +1411,42 @@ describe('AutomateSearchCategoryComponent', () => {
       createComponent();
 
       const ids = component.categories().map((c) => c.id);
-      const electricalOrder = orderedElectricalAutocountAiCategories;
-      const filteredOrder = electricalOrder.filter((id) => ids.includes(id));
-      expect(ids).toEqual(filteredOrder);
+      expect(ids).toEqual([
+        PatternSymbolCategory.LightingFixtures,
+        PatternSymbolCategory.OutletsAndReceptacles,
+        PatternSymbolCategory.SwitchesAndSensors,
+        PatternSymbolCategory.MotorsAndControls,
+        PatternSymbolCategory.MotorizedAndHvacEquipment,
+        PatternSymbolCategory.FireAlarm,
+        PatternSymbolCategory.PowerDistributionEquipment,
+        PatternSymbolCategory.Communications,
+      ]);
     });
 
     it('should filter to mechanical categories for mechanical industry', () => {
       jest.spyOn(estimatesApi, 'selectedEstimateIndustry').mockReturnValue(Industry.Mechanical);
-      (autocountApi as any).AISymbolCategories = signal([AutocountAICategory.Pipes, AutocountAICategory.Valves]);
+      (autocountApi as any).AISymbolCategories = signal([PatternSymbolCategory.Pipes, PatternSymbolCategory.Valves]);
 
       createComponent();
 
       const ids = component.categories().map((c) => c.id);
-      expect(ids).toContain(AutocountAICategory.Pipes);
-      expect(ids).toContain(AutocountAICategory.Valves);
-      expect(ids).not.toContain(AutocountAICategory.OutletsAndReceptacles);
+      expect(ids).toContain(PatternSymbolCategory.Pipes);
+      expect(ids).toContain(PatternSymbolCategory.Valves);
+      expect(ids).not.toContain(PatternSymbolCategory.OutletsAndReceptacles);
     });
 
     it('should order categories per orderedMechanicalSheetMetalAutocountAiCategories for mechanical industry', () => {
       jest.spyOn(estimatesApi, 'selectedEstimateIndustry').mockReturnValue(Industry.Mechanical);
       (autocountApi as any).AISymbolCategories = signal([
-        AutocountAICategory.Valves,
-        AutocountAICategory.Pipes,
-        AutocountAICategory.Ducts,
+        PatternSymbolCategory.Valves,
+        PatternSymbolCategory.Pipes,
+        PatternSymbolCategory.Ducts,
       ]);
 
       createComponent();
 
       const ids = component.categories().map((c) => c.id);
-      const mechanicalOrder = orderedMechanicalSheetMetalAutocountAiCategories;
-      const filteredOrder = mechanicalOrder.filter((id) => ids.includes(id));
-      expect(ids).toEqual(filteredOrder);
+      expect(ids).toEqual([PatternSymbolCategory.Pipes, PatternSymbolCategory.Ducts, PatternSymbolCategory.Valves]);
     });
 
     it('should return empty when no trimble or company categories match the industry', () => {
@@ -1370,63 +1463,8 @@ describe('AutomateSearchCategoryComponent', () => {
       createComponent();
 
       const ids = component.categories().map((c) => c.id);
-      expect(ids).not.toContain(AutocountAICategory.OutletsAndReceptacles);
-      expect(ids).not.toContain(AutocountAICategory.LightingFixtures);
-    });
-  });
-
-  // Additional edge case tests
-  describe('edge cases and error scenarios', () => {
-    describe('runAIForSelectedDrawingsV2 - edge cases', () => {
-      beforeEach(() => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockReturnValue(true);
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-        createComponent();
-      });
-
-      it('should handle empty selectedScheduleItems array', () => {
-        component.selectedDrawingIds = ['drawing-1'];
-        component.selectedScheduleItems = [];
-
-        const mockDrawings: Drawing[] = [
-          { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
-        ];
-        Object.defineProperty(drawingsFacade, 'allActiveDrawings$', {
-          value: of(mockDrawings),
-          configurable: true,
-        });
-
-        component.runAIForSelectedDrawingsV2();
-
-        expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
-          'est-1',
-          [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
-          [AutocountAICategory.OutletsAndReceptacles],
-          []
-        );
-      });
-
-      it('should map schedules to uncategorized when category is null', () => {
-        component.selectedDrawingIds = ['drawing-1'];
-        component.selectedScheduleItems = [{ key: 'key1', category: null as any }];
-
-        const mockDrawings: Drawing[] = [
-          { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
-        ];
-        Object.defineProperty(drawingsFacade, 'allActiveDrawings$', {
-          value: of(mockDrawings),
-          configurable: true,
-        });
-
-        component.runAIForSelectedDrawingsV2();
-
-        expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
-          'est-1',
-          [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
-          [AutocountAICategory.OutletsAndReceptacles],
-          [{ key: 'key1', category: ScheduleCategory.Uncategorized }]
-        );
-      });
+      expect(ids).not.toContain(PatternSymbolCategory.OutletsAndReceptacles);
+      expect(ids).not.toContain(PatternSymbolCategory.LightingFixtures);
     });
   });
 });

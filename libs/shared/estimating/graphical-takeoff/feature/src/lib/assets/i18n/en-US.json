@@ -163,7 +163,8 @@
         "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
         "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
         "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing.",
+        "cannotPasteRestrictedAnnotationOnIsometricDrawing": "Cannot paste this annotation on a Not To Scale / Isometric drawing"
       }
     },
     "legend": {
@@ -187,6 +188,9 @@
     "previousResult": "Previous result",
     "nextResult": "Next result",
     "searchAllDrawings": "Search all drawings",
+    "resultsOnAllDrawings": "Results on all drawings",
+    "filterDrawings": "Filter drawings",
+    "noDrawingsFound": "No results found. Try adjusting your filter criteria.",
     "of": "of",
     "toast": {
       "warning": {

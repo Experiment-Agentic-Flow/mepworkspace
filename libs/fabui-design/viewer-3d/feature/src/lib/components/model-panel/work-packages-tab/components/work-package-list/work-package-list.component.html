@@ -41,6 +41,7 @@
           [allAssemblies]="allAssemblies()"
           [assemblySubFocusId]="assemblySubFocusId()"
           [looseComponentsActive]="looseComponentsActive() && expandedWpId() === wp.id"
+          [looseActiveGroupId]="expandedWpId() === wp.id ? looseActiveGroupId() : null"
           [showInlineAssemblyForm]="showInlineAssemblyForm() && assemblyFormExpandedWpId() === wp.id"
           [assemblyFormSelectedCount]="assemblyFormSelectedCount()"
           [assemblyFormSelectedElementIds]="assemblyFormSelectedElementIds()"
@@ -65,6 +66,10 @@
           (createAssemblyFromLooseRequested)="createAssemblyFromLooseRequested.emit($event)"
           (assemblyFormSubmitted)="assemblyFormSubmitted.emit($event)"
           (assemblyFormCancelRequested)="assemblyFormCancelRequested.emit()"
+          (startCreateGroupRequested)="startCreateGroupRequested.emit($event)"
+          (groupRenameRequested)="groupRenameRequested.emit($event)"
+          (groupDeleteRequested)="groupDeleteRequested.emit($event)"
+          (groupLooseComponentsClicked)="groupLooseComponentsClicked.emit($event)"
         >
         </fabui-work-package-list-item>
       }

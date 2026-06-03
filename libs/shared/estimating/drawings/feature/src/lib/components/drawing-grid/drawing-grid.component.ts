@@ -839,8 +839,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   uploadChunk = (file: File) => {
     return this.drawingsFacade.uploadDrawings(
       [{ blob: file, fileName: file.name, connectFileId: null }],
-      this.selectedEstimateId,
-      false
+      {
+        estimateId: this.selectedEstimateId,
+        autoRenameDrawings: false,
+        storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
+      }
     );
   };
 
@@ -944,6 +947,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       //will need to be moved to only clear down the requests on success when retry functionality is implemented
       this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
     }
+  }
+
+  onPreviousDrawingRestored(){
+    this.drawingsFacade.refreshDrawings(this.selectedEstimateId);
   }
 
   onCloseFailuresDialog() {

@@ -39,7 +39,6 @@ export class FormulasComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject<void>();
   customTypeString = 'custom';
   columnHeadersLogic: SortingColumnHeadersLogic<Formula>;
-  showTitleInTitleBar = true;
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
@@ -75,11 +74,9 @@ export class FormulasComponent implements OnInit, OnDestroy {
   }
 
   setupTitleBarItem() {
-    if (this.showTitleInTitleBar) {
-      const title = this.translation.translate('formulas.title');
-      this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({ name: title, id: '' });
-    }
+    const title = this.translation.translate('formulas.title');
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({ name: title, id: '' });
   }
 
   languageChanged() {

@@ -11,19 +11,17 @@ import { MockComponent, MockModule, MockRender, MockService, ngMocks } from 'ng-
 import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
 import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
 import { AssemblyEditorShellComponent } from './assembly-editor-shell.component';
+import { AssemblyTotalPricingAndLaborComponent } from '../assembly-total-pricing-and-labor/assembly-total-pricing-and-labor.component';
+import { StageTotalPricingAndLaborComponent } from '../stage-total-pricing-and-labor/stage-total-pricing-and-labor.component';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyEditorShellComponent', () => {
   let component: AssemblyEditorShellComponent;
   let fixture: ComponentFixture<AssemblyEditorShellComponent>;
 
-  const estimatesApiMock = MockService(EstimatesApi);
 
   beforeEach(async () => {
     jest.clearAllMocks();
-
-    // Initialize mocks with minimal default values to satisfy the component's initialization dependencies.
-    // These values should not be used for test asssertions. Each test can and should override these values as needed.
-    estimatesApiMock.currency = signal('');
 
     await TestBed.configureTestingModule({
       imports: [
@@ -36,17 +34,18 @@ describe('AssemblyEditorShellComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: EstimatesApi, useValue: estimatesApiMock }],
     })
       .overrideComponent(AssemblyEditorShellComponent, {
         remove: {
-          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent],
+          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent, AssemblyTotalPricingAndLaborComponent, StageTotalPricingAndLaborComponent],
         },
         add: {
           imports: [
             MockModule(HcuiTakeoffCoreFeatureModule),
             MockComponent(AssemblyItemSearchComponent),
             MockComponent(AssemblyItemsGridComponent),
+            MockComponent(AssemblyTotalPricingAndLaborComponent),
+            MockComponent(StageTotalPricingAndLaborComponent),
           ],
         },
       })
@@ -74,9 +73,6 @@ describe('AssemblyEditorShellComponent', () => {
           </mep-assembly-editor-shell>
         `,
         {},
-        {
-          providers: [{ provide: EstimatesApi, useValue: estimatesApiMock }],
-        }
       );
 
       const projectedHeader = ngMocks.find('[data-testid="projected-header"]');
@@ -137,29 +133,61 @@ describe('AssemblyEditorShellComponent', () => {
   });
 
   describe('Pricing and labor', () => {
-    it('should render pricing and labor component', () => {
+    it('should render total pricing and labor component', () => {
       createComponent();
-      const pricingComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
+      const pricingComponent = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
       expect(pricingComponent).toBeTruthy();
     });
 
-    it('should pass the estimate currency to the pricing and labor component', () => {
-      const expectedCurrency = 'USD';
-      estimatesApiMock.currency = signal(expectedCurrency);
+    it('should render mep-assembly-total-pricing-and-labor when assemblyCategory is undefined', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      createComponent();
-      const pricingComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
 
-      expect(pricingComponent.componentInstance.currency).toBe(expectedCurrency);
+      expect(pricing).toBeTruthy();
+      expect(stage).toBeNull();
     });
 
-    it('should configure pricing component to hide price and labor quantity', () => {
-      createComponent();
+    it('should render mep-assembly-total-pricing-and-labor when assemblyCategory is SpecializedBase', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('assemblyCategory', AssemblyCategory.SpecializedBase);
+      fixture.detectChanges();
 
-      const pricingComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
 
-      expect(pricingComponent.componentInstance.showPriceQuantity).toBe(false);
-      expect(pricingComponent.componentInstance.showLaborQuantity).toBe(false);
+      expect(pricing).toBeTruthy();
+      expect(stage).toBeNull();
+    });
+
+    it('should render mep-stage-total-pricing-and-labor when assemblyCategory is SpecializedAccessories', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('assemblyCategory', AssemblyCategory.SpecializedAccessories);
+      fixture.detectChanges();
+
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
+
+      expect(pricing).toBeNull();
+      expect(stage).toBeTruthy();
+    });
+
+    it('should render mep-stage-total-pricing-and-labor when assemblyCategory is SpecializedWiring', () => {
+      fixture = TestBed.createComponent(AssemblyEditorShellComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('assemblyCategory', AssemblyCategory.SpecializedWiring);
+      fixture.detectChanges();
+
+      const pricing = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
+      const stage = fixture.debugElement.query(By.directive(StageTotalPricingAndLaborComponent));
+
+      expect(pricing).toBeNull();
+      expect(stage).toBeTruthy();
     });
   });
 });

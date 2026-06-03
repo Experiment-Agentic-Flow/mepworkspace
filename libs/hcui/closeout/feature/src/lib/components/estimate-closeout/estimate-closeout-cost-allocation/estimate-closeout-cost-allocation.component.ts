@@ -1,6 +1,18 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  computed,
+  input,
+  ViewChild,
+  afterNextRender,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent, debounceTime } from 'rxjs';
+import { Subject, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
@@ -19,7 +31,7 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
   standalone: true,
   imports: [TranslocoModule, CostAllocationGridComponent, CostAllocationWbsTabsComponent, AngularSplitModule],
 })
-export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
+export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly closeoutFacade = inject(CloseoutFacade);
@@ -27,72 +39,83 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   costAllocations = this.closeoutFacade.costAllocations;
   takeoffTagIds = this.closeoutFacade.takeoffTagIds;
 
-  private readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
-  private readonly MIN_GRID_AREA_SIZE = 200;
+  // Percent-based split: immune to browser zoom because ratios are container-relative.
+  private readonly DEFAULT_BOTTOM_PANEL_PERCENT = 50;
+  private readonly MIN_GRID_AREA_SIZE = 200; // px — used only to cap maxBottomPanelPercent
 
-  defaultBottomPanelSize = input<number>(null);
+  defaultBottomPanelSize = input<number | null>(null);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
-  @ViewChild('splitContainer', { read: ElementRef }) splitContainerRef: ElementRef;
-  @ViewChild(CostAllocationGridComponent) costAllocationGrid: CostAllocationGridComponent;
+  @ViewChild('splitContainer', { read: ElementRef }) splitContainerRef!: ElementRef;
+  @ViewChild(CostAllocationGridComponent) costAllocationGrid!: CostAllocationGridComponent;
 
   gridItemCount = signal<number>(0);
   selectedCostAllocations = signal<CostAllocation[]>([]);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
   hasSelection = computed(() => this.selectedCostAllocations().length > 0);
 
-  bottomPanelSize: number;
-  gridAreaSize: number;
-
-  get maxBottomPanelSize(): number {
-    return this.containerHeight - this.MIN_GRID_AREA_SIZE;
-  }
+  bottomPanelPercent: number;
+  gridAreaPercent: number;
+  maxBottomPanelPercent = 80; // default; refined after first render
 
   private get containerHeight(): number {
     return this.splitContainerRef?.nativeElement?.offsetHeight || window.innerHeight;
   }
 
   private static readonly RESIZE_DEBOUNCE_MS = 150;
+  private readonly resizeSubject = new Subject<void>();
 
   constructor() {
-    const savedSize = this.localStorageService.get<number>(this.storageKey);
-    this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
-    this.gridAreaSize = window.innerHeight - this.bottomPanelSize;
+    const savedValue = this.localStorageService.get<number>(this.storageKey);
+    // Saved values > 100 are legacy pixel values from the old unit="pixel" storage — ignore them.
+    const isLegacyPixelValue = savedValue !== null && savedValue > 100;
+    this.bottomPanelPercent =
+      !isLegacyPixelValue && savedValue !== null ? savedValue : this.DEFAULT_BOTTOM_PANEL_PERCENT;
+    this.gridAreaPercent = 100 - this.bottomPanelPercent;
 
-    fromEvent(window, 'resize')
-      .pipe(debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+    this.resizeSubject
+      .pipe(
+        debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(() => {
         this.applyLatestSplitSize();
+        this.cdr.detectChanges();
         this.refreshGrid();
       });
-  }
 
-  ngAfterViewInit(): void {
-    this.applyLatestSplitSize();
-    this.cdr.detectChanges();
+    afterNextRender(() => {
+      this.applyLatestSplitSize();
+      this.cdr.detectChanges();
+
+      const resizeObserver = new ResizeObserver(() => this.resizeSubject.next());
+      resizeObserver.observe(this.splitContainerRef.nativeElement);
+      this.destroyRef.onDestroy(() => resizeObserver.disconnect());
+    });
   }
 
   onDragEnd(event: IOutputData): void {
-    const newBottomSize = Math.min(event.sizes[1] as number, this.maxBottomPanelSize);
-    this.bottomPanelSize = newBottomSize;
-    this.gridAreaSize = event.sizes[0] as number;
-    this.localStorageService.set(this.storageKey, this.bottomPanelSize);
+    this.bottomPanelPercent = event.sizes[1] as number;
+    this.gridAreaPercent = event.sizes[0] as number;
+    this.localStorageService.set(this.storageKey, this.bottomPanelPercent);
     this.refreshGrid();
   }
 
   private applyLatestSplitSize(): void {
     const availableHeight = this.containerHeight;
+    if (!availableHeight) return;
 
-    let bottomPanelSize = this.bottomPanelSize ?? Math.floor(availableHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
+    // Recalculate the max bottom panel size (as %) to enforce MIN_GRID_AREA_SIZE constraint.
+    this.maxBottomPanelPercent = Math.floor(
+      ((availableHeight - this.MIN_GRID_AREA_SIZE) / availableHeight) * 100
+    );
 
-    const maxBottomSize = availableHeight - this.MIN_GRID_AREA_SIZE;
-    if (bottomPanelSize > maxBottomSize) {
-      bottomPanelSize = maxBottomSize;
-      this.localStorageService.set(this.storageKey, bottomPanelSize);
+    // Clamp the saved percent if the container is now too small.
+    if (this.bottomPanelPercent > this.maxBottomPanelPercent) {
+      this.bottomPanelPercent = this.maxBottomPanelPercent;
+      this.gridAreaPercent = 100 - this.bottomPanelPercent;
+      this.localStorageService.set(this.storageKey, this.bottomPanelPercent);
     }
-
-    this.gridAreaSize = availableHeight - bottomPanelSize;
-    this.bottomPanelSize = bottomPanelSize;
   }
 
   private refreshGrid(): void {

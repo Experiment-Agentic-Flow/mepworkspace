@@ -17,6 +17,7 @@ import {
   AssemblyUpdateRequest,
   WorkPackageCreateRequest,
   WorkPackageUpdateRequest,
+  WorkPackageGroupUpdateRequest,
 } from '../../models/assembly.model';
 
 // ============================================
@@ -45,6 +46,15 @@ export const loadWorkPackageDataSuccess = createAction(
 export const loadWorkPackageDataFailure = createAction(
   '[Assembly] Load Work Package Data Failure',
   props<{ error: string }>()
+);
+
+/**
+ * Idempotently merge hardcoded/seed fabrication rows for a loaded TC model file.
+ * Skips ids already present so viewer/API data wins.
+ */
+export const mergeRegistryFabricationSeed = createAction(
+  '[Assembly] Merge Registry Fabrication Seed',
+  props<{ panelModelId: string; workPackages: IFabItem[]; assemblies: IFabItem[] }>()
 );
 
 export const clearModelData = createAction('[Assembly] Clear Model Data');
@@ -296,6 +306,60 @@ export const deleteWorkPackageSuccess = createAction(
 
 export const deleteWorkPackageFailure = createAction(
   '[Assembly] Delete Work Package Failure',
+  props<{ error: string }>()
+);
+
+// ============================================
+// WORK PACKAGE GROUPS
+// ============================================
+
+export const createWorkPackageGroup = createAction(
+  '[Assembly] Create Work Package Group',
+  props<{ workPackageId: string; name: string; assemblyIds: string[]; elementIds: string[] }>()
+);
+
+export const createWorkPackageGroupSuccess = createAction(
+  '[Assembly] Create Work Package Group Success',
+  props<{
+    workPackageId: string;
+    group: IFabItem;
+    assemblyIds: string[];
+    elementIds: string[];
+  }>()
+);
+
+export const createWorkPackageGroupFailure = createAction(
+  '[Assembly] Create Work Package Group Failure',
+  props<{ error: string }>()
+);
+
+export const updateWorkPackageGroup = createAction(
+  '[Assembly] Update Work Package Group',
+  props<WorkPackageGroupUpdateRequest>()
+);
+
+export const updateWorkPackageGroupSuccess = createAction(
+  '[Assembly] Update Work Package Group Success',
+  props<WorkPackageGroupUpdateRequest>()
+);
+
+export const updateWorkPackageGroupFailure = createAction(
+  '[Assembly] Update Work Package Group Failure',
+  props<{ error: string }>()
+);
+
+export const deleteWorkPackageGroup = createAction(
+  '[Assembly] Delete Work Package Group',
+  props<{ workPackageId: string; groupId: string }>()
+);
+
+export const deleteWorkPackageGroupSuccess = createAction(
+  '[Assembly] Delete Work Package Group Success',
+  props<{ workPackageId: string; groupId: string }>()
+);
+
+export const deleteWorkPackageGroupFailure = createAction(
+  '[Assembly] Delete Work Package Group Failure',
   props<{ error: string }>()
 );
 

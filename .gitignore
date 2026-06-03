@@ -47,6 +47,7 @@ debug.log
 testem.log
 /typings
 /testreports
+/test-results
 
 # System Files
 .DS_Store
@@ -99,5 +100,8 @@ angular.json
 
 .angular
 .cursor/rules/nx-rules.mdc
+
+# specs artifacts
+/docs/specs
 
 

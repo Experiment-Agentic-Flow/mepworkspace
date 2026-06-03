@@ -11,7 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterModule } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { filter, map, Subject } from 'rxjs';
@@ -57,6 +57,7 @@ interface MenuItem {
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+  private navigationLoadingTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** modus-wc-navbar host — used to locate the notifications bell + panel (may be inside shadow roots). */
   @ViewChild('fabNavbar', { read: ElementRef }) private navbarRef?: ElementRef<HTMLElement>;
@@ -66,6 +67,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
 
   // Responsive state - mobile (≤768px) uses overlay, desktop uses push
   isMobileView = signal(false);
+  routeLoading = signal(false);
 
   // Navigation state signals
   sideNavExpanded = signal(false);
@@ -93,6 +95,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }));
 
   navbarVisibility = {
+    logo: false,
     mainMenu: true,
     user: true,
     apps: false,
@@ -122,6 +125,18 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         })
       )
     );
+
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.startRouteLoadingIndicator();
+        return;
+      }
+
+      if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.stopRouteLoadingIndicator();
+      }
+    });
+
     // Subscribe to user name
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
       this.userName.set(name || 'User');
@@ -200,8 +215,29 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopRouteLoadingIndicator();
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private startRouteLoadingIndicator(): void {
+    if (this.navigationLoadingTimer !== null || this.routeLoading()) {
+      return;
+    }
+
+    this.navigationLoadingTimer = setTimeout(() => {
+      this.routeLoading.set(true);
+      this.navigationLoadingTimer = null;
+    }, 90);
+  }
+
+  private stopRouteLoadingIndicator(): void {
+    if (this.navigationLoadingTimer !== null) {
+      clearTimeout(this.navigationLoadingTimer);
+      this.navigationLoadingTimer = null;
+    }
+
+    this.routeLoading.set(false);
   }
 
   /**

@@ -226,6 +226,11 @@
   }
 }
 
+.breadcrumb-group {
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
 .breadcrumb-current {
   font-weight: 600;
   color: var(--modus-wc-color-base-content, #252a2e);

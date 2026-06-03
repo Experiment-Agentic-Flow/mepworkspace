@@ -1,11 +1,29 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
-import { Observable, of, delay, map } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { combineLatest, Observable, of, delay, map } from 'rxjs';
+import { catchError, concatMap, filter, take, timeout } from 'rxjs/operators';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackage, WorkPackageStatus, Material, WorkshopAssignment } from '../models/work-package.model';
+import {
+  WorkPackage,
+  WorkPackageStatus,
+  Material,
+  WorkshopAssignment,
+  WorkPackageGroupSummary,
+} from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
-import { MOCK_WORK_PACKAGES, MOCK_PROJECTS, getProjectById } from '../mock-data/work-packages.mock';
+import {
+  appendRuntimeFabricationForModel,
+  computeVisiblePrototypeCorsaIdsForMocks,
+  corsaProjectIdForTrimble,
+  IFabItem,
+  MODEL_WP_SEED,
+  MOCK_TRIMBLE_GATE_MS,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import { MOCK_PROJECTS } from '../mock-data/work-packages.mock';
 import { ShopStructureService } from './shop-structure.service';
+import { mapFabItemToWorkPackage } from '../utils/map-fab-item-to-work-package';
 
 /**
  * Filter criteria for work packages
@@ -54,6 +72,10 @@ export interface WorkPackageFilter {
   projectManagers?: string[];
   foremen?: string[];
   superintendents?: string[];
+  /** Filter by group name (partial match per term) */
+  groupNames?: string[];
+  /** Only work packages that have at least one group */
+  hasGroups?: boolean;
 }
 
 /**
@@ -104,24 +126,122 @@ export interface CreateWorkPackagePayload {
   workshopSlug?: string;
 }
 
+/** Prototype: workshop slug for fabrication packages that should load already released on the WP list. */
+const PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG = 'pipe-shop';
+
 @Injectable({
   providedIn: 'root',
 })
 export class WorkPackagesService {
   private shopStructure = inject(ShopStructureService);
+  private projectsFacade = inject(ProjectsFacade);
+
+  private static buildInitialWorkPackagesFromRegistry(): WorkPackage[] {
+    const list: WorkPackage[] = [];
+    let priority = 1;
+    for (const seed of MODEL_WP_SEED) {
+      for (const fabWp of seed.workPackages) {
+        list.push({
+          ...mapFabItemToWorkPackage(fabWp, seed.projectId),
+          priority: priority++,
+        });
+      }
+    }
+    return list;
+  }
 
   // Internal state using signals for reactivity
-  private workPackagesSignal = signal<WorkPackage[]>([...MOCK_WORK_PACKAGES]);
-  private projectsSignal = signal<Project[]>([...MOCK_PROJECTS]);
+  private workPackagesSignal = signal<WorkPackage[]>([]);
+
+  /**
+   * After Trimble Connect user projects load (or degradation), restricts prototype mocks to Corsa projects
+   * the user may access — same IDs as Corsa sandbox project search.
+   */
+  private readonly visiblePrototypeProjectIds = signal<ReadonlySet<string> | undefined>(undefined);
+
+  constructor() {
+    const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
+    this.workPackagesSignal.set(this.applyPrototypeAutoReleasedPipeShop(raw));
+
+    this.projectsFacade.loadCustomerProjects();
+
+    combineLatest([this.projectsFacade.allUserProjects$, this.projectsFacade.isLoaded$])
+      .pipe(
+        filter(([, loaded]) => loaded),
+        take(1),
+        timeout({ first: MOCK_TRIMBLE_GATE_MS }),
+        map(([accessibleTcProjects]) =>
+          computeVisiblePrototypeCorsaIdsForMocks(accessibleTcProjects)
+        ),
+        catchError(() => of(computeVisiblePrototypeCorsaIdsForMocks(undefined)))
+      )
+      .subscribe((ids) => {
+        this.visiblePrototypeProjectIds.set(ids);
+        this.projectsSignal.set(MOCK_PROJECTS.filter((p) => ids.has(p.id)));
+      });
+  }
+
+  /** Work packages belonging to Corsa prototype projects the current Trimble identity may access */
+  private gatedPackagesSnapshot(): WorkPackage[] {
+    const ids = this.visiblePrototypeProjectIds();
+    const all = this.workPackagesSignal();
+    if (ids === undefined) {
+      return [];
+    }
+    return all.filter((wp) => ids.has(wp.projectId));
+  }
+
+  private getVisibleProjectIds$(): Observable<ReadonlySet<string>> {
+    const current = this.visiblePrototypeProjectIds();
+    if (current !== undefined) {
+      return of(current);
+    }
+
+    return toObservable(this.visiblePrototypeProjectIds).pipe(
+      filter((ids): ids is ReadonlySet<string> => ids !== undefined),
+      take(1)
+    );
+  }
+
+  /**
+   * Prototype seed: Pipe Shop work packages load already released (with routing-based work areas)
+   * so prioritize/board views show real columns without a manual bulk release.
+   */
+  private applyPrototypeAutoReleasedPipeShop(packages: WorkPackage[]): WorkPackage[] {
+    const now = new Date();
+    return packages.map((wp) => {
+      const isPipeShop = wp.workshopAssignments.some(
+        (a) => a.workshopSlug === PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG
+      );
+      if (!isPipeShop || wp.isReleasedToShop || !wp.dueDate) {
+        return wp;
+      }
+      const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
+      const workshopAssignments =
+        workAreaSlugs.length > 0
+          ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
+          : [];
+      return {
+        ...wp,
+        isReleasedToShop: true,
+        releasedAt: now,
+        releasedBy: 'Prototype',
+        workAreaSlugs,
+        workshopAssignments,
+      };
+    });
+  }
+
+  private projectsSignal = signal<Project[]>([]);
 
   // Public readonly signals
-  readonly workPackages = this.workPackagesSignal.asReadonly();
+  readonly workPackages = computed(() => this.gatedPackagesSnapshot());
   readonly projects = this.projectsSignal.asReadonly();
   /** Workshops from the centralized shop structure */
   readonly workshops = this.shopStructure.workshops;
 
   // Computed signals for quick access
-  readonly workPackageCount = computed(() => this.workPackagesSignal().length);
+  readonly workPackageCount = computed(() => this.workPackages().length);
 
   /**
    * Scan existing packageIds for a given prefix and return the next number + padding.
@@ -164,6 +284,19 @@ export class WorkPackagesService {
     return dashIndex > 0 ? latestId.substring(0, dashIndex) : '';
   }
 
+  /** After a WP is created in the 3D viewer, mirror it in the list + session registry merge. */
+  syncViewerCreatedFabWorkPackage(fabWp: IFabItem, trimbleProjectId: string, panelModelId: string): void {
+    const corsa = corsaProjectIdForTrimble(trimbleProjectId);
+    if (!corsa) return;
+    const row = mapFabItemToWorkPackage(fabWp, corsa);
+    this.workPackagesSignal.update((list) => {
+      if (list.some((w) => w.id === row.id)) return list;
+      const nextPri = list.reduce((m, w) => Math.max(m, w.priority), 0) + 1;
+      return [{ ...row, priority: nextPri }, ...list];
+    });
+    appendRuntimeFabricationForModel(panelModelId, fabWp, []);
+  }
+
   /**
    * Simulate API delay for realistic behavior
    */
@@ -179,16 +312,19 @@ export class WorkPackagesService {
    * Get all work packages with optional filtering
    */
   getWorkPackages(filter?: WorkPackageFilter): Observable<WorkPackage[]> {
-    let packages = [...this.workPackagesSignal()];
+    return this.getVisibleProjectIds$().pipe(
+      concatMap(() => {
+        let packages = [...this.gatedPackagesSnapshot()];
 
-    if (filter) {
-      packages = this.applyFilters(packages, filter);
-    }
+        if (filter) {
+          packages = this.applyFilters(packages, filter);
+        }
 
-    // Sort by priority
-    packages.sort((a, b) => a.priority - b.priority);
+        packages.sort((a, b) => a.priority - b.priority);
 
-    return this.simulateDelay(packages);
+        return this.simulateDelay(packages);
+      })
+    );
   }
 
   /**
@@ -198,49 +334,62 @@ export class WorkPackagesService {
     filter?: WorkPackageFilter,
     pagination?: PaginationOptions
   ): Observable<SearchResponse<WorkPackage>> {
-    let packages = [...this.workPackagesSignal()];
+    return this.getVisibleProjectIds$().pipe(
+      concatMap(() => {
+        let packages = [...this.gatedPackagesSnapshot()];
 
-    if (filter) {
-      packages = this.applyFilters(packages, filter);
-    }
+        if (filter) {
+          packages = this.applyFilters(packages, filter);
+        }
 
-    packages.sort((a, b) => a.priority - b.priority);
+        packages.sort((a, b) => a.priority - b.priority);
 
-    const page = pagination?.page ?? 1;
-    const pageSize = pagination?.pageSize ?? 25;
-    const totalCount = packages.length;
-    const totalPages = Math.ceil(totalCount / pageSize);
-    const pageIndex = Math.max(0, page - 1);
+        const page = pagination?.page ?? 1;
+        const pageSize = pagination?.pageSize ?? 25;
+        const totalCount = packages.length;
+        const totalPages = Math.ceil(totalCount / pageSize);
+        const pageIndex = Math.max(0, page - 1);
 
-    const startIndex = pageIndex * pageSize;
-    const data = packages.slice(startIndex, startIndex + pageSize);
+        const startIndex = pageIndex * pageSize;
+        const data = packages.slice(startIndex, startIndex + pageSize);
 
-    return this.simulateDelay<SearchResponse<WorkPackage>>({
-      data,
-      pagination: {
-        pageIndex,
-        pageSize,
-        totalItems: totalCount,
-        totalPages,
-        hasPrevious: pageIndex > 0,
-        hasNext: pageIndex < totalPages - 1,
-      },
-    });
+        return this.simulateDelay<SearchResponse<WorkPackage>>({
+          data,
+          pagination: {
+            pageIndex,
+            pageSize,
+            totalItems: totalCount,
+            totalPages,
+            hasPrevious: pageIndex > 0,
+            hasNext: pageIndex < totalPages - 1,
+          },
+        });
+      })
+    );
   }
 
   /**
    * Get a single work package by ID
    */
   getWorkPackageById(id: string): Observable<WorkPackage | undefined> {
-    const wp = this.workPackagesSignal().find((p) => p.id === id);
-    return this.simulateDelay(wp);
+    return this.getVisibleProjectIds$().pipe(
+      concatMap((ids) => {
+        const wp = this.workPackagesSignal().find((p) => p.id === id);
+        if (!wp || !ids.has(wp.projectId)) {
+          return this.simulateDelay(undefined);
+        }
+        return this.simulateDelay(wp);
+      })
+    );
   }
 
   /**
    * Get all projects
    */
   getProjects(): Observable<Project[]> {
-    return this.simulateDelay([...this.projectsSignal()]);
+    return this.getVisibleProjectIds$().pipe(
+      concatMap(() => this.simulateDelay([...this.projectsSignal()]))
+    );
   }
 
   /**
@@ -336,6 +485,8 @@ export class WorkPackagesService {
       createdAt: now,
       updatedAt: now,
       isReleasedToShop: false,
+      groupCount: 0,
+      groups: [],
     };
 
     this.workPackagesSignal.set([newWp, ...packages]);
@@ -612,6 +763,71 @@ export class WorkPackagesService {
     }
 
     this.workPackagesSignal.set(packages.filter((p) => p.id !== id));
+    return this.simulateDelay(true, 300);
+  }
+
+  /**
+   * Add a group to a work package (mock page store). Viewer/fabrication uses NgRx separately.
+   */
+  createWorkPackageGroup(
+    workPackageId: string,
+    payload: { name: string; assemblyCount?: number; loosePartCount?: number }
+  ): Observable<WorkPackageGroupSummary> {
+    const now = new Date();
+    const id = `wpg-page-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const summary: WorkPackageGroupSummary = {
+      id,
+      workPackageId,
+      name: payload.name.trim(),
+      assemblyCount: payload.assemblyCount ?? 0,
+      loosePartCount: payload.loosePartCount ?? 0,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.workPackagesSignal.update((list) =>
+      list.map((wp) => {
+        if (wp.id !== workPackageId) return wp;
+        const groups = [...(wp.groups ?? []), summary];
+        return { ...wp, groups, groupCount: groups.length, updatedAt: now };
+      })
+    );
+
+    return this.simulateDelay(summary, 400);
+  }
+
+  updateWorkPackageGroupName(
+    workPackageId: string,
+    groupId: string,
+    name: string
+  ): Observable<WorkPackageGroupSummary | undefined> {
+    const now = new Date();
+    let updatedSummary: WorkPackageGroupSummary | undefined;
+
+    this.workPackagesSignal.update((list) =>
+      list.map((wp) => {
+        if (wp.id !== workPackageId) return wp;
+        const groups = (wp.groups ?? []).map((g) => {
+          if (g.id !== groupId) return g;
+          updatedSummary = { ...g, name: name.trim(), updatedAt: now };
+          return updatedSummary;
+        });
+        return { ...wp, groups, updatedAt: now };
+      })
+    );
+
+    return this.simulateDelay(updatedSummary, 300);
+  }
+
+  deleteWorkPackageGroup(workPackageId: string, groupId: string): Observable<boolean> {
+    const now = new Date();
+    this.workPackagesSignal.update((list) =>
+      list.map((wp) => {
+        if (wp.id !== workPackageId) return wp;
+        const groups = (wp.groups ?? []).filter((g) => g.id !== groupId);
+        return { ...wp, groups, groupCount: groups.length, updatedAt: now };
+      })
+    );
     return this.simulateDelay(true, 300);
   }
 
@@ -1198,6 +1414,17 @@ export class WorkPackagesService {
 
     if (filter.tags && filter.tags.length > 0) {
       result = result.filter((wp) => wp.tags.some((t) => filter.tags!.includes(t)));
+    }
+
+    if (filter.hasGroups === true) {
+      result = result.filter((wp) => (wp.groupCount ?? 0) > 0);
+    }
+
+    if (filter.groupNames && filter.groupNames.length > 0) {
+      const terms = filter.groupNames.map((t) => t.toLowerCase());
+      result = result.filter((wp) =>
+        wp.groups?.some((g) => terms.some((term) => g.name.toLowerCase().includes(term))) ?? false
+      );
     }
 
     if (filter.searchTerm) {

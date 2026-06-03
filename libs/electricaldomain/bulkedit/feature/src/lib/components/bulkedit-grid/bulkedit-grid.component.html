@@ -1,4 +1,4 @@
-<div class="bulkedit-grid">
+<div class="bulkedit-grid" style="min-width: 0; overflow: hidden;" *transloco="let t">
   <dx-data-grid
   bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
@@ -14,76 +14,79 @@
 
   [columnAutoWidth]="gridOptions().columnAutoWidth ?? true"
   [wordWrapEnabled]="gridOptions().wordWrapEnabled ?? false"
-  [height]="gridOptions().height ?? 'auto'"
+  [height]="gridOptions().height ?? '100%'"
   [width]="gridOptions().width ?? '100%'"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
   (onRowUpdating)="handleRowUpdating($event)"
   (onRowClick)="handleRowClick($event)"
+  (onCellClick)="handleCellClick($event)"
   (onSelectionChanged)="handleSelectionChanged($event)"
   (onContentReady)="handleContentReady($event)"
   (onOptionChanged)="handleOptionChanged($event)"
   (onSaved)="handleSaved($event)"
+  (onRowValidating)="handleRowValidating($event)"
+  (onEditCanceled)="handleEditCanceled($event)"
  >
-  <dxo-editing
+  <dxo-data-grid-editing
     [mode]="gridOptions().editing?.mode ?? 'cell'"
     [allowUpdating]="gridOptions().editing?.allowUpdating ?? true"
     [allowAdding]="gridOptions().editing?.allowAdding ?? false"
     [allowDeleting]="gridOptions().editing?.allowDeleting ?? false"
-  ></dxo-editing>
+  ></dxo-data-grid-editing>
 
-  <dxo-selection
+  <dxo-data-grid-selection
     [mode]="gridOptions().selection?.mode ?? 'multiple'"
     [showCheckBoxesMode]="gridOptions().selection?.showCheckBoxesMode ?? 'always'"
     [allowSelectAll]="gridOptions().selection?.allowSelectAll ?? true"
-  ></dxo-selection>
+  ></dxo-data-grid-selection>
 
-  <dxo-scrolling
+  <dxo-data-grid-scrolling
     [mode]="gridOptions().scrolling?.mode ?? 'standard'"
     [showScrollbar]="gridOptions().scrolling?.showScrollbar ?? 'onHover'"
     [rowRenderingMode]="gridOptions().scrolling?.rowRenderingMode ?? 'standard'"
-  ></dxo-scrolling>
+  ></dxo-data-grid-scrolling>
 
-  <dxo-filter-row
+  <dxo-data-grid-filter-row
     [visible]="gridOptions().filterRow?.visible ?? true"
     [showOperationChooser]="gridOptions().filterRow?.showOperationChooser ?? true"
-  ></dxo-filter-row>
+  ></dxo-data-grid-filter-row>
 
-  <dxo-header-filter
+  <dxo-data-grid-header-filter
     [visible]="gridOptions().headerFilter?.visible ?? true"
   >
-    <dxo-search [enabled]="true"></dxo-search>
-  </dxo-header-filter>
+    <dxo-data-grid-search [enabled]="true"></dxo-data-grid-search>
+  </dxo-data-grid-header-filter>
 
-  <dxo-paging
+  <dxo-data-grid-paging
     [enabled]="false"
     [pageSize]="gridOptions().paging?.pageSize ?? 50"
-  ></dxo-paging>
+  ></dxo-data-grid-paging>
 
-  <dxo-pager
+  <dxo-data-grid-pager
     [visible]="false"
     [showPageSizeSelector]="gridOptions().pager?.showPageSizeSelector ?? true"
     [allowedPageSizes]="gridOptions().pager?.allowedPageSizes ?? [5, 10, 25]"
     [showNavigationButtons]="gridOptions().pager?.showNavigationButtons ?? true"
     [showInfo]="gridOptions().pager?.showInfo ?? true"
-  ></dxo-pager>
+  ></dxo-data-grid-pager>
 
-  <dxo-sorting
+  <dxo-data-grid-sorting
     [mode]="gridOptions().sorting?.mode ?? 'multiple'"
-  ></dxo-sorting>
+  ></dxo-data-grid-sorting>
 
-  <dxo-column-chooser
+  <dxo-data-grid-column-chooser
     [enabled]="gridOptions().columnChooser?.enabled ?? false"
     [mode]="gridOptions().columnChooser?.mode ?? 'select'"
     [title]="gridOptions().columnChooser?.title ?? 'Columns'"
     [width]="gridOptions().columnChooser?.width ?? 250"
     [height]="gridOptions().columnChooser?.height ?? 260"
-  ></dxo-column-chooser>
+  ></dxo-data-grid-column-chooser>
 
-  <dxo-load-panel
-    [enabled]="true"
-    [text]="'Loading…'"
-  ></dxo-load-panel>
+  <dxo-data-grid-load-panel
+    [enabled]="false"
+    [text]="t('bulkedit.window.loadingState')"
+  ></dxo-data-grid-load-panel>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
     <custom-euro-class-editor
@@ -93,6 +96,32 @@
     </custom-euro-class-editor>
   </div>
 
+  <div #customCpcCellTemplate *dxTemplate="let cellInfo of 'cpcCellTemplate'">
+    <custom-cpc-editor
+      [cellInfoIp]="cellInfo"
+      [cpcIp]="cellInfo.data.cpc"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-cpc-editor>
+  </div>
+
+  <div #customDesignAllowanceCellTemplate *dxTemplate="let cellInfo of 'designAllowanceCellTemplate'">
+    <custom-design-allowance-editor
+      [cellInfoIp]="cellInfo"
+      [lengthIp]="cellInfo.data.length"
+      [designAllowanceIp]="cellInfo.data.designAllowance"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-design-allowance-editor>
+  </div>
+
   <ng-content></ng-content>
   </dx-data-grid>
+
+  <dx-load-panel
+    [visible]="isLoading()"
+    [message]="loadingText()"
+    [position]="loadPanelPosition"
+    [showIndicator]="true"
+    [showPane]="true"
+    [shading]="false"
+  ></dx-load-panel>
 </div>

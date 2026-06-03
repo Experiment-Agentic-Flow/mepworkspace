@@ -19,42 +19,42 @@
   (onRowClick)="onRowClicked($event)"
   (onRowPrepared)="onRowPrepared($event)"
 >
+  <!-- Scrolling -->
+  <dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
+
   <!-- Selection -->
-  <dxo-selection mode="multiple" showCheckBoxesMode="always" [allowSelectAll]="true" />
+  <dxo-data-grid-selection mode="multiple" showCheckBoxesMode="always" [allowSelectAll]="true" />
 
   <!-- Sorting -->
-  <dxo-sorting mode="multiple" />
-
-  <!-- Virtual Scrolling -->
-  <dxo-scrolling mode="virtual" rowRenderingMode="virtual" />
+  <dxo-data-grid-sorting mode="multiple" />
 
   <!-- Paging (works with virtual scrolling for page size) -->
-  <dxo-paging [pageSize]="50" />
+  <dxo-data-grid-paging [pageSize]="50" />
 
   <!-- Column Chooser with checkboxes -->
-  <dxo-column-chooser
+  <dxo-data-grid-column-chooser
     [enabled]="true"
     mode="select"
     [width]="300"
     [height]="400"
     title="Column Chooser"
   >
-    <dxo-search [enabled]="true" />
-  </dxo-column-chooser>
+    <dxo-data-grid-column-chooser-search [enabled]="true" />
+  </dxo-data-grid-column-chooser>
 
   <!-- State Persistence -->
-  <dxo-state-storing [enabled]="true" type="localStorage" [storageKey]="gridStorageKey()" />
+  <dxo-data-grid-state-storing [enabled]="true" type="localStorage" [storageKey]="gridStorageKey()" />
 
   <!-- Load Panel — disabled; using custom skeleton overlay instead -->
-  <dxo-load-panel [enabled]="false" />
+  <dxo-data-grid-load-panel [enabled]="false" />
 
   <!-- Header Filter - hidden for clean look -->
-  <dxo-header-filter [visible]="false" />
+  <dxo-data-grid-header-filter [visible]="false" />
 
   <!-- ==================== COLUMNS ==================== -->
 
   <!-- Color Stripe -->
-  <dxi-column
+  <dxi-data-grid-column
     caption=""
     [width]="4"
     [minWidth]="4"
@@ -64,14 +64,12 @@
     [allowResizing]="false"
     [allowReordering]="false"
     [allowHiding]="false"
-    [fixed]="true"
-    fixedPosition="left"
     cellTemplate="colorStripeTemplate"
     cssClass="col-color-stripe"
   />
 
   <!-- Package ID — no fixed width; fills remaining space -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="packageId"
     caption="Package ID"
     [minWidth]="120"
@@ -79,7 +77,7 @@
   />
 
   <!-- Project — no fixed width; fills remaining space -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="projectId"
     caption="Project Name"
     [minWidth]="150"
@@ -88,16 +86,17 @@
   />
 
   <!-- Status -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="status"
     caption="Status"
     [width]="120"
     [minWidth]="100"
     cellTemplate="statusTemplate"
+    cssClass="col-status"
   />
 
   <!-- Workshop -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="workshopAssignments"
     caption="Workshop"
     [width]="140"
@@ -107,7 +106,7 @@
   />
 
   <!-- Work Area -->
-  <dxi-column
+  <dxi-data-grid-column
     caption="Work Area"
     [width]="130"
     [minWidth]="100"
@@ -116,7 +115,7 @@
   />
 
   <!-- Due Date (default sort ascending) -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="dueDate"
     caption="Due Date"
     [width]="120"
@@ -127,7 +126,7 @@
   />
 
   <!-- VDC Due Date (hidden by default, discoverable via column chooser) -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="vdcDueDate"
     caption="VDC Due Date"
     [width]="120"
@@ -137,7 +136,7 @@
   />
 
   <!-- Fabrication Start (hidden by default, discoverable via column chooser) -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="fabricationStartDate"
     caption="Fab Start"
     [width]="130"
@@ -147,7 +146,7 @@
   />
 
   <!-- Progress -->
-  <dxi-column
+  <dxi-data-grid-column
     caption="Progress"
     [width]="150"
     [minWidth]="120"
@@ -156,7 +155,7 @@
   />
 
   <!-- Materials -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="materials"
     caption="Material"
     [width]="140"
@@ -166,7 +165,7 @@
   />
 
   <!-- Qty Assemblies -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="assemblyCount"
     caption="Qty Assemblies"
     [width]="100"
@@ -174,8 +173,17 @@
     alignment="center"
   />
 
+  <!-- Groups -->
+  <dxi-data-grid-column
+    caption="Groups"
+    [width]="100"
+    [minWidth]="80"
+    [allowSorting]="false"
+    cellTemplate="groupsTemplate"
+  />
+
   <!-- Tags -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="tags"
     caption="Tags"
     [minWidth]="120"
@@ -184,7 +192,7 @@
   />
 
   <!-- Description (hidden by default, discoverable via column chooser) -->
-  <dxi-column
+  <dxi-data-grid-column
     dataField="description"
     caption="Description"
     [minWidth]="150"
@@ -192,19 +200,19 @@
     cellTemplate="descriptionTemplate"
   />
 
-  <!-- Actions -->
-  <dxi-column
+  <!-- Actions — rendered as a floating overlay outside the scroll area, not a fixed column -->
+  <dxi-data-grid-column
     caption=""
-    [width]="72"
-    [minWidth]="72"
+    [width]="0"
+    [minWidth]="0"
+    [visible]="false"
     [allowSorting]="false"
     [allowFiltering]="false"
     [allowGrouping]="false"
     [allowResizing]="false"
     [allowReordering]="false"
     [allowHiding]="false"
-    cellTemplate="actionsTemplate"
-    cssClass="col-actions"
+    cssClass="col-actions-hidden"
   />
 
   <!-- ==================== CELL TEMPLATES ==================== -->
@@ -216,7 +224,7 @@
 
   <!-- Package ID -->
   <div *dxTemplate="let data of 'nameTemplate'">
-    <a class="package-id-link">{{ data.data.packageId }}</a>
+    <span class="package-id-link">{{ data.data.packageId }}</span>
   </div>
 
   <!-- Description -->
@@ -226,9 +234,11 @@
 
   <!-- Status -->
   <div *dxTemplate="let data of 'statusTemplate'">
-    <modus-wc-badge [color]="getStatusBadgeColor(data.data.status)" size="sm">
-      {{ data.data.status }}
-    </modus-wc-badge>
+    <span
+      class="status-chip"
+      [style.--chip-bg]="statusConfig[data.data.status]?.bgColor || '#6a6e79'"
+      [style.--chip-color]="statusConfig[data.data.status]?.textColor || '#ffffff'"
+    >{{ statusConfig[data.data.status]?.label || data.data.status }}</span>
   </div>
 
   <!-- Project -->
@@ -255,6 +265,11 @@
   <!-- Materials -->
   <div *dxTemplate="let data of 'materialsTemplate'">
     <fabui-work-package-materials-cell [materials]="data.data.materials" />
+  </div>
+
+  <!-- Groups -->
+  <div *dxTemplate="let data of 'groupsTemplate'">
+    <fabui-work-package-groups-cell [workPackage]="data.data" />
   </div>
 
   <!-- Tags -->
@@ -309,6 +324,34 @@
   </div>
 </dx-data-grid>
 
+<!-- Floating row action buttons — positioned over the right edge of the grid,
+     outside the DX scroll area so they are always visible regardless of
+     how many columns are shown. -->
+@if (hoveredRow()) {
+  <div
+    class="floating-actions"
+    [style.top.px]="hoveredRowTop()"
+    [style.height.px]="hoveredRowHeight()"
+    (mouseleave)="onFloatingActionsLeave()"
+    (mouseenter)="onFloatingActionsEnter()"
+  >
+    <button
+      class="action-icon-btn edit"
+      (click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
+      title="Edit work package"
+    >
+      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+    </button>
+    <button
+      class="action-icon-btn delete"
+      (click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
+      title="Delete work package"
+    >
+      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+    </button>
+  </div>
+}
+
 <!-- Skeleton loading overlay -->
 @if (loading() && workPackages().length === 0) {
   <div class="skeleton-overlay">
@@ -354,7 +397,7 @@
 <!-- Empty state overlay (shown when no data and not loading) -->
 @if (!loading() && workPackages().length === 0) {
   <div class="empty-state-overlay">
-    <modus-wc-icon name="inbox" decorative size="md" class="notranslate empty-icon"></modus-wc-icon>
+    <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
     <modus-wc-button color="primary" (buttonClick)="onCreateClick()">

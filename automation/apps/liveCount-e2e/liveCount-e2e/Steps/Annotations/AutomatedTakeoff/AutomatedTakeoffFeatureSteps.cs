@@ -1,11 +1,10 @@
 using liveCount_e2e.Helper;
-using MEP.automation.core.Helpers;
+using liveCount_e2e.Pages.AutomatedTakeoff;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -18,6 +17,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
 
     private LC_AssertHelper _assertHelper;
     private AutomatedTakeoffHelper _automatedTakeoffHelper;
+    private AutomatedTakeoffPage _automatedTakeoffPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -27,7 +27,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinner;
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -36,6 +35,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     public AutomatedTakeoffFeatureSteps
       (
       AutomatedTakeoffHelper automatedTakeoffHelper,
+      AutomatedTakeoffPage automatedTakeoffPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
@@ -45,12 +45,12 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       LC_AssertHelper assertHelper,
-      Spinners spinner,
-      WaitHelper waitHelper
+      Spinners spinner
       )
     {
       _assertHelper = assertHelper;
       _automatedTakeoffHelper = automatedTakeoffHelper;
+      _automatedTakeoffPage = automatedTakeoffPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
@@ -61,7 +61,6 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _spinner = spinner;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -69,25 +68,13 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     [Then(@"the estimator draws the primary automated takeoff search results then verifies count")]
     public void ThenTheEstimatorDrawsThePrimaryAutomatedTakeoffSearchResultsThenVerifiesCount()
     {
-      PointCoords[] xyPointCoords = { new(925, 410) };
+      PointCoords[] xyPointCoords = { new(1162, 575) };
 
-      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal("47 of 47", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
-    }
-
-    [Then(@"the estimator performs a secondary search of the automated takeoff")]
-    public void ThenTheEstimatorPerformsASecondarySearchOfTheAutomatedTakeoff()
-    {
-      RectangleCoords secondarySearchxyCoords = new(785, 300, 1050, 505);
-
-      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
-      _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 6);
-      _spinner.WaitForAiDetectionSpinnerToBeInvisible();
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "26/26", 1);
     }
 
     [When(@"the estimator adds missed symbols to the automated takeoff search")]
@@ -106,6 +93,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _drawingsPage.ClickAutomatedTakeoffButton();
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
@@ -114,6 +102,56 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex Receptacle", "44/44", 0);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
+    }
+
+
+    [When(@"the estimator runs an automated takeoff scan schedules and verifies the results on the side panel")]
+    public void WhenTheEstimatorRunsAnAutomatedTakeoffScanSchedulesAndVerifiesTheResultsOnTheSidePanel()
+    {
+      RectangleCoords scanScheadulesSearchxyCoords = new(150, 65, 1250, 495);
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoffScanSchedules");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _automatedTakeoffHelper.PreparationAutomatedTakeoffFromScanSchedules(scanScheadulesSearchxyCoords);
+      _automatedTakeoffPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal("Schedule entries successfully recognized.",
+      _automatedTakeoffPage.ReturnTextToasterMessageBox());
+      _automatedTakeoffPage.WaitForVisibilityOfListPreviewTitle();
+      Assert.Equal("EXTERIOR LUMINAIRE SCHEDULE", _automatedTakeoffPage.ReturnTextListPreviewTitle());
+      _automatedTakeoffPage.ClickDoneProcessSchedulesButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _spinner.WaitForMepMiniBlueSpinnerToBeInvisible();
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("AA-2", "1/1", 0);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("CC", "2/2", 3);
+      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
+      Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
+    }
+
+    [When(@"the estimator adds missed symbols for the first result to the automated takeoff scan schedules")]
+    public void WhenTheEstimatorAddsMissedSymbolsForTheFirstResultToTheAutomatedTakeoffScanSchedules()
+    {
+      PointCoords[] xyPointCoords = { new(620, 115), new(850, 120) };
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      Assert.Equal("1 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
+      _automatedTakeoffHelper.AddMissingSymbolsHelper(xyPointCoords);
+      Assert.Equal("3 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
+    }
+
+    [Then(@"the estimator draws the primary automated takeoff search scan schedules results then verifies count")]
+    public void ThenTheEstimatorDrawsThePrimaryAutomatedTakeoffSearchScanSchedulesResultsThenVerifiesCount()
+    {
+      PointCoords[] xyPointCoords = { new(850, 120) };
+
+      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
   }
 }

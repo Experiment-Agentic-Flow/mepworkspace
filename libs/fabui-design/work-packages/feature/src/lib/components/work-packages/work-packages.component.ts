@@ -20,16 +20,17 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import {
-  WorkPackage,
-  WorkPackageStatus,
-  Material,
-  isWorkPackagePendingModelDefinition,
-} from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { NavigationOriginService, WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  NavigationOriginService,
+  WpCreationContextService,
+  WpFocusContextService,
+  WpFocusParentProjectRef,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesTableComponent } from './table/work-packages-table.component';
@@ -61,6 +62,8 @@ const TOOLBAR_WIDTH = 48;
     ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
+    ModusWcSkeletonComponent,
+    ModusWcTextInputComponent,
   ],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
@@ -79,12 +82,19 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private wpCreationContext = inject(WpCreationContextService);
   private navigationOrigin = inject(NavigationOriginService);
+  private wpFocusContext = inject(WpFocusContextService);
 
   /** When set, filters work packages to this project only */
   readonly projectId = input<string | undefined>();
 
   /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
   readonly trimbleConnectProjectId = input<string | undefined>();
+
+  /**
+   * When embedded (e.g. project details), pass Corsa project trimble mapping so WP→viewer
+   * can use staging TC UUIDs without relying on WP-domain project mocks alone.
+   */
+  readonly focusParentProject = input<WpFocusParentProjectRef | undefined>();
 
   /** When true, hides the page header and toolbar panel for embedding in another page */
   readonly embedded = input<boolean>(false);
@@ -146,6 +156,11 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   showReleaseModal = signal(false);
   releaseModalPackages = signal<WorkPackage[]>([]);
 
+  // Add group modal
+  showAddGroupModal = signal(false);
+  addGroupTarget = signal<WorkPackage | null>(null);
+  addGroupNameDraft = signal('');
+
   // Stats for bulk actions
   selectedDraftCount = computed(() => {
     const packages = this.workPackages();
@@ -178,6 +193,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (f.searchTerm) count += 1;
     if (f.isReleasedToShop !== undefined) count += 1;
     if (f.isAssigned !== undefined) count += 1;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.hasGroups === true) count += 1;
     return count;
   });
 
@@ -567,12 +584,46 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.showCreateDropdown.set(true);
   }
 
+  onAddGroupToWorkPackage(wp: WorkPackage): void {
+    this.addGroupTarget.set(wp);
+    this.addGroupNameDraft.set('');
+    this.showAddGroupModal.set(true);
+  }
+
+  onAddGroupNameInput(event: CustomEvent<string> | Event): void {
+    this.addGroupNameDraft.set(extractModusValue(event));
+  }
+
+  onAddGroupConfirm(): void {
+    const wp = this.addGroupTarget();
+    const name = this.addGroupNameDraft().trim();
+    if (!wp || !name) return;
+
+    this.showAddGroupModal.set(false);
+    this.workPackagesService
+      .createWorkPackageGroup(wp.id, { name })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.addGroupTarget.set(null);
+        this.loadWorkPackages();
+        this.toastService.success(`Group "${name}" added to ${wp.packageId}`);
+      });
+  }
+
+  onAddGroupCancel(): void {
+    this.showAddGroupModal.set(false);
+    this.addGroupTarget.set(null);
+    this.addGroupNameDraft.set('');
+  }
+
   onWorkPackageUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {
     this.workPackagesService
       .updateWorkPackage(event.id, {
         name: event.data.name,
         status: event.data.status,
         dueDate: event.data.dueDate,
+        vdcDueDate: event.data.vdcDueDate || undefined,
+        fabricationStartDate: event.data.fabricationStartDate || undefined,
         description: event.data.description,
         tags: event.data.tags,
         workshopSlug: event.data.workshopSlug,
@@ -738,16 +789,23 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * When the user focuses a work package that has no model-defined scope yet, explain that
-   * linking selections from the Work Packages page is not available until a later iteration.
-   */
+  private resolveFocusParent(wp: WorkPackage): WpFocusParentProjectRef | undefined {
+    const explicit = this.focusParentProject();
+    if (explicit) return explicit;
+    const proj = this.projects().find((p) => p.id === wp.projectId);
+    if (!proj) return undefined;
+    return {
+      id: proj.id,
+      name: proj.name,
+      trimbleConnectProjectName: proj.trimbleConnectProjectName,
+      trimbleConnect: proj.trimbleConnectProjectId
+        ? { projectId: proj.trimbleConnectProjectId, projectName: proj.trimbleConnectProjectName }
+        : undefined,
+    };
+  }
+
+  /** Row primary action: open main viewer with WP focus when scope exists in the model. */
   onWorkPackagePrimaryActivate(wp: WorkPackage): void {
-    if (!isWorkPackagePendingModelDefinition(wp)) {
-      return;
-    }
-    this.toastService.info(
-      'No elements have been selected from a 3D model for this work package yet. Linking a model and defining the package from this page will be available in a future update.'
-    );
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toastService);
   }
 }

@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from "@angular/core";
 import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
-import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { BaseRateColumnRow } from "../../containers/labeqratetable/base-rate-column-row";
+import { UserRateColumnRow } from "../../containers/labeqratetable/user-rate-column-row";
 import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { BsCheckBoxComboBoxComponent, BsComboBoxComponent, InputLabelComponent, KeyboardEventKey, SelectAllCheckbox, TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";

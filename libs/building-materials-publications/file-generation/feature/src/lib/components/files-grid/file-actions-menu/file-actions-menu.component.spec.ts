@@ -10,6 +10,8 @@ describe('FileActionsMenuComponent', () => {
   let component: FileActionsMenuComponent;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     await TestBed.configureTestingModule({
       imports: [FileActionsMenuComponent],
     }).compileComponents();
@@ -52,10 +54,7 @@ describe('FileActionsMenuComponent', () => {
     fixture.componentRef.setInput('fileStatus', ExportFileStatus.Failed);
     fixture.detectChanges();
 
-    expect(component.actions().map((action) => action.value)).toEqual([
-      ExportFileActions.ReRun,
-      ExportFileActions.Delete,
-    ]);
+    expect(component.actions().map((action) => action.value)).toEqual([ExportFileActions.Delete]);
   });
 
   it('should return expected actions when status is in progress', () => {
@@ -65,26 +64,57 @@ describe('FileActionsMenuComponent', () => {
     expect(component.actions().map((action) => action.value)).toEqual([]);
   });
 
-  it('should emit selected action when itemSelected is called', () => {
+  it('should show confirmation modal when delete action is selected', () => {
     const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
-    component.dropdownElement = undefined as unknown as typeof component.dropdownElement;
 
     component.itemSelected(ExportFileActions.Delete);
 
+    expect(component.isShowConfirmationModal).toBe(true);
+    expect(emitSpy).not.toHaveBeenCalled();
+  });
+
+  it('should emit delete action when delete is confirmed', () => {
+    const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
+    component.itemSelected(ExportFileActions.Delete);
+
+    component.confirmFileAction(true);
+
+    expect(component.isShowConfirmationModal).toBe(false);
     expect(emitSpy).toHaveBeenCalledWith(ExportFileActions.Delete);
   });
 
-  it('should close dropdown when itemSelected is called and dropdownElement is available', () => {
+  it('should not emit when delete is not confirmed', () => {
     const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
-    component.dropdownElement = {
-      nativeElement: {
-        menuVisible: true,
-      },
-    } as unknown as typeof component.dropdownElement;
+    component.itemSelected(ExportFileActions.Delete);
+
+    component.confirmFileAction(false);
+
+    expect(component.isShowConfirmationModal).toBe(false);
+    expect(emitSpy).not.toHaveBeenCalled();
+  });
+
+  it('should close dropdown and emit action when itemSelected is called with non-delete action', () => {
+    const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
 
     component.itemSelected(ExportFileActions.Export);
 
     expect(emitSpy).toHaveBeenCalledWith(ExportFileActions.Export);
-    expect(component.dropdownElement.nativeElement.menuVisible).toBe(false);
+    expect(component.menuOpened()).toBe(false);
+  });
+
+  it('should toggle menuOpened when toggleMenu is called without argument', () => {
+    component.toggleMenu();
+    expect(component.menuOpened()).toBe(true);
+
+    component.toggleMenu();
+    expect(component.menuOpened()).toBe(false);
+  });
+
+  it('should set menuOpened to provided value when toggleMenu is called with argument', () => {
+    component.toggleMenu(true);
+    expect(component.menuOpened()).toBe(true);
+
+    component.toggleMenu(false);
+    expect(component.menuOpened()).toBe(false);
   });
 });

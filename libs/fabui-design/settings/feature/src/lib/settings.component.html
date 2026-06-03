@@ -4,7 +4,7 @@
     <div class="header-content">
       <div>
         <h1>Settings</h1>
-        <p class="subtitle">Manage your sandbox preferences and configuration</p>
+        <p class="subtitle">Manage your profile and configure shop floor structure</p>
       </div>
     </div>
   </div>
@@ -16,7 +16,7 @@
       <fabui-mini-sidenav
         [navItems]="navItems"
         [activeSection]="activeSection()"
-        [initialExpandedMenus]="['general']"
+        [initialExpandedMenus]="['general', 'shop-setup']"
         (activeSectionChange)="setActiveSection($event)"
       >
       </fabui-mini-sidenav>
@@ -129,45 +129,6 @@
           </div>
           <div class="settings-section">
             <div class="section-content preferences-form">
-              <div class="form-row">
-                <div class="form-group">
-                  <modus-wc-input-label label-text="Language" size="md"></modus-wc-input-label>
-                  <modus-wc-select
-                    [options]="languageOptions"
-                    [value]="language()"
-                    (inputChange)="onLanguageChange($event)"
-                    size="md"
-                  >
-                  </modus-wc-select>
-                </div>
-                <div class="form-group">
-                  <modus-wc-input-label label-text="Timezone" size="md"></modus-wc-input-label>
-                  <modus-wc-select
-                    [options]="timezoneOptions"
-                    [value]="timezone()"
-                    (inputChange)="onTimezoneChange($event)"
-                    size="md"
-                  >
-                  </modus-wc-select>
-                </div>
-                <div class="form-group">
-                  <modus-wc-input-label label-text="Date Format" size="md"></modus-wc-input-label>
-                  <modus-wc-select
-                    [options]="dateFormatOptions"
-                    [value]="dateFormat()"
-                    (inputChange)="onDateFormatChange($event)"
-                    size="md"
-                  >
-                  </modus-wc-select>
-                </div>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <modus-wc-input-label label-text="Auto-Save" size="md"></modus-wc-input-label>
-                  <p class="setting-description">Automatically save changes as you work</p>
-                </div>
-                <modus-wc-switch [value]="autoSave" (inputChange)="onAutoSaveChange()"> </modus-wc-switch>
-              </div>
               <div class="setting-row">
                 <div class="setting-info">
                   <modus-wc-input-label label-text="Theme" size="md"></modus-wc-input-label>
@@ -181,43 +142,6 @@
                   size="md"
                 >
                 </modus-wc-select>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <modus-wc-input-label label-text="Project Data Source" size="md"></modus-wc-input-label>
-                  <p class="setting-description">Toggle between mock data and database data for projects demo page</p>
-                </div>
-                <modus-wc-switch [value]="useMockData()" (inputChange)="onMockDataToggle()"> </modus-wc-switch>
-              </div>
-              <div class="setting-details">
-                <p class="setting-helper-text">
-                  <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-                  @if (useMockData()) {
-                    <span>Currently using <strong>mock data</strong> (simulated project data for testing)</span>
-                  } @else {
-                    <span>Currently using <strong>database data</strong> (real API endpoints)</span>
-                  }
-                </p>
-              </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                  <p class="setting-description">Switch between the bundled viewer and the federated (iframe) viewer</p>
-                </div>
-                <modus-wc-switch [value]="useIframeViewer()" (inputChange)="onViewerModeToggle()"> </modus-wc-switch>
-              </div>
-              <div class="setting-details">
-                <p class="setting-helper-text">
-                  <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-                  @if (useIframeViewer()) {
-                    <span
-                      >Currently using <strong>Federated viewer</strong> (iframe, requires fab-viewer-host
-                      running)</span
-                    >
-                  } @else {
-                    <span>Currently using <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
-                  }
-                </p>
               </div>
             </div>
           </div>

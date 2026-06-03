@@ -1,11 +1,13 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { EditingViewSortInfo } from '../group-sort-model';
+import { EditingViewSortInfo } from '../editing-view-sort-info';
 import { Guid } from 'guid-typescript';
 import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { GroupMode, ViewSortInfo } from '../../../view/view-info';
-import { EmptyStateData, EmptyStateComponent } from '../../empty-state/empty-state.component';
+import { GroupMode } from '../../../view/group-mode';
+import { ViewSortInfo } from '../../../view/view-sort-info';
+import { EmptyStateData } from '../../empty-state/empty-state-data';
+import { EmptyStateComponent } from '../../empty-state/empty-state.component';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 import { NgClass } from '@angular/common';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';

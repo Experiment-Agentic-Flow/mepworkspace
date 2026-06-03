@@ -9,7 +9,7 @@ import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-s
 import { MockComponent, MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, Subject, of } from 'rxjs';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -28,7 +28,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
     setCurrentAnnotationGroup: jest.fn(),
   });
 
-  const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffFinished$: EMPTY });
+  const coreTakeoffApi = MockService(CoreTakeoffApi, { takeoffFinished$: EMPTY });
   const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
   const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
   const estimateAssembliesTakeoffFacade = MockService(EstimateAssembliesTakeoffFacade);
@@ -46,7 +46,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       providers: [
         provideMockStore({}),
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: EstimateAssembliesTakeoffFacade, useFactory: () => estimateAssembliesTakeoffFacade },
@@ -82,9 +82,9 @@ describe('RecommendedTakeoffSearchComponent', () => {
     });
 
     it('should close all the panels if the takeoff has finished', () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
       const takeOffFinishedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffFinished$ = takeOffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeOffFinishedSubject.asObservable();
 
       fixture = TestBed.createComponent(RecommendedTakeoffSearchComponent);
       component = fixture.componentInstance;

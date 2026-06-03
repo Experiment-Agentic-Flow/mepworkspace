@@ -339,8 +339,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _graphicalTakeoffAutoCountHelper.DeselectResultsReviewOnDrawing();
-      _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
-      _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
       _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
       _graphicalTakeoffAutoCountPage.WaitForTextReviewOnDrawingUncountedResults();
       Assert.Equal(_reviewOnDrawingUncounted.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
@@ -353,6 +351,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
       CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
       _graphicalTakeoffAutoCountHelper.ReRunSearchWithNewParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
+      _graphicalTakeoffAutoCountPage.WaitForInvisibilityOfFirstReturnedPrimarySearchResults();
     }
 
     [When(@"the estimator redefines the search area for primary auto count with ninety degree rotation")]

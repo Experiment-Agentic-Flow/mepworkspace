@@ -3,25 +3,26 @@
     <h2 class="selection-title">How would you like to create your project?</h2>
 
     <div class="selection-cards">
-      <!-- Connect to Existing Project Card -->
-      <div class="selection-card" (click)="selectMode('existing')">
+      <!-- Connect to Existing Project Card (prototype: not available yet) -->
+      <div class="selection-card selection-card--disabled" aria-disabled="true">
+        <span class="selection-coming-soon-badge">Coming soon</span>
         <div class="card-icon-large">
           <modus-wc-icon name="link" decorative size="lg"></modus-wc-icon>
         </div>
         <h3 class="card-title">Connect to Existing Project</h3>
-        <p class="card-description">Link to a project that already exists in Project Sight or Trimble Connect.</p>
+        <p class="card-description">Link to a project that already exists in Trimble Connect.</p>
         <div class="card-features">
-          <div class="feature-item">
-            <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
-            <span>Link to Project Sight</span>
-          </div>
           <div class="feature-item">
             <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
             <span>Link to Trimble Connect</span>
           </div>
           <div class="feature-item">
             <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
-            <span>Sync existing data</span>
+            <span>Import existing project data</span>
+          </div>
+          <div class="feature-item">
+            <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
+            <span>Keep projects in sync</span>
           </div>
         </div>
       </div>
@@ -36,19 +37,15 @@
         <div class="card-features">
           <div class="feature-item">
             <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
-            <span>Create new Trimble Connect project</span>
+            <span>Create a Trimble Connect project</span>
           </div>
           <div class="feature-item">
             <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
-            <span>Optional integrations</span>
+            <span>Set project basics and location</span>
           </div>
           <div class="feature-item">
             <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
-            <span>Define project basics</span>
-          </div>
-          <div class="feature-item">
-            <modus-wc-icon name="check_circle" decorative size="sm" class="feature-icon"></modus-wc-icon>
-            <span>Set location details</span>
+            <span>Add contacts, tags and integrations</span>
           </div>
         </div>
       </div>

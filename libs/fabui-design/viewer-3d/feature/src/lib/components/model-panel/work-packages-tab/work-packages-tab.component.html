@@ -1,18 +1,27 @@
 <div class="tab-content">
   @if (showForm()) {
-    <!-- Create / Edit WP header -->
-    <div class="creation-mode-header">
-      <span class="creation-mode-title">
-        {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
-      </span>
-    </div>
-
-    @if (showSuccessToast() && lastCreatedName()) {
-      <div class="inline-success">
-        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
-        </modus-wc-alert>
+    <div class="form-sticky-header">
+      <!-- Create / Edit WP header -->
+      <div class="creation-mode-header">
+        <span class="creation-mode-title">
+          {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
+        </span>
       </div>
-    }
+
+      @if (showSuccessToast() && lastCreatedName()) {
+        <div class="inline-success">
+          <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
+          </modus-wc-alert>
+        </div>
+      }
+
+      @if (showSavedToast() && lastSavedName()) {
+        <div class="inline-success">
+          <modus-wc-alert variant="success" [alertTitle]="lastSavedName() + ' saved'" icon="check_circle">
+          </modus-wc-alert>
+        </div>
+      }
+    </div>
 
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
@@ -20,7 +29,7 @@
       [editingWorkPackage]="editingWorkPackage()"
       [existingCount]="workPackages().length"
       [allAssemblies]="allAssemblies()"
-      [allWorkPackages]="workPackages()"
+      [allWorkPackages]="sortedViewerWorkPackages()"
       [selectedElementIds]="selectedElementIds()"
       [loosePartToWpMap]="loosePartToWpMap()"
       [workshops]="availableWorkshops()"
@@ -34,26 +43,52 @@
       (selectionSyncRequested)="onSelectionSync($event)"
     >
     </fabui-work-package-form>
+  } @else if (showGroupForm() && expandedWpId()) {
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">Creating Group</span>
+    </div>
+    <fabui-work-package-group-form
+      [workPackageId]="expandedWpId()!"
+      [allAssemblies]="allAssemblies()"
+      [availableLooseElementIds]="ungroupedLooseIdsForGroupForm()"
+      [selectedElementIds]="selectedElementIds()"
+      [loading]="loading()"
+      (formSubmitted)="onGroupFormSubmitted($event)"
+      (cancelRequested)="onCancelGroupForm()"
+      (clearSelectionRequested)="onClearViewerSelectionForGroupForm()"
+      (selectionToggleRequested)="onGroupSelectionToggle($event)"
+    >
+    </fabui-work-package-group-form>
   } @else {
     <!-- Create button -->
     <div class="create-button-section">
-      <modus-wc-button
-        variant="filled"
-        color="primary"
-        size="md"
-        [disabled]="!allowFabricationCreate()"
-        (buttonClick)="onShowCreateForm()"
-      >
-        <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-        Work Package
-      </modus-wc-button>
+      <div class="create-button-row">
+        <fabui-viewer-sort-dropdown
+          [options]="viewerWpSortDimensionOptions"
+          [selectedDimension]="wpViewerSortDimension()"
+          [direction]="wpViewerSortDirection()"
+          ariaLabel="Sort work packages"
+          (dimensionChange)="onWpViewerDimensionChange($event)"
+          (directionChange)="onWpViewerDirectionChange($event)"
+        />
+        <modus-wc-button
+          variant="filled"
+          color="primary"
+          size="md"
+          [disabled]="!allowFabricationCreate()"
+          (buttonClick)="onShowCreateForm()"
+        >
+          <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+          Work Package
+        </modus-wc-button>
+      </div>
       @if (!allowFabricationCreate()) {
         <span class="no-model-hint">Classify a Corsa fabrication model to create work packages</span>
       }
     </div>
   }
 
-  @if (hasLoadedModels() && workPackages().length === 0 && loading() && !error()) {
+  @if (hasLoadedModels() && !fabricationDataInitialized()) {
     <div class="loading-state">
       <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading work packages"></modus-wc-loader>
       <p>Loading work packages...</p>
@@ -64,12 +99,13 @@
     </div>
   }
 
-  <!-- Work Package List (always visible) -->
+  <!-- Work Package List: hidden during initial data load to avoid empty-state flash -->
+  @if (fabricationDataInitialized() || !hasLoadedModels()) {
   <fabui-work-package-list
-    [workPackages]="workPackages()"
+    [workPackages]="sortedViewerWorkPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-    [highlightedWpId]="lastCreatedWpId()"
+    [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
     [expandedWpId]="expandedWpId()"
     [assemblySubFocusId]="viewerAssemblySubFocusId()"
     [looseComponentsActive]="looseComponentsPanelActive()"
@@ -78,11 +114,12 @@
     [assemblyFormSelectedCount]="selectedElementIds().length"
     [assemblyFormSelectedElementIds]="selectedElementIds()"
     [assemblyFormLoosePartToWpMap]="loosePartToWpMap()"
-    [assemblyFormWorkPackages]="workPackages()"
+    [assemblyFormWorkPackages]="sortedViewerWorkPackages()"
     [assemblyFormLoading]="loading()"
     [assemblyFormEditingAssembly]="editingAssemblyInWp()"
-    [disabled]="showForm()"
-    [assemblyFormLocksSiblingRows]="showAssemblyForm()"
+    [disabled]="showForm() || showGroupForm()"
+    [assemblyFormLocksSiblingRows]="showAssemblyForm() || showGroupForm()"
+    [looseActiveGroupId]="looseActiveGroupId()"
     [allowFabricationCreate]="allowFabricationCreate()"
     (workPackageClicked)="onWorkPackageClick($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
@@ -97,6 +134,24 @@
     (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
     (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
     (assemblyFormCancelRequested)="onCancelAssemblyForm()"
+    (startCreateGroupRequested)="onStartCreateGroup($event)"
+    (groupRenameRequested)="onGroupRename($event)"
+    (groupDeleteRequested)="onGroupDelete($event)"
+    (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
+  }
+
+  @if (devMode()) {
+    <div class="dev-seed-export">
+      @if (showCopySeedToast() && copySeedToastMessage()) {
+        <modus-wc-alert variant="success" [alertTitle]="copySeedToastMessage()!" icon="check_circle">
+        </modus-wc-alert>
+      }
+      <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopySeedToClipboard()">
+        Copy Seed to Clipboard
+      </modus-wc-button>
+      <span class="dev-seed-hint">Dev: paste into model-work-packages.mock seed builders</span>
+    </div>
+  }
 </div>

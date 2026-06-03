@@ -39,6 +39,16 @@ export const selectCreatedExportId = createSelector(
   (state: FileGenerationState) => state.createdExportId
 );
 
+export const selectCreateExportError = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.createExportError
+);
+
+export const selectMergedExportId = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.mergedExportId
+);
+
 export const selectIsDownloading = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.isDownloading
@@ -47,6 +57,11 @@ export const selectIsDownloading = createSelector(
 export const selectIsFailedToDownloadFile = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.isFailedToDownloadFile
+);
+
+export const selectDownloadingFileName = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.downloadingFileName
 );
 
 export const selectPublicationTypes = createSelector(
@@ -64,4 +79,14 @@ export const selectFormats = createSelector(selectFileGenerationState, (state: F
 export const selectFieldSets = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.fieldSets
+);
+
+export const selectDeletedExportFileName = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.deletedExportFileName
+);
+
+export const selectLastProcessedExport = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.lastProcessedExport
 );

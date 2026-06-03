@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal, computed, inject, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -270,6 +271,7 @@ interface PermissionMatrix {
 export class SettingsComponent implements OnInit, OnDestroy {
   // Inject services
   private themeService = inject(ThemeService);
+  private destroyRef = inject(DestroyRef);
   private dataAccessFacade = inject(DataAccessFacade);
   private toastService = inject(MepToastService);
   private shopStructure = inject(ShopStructureService);
@@ -283,17 +285,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Initialize theme from service
     this.theme.set(this.themeService.getThemePreference());
 
-    // Initialize mock data mode from localStorage
-    const savedMockMode = localStorage.getItem(STORAGE_KEYS.mockDataMode);
-    if (savedMockMode !== null) {
-      const mockDataEnabled = savedMockMode === 'true';
-      this.useMockData.set(mockDataEnabled);
-      this.dataAccessFacade.setMockDataMode(mockDataEnabled);
-    } else {
-      // Default to mock data mode if not set
-      this.useMockData.set(true);
-      this.dataAccessFacade.setMockDataMode(true);
-    }
+    // Mirror `DataAccessFacade.mockDataMode` — the facade is the source of truth (loads from
+    // localStorage on first inject). Do not call `setMockDataMode` here; that would duplicate
+    // writes and can race the facade constructor.
+    this.useMockData.set(this.dataAccessFacade.mockDataMode());
 
     // Initialize viewer mode from localStorage
     const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
@@ -302,6 +297,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     } else {
       this.useIframeViewer.set(false); // Default to tarball/bundled
     }
+
   }
 
   ngOnInit(): void {
@@ -334,7 +330,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.activeSection.set(sectionId);
   }
 
-  // Navigation items (converted to NavItem format)
+  /** Share-out prototype: profile + shop floor structure only */
   navItems: NavItem[] = [
     {
       id: 'general',
@@ -343,68 +339,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
       children: [
         { id: 'profile', label: 'Profile', icon: '' },
         { id: 'preferences', label: 'Preferences', icon: '' },
-        { id: 'notifications', label: 'Notifications', icon: '' },
-        { id: 'security', label: 'Security', icon: '' },
       ],
     },
     {
       id: 'shop-setup',
       label: 'Shop Setup',
       icon: 'factory',
-      children: [
-        { id: 'shop-structure', label: 'Shop Structure', icon: '' },
-        { id: 'routing-rules', label: 'Routing Rules', icon: '' },
-        { id: 'team-members', label: 'Team Members', icon: '' },
-        { id: 'workflows', label: 'Workflows', icon: '' },
-      ],
-    },
-    {
-      id: 'users-roles',
-      label: 'Users & Roles',
-      icon: 'user_permissions',
-      children: [
-        { id: 'users', label: 'Users', icon: '' },
-        { id: 'roles-permissions', label: 'Roles & Permissions', icon: '' },
-        { id: 'permissions-matrix', label: 'Permissions Matrix', icon: '' },
-        { id: 'licensing', label: 'Licensing', icon: '' },
-      ],
-    },
-    {
-      id: 'standards',
-      label: 'Standards',
-      icon: 'flag',
-      children: [
-        { id: 'tags', label: 'Tags', icon: '' },
-        { id: 'tag-storybook', label: '🎨 Tag Storybook', icon: '' },
-        { id: 'templates', label: 'Templates', icon: '' },
-      ],
-    },
-    {
-      id: 'integrations',
-      label: 'System Integrations',
-      icon: 'map_markers',
-      children: [
-        { id: 'cad-bim', label: 'CAD/BIM Integration', icon: '' },
-        { id: 'trimble-connect', label: 'Trimble Connect', icon: '' },
-        { id: 'projectsight', label: 'ProjectSight', icon: '' },
-      ],
-    },
-    {
-      id: 'ai-config',
-      label: 'AI Configuration',
-      icon: 'ai_stars',
-      children: [
-        { id: 'ai-features', label: 'AI Features', icon: '' },
-        { id: 'ai-behavior', label: 'Behavior', icon: '' },
-        { id: 'ai-training', label: 'Training Data', icon: '' },
-        { id: 'ai-api', label: 'API Settings', icon: '' },
-      ],
-    },
-    {
-      id: 'advanced',
-      label: 'Advanced',
-      icon: 'tune',
-      children: [{ id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }],
+      children: [{ id: 'shop-structure', label: 'Shop Structure', icon: '' }],
     },
   ];
 
@@ -423,6 +364,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
+  /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
 
   // Preferences dropdown options
   languageOptions = [
@@ -1468,7 +1410,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const newValue = !this.useMockData();
     this.useMockData.set(newValue);
     this.dataAccessFacade.setMockDataMode(newValue);
-    localStorage.setItem(STORAGE_KEYS.mockDataMode, String(newValue));
     this.toastService.info(`Switched to ${newValue ? 'mock' : 'database'} data mode`);
   }
 

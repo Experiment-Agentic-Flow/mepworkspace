@@ -15,11 +15,12 @@ import {
   HostListener,
   effect,
   untracked,
+  isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
@@ -37,6 +38,8 @@ import {
   ViewerIntegrationService,
   ViewerStateMachineService,
   ConnectedElementSelectionService,
+  ConnectedElementResolverService,
+  ConnectivityIndexService,
   IFabItem,
   getNextWorkPackageColor,
   ModelCacheService,
@@ -46,6 +49,8 @@ import {
   NavigationOriginService,
   BomViewerBridgeService,
   ModelClassificationService,
+  FocusNavigationContext,
+  WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ViewerThemeService,
@@ -63,6 +68,7 @@ import {
 } from './viewer-3d.types';
 import { setViewerModelVisibility } from './viewer-3d-model-visibility.utils';
 import { BomDataService } from './components/bom-panel/bom-data.service';
+import { WESTMINSTER_PIPE_DEMO_MODEL_ID } from './components/bom-panel/bom-westminster.constants';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -97,6 +103,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
   private connectedElementSelection = inject(ConnectedElementSelectionService);
+  private connectedElementResolver = inject(ConnectedElementResolverService);
+  private connectivityIndex = inject(ConnectivityIndexService);
   private route = inject(ActivatedRoute);
   private wpCreationContext = inject(WpCreationContextService);
   private dashboardModelContext = inject(DashboardModelContextService);
@@ -104,6 +112,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   private projectsFacade = inject(ProjectsFacade);
   private ngrxStore = inject(Store);
+  private wpFocusContext = inject(WpFocusContextService);
 
   protected viewerTheme = inject(ViewerThemeService);
   private viewerKeyboard = inject(ViewerKeyboardService);
@@ -133,6 +142,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   useIframeMode = signal<boolean>(this.getViewerModePreference());
 
   viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
+  private themeObserver?: MutationObserver;
+  private toolbarIconPatchObserver?: MutationObserver;
+  private toolbarIconPatchInterval?: ReturnType<typeof setInterval>;
+
+  private readonly boundToolbarClickHandler = (event: Event) => {
+    const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
+    const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
+    if (buttonId === 'assembly' || rootId === 'assembly') {
+      this.onAssembliesButtonClick();
+    } else if (buttonId === 'properties' || rootId === 'properties') {
+      this.onPropertiesButtonClick();
+    } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
+      void this.onToolbarFitOrZoomClicked();
+    }
+  };
 
   /** Resolves once the viewer back-end (web component or iframe) is operational. */
   private viewerReadyPromise: Promise<void>;
@@ -190,6 +214,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
   private growthStack: Array<{ direction: 'forward' | 'backward'; elements: string[] }> = [];
+
+  /** Avoid duplicate console dumps when `?debugGrow=1` and Westminster model loads more than once. */
+  private westminsterGrowDiagnosticsLogged = new Set<string>();
 
   // Stable reference to the last non-empty selection.
   private lastNonEmptySelection: string[] = [];
@@ -420,6 +447,72 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Clean up viewer area resize observer
     this.viewerAreaResizeObserver?.disconnect();
 
+    // Clean up toolbar button click listener
+    window.removeEventListener('toolbar-button-click', this.boundToolbarClickHandler);
+
+    // Clean up theme mutation observer
+    this.themeObserver?.disconnect();
+    this.toolbarIconPatchObserver?.disconnect();
+    if (this.toolbarIconPatchInterval) clearInterval(this.toolbarIconPatchInterval);
+  }
+
+  /**
+   * Patch missing icon names in the native tc-fab-viewer-3d toolbar.
+   * The package uses `box_select` which isn't in the current Modus Icons set;
+   * replace with the accepted alternative `polygon_drag_rectangle`.
+   *
+   * The toolbar is rendered by SolidJS and re-renders on state changes
+   * (e.g. selecting a tool). A one-shot patch gets reverted on re-render,
+   * so once the icons are found we attach a MutationObserver to re-patch
+   * whenever the subtree changes.
+   */
+  private patchToolbarIcons(viewer: HTMLElement): void {
+    const ICON_REPLACEMENTS: Record<string, string> = {
+      box_select: 'polygon_drag_rectangle',
+    };
+
+    const patchIcons = (root: ParentNode): boolean => {
+      let patched = false;
+      const icons = root.querySelectorAll('modus-wc-icon');
+      icons.forEach((icon) => {
+        const name = (icon as HTMLElement & { name?: string }).name;
+        if (name && ICON_REPLACEMENTS[name]) {
+          (icon as HTMLElement & { name?: string }).name = ICON_REPLACEMENTS[name];
+          patched = true;
+        }
+      });
+      return patched;
+    };
+
+    const startObserving = (root: ParentNode & Node): void => {
+      this.toolbarIconPatchObserver?.disconnect();
+      this.toolbarIconPatchObserver = new MutationObserver(() => patchIcons(root));
+      this.toolbarIconPatchObserver.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['name'],
+      });
+    };
+
+    // Poll until patched (toolbar renders asynchronously via SolidJS),
+    // then attach a MutationObserver so re-renders are caught.
+    let attempts = 0;
+    this.toolbarIconPatchInterval = setInterval(() => {
+      attempts++;
+      const root = viewer.shadowRoot ?? viewer;
+      const patched = patchIcons(root);
+      if (patched) {
+        clearInterval(this.toolbarIconPatchInterval!);
+        this.toolbarIconPatchInterval = undefined;
+        startObserving(root);
+      } else if (attempts > 50) {
+        clearInterval(this.toolbarIconPatchInterval!);
+        this.toolbarIconPatchInterval = undefined;
+        // Toolbar never appeared — observe anyway so late renders are caught
+        startObserving(root);
+      }
+    }, 200);
   }
 
   /**
@@ -521,19 +614,67 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toastService.success(`"${ctx.modelName}" loaded. Work package "${ctx.wpName}" is available under Work Packages when you need it.`);
   }
 
+  /** Reads {@link WpFocusContextService} and runs the same load phase as Focus navigation; completion via {@link ViewerFocusNavigationService.finishFocusFlow}. */
+  private async initFromWpFocusContext(): Promise<void> {
+    const wpCtx = this.wpFocusContext.getAndClear();
+    if (!wpCtx) return;
+
+    const ctx: FocusNavigationContext = {
+      focusType: 'workPackage',
+      trimbleConnectProjectId: wpCtx.trimbleConnectProjectId,
+      models: wpCtx.models,
+      workPackageId: wpCtx.workPackageId,
+      workPackageName: wpCtx.workPackageName,
+      softFocusStyle: true,
+    };
+
+    await this.focusNav.initEmbeddedWorkPackageFocus(ctx, this.viewerReadyPromise, (e) =>
+      this.onModelVisibilityChanged(e)
+    );
+  }
+
+  private subscribeToQueryParams(): void {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      if (params['wpContext'] === 'true') {
+        void this.initFromWpCreationContext();
+      }
+      if (params['focusContext'] === 'true') {
+        void this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
+      }
+      if (params['wpFocus'] === 'true') {
+        void this.initFromWpFocusContext();
+      }
+      if (params['dashboardModel'] === 'true') {
+        this.initFromDashboardModelContext();
+      }
+      if (params['restoreFromFocus'] === 'true') {
+        this.restoreModelsFromFocusReturn();
+      }
+    });
+  }
+
   /**
    * Initialise from a dashboard model click: select the TC project,
    * wait for the viewer to be ready, then auto-load the clicked model.
    */
   private async initFromDashboardModelContext(): Promise<void> {
+    if (this.focusPage() || this.embedded()) return;
+
     const ctx = this.dashboardModelContext.getAndClear();
     if (!ctx) return;
 
     this.toastService.info(`Loading "${ctx.modelName}"...`);
 
+    // Expand the accordion section that contains the clicked model so the row
+    // is visible when the panel opens — the "New model" section is collapsed by
+    // default, which otherwise hides freshly-added files.
+    const section = this.resolveDashboardModelSection(
+      ctx.trimbleConnectProjectId,
+      ctx.modelId,
+      ctx.modelName,
+    );
     if (this.modelPanel) {
-      this.modelPanel.activeView.set('models');
-      this.modelPanel.open();
+      this.modelPanel.openModelsTabAndExpand(section);
     }
 
     this.ngrxStore.dispatch(ProjectsActions.selectProject(ctx.trimbleConnectProjectId));
@@ -551,6 +692,27 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     } finally {
       this.pendingDashboardSkipPostLoadFit = false;
     }
+  }
+
+  /**
+   * Map a clicked dashboard model to the matching models-tab accordion section.
+   * The Models tab groups rows as: `new` (awaiting triage), `corsa` (Fab and
+   * reference models), and `other` (everything else) — mirroring the groupings
+   * on the Project Dashboard.
+   */
+  private resolveDashboardModelSection(
+    projectId: string,
+    modelId: string,
+    modelName: string,
+  ): 'new' | 'corsa' | 'other' {
+    const classification = this.modelClassification.getEffectiveClassification(
+      projectId,
+      modelId,
+      modelName,
+    );
+    if (classification === 'new') return 'new';
+    if (classification === 'corsa' || classification === 'reference') return 'corsa';
+    return 'other';
   }
 
   /**
@@ -619,29 +781,16 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Handle "Create + Add 3D" navigation context.
     // Must be in ngAfterViewInit so @ViewChild modelPanel is resolved.
-    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      if (params['wpContext'] === 'true') {
-        this.initFromWpCreationContext();
-      }
-      if (params['focusContext'] === 'true') {
-        this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
-      }
-      if (params['dashboardModel'] === 'true') {
-        this.initFromDashboardModelContext();
-      }
-      if (params['restoreFromFocus'] === 'true') {
-        this.restoreModelsFromFocusReturn();
-      }
-    });
+    this.subscribeToQueryParams();
 
     // Observe the viewer-main-area so isOverlayCompact reacts to real width
     this.initViewerAreaResizeObserver();
 
     this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
-    const themeObserver = new MutationObserver(() => {
+    this.themeObserver = new MutationObserver(() => {
       this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
     });
-    themeObserver.observe(document.documentElement, {
+    this.themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
@@ -651,17 +800,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // The Modus WC components handle their own theming via CSS variables
 
     // Listen for toolbar button clicks from the web component
-    window.addEventListener('toolbar-button-click', (event: Event) => {
-      const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
-      const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
-      if (buttonId === 'assembly' || rootId === 'assembly') {
-        this.onAssembliesButtonClick();
-      } else if (buttonId === 'properties' || rootId === 'properties') {
-        this.onPropertiesButtonClick();
-      } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
-        void this.onToolbarFitOrZoomClicked();
-      }
-    });
+    window.addEventListener('toolbar-button-click', this.boundToolbarClickHandler);
 
     // Listen for viewer events
     if (this.viewerElement) {
@@ -691,6 +830,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
                 tcFabViewer.state = 'loaded';
               }
               tcFabViewer.showToolbar = true;
+              this.patchToolbarIcons(viewer);
 
               // Set default formatting settings for measurements
               const defaultFormattingSettings = {
@@ -888,7 +1028,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      const nextElements = await this.viewerIntegration.getNextConnectedElements(this.selectionChain, direction);
+      // Dev-mode one-shot: dump raw properties of the tip element so we can see the
+      // exact Westminster property format (pset names, property names, values).
+      if (isDevMode()) {
+        const tipId = direction === 'forward'
+          ? this.selectionChain[this.selectionChain.length - 1]
+          : this.selectionChain[0];
+        const tipParsed = this.connectivityIndex.parseElementId(tipId ?? '');
+        if (tipParsed) {
+          const cachedProps = this.connectivityIndex.propertyCache.get(tipId ?? '');
+          if (cachedProps) {
+            // eslint-disable-next-line no-console -- intentional dev diagnostic: show raw Westminster psets
+            console.debug('[grow:props] tip entity cached psets:', JSON.parse(JSON.stringify(cachedProps)));
+          } else {
+            // eslint-disable-next-line no-console -- intentional dev diagnostic
+            console.debug('[grow:props] tip entity', tipParsed.entityId, 'NOT in propertyCache — index may be missing or model.getProperties returned null');
+          }
+          const graphEntry = this.connectivityIndex.connectionGraph.get(tipParsed.entityId);
+          // eslint-disable-next-line no-console -- intentional dev diagnostic
+          console.debug('[grow:graph] connectionGraph entry:', graphEntry, '| uniqueIdMap size:', this.connectivityIndex.uniqueIdToEntityId.size, '| indexBuilt:', this.connectivityIndex.indexBuilt);
+        }
+      }
+
+      const { elements: nextElements, tier } = await this.connectedElementResolver.getNextConnectedElements(
+        this.selectionChain,
+        direction,
+        this.selectionChain
+      );
 
       if (nextElements.length === 0) {
         this.setOverlayStatus(`End of run (${direction})`, 'info', 2000);
@@ -906,7 +1072,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.assemblyFacade.setSelectedElements([...this.selectionChain]);
       await this.viewerIntegration.selectElementsInViewer(this.selectionChain);
 
-      this.setOverlayStatus(`+${nextElements.length} element (${this.selectionChain.length} total)`, 'success', 2000);
+      const tierSuffix =
+        tier !== undefined && (isDevMode() || this.isDebugGrowUrlEnabled()) ? ` (tier ${tier})` : '';
+      this.setOverlayStatus(
+        `+${nextElements.length} element${tierSuffix} (${this.selectionChain.length} total)`,
+        'success',
+        2000
+      );
     } catch (error) {
       this.setOverlayStatus(this.getErrorMessage(error, 'Error growing selection'), 'error', 2000);
     }
@@ -1510,7 +1682,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
     this.applyModelClassificationVisuals(modelId);
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId);
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, this.resolveTrimbleFileName(modelId)).then(() => {
+      void this.maybeRunWestminsterGrowDiagnostics(modelId);
+    });
   }
 
   /**
@@ -1702,6 +1876,106 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       getErrorMessage: (error, fallback) => this.getErrorMessage(error, fallback),
       toastError: (message) => this.toastService.error(message),
       onDirectModeModelLoaded: (loadedModelId) => this.applyModelClassificationVisuals(loadedModelId, fileName),
+      onDirectModeIndexReady: (loadedModelId) => {
+        void this.maybeRunWestminsterGrowDiagnostics(loadedModelId, fileName);
+      },
     });
+  }
+
+  /** `?debugGrow=1` enables one-shot Westminster connectivity diagnostics in the browser console. */
+  private isDebugGrowUrlEnabled(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      return new URLSearchParams(window.location.search).get('debugGrow') === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private isWestminsterGrowDiagnosticsTarget(panelModelId: string, fileName?: string): boolean {
+    const blob = `${panelModelId}\n${fileName ?? ''}`.toLowerCase();
+    return (
+      blob.includes('westminster') ||
+      blob.includes(WESTMINSTER_PIPE_DEMO_MODEL_ID.toLowerCase()) ||
+      blob.includes('pipe demo')
+    );
+  }
+
+  /**
+   * Logs connectivity index stats and sample element properties when debugging Tab grow on Westminster.
+   * Gate: `?debugGrow=1` + Westminster-related model id/file name.
+   */
+  private async maybeRunWestminsterGrowDiagnostics(panelModelId: string, fileName?: string): Promise<void> {
+    if (!this.isDebugGrowUrlEnabled() || !this.isWestminsterGrowDiagnosticsTarget(panelModelId, fileName)) {
+      return;
+    }
+    const dedupeKey = `${panelModelId}|${fileName ?? ''}`;
+    if (this.westminsterGrowDiagnosticsLogged.has(dedupeKey)) return;
+    this.westminsterGrowDiagnosticsLogged.add(dedupeKey);
+
+    try {
+      await this.connectedElementSelection.buildIndexForCurrentModel();
+    } catch {
+      /* ignore — diagnostics only */
+    }
+
+    const idx = this.connectivityIndex;
+    const stats = idx.indexStats();
+    const entityIds = [...idx.validEntityIds].sort((a, b) => a - b);
+    const minId = entityIds[0];
+    const maxId = entityIds.length ? entityIds[entityIds.length - 1] : undefined;
+
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.groupCollapsed('[debugGrow] Westminster / Tab grow connectivity');
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('panelModelId', panelModelId, 'fileName', fileName);
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('indexModelId', idx.indexModelId, 'indexBuilt', idx.indexBuilt, 'indexStats', stats);
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('validEntityIds.size', idx.validEntityIds.size, 'entityId range', minId, maxId);
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.log('connectionGraph.size', idx.connectionGraph.size, 'uniqueIdToEntityId.size', idx.uniqueIdToEntityId.size);
+
+    const viewer = this.viewerIntegration.getViewerInstance();
+    const models = viewer?.getModels?.() || [];
+    const model = models.find((m): m is ViewerModelLike => {
+      const id = m.modelId || m.id;
+      return !!id && !String(id).includes('markup');
+    });
+
+    const sampleIds = entityIds.slice(0, 5);
+    for (const eid of sampleIds) {
+      if (!model?.getProperties) break;
+      try {
+        const props = await model.getProperties(eid);
+        const summary = this.summarizePropertiesForGrowDebug(props);
+        // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+        console.log(`entity ${eid}`, summary);
+      } catch {
+        // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+        console.log(`entity ${eid}`, '(getProperties failed)');
+      }
+    }
+    // eslint-disable-next-line no-console -- intentional debugGrow diagnostics
+    console.groupEnd();
+  }
+
+  private summarizePropertiesForGrowDebug(propertySets: unknown): { psetNames: string[]; connectionRelatedKeys: string[] } {
+    const psetNames: string[] = [];
+    const connectionRelatedKeys: string[] = [];
+    if (!Array.isArray(propertySets)) {
+      return { psetNames, connectionRelatedKeys };
+    }
+    for (const pset of propertySets as { name?: string; properties?: { name?: string }[] }[]) {
+      if (pset?.name) psetNames.push(pset.name);
+      if (!Array.isArray(pset?.properties)) continue;
+      for (const prop of pset.properties) {
+        const n = prop?.name;
+        if (typeof n === 'string' && /connection|connected|unique\s*id/i.test(n)) {
+          connectionRelatedKeys.push(`${pset.name ?? '?'}.${n}`);
+        }
+      }
+    }
+    return { psetNames, connectionRelatedKeys };
   }
 }

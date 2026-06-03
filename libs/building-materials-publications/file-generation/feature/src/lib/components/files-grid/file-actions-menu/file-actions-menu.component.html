@@ -1,20 +1,41 @@
-<modus-wc-dropdown-menu
-  #dropdownElement
-  class="files-actions-menu"
-  button-variant="borderless"
-  menu-placement="bottom-start"
-  button-color="tertiary"
-  button-aria-label="File actions menu"
-  [disabled]="actions().length === 0"
->
-  <div slot="button">
-    <modus-wc-icon decorative name="more_vertical" size="sm"></modus-wc-icon>
-  </div>
-  <div slot="menu">
-    @for (action of actions(); track action.label) {
-      <modus-wc-menu-item [label]="action.label" (itemSelect)="itemSelected(action.value)">
-        <modus-wc-icon slot="start-icon" [name]="action.icon" size="sm"></modus-wc-icon>
-      </modus-wc-menu-item>
-    }
-  </div>
-</modus-wc-dropdown-menu>
+@if (actions().length > 0) {
+  <modus-wc-button
+    #dropdownElement
+    class="file-actions-menu-button"
+    variant="borderless"
+    color="tertiary"
+    size="48px"
+    (buttonClick)="toggleMenu()"
+  >
+    <modus-wc-icon decorative name="more_vertical" size="sm"> </modus-wc-icon>
+  </modus-wc-button>
+
+  <dx-drop-down-box
+    width="180"
+    class="file-actions-menu-dropdown"
+    [opened]="menuOpened()"
+    [dropDownOptions]="{ wrapperAttr: { class: 'file-actions-menu-overlay' } }"
+    (onClosed)="toggleMenu(false)"
+  >
+    <div *dxTemplate="let data of 'content'" class="file-actions-menu-tems-container">
+      <dx-list [dataSource]="actions()" selectionMode="none">
+        <div *dxTemplate="let item of 'item'">
+          <div class="file-action-item" (click)="itemSelected(item.value)">
+            <modus-wc-icon [name]="item.icon" size="sm"></modus-wc-icon>
+            <span class="file-action-label">{{ item.label }}</span>
+          </div>
+        </div>
+      </dx-list>
+    </div>
+  </dx-drop-down-box>
+
+  <mep-confirmation-modal
+    [title]="confirmationModalConfig()?.title"
+    [message]="confirmationModalConfig()?.message"
+    [cancelButtonText]="confirmationModalConfig()?.cancelButtonText"
+    [confirmButtonText]="confirmationModalConfig()?.confirmButtonText"
+    [(open)]="isShowConfirmationModal"
+    [stickToElement]="dropdownElement"
+    (confirmed)="confirmFileAction($event)"
+  ></mep-confirmation-modal>
+}

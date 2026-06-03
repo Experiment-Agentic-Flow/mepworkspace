@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, DisplayableViewLoad, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationResponse, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -14,6 +15,11 @@ export const loadBulkEditFailure = createAction('[BulkEdit/API] Load BulkEdit Fa
 export const waitForFilter = createAction('[BulkEdit] Wait For Filter');
 export const waitForFilterCompleted = createAction('[BulkEdit] Wait For Filter completed');
 
+export const waitForExtraInfo = createAction('[BulkEdit] Wait For Extra Info', props<{ discriminator: string }>());
+export const waitForExtraInfoCompleted = createAction('[BulkEdit] Wait For Extra Info completed');
+export const updateExtraInfo = createAction('[BulkEdit] Update Extra Info', props<{ ExtraInfo: Partial<BulkEditExtraInfo> }>());
+export const updateExtraColumns = createAction('[BulkEdit] Update Extra Columns', props<{ Columns: CustomColumn[] }>());
+export const updateExtraColumnsValues = createAction('[BulkEdit] Update Extra Columns Values', props<{ values: Record<string, Record<string,any>> }>());
 // Bulk cables actions
 export const getBulkCables = createAction('[BulkEdit] Get Bulk Cables', props<{ projectId: string, cableIds: string[] | undefined }>());
 export const getBulkCablesSuccess = createAction('[BulkEdit] Get Bulk Cables Success', props<{ cables: DisplayableViewCable[] }>());
@@ -53,6 +59,19 @@ export const batchUpdateCablesFailure = createAction(
   props<{ error: any }>()
 );
 
+export const batchUpdateProtectiveDevices = createAction(
+  '[BulkEdit] Batch Update Protective Devices',
+  props<{ projectId: string; devices: DisplayableDeviceCombination[]; toBeAppliedStates: DisplayableDeviceCombination[] }>()
+);
+export const batchUpdateProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Update Protective Devices Success',
+  props<{ response: BatchUpdateDeviceCombinationResponse }>()
+);
+export const batchUpdateProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Update Protective Devices Failure',
+  props<{ error: any }>()
+);
+
 // Batch apply actions
 export const batchApplyCables = createAction(
   '[BulkEdit] Batch Apply Cables',
@@ -67,14 +86,74 @@ export const batchApplyCablesFailure = createAction(
   props<{ error: any }>()
 );
 
+// Bulk loads actions
+export const getBulkLoads = createAction('[BulkEdit] Get Bulk Loads', props<{ projectId: string; loadIds?: string[] | null }>());
+export const getBulkLoadsSuccess = createAction('[BulkEdit] Get Bulk Loads Success', props<{ loads: DisplayableViewLoad[] }>());
+export const getBulkLoadsFailure = createAction('[BulkEdit] Get Bulk Loads Failure', props<{ error: any }>());
+
+// Load row options actions
+export const getRowLoadOptionsWithCurrentState = createAction(
+  '[BulkEdit] Get Row Load Options With Current State',
+  props<{ projectId: string; loadId: string; stateHash: string; currentState: any }>()
+);
+export const getRowLoadOptionsWithCurrentStateSuccess = createAction(
+  '[BulkEdit] Get Row Load Options With Current State Success',
+  props<{ loadId: string; stateHash: string; options: any }>()
+);
+export const getRowLoadOptionsWithCurrentStateFailure = createAction(
+  '[BulkEdit] Get Row Load Options With Current State Failure',
+  props<{ loadId: string; error: any }>()
+);
+
 //#region Bulk protective devices actions
 
-export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string }>());
+export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string, filter: DeviceOwnershipFilter[] | null }>());
 export const getBulkProtectiveDevicesSuccess = createAction('[BulkEdit] Get Bulk Protective Devices Success', props<{ devices: DisplayableDeviceCombination[] }>());
 export const getBulkProtectiveDevicesFailure = createAction('[BulkEdit] Get Bulk Protective Devices Failure', props<{ error: any }>());
 export const updateBulkProtectiveDeviceRow = createAction(
   '[BulkEdit] Update Bulk Protective Device Row',
-  props<{ ownerIds: string[]; changes: Partial<DisplayableDeviceCombination> }>()
+  props<{ targetRows: {ownerId: string, locationId: string}[], changes: Partial<DisplayableDeviceCombination> }>()
+);
+
+export const bulkChangeDeviceRowSuccess = createAction(
+  '[BulkEdit] Bulk Change Device Row Success',
+  props<{ ownerId: string; locationId: string; deviceCombinationEntity: DeviceCombinationEntity }>()
+);
+export const bulkChangeDeviceRowFailure = createAction(
+  '[BulkEdit] Bulk Change Device Row Failure',
+  props<{ ownerId: string; locationId: string; error: any }>()
+);
+
+// Batch apply for protective devices actions
+export const batchApplyProtectiveDevices = createAction(
+  '[BulkEdit] Batch Apply Protective Devices',
+  props<{ projectId: string; proposedStates: DisplayableDeviceCombination[] }>()
+);
+export const batchApplyProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Apply Protective Devices Success',
+  props<{ response: ApplyResponseForMultipleProtectiveDevices }>()
+);
+export const batchApplyProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Apply Protective Devices Failure',
+  props<{ error: any }>()
+);
+
+// Event emission actions
+export const emitProtectiveDeviceTriggeredEvents = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitProtectiveDeviceTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events Success'
 );
 
 //#endregion
+
+// Emit triggered events to the host application after a successful batch apply
+export const emitBulkCableTriggeredEvents = createAction(
+  '[BulkEdit] Emit Bulk Cable Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitBulkCableTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Bulk Cable Triggered Events Success'
+);
