@@ -664,66 +664,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   // });
 
   describe('onEditorPreparing', () => {
-    it('should not customize ocpdEarthFaultSelectivity editor in onEditorPreparing', () => {
-      const event = createEditorPreparingEvent('ocpdEarthFaultSelectivity', 'dataRow', {
-        ownerId: 'owner-123',
-        ocpdOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'OCPD reason'),
-        },
-      });
-
-      component['onEditorPreparing'](event);
-
-      expect(event.editorOptions.disabled).toBeUndefined();
-      expect(event.editorOptions.hint).toBeUndefined();
-      expect(event.editorOptions.elementAttr).toBeUndefined();
-    });
-
-    it('should not customize ocpdEarthFaultSelectivity editor when option is available', () => {
-      const event = createEditorPreparingEvent('ocpdEarthFaultSelectivity', 'dataRow', {
-        ownerId: 'owner-123',
-        ocpdOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, 'ignored'),
-        },
-      });
-
-      component['onEditorPreparing'](event);
-
-      expect(event.editorOptions.disabled).toBeUndefined();
-      expect(event.editorOptions.hint).toBeUndefined();
-      expect(event.editorOptions.elementAttr).toBeUndefined();
-    });
-
-    it('should not customize rcdEarthFaultSelectivity editor in onEditorPreparing', () => {
-      const event = createEditorPreparingEvent('rcdEarthFaultSelectivity', 'dataRow', {
-        ownerId: 'owner-123',
-        rcdOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
-        },
-      });
-
-      component['onEditorPreparing'](event);
-
-      expect(event.editorOptions.disabled).toBeUndefined();
-      expect(event.editorOptions.hint).toBeUndefined();
-      expect(event.editorOptions.elementAttr).toBeUndefined();
-    });
-
-    it('should not customize afddEarthFaultSelectivity editor in onEditorPreparing', () => {
-      const event = createEditorPreparingEvent('afddEarthFaultSelectivity', 'dataRow', {
-        ownerId: 'owner-123',
-        afddOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'AFDD reason'),
-        },
-      });
-
-      component['onEditorPreparing'](event);
-
-      expect(event.editorOptions.disabled).toBeUndefined();
-      expect(event.editorOptions.hint).toBeUndefined();
-      expect(event.editorOptions.elementAttr).toBeUndefined();
-    });
-
     it('should disable hasRcd editor when ocpd does not support it', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -919,25 +859,13 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect((event.cellElement as HTMLElement).hasAttribute('aria-disabled')).toBe(false);
     });
 
-    it('should add disabled cell styling and tooltip when selectivity option is unavailable', () => {
-      const event = createCellPreparedEvent('rcdEarthFaultSelectivity', {
-        rcdOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
-        },
-      });
-
-      component['onCellPrepared'](event);
-
-      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(true);
-      expect((event.cellElement as HTMLElement).getAttribute('title')).toBe('RCD reason');
-      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
-    });
-
-    it('should clear disabled cell styling when selectivity option is available', () => {
-      const event = createCellPreparedEvent('rcdEarthFaultSelectivity', {
-        rcdOptions: {
+    it('should clear stale disabled styling for merged earth fault selectivity cells', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
           isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
         },
+        rcd: null,
       });
       (event.cellElement as HTMLElement).classList.add('disabled-cell');
       (event.cellElement as HTMLElement).setAttribute('title', 'old');
@@ -952,23 +880,13 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   });
 
   describe('onEditingStart', () => {
-    it('should cancel editing when selectivity option is unavailable', () => {
-      const event = createEditingStartEvent('afddEarthFaultSelectivity', {
-        afddOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'AFDD reason'),
-        },
-      });
-
-      component['onEditingStart'](event);
-
-      expect(event.cancel).toBe(true);
-    });
-
-    it('should allow editing when selectivity option is available', () => {
-      const event = createEditingStartEvent('afddEarthFaultSelectivity', {
-        afddOptions: {
+    it('should allow editing when merged earth fault selectivity is editable', () => {
+      const event = createEditingStartEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
           isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
         },
+        rcd: null,
       });
 
       component['onEditingStart'](event);
@@ -1159,10 +1077,12 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
     it('should call onCellPrepared when cell prepared event is triggered', () => {
       const spyOnCellPrepared = jest.spyOn(component as any, 'onCellPrepared');
-      const event = createCellPreparedEvent('rcdEarthFaultSelectivity', {
-        rcdOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
         },
+        rcd: null,
       });
 
       getGridOptions().onCellPrepared?.(event);
@@ -1172,10 +1092,12 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
     it('should call onEditingStart when editing start event is triggered', () => {
       const spyOnEditingStart = jest.spyOn(component as any, 'onEditingStart');
-      const event = createEditingStartEvent('rcdEarthFaultSelectivity', {
-        rcdOptions: {
-          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
+      const event = createEditingStartEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
         },
+        rcd: null,
       });
 
       getGridOptions().onEditingStart?.(event);
