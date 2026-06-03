@@ -16,12 +16,7 @@
     </dx-tree-list>
   } @else {
     <form autocomplete="off" (submit)="$event.preventDefault()" class="selected-item-section">
-      <button
-        class="theme-button-ghost"
-        type="button"
-        data-test-button="backStageItem"
-        (click)="onBackClicked()"
-      >
+      <button class="theme-button-ghost" type="button" data-test-button="backStageItem" (click)="onBackClicked()">
         <i class="ticons ticons-chevron_left"></i> {{ t('back') }}
       </button>
 
@@ -102,7 +97,7 @@
           (click)="onAddClicked()"
         >
           {{ t('add') }}
-          <i class="ticons ticons-arrow_forward"></i>
+          <i class="ticons ticons-arrow_forward" aria-hidden="true"></i>
         </button>
       </div>
     </form>
