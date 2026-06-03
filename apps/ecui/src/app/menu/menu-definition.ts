@@ -22,7 +22,7 @@ export class MenuDefinition {
       id: 'menuEstimates',
       text: this.translocoService.translate('estimates.title'),
       link: '/estimates',
-      icon: 'icon-folder_project.svg',
+      icon: 'icon-folder-project.svg',
       items: [],
       dataProductId: 'menuEstimates',
     };
