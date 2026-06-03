@@ -57,7 +57,7 @@ export abstract class SchedulesApi {
 
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
 
-  abstract loadSchedules(estimateId: string, listCategories: string[]): void;
+  abstract loadSchedules(estimateId: string, listCategories: string[][]): void;
 
   abstract createSchedulesComplete(): void;
 }

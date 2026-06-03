@@ -66,6 +66,7 @@ describe('AutomateSearchCategoryComponent', () => {
       aiTakeoffAll: signal(false),
       aiTakeoffReceptacles: signal(false),
       aiTakeoffSchedules: signal(false),
+      aiTakeoffDesignations: signal(false),
     });
 
     toastService = MockService(MepToastService, {
@@ -1060,7 +1061,7 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(schedulesApi, 'schedulesLoaded').mockReturnValue(false);
 
       const comp = createComponent();
-      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', ['Estimating:Schedules']);
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', [['Estimating:Schedules']]);
     });
 
     it('should not load Schedules if schedules already loaded', () => {
@@ -1292,6 +1293,82 @@ describe('AutomateSearchCategoryComponent', () => {
 
       expect(() => component.closePopUp()).not.toThrow();
       expect(component.isLoaded()).toBe(false);
+    });
+  });
+
+  describe('loadSchedules', () => {
+    it('should not call loadSchedules when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(true);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+    });
+
+    it('should not set loadSchedulesInProgress when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(true);
+
+      // Act
+      const comp = createComponent();
+
+      // Assert
+      expect(comp.loadSchedulesInProgress).toBe(false);
+    });
+
+    it('should set loadSchedulesInProgress to true when schedulesLoaded is false', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+
+      // Act
+      const comp = createComponent();
+
+      // Assert
+      expect(comp.loadSchedulesInProgress).toBe(true);
+    });
+
+    it('should call loadSchedules with only Schedules category when aiTakeoffDesignations is false', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(false);
+      estimatesApi.selectedEstimateId = signal('estimate-123');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', [['Estimating:Schedules']]);
+    });
+
+    it('should call loadSchedules with Schedules and Designations categories when aiTakeoffDesignations is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(true);
+      estimatesApi.selectedEstimateId = signal('estimate-123');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', [
+        ['Estimating:Schedules'],
+        ['Estimating:Designations'],
+      ]);
+    });
+
+    it('should use the current selectedEstimateId when calling loadSchedules', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      estimatesApi.selectedEstimateId = signal('my-estimate-id');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('my-estimate-id', expect.any(Array));
     });
   });
 
