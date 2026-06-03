@@ -18,7 +18,6 @@ import { cloneDeep } from "lodash";
 export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   @Input("allRows") set setAllUserRateColumnRows(value: UserRateColumnRow[]) {
     if (value) {
-      //value = cloneDeep(value);
       this.allUserRateColumnRows = value;
       this.allUserRateColumns = value.map(i=> i.userRateColumn);
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
@@ -27,7 +26,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
 
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
-      //value = cloneDeep(value);
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
@@ -35,7 +33,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
 
   @Input("row") set setUserRateColumnRow(value: UserRateColumnRow) {
     if (value) {
-      //value = cloneDeep(value);
       this.userRateColumnRow = value;
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
@@ -105,7 +102,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
 
           this.updateSumToColumnName(this.userRateColumnRow.userRateColumn.sumTo);
           // updatedRateTable.userRateColumns.forEach( ur=> {  // TODO: ur is not used
-          //   this.updateFieldValues(updatedRateTable);
+             this.updateFieldValues(updatedRateTable);
           // })
         }
       });
@@ -117,7 +114,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       )
       .subscribe((updatedRateTable) => {
         if (updatedRateTable) {
-          console.log('updatedRateTable2', updatedRateTable);
           updatedRateTable = cloneDeep(updatedRateTable);
           this.updateFieldValues(updatedRateTable);
         }
@@ -130,7 +126,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   }
 
   updateFieldValues(updatedRateTable: LabEqRateTableDto) {
-    //updatedRateTable = cloneDeep(updatedRateTable);
     this.allUserRateColumnRows = [];
     this.allColumns = [];
     for (let i = 0; i < updatedRateTable.userRateColumns.length; i++) {
@@ -186,7 +181,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     this.userRateColumnRow.isExpanded = !this.userRateColumnRow.isExpanded;
     let selectedUR = this.allUserRateColumnRows.find(i => i.id === this.userRateColumnRow.id);
     if (selectedUR) {
-      //this.allColumns = cloneDeep(this.allColumns);
       this.selectedType = selectedUR.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i => i.id === selectedUR.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
@@ -248,8 +242,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   }
 
   allBaseRateColumnChanged(selectedIds: { newValue: string[], allSelected: boolean }) {
-    //this.userRateColumnRow = cloneDeep(this.userRateColumnRow);
-    console.log('allBaseRateColumnChanged', selectedIds);
     let checkedBaseRateColumnIds: string[]
     if (selectedIds.allSelected) {
       checkedBaseRateColumnIds = this.allBaseRateColumns.map(column => column.id);

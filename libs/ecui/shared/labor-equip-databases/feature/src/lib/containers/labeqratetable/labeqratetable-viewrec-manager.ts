@@ -265,122 +265,95 @@ export class LabEqRateTableMemberRow {
     return undefined;
   }
 
-  // public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], isCreateMemberWithUerRate?: boolean) {
-  //   memberRows.forEach((memberRow) => {
-  //     if (!memberRow.isNewItem || isCreateMemberWithUerRate) {
-  //       memberRow.labEqRateTable.userRateColumns.forEach((mur) => {
-  //         const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
-
-  //         if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
-  //           let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
-  //           let applyToColumnValue: number = 0;
-  //           const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
-  //           isApplyToIsBaseRateOrUserRate = baseAndUser.find((i) => i.id == mur.applyTo);
-  //           if (mur.applyTo && isApplyToIsBaseRateOrUserRate) {
-  //             const appliedUserRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
-  //             const appliedBaseRate = memberRow.memberBaseRates.find((mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
-  //             if (appliedUserRate && userRate) {
-  //               applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
-  //               userRate.amount = applyToColumnValue;
-  //             } else if (appliedBaseRate && userRate) {
-  //               applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
-  //               userRate.amount = applyToColumnValue;
-  //             } else {
-  //               userRate.amount = 0;
-  //             }
-  //           } else {
-  //             userRate.amount = 0;
-  //           }
-  //         } else {
-  //           if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
-  //             if (userRate && userRate.value != 0) {
-  //               userRate.value = 0;
-  //               userRate.amount = 0;
-  //               if (mur.applyTo) {
-  //                 mur.applyTo = ''
-  //               }
-
-  //               memberRow.memberBaseRates.forEach(baseRate => {
-  //                 //if (baseRate) {
-  //                   baseRate.totalRate = baseRate.baseRate;
-
-  //                   //logging
-  //                   const baseRateColumn = memberRow.labEqRateTable.baseRateColumns.find(brc => brc.id == baseRate.baseRateColumnId);
-  //                   let brcName = "";
-  //                   if (baseRateColumn) {
-  //                     brcName = baseRateColumn.name;
-  //                   }
-  //                   console.log("init", memberRow.name, brcName, baseRate.baseRate, baseRate.totalRate);
-
-  //                   memberRow.memberBaseRates.forEach(mbr => {
-  //                   });
-  //                 //}
-  //               });
-  //             }
-  //           }
-  //         }
-  //         // const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) => mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId));
-  //         // if (usedMemberBaseRates.length) {
-  //         //   usedMemberBaseRates.forEach((memberBaseRate) => {
-  //         //     if (memberBaseRate) {
-  //         //       memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
-  //         //     }
-  //         //   });
-  //         // } else {
-  //           // memberRow.memberBaseRates.forEach(baseRate => {
-  //           //   if (baseRate) {
-  //           //     baseRate.totalRate = baseRate.baseRate;
-  //           //     console.log("calc no sumTo", memberRow.name, baseRate.baseRate, baseRate.totalRate);
-  //           //   }
-  //           // })
-  //         // }
-  //       });
-
-  //       // init
-  //       // memberRow.memberBaseRates.forEach(baseRate => {
-  //       //   //if (baseRate) {
-  //       //     baseRate.totalRate = baseRate.baseRate;
-
-  //       //     //logging
-  //       //     const baseRateColumn = memberRow.labEqRateTable.baseRateColumns.find(brc => brc.id == baseRate.baseRateColumnId);
-  //       //     let brcName = "";
-  //       //     if (baseRateColumn) {
-  //       //       brcName = baseRateColumn.name;
-  //       //     }
-  //       //     console.log("init", memberRow.name, brcName, baseRate.baseRate, baseRate.totalRate);
-  //       //   //}
-  //       // })
-
-  //       //If multiple baseRate columns used in URC
-  //       //this.doCalcForAllMemberRows(memberRow);
-  //     }
-  //   });
-  // }
-
   public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], isCreateMemberWithUerRate?: boolean) {
-    memberRows = this.labEqRateTable.memberRows;
     memberRows.forEach((memberRow) => {
       if (!memberRow.isNewItem || isCreateMemberWithUerRate) {
-        memberRow.labEqRateTable = this.labEqRateTable;
-        memberRow.memberBaseRates.forEach(baseRate => {
-          baseRate.totalRate = baseRate.baseRate;
-          memberRow.memberUserRates.forEach(userRate => {
-            const userRateColumn = this.labEqRateTable.userRateColumns.find(urc => urc.id == userRate.userRateColumnId);
-            if (userRateColumn) {
-              if (userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-                // TODO
-              } else { // userRateColumn.valueType == LabEqUserRateColumnType.Amount
-                if (userRateColumn.sumTo && userRateColumn.sumTo.findIndex(sumTo => sumTo == baseRate.baseRateColumnId) >= 0) {
-                  baseRate.totalRate += userRate.amount;
-                  console.log("calc", memberRow.name, userRateColumn?.name, userRate.amount, baseRate.totalRate);
+        memberRow.labEqRateTable.userRateColumns.forEach((mur) => {
+          const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
+
+          if (mur && mur.valueType == LabEqUserRateColumnType.Percent) {
+            let isApplyToIsBaseRateOrUserRate: UserRateColumn | BaseRateColumn;
+            let applyToColumnValue: number = 0;
+            const baseAndUser = [...memberRow.labEqRateTable.baseRateColumns, ...memberRow.labEqRateTable.userRateColumns];
+            isApplyToIsBaseRateOrUserRate = baseAndUser.find((i) => i.id == mur.applyTo);
+            if (mur.applyTo && isApplyToIsBaseRateOrUserRate) {
+              const appliedUserRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              const appliedBaseRate = memberRow.memberBaseRates.find((mbr) => mbr.baseRateColumnId == isApplyToIsBaseRateOrUserRate.id);
+              if (appliedUserRate && userRate) {
+                applyToColumnValue = appliedUserRate.amount * (userRate.value / 100);
+                userRate.amount = applyToColumnValue;
+              } else if (appliedBaseRate && userRate) {
+                applyToColumnValue = appliedBaseRate.baseRate * (userRate.value / 100);
+                userRate.amount = applyToColumnValue;
+              } else {
+                userRate.amount = 0;
+              }
+            } else {
+              userRate.amount = 0;
+            }
+          } else {
+            if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
+              if (userRate && userRate.value != 0) {
+                userRate.value = 0;
+                userRate.amount = 0;
+                if (mur.applyTo) {
+                  mur.applyTo = ''
                 }
+
+                memberRow.memberBaseRates.forEach(baseRate => {
+                  if (baseRate) {
+                    baseRate.totalRate = baseRate.baseRate;
+                  }
+                });
               }
             }
-          });
+          }
+
+          const usedMemberBaseRates = memberRow.memberBaseRates.filter((mbr) => mur.sumTo.find((sumTo) => sumTo == mbr.baseRateColumnId));
+          if (usedMemberBaseRates.length) {
+            usedMemberBaseRates.forEach((memberBaseRate) => {
+              if (memberBaseRate) {
+                memberBaseRate.totalRate = userRate.amount + memberBaseRate.baseRate;
+              }
+            });
+          } else {
+            memberRow.memberBaseRates.forEach(baseRate => {
+              if (baseRate) {
+                baseRate.totalRate = baseRate.baseRate;
+              }
+            })
+          }
         });
+
+        //If multiple baseRate columns used in URC
+        this.doCalcForAllMemberRows(memberRow);
       }
     });
   }
+
+  // public doCalculationForRateTableMembers2(memberRows: LabEqRateTableMemberRow[], isCreateMemberWithUerRate?: boolean) {
+  //   memberRows.forEach((memberRow) => {
+  //     if (!memberRow.isNewItem || isCreateMemberWithUerRate) {
+  //       memberRow.labEqRateTable = this.labEqRateTable;
+  //       memberRow.memberBaseRates.forEach(baseRate => {
+  //         baseRate.totalRate = baseRate.baseRate;
+  //         memberRow.memberUserRates.forEach(userRate => {
+  //           const userRateColumn = this.labEqRateTable.userRateColumns.find(urc => urc.id == userRate.userRateColumnId);
+  //           if (userRateColumn) {
+  //             if (userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+  //               // TODO
+  //             } else { // userRateColumn.valueType == LabEqUserRateColumnType.Amount
+  //               if (userRateColumn.sumTo && userRateColumn.sumTo.findIndex(sumTo => sumTo == baseRate.baseRateColumnId) >= 0) {
+  //                 baseRate.totalRate += userRate.amount;
+  //                 console.log("calc", memberRow.name, userRateColumn?.name, userRate.amount, baseRate.totalRate);
+  //               }
+  //             }
+  //           }
+  //         });
+  //       });
+  //     }
+  //   });
+  // }
 
   doCalcForAllMemberRows(memberRow: LabEqRateTableMemberRow) {
     memberRow.memberBaseRates.forEach((memberBaseRate) => {
@@ -394,14 +367,6 @@ export class LabEqRateTableMemberRow {
               value = value + memberUserRates[i].amount;
             }
             memberBaseRate.totalRate = value + memberBaseRate.baseRate;
-
-            //logging
-            const baseRateColumn = memberRow.labEqRateTable.baseRateColumns.find(brc => brc.id == memberBaseRate.baseRateColumnId);
-            let brcName = "";
-            if (baseRateColumn) {
-              brcName = baseRateColumn.name;
-            }
-            console.log("calc", memberRow.name, brcName, memberBaseRate.baseRate, memberBaseRate.totalRate);
           }
         });
       }

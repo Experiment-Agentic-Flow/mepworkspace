@@ -89,12 +89,12 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   }
 
   onCreateItem(item: LabEqItem) {
-    this.labEqDbsFacade.createLabEqDb(item as LabEqDbDto);
+    this.labEqDbsFacade.createLabEqDb(cloneDeep(item as LabEqDbDto));
     this.onEditItem(item);
   }
 
   onUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateLabEqDb(item as LabEqDbDto);
+    this.labEqDbsFacade.updateLabEqDb(cloneDeep(item as LabEqDbDto));
   }
 
   onDeleteItem(id: string) {

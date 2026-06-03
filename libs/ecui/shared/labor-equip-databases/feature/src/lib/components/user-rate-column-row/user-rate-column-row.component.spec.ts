@@ -187,14 +187,29 @@ describe('LabEqUserRateColumnRowComponent', () => {
   });
 
   describe('applyToRateColumnChanged', () => {
-    it('should update the selected rate column and emit when the value changes', () => {
+    it('should update the selected rate column is undefined', () => {
       component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
 
       component.selectedRateColumn = undefined;
       component.applyToRateColumnChanged(undefined);
       expect(component.selectedRateColumn).toBe(undefined);
+    });
+
+    it('should update the selected rate column and emit when the value changes', () => {
+      component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
 
       const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
+
+      const userRateColumnRow = new UserRateColumnRow(new UserRateColumn());
+      userRateColumnRow.name = "new";
+      component.userRateColumnRow = userRateColumnRow;
+      let br = new BaseRateColumn();
+      br.id = '123';
+      br.name = 'Base rate column1'
+      component.allBaseRateColumnRows = [new BaseRateColumnRow(br)];
+      component.allUserRateColumnRows = [userRateColumnRow];
+      component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
+      fixture.detectChanges();
 
       component.applyToRateColumnChanged(component.allBaseRateColumnRows[0].id);
       expect(component.selectedRateColumn).toEqual(component.allBaseRateColumnRows[0].baseRateColumn.name);
