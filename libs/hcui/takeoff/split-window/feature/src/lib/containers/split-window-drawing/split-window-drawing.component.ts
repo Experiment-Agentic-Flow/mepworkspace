@@ -26,7 +26,6 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-window-drawing',

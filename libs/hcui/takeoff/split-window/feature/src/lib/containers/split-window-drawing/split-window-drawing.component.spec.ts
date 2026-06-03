@@ -108,12 +108,7 @@ describe('SplitWindowDrawingComponent', () => {
       isAlignmentInProgress: signal(false),
     });
     spyOnAllFunctions(drawingCompareApi);
-
-    primaryDrawingStateService = MockService(PrimaryDrawingStateService);
-    spyOnAllFunctions(primaryDrawingStateService);
-    primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
-    primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
-
+   
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
