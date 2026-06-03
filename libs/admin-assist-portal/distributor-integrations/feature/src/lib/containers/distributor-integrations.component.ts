@@ -11,6 +11,7 @@ import { filter } from 'rxjs';
   standalone: false,
 })
 export class DistributorIntegrationsComponent implements OnInit {
+  isLoading = false;
   integrations: Array<Integration> = [];
 
   constructor(
@@ -20,6 +21,10 @@ export class DistributorIntegrationsComponent implements OnInit {
 
   ngOnInit() {
     this.loadIntegrations();
+    
+    this.stateService.showSpinner$.subscribe((showSpinner) => {
+      this.isLoading = showSpinner;
+    });
   }
 
   private loadIntegrations() {
