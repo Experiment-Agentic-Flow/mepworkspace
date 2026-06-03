@@ -21,9 +21,9 @@ const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const projectsRoutes: Route[] = [
   { path: '', component: ProjectsComponent, canActivate: [...authGuards] },
-  { path: 'create', component: CreateProjectComponent, canActivate: [...authGuards] },
+  { path: 'create', component: CreateProjectComponent, canActivate: [...authGuards], data: { isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
   { path: ':projectId', component: ProjectComponent, canActivate: [...authGuards] },
-  { path: ':projectId/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
+  { path: ':projectId/estimates', children: [...estimatingRoutes], canActivate: [...authGuards], data: { isSidebarShown: false} },
 ];
 
 @NgModule({
