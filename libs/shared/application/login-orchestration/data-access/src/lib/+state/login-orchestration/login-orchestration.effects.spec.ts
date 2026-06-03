@@ -25,7 +25,7 @@ import { of } from 'rxjs';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { MockService } from 'ng-mocks';
-import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '../../token';
 
 
 describe('LoginOrchestrationEffects', () => {
