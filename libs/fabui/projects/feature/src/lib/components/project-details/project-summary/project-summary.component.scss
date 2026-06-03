@@ -75,11 +75,11 @@
   
     & .project-details__summary--widget-icon {
       background-color: var(--fab-color-surface-secondary);
-      border-radius: var(--rounded-box);
+      border-radius: var(--fab-radius-lg);
       padding: 0.15rem 0.5rem;
       &.wg-icon-c1 {
-        color: var(--fab-color-interactive-primary);
-        background-color: var(--fab-color-interactive-pale);
+        color: var(--fab-color-status-info);
+        background-color: var(--fab-color-status-info-bg);
       }
       &.wg-icon-c2 {
         color: var(--fab-color-status-warning);
@@ -88,24 +88,6 @@
       &.wg-icon-c3 {
         color: var(--fab-color-status-success);
         background-color: var(--fab-color-status-success-bg);
-      }
-    }
-    
-    @media (prefers-color-scheme: dark) {
-      & .project-details__summary--widget-icon {
-        background-color: var(--fab-color-surface-secondary);
-        &.wg-icon-c1 {
-          color: var(--fab-color-interactive-pale);
-          background-color: var(--fab-color-interactive-active);
-        }
-        &.wg-icon-c2 {
-          color: var(--fab-color-status-warning-bg);
-          background-color: var(--fab-color-status-warning);
-        }
-        &.wg-icon-c3 {
-          color: var(--fab-color-status-success-bg);
-          background-color: var(--fab-color-status-success);
-        }
       }
     }
     
@@ -173,17 +155,10 @@
     }
 
     & .project-details__summary--widget-list-icon {
-      color: var(--fab-color-interactive-primary);
-      background-color: var(--fab-color-interactive-pale);
-      border-radius: var(--rounded-box);
+      color: var(--fab-color-status-info);
+      background-color: var(--fab-color-status-info-bg);
+      border-radius: var(--fab-radius-lg);
       padding: 0.15rem 0.5rem;
-    }
-    
-    @media (prefers-color-scheme: dark) {
-      & .project-details__summary--widget-list-icon {
-        color: var(--fab-color-interactive-pale);
-        background-color: var(--fab-color-interactive-active);
-      }
     }
     
     & .project-details__summary--widget-list-content {
@@ -224,7 +199,7 @@
       color: var(--fab-color-text-secondary);
       padding: 0.25rem 0.75rem;
       border-radius: var(--fab-radius-full);
-      font-size: 0.6875rem;
+      font-size: 0.875rem;
       font-weight: 500;
     }
   }
