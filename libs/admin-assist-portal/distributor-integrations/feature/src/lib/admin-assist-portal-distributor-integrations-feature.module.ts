@@ -7,6 +7,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { DistributorIntegrationsComponent } from './containers/distributor-integrations.component';
 import { AdminAssistPortalDistributorIntegrationsDataAccessModule } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
   {
@@ -19,6 +20,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
   imports: [
     CommonModule,
     TranslocoModule,
+    MatExpansionModule,
     TranslocoLocaleModule,
     AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalDistributorIntegrationsDataAccessModule,
