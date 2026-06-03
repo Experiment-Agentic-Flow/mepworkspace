@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { PersonToInvite, InvitePersonsLogic } from "./InvitePersonsLogic"
+import { PersonToInvite } from "./person-to-invite";
+import { InvitePersonsLogic } from "./invite-persons-logic"
 
 @Component({
   selector: "invite-persons",

@@ -28,6 +28,7 @@ import { SchedulesFacade } from './schedules.facade';
 import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -175,7 +176,7 @@ export class SchedulesEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description})
+                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId})
                 ]
           }));
           
@@ -311,10 +312,10 @@ export class SchedulesEffects {
               map((assemblies) =>
                 SchedulesActions.loadSchedulesSuccess({
                   schedules: loadedLists.map((list) => ({
-                    id: Guid.create().toString(),
+                    id: list.id,
                     drawingId: '',
                     designations: assemblies
-                      .filter((assembly) => assembly.listId === list.id)
+                      .filter((assembly) => assembly.listId === list.id && !!assembly.key)
                       .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
                     name: list.description,
                     category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
@@ -331,6 +332,20 @@ export class SchedulesEffects {
           })
         );
       })
+    )
+  );
+
+  deleteAssemblySuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblySuccess),
+      map((action) => SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: action.assemblyId }))
+    )
+  );
+
+  listDeletedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.listDeletedSuccess),
+      map((action) => SchedulesActions.deleteLoadedScheduleSuccess({ listId: action.listId }))
     )
   );
 

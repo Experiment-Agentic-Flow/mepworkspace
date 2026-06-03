@@ -28,6 +28,7 @@ import { SchedulesFacade } from './schedules.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/schedules/model';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import * as SchedulesActions from './schedules.actions';
 
 describe('SchedulesEffects', () => {
@@ -285,7 +286,8 @@ describe('SchedulesEffects', () => {
         }}),
         AiDesignationsOrchestratorActions.createAiDesignationsSuccess({
           drawingId: 'Test_1234',
-          description: 'AI Generated List'
+          description: 'AI Generated List',
+          listId: 'list-5678',
         }),
         expect.objectContaining({ type: '@ngrx/signalr/startHub' }),
       ]);
@@ -1212,6 +1214,33 @@ describe('SchedulesEffects', () => {
       expect(emits[0].schedules[1].designations).toEqual([{ id: 'a-3', key: 'B1', description: 'Designation B1' }]);
     });
 
+    it('should exclude assemblies with a falsy key from designations', () => {
+      // Arrange
+      const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
+      const assemblies = [
+        { id: 'a-1', listId: 'list-1', key: 'A1', description: 'Has key', scheduleCategory: 'Cat1' },
+        { id: 'a-2', listId: 'list-1', key: null, description: 'Null key', scheduleCategory: 'Cat1' },
+        { id: 'a-3', listId: 'list-1', key: '', description: 'Empty key', scheduleCategory: 'Cat1' },
+        { id: 'a-4', listId: 'list-1', key: undefined, description: 'Undefined key', scheduleCategory: 'Cat1' },
+      ];
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of(assemblies));
+      const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
+      actions$ = of(
+        SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
+        success
+      );
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[0].schedules[0].designations).toEqual([
+        { id: 'a-1', key: 'A1', description: 'Has key' },
+      ]);
+    });
+
     it('should use empty string for category when no matching assembly found', () => {
       // Arrange
       const loadedLists = [{ id: 'list-1', description: 'Schedule 1' }];
@@ -1328,6 +1357,25 @@ describe('SchedulesEffects', () => {
       expect(emits).toEqual([SchedulesActions.loadSchedulesSuccess({ schedules: [] })]);
     });
 
+    it('should set schedule id to the content list id when mapping loaded lists', () => {
+      // Arrange
+      const loadedLists = [{ id: 'list-abc', description: 'My Schedule' }];
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+      const success = ContentListManagementEvents.expandedListsLoadedSuccess({ loadedLists });
+      actions$ = of(
+        SchedulesActions.loadSchedules({ listCategories: [['Estimating:Schedules']], estimateId: '123' }),
+        success
+      );
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits[0].schedules[0].id).toBe('list-abc');
+    });
+
     it('should not emit when loadingInProgress is false', () => {
       // Arrange
       schedulesFacade.loadingInProgress = signal(false);
@@ -1348,6 +1396,36 @@ describe('SchedulesEffects', () => {
 
       // Assert
       expect(emits).toEqual([]);
+    });
+  });
+
+  describe('listDeletedSuccess$', () => {
+    it('should dispatch deleteLoadedScheduleSuccess with the listId from the action', () => {
+      // Arrange
+      actions$ = of(ContentListManagementEvents.listDeletedSuccess({ listId: 'list-123' }));
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.listDeletedSuccess$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits).toEqual([SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'list-123' })]);
+    });
+  });
+
+  describe('deleteAssemblySuccess$', () => {
+    it('should dispatch deleteDesignationFromLoadedSchedule with the assemblyId from the action', () => {
+      // Arrange
+      actions$ = of(AssembliesActions.deleteAssemblySuccess({ assemblyId: 'assembly-abc' }));
+
+      // Act
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.deleteAssemblySuccess$.subscribe((result) => emits.push(result));
+
+      // Assert
+      expect(emits).toEqual([SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'assembly-abc' })]);
     });
   });
 

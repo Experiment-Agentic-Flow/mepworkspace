@@ -2,10 +2,10 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
-
 import { BulkEditLoadComponent } from './bulkedit-load.component';
-import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditFilterProviderService, BulkEditExtraInfoProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEditLoadComponent', () => {
@@ -15,7 +15,10 @@ describe('BulkEditLoadComponent', () => {
   let bulkLoadsSignal: WritableSignal<any[]>;
   let bulkLoadsLoadedSignal: WritableSignal<boolean>;
   let loadRowOptionsSignal: WritableSignal<Record<string, any>>;
+  let filterProviderMock: Pick<BulkEditFilterProviderService, 'filter$' | 'requestFilter' | 'shouldWaitForFilter'>;
+  let extraInfoProviderMock: Pick<BulkEditExtraInfoProviderService, 'requestExtraInfo'>;
   let mockParamMap: { get: jest.Mock };
+  let shouldWaitForFilter: boolean;
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -27,8 +30,25 @@ describe('BulkEditLoadComponent', () => {
     bulkEditFacadeMock.bulkLoadsSignal = bulkLoadsSignal as BulkEditFacade['bulkLoadsSignal'];
     bulkEditFacadeMock.bulkLoadsLoadedSignal = bulkLoadsLoadedSignal as BulkEditFacade['bulkLoadsLoadedSignal'];
     bulkEditFacadeMock.loadRowOptionsSignal = loadRowOptionsSignal as BulkEditFacade['loadRowOptionsSignal'];
+    bulkEditFacadeMock.isWaitingForFilterSignal = signal(false);
+    bulkEditFacadeMock.extraColumnsSignal = signal([]);
+    bulkEditFacadeMock.extraColumnsValuesSignal = signal({});
     bulkEditFacadeMock.getBulkLoads = jest.fn();
     bulkEditFacadeMock.getRowLoadOptionsWithCurrentState = jest.fn();
+
+    shouldWaitForFilter = false;
+
+    filterProviderMock = {
+      filter$: EMPTY,
+      requestFilter: jest.fn(),
+      get shouldWaitForFilter() {
+        return shouldWaitForFilter;
+      },
+    };
+
+    extraInfoProviderMock = {
+      requestExtraInfo: jest.fn(),
+    };
 
     mockParamMap = { get: jest.fn().mockReturnValue('proj-1') };
 
@@ -39,6 +59,8 @@ describe('BulkEditLoadComponent', () => {
       ],
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
+        { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
+        { provide: BulkEditExtraInfoProviderService, useValue: extraInfoProviderMock },
         {
           provide: ActivatedRoute,
           useValue: { parent: { snapshot: { paramMap: mockParamMap } } },
@@ -124,8 +146,16 @@ describe('BulkEditLoadComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should request the load filter when created', () => {
+    // Act
+    createComponent();
+
+    // Assert
+    expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('load');
+  });
+
   describe('ngOnInit', () => {
-    it('should dispatch getBulkLoads when projectId is present', () => {
+    it('should dispatch getBulkLoads when projectId is present and waitForFilter is disabled', () => {
       // Arrange
       mockParamMap.get.mockReturnValue('proj-1');
 
@@ -133,10 +163,23 @@ describe('BulkEditLoadComponent', () => {
       createComponent();
 
       // Assert
-      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1');
+      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', undefined);
     });
 
-    it('should NOT dispatch getBulkLoads when projectId is absent', () => {
+    it('should not dispatch getBulkLoads on init when waitForFilter is enabled', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch getBulkLoads when projectId is absent', () => {
       // Arrange
       mockParamMap.get.mockReturnValue(null);
 
@@ -149,14 +192,14 @@ describe('BulkEditLoadComponent', () => {
 
     it('should set grid width when initialized', () => {
       // Arrange
-      const expectedWidth = component.gridOptions.columns
+      const expectedWidth = component.gridOptions().columns
         .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
 
       // Act
       createComponent();
 
       // Assert
-      expect(component.gridOptions.width).toBe(expectedWidth);
+      expect(component.gridOptions().width).toBe(expectedWidth);
     });
   });
 
@@ -389,6 +432,55 @@ describe('BulkEditLoadComponent', () => {
 
       // Assert
       expect(bulkEditFacadeMock.getRowLoadOptionsWithCurrentState).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch getBulkLoads with included load ids when the filter arrives', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+      createComponent();
+
+      // Act
+      filterSubject.next({ include: ['load-1', 'load-2'] });
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', ['load-1', 'load-2']);
+    });
+
+    it('should dispatch getBulkLoads without load ids when only excluded load ids are provided', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+      createComponent();
+
+      // Act
+      filterSubject.next({ exclude: ['load-2'] });
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', undefined);
+    });
+
+    it('should keep the loaded grid data unchanged when the filter only excludes ids', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+      bulkEditFacadeMock.bulkLoadsSignal = signal([
+        { id: 'load-1', name: 'Load 1', description: 'Visible load' } as any,
+        { id: 'load-2', name: 'Load 2', description: 'Hidden load' } as any,
+      ]);
+      createComponent();
+
+      // Act
+      filterSubject.next({ exclude: ['load-2'] });
+
+      // Assert
+      expect(component.gridDataSource()).toEqual([
+        expect.objectContaining({ id: 'load-1', name: 'Load 1' }),
+        expect.objectContaining({ id: 'load-2', name: 'Load 2' }),
+      ]);
     });
   });
 });

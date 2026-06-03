@@ -1,5 +1,5 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatDateOrder } from "../field/fieldformat"
-import { FieldValueGetter } from "../field/fieldinfo"
+import { FieldValueGetter } from "../field/field-value-getter.interface"
 import { TranslocoService } from "@jsverse/transloco";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 

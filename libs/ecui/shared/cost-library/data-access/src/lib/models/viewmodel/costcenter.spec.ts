@@ -3,7 +3,7 @@ import { CostCenter } from "./costcenter";
 
 describe("CostCenter", () => {
   describe("fromDto", () => {
-    it("should create from dto", () => {
+    it("should map dto fields to a CostCenter instance when dto has all fields populated", () => {
       const dto = new CostCenterDto();
       dto.id = "cc-1";
       dto.libraryId = "lib-1";
@@ -11,6 +11,7 @@ describe("CostCenter", () => {
 
       const costCenter = CostCenter.fromDto(dto);
 
+      expect(costCenter).toBeInstanceOf(CostCenter);
       expect(costCenter.id).toBe("cc-1");
       expect(costCenter.libraryId).toBe("lib-1");
       expect(costCenter.name).toBe("Center A");
@@ -19,7 +20,7 @@ describe("CostCenter", () => {
   });
 
   describe("removeCostCenterFromCostKey", () => {
-    it("should remove cost center from cost key", () => {
+    it("should return the base segment when key contains a cost center token separated by @", () => {
       const key = "BASE@cc-1";
 
       const result = CostCenter.removeCostCenterFromCostKey(key);
@@ -27,8 +28,16 @@ describe("CostCenter", () => {
       expect(result).toBe("BASE");
     });
 
-    it("should return full key when cost center token is missing", () => {
+    it("should return full key when no cost center token is present", () => {
       const key = "BASE";
+
+      const result = CostCenter.removeCostCenterFromCostKey(key);
+
+      expect(result).toBe("BASE");
+    });
+
+    it("should return only the first segment when key contains multiple @ separators", () => {
+      const key = "BASE@cc-1@extra";
 
       const result = CostCenter.removeCostCenterFromCostKey(key);
 

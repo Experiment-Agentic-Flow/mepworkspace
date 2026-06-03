@@ -32,6 +32,13 @@ function createMockPagingResponse(
 }
 
 describe('PaginatedRequestHandler', () => {
+  let consoleErrorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+  });
+
   describe('fetchAllPages', () => {
     it('should return empty array when first page has no items', (done) => {
       const emptyPage = createMockPagingResponse([], 0);
@@ -55,7 +62,7 @@ describe('PaginatedRequestHandler', () => {
       });
     });
 
-    it('should return items from first page when all items fit (totalElements <= initialPageSize)', (done) => {
+    it('should return items from first page when all items fit in initial page size', (done) => {
       const items = generateMockItems(5);
       const singlePage = createMockPagingResponse(items, items.length);
       const fetchPage = jest.fn().mockReturnValue(of(singlePage));
@@ -68,7 +75,7 @@ describe('PaginatedRequestHandler', () => {
       });
     });
 
-    it('should fetch single bulk page when items exceed initial but fit in one bulk page', (done) => {
+    it('should fetch single bulk page when items exceed initial page size but fit in one bulk page', (done) => {
       const totalItems = 50;
       const items = generateMockItems(totalItems);
 
@@ -88,7 +95,7 @@ describe('PaginatedRequestHandler', () => {
       });
     });
 
-    it('should handle empty items when fetching single bulk page (totalPages <= 1)', (done) => {
+    it('should return empty array when single bulk page response has no items', (done) => {
       const totalItems = 50;
 
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
@@ -107,7 +114,7 @@ describe('PaginatedRequestHandler', () => {
       });
     });
 
-    it('should handle undefined items when fetching single bulk page (totalPages <= 1)', (done) => {
+    it('should return empty array when single bulk page response has undefined items', (done) => {
       const totalItems = 50;
 
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
@@ -127,7 +134,7 @@ describe('PaginatedRequestHandler', () => {
       });
     });
 
-    it('should fetch multiple pages concurrently when items require pagination', (done) => {
+    it('should fetch multiple pages concurrently when total items require multiple bulk pages', (done) => {
       const totalItems = 1200;
       const pageSize = 500;
       const totalPages = 3; // 1200 / 500 = 3 (ceiling)
@@ -135,17 +142,17 @@ describe('PaginatedRequestHandler', () => {
       const firstPage = createMockPagingResponse(generateMockItems(10, 'initial-'), totalItems, 10);
 
       const fetchPage = jest.fn().mockImplementation(
-        (pageNumber: number, pageSize: number) => {
-          if (pageNumber === 1 && pageSize === 10) {
+        (pageNumber: number, reqPageSize: number) => {
+          if (pageNumber === 1 && reqPageSize === 10) {
             return of(firstPage);
           }
           const itemsInPage = pageNumber === totalPages
-            ? totalItems - (pageSize * (totalPages - 1))
-            : pageSize;
+            ? totalItems - (reqPageSize * (totalPages - 1))
+            : reqPageSize;
           return of(createMockPagingResponse(
             generateMockItems(itemsInPage, `page${pageNumber}-`),
             totalItems,
-            pageSize
+            reqPageSize
           ));
         }
       );
@@ -157,6 +164,10 @@ describe('PaginatedRequestHandler', () => {
         expect(result.length).toBe(totalItems);
         // Should have called: 1 initial + 3 bulk pages
         expect(fetchPage).toHaveBeenCalledTimes(4);
+        expect(fetchPage).toHaveBeenCalledWith(1, 10);
+        expect(fetchPage).toHaveBeenCalledWith(1, 500);
+        expect(fetchPage).toHaveBeenCalledWith(2, 500);
+        expect(fetchPage).toHaveBeenCalledWith(3, 500);
         // Verify items from different pages are present
         expect(result.some(item => item.id.startsWith('page1-'))).toBe(true);
         expect(result.some(item => item.id.startsWith('page2-'))).toBe(true);
@@ -165,14 +176,14 @@ describe('PaginatedRequestHandler', () => {
       });
     });
 
-    it('should handle page fetch errors gracefully and continue with other pages', (done) => {
+    it('should continue fetching other pages and log error when one page fetch fails', (done) => {
       const totalItems = 1000;
       const pageSize = 500;
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
 
       const fetchPage = jest.fn().mockImplementation(
-        (pageNumber: number, pageSize: number) => {
-          if (pageNumber === 1 && pageSize === 10) {
+        (pageNumber: number, reqPageSize: number) => {
+          if (pageNumber === 1 && reqPageSize === 10) {
             return of(firstPage);
           }
           // Simulate error on page 2
@@ -180,41 +191,44 @@ describe('PaginatedRequestHandler', () => {
             return throwError(() => new Error('Network error'));
           }
           return of(createMockPagingResponse(
-            generateMockItems(pageSize, `page${pageNumber}-`),
+            generateMockItems(reqPageSize, `page${pageNumber}-`),
             totalItems,
-            pageSize
+            reqPageSize
           ));
         }
       );
-
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
       PaginatedRequestHandler.fetchAllPages<TestItem>({ fetchPage }).subscribe(result => {
         // Should return items from successful page 1 only (page 2 failed)
         expect(result.length).toBe(pageSize);
         expect(result.every(item => item.id.startsWith('page1-'))).toBe(true);
         expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to fetch page 2:', expect.any(Error));
+        expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+        expect(fetchPage).toHaveBeenCalledTimes(3); // 1 initial + 2 bulk pages
+        expect(fetchPage).toHaveBeenCalledWith(1, 10);
+        expect(fetchPage).toHaveBeenCalledWith(1, 500);
+        expect(fetchPage).toHaveBeenCalledWith(2, 500);
         done();
       });
     });
 
-    it('should handle empty items array in page response', (done) => {
+    it('should return items from successful pages when one page returns empty array', (done) => {
       const totalItems = 1000;
       const pageSize = 500;
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
 
       const fetchPage = jest.fn().mockImplementation(
-        (pageNumber: number, pageSize: number) => {
-          if (pageNumber === 1 && pageSize === 10) {
+        (pageNumber: number, reqPageSize: number) => {
+          if (pageNumber === 1 && reqPageSize === 10) {
             return of(firstPage);
           }
           if (pageNumber === 2) {
-            return of(createMockPagingResponse([], totalItems, pageSize));
+            return of(createMockPagingResponse([], totalItems, reqPageSize));
           }
           return of(createMockPagingResponse(
-            generateMockItems(pageSize, `page${pageNumber}-`),
+            generateMockItems(reqPageSize, `page${pageNumber}-`),
             totalItems,
-            pageSize
+            reqPageSize
           ));
         }
       );
@@ -223,29 +237,33 @@ describe('PaginatedRequestHandler', () => {
         // Should get items from page 1 only (page 2 empty)
         expect(result.length).toBe(pageSize);
         expect(result.every(item => item.id.startsWith('page1-'))).toBe(true);
+        expect(fetchPage).toHaveBeenCalledTimes(3); // 1 initial + 2 bulk pages
+        expect(fetchPage).toHaveBeenCalledWith(1, 10);
+        expect(fetchPage).toHaveBeenCalledWith(1, 500);
+        expect(fetchPage).toHaveBeenCalledWith(2, 500);
         done();
       });
     });
 
-    it('should handle response with undefined items property', (done) => {
+    it('should return items from successful pages when one page returns undefined items', (done) => {
       const totalItems = 515;
       const pageSize = 500;
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
 
       const fetchPage = jest.fn().mockImplementation(
-        (pageNumber: number, pageSize: number) => {
-          if (pageNumber === 1 && pageSize === 10) {
+        (pageNumber: number, reqPageSize: number) => {
+          if (pageNumber === 1 && reqPageSize === 10) {
             return of(firstPage);
           }
           if (pageNumber === 2) {
-            const response = createMockPagingResponse([], totalItems, pageSize);
+            const response = createMockPagingResponse([], totalItems, reqPageSize);
             response.items = undefined;
             return of(response);
           }
           return of(createMockPagingResponse(
-            generateMockItems(pageSize, `page${pageNumber}-`),
+            generateMockItems(reqPageSize, `page${pageNumber}-`),
             totalItems,
-            pageSize
+            reqPageSize
           ));
         }
       );
@@ -254,13 +272,17 @@ describe('PaginatedRequestHandler', () => {
         // Should get items from page 1 only (page 2 has undefined items)
         expect(result.length).toBe(pageSize);
         expect(result.every(item => item.id.startsWith('page1-'))).toBe(true);
+        expect(fetchPage).toHaveBeenCalledTimes(3); // 1 initial + 2 bulk pages
+        expect(fetchPage).toHaveBeenCalledWith(1, 10);
+        expect(fetchPage).toHaveBeenCalledWith(1, 500);
+        expect(fetchPage).toHaveBeenCalledWith(2, 500);
         done();
       });
     });
 
-    it('should respect custom initialPageSize', (done) => {
-      const items = generateMockItems(25);
-      const firstPage = createMockPagingResponse(items.slice(0, 20), items.length, 20);
+    it('should use custom initialPageSize when provided', (done) => {
+      const items = generateMockItems(20);
+      const firstPage = createMockPagingResponse(items, items.length, 20);
       const fetchPage = jest.fn().mockReturnValue(of(firstPage));
 
       PaginatedRequestHandler.fetchAllPages<TestItem>({
@@ -268,11 +290,12 @@ describe('PaginatedRequestHandler', () => {
         initialPageSize: 20
       }).subscribe(result => {
         expect(fetchPage).toHaveBeenCalledWith(1, 20);
+        expect(result).toEqual(items);
         done();
       });
     });
 
-    it('should respect custom bulkPageSize', (done) => {
+    it('should use custom bulkPageSize when provided', (done) => {
       const totalItems = 100;
       const items = generateMockItems(totalItems);
 
@@ -289,36 +312,26 @@ describe('PaginatedRequestHandler', () => {
       }).subscribe(result => {
         expect(fetchPage).toHaveBeenCalledWith(1, 10);
         expect(fetchPage).toHaveBeenCalledWith(1, 100);
+        expect(result).toEqual(items);
         done();
       });
     });
 
-    it('should respect custom concurrencyLimit', (done) => {
+    it('should use custom concurrencyLimit when provided', (done) => {
       const totalItems = 1500; // 3 pages with pageSize 500
       const pageSize = 500;
       const firstPage = createMockPagingResponse(generateMockItems(10), totalItems, 10);
 
-      // Track page calls but not the initial metadata call
-      const pageCalls: number[] = [];
-      let maxConcurrentPages = 0;
-
       const fetchPage = jest.fn().mockImplementation(
         (pageNumber: number, reqPageSize: number) => {
-          // Track only bulk page requests (not the initial small request)
-          if (reqPageSize === pageSize) {
-            pageCalls.push(pageNumber);
-            // Count how many page requests are currently in flight
-            const currentConcurrent = pageCalls.filter(p => p !== 0).length;
-            maxConcurrentPages = Math.max(maxConcurrentPages, currentConcurrent);
-
-            return of(createMockPagingResponse(
-              generateMockItems(pageSize, `page${pageNumber}-`),
-              totalItems,
-              pageSize
-            ));
+          if (reqPageSize !== pageSize) {
+            return of(firstPage);
           }
-
-          return of(firstPage);
+          return of(createMockPagingResponse(
+            generateMockItems(pageSize, `page${pageNumber}-`),
+            totalItems,
+            pageSize
+          ));
         }
       );
 
@@ -327,14 +340,19 @@ describe('PaginatedRequestHandler', () => {
         concurrencyLimit: 2
       }).subscribe(result => {
         expect(result.length).toBe(totalItems);
-        // Since RxJS mergeMap processes observables as they're created,
-        // we verify the correct number of page calls were made
         expect(fetchPage).toHaveBeenCalledTimes(4); // 1 initial + 3 pages
+        expect(fetchPage).toHaveBeenCalledWith(1, 10);
+        expect(fetchPage).toHaveBeenCalledWith(1, 500);
+        expect(fetchPage).toHaveBeenCalledWith(2, 500);
+        expect(fetchPage).toHaveBeenCalledWith(3, 500);
+        expect(result.some(item => item.id.startsWith('page1-'))).toBe(true);
+        expect(result.some(item => item.id.startsWith('page2-'))).toBe(true);
+        expect(result.some(item => item.id.startsWith('page3-'))).toBe(true);
         done();
       });
     });
 
-    it('should handle all default configuration options', (done) => {
+    it('should use default configuration options when none are provided', (done) => {
       const items = generateMockItems(5);
       const page = createMockPagingResponse(items, items.length);
       const fetchPage = jest.fn().mockReturnValue(of(page));
@@ -343,6 +361,7 @@ describe('PaginatedRequestHandler', () => {
         expect(result).toEqual(items);
         // Should use defaults: initialPageSize=10, bulkPageSize=500, concurrencyLimit=5
         expect(fetchPage).toHaveBeenCalledWith(1, 10);
+        expect(fetchPage).toHaveBeenCalledTimes(1);
         done();
       });
     });

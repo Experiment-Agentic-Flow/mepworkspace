@@ -18,11 +18,12 @@
     "assignedShop": "Assigned Shop",
     "company": "Company",
     "generalContractor": "General Contractor",
+    "tags": "Tags",
     "projectManager": "Project Manager",
     "shopForeman": "Shop Foreman",
     "siteSuperintendent": "Site Superintendent",
     "searchFiltersPlaceholder": "Search filters...",
-    "undefinedOption": "(Undefined)"
+    "none": "(None)"
   },
   "toolbar": {
     "filters": "Filters",
