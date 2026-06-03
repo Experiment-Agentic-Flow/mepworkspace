@@ -33,9 +33,9 @@ describe('BidBreakdownGridColumnDefinition', () => {
   });
 
   describe('getColumns', () => {
-    it('should return all 31 columns', () => {
+    it('should return all 30 columns', () => {
       const columns = service.getColumns();
-      expect(columns).toHaveLength(31);
+      expect(columns).toHaveLength(30);
     });
 
     it('should have correct translation keys for all columns', () => {
@@ -46,7 +46,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'bidBreakdownFeature.bidBreakdownGrid.columns.total',
         'bidBreakdownFeature.bidBreakdownGrid.columns.totalQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.quantity',
-        'bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLabor',
         'bidBreakdownFeature.bidBreakdownGrid.columns.material',
         'bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborHrs',
         'bidBreakdownFeature.bidBreakdownGrid.columns.totalLabor',
@@ -124,7 +123,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
     const currencyColumns = [
       'totalCost',
       'totalPerQty',
-      'totalMaterialAndLabor',
       'materialCost',
       'totalLaborCost',
       'laborCost',
@@ -208,7 +206,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'totalCost',
         'totalPerQty',
         'quantity',
-        'totalMaterialAndLabor',
         'materialCost',
         'totalLaborHrs',
         'totalLaborCost',

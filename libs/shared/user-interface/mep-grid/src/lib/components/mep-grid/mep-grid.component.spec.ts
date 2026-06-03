@@ -3781,4 +3781,178 @@ describe('MEPGridComponent', () => {
     });
   });
 
+  describe('Container Resize Observation', () => {
+    let resizeCallback: ResizeObserverCallback;
+    let mockObserve: jest.Mock;
+    let mockDisconnect: jest.Mock;
+    const originalResizeObserver = (global as any).ResizeObserver;
+
+    beforeAll(() => {
+      mockObserve = jest.fn();
+      mockDisconnect = jest.fn();
+
+      (global as any).ResizeObserver = jest.fn((callback: ResizeObserverCallback) => {
+        resizeCallback = callback;
+        return { observe: mockObserve, disconnect: mockDisconnect, unobserve: jest.fn() };
+      });
+    });
+
+    afterAll(() => {
+      (global as any).ResizeObserver = originalResizeObserver;
+    });
+
+    beforeEach(() => {
+      mockObserve.mockClear();
+      mockDisconnect.mockClear();
+      ((global as any).ResizeObserver as jest.Mock).mockClear();
+    });
+
+    it('should create a ResizeObserver and observe the grid element on init', () => {
+      const { fixture } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      expect(global.ResizeObserver).toHaveBeenCalled();
+      expect(mockObserve).toHaveBeenCalled();
+    });
+
+    it('should add resizing class and attach focusedCellChanged and cellClick listeners when container width changes', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockReturnValue(500);
+
+      resizeCallback([] as any, {} as any);
+
+      expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(true);
+      expect(component.dxGrid.instance.on).toHaveBeenCalledWith('focusedCellChanged', expect.any(Function));
+      expect(component.dxGrid.instance.on).toHaveBeenCalledWith('cellClick', expect.any(Function));
+    });
+
+    it('should not add resizing class when width has not changed', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      const initialWidth = gridEl.offsetWidth;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockReturnValue(initialWidth);
+
+      resizeCallback([] as any, {} as any);
+
+      expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(false);
+    });
+
+    it('should not attach multiple listeners on repeated resize callbacks', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      let width = 500;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockImplementation(() => width++);
+
+      // Clear mocks from ngAfterViewInit setup
+      (component.dxGrid.instance.on as jest.Mock).mockClear();
+
+      resizeCallback([] as any, {} as any);
+      resizeCallback([] as any, {} as any);
+      resizeCallback([] as any, {} as any);
+
+      // Should only attach once since revealHandler is still pending
+      const focusedCellChangedCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
+        ([eventName]) => eventName === 'focusedCellChanged'
+      );
+      const cellClickCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
+        ([eventName]) => eventName === 'cellClick'
+      );
+      expect(focusedCellChangedCalls.length).toBe(1);
+      expect(cellClickCalls.length).toBe(1);
+    });
+
+    it('should remove resizing class and detach both listeners when focusedCellChanged fires', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockReturnValue(500);
+
+      resizeCallback([] as any, {} as any);
+
+      // Get the handler that was attached
+      const onCall = (component.dxGrid.instance.on as jest.Mock).mock.calls.find(
+        ([eventName]) => eventName === 'focusedCellChanged'
+      );
+      const revealHandler = onCall[1];
+
+      // Simulate focusedCellChanged firing
+      revealHandler();
+
+      expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(false);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('focusedCellChanged', revealHandler);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('cellClick', revealHandler);
+    });
+
+    it('should remove resizing class when cellClick fires (same cell re-clicked after resize)', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockReturnValue(500);
+
+      resizeCallback([] as any, {} as any);
+
+      // Get the resize revealHandler attached to cellClick (last registration, not the component's own onCellClick)
+      const cellClickCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
+        ([eventName]) => eventName === 'cellClick'
+      );
+      const revealHandler = cellClickCalls[cellClickCalls.length - 1][1];
+
+      // Simulate cellClick firing (user clicks the same already-focused cell)
+      revealHandler();
+
+      expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(false);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('focusedCellChanged', revealHandler);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('cellClick', revealHandler);
+    });
+
+    it('should allow re-attaching listener after previous handler has fired', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      let width = 500;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockImplementation(() => width);
+
+      // Clear mocks
+      (component.dxGrid.instance.on as jest.Mock).mockClear();
+
+      // First resize
+      width = 600;
+      resizeCallback([] as any, {} as any);
+
+      // Get and invoke reveal handler
+      const firstOnCall = (component.dxGrid.instance.on as jest.Mock).mock.calls.find(
+        ([eventName]) => eventName === 'focusedCellChanged'
+      );
+      firstOnCall[1]();
+
+      // Second resize — should attach a new listener
+      width = 700;
+      resizeCallback([] as any, {} as any);
+
+      const focusedCellChangedCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
+        ([eventName]) => eventName === 'focusedCellChanged'
+      );
+      expect(focusedCellChangedCalls.length).toBe(2);
+    });
+
+    it('should disconnect ResizeObserver on destroy', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(mockDisconnect).toHaveBeenCalled();
+    });
+  });
+
 });

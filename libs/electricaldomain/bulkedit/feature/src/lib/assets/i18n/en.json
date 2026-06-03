@@ -14,21 +14,20 @@
         "no": "No",
         "save": "Save",
         "cancel": "Cancel",
-        "loadingEditor": "Loading editor..."
+        "loadingEditor": "Loading editor...",
+        "auto": "Auto"
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
         "loadingState": "Loading protective devices...",
         "columns": {
-            "ownerName": "Owner Name",
-            "protectedComponentName": "Protected Component Name",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD",
-      "ocpdEarthFaultSelectivity": "OCPD Earth Fault Selectivity",
-      "rcdEarthFaultSelectivity": "RCD Earth Fault Selectivity",
-      "afddEarthFaultSelectivity": "AFDD Earth Fault Selectivity"
-        }
+          "ownerName": "Owner Name",
+          "protectedComponentName": "Protected Component Name",
+          "ocpd": "OCPD",
+          "rcd": "RCD",
+          "afdd": "AFDD",
+          "earthFaultSelectivity": "Earth Fault Selectivity"
+      }
     },
     "cable": {
         "emptyState": "No cables found for this project.",
@@ -73,7 +72,6 @@
         "cpc": {
             "cpc": "Cpc",
             "separate": "Separate",
-            "auto": "Auto",
             "integral": "Integral",
             "armoured": "Armoured",
             "earth": "Earth",
@@ -106,8 +104,7 @@
             "air": "Air"
         },
         "thermalInsulation": {
-            "manual": "Manual",
-            "auto": "Auto"
+            "manual": "Manual"
         },
         "designAllowance": {
           "label": "Design Allowance",
@@ -127,6 +124,36 @@
             "compliant": "Compliant",
             "nonCompliant": "Non-Compliant",
             "compliantWithWarning": "Compliant (Warning: 30 mA RCD is required)"
+        }
+    },
+    "load": {
+        "emptyState": "No loads found for this project.",
+        "loadingState": "Loading loads...",
+        "columns": {
+            "name": "Name",
+            "description": "Description",
+            "loadType": "Load Type",
+            "isDomesticLighting": "Domestic Lighting",
+            "socketUsedByInstructedOrSkilledPerson": "Socket — Instructed/Skilled Person",
+            "socketNotInDwelling": "Socket Not in Dwelling",
+            "socketUsedUnderSupervision": "Socket Under Supervision",
+            "socketIsForSpecificEquipment": "Socket for Specific Equipment",
+            "installedInLocationWhichRequiresAfdd": "Requires AFDD Location",
+            "lengthToFirstFitting": "Length to First Fitting (m)",
+            "designCurrent": "Design Current (A)",
+            "powerFactor": "Power Factor",
+            "thirdHarmonic": "Third Harmonic (%)",
+            "earthFaultValue": "Earth Fault Disconnection Limit",
+            "isDuty": "Duty / Standby",
+            "diversityFactor": "Diversity",
+            "connectionType": "Connection Type",
+            "maxCableSize": "Max Cable Size (mm²)",
+            "useGlobalVoltageDropLimit": "Use Global VD Limit",
+            "voltageDropLimitPercentage": "Voltage Drop Limit (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Duty",
+            "standby": "Standby"
         }
     }
 }

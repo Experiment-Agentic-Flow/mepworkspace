@@ -2,6 +2,8 @@ import { Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import type { FSObject } from 'trimble-connect-sdk';
 import { DEFAULT_REFERENCE_MODEL_OPACITY, ModelClassificationType } from './model-classification.models';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- prototype TC IDs must track app environment replacements
+import { environment } from 'apps/fabui-design/src/environments/environment';
 
 /** Session overrides keyed by `${projectId}:${modelId}`. */
 type OverrideKey = string;
@@ -14,10 +16,16 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
  * TC project IDs whose models are pre-classified via filename heuristics
  * so Corsa / Reference / Other sections are pre-populated for testing.
  * All other projects default every model to `'new'` (triage flow).
+ *
+ * Built dynamically from `protoTcProjectMap` so company-specific project
+ * variants (e.g. "Downtown Office Complex (Braconier)") are included
+ * without hardcoding each production TC project ID.
  */
+
 const DEMO_PROJECTS_WITH_HEURISTICS = new Set([
-  'yo3lngPShY4', // Downtown Office Complex
-  'fw1diuMv6YY', // University Science Building
+  'yo3lngPShY4', // Downtown Office Complex (staging fallback)
+  'fw1diuMv6YY', // University Science Building (staging fallback)
+  ...Object.values(environment.protoTcProjectMap ?? {}).map((e) => e.projectId),
 ]);
 
 /**

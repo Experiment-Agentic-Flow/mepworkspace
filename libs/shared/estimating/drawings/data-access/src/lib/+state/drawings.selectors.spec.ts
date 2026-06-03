@@ -938,4 +938,147 @@ describe('Drawings Selectors', () => {
       ] as Drawing[]);
     });
   });
+
+  describe('getTextSearchState()', () => {
+    it('should return the textSearch slice of state', () => {
+      // Arrange
+      const textSearch = { status: 'success' as const, drawingId: 'D1', query: 'pipe', matches: [], error: null };
+      storeState[DRAWINGS_FEATURE_KEY] = { ...storeState[DRAWINGS_FEATURE_KEY], textSearch } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getTextSearchState(storeState)).toEqual(textSearch);
+    });
+  });
+
+  describe('getTextSearchMatches()', () => {
+    it('should return the matches from textSearch state', () => {
+      // Arrange
+      const matches = [{ fileId: 'D1', boundingBox: { x: 0, y: 0, w: 10, h: 5 } }] as any[];
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        textSearch: { status: 'success', drawingId: 'D1', query: 'pipe', matches, error: null },
+      } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getTextSearchMatches(storeState)).toEqual(matches);
+    });
+  });
+
+  describe('getTextSearchStatus()', () => {
+    it('should return the status from textSearch state', () => {
+      // Arrange
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        textSearch: { status: 'loading', drawingId: null, query: 'valve', matches: [], error: null },
+      } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getTextSearchStatus(storeState)).toBe('loading');
+    });
+  });
+
+  describe('getAllDrawingsTextSearchState()', () => {
+    it('should return the allDrawingsTextSearch slice of state', () => {
+      // Arrange
+      const allDrawingsTextSearch = {
+        countStatus: 'success' as const,
+        searchStatus: 'idle' as const,
+        query: 'duct',
+        estimateId: 'E1',
+        counts: [],
+        results: [],
+        error: null,
+      };
+      storeState[DRAWINGS_FEATURE_KEY] = { ...storeState[DRAWINGS_FEATURE_KEY], allDrawingsTextSearch } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getAllDrawingsTextSearchState(storeState)).toEqual(allDrawingsTextSearch);
+    });
+  });
+
+  describe('getAllDrawingsTextSearchCountStatus()', () => {
+    it('should return the countStatus from allDrawingsTextSearch state', () => {
+      // Arrange
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        allDrawingsTextSearch: {
+          countStatus: 'success',
+          searchStatus: 'idle',
+          query: null,
+          estimateId: null,
+          counts: [],
+          results: [],
+          error: null,
+        },
+      } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getAllDrawingsTextSearchCountStatus(storeState)).toBe('success');
+    });
+  });
+
+  describe('getAllDrawingsTextSearchCounts()', () => {
+    it('should return the counts from allDrawingsTextSearch state', () => {
+      // Arrange
+      const counts = [{ fileId: 'D1', count: 3 }] as any[];
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        allDrawingsTextSearch: {
+          countStatus: 'success',
+          searchStatus: 'idle',
+          query: 'pipe',
+          estimateId: 'E1',
+          counts,
+          results: [],
+          error: null,
+        },
+      } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getAllDrawingsTextSearchCounts(storeState)).toEqual(counts);
+    });
+  });
+
+  describe('getAllDrawingsTextSearchStatus()', () => {
+    it('should return the searchStatus from allDrawingsTextSearch state', () => {
+      // Arrange
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        allDrawingsTextSearch: {
+          countStatus: 'idle',
+          searchStatus: 'failure',
+          query: 'duct',
+          estimateId: 'E1',
+          counts: [],
+          results: [],
+          error: new Error('fail'),
+        },
+      } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getAllDrawingsTextSearchStatus(storeState)).toBe('failure');
+    });
+  });
+
+  describe('getAllDrawingsTextSearchResults()', () => {
+    it('should return the results from allDrawingsTextSearch state', () => {
+      // Arrange
+      const results = [{ fileId: 'D1', boundingBoxes: [{ x: 1, y: 2, w: 10, h: 5 }] }] as any[];
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        allDrawingsTextSearch: {
+          countStatus: 'success',
+          searchStatus: 'success',
+          query: 'valve',
+          estimateId: 'E2',
+          counts: [],
+          results,
+          error: null,
+        },
+      } as DrawingsState;
+
+      // Act & Assert
+      expect(drawingsQuery.getAllDrawingsTextSearchResults(storeState)).toEqual(results);
+    });
+  });
 });

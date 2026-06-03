@@ -33,36 +33,36 @@ describe('TakeoffServiceEstimateItem', () => {
   });
 
   describe('getEstimateItem', () => {
-    it('should reassign isNormalItem as true if the assembly header and member ids are defined', () => {
-      let ei: EstimateItem;
-      let estItem = new EstimateItem("EstimateId", 'EstItemId');
+    it('should return a new EstimateItem with isNormalItem true when assembly header id and member id are both defined', () => {
+      const estItem = new EstimateItem("EstimateId", 'EstItemId');
       estItem.assemblyHeaderId = '124';
       estItem.assemblyMemberId = '977';
 
-      ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
+      const ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
 
-      expect(ei.id).toBe(estItem.id);
-      expect(ei.isNormalItem).toBeTruthy();
+      expect(ei).not.toBe(estItem);
+      expect(ei.id).toBe('EstItemId');
+      expect(ei.estimateId).toBe('EstimateId');
+      expect(ei.isNormalItem).toBe(true);
     });
 
-    it('should reassign isNormalItem as false if the assembly header have id and member is not have id', () => {
-      let ei: EstimateItem;
-      let estItem = new EstimateItem("EstimateId", 'EstItemId');
+    it('should return a new EstimateItem with isNormalItem false when assembly header id is set but member id is empty', () => {
+      const estItem = new EstimateItem("EstimateId", 'EstItemId');
       estItem.assemblyHeaderId = '124';
       estItem.assemblyMemberId = '';
 
-      ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
+      const ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
 
-      expect(ei.id).toBe(estItem.id);
-      expect(ei.isNormalItem).toBeFalsy();
+      expect(ei).not.toBe(estItem);
+      expect(ei.id).toBe('EstItemId');
+      expect(ei.estimateId).toBe('EstimateId');
+      expect(ei.isNormalItem).toBe(false);
     });
   });
 
   describe('totalizeCosts', () => {
-    it('should totalizeCosts', () => {
-      let estItem = new EstimateItem("EstimateId", 'EstItemId');
-      estItem.assemblyHeaderId = '124';
-      estItem.assemblyMemberId = '';
+    it('should not modify total or totalUnitCost when no costs are defined', () => {
+      const estItem = new EstimateItem("EstimateId", 'EstItemId');
       estItem.takeoffQuantity = 10;
       estItem.takeoffQuantityAdjusted = 10;
       estItem.takeoffQuantityMultiplier = 1;
@@ -71,20 +71,33 @@ describe('TakeoffServiceEstimateItem', () => {
 
       TakeoffServiceEstimateItem.totalizeCosts(estItem, false);
       TakeoffServiceEstimateItem.totalizeCosts(estItem, true);
-      expect(estItem.total).toBe(0);
 
-      let cost = new CostItem("EstimateId", "ci_id");
+      expect(estItem.total).toBe(0);
+      expect(estItem.totalUnitCost).toBe(0);
+    });
+
+    it('should accumulate total and totalUnitCost from non-empty cost items when checkConsistency is true', () => {
+      const estItem = new EstimateItem("EstimateId", 'EstItemId');
+      estItem.assemblyHeaderId = '124';
+      estItem.assemblyMemberId = '';
+      estItem.takeoffQuantity = 10;
+      estItem.takeoffQuantityAdjusted = 10;
+      estItem.takeoffQuantityMultiplier = 1;
+      estItem.total = 0;
+      estItem.totalUnitCost = 0;
+
+      const cost = new CostItem("EstimateId", "ci_id");
       cost.costCategory = 'labor';
       cost.unitCost = 10;
       cost.unitCostAdjusted = 10;
       cost.total = 100;
       cost.totalAdjusted = 100;
 
-      estItem.costs = {};
-      estItem.costs["Labor"] = cost;
+      estItem.costs = { "Labor": cost };
       TakeoffServiceEstimateItem.totalizeCosts(estItem, true);
-      expect(estItem.total).toBe(100);
 
+      expect(estItem.total).toBe(100);
+      expect(estItem.totalUnitCost).toBe(10);
     });
   });
 });

@@ -4,7 +4,9 @@ import { SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
+import { ModifyCellsCellData } from './modify-cells-cell-data';
+import { ModifyCellsConfirmResult } from './modify-cells-confirm-result';
+import { ModifyCellsOperation, ModifyCellsState } from './modify-cells-state';
 import { ModifyCellsUtils } from './modify-cells-utils';
 
 import { FormsModule } from '@angular/forms';

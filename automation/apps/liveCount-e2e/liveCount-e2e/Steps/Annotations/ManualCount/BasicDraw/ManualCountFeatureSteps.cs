@@ -522,7 +522,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator deletes a point and verifies the updated total count")]
     public void ThenTheEstimatorDeletesAPointAndVerifiesTheUpdatedTotalCount()
     {
-      PointCoords[] pointSelectCoords = { new(105, 85) };
+      PointCoords[] pointSelectCoords = { new(100, 100) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 200, "delete");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
@@ -534,7 +534,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     public void ThenTheEstimatorMovesAPointAndVerifiesItsPlacement()
     {
       RectangleCoords startEndMoveCoords = new(85, 85, 200, 200);
-      PointCoords[] pointSelectCoords = { new(105, 85) };
+      PointCoords[] pointSelectCoords = { new(100, 100) };
       PointCoords[] deSelectCoords = { new(300, 300) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
@@ -549,7 +549,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     public void WhenTheEstimatorEnablesPolarModeAndDrawsAFivePointManualCountAnnotation()
     {
       PointCoords[] fivePointDrawCoordsPolar = { new(85, 85), new(100, 100), new(150, 100), new(200, 100), new(250, 100) };
-      PointCoords[] lastManualCountPoint = { new(250, 85) };
+      PointCoords[] lastManualCountPoint = { new(250, 100) };
       PointCoords[] deSelectCoords = { new(300, 300) };
 
       _expectedStyleData = _defaultStyleData;

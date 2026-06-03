@@ -19,12 +19,13 @@ import { TextOverflowDirective } from '../../directives/text-overflow.directive'
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { race, take } from 'rxjs';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
-  imports: [DxDataGridModule, DxTooltipModule, SampleValuesOverflowDirective, TextOverflowDirective, SharedUserInterfaceMepSpinnerModule],
+  imports: [DxDataGridModule, DxTooltipModule, SampleValuesOverflowDirective, TextOverflowDirective],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -34,6 +35,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private fileId: string | null = null;
 
@@ -63,9 +65,17 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   });
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
     this.registry.register(this);
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? null;
     this.fileProcessingFacade.getCalculations(this.fileId);
+
+    race(
+      this.fileProcessingFacade.getCalculationsSuccess$,
+      this.fileProcessingFacade.getCalculationsFailure$
+    )
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.stepLoadingService.markLoaded());
 
     this.fileProcessingFacade.confirmCalculationsSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.isSaving.set(false);
@@ -78,6 +88,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
     this.registry.clear();
   }
 }

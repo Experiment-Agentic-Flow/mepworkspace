@@ -3,7 +3,8 @@ import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ImportOptions, ImportPopupComponent } from './import-popup.component';
+import { ImportOptions } from './import-options';
+import { ImportPopupComponent } from './import-popup.component';
 import { HttpClientModule } from '@angular/common/http';
 import { KeyboardEventKey } from '../common/keyboard';
 import { UiCommonModule } from '../../ui-common.module';
@@ -37,6 +38,7 @@ describe(ImportPopupComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ImportPopupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -49,8 +51,8 @@ describe(ImportPopupComponent.name, () => {
   });
 
   describe('onOk', () => {
-    it('should not show warning when mandatory fields are satisfied', () => {
-      //const spy = jest.spyOn(component.close, 'emit');
+    it('should emit importOptions and hide warning when all mandatory fields are mapped', () => {
+      const closeSpy = jest.spyOn(component.close, 'emit');
       const id = component.id + "-okButton";
       const button = fixture.nativeElement.querySelector("#" + id);
 
@@ -63,27 +65,29 @@ describe(ImportPopupComponent.name, () => {
       component.importOptions = ops;
       fixture.detectChanges();
       button.click();
-      expect(component.showWarningMessage).toBeFalsy();
-      // fixture.detectChanges();
-      // expect(spy).toHaveBeenCalled();
+      expect(component.showWarningMessage).toBe(false);
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+      expect(closeSpy).toHaveBeenCalledWith(ops);
     });
   });
 
   describe('onCancel', () => {
-    it('should emit undefined on cancel', () => { // COVERAGE_ONLY
-      //const spy = jest.spyOn(component.close, 'emit');
+    it('should emit undefined and not emit importOptions when cancel button is clicked', () => {
+      const closeSpy = jest.spyOn(component.close, 'emit');
       const id = component.id + "-cancelButton";
       const button = fixture.nativeElement.querySelector("#" + id);
       button.click();
-      // fixture.detectChanges();
-      // expect(spy).toHaveBeenCalled();
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+      expect(closeSpy).toHaveBeenCalledWith(undefined);
     });
   });
 
   describe('clickHasColumnHeadings', () => {
-    it('should toggle hasColumnHeadings when clicked', () => {
+    it('should set hasColumnHeadings to true when checkbox is clicked when it was initially false', () => {
       const id = component.id + "-has-column-headings"
       const checkbox = fixture.nativeElement.querySelector("#" + id) as HTMLInputElement;
+      expect(component.importOptions.hasColumnHeadings).toBe(false);
+      expect(checkbox.checked).toBe(false);
       checkbox.click();
       fixture.detectChanges();
       expect(checkbox.checked).toBe(true);
@@ -107,16 +111,19 @@ describe(ImportPopupComponent.name, () => {
       fixture.detectChanges();
       expect(checkbox.checked).toBe(true);
       expect(component.importOptions.hasColumnHeadings).toBe(true);
+      expect(component.importOptions.columnHeadings).toEqual(["Code", "Descrip", "Unit"]);
 
       checkbox.click();
       fixture.detectChanges();
       expect(checkbox.checked).toBe(false);
       expect(component.importOptions.hasColumnHeadings).toBe(false);
+      expect(component.importOptions.columnHeadings).toEqual(["", "", ""]);
 
       checkbox.click();
       fixture.detectChanges();
       expect(checkbox.checked).toBe(true);
       expect(component.importOptions.hasColumnHeadings).toBe(true);
+      expect(component.importOptions.columnHeadings).toEqual(["Code", "Descrip", "Unit"]);
     });
 
     it('should handle comma-separated data', () => {
@@ -134,21 +141,25 @@ describe(ImportPopupComponent.name, () => {
       fixture.detectChanges();
       expect(checkbox.checked).toBe(true);
       expect(component.importOptions.hasColumnHeadings).toBe(true);
+      expect(component.importOptions.columnHeadings).toEqual(["Code", "Descrip", "Unit"]);
 
       checkbox.click();
       fixture.detectChanges();
       expect(checkbox.checked).toBe(false);
       expect(component.importOptions.hasColumnHeadings).toBe(false);
+      expect(component.importOptions.columnHeadings).toEqual(["", "", ""]);
 
       checkbox.click();
       fixture.detectChanges();
       expect(checkbox.checked).toBe(true);
       expect(component.importOptions.hasColumnHeadings).toBe(true);
+      expect(component.importOptions.columnHeadings).toEqual(["Code", "Descrip", "Unit"]);
     });
   });
 
   describe('onKeyDown', () => {
-    it('should trigger missing mandatory fields on Enter', () => {
+    it('should show warning with missing mandatory field names and not emit close when Enter is pressed with unmapped mandatory fields', () => {
+      const closeSpy = jest.spyOn(component.close, 'emit');
       const ops = new ImportOptions(["code"]);
       ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
       ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
@@ -162,6 +173,9 @@ describe(ImportPopupComponent.name, () => {
       const event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
       dialog.dispatchEvent(event);
       expect(component.getMissingMandatoryFields().length).toBe(1);
+      expect(component.showWarningMessage).toBe(true);
+      expect(component.warningMessageArgs.fieldNames).toBe("Code");
+      expect(closeSpy).not.toHaveBeenCalled();
     });
 
     it('Escape key should cancel (no assertions)', () => { // COVERAGE_ONLY

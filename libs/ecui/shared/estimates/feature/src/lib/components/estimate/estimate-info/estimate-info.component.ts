@@ -4,11 +4,11 @@ import { Subject } from 'rxjs';
 import { takeUntil } from "rxjs/operators";
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { EstimateValidator } from '../../create/create-estimate.component';
+import { EstimateValidator } from '../../create/estimate-validator';
 import { KeyboardEventKey, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
-import { Estimate } from "../../../data/Estimate";
+import { Estimate } from "../../../data/estimate";
 import { EstimateInfoData } from "./estimate-info-data";
 
 @Component({

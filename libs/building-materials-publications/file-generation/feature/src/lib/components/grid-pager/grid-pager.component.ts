@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
+  effect,
   input,
   linkedSignal,
 } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-grid-pager',
@@ -17,10 +19,14 @@ import {
 export class GridPagerComponent<T = unknown> {
   readonly items = input<T[]>([]);
   readonly pageSizeOptions = input<number[]>([10, 25, 50, 100]);
+  readonly grid = input<DxDataGridComponent | null>(null);
 
-  readonly currentPage = linkedSignal(() => {
-    this.items();
-    return 1;
+  readonly currentPage = linkedSignal<T[], number>({
+    source: this.items,
+    computation: (items, previous) => {
+      const totalPages = Math.ceil(items.length / this.pageSize()) || 1;
+      return Math.min(previous?.value ?? 1, totalPages);
+    },
   });
 
   readonly pageSize = linkedSignal<number[], number>({
@@ -44,10 +50,29 @@ export class GridPagerComponent<T = unknown> {
     this.pageSizeOptions().map((size) => ({ label: String(size), value: String(size) }))
   );
 
-  readonly pagedItems = computed(() => {
-    const start = (this.currentPage() - 1) * this.pageSize();
-    return this.items().slice(start, start + this.pageSize());
-  });
+  constructor() {
+    effect((onCleanup) => {
+      const gridInstance = this.grid()?.instance;
+      if (!gridInstance) {
+        return;
+      }
+
+      const onOptionChanged = (e: { fullName: string }) => {
+        const isSort = e.fullName.includes('.sortOrder') || e.fullName.includes('.sortIndex');
+        const isPageIndex = e.fullName === 'paging.pageIndex';
+
+        if (isSort || isPageIndex) {
+          const expected = this.currentPage() - 1;
+          if (gridInstance.pageIndex() !== expected) {
+            gridInstance.pageIndex(expected);
+          }
+        }
+      };
+
+      gridInstance.on('optionChanged', onOptionChanged);
+      onCleanup(() => gridInstance.off('optionChanged', onOptionChanged));
+    });
+  }
 
   protected onPageChange(event: Event): void {
     const newPage = (event as CustomEvent<{ newPage: number }>).detail.newPage;

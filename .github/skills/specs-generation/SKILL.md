@@ -27,7 +27,7 @@ This skill consolidates all sections for Specs generation. Use these sections as
 - Acceptance criteria are testable and linked to FRs
 - Technical Context included or referenced
 - Security section completed with at least one threat and mitigation
-- Filename follows `SPEC-{JIRA_KEY}-Plan.md`
+- Filename follows `SPEC-{JIRA_KEY}.md`
 
 ---
 
