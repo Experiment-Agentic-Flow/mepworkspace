@@ -1,7 +1,7 @@
-import { DocumentType } from '../enums/document-type.enum';
+import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
 
 export const DocumentTypeHeaderFilter = [
-  { text: 'Invoices', value: DocumentType.Invoices },
-  { text: 'POs', value: DocumentType.PurchaseOrders },
-  { text: 'Quotes', value: DocumentType.Quotes },
+  { text: 'Invoices', value: DocumentType.Invoice },
+  { text: 'POs', value: DocumentType.PurchaseOrder },
+  { text: 'Quotes', value: DocumentType.Quote },
 ];
