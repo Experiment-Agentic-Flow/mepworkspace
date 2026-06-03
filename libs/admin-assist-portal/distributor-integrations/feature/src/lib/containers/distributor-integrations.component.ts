@@ -1,4 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { DistributorOnboardingFacade, Integration } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { StateService } from '../application-services/state.service';
+import { ToastMessageConfig } from 'apps/admin-assist-portal/src/app/models/shared/toast-message-config.model';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -7,7 +11,29 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class DistributorIntegrationsComponent implements OnInit {
-  constructor() {}
+  integrations: Array<Integration> = [];
 
-  ngOnInit() { }
+  constructor(
+    private stateService: StateService,
+    private distributorOnboardingFacade: DistributorOnboardingFacade
+  ) {}
+
+  ngOnInit() {
+    this.loadIntegrations();
+  }
+
+  private loadIntegrations() {
+    this.stateService.showSpinner();
+    this.distributorOnboardingFacade.getIntegrations();
+
+    this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
+      this.stateService.hideSpinner();
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations!', 'error'));
+    });
+
+    this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
+      this.stateService.hideSpinner();
+      this.integrations = integrations;
+    });
+  }
 }

@@ -1,5 +1,5 @@
-<div class="page-container" *transloco="let t; read: 'distributorIntegrations'">
-  <div class="header-container">
+<div *ngIf="integrations && integrations.length > 0" class="page-container">
+  <div class="header-container" *transloco="let t; read: 'distributorIntegrations'">
     <div class="flex-column">
       <span id="title" class="title">{{ t('title') }}</span>
       <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
