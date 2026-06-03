@@ -7,7 +7,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../livecount-graphical-flags';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -18,7 +17,7 @@ import { FeatureFlags } from '../../../../../livecount-graphical-flags';
 export class LiveCountGraphicalTakeoffComponent implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  isSpinnerVisible: boolean;
+  isSpinnerVisible = false;
 
   constructor(
     private annotationsApi: AnnotationsApi,
