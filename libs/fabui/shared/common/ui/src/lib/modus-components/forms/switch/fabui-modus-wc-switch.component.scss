@@ -1,0 +1,43 @@
+// SCSS overrides for FabuiModusWcSwitch
+//
+// Use ::ng-deep to override inner modus-wc-switch styles when needed.
+// Example:
+//
+// :host {
+//   ::ng-deep modus-wc-switch .modus-wc-switch {
+//     // custom styles
+//   }
+// }
+
+// When customLabel is used, the native label slot is empty and the host renders
+// our Angular label wrapper inline beside the control.
+:host {
+  .fabui-control-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    // Hide the native empty label element to avoid a phantom click target
+    ::ng-deep label:empty {
+      display: none;
+    }
+  }
+
+  // Ensure the custom label has no bottom margin when rendered inline
+  .fabui-control-row fabui-modus-wc-label {
+    margin-bottom: 0;
+    ::ng-deep .modus-wc-input-label {
+      margin-bottom: 0;
+      white-space: normal;
+    }
+  }
+}
+//
+// Inner selectors:
+//   modus-wc-switch .modus-wc-switch           — The toggle track element
+//   modus-wc-switch .modus-wc-switch-label     — The label text
+//   modus-wc-switch input[type="checkbox"]     — The underlying checkbox
+//
+// Modus design tokens (CSS custom properties):
+//   --modus-wc-color-primary   — Toggle track fill when checked
+//   --modus-wc-color-neutral   — Toggle track fill when unchecked

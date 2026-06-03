@@ -11,12 +11,17 @@
       "questionMarkTooltipMessage": "Les propriétés sont affichées sous forme de colonnes dans votre métré. Il est recommandé de n'activer que les propriétés nécessaires pour réduire la charge du serveur et améliorer les performances.",
       "hideColumn": "Masquer la colonne",
       "summationTooltip": "Basé sur la quantité",
+      "customPropertyTooltip": "Propriété personnalisée",
       "filterResultsHeader": "Filtrer les résultats",
       "searchPlaceholder": "Rechercher",
       "noItemsToDisplay": "Il n'y a pas d'éléments à afficher. Effacer les filtres.",
       "models": "Modèles",
       "all": "Tous",
-      "selectAll": "Sélectionner tout"
+      "selectAll": "Sélectionner tout",
+      "dropdownOptions": {
+        "manageProperties": "Gérer les propriétés et colonnes",
+        "mergeProperties": "Fusionner les propriétés"
+      }
     },
     "inlineCustomProperty": {
       "propertyName": "Nom de la propriété",

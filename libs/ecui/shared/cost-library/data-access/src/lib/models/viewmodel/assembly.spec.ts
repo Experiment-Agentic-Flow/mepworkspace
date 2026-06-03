@@ -1,4 +1,5 @@
 import { AssemblyDto } from "../assembly";
+import { AssemblyMemberDto } from "../assembly-member";
 import { Assembly } from "./assembly";
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from "./assembly-member";
@@ -8,63 +9,172 @@ describe('Assembly', () => {
   let subject: Assembly;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     subject = new Assembly();
   });
 
   describe('loadFromDto', () => {
-    it('should loadFromDto', () => {
-      let dto = new AssemblyDto();
+    it('should map all scalar properties from dto when dto has values', () => {
+      const dto = new AssemblyDto();
       dto.id = "1";
+      dto.libraryId = "lib1";
+      dto.code = "CODE1";
+      dto.description = "Test Assembly";
+      dto.unit = "EA";
+      dto.note = "Some note";
+      dto.imageId = "img1";
+      dto.imageName = "image.png";
       dto.workBreakDownIds = {};
 
       subject.loadFromDto(dto, [], []);
-      expect(subject.id).toBe("1");
-      expect(subject.members.length).toBe(0);
 
-      let wbsItem = new WbsItem();
+      expect(subject.id).toBe("1");
+      expect(subject.libraryId).toBe("lib1");
+      expect(subject.code).toBe("CODE1");
+      expect(subject.description).toBe("Test Assembly");
+      expect(subject.unit).toBe("EA");
+      expect(subject.note).toBe("Some note");
+      expect(subject.imageId).toBe("img1");
+      expect(subject.imageName).toBe("image.png");
+      expect(subject.members.length).toBe(0);
+    });
+
+    it('should map wbs items by type code when workBreakDownIds and systemWbsItems are provided', () => {
+      const dto = new AssemblyDto();
+      dto.id = "1";
+      const wbsItem = new WbsItem();
       wbsItem.id = "123";
       dto.workBreakDownIds = { wbsTypeCode: wbsItem.id };
-      subject.loadFromDto(dto, [wbsItem], [ {id: "1", description: "desc1", code: "code1"}]);
 
-      expect(Object.keys(dto.workBreakDownIds).length).toBe(Object.keys(subject.wbsItemsByCode).length);
+      subject.loadFromDto(dto, [wbsItem], [{ id: "1", description: "desc1", code: "code1" }]);
+
+      expect(Object.keys(subject.wbsItemsByCode).length).toBe(1);
+      expect(subject.wbsItemsByCode['wbsTypeCode']).toBe(wbsItem);
+    });
+
+    it('should map members from dto when members array is provided', () => {
+      const dto = new AssemblyDto();
+      dto.id = "1";
+      dto.workBreakDownIds = {};
+      const memberDto = new AssemblyMemberDto();
+      memberDto.id = "m1";
+      dto.members = [memberDto];
+
+      subject.loadFromDto(dto, [], []);
+
+      expect(subject.members.length).toBe(1);
+      expect(subject.members[0].id).toBe("m1");
     });
   });
 
   describe('toDto', () => {
-    it('should toDto', () => {
+    it('should map all scalar properties to dto when assembly has values', () => {
       subject.id = "1";
-      let dto = subject.toDto();
+      subject.libraryId = "lib1";
+      subject.code = "CODE1";
+      subject.description = "Test Assembly";
+      subject.unit = "EA";
+      subject.note = "Some note";
+      subject.imageId = "img1";
+      subject.imageName = "image.png";
+
+      const dto = subject.toDto();
+
       expect(dto.id).toBe("1");
-      expect(Object.keys(dto.workBreakDownIds).length).toBe(Object.keys(subject.wbsItemsByCode).length);
+      expect(dto.libraryId).toBe("lib1");
+      expect(dto.code).toBe("CODE1");
+      expect(dto.description).toBe("Test Assembly");
+      expect(dto.unit).toBe("EA");
+      expect(dto.note).toBe("Some note");
+      expect(dto.imageId).toBe("img1");
+      expect(dto.imageName).toBe("image.png");
+      expect(dto.members.length).toBe(0);
+    });
+
+    it('should map wbsItemsByCode to workBreakDownIds when wbsItemsByCode is populated', () => {
+      subject.id = "1";
+      const wbsItem = new WbsItem();
+      wbsItem.id = "wbs123";
+      subject.wbsItemsByCode = { CSI: wbsItem };
+
+      const dto = subject.toDto();
+
+      expect(Object.keys(dto.workBreakDownIds).length).toBe(1);
+      expect(dto.workBreakDownIds['CSI']).toBe("wbs123");
     });
   });
 
   describe('loadAssemblyFormulaIntoDto', () => {
-    it('should loadAssemblyFormulaIntoDto', () => {
-      let dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[]};
+    it('should map all assembly formula properties to dto when assembly has values', () => {
+      const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
 
       subject.id = "1";
+      subject.description = "Assembly Desc";
+      subject.formulaDefinition = "  x + y  ";
+      subject.unit = "LF";
+      subject.variables = [{ name: "x", unit: "EA" }] as any;
+
       Assembly.loadAssemblyFormulaIntoDto(subject, dto);
 
-      expect(dto.id).toBe(subject.id);
+      expect(dto.id).toBe("1");
+      expect(dto.name).toBe("Assembly Desc");
+      expect(dto.formulaDefinition).toBe("x + y");
+      expect(dto.unit).toBe("LF");
+      expect(dto.variables).toBe(subject.variables);
+    });
+
+    it('should use empty strings for name, formulaDefinition, and unit when they are undefined', () => {
+      const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
+
+      subject.id = "1";
+      subject.description = undefined;
+      subject.formulaDefinition = undefined;
+      subject.unit = undefined;
+
+      Assembly.loadAssemblyFormulaIntoDto(subject, dto);
+
+      expect(dto.name).toBe("");
+      expect(dto.formulaDefinition).toBe("");
+      expect(dto.unit).toBe("");
     });
   });
 
   describe('loadAssemblyMemberFormulaIntoDto', () => {
-    it('should loadAssemblyMemberFormulaIntoDto', () => {
-      let member = new AssemblyMember();
-      let dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[]};
+    it('should map all assembly member formula properties to dto when member has values', () => {
+      const member = new AssemblyMember();
+      const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
 
       member.id = "1";
+      member.description = "Member Desc";
+      member.formulaDefinition = "  a * b  ";
+      member.unit = "LF";
+      subject.variables = [{ name: "a", unit: "EA" }] as any;
+
       Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
 
-      expect(dto.id).toBe(member.id);
+      expect(dto.id).toBe("1");
+      expect(dto.name).toBe("Member Desc");
+      expect(dto.formulaDefinition).toBe("a * b");
+      expect(dto.unit).toBe("LF");
+      expect(dto.variables).toBe(subject.variables);
+    });
+
+    it('should use assembly variables (not member variables) when populating dto variables', () => {
+      const member = new AssemblyMember();
+      const dto = {} as { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaData, unit: string, variables: { name: string, unit: string }[] };
+
+      member.id = "1";
+      subject.variables = [{ name: "assemblyVar", unit: "EA" }] as any;
+
+      Assembly.loadAssemblyMemberFormulaIntoDto(member, subject, dto);
+
+      expect(dto.variables).toBe(subject.variables);
     });
   });
 
   describe('assignWbsItemByWbsTypeCode', () => {
-    it('should assignWbsItemByWbsTypeCode/getWbsItemByWbsTypeCode/hasWbsItemByWbsTypeCode', () => {
-      let wbsItem = new WbsItem();
+    it('should assign and retrieve wbs item by code when wbs item is valid', () => {
+      const wbsItem = new WbsItem();
       wbsItem.id = "id1";
       wbsItem.name = "name1";
 
@@ -72,10 +182,22 @@ describe('Assembly', () => {
       expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(false);
 
       subject.assignWbsItemByWbsTypeCode("CSI", wbsItem);
-      let result = subject.getWbsItemByWbsTypeCode("CSI");
-      expect(result.id).toBe(wbsItem.id);
+      const result = subject.getWbsItemByWbsTypeCode("CSI");
 
+      expect(result.id).toBe(wbsItem.id);
+      expect(result.name).toBe(wbsItem.name);
       expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(true);
+    });
+
+    it('should remove wbs item when null is assigned for an existing wbs type code', () => {
+      const wbsItem = new WbsItem();
+      wbsItem.id = "id1";
+
+      subject.assignWbsItemByWbsTypeCode("CSI", wbsItem);
+      expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(true);
+
+      subject.assignWbsItemByWbsTypeCode("CSI", null);
+      expect(subject.hasWbsItemByWbsTypeCode("CSI")).toBe(false);
     });
   });
 });

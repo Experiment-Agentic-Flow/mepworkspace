@@ -30,9 +30,9 @@
       (onContentReady)="onGridContentReady()"
     >
       >
-      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
-      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
-      <dxi-column
+      <dxo-data-grid-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-data-grid-pager>
+      <dxo-data-grid-header-filter [visible]="true" height="auto"></dxo-data-grid-header-filter>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="false"
@@ -46,20 +46,9 @@
           <span class="file-name-text" [attr.id]="'file-name-' + mkc.data.id">
             {{ mkc.data.fileName }}
           </span>
-          @if (mkc.data.catalogSupplierName) {
-            <dx-tooltip
-              [target]="'#file-name-' + mkc.data.id"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
-              [hideOnOutsideClick]="false"
-            >
-              <div *dxTemplate="let data = data of 'content'">Supplier Name: {{ mkc.data.catalogSupplierName }}</div>
-            </dx-tooltip>
-          }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="false"
@@ -76,8 +65,8 @@
             <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="false"
@@ -108,8 +97,8 @@
             </div>
           </dx-tooltip>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="true"
@@ -126,8 +115,8 @@
             <span> <img [src]="mkc.data.documentType | documentTypeIcon" alt="Document Type Image" /></span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         [allowFiltering]="false"
@@ -142,11 +131,8 @@
         <div *dxTemplate="let mkc of 'action'" class="action-data-row">
           @if (mkc.data.status === uploadStatus.Completed || mkc.data.status === uploadStatus.Failed) {
             <div class="action-pair">
-              @if (mkc.data.documentType !== DocumentType.Catalog && mkc.data.status === uploadStatus.Completed) {
+              @if (mkc.data.status === uploadStatus.Completed) {
                 <ng-container [ngTemplateOutlet]="previewTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
-              }
-              @if (mkc.data.documentType === DocumentType.Catalog && mkc.data.status === uploadStatus.Completed) {
-                <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
               }
               <ng-container [ngTemplateOutlet]="deleteTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
             </div>
@@ -189,26 +175,7 @@
             <div *dxTemplate="let data = data of 'content'">Preview file</div>
           </dx-tooltip>
         </ng-template>
-        <ng-template #downloadTpl let-mkc="mkc">
-          <img
-            id="download-file-icon-{{ mkc.data.id }}"
-            class="download-img"
-            src="/assets/images/icons/download-icon.svg"
-            alt="Download File"
-            (click)="download(mkc)"
-            [class.disabled]="isDownloading"
-          />
-          <dx-tooltip
-            target="#download-file-icon-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'">Download</div>
-          </dx-tooltip>
-        </ng-template>
-      </dxi-column>
+      </dxi-data-grid-column>
     </dx-data-grid>
   </div>
   <mep-confirmation-popup

@@ -12,7 +12,7 @@
     (onShown)="onShown()"
     [wrapperAttr]="{ class: 'manage-list-dialog' }"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button id="closeManageListPopUp" type="button" class="btn close-icon-holder" (click)="onClosedPopup()">
         <i #closeIconBtn class="ticons ticons-content_close"></i>
       </button>
@@ -27,7 +27,7 @@
           <p>{{ t('closeTooltip') }}</p>
         </div>
       </dx-tooltip>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
       <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()">
@@ -94,16 +94,16 @@
         }
       </form>
     </div>
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelNewList" (click)="onClosedPopup()">
         {{ t('cancelButton') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateList" form="manageListForm" type="submit" [disabled]="isSubmitting">
         {{ isEditModeEnabled ? t('renameButton') : t('createButton') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

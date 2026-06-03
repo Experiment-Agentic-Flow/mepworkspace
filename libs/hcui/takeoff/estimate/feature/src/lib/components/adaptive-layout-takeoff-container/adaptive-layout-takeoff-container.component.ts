@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   effect,
@@ -8,14 +9,15 @@ import {
   EventEmitter,
   inject,
   input,
-  OnDestroy,
   OnInit,
   Output,
   signal,
   ViewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Subject, debounceTime } from 'rxjs';
+import { IOutputData } from 'angular-split';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -31,13 +33,14 @@ import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit
   standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit, OnDestroy {
+export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit {
   private readonly localStorageService = inject(LocalStorageService);
 
-  readonly DEFAULT_AREA_SIZE = 500;
+  readonly DEFAULT_AREA_SIZE = 500; // kept for reference; new default is DEFAULT_AUDIT_TRAIL_PERCENT
+  readonly DEFAULT_AUDIT_TRAIL_PERCENT = 65; // default audit trail share as percent (0–100)
   readonly MIN_TAKEOFF_AREA_SIZE = 113; // Minimum takeoff area size in pixels
   readonly BREADCRUMB_HEIGHT = 36; // Height of the breadcrumb component in pixels
-  readonly MIN_AUDIT_TRAIL_SIZE = 0.1; // Minimum audit trail size in pixels
+  readonly MIN_AUDIT_TRAIL_SIZE = 0.1; // Minimum audit trail size as percent (0.1%)
 
   activeContainer = input<TakeoffContainerType>();
   isPanelOpen = input<boolean>(true);
@@ -57,23 +60,29 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   ToolbarOptions = ToolbarOptions;
   private splitConfig: TakeoffContainersStorage;
   isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
-  takeoffAreaSize: number;
-  auditTrailSize: number;
+  // Percent-based split: immune to browser zoom because ratios are container-relative.
+  takeoffAreaPercent = 0;
+  auditTrailPercent = 0;
 
   get activeSearchContainer(): TakeoffContainerType {
     return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
   }
 
-  get maxAuditTrailSize(): number {
-    // Maximum size is window height minus minimum canvas size
-    return window.innerHeight - this.MIN_TAKEOFF_AREA_SIZE - this.BREADCRUMB_HEIGHT;
+  get maxAuditTrailPercent(): number {
+    const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT;
+    return Math.floor(((availableHeight - this.MIN_TAKEOFF_AREA_SIZE) / availableHeight) * 100);
   }
 
-  private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
+  private CoreTakeoffApi: CoreTakeoffApi = inject(CoreTakeoffApi);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private destroyRef = inject(DestroyRef);
   private gridRefreshService = inject(GridRefreshService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly elementRef = inject(ElementRef);
+
+  private readonly resizeSubject = new Subject<void>();
+  private static readonly RESIZE_DEBOUNCE_MS = 150;
 
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 
@@ -86,13 +95,27 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
 
   constructor() {
     this.takeoffContainersStorageKey = `takeoff-containers-user-state-${this.mepAuthenticationApi.userId()}`;
-    this.splitConfig = this.localStorageService.get(this.takeoffContainersStorageKey) || {
-      isContainerVisible: true,
-      size: this.DEFAULT_AREA_SIZE,
-    };
+    const rawConfig = this.localStorageService.get<TakeoffContainersStorage>(this.takeoffContainersStorageKey);
+    this.splitConfig = rawConfig || { isContainerVisible: true, size: this.DEFAULT_AUDIT_TRAIL_PERCENT };
 
-    // Handle window resize to adjust the split sizes
-    window.addEventListener('resize', this.handleWindowResize.bind(this));
+    // Legacy pixel value detection: sizes > 100 were stored in pixels before the percent migration.
+    if (this.splitConfig.size > 100) {
+      const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT;
+      this.splitConfig.size = Math.round((this.splitConfig.size / availableHeight) * 100);
+    }
+
+    // Debounced resize handler: only recalculate when the panel is visible.
+    this.resizeSubject
+      .pipe(
+        debounceTime(AdaptiveLayoutTakeoffContainerComponent.RESIZE_DEBOUNCE_MS),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        if (this.splitConfig.isContainerVisible) {
+          this.applyLatestSplitSize();
+        }
+        this.cdr.markForCheck();
+      });
 
     effect(() => {
       if (this.isTakeoffContainerCollapsed() === undefined) {
@@ -109,10 +132,16 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
 
   ngAfterViewInit(): void {
     this.isTakeoffContainerCollapsed.set(!this.splitConfig.isContainerVisible);
+
+    // ResizeObserver fires after layout is committed — correctly handles browser zoom
+    // (Ctrl+scroll) where window.resize can fire before the DOM has settled.
+    const resizeObserver = new ResizeObserver(() => this.resizeSubject.next());
+    resizeObserver.observe(this.elementRef.nativeElement);
+    this.destroyRef.onDestroy(() => resizeObserver.disconnect());
   }
 
   ngOnInit(): void {
-    this.coreTakeoffFacade.takeoffCreated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.CoreTakeoffApi.takeoffCreated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshAuditTrail();
     });
   }
@@ -168,8 +197,9 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   }
 
   collapseTakeoffArea(): void {
-    this.takeoffAreaSize = this.MIN_TAKEOFF_AREA_SIZE;
-    this.auditTrailSize = this.maxAuditTrailSize;
+    const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT;
+    this.takeoffAreaPercent = Math.ceil((this.MIN_TAKEOFF_AREA_SIZE / availableHeight) * 100);
+    this.auditTrailPercent = 100 - this.takeoffAreaPercent;
 
     this.splitConfig.isContainerVisible = false;
     this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
@@ -182,36 +212,32 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
   }
 
-  private applyLatestSplitSize() {
-    // Get available height of the container
-    const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT; // Subtract the breadcrumb height
+  private applyLatestSplitSize(): void {
+    const availableHeight = window.innerHeight - this.BREADCRUMB_HEIGHT;
+    if (!availableHeight) return;
 
-    // If we have a saved size, use it, otherwise use default
-    let bottomPanelSize = this.splitConfig?.size
+    let auditTrailPercent = this.splitConfig?.size
       ? this.splitConfig.size
-      : this.DEFAULT_AREA_SIZE;
+      : this.DEFAULT_AUDIT_TRAIL_PERCENT;
 
-    // Ensure bottom panel doesn't exceed maximum size (window height minus minimum canvas size)
-    const maxBottomSize = this.maxAuditTrailSize;
-    if (bottomPanelSize > maxBottomSize) {
-      bottomPanelSize = maxBottomSize;
-      // Update the stored config with the adjusted size
-      this.splitConfig.size = bottomPanelSize;
+    const max = this.maxAuditTrailPercent;
+    if (auditTrailPercent > max) {
+      auditTrailPercent = max;
+      this.splitConfig.size = auditTrailPercent;
       this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
     }
 
-    // Calculate canvas size as available height minus bottom panel size
-    this.takeoffAreaSize = availableHeight - bottomPanelSize;
-    this.auditTrailSize = bottomPanelSize;
+    this.auditTrailPercent = auditTrailPercent;
+    this.takeoffAreaPercent = 100 - auditTrailPercent;
   }
 
-  onDragEnd(e: { sizes: number[] }) {
-    const auditTrailSize = e.sizes[1];
-    const isCollapsed = auditTrailSize === this.maxAuditTrailSize;
+  onDragEnd(e: IOutputData): void {
+    const auditTrailPercent = e.sizes[1] as number;
+    const isCollapsed = auditTrailPercent >= this.maxAuditTrailPercent;
     this.splitConfig.isContainerVisible = !isCollapsed;
 
-    if(!isCollapsed) {
-      this.splitConfig.size = Math.min(auditTrailSize, this.maxAuditTrailSize);
+    if (!isCollapsed) {
+      this.splitConfig.size = Math.min(auditTrailPercent, this.maxAuditTrailPercent);
     }
     this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
     this.isTakeoffContainerCollapsed.set(!this.splitConfig.isContainerVisible);
@@ -223,13 +249,5 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     this.gridRefreshService.triggerGridRefreshWithoutDataReload();
   }
 
-  ngOnDestroy(): void {
-    window.removeEventListener('resize', this.handleWindowResize.bind(this));
-  }
-
-  private handleWindowResize(): void {
-    if (this.isTakeoffContainerCollapsed && this.splitConfig.isContainerVisible) {
-      this.applyLatestSplitSize();
-    }
-  }
 }
+

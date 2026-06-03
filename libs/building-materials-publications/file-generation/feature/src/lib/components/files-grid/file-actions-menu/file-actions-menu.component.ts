@@ -1,36 +1,55 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, ViewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, signal } from '@angular/core';
 import {
   ExportFileActions,
   ExportFileStatus,
   FileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { DxDropDownBoxModule, DxListModule } from 'devextreme-angular';
 import { ConfirmationModalComponent } from '../../confirmation-modal/confirmation-modal.component';
 
 interface ExportActionMenuItem {
   label: string;
   icon: string;
   value: ExportFileActions;
-  confirmation?: boolean;
+  confirmation?: {
+    title: string;
+    message: string;
+    cancelButtonText: string;
+    confirmButtonText: string;
+  };
 }
 
 @Component({
   selector: 'mep-file-actions-menu',
-  imports: [ConfirmationModalComponent],
+  imports: [ConfirmationModalComponent, DxDropDownBoxModule, DxListModule],
   templateUrl: './file-actions-menu.component.html',
   styleUrls: ['./file-actions-menu.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileActionsMenuComponent {
-  @ViewChild('dropdownElement') dropdownElement: ElementRef<HTMLModusWcDropdownMenuElement>;
-
   private readonly actionsConfig: Record<ExportFileActions, ExportActionMenuItem> = {
     [ExportFileActions.Export]: { label: 'Export', icon: 'export', value: ExportFileActions.Export },
-    [ExportFileActions.Merge]: { label: 'Merge', icon: 'file_merge', value: ExportFileActions.Merge },
+    [ExportFileActions.Merge]: {
+      label: 'Merge',
+      icon: 'file_merge',
+      value: ExportFileActions.Merge,
+      confirmation: {
+        title: 'Merge File',
+        message: 'Are you sure you want to merge a file?',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Merge File',
+      },
+    },
     [ExportFileActions.Delete]: {
       label: 'Delete',
       icon: 'delete',
       value: ExportFileActions.Delete,
-      confirmation: true,
+      confirmation: {
+        title: 'Delete File',
+        message: 'Are you sure you want to delete a file?',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Delete File',
+      },
     },
     [ExportFileActions.ReRun]: { label: 'Re-run', icon: 'export', value: ExportFileActions.ReRun },
   };
@@ -44,36 +63,50 @@ export class FileActionsMenuComponent {
       this.actionsConfig[ExportFileActions.Export],
       this.actionsConfig[ExportFileActions.Delete],
     ],
-    [ExportFileStatus.Failed]: [
-      this.actionsConfig[ExportFileActions.ReRun],
+    [ExportFileStatus.MergeFailed]: [
+      this.actionsConfig[ExportFileActions.Export],
+      this.actionsConfig[ExportFileActions.Merge],
       this.actionsConfig[ExportFileActions.Delete],
     ],
+    [ExportFileStatus.Failed]: [this.actionsConfig[ExportFileActions.Delete]],
     [ExportFileStatus.InProgress]: [],
+    [ExportFileStatus.MergeInProgress]: [],
   };
 
   readonly fileStatus = input<FileStatus>();
   readonly menuItemSelected = output<ExportFileActions>();
 
   readonly actions = computed<ExportActionMenuItem[]>(() => this.actionsByStatus[this.fileStatus()] ?? []);
+  readonly menuOpened = signal(false);
+  readonly selectedAction = signal<ExportFileActions>(null);
+  readonly confirmationModalConfig = computed(() => this.actionsConfig[this.selectedAction()]?.confirmation ?? null);
 
   isShowConfirmationModal = false;
 
+  toggleMenu(isOpened?: boolean): void {
+    if (isOpened === undefined) {
+      this.menuOpened.update((opened) => !opened);
+    } else {
+      this.menuOpened.set(isOpened);
+    }
+  }
+
   itemSelected(action: ExportFileActions): void {
-    if (action === ExportFileActions.Delete) {
+    this.selectedAction.set(action);
+
+    if (this.actionsConfig[action].confirmation) {
       this.isShowConfirmationModal = true;
     } else {
       this.menuItemSelected.emit(action);
     }
 
-    if (this.dropdownElement) {
-      this.dropdownElement.nativeElement.menuVisible = false;
-    }
+    this.menuOpened.set(false);
   }
 
-  confirmDeleteFile(isConfirmed: boolean): void {
+  confirmFileAction(isConfirmed: boolean): void {
     this.isShowConfirmationModal = false;
     if (isConfirmed) {
-      this.menuItemSelected.emit(ExportFileActions.Delete);
+      this.menuItemSelected.emit(this.selectedAction());
     }
   }
 }

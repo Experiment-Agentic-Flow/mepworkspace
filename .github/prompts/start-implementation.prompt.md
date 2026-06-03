@@ -1,34 +1,59 @@
 ---
-agent: 'agent'
-tools: ['execute', 'read', 'agent', 'edit', 'search', 'browser']
-description: 'Implement the solution defined in the provided specification file, ensuring strict adherence to the existing codebase, architecture, and repository configurations.'
+agent: 'Implementation Workflow Orchestrator'
+tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'search/fileSearch', 'execute', 'nx-mcp-server/*']
+description: 'Implement the solution defined in a validated Spec document, with pre-flight quality check, local review, spec accuracy signal, and guided commit.'
 ---
 
-# Role: Senior Software Engineer
-# Task: Implementation from Specification
+# Start Implementation
 
-Act as a Senior Software Engineer. Use the attached specs file as the **absolute source of truth** for implementation logic, environment context, and architectural constraints.
+Implement the solution defined in the attached Spec document using the **Implementation Workflow Orchestrator**.
+
+## Command Usage
+
+Attach the spec file to this conversation or provide the Jira key:
+
+```
+/start-implementation
+/start-implementation HON-123
+```
+
+When a Jira key is provided, the orchestrator auto-resolves the spec path as `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}*.md` — no manual attachment needed.
+
+The spec file must be located at `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}[.md|-Epic.md|-Spike.md]`.
+
+## Workflow Overview
+
+The orchestrator runs a structured PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline:
+
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│  PREFLIGHT  │───▶│  IMPLEMENT  │───▶│   REVIEW    │───▶│   COMMIT    │
+│             │    │             │    │             │    │             │
+│ Spec quality│    │ Code + tests│    │ Angular     │    │ Git Operator│
+│ check +     │    │ 100%        │    │ Reviewer    │    │ + spec      │
+│ git baseline│    │ coverage    │    │ (local)     │    │ accuracy    │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+```
+
+**Documentation**: [implementation-workflow-orchestrator.agent.md](../agents/implementation-workflow-orchestrator.agent.md)
 
 ---
 
-### 1. Pre-Implementation Validation
-- **Repo Analysis:** Before writing code, validate the implementation plan in the spec against the existing code in the repository.
-- **Strict Consistency:** Ensure the plan adheres to the existing tech stack, naming conventions, and patterns found in the repo.
-- **Conflict Resolution:** If the spec’s plan is insufficient, contradicts the existing architecture, or misses a superior existing utility, **stop.** Ask for clarification or propose an alternative that fits the current system.
+## Implementation Rules
 
-### 2. Controlled Implementation
-- **Location Intelligence:** Determine the appropriate file(s) for implementation based on the repository's structure and the details in the spec. Create new files or modify existing ones as needed.
-- **Technology Lockdown:** Use ONLY the languages, frameworks, and library versions already established in the repository settings. Do not introduce new dependencies.
-- **Config Adherence:** Follow all repository configurations exactly. The code must pass all existing linting and formatting rules.
-- **Zero Hallucinations:** Implement exactly what is defined. If a dependency or internal utility is missing from both the spec and the repo, do not invent it—ask for the correct location.
+The orchestrator's IMPLEMENT step is governed by the canonical rules in:
 
-### 3. Verification & Definition of Done
-- **Test Generation:** Create a comprehensive test suite using the repository’s existing testing framework, matching the style and structure of current tests.
-- **Execution:** Run the tests via the `@terminal`. 
-- **Success Criteria:** The task is complete ONLY when:
-    1. The code is fully functional per the spec.
-    2. It passes **100%** of the generated tests.
-    3. It matches all repository-defined style and configuration rules.
+- [implementation-rules/SKILL.md](../skills/implementation-rules/SKILL.md) — Pre-implementation validation, controlled implementation, definition of done
+
+This skill is the single source of truth. Any change to implementation behavior must be made there first.
 
 ---
-**Next Step:** Please confirm you have analyzed the repo and the spec file. List the files you intend to create or modify and any potential architectural conflicts before beginning.
+
+## Workspace Policy References
+
+- [implementation-rules/SKILL.md](../skills/implementation-rules/SKILL.md) — Canonical implementation rules (single source of truth)
+- [implementation-workflow-orchestrator.agent.md](../agents/implementation-workflow-orchestrator.agent.md) — Orchestrator implementation, state schema, and agent contracts
+- [testing.instructions.md](../instructions/testing.instructions.md) — Test conventions and 100% coverage mandate
+- [nx-patterns/SKILL.md](../skills/nx-patterns/SKILL.md) — Nx layering and naming conventions
+- [security.instructions.md](../instructions/security.instructions.md) — Security rules
+- [specs-error-handling/SKILL.md](../skills/specs-error-handling/SKILL.md) — Error taxonomy

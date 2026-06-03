@@ -25,6 +25,10 @@ export class ProtectivedeviceSelectorNavigationService {
   bulkEditTargetRows: { ownerId: string, locationId: string }[];
   // Store the selected keys in the navigation service to persist selection across reloads(e.g: BULK EDIT UI PD -> PD SELECTOR -> BULK EDIT UI PD)
   bulkEditSelectedKeys: string[];
+  bulkEditFilterState: any;
+  hasRcd : boolean | null;
+  hasAfdd : boolean | null;
+  deviceData: DeviceDataId | null;
 
   constructor() {
     this.deviceCallerPath = "";
@@ -40,6 +44,10 @@ export class ProtectivedeviceSelectorNavigationService {
     this.deviceUseCase = null;
     this.bulkEditTargetRows = [];
     this.bulkEditSelectedKeys = [];
+    this.bulkEditFilterState = null;
+    this.hasRcd = false;
+    this.hasAfdd = false;
+    this.deviceData = null;
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
@@ -53,5 +61,21 @@ export class ProtectivedeviceSelectorNavigationService {
     }
 
     return true;
+  }
+
+  isReturningWithSelection(): boolean {
+    return this.action === NavigationServiceAction.Select;
+  }
+
+  isReturningWithCancel(): boolean {
+    return this.action === NavigationServiceAction.Cancel;
+  }
+  shouldLoadFresh(): boolean {
+    return !this.isReturningWithSelection() && !this.isReturningWithCancel();
+  }
+  clearNavigationState(): void {
+    this.action = NavigationServiceAction.NoAction;
+    this.bulkEditSelectedKeys = [];
+    this.bulkEditFilterState = null;
   }
 }

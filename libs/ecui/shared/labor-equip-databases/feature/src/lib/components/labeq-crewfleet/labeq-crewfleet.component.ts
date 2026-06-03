@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from "@angular/core";
+import { LabEqCrewMemberRow } from "./labeq-crew-member-row";
 import { CrewMember, LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Observable, Subject } from "rxjs";
 import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
@@ -9,7 +10,6 @@ import {
   TableComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  TextInputLogicMode,
   NameSearchProvider,
   ViewColumnInfo,
   BreadcrumbItem,
@@ -22,8 +22,10 @@ import {
 import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DropdownItem, EmptyStateData, FindState, SearchProvider } from '@hcworkspace/ecui/ui-common';
-import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
-
+import { TradePieceListCheckBox } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box";
+import { TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box-change";
+import { TradePieceListSidePanelComponent } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: "twineworkspace-labeq-creworfleet",
@@ -32,10 +34,25 @@ import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSid
   imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, AutoCompleteComponent, TableComponent, StatusBarComponent, TradePieceListSidePanelComponent]
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;
-  @Input() crews: LabEqCrewDto[] = [];
+  private _crewOrFleet!: LabEqCrewDto;
+  @Input('crewOrFleet')
+  set crewOrFleet (value : LabEqCrewDto) {
+    this._crewOrFleet = cloneDeep(value);
+  }
+  get crewOrFleet () {
+    return this._crewOrFleet;
+  }
 
-  @Input() labEqType: LabEqType;
+  private _crews: LabEqCrewDto[] = [];
+  @Input('crews')
+  set crews(crews: LabEqCrewDto[]) {
+    this._crews = cloneDeep(crews);
+  }
+  get crews() : LabEqCrewDto[] {
+    return this._crews;
+  }
+
+  @Input() labEqType: LabEqType | undefined;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
   @Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
@@ -585,70 +602,6 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   get breadCrumb() {
     return this.breadcrumbItems;
-  }
-
-}
-
-// this is a view  model for rows in the labeq crew member rows
-export class LabEqCrewMemberRow {
-  public id: string; // this id is only used for HTML element uniquness, it is not a record id
-  public _code: string;
-  public _name: string;
-  public memberRate: number = 0;
-  public totalMembersRate: number = 0;
-
-
-  public totalCrewMembers: Number = 0;
-  public totalCompositeRate: Number = 0;
-  public totalCrewRate: Number = 0;
-
-  quantityLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-
-  constructor(public member: CrewMember, public trades: LabEqTradeDto[], public rateTableMembers?: LabEqRateTableMemberDto[], public selectedBaseRate?: string) {
-    this.id = FieldUtils.createGuidString();
-
-    let trade = this.tradeById(member.tradeId);
-    this._code = trade.code;
-    this._name = trade.name;
-
-    if (this.rateTableMembers && trade && this.selectedBaseRate) {
-      let rateTableMember = this.rateTableMembers.find(rtm => rtm.tradeId === member.tradeId);
-      let memberBaseRate = rateTableMember?.memberBaseRates?.find(mb => mb.baseRateColumnId === this.selectedBaseRate);
-      this.memberRate = memberBaseRate?.totalRate;
-      this.totalMembersRate = member.quantity * this.memberRate;
-    }
-  }
-
-  private tradeById(id: string): { id: string, code: string, name: string } {
-    return this.trades.find(t => t.id == id) ?? {id: id, code: "", name: ""};
-  }
-
-  // private tradeByCode(code: string): { id: string, code: string, name: string } {
-  //   return this.trades.find(t => t.code == code) ?? { id: "", code: code, name: ""};
-  // }
-
-  get code(): string {
-    return this._code ?? "";
-  }
-  // set code(value: string) {
-  //   const trade = this.tradeByCode(value);
-  //   this._code = value;
-  //   this._name = trade.name;
-  //   this.member.tradeId = trade.id;
-  // }
-
-  get quantity(): number {
-    return this.member.quantity;
-  }
-  set quantity(value: number) {
-    this.member.quantity = value;
-  }
-
-  get name(): string {
-    return this._name;
-  }
-  get tradeId(): string {
-    return this.member.tradeId;
   }
 
 }

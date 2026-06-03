@@ -13,16 +13,25 @@
   flex: 1;
   min-height: 0;
   gap: 0;
+  overflow-y: auto;
 }
 
-// Match assemblies-tab: primary action aligned to the top-right (not full-width).
+// Match assemblies-tab: primary action row — sort left, create right.
 .create-button-section {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
   gap: 6px;
   padding: 12px;
   flex-shrink: 0;
+
+  .create-button-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+  }
 
   .no-model-hint {
     font-size: 12px;
@@ -31,6 +40,7 @@
     line-height: 1.35;
     text-align: right;
     max-width: 100%;
+    align-self: flex-end;
   }
 }
 
@@ -84,6 +94,14 @@
   }
 }
 
+.form-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--fab-color-surface-primary, #fff);
+  flex-shrink: 0;
+}
+
 .inline-success {
   padding: 8px 12px;
   flex-shrink: 0;
@@ -102,3 +120,20 @@
 }
 
 // Dark mode handled automatically via --fab-* global variables
+
+.dev-seed-export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  margin-top: auto;
+  border-top: 1px dashed var(--fab-color-border-default);
+  flex-shrink: 0;
+
+  .dev-seed-hint {
+    font-size: 11px;
+    color: var(--fab-color-text-secondary);
+    line-height: 1.35;
+  }
+}

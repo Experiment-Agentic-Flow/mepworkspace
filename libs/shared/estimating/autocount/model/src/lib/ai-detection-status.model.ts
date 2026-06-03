@@ -1,7 +1,15 @@
-import { AiScheduleItem } from "./ai-schedule-item.model";
+import { PatternSymbolCategory } from './pattern-symbol-category';
 
 export interface AIDetectionStatus {
+  /**
+   * PNG drawing URL.
+   */
   drawingUrl: string;
-  categories: string[];
-  scheduleItems?: AiScheduleItem[];
+
+  symbolCategories: PatternSymbolCategory[];
+
+  /**
+   * Stores unknown categories. May store schedule key values (e.g. "A1").
+   */
+  otherCategories: string[];
 }

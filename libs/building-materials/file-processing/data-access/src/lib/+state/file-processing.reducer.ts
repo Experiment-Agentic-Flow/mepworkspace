@@ -71,11 +71,13 @@ const reducer = createReducer(
     ...state,
     uploadFileStatus: UploadFileStatus.Uploading,
     uploadedFileId: null,
+    uploadFileError: null,
   })),
   on(FileProcessingActions.uploadFileSuccess, (state, { response }) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Done,
     uploadedFileId: response.fileId,
+    uploadFileError: null,
   })),
   on(FileProcessingActions.uploadFileFailure, (state, { error }) => ({
     ...state,
@@ -87,6 +89,7 @@ const reducer = createReducer(
     ...state,
     uploadFileStatus: null,
     uploadedFileId: null,
+    uploadFileError: null,
   })),
 
   on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
@@ -101,8 +104,9 @@ const reducer = createReducer(
 
   on(FileProcessingActions.saveFileMetadataSuccess, (state, { response }) => ({
     ...state,
-    uploadFileStatus: null,
-    fileProcessingJobs: [...(state.fileProcessingJobs ?? []), response],
+    fileProcessingJobs: (state.fileProcessingJobs ?? []).map((job) =>
+      job.fileId === response.fileId ? response : job
+    ),
   })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
@@ -118,7 +122,10 @@ const reducer = createReducer(
     fileProcessingJobs: [],
     error,
   })),
-
+  on(FileProcessingActions.getFile, (state) => ({
+    ...state,
+    fileProcessingJob: null,
+  })),
   on(FileProcessingActions.getFileSuccess, (state, { file }) => ({
     ...state,
     fileProcessingJob: file,
@@ -173,6 +180,7 @@ const reducer = createReducer(
   })),
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
+    calculations: null,
   })),
   on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
     ...state,

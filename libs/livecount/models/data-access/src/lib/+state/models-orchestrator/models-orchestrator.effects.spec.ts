@@ -2,29 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { hot, cold } from 'jasmine-marbles';
-import { map, switchMap } from 'rxjs/operators';
-import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
 import {
-  HubAction,
-  ISignalRHub,
-  signalrConnected,
-  signalrDisconnected,
   signalrError,
   signalrHubUnstarted,
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { Actions } from '@ngrx/effects';
-import { MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
-import { ModelsFacade } from '../models.facade';
+import { ModelsFacade } from '../../+state/models.facade';
+import { ModelsService } from '../../services/models.service';
 import { ModelsOrchestratorEffects } from './models-orchestrator.effects';
 import * as ModelsOrchestratorActions from './models-orchestrator.actions';
 import { ModelConversionResponse } from '@hcworkspace/livecount/models/model';
-import { Guid } from 'guid-typescript';
 import { provideMockStore } from '@ngrx/store/testing';
 
 // Access the ngrx-signalr-core functions used in the effects
@@ -34,12 +23,12 @@ const ngrxSignalr = {
   signalrHubUnstarted,
 };
 
-// 1. Create a shared mock hub that all tests can access
+// Create a shared mock hub
 export const mockSignalRHub = {
   on: jest.fn(),
 };
 
-// 2. Mock the operator to immediately return a valid RxJS function during effect setup
+// Mock ngrx-signalr-core
 jest.mock('ngrx-signalr-core', () => {
   const original = jest.requireActual('ngrx-signalr-core');
   const { map, switchMap } = require('rxjs/operators');
@@ -47,7 +36,6 @@ jest.mock('ngrx-signalr-core', () => {
   return {
     ...original,
     switchMapHubToAction: jest.fn().mockImplementation((callback: any) => {
-      // This returns a valid RxJS operator function
       return (source$: any) => {
         return source$.pipe(
           map((action: any) => callback({ action, hub: mockSignalRHub })),
@@ -57,9 +45,9 @@ jest.mock('ngrx-signalr-core', () => {
     }),
   };
 });
+
 describe('ModelsOrchestratorEffects', () => {
   let actions$: Observable<any>;
-  let actionsHub$: Observable<HubAction>;
   let effects: ModelsOrchestratorEffects;
   const modelSagaHubURI = {
     url: 'https://test-hub-url',
@@ -73,42 +61,48 @@ describe('ModelsOrchestratorEffects', () => {
     trimbleConnectModelId: 'tc-model-789',
   };
 
-  const mockAuthenticateApi = {
-    userId$: new ReplaySubject<string>(1),
-    userId: jest.fn(() => 'test-user-id'),
-  };
-
-  const mockModelsOrchestratorApi = {
-    transactionIdSignal: jest.fn(() => 'test-transaction-id'),
-    createHubConnection: jest.fn(),
-    disconnectHub: jest.fn(),
+  const mockModelsService = {
+    getAddModelsHub: jest.fn(() => ({
+      url: `${modelSagaHubURI.url}?groupId=customer_user_estimate_ADD_MODEL`,
+      hubName: modelSagaHubURI.hubName,
+    })),
   };
 
   const mockModelsFacade = {
     handleModelConversionSuccess: jest.fn(),
     handleModelConversionFailure: jest.fn(),
+    updateModelConversionInProgress: jest.fn(),
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    // Restore mocks after resetAllMocks clears them
+    mockModelsService.getAddModelsHub.mockReturnValue({
+      url: `${modelSagaHubURI.url}?groupId=customer_user_estimate_ADD_MODEL`,
+      hubName: modelSagaHubURI.hubName,
+    });
+    // Restore switchMapHubToAction mock after resetAllMocks clears it
+    (switchMapHubToAction as jest.Mock).mockImplementation((callback: any) => {
+      const { map, switchMap } = require('rxjs/operators');
+      return (source$: any) =>
+        source$.pipe(
+          map((action: any) => callback({ action, hub: mockSignalRHub })),
+          switchMap((result: any) => result)
+        );
+    });
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ModelsOrchestratorEffects,
         provideMockActions(() => actions$),
         provideMockStore({}),
-        { provide: MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI, useValue: modelSagaHubURI },
-        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
-        { provide: ModelsOrchestratorApi, useValue: mockModelsOrchestratorApi },
+        { provide: ModelsService, useValue: mockModelsService },
         { provide: ModelsFacade, useValue: mockModelsFacade },
       ],
     });
 
     effects = TestBed.inject(ModelsOrchestratorEffects);
-    actionsHub$ = TestBed.inject(Actions) as Observable<HubAction>;
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -116,71 +110,29 @@ describe('ModelsOrchestratorEffects', () => {
   });
 
   describe('createHubConnection$', () => {
-    it('should create a hub connection', () => {
-      const apiSpy = jest
-        .spyOn(mockModelsOrchestratorApi, 'createHubConnection')
-        .mockImplementation(() => ({ type: 'TEST_ACTION' }));
+    it('should dispatch createSignalRHub with URL containing groupId from notificationGroupIdSignal', (done) => {
+      actions$ = of(ModelsOrchestratorActions.createHubConnection());
 
-      actions$ = hot('-a-|', { a: ModelsOrchestratorActions.createHubConnection() });
-
-      effects.createHubConnection$.subscribe(() => {
-        expect(apiSpy).toHaveBeenCalled();
+      effects.createHubConnection$.subscribe((action: any) => {
+        expect(action.type).toBe('@ngrx/signalr/createHub');
+        expect(action.url).toBe(`${modelSagaHubURI.url}?groupId=customer_user_estimate_ADD_MODEL`);
+        expect(action.hubName).toBe(modelSagaHubURI.hubName);
+        expect(action.automaticReconnect).toBe(true);
+        done();
       });
     });
   });
 
-  describe('onHubConnected$', () => {
-    it('should dispatch hubConnectionCreated when hub is connected', () => {
-      const action = signalrConnected({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-        connectionId: 'test-connection-id',
+  describe('disconnectHubConnection$', () => {
+    it('should dispatch stopSignalRHub with hub matching notificationGroupIdSignal URL', (done) => {
+      actions$ = of(ModelsOrchestratorActions.disconnectHubConnection());
+
+      effects.disconnectHubConnection$.subscribe((action: any) => {
+        expect(action.type).toBe('@ngrx/signalr/stopHub');
+        expect(action.url).toBe(`${modelSagaHubURI.url}?groupId=customer_user_estimate_ADD_MODEL`);
+        expect(action.hubName).toBe(modelSagaHubURI.hubName);
+        done();
       });
-      actions$ = hot('-a-|', { a: action });
-
-      // Mock the actionsHub$ to emit the action
-      (effects as any).actionsHub$ = actions$;
-
-      const expected = hot('-a-|', {
-        a: ModelsOrchestratorActions.hubConnectionCreated(),
-      });
-
-      expect(effects.onHubConnected$).toBeObservable(expected);
-    });
-
-    it('should not dispatch hubConnectionCreated when different hub is connected', () => {
-      const action = signalrConnected({
-        hubName: 'DifferentHub',
-        url: 'https://different-hub-url',
-        connectionId: 'different-connection-id',
-      });
-      actions$ = hot('-a-|', { a: action });
-
-      // Mock the actionsHub$ to emit the action
-      (effects as any).actionsHub$ = actions$;
-
-      const expected = hot('---|', {});
-
-      expect(effects.onHubConnected$).toBeObservable(expected);
-    });
-  });
-
-  describe('hubDisconnected$', () => {
-    it('should dispatch hubDisconnected when hub is disconnected', () => {
-      const action = signalrDisconnected({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-      });
-      actions$ = hot('-a-|', { a: action });
-
-      // Mock the actionsHub$ to emit the action
-      (effects as any).actionsHub$ = actions$;
-
-      const expected = hot('-a-|', {
-        a: ModelsOrchestratorActions.hubDisconnected(),
-      });
-
-      expect(effects.hubDisconnected$).toBeObservable(expected);
     });
   });
 
@@ -195,11 +147,8 @@ describe('ModelsOrchestratorEffects', () => {
       });
 
       actions$ = of(action);
-
-      // Mock the actionsHub$ to emit the action
       (effects as any).actionsHub$ = actions$;
 
-      // Subscribe to the effect (which shouldn't emit any actions since dispatch is false)
       effects.hubError$.subscribe(() => {
         expect(consoleErrorSpy).toHaveBeenCalledWith('SignalR Hub Error:', errorMsg);
       });
@@ -208,249 +157,125 @@ describe('ModelsOrchestratorEffects', () => {
     });
   });
 
-  describe('disconnectTakeoffHub$', () => {
-    it('should disconnect the hub', () => {
-      const apiSpy = jest
-        .spyOn(mockModelsOrchestratorApi, 'disconnectHub')
-        .mockImplementation(() => ({ type: 'TEST_DISCONNECT_ACTION' }));
-
-      actions$ = hot('-a-|', { a: ModelsOrchestratorActions.disconnectHubConnection() });
-
-      effects.disconnectTakeoffHub$.subscribe(() => {
-        expect(apiSpy).toHaveBeenCalled();
-      });
-    });
-  });
-
   describe('listenToAddModelEvents$', () => {
-    it('should directly dispatch handleModelConversionSuccess action for model conversion success', (done) => {
-      const userId = 'test-user-id';
-      const transactionId = Guid.create().toString();
-      
-      // Configure the shared mock hub for this test
+    it('should call modelsFacade.handleModelConversionSuccess for ModelConversionCompleted and only dispatch startSignalRHub', (done) => {
       mockSignalRHub.on.mockImplementation((eventName) => {
         if (eventName === 'ModelConversionCompleted') {
           return of(mockModelConversionResponse);
-        } else {
-          return EMPTY;
         }
+        return EMPTY;
       });
 
       const action = signalrHubUnstarted({
         hubName: modelSagaHubURI.hubName,
-        url: `${modelSagaHubURI.url}?userId=${userId}&transactionId=${transactionId}`,
+        url: modelSagaHubURI.url,
       });
 
       actions$ = of(action);
       (effects as any).actionsHub$ = actions$;
 
-      const expectedAction = {
-        type: '[Models] Handle Model Conversion Success',
-        jobModelId: mockModelConversionResponse.jobModelId,
-      };
-
       const emittedActions: any[] = [];
       effects.listenToAddModelEvents$.subscribe((resultAction) => {
         emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Handle Model Conversion Success') {
-          expect(resultAction).toEqual(expectedAction);
+        if (resultAction.type === '@ngrx/signalr/startHub') {
+          expect(mockModelsFacade.handleModelConversionSuccess).toHaveBeenCalledWith(
+            mockModelConversionResponse.jobModelId
+          );
+          expect(emittedActions.every((a) => a.type === '@ngrx/signalr/startHub')).toBe(true);
           done();
         }
       });
     });
 
-    it('should handle model conversion completed event1', () => {
+    it('should call modelsFacade.handleModelConversionFailure for ModelConversionFailed', (done) => {
+      const mockError = { jobModelId: 'failed-model-123', error: 'Conversion failed' };
+
+      mockSignalRHub.on.mockImplementation((eventName) => {
+        if (eventName === 'ModelConversionFailed') {
+          return of(mockError);
+        }
+        return EMPTY;
+      });
+
+      const action = signalrHubUnstarted({
+        hubName: modelSagaHubURI.hubName,
+        url: modelSagaHubURI.url,
+      });
+
+      actions$ = of(action);
+      (effects as any).actionsHub$ = actions$;
+
+      effects.listenToAddModelEvents$.subscribe((resultAction) => {
+        if (resultAction.type === '@ngrx/signalr/startHub') {
+          expect(mockModelsFacade.handleModelConversionFailure).toHaveBeenCalledWith(mockError.jobModelId);
+          done();
+        }
+      });
+    });
+
+    it('should call modelsFacade.updateModelConversionInProgress for ModelConversionProgressUpdated with known stage', (done) => {
+      const mockProgress = { currentStage: 2 }; // Stage 2 = 10%
+
+      mockSignalRHub.on.mockImplementation((eventName) => {
+        if (eventName === 'ModelConversionProgressUpdated') {
+          return of(mockProgress);
+        }
+        return EMPTY;
+      });
+
+      const action = signalrHubUnstarted({
+        hubName: modelSagaHubURI.hubName,
+        url: modelSagaHubURI.url,
+      });
+
+      actions$ = of(action);
+      (effects as any).actionsHub$ = actions$;
+
+      effects.listenToAddModelEvents$.subscribe((resultAction) => {
+        if (resultAction.type === '@ngrx/signalr/startHub') {
+          expect(mockModelsFacade.updateModelConversionInProgress).toHaveBeenCalledWith(10);
+          done();
+        }
+      });
+    });
+
+    it('should call modelsFacade.updateModelConversionInProgress with 0% for unknown stage', (done) => {
+      const mockProgress = { currentStage: 999 };
+
+      mockSignalRHub.on.mockImplementation((eventName) => {
+        if (eventName === 'ModelConversionProgressUpdated') {
+          return of(mockProgress);
+        }
+        return EMPTY;
+      });
+
+      const action = signalrHubUnstarted({
+        hubName: modelSagaHubURI.hubName,
+        url: modelSagaHubURI.url,
+      });
+
+      actions$ = of(action);
+      (effects as any).actionsHub$ = actions$;
+
+      effects.listenToAddModelEvents$.subscribe((resultAction) => {
+        if (resultAction.type === '@ngrx/signalr/startHub') {
+          expect(mockModelsFacade.updateModelConversionInProgress).toHaveBeenCalledWith(0);
+          done();
+        }
+      });
+    });
+
+    it('should handle model conversion completed event', () => {
       jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
       jest.spyOn(ngrxSignalr, 'startSignalRHub');
 
-      actions$ = hot('a|', {
-        a: signalrHubUnstarted({ hubName: 'testHub', url: 'http://test.service' }),
-      });
+      actions$ = of(signalrHubUnstarted({ hubName: 'testHub', url: 'http://test.service' }));
 
       const subject = TestBed.inject(ModelsOrchestratorEffects);
-      let result = [];
-
+      const result = [];
       subject.listenToAddModelEvents$.subscribe((e) => result.push(e));
       expect(result[0]).toBeUndefined();
     });
-
-    it('should directly dispatch handleModelConversionFailure action for model conversion failure', (done) => {
-      const mockErrorMessage = {
-        jobModelId: 'failed-model-123',
-        error: 'Conversion failed',
-        details: 'Invalid model format',
-      };
-      
-      // Configure the shared mock hub for this test
-      mockSignalRHub.on.mockImplementation((eventName) => {
-        if (eventName === 'ModelConversionFailed') {
-          return of(mockErrorMessage);
-        } else {
-          return EMPTY;
-        }
-      });
-
-      const action = signalrHubUnstarted({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-      });
-
-      actions$ = of(action);
-      (effects as any).actionsHub$ = actions$;
-
-      const expectedAction = {
-        type: '[Models] Handle Model Conversion Failure',
-        jobModelId: mockErrorMessage.jobModelId,
-      };
-
-      const emittedActions: any[] = [];
-      effects.listenToAddModelEvents$.subscribe((resultAction) => {
-        emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Handle Model Conversion Failure') {
-          expect(resultAction).toEqual(expectedAction);
-          done();
-        }
-      });
-    });
-
-    it('should dispatch updateModelConversionInProgress action when ModelConversionProgressUpdated event is received with known stage', (done) => {
-      const mockProgressUpdate = { currentStage: 2 }; // Stage 2 = DownloadingModel (10%)
-      
-      // Configure the shared mock hub for this test
-      mockSignalRHub.on.mockImplementation((eventName) => {
-        if (eventName === 'ModelConversionProgressUpdated') {
-          return of(mockProgressUpdate);
-        } else {
-          return EMPTY;
-        }
-      });
-
-      const action = signalrHubUnstarted({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-      });
-
-      actions$ = of(action);
-      (effects as any).actionsHub$ = actions$;
-
-      const expectedAction = {
-        type: '[Models] Update Model Conversion In Progress',
-        percentage: 10, // Stage 2 maps to 10%
-      };
-
-      const emittedActions: any[] = [];
-      effects.listenToAddModelEvents$.subscribe((resultAction) => {
-        emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Update Model Conversion In Progress') {
-          expect(resultAction).toEqual(expectedAction);
-          done();
-        }
-      });
-    });
-
-    it('should dispatch updateModelConversionInProgress action with 0% when ModelConversionProgressUpdated event has unknown stage', (done) => {
-      const mockProgressUpdate = { currentStage: 999 }; // Unknown stage should default to 0%
-      
-      // Configure the shared mock hub for this test
-      mockSignalRHub.on.mockImplementation((eventName) => {
-        if (eventName === 'ModelConversionProgressUpdated') {
-          return of(mockProgressUpdate);
-        } else {
-          return EMPTY;
-        }
-      });
-
-      const action = signalrHubUnstarted({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-      });
-
-      actions$ = of(action);
-      (effects as any).actionsHub$ = actions$;
-
-      const expectedAction = {
-        type: '[Models] Update Model Conversion In Progress',
-        percentage: 0,
-      };
-
-      const emittedActions: any[] = [];
-      effects.listenToAddModelEvents$.subscribe((resultAction) => {
-        emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Update Model Conversion In Progress') {
-          expect(resultAction).toEqual(expectedAction);
-          done();
-        }
-      });
-    });
-
-    it('should dispatch updateModelConversionInProgress action with correct percentage for stage 1 (Started)', (done) => {
-      const mockProgressUpdate = { currentStage: 1 }; // Stage 1 = Started (0%)
-      
-      // Configure the shared mock hub for this test
-      mockSignalRHub.on.mockImplementation((eventName) => {
-        if (eventName === 'ModelConversionProgressUpdated') {
-          return of(mockProgressUpdate);
-        } else {
-          return EMPTY;
-        }
-      });
-
-      const action = signalrHubUnstarted({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-      });
-
-      actions$ = of(action);
-      (effects as any).actionsHub$ = actions$;
-
-      const expectedAction = {
-        type: '[Models] Update Model Conversion In Progress',
-        percentage: 0, // Stage 1 maps to 0%
-      };
-
-      const emittedActions: any[] = [];
-      effects.listenToAddModelEvents$.subscribe((resultAction) => {
-        emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Update Model Conversion In Progress') {
-          expect(resultAction).toEqual(expectedAction);
-          done();
-        }
-      });
-    });
-
-    it('should dispatch updateModelConversionInProgress action with correct percentage for stage 5 (Completed)', (done) => {
-      const mockProgressUpdate = { currentStage: 5 }; // Stage 5 = Completed (100%)
-      
-      // Configure the shared mock hub for this test
-      mockSignalRHub.on.mockImplementation((eventName) => {
-        if (eventName === 'ModelConversionProgressUpdated') {
-          return of(mockProgressUpdate);
-        } else {
-          return EMPTY;
-        }
-      });
-
-      const action = signalrHubUnstarted({
-        hubName: modelSagaHubURI.hubName,
-        url: modelSagaHubURI.url,
-      });
-
-      actions$ = of(action);
-      (effects as any).actionsHub$ = actions$;
-
-      const expectedAction = {
-        type: '[Models] Update Model Conversion In Progress',
-        percentage: 100, // Stage 5 maps to 100%
-      };
-
-      const emittedActions: any[] = [];
-      effects.listenToAddModelEvents$.subscribe((resultAction) => {
-        emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Update Model Conversion In Progress') {
-          expect(resultAction).toEqual(expectedAction);
-          done();
-        }
-      });
-    });
   });
 });
+

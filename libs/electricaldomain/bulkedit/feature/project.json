@@ -5,6 +5,5 @@
   "prefix": "lib",
   "tags": ["scope:electricaldomain", "type:feature"],
   "projectType": "library",
-  "// targets": "to see all targets run: nx show project electricaldomain-bulkedit-feature --web",
   "targets": {}
 }

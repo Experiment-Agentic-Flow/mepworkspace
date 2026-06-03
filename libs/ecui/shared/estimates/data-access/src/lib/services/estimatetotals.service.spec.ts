@@ -98,9 +98,7 @@ describe(EstimateTotalsService.name, () => {
     it('should check createEstimateTotals', () => { // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      spyOn(localStorage, 'getItem')
-        .withArgs('languageId')
-        .and.returnValue('nl' as any);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl');
 
       const results = [];
       const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
@@ -116,7 +114,7 @@ describe(EstimateTotalsService.name, () => {
     it('should check deleteEstimateTotalsById', () => { // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl')
 
       const results = [];
       const estimateId = '2';
@@ -131,9 +129,7 @@ describe(EstimateTotalsService.name, () => {
     it('should check updateEstimateTotalsById', () => { // COVERAGE_ONLY
       const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      spyOn(localStorage, 'getItem')
-        .withArgs('languageId')
-        .and.returnValue('nl' as any);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('nl');
 
       const results = [];
       const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');

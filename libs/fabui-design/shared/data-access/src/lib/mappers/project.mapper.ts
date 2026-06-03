@@ -118,6 +118,7 @@ function buildLocationLabel(p: FabuiProject): string | undefined {
 export function toProjectViewModel(api: FabuiProject, extras?: Partial<ProjectViewModel>): ProjectViewModel {
   const v: ProjectViewModel = {
     ...api,
+    generalContractor: api.generalContractor?.name ?? undefined,
     completion: extras?.completion ?? 0,
     teamSize: extras?.teamSize ?? 0,
     budget: extras?.budget ?? 0,
@@ -139,20 +140,16 @@ export function toCreateRequest(vm: ProjectViewModel): CreateProjectRequest {
 
   return {
     description: (vm.description ?? 'No description') as string,
-    materialType: (vm.materialType ?? 'mixed') as string,
     name: (vm.name ?? '') as string,
-    priority: (vm.priority ?? 'medium') as string,
     projectType: (vm.projectType ?? 'Mechanical') as string,
     startDate: toIsoString(vm.startDate as string | Date | undefined),
     status: defaultStatusForCorsaWire(vm.status as string) as string,
-    assignedShop: vm.assignedShop ?? null,
     color: vm.color ?? null,
     company: vm.company ?? null,
     jobsiteAddress: jobsiteAddress ?? null,
     notes: vm.notes ?? null,
     number: vm.number ?? null,
     prefix: vm.prefix ?? null,
-    primaryMaterial: vm.primaryMaterial ?? null,
     projectPhoto: vm.projectPhoto ?? null,
     sequence: vm.sequence ?? null,
     estimatedCompletion: vm.estimatedCompletion != null ? toIsoString(vm.estimatedCompletion as string) : null,

@@ -1,21 +1,9 @@
-import { Component, EventEmitter, Input, Output, input, signal } from "@angular/core";
+import { Component, EventEmitter, Input, Output, input } from "@angular/core";
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { IconButtonComponent } from "../buttons/icon-button/icon-button.component";
 import { NgClass } from "@angular/common";
 import { Position } from 'devextreme/common';
-
-export class PanelToolbarItem {
-  translateKey: string;
-  name: string;
-  caption: string;
-  panelTitle: string;
-  icon: string;
-  isSvgIcon: boolean = false;
-  readonly isSeparator = signal(false);
-  disabled = false;
-  selected = false;
-  visible = true;
-}
+import { PanelToolbarItem } from './panel-toolbar-item';
 
 @Component({
   selector: "panel-toolbar",

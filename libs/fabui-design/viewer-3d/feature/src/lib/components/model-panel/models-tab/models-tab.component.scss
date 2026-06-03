@@ -132,6 +132,79 @@ $models-tab-inline-padding: 0.75rem;
   }
 }
 
+.models-section-new-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-right: $models-tab-inline-padding;
+}
+
+.models-section-toggle--stretch {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.new-models-fetch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem $models-tab-inline-padding 0.75rem 0;
+}
+
+.new-model-connect-scan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem $models-tab-inline-padding 1.25rem 0;
+  text-align: center;
+}
+
+.new-model-connect-scan__text {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--modus-highlight-blue-color, #0063a3);
+}
+
+.new-model-connect-scan__bar {
+  --scan-duration: 2500ms;
+  align-self: stretch;
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--modus-gray-2, #e0e1e9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.new-model-connect-scan__bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--modus-highlight-blue-color, #0063a3);
+  border-radius: inherit;
+  animation: new-model-connect-scan-fill var(--scan-duration) linear forwards;
+}
+
+@keyframes new-model-connect-scan-fill {
+  from {
+    width: 0%;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-model-connect-scan__bar-fill {
+    animation: none;
+    width: 60%;
+  }
+}
+
 .new-count-badge {
   display: inline-flex;
   align-items: center;
@@ -148,7 +221,7 @@ $models-tab-inline-padding: 0.75rem;
   background: var(--modus-semantic-warning-dark, #e49325);
 }
 
-/* Triage row: info + visibility action on row 1, classification chips on row 2 */
+/* Triage row: info + visibility action on row 1, classification Modus buttons on row 2 */
 .model-item--triage {
   flex-wrap: wrap;
 
@@ -170,49 +243,31 @@ $models-tab-inline-padding: 0.75rem;
 .triage-actions {
   flex: 1 1 100%;
   display: flex;
-  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
   margin-top: 0.5rem;
+  padding-right: $models-tab-inline-padding;
   padding-left: 3.25rem;
 }
 
-.triage-btn {
-  padding: 0.2rem 0.55rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  border-radius: 3px;
-  border: 1px solid;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-  line-height: 1.3;
+/* Keep buttons clustered on the left; avoid flex-grow (it stretched gaps between siblings). */
+:host ::ng-deep .triage-actions modus-wc-button {
+  flex: 0 1 auto;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
 
-  &--corsa {
-    color: var(--modus-white, #fff);
-    background: var(--modus-semantic-success, #1e8a4c);
-    border-color: var(--modus-semantic-success, #1e8a4c);
-
-    &:hover {
-      background: var(--modus-semantic-success-dark, #176a3b);
-    }
-  }
-
-  &--ref {
-    color: var(--modus-highlight-blue-color, #0063a3);
-    background: transparent;
-    border-color: var(--modus-highlight-blue-color, #0063a3);
-
-    &:hover {
-      background: rgba(0, 99, 163, 0.08);
-    }
-  }
-
-  &--other {
-    color: var(--modus-gray-8, #6a6e79);
-    background: transparent;
-    border-color: var(--modus-gray-5, #b7b9c3);
-
-    &:hover {
-      background: var(--modus-table-hover-bg, #f1f1f6);
-    }
+  .modus-wc-btn {
+    width: auto;
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: var(--modus-btn-height-xs, var(--modus-wc-size-xs, 1.5rem));
+    padding-block: 0.2rem;
+    line-height: 1.25;
   }
 }
 

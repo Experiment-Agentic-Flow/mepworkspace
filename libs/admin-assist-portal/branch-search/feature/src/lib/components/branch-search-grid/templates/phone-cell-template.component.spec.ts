@@ -15,11 +15,11 @@ class MockPhoneNumberFormatPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="phones"
       caption="Phone"
       cellTemplate="phoneTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-phone-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

@@ -18,10 +18,12 @@
       - [Configuration Files](#configuration-files)
       - [Special Instructions](#special-instructions)
       - [Quick Commands](#quick-commands)
+      - [Slash Prompt Commands](#slash-prompt-commands)
       - [Customization](#customization)
-    - [Bitbucket MCP Setup](#bitbucket-mcp-setup)
+    - [eTools MCP Setup (Bitbucket)](#etools-mcp-setup-bitbucket)
       - [Setup Instructions](#setup-instructions)
       - [Available Review Commands](#available-review-commands)
+      - [PR Fix Commands](#pr-fix-commands)
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
       - [Required Software](#required-software)
@@ -35,6 +37,7 @@
     - [New Project](#new-project)
     - [Import Project](#import-project)
   - [About code owners](#about-code-owners)
+  - [About package owners](#about-package-owners)
   - [Troubleshooting problems building apps in the Monorepo](#troubleshooting-problems-building-apps-in-the-monorepo)
     - [Handling Javascript "heap out of memory" build failures](#handling-javascript-heap-out-of-memory-build-failures)
   - [Environment variables](#environment-variables)
@@ -153,11 +156,13 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
 
 #### Configuration Files
 
+- `.github/copilot-instructions.md` - Main configuration file (tech stack versions, naming, workspace paths)
 - `.github/instructions/`
-  - `workspace-context.instructions.md` - Monorepo structure and conventions
-  - `security.instructions.md` - Security practices and patterns
-  - `nx.instructions.md` - NX-specific patterns and commands
-  - `copilot-instructions.md` - Main configuration file
+  - `security.instructions.md` - Security practices and patterns (applied to all `.ts`/`.html` files)
+  - `testing.instructions.md` - Jest conventions and 100% coverage mandate (applied to all `.spec.ts` files)
+  - `fabui.instructions.md` - FabUI-specific rules (applied to `apps/fabui/**` and `libs/fabui/**`)
+
+For a full reference of agents, skills, and prompts, see [`.github/README.md`](.github/README.md).
 
 #### Special Instructions
 
@@ -167,11 +172,23 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
    - Coding conventions and standards
 
 2. **Security Patterns**
+    See also: [Security Practices Skill](.github/skills/security-practices/SKILL.md)
 
    ```typescript
-   // ✓ Correct: Using Angular's built-in sanitizer
-   import { DomSanitizer } from '@angular/platform-browser';
-   content = this.sanitizer.bypassSecurityTrustHtml(html);
+   // ✓ Correct: inject DomSanitizer and sanitize explicitly
+   import { inject } from '@angular/core';
+   import { DomSanitizer, SecurityContext } from '@angular/platform-browser';
+
+   @Injectable({ providedIn: 'root' })
+   export class ExampleService {
+     private readonly sanitizer = inject(DomSanitizer);
+     sanitize(html: string): string {
+       return this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
+     }
+   }
+
+   // ✗ Incorrect: Bypassing Angular security trust
+   content = this.sanitizer.bypassSecurityTrustHtml(html); // Security risk
 
    // ✗ Incorrect: Direct innerHTML assignment
    element.innerHTML = userContent; // Security risk
@@ -217,18 +234,6 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
    }
    ```
 
-#### Quick Commands
-
-When working with Copilot, use these comment triggers:
-
-```typescript
-// @copilot suggest-test - Generate test template
-// @copilot suggest-component - Generate component template
-// @copilot suggest-service - Generate service template
-// @copilot suggest-effect - Generate NgRx effect
-// @copilot suggest-facade - Generate facade pattern
-```
-
 #### Slash Prompt Commands
 
 Use repository prompt commands for guided workflows:
@@ -239,8 +244,14 @@ Use repository prompt commands for guided workflows:
 | `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map |
 | `/create-specs <JIRA-KEY>` | Generate Story/Epic/Spike specs via multi-agent workflow |
 | `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
+| `/start-implementation [JIRA_KEY]` | Implement a validated Spec via PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline |
+| `/accept-spec <JIRA_KEY>` | Mark a Spec as accepted; logs quality signal to `docs/specs/METRICS.md` |
+| `/reject-spec <JIRA_KEY> --reason <code>` | Mark a Spec as rejected with categorized reason; logs to METRICS.md |
+| `/review-harness-health` | Analyze spec accept/reject metrics and propose workflow improvements |
 | `/review pr <ID>` | Run PR review workflow |
 | `/fix pr <ID>` | Apply PR review fixes workflow |
+| `/review branch` | Compare current branch vs develop |
+| `/snippet [component\|service\|test]` | Generate Angular code templates |
 
 #### Customization
 
@@ -273,35 +284,36 @@ Example `.copilotrc`:
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
 
-### Bitbucket MCP Setup
+### eTools MCP Setup (Jira, Bitbucket, Confluence)
 
-The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) Bitbucket server.
+The workspace uses the Model Context Protocol (MCP) eTools server to integrate with Trimble tools (Jira, Bitbucket, Confluence).
 
 #### Setup Instructions
 
-The Bitbucket MCP server is pre-configured in `.vscode/mcp.json` and connects through a proxy server that handles authentication automatically. No additional configuration is required.
+**For Claude Code (CLI/Desktop):**
 
-**Configuration Example:**
+- The eTools MCP server is pre-configured in `.vscode/mcp.json`
+- Claude Code automatically loads MCP servers from this file (when `enableAllProjectMcpServers: true` in global settings)
+- MCP tools are available with the `mcp__etools__*` prefix (e.g., `mcp__etools__jira_get-issue`)
+- No additional configuration required
 
-The Bitbucket MCP server should be configured in `.vscode/mcp.json` as follows:
+**For GitHub Copilot (VS Code Extension):**
+
+- The eTools MCP server should be configured in `.vscode/mcp.json` as follows:
 
 ```json
 {
   "servers": {
-    "bitbucket": {
-      "url": "https://dev-mcpbitbucket.mepdevelopment.net/mcp"
+    "etools": {
+      "type": "http",
+      "url": "https://mcp.trimble.tools/mcp"
     }
   }
 }
 ```
 
-To verify the setup works, in GitHub Copilot Chat try:
-
-```text
-/review pr <id>
-```
-
-If the MCP server is not responding, restart VS Code to ensure the configuration is loaded.
+- To verify the setup works, try: `/review pr <id>` in GitHub Copilot Chat
+- If the MCP server is not responding, restart VS Code to reload the configuration
 
 #### Available Review Commands
 
@@ -316,7 +328,7 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 | `/review architecture` | Check Nx layering and dependencies |
 | `/review accessibility` | Accessibility compliance check |
 
-**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
+**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the eTools MCP server.
 
 #### PR Fix Commands
 
@@ -330,7 +342,7 @@ The `/fix pr` command helps PR authors automatically apply fixes based on review
 
 - **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
 - **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
-- **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
+- **Same Configuration**: Uses the same eTools MCP server configuration (`MP`/`mepworkspace`) as review commands
 
 **Typical Workflow:**
 

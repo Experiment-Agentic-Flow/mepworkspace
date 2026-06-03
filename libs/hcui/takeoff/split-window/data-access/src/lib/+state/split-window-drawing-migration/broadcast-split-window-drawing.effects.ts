@@ -50,4 +50,47 @@ export class BroadcastSplitWindowDrawingEffects {
       ),
     { dispatch: false }
   );
+
+  updateTakeoffInProgress$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorEvents.updateTakeoffInProgress),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        tap(() => this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress()))
+      ),
+    { dispatch: false }
+  );
+
+  updateTakeoffSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        tap(([action, _]) =>
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(action.annotationGroupSaveObjects)
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  updateTakeoffFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        tap(([action, _]) =>
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffFailed({
+              updateTakeoffErrorInformation: action.updateTakeoffErrorInformation,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
 }

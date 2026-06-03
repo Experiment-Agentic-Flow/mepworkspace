@@ -87,6 +87,7 @@ describe('DrawingsFacade', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id-1'),
+      selectedEstimate$: of({ measurementSystem: MeasurementSystem.UsScale } as Estimate),
     });
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -445,7 +446,12 @@ describe('DrawingsFacade', () => {
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
 
-      const result = subject.uploadDrawings(files, 'estimate-id', true);
+      const result = subject.uploadDrawings(files, {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined
+      });
 
       expect(result).toBe(promise);
       expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
@@ -469,7 +475,10 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true
+      });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -478,6 +487,9 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
         runTitleBlockExtraction: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -497,7 +509,10 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true
+      });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -506,6 +521,9 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
         runTitleBlockExtraction: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -525,7 +543,10 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true
+      });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -534,7 +555,206 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
         runTitleBlockExtraction: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
+    });
+
+    it('should pass prefix when provided with auto-rename enabled', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: 'REV-A '
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
+      });
+    });
+
+    it('should pass suffix when provided with auto-rename enabled', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenameSuffix: ' -DRAFT'
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: ' -DRAFT',
+        storeFileTextData: undefined,
+      });
+    });
+
+    it('should pass both prefix and suffix when provided with auto-rename enabled', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(true));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: 'PROJECT_',
+        autoRenameSuffix: '_V2'
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: 'PROJECT_',
+        autoRenameSuffix: '_V2',
+        storeFileTextData: undefined,
+      });
+    });
+
+    it('should pass storeFileTextData when provided in options', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        storeFileTextData: true
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        storeFileTextData: true,
+      });
+    });
+
+    it('should pass undefined for prefix/suffix when auto-rename is disabled even if values provided', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        autoRenamePrefix: 'SHOULD_BE_IGNORED',
+        autoRenameSuffix: '_ALSO_IGNORED'
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
+      });
+    });
+  });
+
+  describe('isTextSearchEnabled', () => {
+    it('should return true when TruEst_LC_2DCanvas_TextSearch flag is enabled', () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
+            return signal(true);
+          }
+          return signal(false);
+        }),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.isTextSearchEnabled()).toBe(true);
+    });
+
+    it('should return false when TruEst_LC_2DCanvas_TextSearch flag is disabled', () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation(() => signal(false)),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.isTextSearchEnabled()).toBe(false);
     });
   });
 
@@ -1359,6 +1579,240 @@ describe('DrawingsFacade', () => {
       store.refreshState();
 
       expect(subject.isAutoRenameEnabled()).toBe(false);
+    });
+  });
+
+  describe('uploadDrawings with auto-rename prefix/suffix', () => {
+    it('should pass prefix and suffix to saveDocumentToConvert when auto-rename is enabled', async () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, []);
+
+      const mockFiles = [
+        { blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' },
+      ];
+
+      const uploadCallbacks: any[] = [];
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation((files, callback) => {
+        uploadCallbacks.push(callback);
+        return Promise.resolve();
+      });
+
+      subject.saveDocumentToConvert = jest.fn();
+
+      await subject.uploadDrawings(mockFiles, {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: ' -DRAFT'
+      });
+
+      // Execute the callback
+      await uploadCallbacks[0]('test.pdf', 'doc-id-1', 'connect-id-1');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('test.pdf', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-id-1',
+        documentId: 'doc-id-1',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: expect.any(Number),
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: ' -DRAFT',
+      });
+    });
+
+    it('should pass undefined prefix/suffix when auto-rename is disabled', async () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, []);
+
+      const mockFiles = [
+        { blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' },
+      ];
+
+      const uploadCallbacks: any[] = [];
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation((files, callback) => {
+        uploadCallbacks.push(callback);
+        return Promise.resolve();
+      });
+
+      subject.saveDocumentToConvert = jest.fn();
+
+      await subject.uploadDrawings(mockFiles, {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: ' -DRAFT'
+      });
+
+      // Execute the callback
+      await uploadCallbacks[0]('test.pdf', 'doc-id-1', 'connect-id-1');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('test.pdf', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-id-1',
+        documentId: 'doc-id-1',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: expect.any(Number),
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+      });
+    });
+  });
+
+  describe('searchDrawing', () => {
+    it('should dispatch searchDrawing action and return matches when status is success', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      const matches = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+      store.overrideSelector(drawingsQuery.getTextSearchStatus, 'success' as any);
+      store.overrideSelector(drawingsQuery.getTextSearchMatches, matches);
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchDrawing('drawing-1', 'path/to/drawing.png', 'pipe').subscribe((result) => {
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: '[textSearch] Search Drawing' })
+        );
+        expect(result).toEqual(matches);
+        done();
+      });
+    });
+
+    it('should throw when status is failure', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getTextSearchStatus, 'failure' as any);
+      store.overrideSelector(drawingsQuery.getTextSearchMatches, []);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchDrawing('drawing-1', 'path/to/drawing.png', 'pipe').subscribe({
+        error: (err) => {
+          expect(err.message).toBe('OCR search failed');
+          done();
+        },
+      });
+    });
+  });
+
+  describe('clearTextSearch', () => {
+    it('should dispatch clearTextSearch action', () => {
+      // Arrange
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act
+      subject.clearTextSearch();
+
+      // Assert
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[textSearch] Clear Text Search' })
+      );
+    });
+  });
+
+  describe('countAllDrawings', () => {
+    it('should dispatch countAllDrawings with estimateId and return counts when status is success', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      const counts = [{ drawingId: 'drawing-1', count: 3 }];
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'success' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCounts, counts);
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.countAllDrawings('pipe').subscribe((result) => {
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: '[allDrawingsTextSearch] Count All Drawings', estimateId: 'estimate-id-1', query: 'pipe' })
+        );
+        expect(result).toEqual(counts);
+        done();
+      });
+    });
+
+    it('should throw when count status is failure', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'failure' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCounts, []);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.countAllDrawings('pipe').subscribe({
+        error: (err) => {
+          expect(err.message).toBe('OCR all-drawings count search failed');
+          done();
+        },
+      });
+    });
+  });
+
+  describe('searchAllDrawings', () => {
+    it('should dispatch searchAllDrawings with estimateId and return results when status is success', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      const results = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchStatus, 'success' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchResults, results);
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchAllDrawings('duct').subscribe((result) => {
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: '[allDrawingsTextSearch] Search All Drawings', estimateId: 'estimate-id-1', query: 'duct' })
+        );
+        expect(result).toEqual(results);
+        done();
+      });
+    });
+
+    it('should throw when search all drawings status is failure', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchStatus, 'failure' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchResults, []);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchAllDrawings('duct').subscribe({
+        error: (err) => {
+          expect(err.message).toBe('OCR all-drawings bounding box search failed');
+          done();
+        },
+      });
+    });
+  });
+
+  describe('clearAllDrawingsTextSearch', () => {
+    it('should dispatch clearAllDrawingsTextSearch action', () => {
+      // Arrange
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act
+      subject.clearAllDrawingsTextSearch();
+
+      // Assert
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[allDrawingsTextSearch] Clear All Drawings Text Search' })
+      );
     });
   });
 });

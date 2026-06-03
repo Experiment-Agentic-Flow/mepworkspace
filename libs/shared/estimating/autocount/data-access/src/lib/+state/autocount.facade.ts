@@ -9,6 +9,7 @@ import {
   Match,
   MatchSelection,
   PatternSearchArea,
+  PatternSymbolCategory,
   PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
@@ -68,6 +69,10 @@ export class AutocountFacade {
 
   closeContext() {
     this.store.dispatch(AutocountActions.closeContext());
+  }
+
+  resetContext() {
+    this.store.dispatch(AutocountActions.resetContext());
   }
 
   drawPrimarySearch() {
@@ -217,7 +222,7 @@ export class AutocountFacade {
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],
-    categories: string[],
+    categories: PatternSymbolCategory[],
     scheduleItems: AiScheduleItem[]
   ) {
     this.store.dispatch(

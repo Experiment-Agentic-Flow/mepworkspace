@@ -165,6 +165,7 @@ export interface IFabItem {
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
   materials?: string[];
+  tags?: string[];
 
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
@@ -178,8 +179,12 @@ export interface IFabItem {
   workPackageId?: string;
   /** When set, this assembly or loose-component row belongs to a WP group (see fabItemType "group"). */
   workPackageGroupId?: string;
+  /** Workshop slug for default assignment (seeded WPs). */
+  workshopSlug?: string;
   startDate?: Date; // Fabrication start date (work packages)
   deliveryDate?: Date; // End / need-by date (work packages)
+  vdcDueDate?: Date; // VDC coordination due date
+  fabricationStartDate?: Date; // Scheduled fabrication start date
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
@@ -265,6 +270,7 @@ export interface WorkPackageCreateRequest {
   description?: string;
   status?: string;
   tags?: string[];
+  materials?: string[];
   workshopSlug?: string;
   workAreaSlug?: string;
   vdcDueDate?: Date | string;
@@ -281,6 +287,11 @@ export interface WorkPackageUpdateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  materials?: string[];
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**

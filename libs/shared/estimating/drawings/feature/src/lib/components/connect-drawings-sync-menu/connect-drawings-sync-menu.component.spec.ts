@@ -291,9 +291,44 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
 
       expect(projectsApi.getFilesAndFolders).toHaveBeenCalledAfter(jest.spyOn(drawingsFacade, 'patchDrawing'));
     });
-  });
 
-  describe('hasSelectedDrawings', () => {
+    it('should reset inProgress to false after early return when no drawings to sync', async () => {
+      jest
+        .spyOn(projectsApi, 'filesAndFolders')
+        .mockImplementation(signal([{ id: 'connect-file-id_1', tp: FILE_TYPE } as FSObject]));
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue([
+        {
+          id: 'drawing-id_1',
+          name: 'drawing 1',
+          pngPath: 'test-png_1',
+          connectFileId: 'connect-file-id_1',
+        } as Drawing,
+      ]);
+
+      createComponent({ target: '#testTargetId' });
+      await component.uploadIndividualDrawingsToTrimbleConnect();
+
+      expect(component.inProgress()).toBe(false);
+      expect(projectsApi.getFilesAndFolders).not.toHaveBeenCalled();
+    });
+
+    it('should reset inProgress to false after completion', async () => {
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal({ rootId: 'root-id' } as Project));
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal([]));
+      jest
+        .spyOn(drawingsFacade, 'allActiveDrawings')
+        .mockReturnValue([{ id: 'drawing-id_1', name: 'drawing 1', pngPath: 'test-png_1' } as Drawing]);
+      globalThis.fetch = jest.fn().mockResolvedValue({ blob: () => Promise.resolve(new Blob()) });
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockResolvedValue({
+        connectFileIdPromise: Promise.resolve('new-connect-id'),
+      });
+
+      createComponent({ target: '#testTargetId' });
+      await component.uploadIndividualDrawingsToTrimbleConnect();
+
+      expect(component.inProgress()).toBe(false);
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalled();
+    });
     it('should return false when no drawings are selected', () => {
       createComponent({ target: '#testTargetId', selectedDrawings: [] });
 
@@ -631,6 +666,49 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       });
 
       expect(projectFilesFacade.renameFileInConnect).not.toHaveBeenCalled();
+    });
+
+    it('should reset inProgress to false after early return when no drawings to sync', async () => {
+      jest
+        .spyOn(projectsApi, 'filesAndFolders')
+        .mockImplementation(
+          signal([{ id: 'connect-file-id_1', nm: 'drawing 1.pdf', tp: FILE_TYPE, pid: 'root-id_1' } as FSObject])
+        );
+      jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue([
+        {
+          id: 'drawing-id_1',
+          name: 'drawing 1',
+          pdfPath: 'test-pdf_1',
+          pngPath: 'test-png_1',
+          connectFileId: 'connect-file-id_1',
+        } as Drawing,
+      ]);
+
+      createComponent({ target: '#testTargetId' });
+      await component.syncDrawingsNameToTrimbleConnect();
+
+      expect(component.inProgress()).toBe(false);
+      expect(projectsApi.getFilesAndFolders).not.toHaveBeenCalled();
+    });
+
+    it('should reset inProgress to false after completion', async () => {
+      jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal({ rootId: 'root-id_1' } as Project));
+      jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal([]));
+      jest
+        .spyOn(drawingsFacade, 'allActiveDrawings')
+        .mockReturnValue([
+          { id: 'drawing-id_1', name: 'drawing 1', pdfPath: 'test-pdf_1', pngPath: 'test-png_1' } as Drawing,
+        ]);
+      globalThis.fetch = jest.fn().mockResolvedValue({ blob: () => Promise.resolve(new Blob()) });
+      jest.spyOn(projectFilesFacade, 'uploadFileToConnect').mockResolvedValue({
+        connectFileIdPromise: Promise.resolve('new-connect-id'),
+      });
+
+      createComponent({ target: '#testTargetId' });
+      await component.syncDrawingsNameToTrimbleConnect();
+
+      expect(component.inProgress()).toBe(false);
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalled();
     });
   });
 });

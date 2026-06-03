@@ -139,7 +139,6 @@ export class TakeoffItemDataSourceConfig {
         load: () => this.loadTakeoffData(parentId),
         insert: (values) => this.handleGridInsert(values),
         update: (key, values) => this.handleGridUpdate(parentId, key, values),
-        remove: (key) => this.handleGridDelete(key),
       }),
     });
   }
@@ -307,18 +306,18 @@ export class TakeoffItemDataSourceConfig {
    * Updates a parent item by recomputing properties from its child elements
    * @param parentId The ID of the parent item to update
    * @param elementToInclude Optional element to include in recomputation (for insertions before element is saved)
-   * @param elementIdToExclude Optional element ID to exclude from recomputation (for deletions before element is removed)
+   * @param elementIdsToExclude Optional element IDs to exclude from recomputation (for deletions before elements are removed)
    * @returns The updated parent item, or undefined if update failed
    * @remarks
    * - Parent is recomputed but NOT persisted to OPFS
    * - The caller is responsible for persisting after successful API response
    * - For insertions: include the new element in the computation
-   * - For deletions: exclude the deleted element from the computation
+   * - For deletions: exclude the deleted elements from the computation
    */
-  private async updateParentAfterElementChange(
+  async updateParentAfterElementChange(
     parentId: string,
     elementToInclude?: ConnectFileItem,
-    elementIdToExclude?: string
+    elementIdsToExclude?: string[]
   ): Promise<ConnectFileItem | undefined> {
     try {
       // Get the parent item directly from OPFS service
@@ -333,9 +332,9 @@ export class TakeoffItemDataSourceConfig {
         this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
       );
 
-      // If an element ID is provided to exclude (deletion case), filter it out
-      if (elementIdToExclude) {
-        existingElements = existingElements.filter((el) => el.id !== elementIdToExclude);
+      // If element IDs are provided to exclude (deletion case), filter them out
+      if (elementIdsToExclude?.length) {
+        existingElements = existingElements.filter((el) => !elementIdsToExclude.includes(el.id!));
       }
 
       // If an element is provided to include (insertion case), add it to the aggregation
@@ -395,7 +394,7 @@ export class TakeoffItemDataSourceConfig {
     // Pass the updated element to include and its ID to exclude (replaces element in calculation)
     let updatedParent: ConnectFileItem | undefined;
     if (parentId && !isPrimitive) {
-      updatedParent = await this.updateParentAfterElementChange(parentId, item, item.id);
+      updatedParent = await this.updateParentAfterElementChange(parentId, item, [item.id]);
     }
 
     // Dispatch the update action - effect will handle API call and OPFS updates
@@ -406,45 +405,6 @@ export class TakeoffItemDataSourceConfig {
 
     // Return the success status directly
     return result.isSuccess;
-  }
-
-  /**
-   * Handles deletion of a grid item by dispatching deletion request and updating OPFS on success.
-   * @param key The unique identifier of the item or element to delete
-   * @returns Promise that resolves when the deletion process is complete
-   */
-  private async handleGridDelete(key: string): Promise<void> {
-    try {
-      // Check if the key matches the selected row item ID
-      const selectedRowItem = this.quantityTakeoffManagerFacade.selectedRows()[0];
-      const isSelectedItem = selectedRowItem.id === key;
-
-      // If isSelectedItem is false, the component passed a parent ID (only remaining element case)
-      if (!isSelectedItem) {
-        const parentItem = await this.quantityTakeoffOPFSService.getEstimateItemById(key);
-        if (parentItem) {
-          // Delete the parent - this implicitly deletes the child element
-          // No updatedParent needed since we're deleting the parent itself
-          this.quantityTakeoffManagerFacade.deleteTakeoffEntry(parentItem, undefined);
-        } else {
-          throw new Error('Parent item not found for deletion');
-        }
-        return;
-      }
-
-      const parentId = selectedRowItem?.parentId;
-      let updatedParent: ConnectFileItem | undefined;
-
-      // For element deletions (both manual and 3D), compute updated parent BEFORE deletion
-      if (parentId) {
-        updatedParent = await this.updateParentAfterElementChange(parentId, undefined, key);
-      }
-
-      // Dispatch deletion to API - effect will handle OPFS cleanup on success
-      this.quantityTakeoffManagerFacade.deleteTakeoffEntry(selectedRowItem, updatedParent);
-    } catch (error) {
-      throw new Error('Failed to delete takeoff entry');
-    }
   }
 
   /**

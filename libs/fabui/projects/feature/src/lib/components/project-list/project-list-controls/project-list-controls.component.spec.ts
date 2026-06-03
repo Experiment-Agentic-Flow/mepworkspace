@@ -9,6 +9,7 @@ describe('ProjectListControlsComponent', () => {
 	let fixture: ComponentFixture<ProjectListControlsComponent>;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectListControlsComponent,
@@ -124,4 +125,62 @@ describe('ProjectListControlsComponent', () => {
 		expect(clearSpy).toHaveBeenCalled();
 		expect(refreshSpy).toHaveBeenCalled();
 	});
+
+	it('should emit empty tags when value is neither string nor array', () => {
+		const emitSpy = jest.spyOn(component.searchTagsChange, 'emit');
+
+		component.onSearchTagsChange(42 as unknown as string);
+
+		expect(emitSpy).toHaveBeenCalledWith([]);
+	});
+
+	it('should emit search term changes', () => {
+		const emitSpy = jest.spyOn(component.searchTermChange, 'emit');
+
+		component.onSearchTermChange('hello');
+
+		expect(emitSpy).toHaveBeenCalledWith('hello');
+	});
+
+	it('should handle onSearchFieldsSelectChange with a real select element', () => {
+		const emitSpy = jest.spyOn(component.searchFieldsChange, 'emit');
+
+		const option = document.createElement('option');
+		option.value = 'name';
+		const select = document.createElement('select');
+		select.appendChild(option);
+		option.selected = true;
+
+		const event = { target: select } as unknown as Event;
+		component.onSearchFieldsSelectChange(event);
+
+		expect(emitSpy).toHaveBeenCalledWith(['name']);
+	});
+
+	it('should emit filtered search fields when array contains valid entries', () => {
+		const emitSpy = jest.spyOn(component.searchFieldsChange, 'emit');
+
+		component.onSearchFieldsChange(['name', 'invalid']);
+
+		expect(emitSpy).toHaveBeenCalledWith(['name']);
+	});
+
+	it('should compute sort options when sort order is desc', () => {
+		fixture.componentRef.setInput('sortOrder', 'desc');
+		fixture.detectChanges();
+
+		const options = component.sortOptions();
+		expect(options.length).toBeGreaterThan(0);
+		expect(options[0].label).toContain(component.sortFieldLabels[options[0].value]);
+	});
+	
+  it('should emit general contractor sort field changes when valid', () => {
+		const emitSpy = jest.spyOn(component.sortFieldChange, 'emit');
+
+		component.onSortFieldChange('generalcontractor.name');
+
+		expect(emitSpy).toHaveBeenCalledWith('generalcontractor.name');
+	});
+
 });
+

@@ -266,6 +266,7 @@ export class WorkPackageFormComponent implements OnInit {
         this.vdcDueDate.set(dateToInputString(wp.vdcDueDate));
         this.fabricationStartDate.set(dateToInputString(wp.fabricationStartDate));
         this.tags.set(wp.tags ? [...wp.tags] : []);
+        this.workshopSlug.set(wp.workshopSlug || '');
       }
     });
 
@@ -600,6 +601,7 @@ export class WorkPackageFormComponent implements OnInit {
       color: this.color(),
       description: this.description().trim(),
       tags: [...this.tags()],
+      workshopSlug: this.workshopSlug() || undefined,
     });
     // Save assemblies
     this.assembliesSubmitted.emit({ assemblyIds: [...this.selectedAssemblyIds()] });
