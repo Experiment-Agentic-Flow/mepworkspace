@@ -7,6 +7,7 @@ import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'fabui-work-packages-by-project',
+  standalone: true,
   imports: [TranslocoModule],
   providers: [
     {

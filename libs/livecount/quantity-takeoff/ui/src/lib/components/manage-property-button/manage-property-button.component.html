@@ -1,13 +1,34 @@
 <div #managePropertyButton *transloco="let t" class="manage-property-wrapper">
-  <button
-    id="managePropertyButton"
-    class="btn image-button"
-    type="button"
-    [disabled]="disabled"
-    (click)="showManagePropertyPopup()"
-  >
-    <img src="assets/shared/images/column-property.svg" alt="" />
-  </button>
+  @if (isMergePropertiesEnabled()) {
+    <dx-drop-down-button
+      id="managePropertyDropdownButton"
+      icon="assets/shared/images/column-property.svg"
+      hint=""
+      [disabled]="disabled"
+      [splitButton]="false"
+      [showArrowIcon]="false"
+      stylingMode="text"
+      [items]="propertyDropdownItems"
+      itemTemplate="dropdownItemTemplate"
+      [dropDownOptions]="{ minWidth: 260 }"
+      [useItemTextAsTitle]="false"
+      (onItemClick)="onPropertyDropdownItemClick($event)"
+    >
+      <div *dxTemplate="let item of 'dropdownItemTemplate'">
+        {{ t(item.translationKey) }}
+      </div>
+    </dx-drop-down-button>
+  } @else {
+    <button
+      id="managePropertyButton"
+      class="btn image-button"
+      type="button"
+      [disabled]="disabled"
+      (click)="showManagePropertyPopup()"
+    >
+      <img src="assets/shared/images/column-property.svg" alt="" />
+    </button>
+  }
 
   <div #managePropertyPopupSection>
     @if (showManagePropertyModal) {

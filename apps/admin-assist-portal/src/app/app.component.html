@@ -94,15 +94,15 @@
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
-          <modus-wc-tooltip [content]="t('viewIntegration')" position="right">
+          <modus-wc-tooltip [content]="t('integratedDistributors')" position="right">
             <modus-wc-menu-item
-              id="viewIntegration"
+              id="integratedDistributors"
               [ngClass]="{ 'custom-width': !expanded }"
-              [label]="expanded ? t('viewIntegration') : ''"
+              [label]="expanded ? t('integratedDistributors') : ''"
               [selected]="selectedPath === adminAssistPortalRoutes.IntegratedDistributors"
               (itemSelect)="onSelectMenu(adminAssistPortalRoutes.IntegratedDistributors)"
             >
-              <modus-wc-icon slot="start-icon" name="between"></modus-wc-icon>
+              <modus-wc-icon slot="start-icon" name="file_merge"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
         </modus-wc-menu>

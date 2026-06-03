@@ -22,13 +22,13 @@
       (change)="subJobChange($event)"
     >
     </ng-select>
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnContinueMasterJob" (click)="continueWithMasterJob()">
         {{ t('continueWithMasterJob') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button
         class="theme-button-primary"
         id="btnSelectSubJob"
@@ -38,6 +38,6 @@
       >
         {{ t('selectSubJob') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

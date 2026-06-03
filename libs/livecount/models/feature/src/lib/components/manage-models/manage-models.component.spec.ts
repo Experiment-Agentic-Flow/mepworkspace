@@ -133,17 +133,9 @@ describe(ManageModelsComponent.name, () => {
     let processModelVersionSpy: jest.SpyInstance;
     let emitCloseSpy: jest.SpyInstance;
     const mockModelDetails = {
-      allFilesPromises: [
-        Promise.resolve({
-          blob: new Blob(['test content'], { type: 'text/plain' }),
-          fileName: 'test_file.rvt',
-          connectFileId: 'test_connect_id',
-          versionId: 'test_version_id',
-        }),
-      ],
-      selectedEstimateId: 'test_estimate_id',
-      selectedProjectId: 'test_project_id',
-      selectedCustomerId: 'test_customer_id',
+      fileName: 'test_file.rvt',
+      connectFileId: 'test_connect_id',
+      versionId: 'test_version_id',
     };
     beforeEach(() => {
       createComponent();
@@ -239,11 +231,10 @@ describe(ManageModelsComponent.name, () => {
       emitCloseSpy = jest.spyOn(component.close, 'emit');
     });
 
-    it('should close model popup on cancel add model and call facade CancelAddModel', async () => {
+    it('should close model popup on cancel add model', async () => {
       await component.cancelAddModel();
 
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
-      expect(modelsFacade.cancelAddModel).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -252,74 +243,24 @@ describe(ManageModelsComponent.name, () => {
       createComponent();
     });
 
-    it('should read the first file and call modelsFacade.addModelVersion with correct data', async () => {
-      let capturedFileReader: any;
-      jest.spyOn(global, 'FileReader' as any).mockImplementation(() => {
-        capturedFileReader = {
-          readAsDataURL: jest.fn(),
-          result: 'data:image/png;base64,abc123',
-          onloadend: null,
-        };
-        return capturedFileReader;
-      });
-
+    it('should call modelsFacade.addModelVersion with correct data', () => {
       component.modelId = 'existing-model-id';
       component.selectedModelDetails = {
-        allFilesPromises: [
-          Promise.resolve({
-            blob: new Blob(['model data'], { type: 'application/octet-stream' }),
-            fileName: 'updated_model.rvt',
-            connectFileId: 'new-connect-file-id',
-            versionId: 'new-version-id',
-          }),
-        ],
-        selectedEstimateId: 'estimate_id',
-        selectedProjectId: 'project_id',
-        selectedCustomerId: 'customer_id',
+        fileName: 'updated_model.rvt',
+        connectFileId: 'new-connect-file-id',
+        versionId: 'new-version-id',
       };
 
       component.processModelVersion();
-
-      // Allow Promise.all and .then() microtasks to drain
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      // Manually trigger FileReader.onloadend as JSDOM does not implement it
-      capturedFileReader.onloadend();
 
       const expectedDetails: AddModelVersionDetails = {
         modelId: 'existing-model-id',
         connectFileId: 'new-connect-file-id',
         versionId: 'new-version-id',
         name: 'updated_model.rvt',
-        thumbnailPath: 'data:image/png;base64,abc123',
+        thumbnailPath: '',
       };
       expect(modelsFacade.addModelVersion).toHaveBeenCalledWith(expectedDetails);
-    });
-
-    it('should not call addModelVersion if allFilesPromises resolves to empty array', async () => {
-      component.selectedModelDetails = {
-        allFilesPromises: [],
-        selectedEstimateId: 'estimate_id',
-        selectedProjectId: 'project_id',
-        selectedCustomerId: 'customer_id',
-      };
-
-      await component.processModelVersion();
-
-      expect(modelsFacade.addModelVersion).not.toHaveBeenCalled();
-    });
-
-    it('should not call addModelVersion when a file promise rejects', async () => {
-      component.selectedModelDetails = {
-        allFilesPromises: [Promise.reject('load error')],
-        selectedEstimateId: 'estimate_id',
-        selectedProjectId: 'project_id',
-        selectedCustomerId: 'customer_id',
-      };
-
-      await component.processModelVersion();
-
-      expect(modelsFacade.addModelVersion).not.toHaveBeenCalled();
     });
   });
 
@@ -329,10 +270,9 @@ describe(ManageModelsComponent.name, () => {
     beforeEach(() => {
       createComponent();
       component.selectedModelDetails = {
-        allFilesPromises: [],
-        selectedEstimateId: 'test-estimate',
-        selectedProjectId: 'test-project',
-        selectedCustomerId: 'test-customer',
+        fileName: 'test.rvt',
+        connectFileId: 'test-connect-id',
+        versionId: 'test-version-id',
       };
     });
 
@@ -370,17 +310,9 @@ describe(ManageModelsComponent.name, () => {
     const mockItemTypes = [{ id: 'type1', name: 'Type 1' } as ItemType, { id: 'type2', name: 'Type 2' } as ItemType];
 
     const mockModelDetails = {
-      allFilesPromises: [
-        Promise.resolve({
-          blob: new Blob(['test content'], { type: 'text/plain' }),
-          fileName: 'test_file.rvt',
-          connectFileId: 'test_connect_id',
-          versionId: 'test_version_id',
-        }),
-      ],
-      selectedEstimateId: 'test_estimate_id',
-      selectedProjectId: 'test_project_id',
-      selectedCustomerId: 'test_customer_id',
+      fileName: 'test_file.rvt',
+      connectFileId: 'test_connect_id',
+      versionId: 'test_version_id',
     };
 
     beforeEach(() => {
@@ -388,27 +320,30 @@ describe(ManageModelsComponent.name, () => {
       component.selectedItemTypes = mockItemTypes;
     });
 
-    it('should set isModelSelected based on allFilesPromises length', () => {
-      // Test when there are files
+    it('should set isModelSelected based on connectFileId presence', () => {
+      // Test when connectFileId is present
       component.onModelSelected(mockModelDetails);
       expect(component.isModelSelected).toBeTrue();
 
-      // Test when there are no files
-      component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
+      // Test when connectFileId is missing
+      component.onModelSelected({ ...mockModelDetails, connectFileId: '' });
       expect(component.isModelSelected).toBeFalse();
     });
 
-    it('should not update selectedModelDetails when no files are present', () => {
+    it('should update selectedModelDetails when connectFileId is present', () => {
+      component.onModelSelected(mockModelDetails);
+      expect(component.selectedModelDetails).toEqual(mockModelDetails);
+    });
+
+    it('should not update selectedModelDetails when connectFileId is missing', () => {
       const previousModelDetails = {
-        allFilesPromises: [],
-        selectedEstimateId: 'previous_id',
-        selectedProjectId: 'previous_project',
-        selectedCustomerId: 'previous_customer',
-        selectedItemTypes: [],
+        fileName: 'previous.rvt',
+        connectFileId: 'previous_id',
+        versionId: 'previous_version',
       };
       component.selectedModelDetails = { ...previousModelDetails };
 
-      component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
+      component.onModelSelected({ ...mockModelDetails, connectFileId: '' });
 
       expect(component.selectedModelDetails).toEqual(previousModelDetails);
     });
@@ -419,78 +354,27 @@ describe(ManageModelsComponent.name, () => {
       createComponent();
     });
 
-    it('should read each file and call modelsFacade.addModel with correct data', async () => {
-      let capturedFileReader: any;
-      jest.spyOn(global, 'FileReader' as any).mockImplementation(() => {
-        capturedFileReader = {
-          readAsDataURL: jest.fn(),
-          result: 'data:text/plain;base64,aGVsbG8=',
-          onloadend: null,
-        };
-        return capturedFileReader;
-      });
-
+    it('should call modelsFacade.addModel with correct data', () => {
       component.selectedItemTypes = [{ id: 'wall', name: 'Wall' } as ItemType];
       component.selectedModelDetails = {
-        allFilesPromises: [
-          Promise.resolve({
-            blob: new Blob(['hello world'], { type: 'text/plain' }),
-            fileName: 'file_name.rvt',
-            connectFileId: 'connect_file_id',
-            versionId: 'version_id',
-          }),
-        ],
-        selectedEstimateId: 'estimate_id',
-        selectedProjectId: 'project_id',
-        selectedCustomerId: 'customer_id',
+        fileName: 'file_name.rvt',
+        connectFileId: 'connect_file_id',
+        versionId: 'version_id',
       };
 
       component.processModel();
-
-      // Allow Promise.all and .then() microtasks to drain
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      // Manually trigger FileReader.onloadend as JSDOM does not implement it
-      capturedFileReader.onloadend();
 
       expect(modelsFacade.addModel).toHaveBeenCalledWith(
         expect.objectContaining({
           connectFileId: 'connect_file_id',
           versionId: 'version_id',
           name: 'file_name.rvt',
-          estimateId: 'estimate_id',
-          customerId: 'customer_id',
+          thumbnailPath: '',
           groupingDefinition: [],
           selectedItemTypes: ['wall'],
           activeProperties: [],
         })
       );
-    });
-
-    it('should not call addModel if allFilesPromises resolves to empty array', async () => {
-      component.selectedModelDetails = {
-        allFilesPromises: [],
-        selectedEstimateId: 'estimate_id',
-        selectedProjectId: 'project_id',
-        selectedCustomerId: 'customer_id',
-      };
-
-      await component.processModel();
-
-      expect(modelsFacade.addModel).not.toHaveBeenCalled();
-    });
-
-    it('should not call addModel when a file promise rejects', async () => {
-      component.selectedModelDetails = {
-        allFilesPromises: [Promise.reject('load error')],
-        selectedEstimateId: 'estimate_id',
-        selectedProjectId: 'project_id',
-        selectedCustomerId: 'customer_id',
-      };
-
-      await component.processModel();
-
-      expect(modelsFacade.addModel).not.toHaveBeenCalled();
     });
   });
 

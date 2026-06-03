@@ -57,7 +57,11 @@
       "removeSavedDrawingFirstPart": "Vous ne pouvez pas supprimer le dessin",
       "removeSavedDrawingSecondPart": "car des saisies sont déjà associés.",
       "autoRenameDrawings": "Renommer automatiquement les dessins",
-      "autoRenameDrawingsTooltip": "Définit le nom du dessin en fonction des données du bloc de titre du dessin."
+      "autoRenameDrawingsTooltip": "Définit le nom du dessin en fonction des données du bloc de titre du dessin.",
+      "prefix": "Préfixe",
+      "suffix": "Suffixe",
+      "drawingNamePreview": "nom du dessin",
+      "previewLabel": "Aperçu"
     },
     "drawingScale": {
       "chooseAScale": "Choisir une échelle",
@@ -239,34 +243,7 @@
     "symbolRecognition": "Reconnaissance de symboles génériques",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
-    "beta": "Bêta",
-    "categories": {
-      "communications": "Communications",
-      "conduitsAndRaceways": "Conduits et chemins de roulement",
-      "controlsAndSensors": "Commandes et capteurs",
-      "dampers": "Amortisseurs",
-      "ductFittings": "Raccords de conduits",
-      "ducts": "Conduits",
-      "fireAlarm": "Alarme incendie",
-      "fireProtectionSystems": "Systèmes de protection contre l'incendie",
-      "insulation": "Isolation",
-      "lightingFixtures": "Luminaires",
-      "mechanicalEquipment": "Équipements mécaniques",
-      "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
-      "motorsAndControls": "Moteurs et commandes",
-      "outletsAndReceptacles": "Prises et réceptacles",
-      "pipeFittings": "Raccords de tuyaux",
-      "pipes": "Tuyaux",
-      "plumbingFixtures": "Appareils de plomberie",
-      "powerDistributionEquipment": "Équipement de distribution d'énergie",
-      "security": "Sécurité",
-      "switchesAndSensors": "Interrupteurs et capteurs",
-      "tanksAndStorage": "Réservoirs et stockage",
-      "terminalUnits": "Unités terminales",
-      "trapsAndDrains": "Pièges et drains",
-      "uncategorized": "Non catégorisé",
-      "valves": "Vannes"
-    }
+    "beta": "Bêta"
   },
   "drawingAiScale": {
     "scaleHeader": "Échelle détectée",
@@ -298,7 +275,11 @@
     "title": "Pour scanner les horaires",
     "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
     "processSchedulesButtonText": "Fait",
-    "saveSchedulesFailed": "Impossible d'enregistrer le planning, veuillez réessayer"
+    "saveSchedulesFailed": "Impossible d'enregistrer le planning, veuillez réessayer",
+    "createDesignationsMessageTitle": "Créer des désignations",
+    "createDesignationsMessage": "Souhaitez-vous également créer des listes de désignations à partir des calendriers scannés ? Cela est utile pour le métré automatique.\n\n",
+    "createDesignationsMessageCreateButtonText": "Créer des désignations",
+    "createDesignationsMessageDontCreateButtonText": "Non merci"
   },
   "scheduleCategories": {
     "Communications": "Communications",

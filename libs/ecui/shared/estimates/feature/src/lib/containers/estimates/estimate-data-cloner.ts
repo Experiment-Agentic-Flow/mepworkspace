@@ -1,5 +1,5 @@
 import { Guid } from 'guid-typescript';
-import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateItem } from '../../data/estimate-item';
 import {
   EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
   EstimateTotalsService,
@@ -12,10 +12,11 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateChangeNotifier, EstimateDataAccess } from "../../services/EstimateDataAccess";
+import { EstimateDataAccess } from "../../services/estimate-data-access";
+import { EstimateChangeNotifier } from "../../services/estimate-change-notifier.service";
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { TotalsPageItemDto } from "../../data/totalspageitemdto";
-import { Estimate } from '../../data/Estimate';
+import { Estimate } from '../../data/estimate';
 
 class LevelInfo {
   constructor(public readonly source: WbsTypeDto) {}

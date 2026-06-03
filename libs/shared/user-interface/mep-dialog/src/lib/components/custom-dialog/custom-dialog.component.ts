@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
-import { MEPDialogOptions } from './models/dialog-options';
+import { MEPDialogOptions, MEPDialogResult } from './models/dialog-options';
 
 @Component({
   selector: 'mep-custom-dialog',
@@ -11,6 +11,11 @@ import { MEPDialogOptions } from './models/dialog-options';
 export class CustomDialogComponent implements OnInit, AfterViewInit {
   @ViewChild('submitButton') submitButton!: ElementRef;
   dialogOptions: MEPDialogOptions;
+
+  readonly primaryResult = MEPDialogResult.Primary;
+  readonly secondaryResult = MEPDialogResult.Secondary;
+  readonly outlineResult = MEPDialogResult.Outline;
+  readonly cancelResult = MEPDialogResult.Cancel;
 
   constructor(public ref: DialogRef) {
     this.dialogOptions = this.ref.data;

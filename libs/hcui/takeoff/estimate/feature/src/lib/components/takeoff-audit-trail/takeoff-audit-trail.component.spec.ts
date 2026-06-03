@@ -19,13 +19,13 @@ import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
   let typicalsApi: TypicalsApi;
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
@@ -58,7 +58,7 @@ describe('TakeoffAuditTrailComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
-  coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+  coreTakeoffApi = MockService(CoreTakeoffApi, {
     takeoffFinished$: EMPTY,
     takeoffSaved$: EMPTY,
   });
@@ -103,7 +103,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -129,62 +129,20 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-  it('should call getDataSourceConfiguration on ngOnInit() with specified filterOptions', () => {
+  it('should call getAuditTrailDataSource on ngOnInit() with selected estimate Id', () => {
     const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
 
     const estimateId = '12231-544324';
     jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
     const getAuditTrailDataSourceSpy = jest.spyOn(estimateLineItemService, 'getAuditTrailDataSource');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const testComponent = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
-    expect(getAuditTrailDataSourceSpy).not.toHaveBeenCalled();
-
-    const expectedRequestOptions = {
-      filterOptions: {
-        estimateId: estimateId,
-      },
-    };
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(testComponent.auditTrail, expectedRequestOptions);
-  });
-
-  describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
-    it('should call getAuditTrailDataSource when isDxLoaderReplacementEnabled flag is true', () => {
-      jest.clearAllMocks();
-
-      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-
-      const estimateId = '12231-544324';
-      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
-      });
-
-      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
-        estimateLineItemService,
-        'getAuditTrailDataSource'
-      );
-      const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
-
-      const testFixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const testComponent = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
-      expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
-
-      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
-        estimateId
-      );
-    });
+    expect(getAuditTrailDataSourceSpy).toHaveBeenCalledTimes(1);
+    expect(getAuditTrailDataSourceSpy).toHaveBeenCalledWith(estimateId);
   });
 
   it('should refresh audit trail grid when refreshAuditTrail() is called', () => {
@@ -580,7 +538,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
     const takeoffFinishedSubject = new Subject<void>();
-    coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+    coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
     fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     component = fixture.componentInstance;
 

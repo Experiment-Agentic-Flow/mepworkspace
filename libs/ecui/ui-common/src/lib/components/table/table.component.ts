@@ -1,16 +1,19 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
-import { SortingColumnHeadersLogic, SortingColumnHeaderComponent } from '../sorting-column-header/sorting-column-header.component';
+import { SortingColumnHeaderComponent } from '../sorting-column-header/sorting-column-header.component';
+import { SortingColumnHeadersLogic } from '../sorting-column-header/sorting-column-headers-logic';
 import { TranslocoService } from '@jsverse/transloco';
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
-import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
+import { DropdownItem } from '../bs-dropdown/base-dropdown/dropdown-item';
 import { MoreKeys, MoreMenuComponent } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { BreadcrumbItem, BreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
-import { EmptyStateData, EmptyStateComponent } from '../empty-state/empty-state.component';
+import { BreadcrumbComponent } from '../breadcrumb/breadcrumb.component';
+import { BreadcrumbItem } from '../breadcrumb/breadcrumb-item';
+import { EmptyStateData } from '../empty-state/empty-state-data';
+import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { FindState } from '../find/find-state';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { NgClass, NgStyle } from '@angular/common';
@@ -20,24 +23,9 @@ import { IconButtonComponent } from '../buttons/icon-button/icon-button.componen
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 import { BsDropdownComponent } from '../bs-dropdown/bs-dropdown.component';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
-
-export enum ButtonTypes {
-  None = "None",
-  Primary = "Primary",
-  Dropdown = "Dropdown"
-}
-
-export class TableValidateInputField {
-  testChangedValue: (item: object, fieldName: string, newValue: any) => { errorCode: string, errorArgs: object};
-}
-
-export class TableGetRowInfo {
-  getFieldValue: (dataItem: object, fieldName: string) => any;
-  getToggleInfo: (dataItem: object) => { hideToggle: boolean; disableToggle: boolean; toggleIsOn: boolean; };
-  getDragDropInfo: (dataItem: object) => { isRowToDrag: boolean };
-  getDisplayInfo: (dataItem: object) => { bkgdColor: string };
-  getIconInfo: (dataItem: object) => { iconName: string; iconColor: string; };
-}
+import { ButtonTypes } from './button-types';
+import { TableValidateInputField } from './table-validate-input-field';
+import { TableGetRowInfo } from './table-get-row-info';
 
 @Component({
   selector: 'twineworkspace-table',

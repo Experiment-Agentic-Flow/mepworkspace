@@ -57,7 +57,11 @@
       "removeSavedDrawingFirstPart": "U kunt tekening niet verwijderen",
       "removeSavedDrawingSecondPart": "omdat er al hoeveelheden gelinkt zijn aan deze tekening.",
       "autoRenameDrawings": "Tekening(en) automatisch hernoemen",
-      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening."
+      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening.",
+      "prefix": "Voorvoegsel",
+      "suffix": "Achtervoegsel",
+      "drawingNamePreview": "tekeningnaam",
+      "previewLabel": "Voorbeeld"
     },
     "drawingScale": {
       "chooseAScale": "Kies een schaal",
@@ -237,34 +241,7 @@
     "symbolRecognition": "Generieke symboolherkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
-    "beta": "Bèta",
-    "categories": {
-      "communications": "Communicatie",
-      "conduitsAndRaceways": "Buizen en goten",
-      "controlsAndSensors": "Bedieningselementen en sensoren",
-      "dampers": "Dempers",
-      "ductFittings": "Luchtkanalen hulpstukken",
-      "ducts": "Luchtkanalen",
-      "fireAlarm": "Brandalarm",
-      "fireProtectionSystems": "Brandbeveiligingssystemen",
-      "insulation": "Isolatie",
-      "lightingFixtures": "Verlichtingsarmaturen",
-      "mechanicalEquipment": "Werktuigbouwkundige apparatuur",
-      "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
-      "motorsAndControls": "Motoren en bedieningselementen",
-      "outletsAndReceptacles": "Wandcontactdozen",
-      "pipeFittings": "Leidingwerk hulpstukken",
-      "pipes": "Leidingen",
-      "plumbingFixtures": "Sanitaire toestellen",
-      "powerDistributionEquipment": "Apparatuur voor stroomdistributie",
-      "security": "Beveiliging",
-      "switchesAndSensors": "Schakelaars en sensoren",
-      "tanksAndStorage": "Vaten en opslag",
-      "terminalUnits": "Eindunits",
-      "trapsAndDrains": "Sifonnen en afvoeren",
-      "uncategorized": "Ongecategoriseerd",
-      "valves": "Kleppen"
-    }
+    "beta": "Bèta"
   },
   "drawingAiScale": {
     "scaleHeader": "Schaal herkend",
@@ -296,7 +273,11 @@
     "title": "Scan schema's",
     "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",
     "processSchedulesButtonText": "Klaar",
-    "saveSchedulesFailed": "Het opslaan van het schema is mislukt, probeer het opnieuw"
+    "saveSchedulesFailed": "Het opslaan van het schema is mislukt, probeer het opnieuw",
+    "createDesignationsMessageTitle": "Create designations",
+    "createDesignationsMessage": "[Would you also like to create designations lists from the scanned schedules? This is useful for Auto takeoff.\n\n]",
+    "createDesignationsMessageCreateButtonText": "[Create designations]",
+    "createDesignationsMessageDontCreateButtonText": "pNo thanks]"
   },
   "scheduleCategories": {
     "Communications": "Communicatie",

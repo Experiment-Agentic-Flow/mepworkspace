@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { EstimateService, MEPEstimateDto, EstimateItemService, EstimatesConfig, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UiCommonModule, MoreKeys } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { Estimate, EstimateChangeNotifier, EstimateDataAccess, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
@@ -124,48 +124,45 @@ describe('EstimateWbsComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should nor show the snackbar with wbsHierarchyDeleted$ undefined ', () => {
-      component.showSnackbar('snackbar');
-      fixture.detectChanges();
-      expect(component.showSnackbar).toBeTruthy();
-
-      component.showSnackbar('snackbar');
-      expect(component.showSnackbar).toBeTruthy();
-
-      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
-      const spy = spyOnProperty(wbsLoadSave, 'wbsHierarchyDeleted$', 'get');
-      spy.and.returnValue(of(undefined) as any);
-      spyOn(component, 'showSnackbar');
+  describe('wbsHierarchyDeleted$ subscription', () => {
+    it('should not show snackbar when wbsHierarchyDeleted$ emits undefined', () => {
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      const deletedSpy = jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleted$', 'get');
+      deletedSpy.mockReturnValue(of(undefined) as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
-      expect(component.showSnackbar).not.toHaveBeenCalled();
+      expect(snackbarSpy).not.toHaveBeenCalled();
     });
 
-    it('should get deleted wbs id and display snackbar', () => {
+    it('should show snackbar when wbsHierarchyDeleted$ emits the matching hierarchy id', () => {
       estimate = new Estimate('@test1', 'test estimate 1');
+      component.estimate = estimate;
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
-      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
-      const spy = spyOnProperty(wbsLoadSave, 'wbsHierarchyDeleted$', 'get');
-      spy.and.returnValue(of(component.wbsHierarchyToDelete.id) as any);
-      spyOn(component, 'showSnackbar');
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      const deletedSpy = jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleted$', 'get');
+      deletedSpy.mockReturnValue(of(component.wbsHierarchyToDelete.id) as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
-      expect(component.showSnackbar).toHaveBeenCalled();
+      expect(snackbarSpy).toHaveBeenCalled();
     });
   });
 
   describe('moreClicked', () => {
-    it('else part of more clicked', () => {
+    it('should not call delete confirmation modal when key is not Delete or wbsHierarchy is undefined', () => {
       estimate = new Estimate('21', 'test 1');
-      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
-      const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
-
-      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSaveInj, ecNotifier);
+      const showSpy = jest.spyOn(component.confirmDeleteModal, 'show');
 
       component.moreClicked('undefined', undefined);
-      expect(spy).not.toHaveBeenCalled();
+      expect(showSpy).not.toHaveBeenCalled();
+      expect(component.wbsHierarchyToDelete).toBeUndefined();
     });
 
-    it('delete on more clicked', () => { // COVERAGE_ONLY
+    it('should set wbsHierarchyToDelete and call delete confirmation modal when key is Delete and wbsHierarchy is defined', () => {
       estimate = new Estimate('21', 'test 1');
       EstimateDataSource.buildMockEstimate(estimate, 10);
       component.estimate = estimate;
@@ -179,76 +176,88 @@ describe('EstimateWbsComponent', () => {
 
       estimate.wbsHierarchies.add(wbsHierarchy);
 
-      //const spy = spyOn(component, 'onPromptDelete');
+      const showSpy = jest.spyOn(component.confirmDeleteModal, 'show');
+      const initSpy = jest.spyOn(component.confirmDeleteModal, 'init');
       component.moreClicked(MoreKeys.Delete, wbsHierarchy);
-      // expect(spy).toHaveBeenCalled();
+      expect(component.wbsHierarchyToDelete).toBe(wbsHierarchy);
+      expect(component.deleteLowestWbsTypeId).toBe(wbsType.id);
+      expect(initSpy).toHaveBeenCalled();
+      expect(showSpy).toHaveBeenCalled();
     });
   });
 
   describe('onPromptDelete', () => {
-    it('Should show confirmDeleteModal when onPromptDelete is called with false ', () => {
-      const spy = spyOn(component.confirmDeleteModal, 'show');
+    it('should call init and show on confirmDeleteModal when onPromptDelete is called', () => {
+      const showSpy = jest.spyOn(component.confirmDeleteModal, 'show');
+      const initSpy = jest.spyOn(component.confirmDeleteModal, 'init');
       component.wbsHierarchyToDelete = new WbsHierarchy("", "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
       component.onPromptDelete(false);
-      expect(spy).toHaveBeenCalled();
+      expect(initSpy).toHaveBeenCalled();
+      expect(showSpy).toHaveBeenCalled();
     });
   });
 
   describe('confirmDeleteOk', () => {
-    it('Should call deleteWbsType once user confirm to delete in popup', () => {
+    it('should call deleteWbsHierarchy with wbsHierarchyToDelete id when confirmDeleteOk is called', () => {
       estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate, 10);
       component.estimate = estimate;
       const wbsHierarchy = new WbsHierarchy(estimate.id, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
-      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
 
       component.deleteLowestWbsTypeId = wbsHierarchy.wbsTypes.last().id;
-      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSaveInj, ecNotifier);
       component.wbsHierarchyToDelete = wbsHierarchy;
 
-      const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
+      const spy = jest.spyOn(wbsLoadSaveInj, 'deleteWbsHierarchy');
 
       component.confirmDeleteOk();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('1');
     });
 
-    it('Else part - should call deleteWbsType once user confirm to delete in popup', () => {
+    it('should call deleteWbsHierarchy with wbsHierarchyToDelete id when wbsTypes do not match', () => {
 
       estimate = new Estimate('@test', 'test estimate');
       EstimateDataSource.buildMockEstimate(estimate, 10);
       component.estimate = estimate;
       const wbsTypes = component.estimate.wbsTypes.getAll();
-      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
 
       component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
 
       component.deleteLowestWbsTypeId = wbsTypes[0].id;
-      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSaveInj, ecNotifier);
 
-      const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
+      const spy = jest.spyOn(wbsLoadSaveInj, 'deleteWbsHierarchy');
 
       component.confirmDeleteOk();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('1');
     });
   });
 
   describe('wbsHierarchyWasDeleted', () => {
-    it('Else part for Wbs type was deleted', () => { // COVERAGE_ONLY
+    it('should remove wbsHierarchy and wbsTypes from estimate when called with no matching estimate items', () => {
       estimate = new Estimate('@test1', 'test estimate 1');
-      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "3", "")]);
+      const wbsType = new WbsType(estimate, "2", "3", "");
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [wbsType]);
       const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+
+      estimate.wbsHierarchies.add(component.wbsHierarchyToDelete);
+
       component.wbsHierarchyWasDeleted(estimate, component.wbsHierarchyToDelete, estimateDataAccess);
+
+      expect(estimate.wbsHierarchies.getAll().some(h => h.id === '1')).toBe(false);
     });
   });
 
   describe('notifyOpenWbsItems', () => {
-    it('should check notifyOpenWbsItems', () => {
+    it('should emit openWbsItems with wbsTypeId and caller when notifyOpenWbsItems is called', () => {
       const wbsHierarchy = new WbsHierarchy(undefined, 'wt-1', 'wt name 1');
-      const openWbsItemsEmitSpy = spyOn(component.openWbsItems, 'emit');
+      const openWbsItemsEmitSpy = jest.spyOn(component.openWbsItems, 'emit');
       const trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "id", "0", "1");
       component.trackableChangeHappened(trackableChangeUpdate);
       component.notifyOpenWbsItems(wbsHierarchy);
-      expect(openWbsItemsEmitSpy).toHaveBeenCalled();
+      expect(openWbsItemsEmitSpy).toHaveBeenCalledWith({wbsTypeId: 'wt-1', caller: 'estimate-wbs'});
     });
   });
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
@@ -28,6 +28,8 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
+  readonly autoRenamePrefix = signal('');
+  readonly autoRenameSuffix = signal('');
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
@@ -161,10 +163,17 @@ export class AddDrawingsComponent implements OnDestroy {
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
+              const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+
               this.drawingsFacade.uploadDrawings(
                 files,
-                this.selectedEstimateId,
-                this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+                {
+                  estimateId: this.selectedEstimateId,
+                  autoRenameDrawings: isAutoRenameEnabled,
+                  autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+                  autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
+                  storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
+                }
               );
             }
           })
@@ -183,6 +192,7 @@ export class AddDrawingsComponent implements OnDestroy {
 
     try {
       const connectFileIdPromise = this.uploadFileToSelectedProject(file);
+      const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
 
       await this.drawingsFacade.uploadDrawings(
         [
@@ -192,8 +202,13 @@ export class AddDrawingsComponent implements OnDestroy {
             connectFileId: connectFileIdPromise,
           },
         ],
-        this.selectedEstimateId,
-        this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+        {
+          estimateId: this.selectedEstimateId,
+          autoRenameDrawings: isAutoRenameEnabled,
+          autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
+          storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
+        }
       );
 
       this.uploadMoreEnabled = true;

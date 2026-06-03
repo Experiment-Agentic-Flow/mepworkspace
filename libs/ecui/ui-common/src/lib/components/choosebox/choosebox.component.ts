@@ -1,52 +1,16 @@
 import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BsComboBoxComponent } from "../bs-combobox/bs-combobox.component";
-import { ModalAdapterComponent } from '../modals/modal-adapter';
+import { ModalAdapterComponent } from '../modals/modal-adapter-component.interface';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { SecondaryButtonComponent } from '../buttons/secondary-button/secondary-button.component';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 
-
-//callback interfaces
-export interface IsChoosable {
-  (item: object, fieldName: string): { isChoosableColumn: boolean, canOpenChooser: boolean; isReadOnly: boolean };
-}
-
-export interface ChooseBoxChooser {
-  getChooseBoxData: GetChooseBoxData;
-  chooseBoxSelection: ChooseBoxSelection;
-  chooseBoxAccept: ChooseBoxAccept;
-}
-
-
-export class ChooseBoxData {
-  item: object; //the parent object
-  fieldName: string; //the path within item that we are choosing
-  title: string; //ui in choosebox
-  listNames: string[]; //ui in choosebox
-  placeholders: string[]; //hint in text input
-  lists: string[][]; //the strings to display in the lists
-  data: any[][]; //for the user of choosebox to store the objects corresponding to the contents of .lists
-  selections: number[]; //indexes within each list
-}
-
-export interface GetChooseBoxData {
-  (item: object, fieldName: string, value: any): ChooseBoxData;
-}
-
-export class ChoiceSelected {
-  list: number;
-  index: number;
-}
-
-export interface ChooseBoxSelection {
-  (choice: ChoiceSelected, data: ChooseBoxData): void;
-}
-
-export interface ChooseBoxAccept {
-  (data: ChooseBoxData): void;
-}
+import { ChooseBoxData } from './choose-box-data';
+import { ChoiceSelected } from './choice-selected';
+import { ChooseBoxSelection } from './choose-box-selection.interface';
+import { ChooseBoxAccept } from './choose-box-accept.interface';
 
 @Component({
   selector: 'twineworkspace-choose-box',

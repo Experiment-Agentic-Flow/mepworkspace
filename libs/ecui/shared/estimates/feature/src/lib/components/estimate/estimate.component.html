@@ -92,6 +92,7 @@
           } @else {
             <icon-button
               [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
+              [attr.data-product-id]="item.id + '-estimateToolbarButton'"
               [pressedIcon]="item.pressedIcon" [useDxTooltip]="true"
               (onButton)="onToolbarButton(item.id)">
             </icon-button>
@@ -133,27 +134,32 @@
         }
         <icon-button
           [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
+          data-product-id="findInEstimateButton"
           [disabled]="findState.toggleToolbarItem.disabled" [useDxTooltip]="true"
           (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
         <div class="toolbar-divider"></div>
         <icon-button
           [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
+          data-product-id="settings-estimate"
           (onButton)="onToolbarButton('settings')" [pressed]="false">
         </icon-button>
         <div class="toolbar-divider"></div>
         <icon-button
           [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false" [useDxTooltip]="true"
+          data-product-id="print-estimate"
           (onButton)="onToolbarButton('print')" [pressed]="false">
         </icon-button>
         <icon-button
           [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false" [useDxTooltip]="true"
+          data-product-id="export-estimate"
           (onButton)="onToolbarButton('export')" [pressed]="false">
         </icon-button>
       </div>
       @if (viewTypeIsEstimateItem) {
         <div id="add-item-button" class="col-auto pl-3 pr-4">
           <primary-button
+            data-product-id="add-estimate-item"
             text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
             title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
             [rightIcon]="false"
@@ -549,7 +555,6 @@
 <twineworkspace-bs-component-modal [id]="'grid-options-modal'" #gridOptionsModal [style]="gridOptionsModalStyle" (onKeyUp)="onKeyUpGridOptions($event)">
   <grid-options-popup
     #gridOptionsPopup
-    [gridOptions]="gridOptions"
     (close)="closeGridOptionsModal($event)"
   ></grid-options-popup>
 </twineworkspace-bs-component-modal>
@@ -575,7 +580,6 @@
     #reprice
     [id]="'reprice'"
     [repriceItemDisplayCategories]="repriceItemDisplayCategories"
-    [costLibraries]="costLibraries"
     (close)="hideRepriceDialog($event)"
     >
     <!-- [estimateItems]="estimateItemsForRepricing" -->

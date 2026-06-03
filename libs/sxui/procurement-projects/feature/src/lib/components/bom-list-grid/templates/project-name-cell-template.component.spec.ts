@@ -10,11 +10,11 @@ import { EMPTY } from "rxjs";
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="projectName"
       caption="Project Name"
       cellTemplate="projectNameTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-project-name-cell-template></mep-project-name-cell-template>
   </dx-data-grid>`,
   standalone: false

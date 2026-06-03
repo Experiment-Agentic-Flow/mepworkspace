@@ -6,6 +6,7 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  input,
   Input,
   OnDestroy,
   OnInit,
@@ -36,7 +37,7 @@ import dxDataGrid, {
   InitializedEvent,
 } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
-import { Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
@@ -77,6 +78,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
 
+  /** Signal input for reactive datasource binding. Takes priority over gridOptions.dataSource when provided. */
+  dataSource = input<MEPGridOptions['dataSource']>();
+
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
@@ -85,7 +89,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   readonly onDxGridInitialized = output<InitializedEvent>();
 
   isGroupingApplied = signal(false);
-  isInfoGraphicVisible$: Observable<boolean>;
+  isInfoGraphicVisible = signal(false);
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
     return `${this.renderedGridHeight - this.toolbarHeightOffset}px`;
@@ -105,12 +109,20 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
+  private resizeObserver: ResizeObserver;
   private readonly isGridEmpty = computed(() => this.itemCount() <= 0);
   private readonly hasFewerThanTwoItems = computed(() => this.itemCount() < 2);
   private readonly disabledColor = '#F1F1F6';
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
   private readonly FILTERS_COUNT_ID = 'filtersCount';
   private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
+  private readonly gridOptionsDataSource = signal<MEPGridOptions['dataSource']>(undefined);
+  
+  resolvedDataSource = computed(() => {
+    const inputDataSource = this.dataSource();
+    const gridOptionsDataSource = this.gridOptionsDataSource();
+    return inputDataSource ?? gridOptionsDataSource;
+  });
 
   constructor(
     private translocoService: TranslocoService,
@@ -189,6 +201,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.onRowMoved.emit({ itemToMove, lowerBoundKey, upperBoundKey });
   }
 
+  ngDoCheck() {
+    if (this.gridOptions?.dataSource !== this.gridOptionsDataSource()) {
+      this.gridOptionsDataSource.set(this.gridOptions?.dataSource);
+    }
+  }
+
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
@@ -212,8 +230,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
-    this.itemCountService.attach(this.gridOptions.dataSource);
-
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
@@ -236,7 +252,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
+    this.itemCountService.attach(this.gridOptions.dataSource);
+
     this.dxGrid.instance.on('cellClick', this.onCellClick);
+    this.observeContainerResize();
 
     this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
       if (e.fullName === 'dataSource') {
@@ -765,7 +784,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.isInfoGraphicVisible$ = this.itemCountService.totalCount$.pipe(
+    this.itemCountService.totalCount$.pipe(
       map(
         (count) =>
           (count <= 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
@@ -773,8 +792,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       ),
       tap(() => {
         isInitialLoad = false;
-      })
-    );
+      }),
+      takeUntil(this.destroyed$)
+    ).subscribe(visible => this.isInfoGraphicVisible.set(visible));
   }
 
   onGroupingChanged() {
@@ -878,6 +898,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnDestroy(): void {
     this.destroyed$.next();
+    this.resizeObserver?.disconnect();
   }
 
   /** When context menu is enabled, double-clicking near a column separator auto-fits that column. */
@@ -888,5 +909,45 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.dxGrid.instance,
       this.destroyed$
     );
+  }
+
+  /**
+   * Observes the grid container for size changes (e.g. from as-split panel resizes)
+   * and hides the focus overlay during the resize to prevent it from appearing at
+   * stale coordinates.
+   *
+   * Uses opacity:0 instead of display:none so the overlay remains in the DOM layout.
+   * The overlay stays hidden until DevExtreme fires its 'focusedCellChanged' event
+   * (triggered by user interaction: click or keyboard navigation). That event fires AFTER DevExtreme has
+   * positioned the overlay, so we can safely reveal without any timing hacks.
+   */
+  private observeContainerResize(): void {
+    const el = this.dxGridElementRef?.nativeElement;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    let lastWidth = el.offsetWidth;
+    let revealHandler: (() => void) | null = null;
+
+    this.resizeObserver = new ResizeObserver(() => {
+      const currentWidth = el.offsetWidth;
+      if (currentWidth === lastWidth) return;
+      lastWidth = currentWidth;
+
+      el.classList.add('mep-grid--container-resizing');
+
+      // Attach reveal listener only once (guard against repeated ResizeObserver callbacks)
+      if (!revealHandler) {
+        revealHandler = () => {
+          this.dxGrid?.instance?.off('focusedCellChanged', revealHandler);
+          this.dxGrid?.instance?.off('cellClick', revealHandler);
+          revealHandler = null;
+          el.classList.remove('mep-grid--container-resizing');
+        };
+        this.dxGrid?.instance?.on('focusedCellChanged', revealHandler);
+        this.dxGrid?.instance?.on('cellClick', revealHandler);
+      }
+    });
+
+    this.resizeObserver.observe(el);
   }
 }

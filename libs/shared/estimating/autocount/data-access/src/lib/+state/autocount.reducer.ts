@@ -1,7 +1,7 @@
 import {
   AIDetectionStatus,
   AISymbol,
-  AutocountAICategory,
+  PatternSymbolCategory,
   AutocountContext,
   AutocountContextType,
   Match,
@@ -14,6 +14,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
   closeContext,
+  resetContext,
   commitPendingMissedSymbols,
   createPatternSearch,
   definePrimarySearch,
@@ -73,7 +74,7 @@ export interface AutocountState {
   pendingAIDetections: AIDetectionStatus[];
   doneAIDetections: AIDetectionStatus[];
   AISymbols: AISymbol[];
-  AISymbolCategories: AutocountAICategory[];
+  AISymbolCategories: PatternSymbolCategory[];
 }
 
 export interface AutocountPartialState {
@@ -82,7 +83,7 @@ export interface AutocountPartialState {
 
 export const initialState: AutocountState = {
   activeContext: { type: AutocountContextType.None },
-  lastReviewContextType: AutocountContextType.ReviewingInGrid,
+  lastReviewContextType: AutocountContextType.ReviewingOnDrawing,
 
   activeDrawingUrl: null,
   activeDrawingSearches: [],
@@ -109,11 +110,14 @@ const reducer = createReducer(
     state = {
       ...state,
       activeContext:
-        state.activeContext.type === AutocountContextType.ListingResults
+        state.activeContext.type === AutocountContextType.ListingResults || state.activeContext.type === AutocountContextType.ReviewingOnDrawing
           ? { type: AutocountContextType.None }
           : { type: AutocountContextType.ListingResults },
     };
     return state;
+  }),
+  on(resetContext, (state) => {
+    return { ...state, activeContext: { type: AutocountContextType.None } };
   }),
   on(closeContext, (state) => {
     switch (state.activeContext.type) {
@@ -533,56 +537,68 @@ const reducer = createReducer(
     };
   }),
   on(runAIForSelectedDrawingsSuccess, (state, action) => {
-    const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+    const pendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
 
-    action.drawings.forEach((drawing) => {
-      const existPendingAIDetection = newPendingAIDetections.find(
-        (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
+    action.drawings.forEach((status) => {
+      const existingStatus = pendingAIDetections.find(
+        (pendingAIDetection) => pendingAIDetection.drawingUrl === status.drawingUrl
       );
-
-      const scheduleKeys = drawing.scheduleItems?.map((item) => item.key) || [];
-      const categories = [...drawing.categories, ...scheduleKeys];
-      drawing.categories = categories;
-
-      if (!existPendingAIDetection) {
-        newPendingAIDetections.push(drawing);
-      } else {
-        const newCategories = [...new Set([...existPendingAIDetection.categories, ...categories])];
-        const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
-        newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
+      if (!existingStatus) {
+        pendingAIDetections.push(status);
+        return;
       }
+
+      const index = pendingAIDetections.findIndex((x) => x.drawingUrl === existingStatus.drawingUrl);
+      pendingAIDetections[index] = {
+        drawingUrl: status.drawingUrl,
+        symbolCategories: [...new Set([...existingStatus.symbolCategories, ...status.symbolCategories])],
+        otherCategories: [...new Set([...existingStatus.otherCategories, ...status.otherCategories])],
+      };
     });
 
     state = {
       ...state,
-      pendingAIDetections: [...newPendingAIDetections],
+      pendingAIDetections,
     };
     return state;
   }),
   on(loadDoneAIDetectionsForEstimateSuccess, (state, action) => {
-    const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+    const pendingAIDetections = cloneDeep(state.pendingAIDetections);
+    const doneAIDetections = action.drawings;
 
-    action.drawings.forEach((drawing) => {
-      const existPendingAIDetection = newPendingAIDetections.find(
-        (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
+    doneAIDetections.forEach((doneDetection) => {
+      const existingPending = pendingAIDetections.find(
+        (pendingAIDetection) => pendingAIDetection.drawingUrl === doneDetection.drawingUrl
       );
 
-      if (existPendingAIDetection) {
-        const newCategories = existPendingAIDetection.categories.filter((cat) => !drawing.categories.includes(cat));
-        const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
+      if (existingPending) {
+        const index = pendingAIDetections.findIndex((x) => x.drawingUrl === existingPending.drawingUrl);
 
-        if (newCategories.length === 0) {
-          newPendingAIDetections.splice(index, 1);
+        const remainingSymbolCategories = existingPending.symbolCategories.filter(
+          (cat) => !doneDetection.symbolCategories.includes(cat)
+        );
+        const remainingOtherCategories = existingPending.otherCategories.filter(
+          (cat) => !doneDetection.otherCategories.includes(cat)
+        );
+
+        if (remainingSymbolCategories.length === 0 && remainingOtherCategories.length === 0) {
+          // all done, remove from pending
+          pendingAIDetections.splice(index, 1);
         } else {
-          newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
+          // only some done, update pending
+          pendingAIDetections[index] = {
+            drawingUrl: doneDetection.drawingUrl,
+            symbolCategories: remainingSymbolCategories,
+            otherCategories: remainingOtherCategories,
+          };
         }
       }
     });
 
     state = {
       ...state,
-      pendingAIDetections: [...newPendingAIDetections],
-      doneAIDetections: [...action.drawings],
+      pendingAIDetections,
+      doneAIDetections,
     };
     return state;
   }),

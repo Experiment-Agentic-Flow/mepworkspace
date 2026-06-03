@@ -11,9 +11,9 @@
       [innerRadius]="0.65"
       [tooltip]="{ enabled: true, customizeTooltip: customizeTooltip }"
     >
-      <dxo-size [width]="350" [height]="350"></dxo-size>
-      <dxi-series argumentField="label" valueField="value"></dxi-series>
-      <dxo-legend [visible]="false"></dxo-legend>
+      <dxo-pie-chart-size [width]="350" [height]="350"></dxo-pie-chart-size>
+      <dxi-pie-chart-series argumentField="label" valueField="value"></dxi-pie-chart-series>
+      <dxo-pie-chart-legend [visible]="false"></dxo-pie-chart-legend>
 
       <svg *dxTemplate="let pieChart of 'centerTemplate'">
         <text id="totalText" text-anchor="middle" x="100" y="110">

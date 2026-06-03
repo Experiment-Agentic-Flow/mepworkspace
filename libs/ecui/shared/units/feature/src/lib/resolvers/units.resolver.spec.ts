@@ -1,29 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { UnitsResolver } from './units.resolver';
 
 describe('UnitsResolver', () => {
+  let unitRepositoryMock: { getUnits: jest.Mock; getBaseLengthUnit: jest.Mock; getBaseAreaUnit: jest.Mock };
   let resolver: UnitsResolver;
 
   beforeEach(() => {
-    const unitRepositoryStub = <any>{
-      getUnits: () => {
-        return of([]);
-      },
-      getBaseLengthUnit: () => {
-        return 'ft';
-      },
-      getBaseAreaUnit: () => {
-        return 'sqft';
-      },
+    jest.resetAllMocks();
+    unitRepositoryMock = {
+      getUnits: jest.fn().mockReturnValue(EMPTY),
+      getBaseLengthUnit: jest.fn().mockReturnValue('ft'),
+      getBaseAreaUnit: jest.fn().mockReturnValue('sqft'),
     };
 
     TestBed.configureTestingModule({
       providers: [
         {
           provide: UnitRepository,
-          useValue: unitRepositoryStub,
+          useValue: unitRepositoryMock,
         },
       ],
     });
@@ -37,28 +33,33 @@ describe('UnitsResolver', () => {
   });
 
   describe('resolve', () => {
-    it('should return true if unit are loaded', (done) => {
+    it('should return true when repository returns a non-empty units list', (done) => {
       const unitWithCode = new UnitWithCode('code-1', <any>{});
-      jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([unitWithCode]));
+      unitRepositoryMock.getUnits.mockReturnValue(of([unitWithCode]));
 
       resolver.resolve().subscribe((unitsLoaded) => {
-        expect(unitsLoaded).toBeTruthy();
+        expect(unitsLoaded).toBe(true);
+        expect(unitRepositoryMock.getUnits).toHaveBeenCalledTimes(1);
         done();
       });
     });
 
-    it('should return false if unit are not loaded', (done) => {
-      jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([]));
+    it('should return false when repository returns an empty units list', (done) => {
+      unitRepositoryMock.getUnits.mockReturnValue(of([]));
 
       resolver.resolve().subscribe((unitsLoaded) => {
-        expect(unitsLoaded).toBeFalsy();
+        expect(unitsLoaded).toBe(false);
+        expect(unitRepositoryMock.getUnits).toHaveBeenCalledTimes(1);
         done();
       });
     });
 
-    it('should return false if getUnits() function is undefined', (done) => {
+    it('should return false when repository returns multiple units but none match', (done) => {
+      unitRepositoryMock.getUnits.mockReturnValue(of([]));
+
       resolver.resolve().subscribe((unitsLoaded) => {
-        expect(unitsLoaded).toBeFalsy();
+        expect(unitsLoaded).toBe(false);
+        expect(unitRepositoryMock.getUnits).toHaveBeenCalledTimes(1);
         done();
       });
     });

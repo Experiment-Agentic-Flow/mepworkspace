@@ -1,5 +1,5 @@
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { CommandState, GroupMode, SelectionCellRange, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRow, ViewSelection, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, GroupMode, SelectionCellRange, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRow, ViewSelection, ViewSortInfo, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { RowCellCommands } from './row-cell-commands';
 
 describe('RowCellCommands', () => {
@@ -7,6 +7,7 @@ describe('RowCellCommands', () => {
   let viewState: ViewState;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     viewState = new ViewState();
     viewState.columns[0] = new ViewColumnInfo('','', DataType.Boolean);
     viewState.columns[0].hidden = true;
@@ -21,64 +22,113 @@ describe('RowCellCommands', () => {
   });
 
   describe('doExecuteRefresh', () => {
-    it('should doExecuteRefresh', () => {
+    it('should call refreshGrid with refresh reason and return true when selection is a row selection', () => {
       const selection = new ViewSelection();
-      const spy = jest.spyOn(subject.viewState, "refreshGrid");
+      const refreshSpy = jest.spyOn(subject.viewState, "refreshGrid");
       jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      selection.ranges = [SelectionCellRange.createRowSelection(0, 0)];
 
-      selection.ranges = [SelectionCellRange.createRowSelection(0,0)];
-      subject.doExecuteRefresh();
-      expect(spy).toHaveBeenCalledTimes(1);
+      const result = subject.doExecuteRefresh();
 
-      selection.ranges = [SelectionCellRange.createColumnSelection(0,0)];
-      subject.doExecuteRefresh();
-      expect(spy).toHaveBeenCalledTimes(2);
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+      expect(refreshSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh, expect.any(Function));
+      expect(result).toBe(true);
+    });
 
-      selection.ranges = [SelectionCellRange.createCellSelection(0,0)];
-      subject.doExecuteRefresh();
-      expect(spy).toHaveBeenCalledTimes(3);
+    it('should call refreshGrid with refresh reason and return true when selection is a column selection', () => {
+      const selection = new ViewSelection();
+      const refreshSpy = jest.spyOn(subject.viewState, "refreshGrid");
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      selection.ranges = [SelectionCellRange.createColumnSelection(0, 0)];
+
+      const result = subject.doExecuteRefresh();
+
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+      expect(refreshSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh, expect.any(Function));
+      expect(result).toBe(true);
+    });
+
+    it('should call refreshGrid with refresh reason and return true when selection is a cell selection', () => {
+      const selection = new ViewSelection();
+      const refreshSpy = jest.spyOn(subject.viewState, "refreshGrid");
+      jest.spyOn(subject.viewState, "getSelection").mockReturnValue(selection);
+      selection.ranges = [SelectionCellRange.createCellSelection(0, 0)];
+
+      const result = subject.doExecuteRefresh();
+
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+      expect(refreshSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh, expect.any(Function));
+      expect(result).toBe(true);
     });
   });
 
   describe('doQueryExpandCollapseAllRows', () => {
-    it('should doQueryExpandCollapseAllRows', () => {
-      const sort = new ViewSortInfo("1", "2", "3", DataType.String, GroupMode.HeadTotals);
-      const commandState = new CommandState()
-      const viewInfo = new ViewInfo()
-
+    it('should return false and hide and disable command when view info key is not Takeoff and no group rows exist', () => {
+      const commandState = new CommandState();
+      const viewInfo = new ViewInfo();
       jest.spyOn(subject.viewState, "getViewInfo").mockReturnValue(viewInfo);
 
-      let result = subject.doQueryExpandCollapseAllRows(false, commandState);
+      const result = subject.doQueryExpandCollapseAllRows(false, commandState);
+
       expect(result).toBe(false);
+      expect(commandState.isHidden).toBe(true);
+      expect(commandState.isDisabled).toBe(true);
+    });
 
+    it('should return true and show and enable command when view info key is Takeoff', () => {
+      const commandState = new CommandState();
+      const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.Takeoff;
-      result = subject.doQueryExpandCollapseAllRows(false, commandState);
-      expect(result).toBe(true);
+      jest.spyOn(subject.viewState, "getViewInfo").mockReturnValue(viewInfo);
 
-      viewInfo.key = "";
-      viewState.sorts = [sort];
-      result = subject.doQueryExpandCollapseAllRows(false, commandState);
+      const result = subject.doQueryExpandCollapseAllRows(false, commandState);
+
       expect(result).toBe(true);
+      expect(commandState.isHidden).toBe(false);
+      expect(commandState.isDisabled).toBe(false);
+    });
+
+    it('should return true and show and enable command when sorts contain group rows', () => {
+      const commandState = new CommandState();
+      const viewInfo = new ViewInfo();
+      const sort = new ViewSortInfo("1", "2", "3", DataType.String, GroupMode.HeadTotals);
+      viewInfo.key = "";
+      jest.spyOn(subject.viewState, "getViewInfo").mockReturnValue(viewInfo);
+      viewState.sorts = [sort];
+
+      const result = subject.doQueryExpandCollapseAllRows(false, commandState);
+
+      expect(result).toBe(true);
+      expect(commandState.isHidden).toBe(false);
+      expect(commandState.isDisabled).toBe(false);
     });
   });
 
   describe('doExecuteExpandCollapseAllRows', () => {
-    it('should doExecuteExpandCollapseAllRows', () => {
+    it('should not expand group row and return true when collapse is true and row is already expanded', () => {
       const grouprow = new ViewGroupRow({id: "1"});
-      // const x = spyOnProperty(grouprow, "isCollapsed", "get")
-      const rows : ViewRow[] = [grouprow, new ViewRow({id: "2"})]
+      const rows: ViewRow[] = [grouprow, new ViewRow({id: "2"})];
       jest.spyOn(subject.viewState, "getRowCount").mockReturnValue(rows.length);
-      jest.spyOn(subject.viewState, "getRowAtIndex").mockImplementation((index) => {
-        return rows[index];
-      });
-
+      jest.spyOn(subject.viewState, "getRowAtIndex").mockImplementation((index) => rows[index]);
       grouprow.isCollapsed = false;
-      subject.doExecuteExpandCollapseAllRows(true);
-      expect(grouprow.isCollapsed).toBe(false);
 
-      grouprow.isCollapsed = true;
-      subject.doExecuteExpandCollapseAllRows(false);
+      const result = subject.doExecuteExpandCollapseAllRows(true);
+
       expect(grouprow.isCollapsed).toBe(false);
+      expect(result).toBe(true);
+    });
+
+    it('should expand group row and return true when collapse is false and row is collapsed', () => {
+      const grouprow = new ViewGroupRow({id: "1"});
+      const rows: ViewRow[] = [grouprow, new ViewRow({id: "2"})];
+      jest.spyOn(subject.viewState, "getRowCount").mockReturnValue(rows.length);
+      jest.spyOn(subject.viewState, "getRowAtIndex").mockImplementation((index) => rows[index]);
+      grouprow.isCollapsed = true;
+
+      const result = subject.doExecuteExpandCollapseAllRows(false);
+
+      expect(grouprow.isCollapsed).toBe(false);
+      expect(result).toBe(true);
     });
   });
 });

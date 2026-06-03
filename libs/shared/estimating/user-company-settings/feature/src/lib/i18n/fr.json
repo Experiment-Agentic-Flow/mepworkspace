@@ -40,7 +40,9 @@
     "pointText": "Texte de puce",
     "showWhenSelected": "Afficher lorsque sélectionné",
     "showNever": "Ne jamais afficher",
-    "showAlways": "Toujours afficher"
+    "showAlways": "Toujours afficher",
+    "annotationDisplay": "Affichage des annotations",
+    "unlinkedTakeoffOpacity": "Opacité au décollage non liée"
   },
   "canvasMaximumZoomSettings": {
     "maximumZoomLevel": "Niveau de zoom maximum",

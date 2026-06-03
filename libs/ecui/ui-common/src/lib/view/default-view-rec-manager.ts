@@ -1,6 +1,8 @@
-import { ViewRec, ViewGroupRec, GroupRowFactory } from './view-rec';
+import { ViewRec } from './view-rec.interface';
+import { ViewGroupRec, GroupRowFactory } from './view-group-rec.interface';
 import { ViewRow } from './view-row';
-import { ViewRecManager, CssStyleOverride } from './view-rec-manager';
+import { ViewRecManager } from './view-rec-manager';
+import { CssStyleOverride } from './css-style-override';
 import { AddSubtractZero } from './view-table';
 import { FieldPath, TrackableChange } from '@hcworkspace/ecui/utils-common';
 import { DataType, ChangeMethod, ChangeType, ValueToText} from '@hcworkspace/ecui/utils-common-model';

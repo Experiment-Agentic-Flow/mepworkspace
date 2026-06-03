@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
 .grid-container {
   display: flex;
   flex-direction: column;
@@ -9,6 +14,17 @@
   .transparent-background {
     background-color: transparent !important;
     font-size: 12px !important;
+  }
+
+  .grid-area {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+
+    dx-data-grid {
+      display: block;
+      height: 100%;
+    }
   }
 
   .bom-toolbar {

@@ -1,0 +1,8 @@
+:host ::ng-deep {
+  .file-actions-menu-dropdown {
+    &.dx-dropdowneditor {
+      visibility: hidden;
+      height: 0;
+    }
+  }
+}

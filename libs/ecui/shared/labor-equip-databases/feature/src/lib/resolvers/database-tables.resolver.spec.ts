@@ -9,37 +9,35 @@ import { hot } from 'jasmine-marbles';
 describe('DatabaseTablesResolver', () => {
   let service: DatabaseTablesResolver;
   let actions$: Observable<any> = <any>{};
+  let facadeStub: jest.Mocked<Partial<LabEqDbsFacade>>;
+  let routerStub: { navigate: jest.Mock; getCurrentNavigation: jest.Mock };
 
   beforeEach(() => {
-    const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
-      loadAllTrades() { },
-      loadAllCrews() { },
-      loadBlendedRateTable() { },
-      loadAllRateTables() {},
+    jest.resetAllMocks();
+
+    facadeStub = {
+      loadAllTrades: jest.fn(),
+      loadAllCrews: jest.fn(),
+      loadBlendedRateTable: jest.fn(),
+      loadAllRateTables: jest.fn(),
+      loadAllLabEqDbs: jest.fn(),
+      setSelectedDbId: jest.fn(),
       tradesLoaded$: of(true),
       crewsLoaded$: of(true),
       blendedRateTablesLoaded$: of(true),
       rateTablesLoaded$: of(true),
-      get tradesError$() {
-        return;
-      },
-      get crewsError$() {
-        return;
-      },
-      get blendedRateTableError$() {
-        return;
-      },
-      get rateTableError$() {
-        return;
-      },
+      tradesError$: of(null) as any,
+      crewsError$: of(null) as any,
+      blendedRateTableError$: of(null) as any,
+      rateTableError$: of(null) as any,
       selectedDbId$: of('some-id'),
     };
-    const routerStub: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
+    routerStub = { navigate: jest.fn(), getCurrentNavigation: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
         DatabaseTablesResolver,
-        { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => facadeStub },
         { provide: Router, useFactory: () => routerStub },
         provideMockActions(() => actions$),
       ],
@@ -73,18 +71,48 @@ describe('DatabaseTablesResolver', () => {
       expect(loadAllTradesSpy).not.toHaveBeenCalled();
     }));
 
-    it('should NOT perform any redirects when there is an error loading databaes ', () => {
+    it('should not redirect and should dispatch all load actions when a TradesLoadError action is dispatched', () => {
       const loadError = TradesLoadError({ error: Error('error') });
       actions$ = hot('a', { a: loadError });
 
-      const facadeStub = TestBed.inject(LabEqDbsFacade);
-      jest.spyOn(facadeStub, 'loadAllTrades');
-      const spy = jest.spyOn(facadeStub, 'tradesError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
+      facadeStub.tradesError$ = hot('a', { a: 'error' }) as any;
 
       const route: ActivatedRouteSnapshot = <any>{};
-      const expected$ = hot('#', null, loadError);
+      const result$ = service.resolve(route, <any>{});
+
+      expect(routerStub.navigate).not.toHaveBeenCalled();
+      expect(facadeStub.loadAllTrades).toHaveBeenCalledWith('some-id');
+      expect(facadeStub.loadAllCrews).toHaveBeenCalledWith('some-id');
+      expect(facadeStub.loadBlendedRateTable).toHaveBeenCalledWith('some-id');
+      expect(facadeStub.loadAllRateTables).toHaveBeenCalledWith('some-id');
+      expect(facadeStub.loadAllLabEqDbs).toHaveBeenCalled();
+      expect(result$).toBeTruthy();
+    });
+
+    it('should navigate to bookmarked page and not load data when databaseId differs from selectedDbId', () => {
+      facadeStub.selectedDbId$ = of('current-id');
+      const route: ActivatedRouteSnapshot = <any>{ params: { databaseId: 'bookmarked-id' } };
+
       service.resolve(route, <any>{});
-      expect(spy).toHaveBeenCalled();
+
+      expect(facadeStub.setSelectedDbId).toHaveBeenCalledWith('bookmarked-id');
+      expect(routerStub.navigate).toHaveBeenCalledWith(['labor/tables/bookmarked-id']);
+      expect(facadeStub.loadAllTrades).not.toHaveBeenCalled();
+      expect(facadeStub.loadAllCrews).not.toHaveBeenCalled();
+    });
+
+    it('should load all data when databaseId in route matches selectedDbId', () => {
+      facadeStub.selectedDbId$ = of('db-123');
+      const route: ActivatedRouteSnapshot = <any>{ params: { databaseId: 'db-123' } };
+
+      service.resolve(route, <any>{});
+
+      expect(facadeStub.loadAllTrades).toHaveBeenCalledWith('db-123');
+      expect(facadeStub.loadAllCrews).toHaveBeenCalledWith('db-123');
+      expect(facadeStub.loadBlendedRateTable).toHaveBeenCalledWith('db-123');
+      expect(facadeStub.loadAllRateTables).toHaveBeenCalledWith('db-123');
+      expect(facadeStub.loadAllLabEqDbs).toHaveBeenCalled();
+      expect(routerStub.navigate).not.toHaveBeenCalled();
     });
   });
 

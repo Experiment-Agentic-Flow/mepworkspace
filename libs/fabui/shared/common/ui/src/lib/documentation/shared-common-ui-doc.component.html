@@ -1,0 +1,202 @@
+<section class="doc-shell">
+	<aside class="doc-nav">
+		<div class="doc-nav__intro">
+			<div class="doc-eyebrow">Shared Common UI</div>
+			<h1 class="doc-title">Component Reference</h1>
+			<p class="doc-subtitle">Live demos and usage snippets for the FabUI shared library.</p>
+		</div>
+
+		<nav class="doc-nav__menu" aria-label="Component navigation">
+			@for (section of docSections; track section.title) {
+				<div class="doc-nav__section">
+					<div class="doc-nav__section-title">{{ section.title }}</div>
+					@if (section.entries?.length) {
+						<ul class="doc-nav__list">
+							@for (entry of section.entries; track entry.id) {
+								<li>
+									<button
+										type="button"
+										class="doc-nav__link"
+										[class.doc-nav__link--active]="activeEntryId() === entry.id"
+										[attr.aria-pressed]="activeEntryId() === entry.id ? 'true' : 'false'"
+										(click)="selectEntry(entry.id)"
+									>
+										{{ entry.label }}
+									</button>
+								</li>
+							}
+						</ul>
+					}
+					@if (section.children?.length) {
+						@for (child of section.children; track child.title) {
+							<div class="doc-nav__subsection">
+								<div class="doc-nav__subsection-title">{{ child.title }}</div>
+								<ul class="doc-nav__list">
+									@for (entry of child.entries ?? []; track entry.id) {
+										<li>
+											<button
+												type="button"
+												class="doc-nav__link"
+												[class.doc-nav__link--active]="activeEntryId() === entry.id"
+												[attr.aria-pressed]="activeEntryId() === entry.id ? 'true' : 'false'"
+												(click)="selectEntry(entry.id)"
+											>
+												{{ entry.label }}
+											</button>
+										</li>
+									}
+								</ul>
+							</div>
+						}
+					}
+				</div>
+			}
+		</nav>
+	</aside>
+
+	<main class="doc-content">
+		<header class="doc-hero">
+			<div class="doc-hero__badge">Library</div>
+			<h2 class="doc-hero__title">Shared Common UI</h2>
+			<p class="doc-hero__copy">
+				Standalone, signal-ready components and Modus web-component wrappers for FabUI screens.
+			</p>
+			<div class="doc-hero__meta">
+				<span>Standalone</span>
+				<span>OnPush</span>
+				<span>Modus Wrappers</span>
+			</div>
+		</header>
+
+		@if (activeEntry(); as entry) {
+			<section class="doc-card" [style.--doc-index]="entryIndex(entry.id)">
+				<div class="doc-card__header">
+					<div>
+						<div class="doc-path">{{ entry.path }}</div>
+						<h3 class="doc-card__title">{{ entry.title }}</h3>
+					</div>
+					<div class="doc-selector">{{ entry.selector }}</div>
+				</div>
+
+				<div class="doc-card__body">
+					<div class="doc-card__demo">
+						<div class="demo-surface">
+							@switch (entry.id) {
+								@case ('fabui-modal') {
+									<fabui-shared-common-ui-doc-fabui-modal-demo></fabui-shared-common-ui-doc-fabui-modal-demo>
+								}
+								@case ('fabui-panel') {
+									<fabui-shared-common-ui-doc-fabui-panel-demo></fabui-shared-common-ui-doc-fabui-panel-demo>
+								}
+								@case ('fabui-toolbar') {
+									<fabui-shared-common-ui-doc-fabui-toolbar-demo></fabui-shared-common-ui-doc-fabui-toolbar-demo>
+								}
+								@case ('fabui-modus-wc-checkbox') {
+									<fabui-shared-common-ui-doc-modus-wc-checkbox-demo></fabui-shared-common-ui-doc-modus-wc-checkbox-demo>
+								}
+								@case ('fabui-modus-wc-date') {
+									<fabui-shared-common-ui-doc-modus-wc-date-demo></fabui-shared-common-ui-doc-modus-wc-date-demo>
+								}
+								@case ('fabui-modus-wc-number') {
+									<fabui-shared-common-ui-doc-modus-wc-number-demo></fabui-shared-common-ui-doc-modus-wc-number-demo>
+								}
+								@case ('fabui-modus-wc-radio') {
+									<fabui-shared-common-ui-doc-modus-wc-radio-demo></fabui-shared-common-ui-doc-modus-wc-radio-demo>
+								}
+								@case ('fabui-modus-wc-select') {
+									<fabui-shared-common-ui-doc-modus-wc-select-demo></fabui-shared-common-ui-doc-modus-wc-select-demo>
+								}
+								@case ('fabui-modus-wc-slider') {
+									<fabui-shared-common-ui-doc-modus-wc-slider-demo></fabui-shared-common-ui-doc-modus-wc-slider-demo>
+								}
+								@case ('fabui-modus-wc-switch') {
+									<fabui-shared-common-ui-doc-modus-wc-switch-demo></fabui-shared-common-ui-doc-modus-wc-switch-demo>
+								}
+								@case ('fabui-modus-wc-text') {
+									<fabui-shared-common-ui-doc-modus-wc-text-demo></fabui-shared-common-ui-doc-modus-wc-text-demo>
+								}
+								@case ('fabui-modus-wc-textarea') {
+									<fabui-shared-common-ui-doc-modus-wc-textarea-demo></fabui-shared-common-ui-doc-modus-wc-textarea-demo>
+								}
+								@case ('fabui-modus-wc-time') {
+									<fabui-shared-common-ui-doc-modus-wc-time-demo></fabui-shared-common-ui-doc-modus-wc-time-demo>
+								}
+								@case ('fabui-modus-wc-modal') {
+									<fabui-shared-common-ui-doc-modus-wc-modal-demo></fabui-shared-common-ui-doc-modus-wc-modal-demo>
+								}
+								@default {
+									<div class="demo-readout">Demo coming soon.</div>
+								}
+							}
+						</div>
+						<div class="demo-footnote">Live demo</div>
+					</div>
+
+					<div class="doc-card__details">
+						<p class="doc-description">{{ entry.description }}</p>
+						@if (entry.id === 'fabui-modus-wc-modal') {
+							<div class="doc-detail-grid">
+								<div>
+									<div class="doc-subtitle">Inputs</div>
+									<ul class="doc-detail-list">
+										<li><span class="doc-pill">backdrop</span> default | static</li>
+										<li><span class="doc-pill">position</span> top | center | bottom</li>
+										<li><span class="doc-pill">fullscreen</span> boolean</li>
+										<li><span class="doc-pill">showClose</span> boolean</li>
+										<li><span class="doc-pill">showFullscreenToggle</span> boolean</li>
+										<li><span class="doc-pill">customClass</span> string</li>
+										<li><span class="doc-pill">modalId</span> string</li>
+										<li><span class="doc-pill">visible</span> boolean</li>
+									</ul>
+								</div>
+								<div>
+									<div class="doc-subtitle">Outputs</div>
+									<ul class="doc-detail-list">
+										<li><span class="doc-pill">modalShow</span> fires when dialog opens</li>
+										<li><span class="doc-pill">modalClose</span> fires when dialog closes</li>
+										<li><span class="doc-pill">modalResult</span> action + payload data</li>
+									</ul>
+								</div>
+							</div>
+							<p class="doc-description">
+								Stacked modals keep scroll locked until the last modal closes.
+							</p>
+						}
+						<div class="doc-usage">
+							<div class="doc-subtitle">Usage</div>
+							<div class="doc-usage-tabs" aria-label="Usage tabs">
+								<button
+									type="button"
+									class="doc-usage-tab doc-usage-tab--template"
+									[class.doc-usage-tab--active]="activeUsageTab() === 'template'"
+									[attr.aria-pressed]="activeUsageTab() === 'template' ? 'true' : 'false'"
+									(click)="setUsageTab('template')"
+								>
+									Template
+								</button>
+								@if (entry.usageTs) {
+									<button
+										type="button"
+										class="doc-usage-tab doc-usage-tab--component"
+										[class.doc-usage-tab--active]="activeUsageTab() === 'ts'"
+										[attr.aria-pressed]="activeUsageTab() === 'ts' ? 'true' : 'false'"
+										(click)="setUsageTab('ts')"
+									>
+										Component (TypeScript)
+									</button>
+								}
+							</div>
+							<div class="doc-usage-panel">
+								@if (activeUsageTab() === 'template' || !entry.usageTs) {
+									<pre class="doc-code doc-code--template"><code>{{ entry.usageTemplate }}</code></pre>
+								} @else {
+									<pre class="doc-code doc-code--component"><code>{{ entry.usageTs }}</code></pre>
+								}
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+		}
+	</main>
+</section>

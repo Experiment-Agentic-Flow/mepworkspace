@@ -1,4 +1,4 @@
-import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateItem } from '../../data/estimate-item';
 import { FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { PassValue } from '../../data/pass';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -27,7 +27,7 @@ import {
   PassesChange,
   GraphicalTakeoffUtils,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { EstimateDataAccess } from '../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../services/estimate-data-access';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { CONVERSION_ERROR, EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';

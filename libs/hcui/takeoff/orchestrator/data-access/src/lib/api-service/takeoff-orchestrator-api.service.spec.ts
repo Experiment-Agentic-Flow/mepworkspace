@@ -1,15 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { createSignalRHub, findHub, ISignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
@@ -21,15 +19,12 @@ export const ngrxSignalr = {
 };
 
 describe('TakeoffOrchestratorApiService', () => {
-  let actions$: Subject<any>;
   const takeoffOrchestratorHubConfigStub = {
     takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
   };
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
-    actions$ = new Subject<any>();
-
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       get linkErrorInformation$() {
         return EMPTY;
@@ -44,7 +39,6 @@ describe('TakeoffOrchestratorApiService', () => {
       providers: [
         TakeoffOrchestratorApiService,
         provideMockStore(),
-        provideMockActions(() => actions$),
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
       ],
@@ -167,25 +161,6 @@ describe('TakeoffOrchestratorApiService', () => {
       takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups);
 
       expect(takeoffOrchestratorFacade.setTakeoffAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
-    });
-  });
-
-  describe('updateTakeoffSuccess$', () => {
-    it('should map updateTakeoffSuccess action to updateTakeoffSuccess$ observable', (done) => {
-      const api = TestBed.inject(TakeoffOrchestratorApiService);
-      const mockEstimateLineItemIds = ['item1', 'item2'];
-
-      api.updateTakeoffSuccess$.subscribe((result) => {
-        expect(result).toEqual({ estimateLineItemIds: mockEstimateLineItemIds });
-        done();
-      });
-
-      actions$.next(
-        TakeoffOrchestratorEvents.updateTakeoffSuccess({
-          annotationGroupSaveObjects: null,
-          estimateLineItemIds: mockEstimateLineItemIds,
-        })
-      );
     });
   });
 

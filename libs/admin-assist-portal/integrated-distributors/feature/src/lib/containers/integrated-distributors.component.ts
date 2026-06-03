@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { StateService } from "../application-services/state.service";
 import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor, IntegratedDistributorsFilters, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from "rxjs";
@@ -12,15 +12,20 @@ import { IntegratedDistributorsGridComponent } from "../components/integrated-di
   standalone: false
 })
 export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
-  @ViewChild('integratedDistributorshGrid') integratedDistributorshGrid: IntegratedDistributorsGridComponent;
+  @ViewChild('integratedDistributorsGrid') integratedDistributorsGrid: IntegratedDistributorsGridComponent;
+
+  openFilterPanelEvent: EventEmitter<void> = new EventEmitter();
 
   private unsubscribe$ = new Subject<void>();
   private searchSubject$ = new Subject<string>();
   private readonly translationBaseSelector = 'integratedDistributors';
 
   isLoading: boolean = false;
+  isFilterPanelOpen: boolean = false;
   searchValue: string = '';
   integratedDistributors: IntegratedDistributor[] = [];
+  filters: IntegratedDistributorsFilters | null = null;
+  activeFilters: { id: string, label: string }[] = [];
   integratedDistributorsStats = {
     directConnectEnabled: 0,
     isIntegratedForPricing: 0,
@@ -60,6 +65,15 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.stateService.integratedDistributorsFilters$.pipe(takeUntil(this.unsubscribe$)).subscribe(filters => {
+      this.filters = filters;
+      this.activeFilters = [];
+
+      if (filters) {
+        this.setActiveFilters();
+      }
+    });
+
     this.stateService.isExtractReportFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isLoading = false;
       this.stateService.hideSpinner();
@@ -67,8 +81,11 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     });
 
     this.searchSubject$.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.unsubscribe$)).subscribe(value => {
-      const filters: IntegratedDistributorsFilters = { companyFilter: value };
-      this.stateService.filterIntegratedDistributors(filters);
+      if (!this.filters) {
+        this.filters = new IntegratedDistributorsFilters();
+      }
+      this.filters = { ...this.filters, generalCompanyFilter: value };
+      this.stateService.filterIntegratedDistributors(this.filters);
     });
   }
 
@@ -77,11 +94,41 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
+  setActiveFilters() {
+    const keys = (Object.keys(this.filters as IntegratedDistributorsFilters) as Array<keyof IntegratedDistributorsFilters>)
+      .filter(key => key !== 'generalCompanyFilter' && this.filters![key] !== null);
+
+    keys.sort((a, b) => {
+      const labelA = this.translocoService.translate(`${this.translationBaseSelector}.grid.${a}`);
+      const labelB = this.translocoService.translate(`${this.translationBaseSelector}.grid.${b}`);
+      return labelA.localeCompare(labelB);
+    });
+
+    keys.forEach(key => {
+      var activeFilter = { id: key, label: this.translocoService.translate(`${this.translationBaseSelector}.grid.${key}`) };
+      this.activeFilters.push(activeFilter);
+    });
+  }
+
   searchChanged(event: any) {
     this.searchSubject$.next(event.target.value);
   }
 
   onExportClick() {
-    this.integratedDistributorshGrid.exportToExcel();
+    this.integratedDistributorsGrid.exportToExcel();
+  }
+
+  onFiltersClick() {
+    this.openFilterPanelEvent.emit();
+  }
+
+  onRemoveFilterClick(filterId: string) {
+    this.filters = { ...this.filters, [filterId]: null } as IntegratedDistributorsFilters;
+    this.stateService.filterIntegratedDistributors(this.filters);
+  }
+
+  onClearAllFiltersClick() {
+    this.filters = { ...new IntegratedDistributorsFilters(), generalCompanyFilter: this.filters?.generalCompanyFilter ?? null };
+    this.stateService.filterIntegratedDistributors(this.filters);
   }
 };

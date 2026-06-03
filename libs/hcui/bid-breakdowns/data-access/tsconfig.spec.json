@@ -8,5 +8,5 @@
     "isolatedModules": true
   },
   "files": ["src/test.ts"],
-  "include": ["jest.config.ts", "**/*.spec.ts", "**/*.d.ts"]
+  "include": ["**/*.spec.ts", "**/*.d.ts"]
 }

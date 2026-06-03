@@ -1,4 +1,13 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -10,9 +19,12 @@ import {
   FileJobStepStatus,
   TransformationSummary,
   ToastNotificationType,
+  FileProcessingStepStrategy,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 @Component({
   selector: 'mep-raw-data-transformation-step',
@@ -21,11 +33,13 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
   styleUrls: ['./raw-data-transformation-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class RawDataTransformationStepComponent implements OnInit {
+export class RawDataTransformationStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly destroyRef = inject(DestroyRef);
   readonly toastService = inject(FileProcessingToastService);
+  private readonly registry = inject(StepStrategyRegistryService);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private fileId: string | null = null;
   private readonly POLLING_INTERVAL_MS = 10000;
@@ -46,10 +60,53 @@ export class RawDataTransformationStepComponent implements OnInit {
   });
   readonly FileJobStepStatus = FileJobStepStatus;
 
+  readonly isSaving = signal(false);
+
+  readonly isContinueDisabled = computed(() => {
+    if (this.isSaving()) {
+      return true;
+    }
+    const job = this.fileProcessingJob();
+    if (!job) {
+      return true;
+    }
+    const transformationStep = job.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
+    return (
+      transformationStep?.status !== FileJobStepStatus.InProgress &&
+      transformationStep?.status !== FileJobStepStatus.Warning &&
+      transformationStep?.status !== FileJobStepStatus.Completed
+    );
+  });
+
+  readonly hasDraftSave = signal(false);
+
+  onContinue(): void {
+    if (this.fileId) {
+      this.isSaving.set(true);
+      this.fileProcessingFacade.confirmTransformation(this.fileId);
+    }
+  }
+
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
+    this.registry.register(this);
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId');
     this.setupJobStatusSubscription();
     this.setupDownloadErrorSubscriptions();
+
+    this.fileProcessingFacade.confirmTransformationSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.registry.notifySuccess();
+    });
+
+    this.fileProcessingFacade.confirmTransformationFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
+    this.registry.clear();
   }
 
   private setupJobStatusSubscription(): void {
@@ -90,11 +147,13 @@ export class RawDataTransformationStepComponent implements OnInit {
 
     if (isProcessing) {
       this.isLoading.set(true);
+      this.stepLoadingService.markLoaded();
       if (!this.isPollingActive) {
         this.startPolling();
       }
     } else {
       this.isLoading.set(false);
+      this.stepLoadingService.markLoaded();
       this.stopPolling();
       this.hasWarning.set(stepStatus === FileJobStepStatus.Warning);
 

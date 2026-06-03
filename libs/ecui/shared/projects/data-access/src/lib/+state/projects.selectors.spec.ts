@@ -1,4 +1,6 @@
-import { ECUI_PROJECTS_FEATURE_KEY, Entity, ProjectsState } from './projects.reducer';
+import { ECUI_PROJECTS_FEATURE_KEY } from './projects.reducer';
+import { Entity } from './entity.interface';
+import { ProjectsState } from './projects-state.interface';
 import { projectsQuery } from './projects.selectors';
 import { ConnectFolderItem } from '../models/dto/connect-folder-item';
 import { ProjectDetails } from '../models/dto/project-details';
