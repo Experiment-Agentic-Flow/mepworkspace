@@ -241,16 +241,44 @@ describe('ManagePropertyRowComponent', () => {
       // Assert
       expect(component.listDataSource).toBe(before);
     });
+
+    it('should dispose existing DataSource before replacing it when dataSource input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = true;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+      const existingDataSource = component.listDataSource as DataSource;
+      const disposeSpy = jest.spyOn(existingDataSource, 'dispose');
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) });
+
+      // Assert
+      expect(disposeSpy).toHaveBeenCalledTimes(1);
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
+      expect(component.listDataSource).not.toBe(existingDataSource);
+    });
+
+    it('should not call dispose when listDataSource is a plain array', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Act & Assert — no dispose method on plain array, should not throw
+      expect(() =>
+        component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })
+      ).not.toThrow();
+      expect(component.listDataSource).toBe(data);
+    });
   });
 
   describe('scrollToBottom', () => {
     it('should call scrollToItem with last index when dataSource has items', () => {
       // Arrange
       const scrollToItemSpy = jest.fn();
-      const requestAnimationFrameSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-        cb(0);
-        return 0;
-      });
       component.dataSource = [
         { id: 'prop1', name: 'Prop 1' } as PropertyInfo,
         { id: 'prop2', name: 'Prop 2' } as PropertyInfo,
@@ -259,20 +287,15 @@ describe('ManagePropertyRowComponent', () => {
 
       // Act
       component.scrollToBottom();
+      fixture.detectChanges();
 
       // Assert
-      expect(requestAnimationFrameSpy).toHaveBeenCalledTimes(1);
       expect(scrollToItemSpy).toHaveBeenCalledWith(1);
-      requestAnimationFrameSpy.mockRestore();
     });
 
     it('should not call scrollToItem when dataSource is empty', () => {
       // Arrange
       const scrollToItemSpy = jest.fn();
-      const requestAnimationFrameSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-        cb(0);
-        return 0;
-      });
       component.dataSource = [];
       (component as any).dxListComponent = { instance: { scrollToItem: scrollToItemSpy } } as any;
 
@@ -280,9 +303,7 @@ describe('ManagePropertyRowComponent', () => {
       component.scrollToBottom();
 
       // Assert
-      expect(requestAnimationFrameSpy).not.toHaveBeenCalled();
       expect(scrollToItemSpy).not.toHaveBeenCalled();
-      requestAnimationFrameSpy.mockRestore();
     });
 
     it('should not throw when dxListComponent is undefined', () => {
@@ -291,21 +312,22 @@ describe('ManagePropertyRowComponent', () => {
       (component as any).dxListComponent = undefined;
 
       // Act & Assert
-      expect(() => component.scrollToBottom()).not.toThrow();
+      expect(() => {
+        component.scrollToBottom();
+        fixture.detectChanges();
+      }).not.toThrow();
     });
 
     it('should not throw when dxListComponent instance is null', () => {
       // Arrange
-      const requestAnimationFrameSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-        cb(0);
-        return 0;
-      });
       component.dataSource = [{ id: 'prop1', name: 'Prop 1' } as PropertyInfo];
       (component as any).dxListComponent = { instance: null };
 
       // Act & Assert
-      expect(() => component.scrollToBottom()).not.toThrow();
-      requestAnimationFrameSpy.mockRestore();
+      expect(() => {
+        component.scrollToBottom();
+        fixture.detectChanges();
+      }).not.toThrow();
     });
   });
 });

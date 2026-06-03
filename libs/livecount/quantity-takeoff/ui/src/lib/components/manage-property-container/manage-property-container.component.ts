@@ -123,11 +123,11 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   activateColumn(columnName: string) {
-    const inactiveColumnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
-    let indexOfFilteredInactiveColumn = this.filteredInactiveColumnsList?.findIndex((col) => col.id === columnName);
-    let activatedColumn = this.inactiveColumnsList.splice(inactiveColumnIndex, 1);
-    this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1);
-    this.activeColumnsList.push({ ...activatedColumn[0], activatedDate: new Date() });
+    const activatedColumn = this.inactiveColumnsList?.find((col) => col.id === columnName);
+    if (!activatedColumn) return;
+    this.inactiveColumnsList = this.inactiveColumnsList.filter((col) => col.id !== columnName);
+    this.filteredInactiveColumnsList = this.filteredInactiveColumnsList.filter((col) => col.id !== columnName);
+    this.activeColumnsList = [...this.activeColumnsList, { ...activatedColumn, activatedDate: new Date() }];
     this.categorizeActiveColumn(columnName);
     if (!this.fixedColumns.includes(columnName)) {
       this.draggableActiveList?.scrollToBottom();

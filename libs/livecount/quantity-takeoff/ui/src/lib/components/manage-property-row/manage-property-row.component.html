@@ -37,7 +37,7 @@
       [ngClass]="{ allowItemReordering: allowItemReordering }"
       [dataSource]="listDataSource"
       keyExpr="id"
-      [pageLoadMode]="'scrollBottom'"
+      pageLoadMode="scrollBottom"
       [searchEnabled]="!isActiveList"
       [searchExpr]="['name', 'setName']"
       [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"

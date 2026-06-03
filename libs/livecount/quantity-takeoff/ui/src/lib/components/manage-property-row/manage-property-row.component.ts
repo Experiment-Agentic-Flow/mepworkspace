@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
+import { afterNextRender, Component, EventEmitter, inject, Injector, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxListModule, DxScrollViewModule, DxTooltipModule, DxListComponent } from 'devextreme-angular';
@@ -34,6 +34,7 @@ export class ManagePropertyRowComponent implements OnChanges {
     PropertyType.Count,
   ];
 
+  private readonly injector = inject(Injector);
   @ViewChild(DxListComponent) private dxListComponent!: DxListComponent;
   @ViewChildren(MultiSelectDropdownComponent) dropdowns!: QueryList<MultiSelectDropdownComponent>;
   @Input() dataSource: PropertyInfo[];
@@ -52,6 +53,9 @@ export class ManagePropertyRowComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['dataSource'] || changes['isActiveList']) {
+      if (this.listDataSource instanceof DataSource) {
+        this.listDataSource.dispose();
+      }
       this.listDataSource = this.isActiveList
         ? new DataSource({ store: this.dataSource ?? [], paginate: false })
         : this.dataSource;
@@ -103,8 +107,8 @@ export class ManagePropertyRowComponent implements OnChanges {
     if (!this.dataSource?.length) {
       return;
     }
-    requestAnimationFrame(() => {
+    afterNextRender(() => {
       this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
-    });
+    }, { injector: this.injector });
   }
 }
