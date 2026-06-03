@@ -93,11 +93,11 @@
   
     & .project-details__layout--widget-icon {
       background-color: var(--fab-color-surface-secondary);
-      border-radius: var(--rounded-box);
+      border-radius: var(--fab-radius-lg);
       padding: 0.15rem 0.5rem;
       &.wg-icon-c1 {
-        color: var(--fab-color-interactive-primary);
-        background-color: var(--fab-color-interactive-pale);
+        color: var(--fab-color-status-info);
+        background-color: var(--fab-color-status-info-bg);
       }
       &.wg-icon-c2 {
         color: var(--fab-color-status-warning);
@@ -106,24 +106,6 @@
       &.wg-icon-c3 {
         color: var(--fab-color-status-success);
         background-color: var(--fab-color-status-success-bg);
-      }
-    }
-    
-    @media (prefers-color-scheme: dark) {
-      & .project-details__layout--widget-icon {
-        background-color: var(--fab-color-surface-secondary);
-        &.wg-icon-c1 {
-          color: var(--fab-color-interactive-pale);
-          background-color: var(--fab-color-interactive-active);
-        }
-        &.wg-icon-c2 {
-          color: var(--fab-color-status-warning-bg);
-          background-color: var(--fab-color-status-warning);
-        }
-        &.wg-icon-c3 {
-          color: var(--fab-color-status-success-bg);
-          background-color: var(--fab-color-status-success);
-        }
       }
     }
     
