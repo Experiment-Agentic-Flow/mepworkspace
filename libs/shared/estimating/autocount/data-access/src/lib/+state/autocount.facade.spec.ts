@@ -49,7 +49,15 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('closeContext', () => {
+  describe('resetContext', () => {
+    it('should dispatch resetContext', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.resetContext();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.resetContext());
+    });
+  });
+
+   describe('closeContext', () => {
     it('should dispatch closeContext', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.closeContext();
