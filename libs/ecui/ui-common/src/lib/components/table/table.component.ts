@@ -36,7 +36,7 @@ import { TableGetRowInfo } from './table-get-row-info';
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;
   private _rowCollection: {id: string}[] = [];
-  public selectedRow: {id: string};
+  protected selectedRow: {id: string};
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;

@@ -53,7 +53,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   protected sidePanelHeight = signal(800);
   @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
 
-  @Input() assembly: Assembly;
+  assembly: Assembly;
+
   @Output() assemblyChange: EventEmitter<Assembly> = new EventEmitter<Assembly>();
   @Output() wbsLoaded = new EventEmitter<boolean>();
   assemblyMember: AssemblyMember;
@@ -211,7 +212,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       }
 
       if (this.assembly.variables) {
-        // fix broken variables
+        // easier to work with an empty array of choices 
         this.assembly.variables.forEach(variable => {
           if ( ! Array.isArray(variable.choices))
             variable.choices = [];
@@ -320,6 +321,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   ngOnInit() {
+    this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(createdAssembly => {
+      if (createdAssembly) {
+        this.assembly.id = createdAssembly.id;
+      }
+    });
+
     this.assembliesFacade?.createAssemblyError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       if (error) {
         this.showSnackbar(
@@ -428,7 +435,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.selectedMemberRow = undefined;
   }
 
-  onChangeMember(event: { fieldName: string; value: string | number | boolean; isAddItem?: boolean }) {
+  onChangeMember(event: { fieldName: string; value: string | number | boolean | object, isAddItem?: boolean }) {
     //const oldValue = this.assemblyMember[event.fieldName];
     this.assemblyMembers.forEach(element => {
       element.updateMember = true;
@@ -660,16 +667,16 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("variables") + "/";
 
-    patch.replace(path + index, variable);
+    patch.replace(path + index, Variable.clone(variable));
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
-      }
+  }
 
   patchAddVariable(variable: Variable) {
     this.assembly.variables = [...this.assemblyVariables];
 
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("variables") + "/";
-    patch.add("variables/-", variable);
+    patch.add(path + "-", Variable.clone(variable));
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
   }
 
@@ -706,7 +713,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const index = this.assemblyMembers.indexOf(member);
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("members") + "/";
-    patch.replace(path + index, member);
+    patch.replace(path + index, member.clone());
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
   }
 
@@ -715,7 +722,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("members") + "/";
-    patch.add(path + "-", member);
+    patch.add(path + "-", member.clone());
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
   }
 
@@ -1194,7 +1201,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
           assemblyMember.formulaMetaData = new FormulaMetaData();
         }
 
-        // fix broken members
+        // for any existing members before picks and specs were added, the type should be AssemblyMemberType.Item
         if (assemblyMember.memberType === undefined) {
           assemblyMember.memberType = AssemblyMemberType.Item;
         }

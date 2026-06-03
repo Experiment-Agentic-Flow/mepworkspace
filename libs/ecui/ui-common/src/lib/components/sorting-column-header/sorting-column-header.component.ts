@@ -19,6 +19,7 @@ export class SortingColumnHeaderComponent<T extends object> {
   @Input() fieldName: string;
   @Input() dataType = DataType.String;
   @Input() descending = false;
+  @Input() align = 'left'
   @Input() columnHeadersLogic: SortingColumnHeadersLogic<T>;
   @Output() onSortBy = new EventEmitter<string>();
   @Output() onFocusEvent = new EventEmitter<string>();

@@ -48,7 +48,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() hidden: boolean;
   @Input() tabResize: boolean
   //@Input() item: Item;
-  @Input() testItemUniqueItemCode: { exists: (value: string) => boolean };
+  @Input() testItemUniqueItemCode: { isUnique: (item: Item, value: string) => boolean };
   @Input() updated$: Observable<ItemUpdate<Item>>;
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
