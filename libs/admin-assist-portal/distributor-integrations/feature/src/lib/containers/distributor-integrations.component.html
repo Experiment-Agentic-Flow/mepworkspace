@@ -1,4 +1,4 @@
-<div *ngIf="!isLoading" class="page-container">
+<div *ngIf="isLoading" class="page-container">
   <div class="d-flex flex-column gap-20" *transloco="let t; read: 'distributorIntegrations'">
     <div class="d-flex flex-column">
       <span id="title" class="title">{{ t('title') }}</span>
@@ -14,7 +14,7 @@
             <modus-wc-button-group variant="borderless" color="primary" orientation="horizontal" selection-type="single"></modus-wc-button-group>
           </div>
 
-          <modus-wc-button *ngIf="integrations.length > 0" color="tertiary" variant="outlined" size="md">
+          <modus-wc-button *ngIf="integrations.length > 0" color="tertiary" variant="outlined" size="md" (buttonClick)="onExportClick()">
             <modus-wc-icon name="export"></modus-wc-icon>
             {{ t('export') }}
           </modus-wc-button>

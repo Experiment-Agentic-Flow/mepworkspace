@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { DistributorOnboardingFacade, Integration } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { DistributorOnboardingFacade, GenerateReport, Integration, Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { ToastMessageConfig } from 'apps/admin-assist-portal/src/app/models/shared/toast-message-config.model';
 import { filter } from 'rxjs';
+import * as ExcelJS from 'exceljs';
+import { formatDate } from '@angular/common';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -23,7 +25,83 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.loadIntegrations();
     
     this.stateService.showSpinner$.subscribe((showSpinner) => {
-      this.isLoading = showSpinner;
+      this.isLoading = !showSpinner;
+    });
+  }
+
+  onExportClick() {
+    this.stateService.showSpinner();
+
+    const request = {
+      integrationIds: this.integrations.map((integration) => integration.integrationId)
+    } as GenerateReport;
+
+    this.distributorOnboardingFacade.generateIntegrationsReport(request);
+
+    this.distributorOnboardingFacade.integrationsReport$.pipe(filter((report): report is Array<Report> => !!report)).subscribe((report) => {
+      this.exportToExcel(report);
+
+      this.stateService.hideSpinner();
+      this.stateService.showToastMessage(new ToastMessageConfig('Report generated successfully.', 'success'));
+    });
+
+    this.distributorOnboardingFacade.isGenerateIntegrationsReportFailure$.subscribe((_) => {
+      this.stateService.hideSpinner();
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to generate report.', 'error'));
+    });
+  }
+
+  private exportToExcel(reports: Report[]): void {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Integrations Report');
+
+    worksheet.columns = [
+      { header: 'Distributor Name', key: 'distributorName', width: 30 },
+      { header: 'ID', key: 'distributorId', width: 20 },
+      { header: 'Integration Type', key: 'integrationType', width: 25 },
+      { header: 'Current Stage', key: 'currentStage', width: 20 },
+      { header: 'Total Active Time', key: 'totalActiveTime', width: 20 },
+      { header: 'Total Hold Time', key: 'totalHoldTime', width: 20 },
+      { header: 'Total Elapsed Time', key: 'totalElapsedTime', width: 20 },
+      { header: 'Last Updated By', key: 'lastUpdateBy', width: 30 }
+    ];
+
+    worksheet.getRow(1).font = { bold: true };
+
+    reports.forEach(report => {
+      worksheet.addRow({
+        distributorName: report.distributorName,
+        distributorId: report.distributorId,
+        integrationType: report.integrationType,
+        currentStage: report.currentStage,
+        totalActiveTime: report.totalActiveTime,
+        totalHoldTime: report.totalHoldTime,
+        totalElapsedTime: report.totalElapsedTime,
+        lastUpdateBy: report.lastUpdateBy
+      });
+    });
+
+    this.saveFile(workbook);
+  }
+
+  private saveFile(workbook: any) {
+    const dateStr = formatDate(new Date(), 'MM-dd-yyyy', 'en');
+    const fileName = `IntegrationsReport_${dateStr}.xlsx`;
+
+    workbook.xlsx.writeBuffer().then((buffer) => {
+      const blob = new Blob(
+        [buffer], { type: 'application/octet-stream' }
+      );
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      
+      a.href = url;
+      a.download = fileName;
+
+      a.click();
+
+      window.URL.revokeObjectURL(url);
     });
   }
 
@@ -33,7 +111,7 @@ export class DistributorIntegrationsComponent implements OnInit {
 
     this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
       this.stateService.hideSpinner();
-      this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations!', 'error'));
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
 
     this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
