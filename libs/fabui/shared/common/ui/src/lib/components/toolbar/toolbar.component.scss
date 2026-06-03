@@ -70,7 +70,7 @@
 
 :host {
   ::ng-deep .fabui-toolbar-button--active {
-    color: var(--fab-color-status-info);
-    background-color: var(--fab-color-status-info-bg);
+    color: var(--fab-color-status-info) !important;
+    background-color: var(--fab-color-status-info-bg) !important;
   }
 }

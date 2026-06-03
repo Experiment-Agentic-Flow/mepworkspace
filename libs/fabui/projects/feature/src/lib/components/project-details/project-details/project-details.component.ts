@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, computed } from '@angular/core';
+import { Component, inject, input, output, computed } from '@angular/core';
 import { Router, RouterModule, UrlTree } from '@angular/router';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcIcon, ModusWcSkeleton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcSkeleton, ModusWcTabs } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { buildReturnUrlLink } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -11,7 +11,16 @@ import { featureScopeFactory } from '../../../transloco.scope';
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, RouterModule, ModusWcIcon, ModusWcButton, ModusWcSkeleton, FabuiLayoutComponent],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    RouterModule,
+    ModusWcIcon,
+    ModusWcButton,
+    ModusWcSkeleton,
+    ModusWcTabs,
+    FabuiLayoutComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -33,6 +42,8 @@ export class ProjectDetailsComponent {
   readonly totalWorkPackages = input<number>(0);
   readonly completedWorkPackages = input<number>(0);
   readonly activeWorkPackages = input<number>(0);
+  readonly activeTabIndex = input<number>(0);
+  readonly tabIndexChange = output<number>();
   protected readonly progressPercentage = computed(() => {
     const total = this.totalWorkPackages();
     const completed = this.completedWorkPackages();
@@ -61,5 +72,10 @@ export class ProjectDetailsComponent {
       queryParams: { tab: 'basics', returnUrl: '/projects/' + projectId },
       queryParamsHandling: 'merge',
     });
+  }
+
+  onTabChange(event: CustomEvent): void {
+    const selectedTabIndex = event.detail.newTab;
+    this.tabIndexChange.emit(selectedTabIndex);
   }
 }

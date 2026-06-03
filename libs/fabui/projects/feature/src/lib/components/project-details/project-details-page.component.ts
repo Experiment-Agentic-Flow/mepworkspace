@@ -3,7 +3,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, switchMap } from 'rxjs';
 import { EMPTY } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectDetailsComponent } from './project-details/project-details.component';
 import { DxSplitterModule } from 'devextreme-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
@@ -17,7 +17,13 @@ import { getReturnUrlParam } from '../../return-url.helper';
 @Component({
   selector: 'fabui-project-details-page',
   standalone: true,
-  imports: [ProjectDetailsComponent, DxSplitterModule, FabuiLayoutComponent, FabuiToolbarComponent, ProjectSummaryComponent],
+  imports: [
+    ProjectDetailsComponent,
+    DxSplitterModule,
+    FabuiLayoutComponent,
+    FabuiToolbarComponent,
+    ProjectSummaryComponent,
+  ],
   templateUrl: './project-details-page.component.html',
   styleUrls: ['./project-details-page.component.scss'],
 })
@@ -25,6 +31,7 @@ export class ProjectDetailsPageComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly projectId = signal<string | null>(null);
@@ -32,6 +39,19 @@ export class ProjectDetailsPageComponent {
   readonly loading = signal(false);
   readonly error = signal<unknown | null>(null);
   readonly returnUrl = signal<string | null>(null);
+
+  readonly activeTabIndex = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params) => {
+        //--- explicit list for better readability, can be extended as needed when more tabs are added ---
+        const tab = params.get('tab');
+        if (tab === 'dashboard') return 0;
+        if (tab === 'work-packages') return 1;
+        return 0;
+      })
+    ),
+    { initialValue: 0 }
+  );
 
   readonly totalWorkPackages = signal<number>(0);
   readonly completedWorkPackages = signal<number>(0);
@@ -138,5 +158,24 @@ export class ProjectDetailsPageComponent {
       this.activeTool.set(this.isPanelOpen() ? 'info' : null);
     }
     // Handle other tools as needed...
+  }
+
+  onTabChange(tabIndex: number): void {
+    let tab = '';
+    switch (tabIndex) {
+      case 0:
+        tab = 'dashboard';
+        break;
+      case 1:
+        tab = 'work-packages';
+        break;
+      default:
+        tab = 'dashboard';
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+    });
   }
 }
