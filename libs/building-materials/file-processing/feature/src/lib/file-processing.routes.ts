@@ -1,4 +1,5 @@
-import { Route } from '@angular/router';
+import { CanDeactivateFn, Route } from '@angular/router';
+import { canDeactivate as sharedCanDeactivate, CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
 import { FileProcessingStepHeaderComponent } from './components/file-processing-step-header/file-processing-step-header.component';
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
@@ -15,13 +16,20 @@ import {
 } from '@hcworkspace/building-materials/file-processing/data-access';
 import { importProvidersFrom } from '@angular/core';
 import { FileProcessingToastService } from './services/file-processing-toast.service';
-
+import { StepStrategyRegistryService } from './services/step-strategy-registry.service';
+import { FileProcessingNavigationService } from './services/file-processing-navigation.service';
+import { FileProcessingStepLoadingService } from './services/file-processing-step-loading.service';
+const canDeactivate: CanDeactivateFn<CanComponentDeactivate> = (component, currentRoute, currentState, nextState) =>
+  component ? sharedCanDeactivate(component, currentRoute, currentState, nextState) : true;
 export const fileProcessingRoutes: Route[] = [
   {
     path: '',
     providers: [
       FileProcessingFacade,
       FileProcessingToastService,
+      StepStrategyRegistryService,
+      FileProcessingNavigationService,
+      FileProcessingStepLoadingService,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
         EffectsModule.forFeature([FileProcessingEffects])
@@ -35,13 +43,9 @@ export const fileProcessingRoutes: Route[] = [
         component: FileProcessingStepHeaderComponent,
         children: [
           {
-            path: '',
-            redirectTo: 'mapping',
-            pathMatch: 'full',
-          },
-          {
             path: 'mapping',
             component: MappingStepComponent,
+            canDeactivate: [canDeactivate],
           },
           {
             path: 'business-rules',

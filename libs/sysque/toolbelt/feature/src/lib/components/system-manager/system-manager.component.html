@@ -67,13 +67,13 @@
             (onOptionChanged)="handleSearch($event)"
             [dataSource]="this.specificItems === true ? this.specificMenuSystems : this.visibleInvisibleSystems"
           >
-            <dxo-item-dragging
+            <dxo-list-item-dragging
               group="tasks"
               [allowReordering]="!isSearching && !exportButtonClicked"
               [handle]="exportButtonClicked || isSearching ? '' : '.drag-handle'"
               [onReorder]="reorderLogic"
               [onDragStart]="onDragStart"
-            ></dxo-item-dragging>
+            ></dxo-list-item-dragging>
             <div *dxTemplate="let rowVm of 'item'">
               <div [ngClass]="getRowClass(rowVm)" (click)="toggleSelected(rowVm.index)">
                 <system-manager-row-template

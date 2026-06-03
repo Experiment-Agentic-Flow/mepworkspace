@@ -1,5 +1,7 @@
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgModel } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -25,6 +27,21 @@ jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
 }));
 
 describe('ProtectivedeviceSelectorComponent', () => {
+  const baseDeviceData = {
+    id: {
+      manufacturer: "m1",
+      family: "f1",
+      type: "t1",
+      protection: "p1"
+    } as DeviceDataId,
+    category: "c1",
+    manufacturer: "m1 display",
+    family: "f1 display",
+    type: "t1 display",
+    protection: "p1 display",
+    ratings: [6, 10, 15, 42]
+  };
+
   let component: ProtectivedeviceSelectorComponent;
   let fixture: ComponentFixture<ProtectivedeviceSelectorComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
@@ -330,20 +347,6 @@ describe('ProtectivedeviceSelectorComponent', () => {
   });
 
  describe('select', () => {
-    const baseDeviceData = {
-        id: {
-          manufacturer: "m1",
-          family: "f1",
-          type: "t1",
-          protection: "p1"
-        } as DeviceDataId,
-        category: "c1",
-        manufacturer: "m1 display",
-        family: "f1 display",
-        type: "t1 display",
-        protection: "p1 display",
-        ratings: [6, 10, 15, 42]
-    };
 
     beforeEach(() => {
       navigationService.action = NavigationServiceAction.Cancel;
@@ -517,22 +520,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.getRatingDisplayValue(42)).toBe("pd.general.auto");
 
     component.currentlySelectedDevice = {
-      deviceData: {
-        id: {
-          manufacturer: "m1",
-          family: "f1",
-          type: "t1",
-          protection: "p1"
-        } as DeviceDataId,
-        category: "c1",
-        manufacturer: "m1 display",
-        family: "f1 display",
-        type: "t1 display",
-        protection: "p1 display",
-        ratings: [6, 10, 15, 42]
-      },
+      deviceData: { ...baseDeviceData },
       rating: 42,
-      ratings: [6, 10, 15, 42]
+      ratings: [...baseDeviceData.ratings]
     } as SelectionDevice;
 
     expect(component.getRatingDisplayValue(6)).toBe("6");
@@ -553,22 +543,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.isSelectedItemVisible()).toBe(false);
 
     component.currentlySelectedDevice = {
-      deviceData: {
-        id: {
-          manufacturer: "m1",
-          family: "f1",
-          type: "t1",
-          protection: "p1"
-        } as DeviceDataId,
-        category: "c1",
-        manufacturer: "m1 display",
-        family: "f1 display",
-        type: "t1 display",
-        protection: "p1 display",
-        ratings: [6, 10, 15, 42]
-      },
+      deviceData: { ...baseDeviceData },
       rating: 42,
-      ratings: [6, 10, 15, 42]
+      ratings: [...baseDeviceData.ratings]
     } as SelectionDevice;
 
     expect(component.isSelectedItemVisible()).toBe(true);
@@ -664,5 +641,137 @@ describe('ProtectivedeviceSelectorComponent', () => {
         { SelectedRating: '25 A' }
       );
     });
+  });
+
+  describe('NgModel rating two-way binding', () => {
+
+    beforeEach(() => {
+      component.isInputEnabledSignal = signal(true);
+      component.categoryFilterOpts = { options: [] };
+      component.manufacturerFilterOpts = { options: [] };
+      component.familyFilterOpts = { options: [] };
+      component.typeFilterOpts = { options: [] };
+      component.protectionFilterOpts = { options: [] };
+    });
+
+    describe('selectionItems', () => {
+      const isLayoutListModeCases = [
+        { desc: 'list layout', isLayoutListMode: true },
+        { desc: 'tiles layout', isLayoutListMode: false },
+      ];
+
+      beforeEach(() => {
+        component.currentlySelectedDevice = undefined;
+        component.totalItems = 1;
+        component.selectionItems = [
+          { deviceData: { ...baseDeviceData }, rating: -1, ratings: [-1, 6, 10, 16] } as SelectionDevice
+        ];
+      });
+
+      it.each(isLayoutListModeCases)(
+        'should reflect selectionItems[0].rating in the view when rating is updated ',
+        ({ isLayoutListMode }) => {
+          // Arrange
+          component.isLayoutListMode = isLayoutListMode;
+          component.selectionItems![0].rating = 10;
+          fixture.detectChanges();
+
+          // Act
+          const ngModelDir = fixture.debugElement
+            .queryAll(By.directive(NgModel))[0]
+            .injector.get(NgModel);
+
+          // Assert
+          expect(ngModelDir.model).toBe(10);
+        }
+      );
+
+      it.each(isLayoutListModeCases)(
+        'should update selectionItems[0].rating when a new rating is selected in the view',
+        ({ isLayoutListMode }) => {
+          // Arrange
+          component.isLayoutListMode = isLayoutListMode;
+          fixture.detectChanges();
+          const ngModelDir = fixture.debugElement
+            .queryAll(By.directive(NgModel))[0]
+            .injector.get(NgModel);
+
+          // Act
+          ngModelDir.update.emit(16);
+          fixture.detectChanges();
+
+          // Assert
+          expect(component.selectionItems![0].rating).toBe(16);
+        }
+      );
+
+    });
+
+    describe('currentlySelectedDevice', () => {
+      const isLayoutListModeCases = [
+        { desc: 'should reflect currentlySelectedDevice.rating in the view when isLayoutListMode is true', isLayoutListMode: true },
+        { desc: 'should reflect currentlySelectedDevice.rating in the view when isLayoutListMode is false', isLayoutListMode: false },
+      ];
+
+      beforeEach(() => {
+        component.currentlySelectedDevice = {
+          deviceData: { ...baseDeviceData },
+          rating: 6,
+          ratings: [...baseDeviceData.ratings]
+        } as SelectionDevice;
+        component.totalItems = 0;
+        component.selectionItems = [];
+        fixture.detectChanges();
+      });
+
+      it.each(isLayoutListModeCases)('$desc', ({ isLayoutListMode }) => {
+        // Arrange
+        component.isLayoutListMode = isLayoutListMode;
+        component.currentlySelectedDevice = {
+          deviceData: { ...baseDeviceData },
+          rating: 42,
+          ratings: [...baseDeviceData.ratings]
+        } as SelectionDevice;
+        fixture.detectChanges();
+
+        // Act
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        // Assert
+        expect(ngModelDir.model).toBe(42);
+      });
+
+      it('should reflect model change in the view when currentlySelectedDevice.rating is updated', () => {
+        // Arrange
+        component.currentlySelectedDevice!.rating = 15;
+        fixture.detectChanges();
+
+        // Act
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        // Assert
+        expect(ngModelDir.model).toBe(15);
+      });
+
+      it('should update currentlySelectedDevice.rating when a new rating is selected in the view', () => {
+        // Arrange
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        // Act
+        ngModelDir.update.emit(42);
+        fixture.detectChanges();
+
+        // Assert
+        expect(component.currentlySelectedDevice!.rating).toBe(42);
+      });
+
+    });
+
   });
 });

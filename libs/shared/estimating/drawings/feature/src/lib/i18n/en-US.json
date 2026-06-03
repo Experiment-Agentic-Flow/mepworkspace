@@ -57,7 +57,11 @@
       "removeSavedDrawingFirstPart": "You cannot remove drawing",
       "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
       "autoRenameDrawings": "Automatically rename drawing(s)",
-      "autoRenameDrawingsTooltip": "Sets the drawing name based on data from the drawing's title block."
+      "autoRenameDrawingsTooltip": "Sets the drawing name based on data from the drawing's title block.",
+      "prefix": "Prefix",
+      "suffix": "Suffix",
+      "drawingNamePreview": "drawing name",
+      "previewLabel": "Preview"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
@@ -239,34 +243,7 @@
     "symbolRecognition": "Generic symbol recognition",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
-    "beta": "Beta",
-    "categories": {
-      "communications": "Communications",
-      "conduitsAndRaceways": "Conduits and Raceways",
-      "controlsAndSensors": "Controls and Sensors",
-      "dampers": "Dampers",
-      "ductFittings": "Duct Fittings",
-      "ducts": "Ducts",
-      "fireAlarm": "Fire Alarm",
-      "fireProtectionSystems": "Fire Protection Systems",
-      "insulation": "Insulation",
-      "lightingFixtures": "Lighting Fixtures",
-      "mechanicalEquipment": "Mechanical Equipment",
-      "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
-      "motorsAndControls": "Motors and Controls",
-      "outletsAndReceptacles": "Outlets and Receptacles",
-      "pipeFittings": "Pipe Fittings",
-      "pipes": "Pipes",
-      "plumbingFixtures": "Plumbing Fixtures",
-      "powerDistributionEquipment": "Power Distribution Equipment",
-      "security": "Security",
-      "switchesAndSensors": "Switches and Sensors",
-      "tanksAndStorage": "Tanks and Storage",
-      "terminalUnits": "Terminal Units",
-      "trapsAndDrains": "Traps and Drains",
-      "uncategorized": "Uncategorized",
-      "valves": "Valves"
-    }
+    "beta": "Beta"
   },
   "drawingAiScale": {
     "scaleHeader": "Scale Detected",
@@ -298,7 +275,11 @@
     "title": "Scan schedules",
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
     "processSchedulesButtonText": "Done",
-    "saveSchedulesFailed": "Failed to save the schedule, please try again"
+    "saveSchedulesFailed": "Failed to save the schedule, please try again",
+    "createDesignationsMessageTitle": "Create designations",
+    "createDesignationsMessage": "Would you also like to create desigantion lists from the scanned schedules? This is useful for Auto takeoff.\n\n",
+    "createDesignationsMessageCreateButtonText": "Create designations",
+    "createDesignationsMessageDontCreateButtonText": "No thanks"
   },
   "scheduleCategories": {
     "Communications": "Communications",

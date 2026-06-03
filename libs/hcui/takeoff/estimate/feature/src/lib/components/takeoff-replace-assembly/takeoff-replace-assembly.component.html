@@ -12,7 +12,7 @@
     [wrapperAttr]="{ class: 'replace-assembly-pop-up' }"
     (onHiding)="onClose()"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button id="closeReplaceAssemblyDialog" type="button" class="btn close-icon-holder" (click)="onClose()">
         <i #closeIconBtn class="ticons ticons-content_close"></i>
       </button>
@@ -27,7 +27,7 @@
           <p>{{ t('closeButtonTooltip') }}</p>
         </div>
       </dx-tooltip>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
       <div class="replace-assembly-content">
@@ -86,7 +86,7 @@
                   gridStoreKey="estimate-assemblies-grid"
                   [isGridEditingDisabled]="true"
                   [isToolbarVisible]="false"
-                  (selectionChanged)="onEstimateAssemblySelected($event)"
+                  (assemblySelected)="onEstimateAssemblySelected($event)"
                 ></mep-estimate-assemblies-takeoff-grid>
               }
             }
@@ -96,7 +96,7 @@
     </div>
 
     @if (numberOfAssemblies$ | async; as numberOfAssemblies) {
-      <dxi-toolbar-item toolbar="bottom" location="after">
+      <dxi-popup-toolbar-item toolbar="bottom" location="after">
         <div class="replace-checkbox small-checkbox">
           <dx-check-box
             id="replaceAssemblyCheckbox"
@@ -107,16 +107,16 @@
             t('replaceCheckboxText', { numberOfAssemblies: numberOfAssemblies })
           }}</span>
         </div>
-      </dxi-toolbar-item>
+      </dxi-popup-toolbar-item>
     }
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelReplaceAssembly" (click)="onClose()">
         {{ t('cancel') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button
         class="theme-button-primary"
         id="btnReplaceAssembly"
@@ -126,6 +126,6 @@
       >
         {{ t('replaceButton') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

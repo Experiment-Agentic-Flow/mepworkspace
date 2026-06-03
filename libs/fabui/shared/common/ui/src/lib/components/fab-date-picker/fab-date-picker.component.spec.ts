@@ -6,6 +6,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
     selector: 'modus-wc-date',
     standalone: true,
     template: '',
@@ -121,12 +122,13 @@ describe('FabDatePickerComponent', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
+    // modus-wc-date always emits ISO (yyyy-mm-dd) regardless of display format
     setInput('format', 'mm-dd-yyyy');
-    component.onInputChange(new CustomEvent('inputChange', { detail: '12-31-2024' }));
+    component.onInputChange(new CustomEvent('inputChange', { detail: '2024-12-31' }));
     expect(onChange).toHaveBeenLastCalledWith(new Date(2024, 11, 31));
 
     setInput('format', 'dd/mm/yyyy');
-    component.onInputChange(new CustomEvent('inputChange', { detail: '31/12/2024' }));
+    component.onInputChange(new CustomEvent('inputChange', { detail: '2024-12-31' }));
     expect(onChange).toHaveBeenLastCalledWith(new Date(2024, 11, 31));
   });
 
@@ -134,9 +136,10 @@ describe('FabDatePickerComponent', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
+    // modus-wc-date always emits ISO (yyyy-mm-dd) even when display format is mmm dd, yyyy
     setInput('format', 'mmm dd, yyyy');
-    component.onInputChange(new CustomEvent('inputChange', { detail: 'Feb 20, 2024' }));
-    expect(onChange).toHaveBeenLastCalledWith(new Date('Feb 20, 2024'));
+    component.onInputChange(new CustomEvent('inputChange', { detail: '2024-02-20' }));
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2024, 1, 20));
 
     component.onInputChange(new CustomEvent('inputChange', { detail: 'not-a-date' }));
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -149,8 +152,9 @@ describe('FabDatePickerComponent', () => {
     component.registerOnChange(onChange);
     component.registerOnTouched(onTouched);
 
+    // Non-ISO text cannot be parsed and should flag invalid input
     setInput('format', 'unsupported-format');
-    component.onInputChange(new CustomEvent('inputChange', { detail: '2024-02-10' }));
+    component.onInputChange(new CustomEvent('inputChange', { detail: 'Feb 10, 2024' }));
 
     expect(onChange).not.toHaveBeenCalled();
 

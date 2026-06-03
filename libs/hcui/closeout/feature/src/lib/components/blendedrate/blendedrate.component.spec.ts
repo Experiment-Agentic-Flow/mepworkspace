@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { BlendedrateComponent } from './blendedrate.component';
 import {
   DevextremeTestDoublesModule,
-  DxiColumnTestDoubleComponent,
+  DxiDataGridColumnTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
@@ -14,7 +14,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api'
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('BlendedrateComponent', () => {
   let component: BlendedrateComponent;
@@ -45,7 +45,7 @@ describe('BlendedrateComponent', () => {
   const featureToggleData = {
     TruEst_UKLicense: true,
   } as FeatureToggleData;
-  
+
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
@@ -58,7 +58,7 @@ describe('BlendedrateComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [
         DevextremeTestDoublesModule,
@@ -108,52 +108,52 @@ describe('BlendedrateComponent', () => {
   describe('Columns', () => {
     describe('Defaults', () => {
       it('should show "Burden" column', () => {
-        featureFlagsApi.isUkLicenseFlag$ = of(false)
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
 
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'burden');
 
         expect(column.visible).toBeTruthy();
       });
 
       it('should show "Fringe" column', () => {
-        featureFlagsApi.isUkLicenseFlag$ = of(false)
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
 
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeTruthy();
       });
 
       it('should show "Total" column', () => {
-        featureFlagsApi.isUkLicenseFlag$ = of(false)
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
 
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'total');
 
         expect(column.visible).toBeTruthy();
       });
 
       it('should align the cost column based on data type', () => {
-        featureFlagsApi.isUkLicenseFlag$ = of(false)
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
 
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'cost');
 
         expect(column.alignment).toBeUndefined();
@@ -167,8 +167,8 @@ describe('BlendedrateComponent', () => {
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'burden');
 
         expect(column.visible).toBeFalsy();
@@ -180,8 +180,8 @@ describe('BlendedrateComponent', () => {
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeFalsy();
@@ -193,8 +193,8 @@ describe('BlendedrateComponent', () => {
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'total');
 
         expect(column.visible).toBeFalsy();
@@ -206,8 +206,8 @@ describe('BlendedrateComponent', () => {
         initComponent();
 
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'cost');
 
         expect(column.alignment).toEqual('left');

@@ -200,13 +200,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _expectedAnnotationDescription = _customAnnotationDescription;
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
       _lengthHelper.UpdateLengthStyleAndPointProperties();
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(SelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(SelectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);

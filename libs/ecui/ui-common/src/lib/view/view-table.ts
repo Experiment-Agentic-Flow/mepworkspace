@@ -1,6 +1,12 @@
-import { GroupMode, ViewSortInfo, ViewConditionInfo, GrandTotalRowInfo, GroupOverrideDescripOrName, CombineLikeItemsInfo } from './view-info'
+import { GroupMode } from './group-mode';
+import { ViewSortInfo } from './view-sort-info';
+import { ViewConditionInfo } from './view-condition-info';
+import { GrandTotalRowInfo } from './grand-total-row-info';
+import { GroupOverrideDescripOrName } from './group-override-descrip-or-name';
+import { CombineLikeItemsInfo } from './combine-like-items-info';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
-import { ViewRec, ViewRecGroupType, ViewGroupRec, GroupRowFactory } from './view-rec'
+import { ViewRec } from './view-rec.interface';
+import { ViewRecGroupType, ViewGroupRec, GroupRowFactory } from './view-group-rec.interface'
 import { SortCompare } from "@hcworkspace/ecui/utils-common-model";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType, SortInfo } from '@hcworkspace/ecui/utils-common-model';

@@ -12,11 +12,11 @@
     [wrapperAttr]="{ class: 'create-wbs-tag-configuration dx-dropdowneditor-overlay' }"
     (onShown)="onShown()"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button id="closeCreateWbsTagPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()" [attr.data-test-field]="'btnCloseNewWbsTag'">
         <i class="ticons ticons-content_close"></i>
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="medium" mepSpinnerPosition="centre">
       <form
@@ -70,16 +70,16 @@
       </form>
     </div>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()" [attr.data-test-field]="'btnCancelNewWbsTag'">
         {{ tm('cancel') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateWbsTag" form="newWbsTagForm" type="submit" [attr.data-test-field]="'createNewWbsTag'">
         {{ tm('create') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

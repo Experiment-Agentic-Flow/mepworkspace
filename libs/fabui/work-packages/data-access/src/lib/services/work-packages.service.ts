@@ -7,6 +7,7 @@ import {
   IUpdateWorkPackageRequest,
   IWorkPackage,
   PaginationMetadata,
+  WorkPackageCreationDefaults,
 } from '@hcworkspace/fabui/work-packages/model';
 import { map, Observable } from 'rxjs';
 import { WorkPackagesDataAccessConfig } from '../config/work-packages.config';
@@ -79,29 +80,26 @@ export class WorkPackagesService {
     return this.httpClient.get<IWorkPackage>(`${this.dataAccessConfig.corsaApiUrl}/workpackage/${id}`, options);
   }
 
-  // TODO: Backend does not support this endpoint yet (returns 404).
-  // Uncomment and wire up once the /workpackage/creation-defaults endpoint is available.
-  //
-  // getCreationDefaults(
-  //   projectId: string,
-  //   prefix?: string,
-  //   apiMessagesContext?: string
-  // ): Observable<WorkPackageCreationDefaults> {
-  //   const params: Record<string, string> = { projectId };
-  //   if (prefix) {
-  //     params['prefix'] = prefix;
-  //   }
-  //
-  //   const options = {
-  //     ...this.buildContextOptions(apiMessagesContext),
-  //     params,
-  //   };
-  //
-  //   return this.httpClient.get<WorkPackageCreationDefaults>(
-  //     `${this.dataAccessConfig.corsaApiUrl}/workpackage/creation-defaults`,
-  //     options
-  //   );
-  // }
+  getCreationDefaults(
+    projectId: string,
+    prefix?: string,
+    apiMessagesContext?: string
+  ): Observable<WorkPackageCreationDefaults> {
+    const params: Record<string, string> = { projectId };
+    if (prefix) {
+      params['prefix'] = prefix;
+    }
+
+    const options = {
+      ...this.buildContextOptions(apiMessagesContext),
+      params,
+    };
+
+    return this.httpClient.get<WorkPackageCreationDefaults>(
+      `${this.dataAccessConfig.corsaApiUrl}/workpackage/creation-defaults`,
+      options
+    );
+  }
 
   // Backward-compatible wrappers used by the current NgRx effects
   getWorkPackagesByProject(
@@ -165,32 +163,6 @@ export class WorkPackagesService {
   searchWorkshops(request: SearchWorkshopsRequest = {}, apiMessagesContext?: string): Observable<SearchWorkshopsResponse> {
     const options = this.buildContextOptions(apiMessagesContext);
     return this.httpClient.post<SearchWorkshopsResponse>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, request, options);
-  }
-
-  getWorkPackageTags(
-    query?: string,
-    pageIndex?: number,
-    pageSize?: number,
-    apiMessagesContext?: string
-  ): Observable<string[]> {
-    let params = new HttpParams().set('type', 'WorkPackage');
-
-    if (query?.trim()) {
-      params = params.set('query', query.trim());
-    }
-    if (pageIndex !== undefined) {
-      params = params.set('pageIndex', pageIndex.toString());
-    }
-    if (pageSize !== undefined) {
-      params = params.set('pageSize', pageSize.toString());
-    }
-
-    const options = {
-      ...this.buildContextOptions(apiMessagesContext),
-      params,
-    };
-
-    return this.httpClient.get<string[]>(`${this.dataAccessConfig.corsaApiUrl}/tags`, options);
   }
 
   private toPatchWorkPackageRequest(request: IUpdateWorkPackageRequest): PatchWorkPackageRequest {

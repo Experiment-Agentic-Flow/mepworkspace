@@ -1,7 +1,7 @@
 <div class="wbs-tabs-container" *transloco="let t">
   <dx-toolbar class="wbs-dx-toolbar">
     @for (tab of tabs(); track tab.id) {
-      <dxi-item [template]="tab.id + 'Template'" location="before"></dxi-item>
+      <dxi-toolbar-item [template]="tab.id + 'Template'" location="before"></dxi-toolbar-item>
       <div *dxTemplate="let data of tab.id + 'Template'">
         <a
           [id]="tab.id"
@@ -23,6 +23,13 @@
         [gridOptions]="gridOptions"
       >
       </mep-grid>
+      @if (hasWbsTags()) {
+        <div class="create-tag-prompt">
+          <span>{{ t('closeoutFeature.wbsCostAllocation.createTagPromptPrefix') }}</span
+          ><a class="create-tag-link" (click)="onCreateNewTagClick()">{{ t('closeoutFeature.wbsCostAllocation.createTagLink') }}</a
+          ><span>{{ t('closeoutFeature.wbsCostAllocation.createTagPromptSuffix') }}</span>
+        </div>
+      }
     </div>
   </div>
 

@@ -1,7 +1,7 @@
 <ng-content *transloco="let t; read: 'autoCount.panel'">
   <div class="panel-content-list">
-    @if (automatedSearchResults().length > 0) {
-      @for (searchGroup of automatedSearchResults(); track $index) {
+    @if (searchGroups().length > 0) {
+      @for (searchGroup of searchGroups(); track $index) {
         <div class="search-results-category">
           <div class="search-results-category-description" (click)="toggleCategoryCollapsed(searchGroup.category)">
             {{ searchGroup.categoryLabel }}
@@ -21,48 +21,15 @@
         </div>
       }
     }
-    @if (customSearchResults().length > 0) {
-      <div [ngClass]="{ 'search-results-category': automatedSearchResults().length > 0 }">
-        @if (automatedSearchResults().length > 0) {
-          @for (searchGroup of customSearchResults(); track $index) {
-            <div class="search-results-category-description" (click)="toggleCategoryCollapsed(searchGroup.category)">
-              {{ searchGroup.categoryLabel }}
-
-              <i class="modus-icons collapse-icon">
-                {{ searchGroup.collapsed ? 'expand_more' : 'expand_less' }}
-              </i>
-            </div>
-
-            @if (!searchGroup.collapsed) {
-              <ng-container
-                *ngTemplateOutlet="
-                  searchResultsCategoryTemplate;
-                  context: { searchResults: searchGroup.searches, category: searchGroup.category }
-                "
-              ></ng-container>
-            }
-          }
-        } @else {
-          <ng-container
-            *ngTemplateOutlet="
-              searchResultsCategoryTemplate;
-              context: { searchResults: customSearchResults()[0].searches, category: customSearchResults()[0].category }
-            "
-          ></ng-container>
-        }
-      </div>
-    }
   </div>
 
   <ng-template #searchResultsCategoryTemplate let-searchResults="searchResults" let-category="category">
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
       <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
-          @if (searchResult.isDone) {
-            <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
-              <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-            </div>
-          }
+          <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+            <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+          </div>
           <mep-autocount-editable-name
             id="searchItemNameContainer_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
             class="nameContainer"
@@ -164,14 +131,12 @@
           <ul id="subSearchesList">
             @for (subSearchResult of searchResult.subSearches; track subSearchResult.searchId; let subIndex = $index) {
               <li>
-                @if (subSearchResult.isDone) {
-                  <div
-                    class="search-pattern-image"
-                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
-                  >
-                    <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
-                  </div>
-                }
+                <div
+                  class="search-pattern-image"
+                  (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                >
+                  <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
+                </div>
                 <mep-autocount-editable-name
                   id="subSearchItemNameContainer_{{ category }}_{{ subIndex }}"
                   class="nameContainer"
@@ -240,3 +205,13 @@
     </button>
   </footer>
 </ng-content>
+
+<div class="review-panel-overlay" [class.visible]="showReviewPanel()">
+  @if (reviewPrimarySearchId()) {
+    <mep-autocount-review-on-drawing
+      [primarySearchId]="reviewPrimarySearchId()"
+      [subSearchId]="reviewSubSearchId()"
+      (reviewInGridClicked)="onReviewInGrid($event)"
+    />
+  }
+</div>

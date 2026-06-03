@@ -1,0 +1,34 @@
+{
+  "_warning": "DO NOT commit real credentials. For local execution, set executionEnvironment to 'LocalEnv.json' in config/app-execution-env.json. You may temporarily set UserName/Password to real values for local runs without Azure access — run 'git restore config/environments/LocalEnv.json' to discard before pushing.",
+  "Environment": "local",
+  "BaseUrl": "http://localhost:4200",
+  "Region": null,
+  "ProductName": "EstimationMep",
+  "ComponentName": "EstimationMep",
+  "LinuxLogFolder": null,
+  "MongoDbSettings": {
+    "DatabaseName": ""
+  },
+  "MepAuthorizationSettings": {
+    "TransformClaims": true
+  },
+  "AutomationLogin": true,
+  "ProjectsApiBaseUrl": "https://app.stage.connect.trimble.com",
+  "_projectsApiBaseUrl_note": "Intentionally points to staging — no separate local/dev Connect API endpoint exists. DO NOT change to the production URL (app.connect.trimble.com); the fixture prod-guard will block it, but the data would be at risk.",
+  "EstimatesApiBaseUrl": "https://dev-services.trimbleplatform.ninja",
+  "_estimatesApiBaseUrl_note": "Intentionally points to the dev platform-services backend — no separate local endpoint exists. Hosts /estimatedata, /estimatelineitem, /takeofforchestrators. See libs/shared/platform/tokens.ts > platformServicesNaTokenFactory for resolution. DO NOT change to a production URL.",
+  "LayersApiBaseUrl": "https://org-api.us-east-1.stage.connect.trimble.com",
+  "_layersApiBaseUrl_note": "Intentionally points to the US-East-1 stage Trimble Connect Organisation API — no separate local endpoint exists. Used by the test framework to provision LayersTree documents for API-seeded estimates. If the local test user is in a different region, change this to the matching org-api host (e.g. eu-west-1, ap-southeast-1).",
+  "Users": {
+    "UserList": [
+      {
+        "CompanyName": "ProjectOwner",
+        "CredentialsKey": "E2E:TestUserPassword",
+        "Password": "",
+        "RegionIndustryId": "ProjectOwner",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserName"
+      }
+    ]
+  }
+}

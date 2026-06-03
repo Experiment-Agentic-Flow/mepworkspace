@@ -21,16 +21,18 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
+import { AutoCountEditableCategoryComponent } from './components/autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
+import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
+import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
+import { DxSwitchModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -42,6 +44,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxScrollViewModule,
     DxSliderModule,
     DxTooltipModule,
+    DxSwitchModule,
     FormsModule,
     NgSelectModule,
     ReactiveFormsModule,
@@ -54,16 +57,17 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
+    AutoCountEditableCategoryComponent,
     AutoCountEditableNameComponent,
     DrawingFullNamePipe,
   ],
   declarations: [
     AutoCountContainerComponent,
-    AutocountDrawComponent,
     AutocountRepeatSearchComponent,
     AutocountResultMatchesComponent,
     AutoCountReviewInGridComponent,
-    AutocountReviewOnDrawingBottomPanelComponent,
+    AutocountReviewPanelComponent,
+    AutocountReviewOnDrawingComponent,
     AutoCountSearchPopupComponent,
     AutoCountSidePanelComponent,
   ],

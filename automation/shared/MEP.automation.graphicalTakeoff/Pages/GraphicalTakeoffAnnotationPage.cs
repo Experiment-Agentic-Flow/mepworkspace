@@ -261,6 +261,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
     }
 
+    public string ReturnCurrentStyleValue() => ActionsHelper.ReturnText(_byToolbarStyleDropdown);
+
     #endregion Methods
   }
 }

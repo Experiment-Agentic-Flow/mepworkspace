@@ -319,7 +319,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       {
         _lengthHelper.DrawUnlinkedLengthOnLayerStyle("custom", xyPointCoords);
       }
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
@@ -841,6 +841,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     public void WhenTheTheEstimatorPerformAnUndoWhileInRun()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(500, 500) };
       var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
       _graphicalTakeoffAnnotationSidePanelPage.WaitForFlyoutText("Total Count: 6 of 6");
@@ -853,6 +854,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());

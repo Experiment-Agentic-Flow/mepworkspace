@@ -38,6 +38,16 @@ export const selectModifiedCableIds = createSelector(
   (state: BulkEditState) => state.modifiedCableIds
 );
 
+// Batch update/apply for protective devices selectors
+export const selectBatchUpdatingProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingProtectiveDevices);
+export const selectBatchApplyingProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyingProtectiveDevices);
+export const selectBatchApplyErrorProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyErrorProtectiveDevices);
+export const selectBatchApplyResponseProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyResponseProtectiveDevices);
+export const selectModifiedProtectiveDeviceKeys = createSelector(
+  selectBulkEditState,
+  (state: BulkEditState) => state.modifiedProtectiveDeviceKeys
+);
+
 //#region Bulk protective devices selectors
 
 export const selectBulkProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevices);
@@ -53,3 +63,18 @@ export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: str
   );
 
 //#endregion
+
+// Bulk loads selectors
+export const selectBulkLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkLoads);
+export const selectBulkLoadsLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkLoadsLoaded);
+
+// Load row options selectors
+export const selectLoadRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.loadRowOptions);
+export const selectRowOptionsForLoad = (loadId: string) =>
+  createSelector(selectLoadRowOptions, (loadRowOptions) => loadRowOptions[loadId] ?? null);
+
+
+//#region Additional information selectors
+export const selectExtraColumns = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumns);
+export const selectExtraColumnsValues = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumnsValues);
+export const selectExtraInfo = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraInfo);

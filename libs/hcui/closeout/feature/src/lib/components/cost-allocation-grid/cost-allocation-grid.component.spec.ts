@@ -9,6 +9,8 @@ import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-c
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { AllocationStatus, CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockModule } from 'ng-mocks';
 
 @Injectable()
 class MockCostAllocationGridColumnDefinition implements Partial<CostAllocationGridColumnDefinition> {
@@ -101,7 +103,12 @@ describe('CostAllocationGridComponent', () => {
         { provide: ActivatedRoute, useClass: MockActivatedRoute },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(CostAllocationGridComponent, {
+        remove: { imports: [SharedUserInterfaceMepGridModule] },
+        add: { imports: [MockModule(SharedUserInterfaceMepGridModule)] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(CostAllocationGridComponent);
     component = fixture.componentInstance;

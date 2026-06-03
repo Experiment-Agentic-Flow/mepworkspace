@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ElementRef } from '@angular/core';
-import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
-import { WbsHierarchy } from '../../../item-row';
+import { Expanded } from '../ItemsContainer/expanded';
+import { WbsHierarchy } from '../../../wbs-type.interface';
 import { ItemRow, GrandCostItem, Item, RecalcedChanges, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Subject, Observable, Subscription } from 'rxjs';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -10,9 +10,7 @@ import {
   Cost as CostItem,
   CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
-
-
+import { TranslocoService } from '@jsverse/transloco';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FileHelper, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import {
@@ -176,7 +174,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     return this.itemRow ? this.itemRow.item : undefined;
   }
 
-  public translate(key: string, params?: HashMap): string {
+  public translate(key: string, params?: Record<string, unknown>): string {
     return this.translation.translate("itemRowContainer." + key, params);
   }
 

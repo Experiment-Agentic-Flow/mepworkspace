@@ -11,9 +11,14 @@
     "questionMarkTooltipMessage": "Eigenschappen worden weergegeven als kolommen in de tabel. Het is raadzaam om alleen eigenschappen te activeren die nodig zijn om de serverbelasting te verminderen en de prestaties te verbeteren.",
     "hideColumn": "Kolom verbergen",
     "summationTooltip": "Hoeveelheidswaarde",
+    "customPropertyTooltip": "Aangepaste eigenschap",
     "filterResultsHeader": "Resultaten filteren",
     "searchPlaceholder": "Zoeken",
-    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters."
+    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters.",
+    "dropdownOptions": {
+      "manageProperties": "Eigenschappen en kolommen beheren",
+      "mergeProperties": "Eigenschappen samenvoegen"
+    }
   },
   "inlineCustomProperty": {
     "propertyName": "Eigenschapsnaam",

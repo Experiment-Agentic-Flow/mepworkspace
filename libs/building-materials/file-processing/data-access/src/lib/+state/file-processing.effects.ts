@@ -90,9 +90,7 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.saveFileMetadata),
       switchMap(({ fileId, metadata }) =>
         this.filesService.saveFileMetadata(fileId, metadata).pipe(
-          switchMap((response) =>
-            of(FileProcessingActions.saveFileMetadataSuccess({ response }), FileProcessingActions.getFiles())
-          ),
+          switchMap((response) => of(FileProcessingActions.saveFileMetadataSuccess({ response }))),
           catchError((error) =>
             of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
           )
@@ -132,8 +130,8 @@ export class FileProcessingEffects {
   getTargetFields$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getTargetFields().pipe(
+      switchMap(({ fileId }) =>
+        this.targetFieldsService.getTargetFields(fileId).pipe(
           map((targetFields) => FileProcessingActions.getTargetFieldsSuccess({ targetFields })),
           catchError((error) =>
             of(

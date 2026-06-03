@@ -20,7 +20,7 @@
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding()"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button id="closeManageTypicalsPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i #closeIconBtn class="ticons ticons-content_close"></i>
       </button>
@@ -35,7 +35,7 @@
           <p>{{ t('typicals.manageTypicals.closeButtonTooltip') }}</p>
         </div>
       </dx-tooltip>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
       <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm" (ngSubmit)="onSubmit()">
@@ -45,7 +45,7 @@
           </label>
           <input
             id="typicalsName"
-            class="theme-input input-with-clearinput-with-clear"
+            class="theme-input input-with-clear"
             name="typicalsName"
             [class.invalid]="showErrorForWhitespaceInvalidTypicalsName || showErrorForUniqueTypicalsName"
             formControlName="typicalsName"
@@ -97,13 +97,13 @@
         </dx-accordion>
       </form>
     </div>
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelNewTypicals" (click)="closePopUp()">
         {{ t('typicals.manageTypicals.cancel') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button
         class="theme-button-primary"
         id="btnCreateTypicals"
@@ -113,6 +113,6 @@
       >
         {{ isEditTypicals ? t('typicals.manageTypicals.save') : t('typicals.manageTypicals.create') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

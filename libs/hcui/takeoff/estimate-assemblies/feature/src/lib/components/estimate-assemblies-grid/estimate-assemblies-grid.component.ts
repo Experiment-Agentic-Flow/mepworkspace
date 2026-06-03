@@ -1,19 +1,20 @@
 import {
   Component,
   effect,
-  EventEmitter,
   HostListener,
+  inject,
   Input,
   OnDestroy,
   OnInit,
-  Output,
+  output,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
-  EstimateAssembliesDataSourceBuilderService,
+  EstimateAssembliesDataSourceBuilderService as EstimateAssembliesDatasourceBuilderService,
   EstimateAssembliesGridFacade,
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -26,12 +27,13 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { AssemblyRollupView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-estimate-assemblies-takeoff-grid',
   templateUrl: './estimate-assemblies-grid.component.html',
   styleUrls: ['./estimate-assemblies-grid.component.scss'],
-  providers: [EstimateAssembliesGridFacade],
+  providers: [EstimateAssembliesGridFacade, EstimateAssembliesDatasourceBuilderService],
   standalone: false,
 })
 export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
@@ -47,21 +49,21 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @Input() isToolbarVisible = true;
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
-  @Output() createEstimateAssembly = new EventEmitter();
-  @Output() takeoffSelectedEstimateAssembly = new EventEmitter<EstimateLineItem>();
-  @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
+  takeoffAssemblyClicked = output<AssemblyRollupView>();
+  assemblySelected = output<AssemblyRollupView>();
 
-  private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
+  private selectedRows = new BehaviorSubject<AssemblyRollupView[]>(undefined);
+  private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     private columnDefinitions: EstimateAssembliesGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
     private viewContainerRef: ViewContainerRef,
-    private estimateTakeoffApi: EstimateTakeoffApi,
+    private estimateTakeoffApi: EstimateTakeoffApi
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -84,7 +86,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.dataSource = this.estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+    this.dataSource = this.datasourceBuilder.getDataSource();
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
@@ -99,7 +101,11 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.gridOptions.onRowUpdated = (e) => {
+      this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
+    };
+
+    this.coreTakeoffApi.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 
@@ -127,14 +133,17 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.selection.mode = 'single';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
+    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: AssemblyRollupView[] }) => {
       this.selectedRows.next(e.selectedRowsData);
-      this.selectionChanged.emit(e.selectedRowsData);
+      if (e.selectedRowsData.length === 1) {
+        this.assemblySelected.emit(e.selectedRowsData[0]);
+      }
     };
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {
@@ -147,7 +156,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate('takeoffEstimateAssembliesFeature.estimateAssembly.takeoff'),
         itemClicked: (_) => {
           const selectedEstimateAssembly = this.selectedRows.value[0];
-          this.takeoffSelectedEstimateAssembly.emit(selectedEstimateAssembly);
+          this.takeoffAssemblyClicked.emit(selectedEstimateAssembly);
         },
       },
     ];

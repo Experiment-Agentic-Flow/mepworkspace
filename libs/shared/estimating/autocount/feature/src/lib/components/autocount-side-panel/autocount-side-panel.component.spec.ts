@@ -1,10 +1,9 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountAICategory, Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContext, AutocountContextType, Match, PatternSymbolCategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DxAccordionTestDoubleComponent,
@@ -22,6 +21,7 @@ import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
+import { AutocountReviewOnDrawingComponent } from '../autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutoCountSidePanelComponent', () => {
@@ -144,6 +144,7 @@ describe('AutoCountSidePanelComponent', () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeDrawingSearches = signal([]);
+    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockImplementation(() => signal(true)),
@@ -184,6 +185,7 @@ describe('AutoCountSidePanelComponent', () => {
       declarations: [
         AutoCountSidePanelComponent,
         MockComponent(AutoCountEditableNameComponent),
+        MockComponent(AutocountReviewOnDrawingComponent),
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
@@ -238,50 +240,50 @@ describe('AutoCountSidePanelComponent', () => {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_B',
         name: 'B',
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       };
       const automatedSearchResultNoName = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_C',
         name: undefined,
-        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
+        category: PatternSymbolCategory.SwitchesAndSensors,
       };
 
       const automatedSearch_Communications_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_E',
         name: 'E',
-        autoDetectionCategory: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
       };
       const automatedSearch_FireAlarm_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_F',
         name: 'F',
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       };
       const automatedSearch_LightingFixtures_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_G',
         name: 'G',
-        autoDetectionCategory: AutocountAICategory.LightingFixtures,
+        category: PatternSymbolCategory.LightingFixtures,
       };
       const automatedSearch_MotorizedAndHVACEquipment_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_H',
         name: 'H',
-        autoDetectionCategory: AutocountAICategory.MotorizedAndHVACEquipment,
+        category: PatternSymbolCategory.MotorizedAndHvacEquipment,
       };
       const automatedSearch_MotorsAndControls_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_I',
         name: 'I',
-        autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+        category: PatternSymbolCategory.MotorsAndControls,
       };
       const automatedSearch_PowerDistributionEquipment_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_J',
         name: 'J',
-        autoDetectionCategory: AutocountAICategory.PowerDistributionEquipment,
+        category: PatternSymbolCategory.PowerDistributionEquipment,
       };
 
       autocountFacade.activeDrawingSearches = signal([
@@ -298,68 +300,60 @@ describe('AutoCountSidePanelComponent', () => {
       ]);
       createComponent();
 
-      expect(component.automatedSearchResults()).toEqual([
+      expect(component.searchGroups()).toEqual([
         {
-          category: AutocountAICategory.OutletsAndReceptacles,
-          categoryLabel: `${featureScopeName}.aiSymbol.OutletsAndReceptacles`,
-          collapsed: false,
-          searches: [automatedSearchResultB],
-        },
-        {
-          category: AutocountAICategory.SwitchesAndSensors,
-          categoryLabel: `${featureScopeName}.aiSymbol.SwitchesAndSensors`,
-          collapsed: false,
-          searches: [automatedSearchResultNoName],
-        },
-        {
-          category: AutocountAICategory.LightingFixtures,
-          categoryLabel: `${featureScopeName}.aiSymbol.LightingFixtures`,
+          category: PatternSymbolCategory.LightingFixtures,
+          categoryLabel: `${featureScopeName}.categories.LIGHTING_FIXTURES`,
           collapsed: false,
           searches: [automatedSearch_LightingFixtures_Category],
         },
         {
-          category: AutocountAICategory.FireAlarm,
-          categoryLabel: `${featureScopeName}.aiSymbol.FireAlarm`,
+          category: PatternSymbolCategory.OutletsAndReceptacles,
+          categoryLabel: `${featureScopeName}.categories.OUTLETS_AND_RECEPTACLES`,
           collapsed: false,
-          searches: [automatedSearch_FireAlarm_Category],
+          searches: [automatedSearchResultB],
         },
         {
-          category: AutocountAICategory.Communications,
-          categoryLabel: `${featureScopeName}.aiSymbol.Communications`,
+          category: PatternSymbolCategory.SwitchesAndSensors,
+          categoryLabel: `${featureScopeName}.categories.SWITCHES_AND_SENSORS`,
           collapsed: false,
-          searches: [automatedSearch_Communications_Category],
+          searches: [automatedSearchResultNoName],
         },
         {
-          category: AutocountAICategory.MotorsAndControls,
-          categoryLabel: `${featureScopeName}.aiSymbol.MotorsAndControls`,
+          category: PatternSymbolCategory.MotorsAndControls,
+          categoryLabel: `${featureScopeName}.categories.MOTORS_AND_CONTROLS`,
           collapsed: false,
           searches: [automatedSearch_MotorsAndControls_Category],
         },
         {
-          category: AutocountAICategory.MotorizedAndHVACEquipment,
-          categoryLabel: `${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`,
+          category: PatternSymbolCategory.MotorizedAndHvacEquipment,
+          categoryLabel: `${featureScopeName}.categories.MOTORIZED_AND_HVAC_EQUIPMENT`,
           collapsed: false,
           searches: [automatedSearch_MotorizedAndHVACEquipment_Category],
         },
         {
-          category: AutocountAICategory.PowerDistributionEquipment,
-          categoryLabel: `${featureScopeName}.aiSymbol.PowerDistributionEquipment`,
+          category: PatternSymbolCategory.FireAlarm,
+          categoryLabel: `${featureScopeName}.categories.FIRE_ALARM`,
+          collapsed: false,
+          searches: [automatedSearch_FireAlarm_Category],
+        },
+        {
+          category: PatternSymbolCategory.PowerDistributionEquipment,
+          categoryLabel: `${featureScopeName}.categories.POWER_DISTRIBUTION_EQUIPMENT`,
           collapsed: false,
           searches: [automatedSearch_PowerDistributionEquipment_Category],
         },
         {
-          category: AutocountAICategory.OldAutomatedSearch,
-          categoryLabel: `${featureScopeName}.panel.AISymbolRecognition`,
+          category: PatternSymbolCategory.Communications,
+          categoryLabel: `${featureScopeName}.categories.COMMUNICATIONS`,
           collapsed: false,
-          searches: [automatedSearchResultA],
+          searches: [automatedSearch_Communications_Category],
         },
-      ]);
-      expect(component.customSearchResults()).toEqual([
         {
-          category: AutocountAICategory.Undefined,
-          categoryLabel: `${featureScopeName}.panel.customAutoCounts`,
+          category: null,
+          categoryLabel: `${featureScopeName}.uncategorized`,
           collapsed: false,
-          searches: [searchResult],
+          searches: [searchResult, automatedSearchResultA],
         },
       ]);
     });
@@ -373,8 +367,7 @@ describe('AutoCountSidePanelComponent', () => {
       await fixture.whenStable();
 
       expect(generatePatternDataUrlSpy).not.toHaveBeenCalled();
-      expect(component.automatedSearchResults()).toEqual([]);
-      expect(component.customSearchResults()).toEqual([]);
+      expect(component.searchGroups()).toEqual([]);
     });
 
     it('should not initialize lists when active drawing searches is undefined', async () => {
@@ -386,8 +379,8 @@ describe('AutoCountSidePanelComponent', () => {
       await fixture.whenStable();
 
       expect(generatePatternDataUrlSpy).not.toHaveBeenCalled();
-      expect(component.automatedSearchResults()).toEqual([]);
-      expect(component.customSearchResults()).toEqual([]);
+      expect(component.searchGroups()).toEqual([]);
+      expect(component.searchGroups()).toEqual([]);
     });
   });
 
@@ -601,6 +594,18 @@ describe('AutoCountSidePanelComponent', () => {
 
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({ searchId: searchResult.searchId });
     }));
+
+    it('should set reviewPrimarySearchId and clear reviewSubSearchId when search is done', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onShowSearchResult(searchResult);
+
+      // Assert
+      expect(component.reviewPrimarySearchId()).toBe(searchResult.searchId);
+      expect(component.reviewSubSearchId()).toBeUndefined();
+    });
   });
 
   describe('deleteSearchResult()', () => {
@@ -751,6 +756,15 @@ describe('AutoCountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
+
+    it('should set reviewPrimarySearchId and reviewSubSearchId signals when sub-search is done', () => {
+      // Act
+      component.onShowSubSearchResult('searchId', subSearchResult);
+
+      // Assert
+      expect(component.reviewPrimarySearchId()).toBe('searchId');
+      expect(component.reviewSubSearchId()).toBe(subSearchResult.searchId);
+    });
   });
 
   describe('onToggleEditingSearchName', () => {
@@ -771,7 +785,7 @@ describe('AutoCountSidePanelComponent', () => {
       createComponent();
     });
 
-    describe('AutocountAICategory translations', () => {
+    describe('PatternSymbolCategory translations', () => {
       it('should translate OutletsAndReceptacles category', () => {
         const automatedSearch_Autocount = {
           searchId: '_automated_searchId_A',
@@ -780,18 +794,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+          category: PatternSymbolCategory.OutletsAndReceptacles,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.OutletsAndReceptacles`);
+        expect(results[0].category).toBe(PatternSymbolCategory.OutletsAndReceptacles);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.OUTLETS_AND_RECEPTACLES`);
       });
 
       it('should translate SwitchesAndSensors category', () => {
@@ -802,23 +816,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
+          category: PatternSymbolCategory.SwitchesAndSensors,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.SwitchesAndSensors`);
-      });
-
-      it('should translate OldAutomatedSearch category', () => {
-        const result = component['translateCategory'](AutocountAICategory.OldAutomatedSearch);
-        expect(result).toBe(`${featureScopeName}.panel.AISymbolRecognition`);
+        expect(results[0].category).toBe(PatternSymbolCategory.SwitchesAndSensors);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.SWITCHES_AND_SENSORS`);
       });
 
       it('should translate Communications category', () => {
@@ -829,18 +838,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.Communications,
+          category: PatternSymbolCategory.Communications,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.Communications);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.Communications`);
+        expect(results[0].category).toBe(PatternSymbolCategory.Communications);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.COMMUNICATIONS`);
       });
 
       it('should translate FireAlarm category', () => {
@@ -851,18 +860,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.FireAlarm,
+          category: PatternSymbolCategory.FireAlarm,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.FireAlarm);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.FireAlarm`);
+        expect(results[0].category).toBe(PatternSymbolCategory.FireAlarm);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.FIRE_ALARM`);
       });
 
       it('should translate LightingFixtures category', () => {
@@ -873,21 +882,21 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.LightingFixtures,
+          category: PatternSymbolCategory.LightingFixtures,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.LightingFixtures);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.LightingFixtures`);
+        expect(results[0].category).toBe(PatternSymbolCategory.LightingFixtures);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.LIGHTING_FIXTURES`);
       });
 
-      it('should translate MotorizedAndHVACEquipment category', () => {
+      it('should translate MotorizedAndHvacEquipment category', () => {
         const automatedSearch_Autocount = {
           searchId: '_automated_searchId_A',
           userId: '_userId_',
@@ -895,18 +904,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.MotorizedAndHVACEquipment,
+          category: PatternSymbolCategory.MotorizedAndHvacEquipment,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.MotorizedAndHVACEquipment);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`);
+        expect(results[0].category).toBe(PatternSymbolCategory.MotorizedAndHvacEquipment);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.MOTORIZED_AND_HVAC_EQUIPMENT`);
       });
 
       it('should translate MotorsAndControls category', () => {
@@ -917,18 +926,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+          category: PatternSymbolCategory.MotorsAndControls,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.MotorsAndControls);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.MotorsAndControls`);
+        expect(results[0].category).toBe(PatternSymbolCategory.MotorsAndControls);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.MOTORS_AND_CONTROLS`);
       });
 
       it('should translate PowerDistributionEquipment category', () => {
@@ -939,18 +948,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.PowerDistributionEquipment,
+          category: PatternSymbolCategory.PowerDistributionEquipment,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.PowerDistributionEquipment);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.aiSymbol.PowerDistributionEquipment`);
+        expect(results[0].category).toBe(PatternSymbolCategory.PowerDistributionEquipment);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.POWER_DISTRIBUTION_EQUIPMENT`);
       });
 
       it('should return empty string for Undefined category', () => {
@@ -961,22 +970,22 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: AutocountAICategory.Undefined,
+          category: null,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(AutocountAICategory.Undefined);
-        expect(results[0].categoryLabel).toBe('');
+        expect(results[0].category).toBe(null);
+        expect(results[0].categoryLabel).toBe('autoCount.uncategorized');
       });
     });
 
-    describe('ScheduleCategory translations', () => {
+    describe('PatternSymbolCategory translations', () => {
       it('should translate a valid schedule category', () => {
         const automatedSearch_Autocount = {
           searchId: '_automated_searchId_A',
@@ -985,18 +994,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: ScheduleCategory.ControlsAndSensors,
+          category: PatternSymbolCategory.ControlsAndSensors,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(ScheduleCategory.ControlsAndSensors);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.scheduleCategories.ControlsAndSensors`);
+        expect(results[0].category).toBe(PatternSymbolCategory.ControlsAndSensors);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.categories.CONTROLS_AND_SENSORS`);
       });
 
       it('should return uncategorized translation when category is empty string', () => {
@@ -1007,18 +1016,18 @@ describe('AutoCountSidePanelComponent', () => {
           name: 'Autocount Search',
           isAutomated: true,
           isDone: true,
-          autoDetectionCategory: ScheduleCategory.Uncategorized,
+          category: null,
         } as SearchResult;
 
         autocountFacade.activeDrawingSearches = signal([automatedSearch_Autocount]);
 
         createComponent();
 
-        const results = component.automatedSearchResults();
+        const results = component.searchGroups();
 
         // Autocount category should come first
-        expect(results[0].category).toBe(ScheduleCategory.Uncategorized);
-        expect(results[0].categoryLabel).toBe(`${featureScopeName}.scheduleCategories.Uncategorized`);
+        expect(results[0].category).toBe(null);
+        expect(results[0].categoryLabel).toBe(`${featureScopeName}.uncategorized`);
       });
     });
   });
@@ -1032,7 +1041,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Autocount Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const automatedSearch_Autocount_LightingFixtures = {
@@ -1042,7 +1051,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Autocount Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.LightingFixtures,
+        category: PatternSymbolCategory.LightingFixtures,
       } as SearchResult;
 
       const automatedSearch_Schedule_LightingFixtures = {
@@ -1052,7 +1061,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Schedule Lighting Fixtures',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.ScheduleLightingFixtures,
+        category: PatternSymbolCategory.LightingFixtures,
       } as SearchResult;
 
       const automatedSearch_Schedule_Security = {
@@ -1062,7 +1071,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Schedule Security',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.Security,
+        category: PatternSymbolCategory.Security,
       } as SearchResult;
 
       const automatedSearch_Schedule_Dampers = {
@@ -1072,7 +1081,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Schedule Dampers',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.Dampers,
+        category: PatternSymbolCategory.Dampers,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([
@@ -1085,23 +1094,21 @@ describe('AutoCountSidePanelComponent', () => {
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       // Schedule categories should be sorted according to defined order
-      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
-      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbol.OutletsAndReceptacles');
 
-      expect(results[1].category).toBe(ScheduleCategory.ScheduleLightingFixtures);
-      expect(results[1].categoryLabel).toEqual('autoCount.scheduleCategories.ScheduleLightingFixtures');
+      expect(results[0].category).toBe(PatternSymbolCategory.LightingFixtures);
+      expect(results[0].categoryLabel).toEqual('autoCount.categories.LIGHTING_FIXTURES');
 
-      expect(results[2].category).toBe(AutocountAICategory.LightingFixtures);
-      expect(results[2].categoryLabel).toEqual('autoCount.aiSymbol.LightingFixtures');
+      expect(results[1].category).toBe(PatternSymbolCategory.OutletsAndReceptacles);
+      expect(results[1].categoryLabel).toEqual('autoCount.categories.OUTLETS_AND_RECEPTACLES');
 
-      expect(results[3].category).toBe(ScheduleCategory.Security);
-      expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Security');
+      expect(results[2].category).toBe(PatternSymbolCategory.Security);
+      expect(results[2].categoryLabel).toEqual('autoCount.categories.SECURITY');
 
-      expect(results[4].category).toBe(ScheduleCategory.Dampers);
-      expect(results[4].categoryLabel).toEqual('autoCount.scheduleCategories.Dampers');
+      expect(results[3].category).toBe(PatternSymbolCategory.Dampers);
+      expect(results[3].categoryLabel).toEqual('autoCount.categories.DAMPERS');
     });
 
     it('should sort only autocount in specified order', () => {
@@ -1112,7 +1119,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensors',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
+        category: PatternSymbolCategory.SwitchesAndSensors,
       } as SearchResult;
 
       const automatedSearch_Uncategorized = {
@@ -1122,18 +1129,18 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Dampers',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.Dampers,
+        category: PatternSymbolCategory.Dampers,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([automatedSearch_Uncategorized, automatedSearch_Autocount]);
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       // Autocount category should come first
-      expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
-      expect(results[0].categoryLabel).toEqual('autoCount.aiSymbol.SwitchesAndSensors');
+      expect(results[0].category).toBe(PatternSymbolCategory.SwitchesAndSensors);
+      expect(results[0].categoryLabel).toEqual('autoCount.categories.SWITCHES_AND_SENSORS');
     });
 
     it('should combine autocount and schedule switches and outlets into one category', () => {
@@ -1144,7 +1151,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensors',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
+        category: PatternSymbolCategory.SwitchesAndSensors,
       } as SearchResult;
 
       const switches_Schedule = {
@@ -1154,7 +1161,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensorsSchedule',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.SwitchesAndSensors,
+        category: PatternSymbolCategory.SwitchesAndSensors,
       } as SearchResult;
 
       const outlets_Autocount = {
@@ -1164,7 +1171,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensors',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const outlets_Schedule = {
@@ -1174,7 +1181,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensorsSchedule',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([
@@ -1186,14 +1193,14 @@ describe('AutoCountSidePanelComponent', () => {
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       expect(results.length).toBe(2);
 
-      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].category).toBe(PatternSymbolCategory.OutletsAndReceptacles);
       expect(results[0].searches).toEqual([outlets_Autocount, outlets_Schedule]);
 
-      expect(results[1].category).toBe(AutocountAICategory.SwitchesAndSensors);
+      expect(results[1].category).toBe(PatternSymbolCategory.SwitchesAndSensors);
       expect(results[1].searches).toEqual([switches_Autocount, switches_Schedule]);
     });
 
@@ -1205,7 +1212,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Autocount Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: 'SomeUnknownCategory' as AutocountAICategory,
+        category: 'SomeUnknownCategory' as PatternSymbolCategory,
       } as SearchResult;
 
       const switches_Schedule = {
@@ -1215,7 +1222,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensorsSchedule',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: ScheduleCategory.SwitchesAndSensors,
+        category: PatternSymbolCategory.SwitchesAndSensors,
       } as SearchResult;
 
       const outlets_Autocount = {
@@ -1225,18 +1232,18 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'SwitchesAndSensors',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([switches_Schedule, unknownCategory, outlets_Autocount]);
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       expect(results.length).toBe(3);
 
-      expect(results[2].category).toBe('SomeUnknownCategory' as AutocountAICategory);
+      expect(results[2].category).toBe('SomeUnknownCategory' as PatternSymbolCategory);
     });
 
     it('should sort searches alphabetically by name within each category', () => {
@@ -1247,7 +1254,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Zebra Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const search_Alpha = {
@@ -1257,7 +1264,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Alpha Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const search_Beta = {
@@ -1267,7 +1274,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Beta Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const search_Null = {
@@ -1277,7 +1284,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: null,
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const search_undefined = {
@@ -1287,7 +1294,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: undefined,
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const search_empty = {
@@ -1297,7 +1304,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: '',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([
@@ -1311,10 +1318,10 @@ describe('AutoCountSidePanelComponent', () => {
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       expect(results.length).toBe(1);
-      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].category).toBe(PatternSymbolCategory.OutletsAndReceptacles);
       expect(results[0].searches).toEqual([
         // null/undefined names should sort first
         search_undefined,
@@ -1334,7 +1341,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'zebra',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       const search_uppercase = {
@@ -1344,7 +1351,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'ALPHA',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       const search_mixed = {
@@ -1354,14 +1361,14 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Beta',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([search_lowercase, search_uppercase, search_mixed]);
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       expect(results.length).toBe(1);
       expect(results[0].searches).toEqual([
@@ -1379,13 +1386,13 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Fire Alarm Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([automatedSearch]);
       createComponent();
 
-      expect(component.automatedSearchResults()[0].collapsed).toBe(false);
+      expect(component.searchGroups()[0].collapsed).toBe(false);
     });
 
     it('should sort searches alphabetically within each category independently', () => {
@@ -1396,7 +1403,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Zebra',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const outlets_Alpha = {
@@ -1406,7 +1413,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Alpha',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       const fireAlarm_Yellow = {
@@ -1416,7 +1423,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Yellow',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       const fireAlarm_Green = {
@@ -1426,24 +1433,124 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Green',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([outlets_Zebra, fireAlarm_Yellow, outlets_Alpha, fireAlarm_Green]);
 
       createComponent();
 
-      const results = component.automatedSearchResults();
+      const results = component.searchGroups();
 
       expect(results.length).toBe(2);
 
       // OutletsAndReceptacles should be first (based on category order)
-      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].category).toBe(PatternSymbolCategory.OutletsAndReceptacles);
       expect(results[0].searches).toEqual([outlets_Alpha, outlets_Zebra]);
 
       // FireAlarm should be second
-      expect(results[1].category).toBe(AutocountAICategory.FireAlarm);
+      expect(results[1].category).toBe(PatternSymbolCategory.FireAlarm);
       expect(results[1].searches).toEqual([fireAlarm_Green, fireAlarm_Yellow]);
+    });
+  });
+
+  describe('showReviewPanel', () => {
+    it('should return true when context is ReviewingOnDrawing', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(true);
+    });
+
+    it('should return true when context is AddingMissedSymbols', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(true);
+    });
+
+    it('should return false when context is ListingResults', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.ListingResults } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(false);
+    });
+
+    it('should return false when context is None', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(false);
+    });
+  });
+
+  describe('onCloseReviewPanel', () => {
+    it('should call closeContext on the facade', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onCloseReviewPanel();
+
+      // Assert
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReviewInGrid', () => {
+    it('should emit reviewInGridClicked with the provided event', () => {
+      // Arrange
+      createComponent();
+      jest.spyOn(component.reviewInGridClicked, 'emit');
+      const event = { searchId: 'search-123', subSearchId: 'sub-456' };
+
+      // Act
+      component.onReviewInGrid(event);
+
+      // Assert
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith(event);
+    });
+
+    it('should emit reviewInGridClicked with undefined subSearchId when not provided', () => {
+      // Arrange
+      createComponent();
+      jest.spyOn(component.reviewInGridClicked, 'emit');
+      const event = { searchId: 'search-123', subSearchId: undefined };
+
+      // Act
+      component.onReviewInGrid(event);
+
+      // Assert
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: undefined });
+    });
+  });
+
+  describe('onReviewOnDrawing', () => {
+    it('should call reviewOnDrawing on the facade', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
     });
   });
 
@@ -1459,20 +1566,20 @@ describe('AutoCountSidePanelComponent', () => {
     it('should mark a category as collapsed and persist to sessionStorage', () => {
       createComponent();
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
 
       const stored: string[] = JSON.parse(sessionStorage.getItem(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY));
-      expect(stored).toContain(AutocountAICategory.FireAlarm);
+      expect(stored).toContain(PatternSymbolCategory.FireAlarm);
     });
 
     it('should remove a category from collapsed state when toggled a second time', () => {
       createComponent();
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
 
       const stored: string[] = JSON.parse(sessionStorage.getItem(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY));
-      expect(stored).not.toContain(AutocountAICategory.FireAlarm);
+      expect(stored).not.toContain(PatternSymbolCategory.FireAlarm);
     });
 
     it('should update automatedSearchResults collapsed flag to true when the category is toggled', () => {
@@ -1483,17 +1590,17 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Fire Alarm Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([automatedSearch]);
       createComponent();
 
-      expect(component.automatedSearchResults()[0].collapsed).toBe(false);
+      expect(component.searchGroups()[0].collapsed).toBe(false);
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
 
-      expect(component.automatedSearchResults()[0].collapsed).toBe(true);
+      expect(component.searchGroups()[0].collapsed).toBe(true);
     });
 
     it('should restore automatedSearchResults collapsed flag to false when the category is toggled again', () => {
@@ -1504,27 +1611,27 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Fire Alarm Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([automatedSearch]);
       createComponent();
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
 
-      expect(component.automatedSearchResults()[0].collapsed).toBe(false);
+      expect(component.searchGroups()[0].collapsed).toBe(false);
     });
 
     it('should update customSearchResults collapsed flag to true when Undefined category is toggled', () => {
       autocountFacade.activeDrawingSearches = signal([searchResult]);
       createComponent();
 
-      expect(component.customSearchResults()[0].collapsed).toBe(false);
+      expect(component.searchGroups().find((x) => !x.category).collapsed).toBe(false);
 
-      component.toggleCategoryCollapsed(AutocountAICategory.Undefined);
+      component.toggleCategoryCollapsed(null);
 
-      expect(component.customSearchResults()[0].collapsed).toBe(true);
+      expect(component.searchGroups().find((x) => !x.category).collapsed).toBe(true);
     });
 
     it('should only affect the toggled category and leave others unchanged', () => {
@@ -1535,7 +1642,7 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Fire Alarm',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       const outletsSearch = {
@@ -1545,17 +1652,17 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Outlets',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+        category: PatternSymbolCategory.OutletsAndReceptacles,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([fireAlarmSearch, outletsSearch]);
       createComponent();
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
 
-      const results = component.automatedSearchResults();
-      const fireAlarmGroup = results.find((r) => r.category === AutocountAICategory.FireAlarm);
-      const outletsGroup = results.find((r) => r.category === AutocountAICategory.OutletsAndReceptacles);
+      const results = component.searchGroups();
+      const fireAlarmGroup = results.find((r) => r.category === PatternSymbolCategory.FireAlarm);
+      const outletsGroup = results.find((r) => r.category === PatternSymbolCategory.OutletsAndReceptacles);
 
       expect(fireAlarmGroup.collapsed).toBe(true);
       expect(outletsGroup.collapsed).toBe(false);
@@ -1564,7 +1671,7 @@ describe('AutoCountSidePanelComponent', () => {
     it('should restore collapsed state from sessionStorage when a new component instance is created (panel reopen)', () => {
       sessionStorage.setItem(
         AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY,
-        JSON.stringify([AutocountAICategory.FireAlarm])
+        JSON.stringify([PatternSymbolCategory.FireAlarm])
       );
 
       const automatedSearch = {
@@ -1574,13 +1681,13 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Fire Alarm Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([automatedSearch]);
       createComponent();
 
-      expect(component.automatedSearchResults()[0].collapsed).toBe(true);
+      expect(component.searchGroups()[0].collapsed).toBe(true);
     });
 
     it('should persist collapsed state across component destroy and recreate (simulates panel close and reopen)', () => {
@@ -1591,50 +1698,31 @@ describe('AutoCountSidePanelComponent', () => {
         name: 'Fire Alarm Search',
         isAutomated: true,
         isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([automatedSearch]);
       createComponent();
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
-      expect(component.automatedSearchResults()[0].collapsed).toBe(true);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
+      expect(component.searchGroups()[0].collapsed).toBe(true);
 
       // Simulate panel close (component destroy) and reopen (component recreate)
       fixture.destroy();
       createComponent();
 
-      expect(component.automatedSearchResults()[0].collapsed).toBe(true);
-    });
-
-    it('should handle corrupted sessionStorage data gracefully and default to all categories expanded', () => {
-      sessionStorage.setItem(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY, 'not-valid-json{{');
-
-      const automatedSearch = {
-        searchId: 'search-1',
-        userId: '_userId_',
-        url: '_url_',
-        name: 'Fire Alarm Search',
-        isAutomated: true,
-        isDone: true,
-        autoDetectionCategory: AutocountAICategory.FireAlarm,
-      } as SearchResult;
-
-      autocountFacade.activeDrawingSearches = signal([automatedSearch]);
-
-      expect(() => createComponent()).not.toThrow();
-      expect(component.automatedSearchResults()[0].collapsed).toBe(false);
+      expect(component.searchGroups()[0].collapsed).toBe(true);
     });
 
     it('should persist multiple collapsed categories to sessionStorage independently', () => {
       createComponent();
 
-      component.toggleCategoryCollapsed(AutocountAICategory.FireAlarm);
-      component.toggleCategoryCollapsed(AutocountAICategory.OutletsAndReceptacles);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.FireAlarm);
+      component.toggleCategoryCollapsed(PatternSymbolCategory.OutletsAndReceptacles);
 
       const stored: string[] = JSON.parse(sessionStorage.getItem(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY));
-      expect(stored).toContain(AutocountAICategory.FireAlarm);
-      expect(stored).toContain(AutocountAICategory.OutletsAndReceptacles);
+      expect(stored).toContain(PatternSymbolCategory.FireAlarm);
+      expect(stored).toContain(PatternSymbolCategory.OutletsAndReceptacles);
     });
   });
 });

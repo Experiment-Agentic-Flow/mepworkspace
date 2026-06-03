@@ -34,7 +34,10 @@
         />
 
         <div class="right-column">
-          <fabui-active-work-packages-section [workPackages]="dashboardService.activeWorkPackages()" />
+          <fabui-active-work-packages-section
+            [workPackages]="dashboardService.activeWorkPackages()"
+            (workPackageActivate)="onActiveWorkPackageClick($event)"
+          />
 
           <fabui-issues-section [issues]="dashboardService.issues()" [loading]="dashboardService.issuesLoading()" />
         </div>

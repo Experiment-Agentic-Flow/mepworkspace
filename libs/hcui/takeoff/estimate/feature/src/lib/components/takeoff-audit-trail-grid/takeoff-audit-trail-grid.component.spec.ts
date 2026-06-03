@@ -178,7 +178,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      updateTakeoffSuccess$: EMPTY,
     });
 
     const contentViewTypeSerivceStub = MockService(ContentViewTypeService, {
@@ -2146,16 +2145,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('replace audit trail item button', () => {
     [
-      { tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`, selectedRowsData: [] },
+      { tooltip: `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`, selectedRowsData: [] },
       {
-        tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`,
+        tooltip: `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`,
         selectedRowsData: [
           { id: '1', isAssembly: false },
           { id: '2', catalog: Catalog.Custom },
         ],
       },
       {
-        tooltip: `${featureScopeName}.disabledReplaceAssemblyTooltip`,
+        tooltip: `${featureScopeName}.enabledReplaceAssemblyButtonTooltip`,
         selectedRowsData: [{ id: '1', isAssembly: true }],
       },
       {
@@ -2216,7 +2215,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       {
         selectedRowsData: [{ id: '1', isAssembly: true }],
-        disabled: true,
+        disabled: false,
       },
       {
         selectedRowsData: [{ id: '1', catalog: Catalog.TopazComponent }],
@@ -3949,83 +3948,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     toolbarItem.itemClicked({});
 
     expect(component.deleteSelectedItems).not.toHaveBeenCalled();
-  });
-
-  describe('updateTakeoffSuccess', () => {
-    it('should call reloadGrid and auditTrailRowUpdated when updateTakeoffSuccess$ emits with matching lineItemId or lineItems.id', () => {
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      const updateResult = {
-        estimateLineItemIds: ['line-1', 'line-3', 'item-2'],
-      };
-      takeoffOrchestratorApi.updateTakeoffSuccess$ = new BehaviorSubject(updateResult);
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const expandedRowDetails = [
-        {
-          parentLineItemId: 'line-1',
-          lineItems: [{ id: 'item-1', annotationGroupId: 'group-1' } as any],
-          rowUpdated: false,
-          selectedWbsCategoryName: 'category1',
-        },
-        {
-          parentLineItemId: 'line-2',
-          lineItems: [{ id: 'item-2', annotationGroupId: 'group-3' } as any],
-          rowUpdated: false,
-          selectedWbsCategoryName: 'category2',
-        },
-      ];
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(expandedRowDetails);
-      estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).toHaveBeenCalled();
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('line-1');
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('line-2');
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledTimes(2);
-    });
-
-    it('should not call auditTrailRowUpdated for rows without matching lineItemId or lineItems.id in estimateLineItemIds', () => {
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      const updateResult = {
-        estimateLineItemIds: ['line-3', 'line-5', 'item-4'],
-      };
-      takeoffOrchestratorApi.updateTakeoffSuccess$ = new BehaviorSubject(updateResult);
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const expandedRowDetails = [
-        {
-          parentLineItemId: 'line-1',
-          lineItems: [
-            { id: 'item-1', annotationGroupId: 'group-4' } as any,
-            { id: 'item-2', annotationGroupId: 'group-5' } as any,
-          ],
-          rowUpdated: false,
-          selectedWbsCategoryName: 'category1',
-        },
-        {
-          parentLineItemId: 'line-2',
-          lineItems: [{ id: 'item-3', annotationGroupId: 'group-6' } as any],
-          rowUpdated: false,
-          selectedWbsCategoryName: 'category2',
-        },
-      ];
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(expandedRowDetails);
-      estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).toHaveBeenCalled();
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
-    });
   });
 
   describe('change Work Breakdowns toolbar button', () => {
