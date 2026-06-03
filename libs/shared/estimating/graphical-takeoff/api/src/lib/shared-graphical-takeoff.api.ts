@@ -359,6 +359,12 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract clearTextSearchHighlights(): void;
 
   /**
+   * Closes the search text popup if visible, clears all OCR highlights.
+   * No-op if search text is not visible.
+   */
+  abstract closeSearchText(): void;
+
+  /**
    * Removes the overlay image from the canvas, if it exists.
    */
   abstract removeOverlayImage(): void;

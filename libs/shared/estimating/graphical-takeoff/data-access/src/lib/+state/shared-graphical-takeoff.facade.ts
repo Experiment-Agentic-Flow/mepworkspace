@@ -389,6 +389,8 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
+    this.closeSearchText();
+
     // TODO: startTakeoff is currently also used to clear the run (cancel then set the tool again). When we'll
     // have a dedicated clearRun method, clients should use that instead and here we can just call setCanvasTool
     // directly (which would not reset the run if it's the same tool)
@@ -768,6 +770,13 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleSearchText() {
     this.isSearchTextVisible.set(!this.isSearchTextVisible());
+  }
+
+  closeSearchText(): void {
+    if (this.isSearchTextVisible()) {
+      this.clearTextSearchHighlights();
+      this.isSearchTextVisible.set(false);
+    }
   }
 
   highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {

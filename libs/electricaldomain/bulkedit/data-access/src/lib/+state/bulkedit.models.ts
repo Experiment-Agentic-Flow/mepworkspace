@@ -13,13 +13,23 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
   name: string;
 }
+
+export type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
+
+export type EarthFaultSelectivityRowData = Pick<
+  DisplayableDeviceCombination,
+  'ownerId' | 'ocpd' | 'rcd' | 'ocpdOptions' | 'rcdOptions'
+>;
+
+export type RcdSelectionRowData = Pick<DisplayableDeviceCombination, 'hasRcd'>;
+
 
 export type BulkEditFilterOperation =
   | '='
@@ -450,6 +460,9 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   protectedComponentName? : string;
   hasRcd? : boolean;
   hasAfdd? : boolean;
+  ocpdOptions?: DeviceOptions | null;
+  afddOptions?: DeviceOptions | null;
+  rcdOptions?: DeviceOptions | null;
 }
 
 export interface BulkEditProtectiveDeviceRowOptions {

@@ -266,6 +266,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.toggleSearchText();
   }
 
+  closeSearchText(): void {
+    this.sharedGraphicalTakeoffFacade.closeSearchText();
+  }
+
   highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
     this.sharedGraphicalTakeoffFacade.highlightTextSearchResults(highlights, activeIndex);
   }
