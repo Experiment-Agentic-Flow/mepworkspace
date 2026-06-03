@@ -97,7 +97,7 @@ export class BomPartsDataSourceBuilderService {
     const wgt = part.data.weight ?? 0;
     return {
       id: part.id,
-      partId: part.partId, // TODO: Drop this eventually
+      partId: part.partId,
       productName: part.data.productName,
       domain: part.data.domain,
       category: part.data.category,
