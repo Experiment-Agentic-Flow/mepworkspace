@@ -71,6 +71,23 @@
     "drawingsAlreadyOpened": "nl - Drawings/Graphical Takeoff is already opened in another tab. Only one tab is currently supported.",
     "alertMessage": "nl - The Parent Tab has been closed or the estimate was closed. Please close this tab and reopen it from the estimate to use drawings again!"
   },
+  "settingsMenu": {
+    "termsOfService": "nl - Terms of Service",
+    "signOut": "nl - Sign Out",
+    "signOutConfirm": "nl - Are you sure you want to sign out?",
+    "signOutCancel": "nl - Cancel",
+    "amp": "nl - Account Management",
+    "myContent": "nl - My Content",
+    "companySettings": "nl - Company Settings",
+    "contacts": "nl - Contacts",
+    "manageAccount": "nl - Manage Account",
+    "tooltip": {
+      "mainMenu": "nl - Main menu",
+      "home": "nl - Home",
+      "help": "nl - Help",
+      "profile": "nl - Profile"
+    }
+  },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
     "gatewayTimeout": "nl - License - Timeout!",

@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
@@ -10,8 +10,7 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UserProfileCommands, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { UserProfileCommands } from '@hcworkspace/shared/user-profile/api';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
@@ -24,19 +23,12 @@ import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/share
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Action } from '@ngrx/store';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  private readonly userProfileConfigService = inject(UserProfileConfigService);
-  readonly isNewUserProfileFFEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_ProfilePanelUpdate');
-  readonly isNewUserProfileEnabled = this.userProfileConfigService.isNewUserProfileEnabled;
-  readonly shouldLoadUserProfile = computed(() => this.isNewUserProfileFFEnabled() && this.isNewUserProfileEnabled());
-
   constructor(
     private actions$: Actions,
     private router: Router,
@@ -118,13 +110,7 @@ export class LoginOrchestrationEffects {
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
-      mergeMap(() => {
-        const actions: Action[] = [new RequestLoadUserSettings()];
-        if (this.shouldLoadUserProfile()) {
-          actions.push(UserProfileCommands.loadUserProfile());
-        }
-        return actions;
-      })
+      mergeMap(() => [new RequestLoadUserSettings(), UserProfileCommands.loadUserProfile()])
     )
   );
 

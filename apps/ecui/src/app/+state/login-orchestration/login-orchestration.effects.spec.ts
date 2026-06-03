@@ -1,4 +1,3 @@
-import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -13,8 +12,7 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UserProfileCommands, UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
+import { UserProfileCommands } from '@hcworkspace/shared/user-profile/api';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
@@ -33,25 +31,11 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { MockService } from 'ng-mocks';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
-  let isNewUserProfileFFEnabledSignal: WritableSignal<boolean>;
-  let featureFlagsApiStub: FeatureFlagsApi;
-  let userProfileConfigServiceStub: UserProfileConfigService;
 
   beforeEach(() => {
-    isNewUserProfileFFEnabledSignal = signal(false);
-
-    featureFlagsApiStub = MockService(FeatureFlagsApi);
-    featureFlagsApiStub.getFlagStatus = jest.fn().mockReturnValue(isNewUserProfileFFEnabledSignal);
-
-    userProfileConfigServiceStub = MockService(UserProfileConfigService);
-    Object.defineProperty(userProfileConfigServiceStub, 'isNewUserProfileEnabled', {
-      get: () => signal(true),
-      configurable: true,
-    });
     const router: Router = {
       navigate: () => {},
     } as any;
@@ -104,8 +88,6 @@ describe('LoginOrchestrationEffects', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: MepCredentialService, useFactory: () => mepCredentialService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-        { provide: UserProfileConfigService, useValue: userProfileConfigServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -211,14 +193,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('loadSettings$', () => {
-    it('should dispatch only RequestLoadUserSettings when feature flag is disabled', () => {
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
-      expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
-    });
-
-    it('should dispatch RequestLoadUserSettings and loadUserProfile when feature flag is enabled', () => {
-      isNewUserProfileFFEnabledSignal.set(true);
+    it('should dispatch RequestLoadUserSettings and loadUserProfile', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
       expect(subject.loadSettings$).toBeObservable(
