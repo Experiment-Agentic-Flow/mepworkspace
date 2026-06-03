@@ -341,6 +341,8 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_takeoff_schedules: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
       ),
+      //When this is enabled for all users in hcui, set this flag to signal(true)
+      feature_ai_takeoff_designations: featureFlagsApi.getFlagStatus('TruEst_DesignationLinkAutocount'),      
     };
   }),
 
