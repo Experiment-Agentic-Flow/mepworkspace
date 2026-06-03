@@ -248,20 +248,80 @@ describe('ManagePropertyContainerComponent', () => {
     ]);
   });
 
-  it('should update active columns by combining fixed and reordered columns', () => {
-    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
-    component.fixedActiveColumnsList = [{ id: 'itemType2', name: 'Item Type 2' }];
+  describe('updateColumnOrder', () => {
+    it('should update active columns by combining fixed and reordered columns', () => {
+      component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+      component.fixedActiveColumnsList = [{ id: 'itemType2', name: 'Item Type 2' }];
 
-    component.updateColumnOrder([
-      { id: 'itemType', name: 'Item Type' },
-      { id: 'origin', name: 'origin' },
-    ]);
+      component.updateColumnOrder([
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'origin', name: 'origin' },
+      ]);
 
-    expect(component.activeColumnsList).toEqual([
-      { id: 'itemType2', name: 'Item Type 2' },
-      { id: 'itemType', name: 'Item Type' },
-      { id: 'origin', name: 'origin' },
-    ]);
+      expect(component.activeColumnsList).toEqual([
+        { id: 'itemType2', name: 'Item Type 2' },
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'origin', name: 'origin' },
+      ]);
+    });
+
+    it('should update draggableActiveColumnsList with the provided columns when updateColumnOrder is called', () => {
+      // Arrange
+      const newOrder: PropertyInfo[] = [
+        { id: 'origin', name: 'origin' } as PropertyInfo,
+        { id: 'count', name: 'count' } as PropertyInfo,
+      ];
+
+      // Act
+      component.updateColumnOrder(newOrder);
+
+      // Assert
+      expect(component.draggableActiveColumnsList).toEqual(newOrder);
+    });
+
+    it('should result in only fixed columns in activeColumnsList when empty array is provided', () => {
+      // Arrange
+      component.fixedActiveColumnsList = [
+        { id: 'itemType', name: 'Item Type' } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description' } as PropertyInfo,
+      ];
+
+      // Act
+      component.updateColumnOrder([]);
+
+      // Assert
+      expect(component.activeColumnsList).toEqual([
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'itemDescription', name: 'Item Description' },
+      ]);
+      expect(component.draggableActiveColumnsList).toEqual([]);
+    });
+
+    it('should result in only provided columns in activeColumnsList when fixedActiveColumnsList is empty', () => {
+      // Arrange
+      component.fixedActiveColumnsList = [];
+      const reorderedColumns: PropertyInfo[] = [
+        { id: 'origin', name: 'origin' } as PropertyInfo,
+        { id: 'count', name: 'count' } as PropertyInfo,
+      ];
+
+      // Act
+      component.updateColumnOrder(reorderedColumns);
+
+      // Assert
+      expect(component.activeColumnsList).toEqual(reorderedColumns);
+    });
+
+    it('should create a new array reference for activeColumnsList when updateColumnOrder is called', () => {
+      // Arrange
+      const originalRef = component.activeColumnsList;
+
+      // Act
+      component.updateColumnOrder([{ id: 'origin', name: 'origin' } as PropertyInfo]);
+
+      // Assert
+      expect(component.activeColumnsList).not.toBe(originalRef);
+    });
   });
 
   it('should update column visibility state when handleColumnVisibilityChange is called', () => {
@@ -605,34 +665,6 @@ describe('ManagePropertyContainerComponent', () => {
       expect(addedProperty.activatedDate).toBeInstanceOf(Date);
     });
 
-    it('should add custom property to end of draggableActiveColumnsList when confirmed', () => {
-      // Arrange
-      const event = { name: 'Custom Field', type: 5 };
-      const originalDraggableLength = component.draggableActiveColumnsList.length;
-
-      // Act
-      component.onInlineEditConfirmed(event);
-
-      // Assert
-      expect(component.draggableActiveColumnsList).toHaveLength(originalDraggableLength + 1);
-      expect(component.draggableActiveColumnsList[originalDraggableLength].name).toEqual('Custom Field');
-      expect(component.draggableActiveColumnsList[originalDraggableLength].isCustomProperty).toEqual(true);
-      expect(component.draggableActiveColumnsList[0].id).toEqual('existing');
-    });
-
-    it('should add custom property after existing entries in draggableActiveColumnsList when confirmed', () => {
-      // Arrange
-      const event = { name: 'Custom Field', type: 5 };
-
-      // Act
-      component.onInlineEditConfirmed(event);
-
-      // Assert
-      const lastIndex = component.draggableActiveColumnsList.length - 1;
-      expect(component.draggableActiveColumnsList[lastIndex].name).toEqual('Custom Field');
-      expect(component.draggableActiveColumnsList[lastIndex].isCustomProperty).toEqual(true);
-    });
-
     it('should set isInlineEditInProgress signal to false after confirmation', () => {
       // Arrange
       const event = { name: 'Custom Field', type: 5 };
@@ -725,6 +757,67 @@ describe('ManagePropertyContainerComponent', () => {
       expect(component.draggableActiveColumnsList).toHaveLength(2);
       expect(component.draggableActiveColumnsList[0].id).toEqual('existing');
       expect(component.draggableActiveColumnsList[1].name).toEqual('Custom Field');
+    });
+
+    it('should call scrollToBottom on draggableActiveList after confirming a custom property', () => {
+      // Arrange
+      const scrollToBottomSpy = jest.fn();
+      (component as any).draggableActiveList = { scrollToBottom: scrollToBottomSpy } as any;
+      const event = { name: 'New Property', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(scrollToBottomSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not throw when draggableActiveList is undefined and confirming a custom property', () => {
+      // Arrange
+      (component as any).draggableActiveList = undefined;
+      const event = { name: 'New Property', type: 5 };
+
+      // Act & Assert
+      expect(() => component.onInlineEditConfirmed(event)).not.toThrow();
+    });
+  });
+
+  describe('activateColumn scroll behaviour', () => {
+    it('should call scrollToBottom when a non-fixed column is activated', () => {
+      // Arrange
+      const scrollToBottomSpy = jest.fn();
+      (component as any).draggableActiveList = { scrollToBottom: scrollToBottomSpy } as any;
+      component.inactiveColumnsList = [{ id: 'count', name: 'count' } as PropertyInfo];
+
+      // Act
+      component.activateColumn('count');
+
+      // Assert
+      expect(scrollToBottomSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT call scrollToBottom when a fixed column is activated', () => {
+      // Arrange
+      const scrollToBottomSpy = jest.fn();
+      (component as any).draggableActiveList = { scrollToBottom: scrollToBottomSpy } as any;
+      component.inactiveColumnsList = [{ id: 'itemType', name: 'Item Type' } as PropertyInfo];
+      component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' } as PropertyInfo];
+      component.fixedActiveColumnsList = [];
+
+      // Act
+      component.activateColumn('itemType');
+
+      // Assert
+      expect(scrollToBottomSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when draggableActiveList is undefined and activating a non-fixed column', () => {
+      // Arrange
+      (component as any).draggableActiveList = undefined;
+      component.inactiveColumnsList = [{ id: 'count', name: 'count' } as PropertyInfo];
+
+      // Act & Assert
+      expect(() => component.activateColumn('count')).not.toThrow();
     });
   });
 });

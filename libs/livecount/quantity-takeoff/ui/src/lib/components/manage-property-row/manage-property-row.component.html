@@ -35,9 +35,9 @@
     </div>
     <dx-list
       [ngClass]="{ allowItemReordering: allowItemReordering }"
-      [dataSource]="dataSource"
+      [dataSource]="listDataSource"
       keyExpr="id"
-      pageLoadMode="scrollBottom"
+      [pageLoadMode]="'scrollBottom'"
       [searchEnabled]="!isActiveList"
       [searchExpr]="['name', 'setName']"
       [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
@@ -39,6 +39,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   private unsubscribe$ = new Subject<void>();
+
+  @ViewChild('draggableActiveList') private draggableActiveList!: ManagePropertyRowComponent;
 
   private readonly modelsFacade = inject(ModelsFacade);
   private readonly translocoService = inject(TranslocoService);
@@ -127,6 +129,9 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1);
     this.activeColumnsList.push({ ...activatedColumn[0], activatedDate: new Date() });
     this.categorizeActiveColumn(columnName);
+    if (!this.fixedColumns.includes(columnName)) {
+      this.draggableActiveList?.scrollToBottom();
+    }
   }
 
   deactivateColumn(columnName: string) {
@@ -141,24 +146,19 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   private categorizeActiveColumn(columnName: string) {
+    const column = this.activeColumnsList.find((col) => col.id === columnName);
     if (this.fixedColumns.includes(columnName)) {
-      this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
+      this.fixedActiveColumnsList = [...this.fixedActiveColumnsList, column];
     } else {
-      this.draggableActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
+      this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, column];
     }
   }
 
   private removeFromCategoryList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
-      this.fixedActiveColumnsList.splice(
-        this.fixedActiveColumnsList?.findIndex((col) => col.id === columnName),
-        1
-      );
+      this.fixedActiveColumnsList = this.fixedActiveColumnsList.filter((col) => col.id !== columnName);
     } else {
-      this.draggableActiveColumnsList.splice(
-        this.draggableActiveColumnsList?.findIndex((col) => col.id === columnName),
-        1
-      );
+      this.draggableActiveColumnsList = this.draggableActiveColumnsList.filter((col) => col.id !== columnName);
     }
   }
 
@@ -167,7 +167,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   updateColumnOrder(columns: PropertyInfo[]) {
-    this.activeColumnsList = [...this.fixedActiveColumnsList, ...columns];
+    this.draggableActiveColumnsList = [...columns];
+    this.activeColumnsList = [...this.fixedActiveColumnsList, ...this.draggableActiveColumnsList];
   }
 
   toggleColumnVisibility(property: PropertyInfo) {
@@ -194,6 +195,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     };
     this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, customProperty];
     this.isInlineEditInProgress.set(false);
+    this.draggableActiveList?.scrollToBottom();
   }
 
   applyFilterSelection(event: FilterableItemSelectionEvent): void {
