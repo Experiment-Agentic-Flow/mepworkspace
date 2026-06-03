@@ -69,6 +69,13 @@ export class AppComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe)
     ).subscribe((event: NavigationEnd) => {
       this.isCustomersPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
+
+      if (event.url.includes('/drawings')) {
+        const estimateId = new URLSearchParams(event.url.split('?')[1]).get('estimateId');
+        if (estimateId) {
+          this.multiWindowManager.scheduleRegisterAsChild(estimateId);
+        }
+      }
     });
   }
 

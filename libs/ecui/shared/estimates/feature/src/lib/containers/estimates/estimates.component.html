@@ -113,7 +113,7 @@
     </div>
     <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
     @if (estimatesLoaded) {
-      <div class="container" [style.height]="'calc(100vh - 180px)'" style="overflow:auto;">
+      <div class="container" [style.height]="'calc(100vh - 201px)'" style="overflow:auto;">
         @for (est of displayedEstimates | nonDeleted; track est) {
           <div id="estimate-row" class="row est-row est-table-row centerVertical"
             [ngClass]="{ 'focused' : est.focused }">
