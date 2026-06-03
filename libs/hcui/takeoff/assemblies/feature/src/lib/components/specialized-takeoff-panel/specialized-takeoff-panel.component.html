@@ -41,13 +41,15 @@
                           [disabled]="!form.controls.takeoffMeasure?.valid"
                         >
                           {{ `${featureScope}.specializedTakeoffPanel.add` | transloco }}
-                          <i class="ticons ticons-arrow_forward"></i>
+                          <i class="ticons ticons-arrow_forward" aria-hidden="true"></i>
                         </button>
                       </div>
                     }
                     <!-- Accessories Stage -->
                     @else if (item.key === SpecializedTakeoffStages.Accessories) {
-                      <mep-specialized-stage-items [stageType]="SpecializedTakeoffStages.Accessories"></mep-specialized-stage-items>
+                      <mep-specialized-stage-items
+                        [stageType]="SpecializedTakeoffStages.Accessories"
+                      ></mep-specialized-stage-items>
                     }
                   </div>
                 </dx-accordion>
