@@ -6,7 +6,6 @@ import {
   BulkEditApplyService,
   BulkEditColumnOptions,
   BulkEditDeviceQpProviderService,
-  BulkEditExtraInfoProviderService,
   BulkEditFacade,
   BulkEditFilterProviderService,
   BulkEditGridOptions,
@@ -19,7 +18,6 @@ import {
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DefaultRegulation, 
-  BooleanOptions,
   DeviceCombinationOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
@@ -57,7 +55,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'earthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
-  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   private regulation: Regulation = DefaultRegulation;
 
@@ -548,21 +545,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       cellElement.removeAttribute('aria-disabled');
     }
 
-    const options = this.getEarthFaultSelectivityOptions(
-      event.column?.dataField,
-      event.data as DisplayableDeviceCombination | undefined,
-    );
-
-    if (!options || options.available !== false) {
-      cellElement.classList.remove('disabled-cell');
-      cellElement.removeAttribute('title');
-      cellElement.removeAttribute('aria-disabled');
-      return;
-    }
-
-    cellElement.classList.add('disabled-cell');
-    cellElement.setAttribute('title', options.notAvailableReason ?? '');
-    cellElement.setAttribute('aria-disabled', 'true');
+    cellElement.classList.remove('disabled-cell');
+    cellElement.removeAttribute('title');
+    cellElement.removeAttribute('aria-disabled');
   }
 
   private onEditingStart(event: EditingStartEvent): void {
@@ -574,14 +559,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const options = this.getEarthFaultSelectivityOptions(
-      event.column?.dataField,
-      event.data as DisplayableDeviceCombination | undefined,
-    );
-
-    if (options?.available === false) {
-      event.cancel = true;
-    }
   }
 
   /**
@@ -604,22 +581,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
    */
   private getProtectiveDeviceOptions(ownerId: string): DeviceCombinationOptions | null {
     return this.bulkEditFacade.protectiveDeviceRowOptionsSignal()[ownerId]?.options ?? null;
-  }
-
-  private getEarthFaultSelectivityOptions(
-    dataField: string | undefined,
-    rowData: DisplayableDeviceCombination | null | undefined,
-  ): BooleanOptions | null | undefined {
-    switch (dataField) {
-      case 'ocpdEarthFaultSelectivity':
-        return rowData?.ocpdOptions?.isExemptFromEarthFaultSelectivityChecks;
-      case 'rcdEarthFaultSelectivity':
-        return rowData?.rcdOptions?.isExemptFromEarthFaultSelectivityChecks;
-      case 'afddEarthFaultSelectivity':
-        return rowData?.afddOptions?.isExemptFromEarthFaultSelectivityChecks;
-      default:
-        return null;
-    }
   }
 
   private onCellClick(event: CellClickEvent): void {
