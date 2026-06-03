@@ -19,7 +19,7 @@ import { FeatureFlags } from '../../flags';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api'; 
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '../../token';
 
 
 @Injectable()
@@ -134,12 +134,12 @@ export class LoginOrchestrationEffects {
         ofType(LoginOrchestrationActions.sendGainsightInfo),
         withLatestFrom(
           this.authenticateFacade.sessionToken$,
-          toObservable(this.customerApi.customer),
           this.applicationSettingsApi.applicationSettings$,
           this.licenseApi.license$,
           this.subscriptionIdSKU$
         ),
-        map(([_, sessionToken, customer, companySettings, license, subscriptionIdSKU]) => {
+        map(([_, sessionToken, companySettings, license, subscriptionIdSKU]) => {
+          const customer = this.customerApi.customer();
           const userFields = new GainsightUser();
           let userDetails;
           try {
