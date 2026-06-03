@@ -56,6 +56,13 @@
   @extend .gap;
   @extend .pad;
 
+  & .project-details__body--tab-panel {
+    padding: 1rem 0;
+    @media (max-width: 768px) {
+      padding: 0.5rem 0;
+    }
+  }
+
   /* widget stats container */
   & .project-details__layout--widget-stats-container {
     display: grid;
@@ -63,12 +70,8 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
     overflow-x: auto;
-    padding: 1rem;
-    padding-top: 0;
     @media (max-width: 768px) {
       gap: 0.5rem;
-      padding: 0.5rem;
-      padding-top: 0;
     }
   
     & .project-details__layout--widget {

@@ -13,13 +13,18 @@
               [totalWorkPackages]="totalWorkPackages()"
               [completedWorkPackages]="completedWorkPackages()"
               [activeWorkPackages]="activeWorkPackages()"
+              [activeTabIndex]="activeTabIndex()"
+              (tabIndexChange)="onTabChange($event)"
             ></fabui-project-details>
           </div>
         </dxi-splitter-item>
+        <!-- implement breakpoint based sizes to handle responsive design properly -->
+        <!-- [size], [minSize], [maxSize] per breakpoint -->
         <dxi-splitter-item
           [collapsible]="true"
           [collapsed]="!isPanelOpen()"
           [collapsedSize]="'0%'"
+          [size]="'25%'"
           [minSize]="'25%'"
           [maxSize]="'75%'"
         >
