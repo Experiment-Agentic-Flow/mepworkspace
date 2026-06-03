@@ -1942,6 +1942,7 @@
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
       "estimate.AddEstimateItems": "Add items",
+      "estimate.openDrawings": "Drawings",
       "estimate.settings": "Grid settings",
       "estimate.ManageTotalsPageItems": "Manage",
       "find.ToggleFind": "Find in estimate",

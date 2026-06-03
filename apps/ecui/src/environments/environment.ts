@@ -10,7 +10,7 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   production: false,
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_local_v4:all+openid&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_local_v4:all%20iam+openid&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '73598169-891b-4e69-96f8-db4562543abb',

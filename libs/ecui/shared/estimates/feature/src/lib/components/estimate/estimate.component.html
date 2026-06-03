@@ -139,6 +139,11 @@
           (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
         <div class="toolbar-divider"></div>
+         <icon-button
+          [isSvgIcon]="true" [icon]="'icon-drawings.svg'" [id]="'openDrawings'" [title]="tl('commands.labels.estimate.openDrawings')" [disabled]="false" [useDxTooltip]="true"
+          data-product-id="openDrawings-estimate"
+          (onButton)="navigateToDrawingsPage()" [pressed]="false">
+        </icon-button>
         <icon-button
           [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('commands.labels.estimate.settings')" [disabled]="false" [useDxTooltip]="true"
           data-product-id="settings-estimate"

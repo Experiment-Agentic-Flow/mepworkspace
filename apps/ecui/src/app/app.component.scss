@@ -16,3 +16,11 @@
   pointer-events: none;
   cursor: not-allowed !important;
 }
+
+::ng-deep mep-top-navigation {
+  .center-side-navigation {
+    color: #005f9e !important;
+    font-size: 20px !important;
+    font-weight: 300 !important;
+  }
+}
