@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import {
   AISymbol,
   AISymbolsPatch,
-  AutocountAICategory,
+  PatternSymbolCategory,
   CreateAISymbolsRequest,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
@@ -26,8 +26,8 @@ export class AISymbolService {
     return this.httpClient.get<AISymbol[]>(`${this.patternBaseUri}/symbolLibrary/list`);
   }
 
-  loadAISymbolCategories(): Observable<AutocountAICategory[]> {
-    return this.httpClient.get<AutocountAICategory[]>(`${this.patternBaseUri}/symbolLibrary/categories`);
+  loadAISymbolCategories(): Observable<PatternSymbolCategory[]> {
+    return this.httpClient.get<PatternSymbolCategory[]>(`${this.patternBaseUri}/symbolLibrary/categories`);
   }
 
   deleteAISymbols(symbolIds: string[]): Observable<boolean> {

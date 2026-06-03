@@ -167,6 +167,38 @@ describe('FileProcessingDashboardGridComponent', () => {
     });
   });
 
+  describe('activeTooltipId', () => {
+    it('should default to null', () => {
+      expect(component.activeTooltipId()).toBeNull();
+    });
+  });
+
+  describe('clearTooltipId()', () => {
+    it('should set activeTooltipId to null when it matches the given fileId', () => {
+      component.activeTooltipId.set('file-1');
+
+      component.clearTooltipId('file-1');
+
+      expect(component.activeTooltipId()).toBeNull();
+    });
+
+    it('should not change activeTooltipId when it does not match the given fileId', () => {
+      component.activeTooltipId.set('file-2');
+
+      component.clearTooltipId('file-1');
+
+      expect(component.activeTooltipId()).toBe('file-2');
+    });
+
+    it('should not change activeTooltipId when it is already null', () => {
+      component.activeTooltipId.set(null);
+
+      component.clearTooltipId('file-1');
+
+      expect(component.activeTooltipId()).toBeNull();
+    });
+  });
+
   describe('openStep()', () => {
     it('should navigate to /file-processing/:fileId when not disabled', () => {
       const file = makeJob(FileJobStatus.InProgress, {
@@ -532,9 +564,8 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       const [, opts] = tooltipMock.mock.calls[0];
       expect(opts.target).toBe(target);
-      expect(opts.showEvent).toBe('mouseenter');
-      expect(opts.hideEvent).toBe('mouseleave');
-      expect(opts.hideOnOutsideClick).toBe(false);
+      expect(opts.showEvent).toBe('click');
+      expect(opts.hideOnOutsideClick).toBe(true);
       expect(opts.width).toBe(180);
     });
 
@@ -549,6 +580,134 @@ describe('FileProcessingDashboardGridComponent', () => {
       opts.contentTemplate(contentElement);
 
       expect(contentElement.children.length).toBeGreaterThan(0);
+    });
+
+    it('should stop propagation when the target is clicked', () => {
+      const target = document.createElement('div');
+      document.body.appendChild(target);
+      const jobs = [makeJob(FileJobStatus.Completed)];
+
+      (component as any).attachGroupStatusTooltip(target, jobs);
+
+      const event = new MouseEvent('click', { bubbles: true });
+      jest.spyOn(event, 'stopPropagation');
+      target.dispatchEvent(event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      document.body.removeChild(target);
+    });
+
+    it('should reset activeTooltipId to null via onShowing', () => {
+      const target = document.createElement('div');
+      const jobs = [makeJob(FileJobStatus.Completed)];
+      component.activeTooltipId.set('some-id');
+
+      (component as any).attachGroupStatusTooltip(target, jobs);
+
+      const [, opts] = tooltipMock.mock.calls[0];
+      opts.onShowing();
+
+      expect(component.activeTooltipId()).toBeNull();
+    });
+  });
+
+  describe('onPriorityChange()', () => {
+    it('should emit metadataChange with priority when e.event is truthy', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-abc' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onPriorityChange(file, { event: new Event('change'), value: FileJobPriority.High } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-abc', changes: { priority: FileJobPriority.High } });
+    });
+
+    it('should not emit metadataChange when e.event is falsy', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onPriorityChange(file, { event: null, value: FileJobPriority.High } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onCountriesChange()', () => {
+    it('should emit metadataChange with countries when e.event is truthy and value is non-empty', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-xyz' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const countries = [{ country: 'United States', shortCountry: 'US' }];
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: countries,
+        previousValue: [],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-xyz', changes: { countries } });
+    });
+
+    it('should not emit metadataChange when e.event is falsy', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: null,
+        value: [{ country: 'United States', shortCountry: 'US' }],
+        previousValue: [],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should restore previous value and not emit when e.value is empty', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const previousValue = [{ country: 'United States', shortCountry: 'US' }];
+      const optionSpy = jest.fn();
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: [],
+        previousValue,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(optionSpy).toHaveBeenCalledWith('value', previousValue);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should restore previous value and not emit when e.value is null', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const previousValue = [{ country: 'Canada', shortCountry: 'CA' }];
+      const optionSpy = jest.fn();
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: null,
+        previousValue,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(optionSpy).toHaveBeenCalledWith('value', previousValue);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getCountryLabels()', () => {
+    it('should return comma-separated country names', () => {
+      const vals = [
+        { country: 'United States', shortCountry: 'US' },
+        { country: 'Canada', shortCountry: 'CA' },
+      ];
+
+      expect(component.getCountryLabels(vals)).toBe('United States, Canada');
+    });
+
+    it('should return an empty string for an empty array', () => {
+      expect(component.getCountryLabels([])).toBe('');
     });
   });
 });

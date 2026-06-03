@@ -12,27 +12,27 @@
     [showCloseButton]="false"
     [wrapperAttr]="{ class: 'change-work-breakdowns-pop-up-wrapper' }"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button id="closeChangeWorkBreakdownsPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy && !isLineItemError()" mepSpinnerSize="large" mepSpinnerPosition="centre">
       <div class="explanation-text">{{ t('changeWorkBreakdowns.explanationText') }}</div>
       <mep-wbs-select></mep-wbs-select>
     </div>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()">
         {{ t('changeWorkBreakdowns.cancel') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnChangeWorkBreakdowns"  [disabled]="!hasWbsChanges()"  (click)="onSubmit()">
         {{ t('changeWorkBreakdowns.changeWbs') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

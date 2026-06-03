@@ -10,6 +10,9 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
+  FileCountResult,
+  FileBoundingBoxResult,
+  FileSearchMatch,
   RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
@@ -21,8 +24,8 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { combineLatest, firstValueFrom } from 'rxjs';
-import { delay, map, take, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, firstValueFrom, Observable } from 'rxjs';
+import { delay, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -70,6 +73,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -107,6 +111,8 @@ export class DrawingsFacade {
   readonly runTitleBlockExtraction = computed(() => {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
+
+  readonly isTextSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -191,8 +197,13 @@ export class DrawingsFacade {
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    estimateId: string,
-    autoRenameDrawings: boolean
+    options: {
+      estimateId: string,
+      autoRenameDrawings: boolean,
+      autoRenamePrefix?: string,
+      autoRenameSuffix?: string,
+      storeFileTextData?: boolean
+    }
   ) {
     this.store.dispatch(resetDrawingsConverted());
     this.store.dispatch(
@@ -219,12 +230,15 @@ export class DrawingsFacade {
       );
 
       this.saveDocumentToConvert(fileName, {
-        estimateId,
+        estimateId: options.estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        runTitleBlockExtraction: autoRenameDrawings,
+        runTitleBlockExtraction: options.autoRenameDrawings,
+        autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
+        autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
+        storeFileTextData: options.storeFileTextData,
       });
     });
   }
@@ -428,5 +442,88 @@ export class DrawingsFacade {
 
   setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
     this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
+  }
+
+  /**
+   * Dispatches an OCR text search for the given drawing file key, waits for the result,
+   * and returns an observable that emits the matched bounding boxes.
+   *
+   * @param drawingId  Client-side drawing id (for state correlation).
+   * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
+   * @param query      Text to search for.
+   */
+  searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
+    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, query }));
+    return this.store.select(drawingsQuery.getTextSearchStatus).pipe(
+      filter((status) => status === 'success' || status === 'failure'),
+      take(1),
+      withLatestFrom(this.store.select(drawingsQuery.getTextSearchMatches)),
+      map(([status, matches]) => {
+        if (status === 'failure') {
+          throw new Error('OCR search failed');
+        }
+        return matches;
+      })
+    );
+  }
+
+  clearTextSearch(): void {
+    this.store.dispatch(TextSearchActions.clearTextSearch());
+  }
+
+  /**
+   * Dispatches a count search across all drawings in the currently selected estimate,
+   * waits for the result, and returns an observable that emits per-drawing match counts.
+   *
+   * @param query  Text to search for.
+   */
+  countAllDrawings(query: string): Observable<FileCountResult[]> {
+    return this.estimatesApi.selectedEstimateId$.pipe(
+      take(1),
+      switchMap((estimateId) => {
+        this.store.dispatch(AllDrawingsTextSearchActions.countAllDrawings({ estimateId, query }));
+        return this.store.select(drawingsQuery.getAllDrawingsTextSearchCountStatus).pipe(
+          filter((status) => status === 'success' || status === 'failure'),
+          take(1),
+          withLatestFrom(this.store.select(drawingsQuery.getAllDrawingsTextSearchCounts)),
+          map(([status, counts]) => {
+            if (status === 'failure') {
+              throw new Error('OCR all-drawings count search failed');
+            }
+            return counts;
+          })
+        );
+      })
+    );
+  }
+
+  /**
+   * Dispatches a boundingBox search across all drawings in the currently selected estimate,
+   * waits for the result, and returns an observable that emits all matching bounding boxes.
+   *
+   * @param query  Text to search for.
+   */
+  searchAllDrawings(query: string): Observable<FileBoundingBoxResult[]> {
+    return this.estimatesApi.selectedEstimateId$.pipe(
+      take(1),
+      switchMap((estimateId) => {
+        this.store.dispatch(AllDrawingsTextSearchActions.searchAllDrawings({ estimateId, query }));
+        return this.store.select(drawingsQuery.getAllDrawingsTextSearchStatus).pipe(
+          filter((status) => status === 'success' || status === 'failure'),
+          take(1),
+          withLatestFrom(this.store.select(drawingsQuery.getAllDrawingsTextSearchResults)),
+          map(([status, results]) => {
+            if (status === 'failure') {
+              throw new Error('OCR all-drawings bounding box search failed');
+            }
+            return results;
+          })
+        );
+      })
+    );
+  }
+
+  clearAllDrawingsTextSearch(): void {
+    this.store.dispatch(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
   }
 }

@@ -1,8 +1,9 @@
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
-import { AutocountAICategory } from './autocount-ai-category';
 import { Match } from './match.model';
+import { PatternSymbolCategory } from './pattern-symbol-category';
 
 export interface SearchResult {
+  centerX: number;
+  centerY: number;
   confidence: number;
   delta: number;
   height: number;
@@ -26,5 +27,6 @@ export interface SearchResult {
   userId: string;
   width: number;
   workspaceName: string;
-  autoDetectionCategory?: AutocountAICategory | ScheduleCategory;
+  /** falsy if uncategorized or if sub-search */
+  category?: PatternSymbolCategory;
 }

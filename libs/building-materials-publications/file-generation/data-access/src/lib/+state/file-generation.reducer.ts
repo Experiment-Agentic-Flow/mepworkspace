@@ -2,7 +2,9 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import {
+  CreateExportError,
   Export,
+  ExportFileStatus,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -18,15 +20,18 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   loaded: boolean;
   error?: string | null;
   exports: Export[];
+  createExportError?: CreateExportError | null;
   publicationTypes: PublicationType[] | null;
   manufacturers: Manufacturer[] | null;
   formats: Format[] | null;
   fieldSets: FieldSet[] | null;
   createdExportId: string | null;
+  mergedExportId: string | null;
   isDownloading: boolean;
   isFailedToDownloadFile: boolean;
-  selectedFileName: string | null;
+  downloadingFileName: string | null;
   deletedExportFileName: string | null;
+  lastProcessedExport: Export | null;
 }
 
 export interface FileGenerationPartialState {
@@ -38,15 +43,18 @@ export const fileGenerationAdapter: EntityAdapter<FileGenerationEntity> = create
 export const initialFileGenerationState: FileGenerationState = fileGenerationAdapter.getInitialState({
   loaded: false,
   exports: null,
+  createExportError: null,
   publicationTypes: null,
   manufacturers: null,
   formats: null,
   fieldSets: null,
   createdExportId: null,
+  mergedExportId: null,
   deletedExportFileName: null,
   isDownloading: false,
   isFailedToDownloadFile: false,
-  selectedFileName: null,
+  downloadingFileName: null,
+  lastProcessedExport: null,
 });
 
 const reducer = createReducer(
@@ -66,21 +74,52 @@ const reducer = createReducer(
   on(FileGenerationActions.loadExports, (state) => ({
     ...state,
     exports: null,
+    lastProcessedExport: null,
+    deletedExportFileName: null,
+    isFailedToDownloadFile: false,
   })),
-  on(FileGenerationActions.loadExportsSuccess, (state, { exports }) => ({
-    ...state,
-    exports,
-  })),
+  on(FileGenerationActions.loadExportsSuccess, (state, { exports }) => {
+    const lastCreatedExport = exports?.find((item) => item.id === state.createdExportId);
+    const isСompleted = ![ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(
+      lastCreatedExport?.status as ExportFileStatus
+    );
+    return {
+      ...state,
+      lastProcessedExport: lastCreatedExport && !isСompleted ? lastCreatedExport : null,
+      exports,
+    };
+  }),
   on(FileGenerationActions.loadExportsFailure, (state, { error }) => ({
     ...state,
     exports: [],
     error,
   })),
 
+  on(FileGenerationActions.loadExportSuccess, (state, { export: exportData }) => {
+    const previousExport = state.exports?.find((item) => item.id === exportData.id);
+    const isPreviousInProgress = [ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(
+      previousExport?.status as ExportFileStatus
+    );
+    const isCurrentCompleted = ![ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(
+      exportData.status as ExportFileStatus
+    );
+    const becameCompleted = isPreviousInProgress && isCurrentCompleted;
+
+    return {
+      ...state,
+      lastProcessedExport: becameCompleted ? exportData : state.lastProcessedExport,
+      exports: state.exports?.map((item) => (item.id === exportData.id ? exportData : item)),
+    };
+  }),
+  on(FileGenerationActions.loadExportFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+
   on(FileGenerationActions.createExport, (state) => ({
     ...state,
     createdExportId: null,
-    error: null,
+    createExportError: null,
   })),
   on(FileGenerationActions.createExportSuccess, (state, { response }) => ({
     ...state,
@@ -89,7 +128,12 @@ const reducer = createReducer(
   on(FileGenerationActions.createExportFailure, (state, { error }) => ({
     ...state,
     createdExportId: null,
-    error,
+    createExportError: error,
+  })),
+
+  on(FileGenerationActions.resetCreateExportError, (state) => ({
+    ...state,
+    createExportError: null,
   })),
 
   on(FileGenerationActions.deleteExport, (state) => ({
@@ -112,7 +156,7 @@ const reducer = createReducer(
     return {
       ...state,
       isDownloading: true,
-      selectedFileName: fileName,
+      downloadingFileName: fileName,
       isFailedToDownloadFile: false,
     };
   }),
@@ -121,6 +165,7 @@ const reducer = createReducer(
       ...state,
       isDownloading: false,
       isFailedToDownloadFile: true,
+      downloadingFileName: state.downloadingFileName,
       error,
     };
   }),
@@ -129,8 +174,36 @@ const reducer = createReducer(
       ...state,
       isDownloading: false,
       isFailedToDownloadFile: false,
+      downloadingFileName: null,
     };
   }),
+
+  on(FileGenerationActions.mergeExport, (state) => ({
+    ...state,
+    mergedExportId: null,
+    error: null,
+  })),
+  on(FileGenerationActions.mergeExportSuccess, (state, { response }) => {
+    let lastProcessedExport: Export;
+
+    return {
+      ...state,
+      mergedExportId: response.id,
+      exports: state.exports?.map((item) => {
+        if (item.id === response.id) {
+          lastProcessedExport = { ...item, status: ExportFileStatus.MergeInProgress };
+          return lastProcessedExport;
+        }
+        return item;
+      }),
+      lastProcessedExport,
+    };
+  }),
+  on(FileGenerationActions.mergeExportFailure, (state, { error }) => ({
+    ...state,
+    mergedExportId: null,
+    error,
+  })),
 
   on(FileGenerationActions.loadPublicationTypes, (state) => ({
     ...state,

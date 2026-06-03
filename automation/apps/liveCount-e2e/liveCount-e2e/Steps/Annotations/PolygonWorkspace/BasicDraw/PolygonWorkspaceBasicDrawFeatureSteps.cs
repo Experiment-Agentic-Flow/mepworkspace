@@ -254,7 +254,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       ValidateCircleAnnotationForPolygonWorkspace("22.34 ft²", "16.76 ft");
       ValidateRectangleAnnotationForPolygonWorkspace("142.22 ft²", "64.00 ft");
       ValidatePolygonAnnotationForPolygonWorkspace("85.33 ft²", "37.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("142.22 ft²", "49.26 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("177.38 ft²", "54.67 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled polygon workspace")]
@@ -267,7 +267,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       ValidateCircleAnnotationForPolygonWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForPolygonWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForPolygonWorkspace("1,365.33 ft²", "149.33 ft");
-      ValidateAreaAnnotationForPolygonWorkspace("2,275.56 ft²", "197.04 ft");
+      ValidateAreaAnnotationForPolygonWorkspace("2,838.10 ft²", "218.67 ft");
     }
 
     [When(@"the estimator draws a polygon workspace with default name and custom scale on default layer with default style")]
@@ -409,10 +409,12 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private void ValidatePolygonAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)
     {
       PointCoords[] selectPolygonCoords = { new(700, 200) };
+      PointCoords[] deSelectPolygonCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
     }
 
     private void ValidateRectangleAnnotationForPolygonWorkspace(string expectedArea, string expectedPerimeter)

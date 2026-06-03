@@ -159,6 +159,7 @@ describe('DrawingGridComponent', () => {
       totalDrawingsToConvert$: EMPTY,
       isScaleChangeInProgress: signal(false),
       showSpinnerDuringScaleChange: true,
+      isTextSearchEnabled: signal(false),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -1599,8 +1600,30 @@ describe('DrawingGridComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
         [{ blob: file, fileName: file.name, connectFileId: null }],
-        'estimate-id',
-        false
+        {
+          estimateId: 'estimate-id',
+          autoRenameDrawings: false,
+          storeFileTextData: false
+        }
+      );
+    });
+
+    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+      jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
+      createComponent();
+      component.selectedEstimateId = 'estimate-id';
+      jest.spyOn(drawingsFacade, 'uploadDrawings');
+      const file = { name: 'file-name.pdf' } as File;
+
+      await component.uploadChunk.call({}, file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: file.name, connectFileId: null }],
+        {
+          estimateId: 'estimate-id',
+          autoRenameDrawings: false,
+          storeFileTextData: true
+        }
       );
     });
   });

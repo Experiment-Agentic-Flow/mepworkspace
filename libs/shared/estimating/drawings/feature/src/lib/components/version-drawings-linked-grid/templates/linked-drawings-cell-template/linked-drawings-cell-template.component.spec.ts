@@ -130,7 +130,7 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
 
     const arrow = fixture.debugElement.nativeElement.querySelector('.auto-linked-arrow') as HTMLImageElement;
     expect(arrow).toBeTruthy();
-    expect(arrow.src).toContain('Arrow_suggested.svg');
+    expect(arrow.src).toContain('arrow-autolink-icon.svg');
 
     const cell = fixture.debugElement.nativeElement.querySelector('.auto-linked') as HTMLElement;
     expect(cell).toBeTruthy();
@@ -161,7 +161,7 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
 
     const standardArrow = fixture.debugElement.nativeElement.querySelector('.image-container img') as HTMLImageElement;
     expect(standardArrow).toBeTruthy();
-    expect(standardArrow.src).toContain('vector_png.png');
+    expect(standardArrow.src).toContain('arrow-manuallink-icon.svg');
 
     const cell = fixture.debugElement.nativeElement.querySelector('.auto-linked') as HTMLElement;
     expect(cell).toBeNull();

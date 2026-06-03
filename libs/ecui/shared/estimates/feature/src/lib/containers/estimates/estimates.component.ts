@@ -31,12 +31,10 @@ import { EstimateRow } from './estimate-row';
 import { EstDataCloner } from './estimate-data-cloner';
 import {
   ImportEstimateComponent,
-  ImportEstimateData,
 } from '../../components/import-estimate/import-estimate.component';
-import {
-  DuplicateEstimateComponent,
-  DuplicateEstimateData,
-} from '../../components/duplicate-estimate/duplicate-estimate.component';
+import { ImportEstimateData } from '../../components/import-estimate/import-estimate-data';
+import { DuplicateEstimateComponent } from '../../components/duplicate-estimate/duplicate-estimate.component';
+import { DuplicateEstimateData } from '../../components/duplicate-estimate/duplicate-estimate-data';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import {
@@ -60,7 +58,7 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { UserAppSettingsEstimates, UserAppSettingsEstimatesList, UserAppSettingsSearch, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 
 class DuplicatingEstimate {
   errorCode: string;
@@ -822,23 +820,19 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.importData = undefined;
     this.duplicateData = undefined;
 
-    EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
-    let newEst = this.estimates.find((me) => me.id === newId);
-    if ( ! newEst) {
-      newEst = new EstimateRow();
-      newEst.id = newId;
-      newEst.name = this.duplicatingEstimate.name;
-      newEst.createdDate = new Date();
-      newEst.modifiedDate = newEst.createdDate;
-      newEst.estimatorName = this.userName;
-      newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
-      const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
-      if (project) {
-        newEst.projectName = project.name;
-      }
-      this.estimates = [ newEst, ...this.estimates];
-      this.displayedEstimates = [...this.estimates];
+    let newEst = new EstimateRow();
+    newEst.id = newId;
+    newEst.name = this.duplicatingEstimate.name;
+    newEst.createdDate = new Date();
+    newEst.modifiedDate = newEst.createdDate;
+    newEst.estimatorName = this.userName;
+    newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
+    const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
+    if (project) {
+      newEst.projectName = project.name;
     }
+    this.estimates = [ newEst, ...this.estimates];
+    this.columnHeadersLogic.rows = [...this.estimates];
 
     forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(
       ([allHierarchyWbsTypes, allWbsItems]) => {
@@ -860,8 +854,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
             }
             // Reset to stop spinner
             this.duplicatingEstimate = undefined;
+            
             // Sort rows to show new one
             this.columnHeadersLogic.sortRows();
+            this.displayedEstimates = [...this.columnHeadersLogic.rows];
           }
         );
 

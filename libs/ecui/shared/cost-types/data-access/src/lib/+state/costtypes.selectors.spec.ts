@@ -1,5 +1,5 @@
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CosttypesState } from './costtypes.reducer';
+import { CosttypesState } from './costtypes-state.interface';
 import { costtypesQuery } from './costtypes.selectors';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready

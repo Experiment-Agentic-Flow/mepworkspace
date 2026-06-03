@@ -15,7 +15,7 @@ import {
   WorkBreakdownStructuresConfig,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { EditingWbsRow } from '../../wbs-model';
+import { EditingWbsRow } from '../../editing-wbs-row';
 import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
@@ -106,6 +106,7 @@ describe('WbsComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(WbsComponent);
     component = fixture.componentInstance;
     wbsHierarchy = WbsHierarchy.createSimpleHierarchy("wh1");
@@ -129,25 +130,23 @@ describe('WbsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should invoke deleteWbsItemSucceeded when a deleted item is emitted', () => {
-      const spy = jest.spyOn(component, 'deleteWbsItemSucceeded');
-
+    it('should call clearDeletedWbsItem when a deleted item is emitted', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-      jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').mockReturnValue(of("1") as any);
+      jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').mockReturnValue(of({ wbsItemId: '1' }) as any);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearDeletedWbsItem');
       component.ngOnInit();
-      expect(spy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
     });
 
-    it('should invoke wbsHierarchyWasUpdated when an update is emitted', () => {
-      const spy = jest.spyOn(component, 'wbsHierarchyWasUpdated');
+    it('should call clearUpdatedWbsHierarchy when an update is emitted', () => {
       component.wbsHierarchy = wbsHierarchy;
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-      const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
+      const update = { wbsHierarchy: wbsHierarchy, patch: new JsonPatch() };
       update.patch.replace("name", "hello");
-
       jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of(update) as any);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearUpdatedWbsHierarchy');
       component.ngOnInit();
-      expect(spy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
     });
 
     it('should update the hierarchy name when ngOnInit receives a matching update', () => {
@@ -164,24 +163,23 @@ describe('WbsComponent', () => {
       expect(component.wbsHierarchy.name).toBe(wbsHierarchyUpdate.name);
     });
 
-    it('should invoke importSucceeded when an import succeeds', () => {
-      const spy = jest.spyOn(component, 'importSucceeded');
+    it('should call clearImportedItems and set busy when an import succeeds', () => {
       component.wbsHierarchy = wbsHierarchy;
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-
       jest.spyOn(wbsLoadSaveStub, 'wbsItemsImported$', 'get').mockReturnValue(of(true) as any);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearImportedItems');
       component.ngOnInit();
-      expect(spy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
     });
 
-    it('should invoke importFailed when an import fails', () => {
-      const spy = jest.spyOn(component, 'importFailed');
+    it('should call clearImportItemsFailed when an import fails', () => {
       component.wbsHierarchy = wbsHierarchy;
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-      const failure: {id: string, error: { error: { status: number}}} = { id: wbsHierarchy.id, error: { error: { status: 404}} };
+      const failure: { id: string, error: { error: { status: number } } } = { id: wbsHierarchy.id, error: { error: { status: 404 } } };
       jest.spyOn(wbsLoadSaveStub, 'wbsItemsImportFailed$', 'get').mockReturnValue(of(failure) as any);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearImportItemsFailed');
       component.ngOnInit();
-      expect(spy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
     });
   });
 
@@ -191,6 +189,7 @@ describe('WbsComponent', () => {
       wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
       component.setBreadcrumbs(wbsHierarchy.name);
       expect(component.title).toBe("wbs.title-est");
+      expect(component.breadcrumbItems.length).toBe(2);
     });
   });
 
@@ -251,8 +250,10 @@ describe('WbsComponent', () => {
   });
 
   describe('onCloseSettings', () => {
-    it('should close the settings panel', () => {
+    it('should close the settings panel when onCloseSettings is called', () => {
+      component.showSettings = true;
       component.onCloseSettings();
+      expect(component.showSettings).toBe(false);
       expect(component.settingsPanel.isVisible).toBeFalsy();
     });
   });
@@ -383,18 +384,19 @@ describe('WbsComponent', () => {
     it('should exit the panel when breadcrumbClicked is called', () => {
       component.breadcrumbClicked();
 
-      // wbsHierarchy.name='test 1'
       component.wbsHierarchy.wbsTypeClient = WbsTypeClients.system;
       component.wbsCreateCaller = 'alternate';
       component.wbsHierarchy.clientId = undefined;
 
-      const spy1 = jest.spyOn(component.close, 'emit');
+      const closeSpy = jest.spyOn(component.close, 'emit');
       component.breadcrumbClicked();
-      expect(spy1).toHaveBeenCalled();
-      expect(component.wbsContainerStyleHeight()).toBeDefined(); // Coverage
+      expect(closeSpy).toHaveBeenCalledWith(component.wbsHierarchy);
+      expect(component.wbsContainerStyleHeight()).toBe("calc(100vh - 290px)");
 
+      const navigateSpy = jest.spyOn(routerStub, 'navigate');
       component.wbsCreateCaller = undefined;
       component.breadcrumbClicked();
+      expect(navigateSpy).toHaveBeenCalledWith(["/wbs/list"]);
     });
   });
 
@@ -415,42 +417,52 @@ describe('WbsComponent', () => {
       component.showKeyQuantityTypes = true;
       expect(component.nameCssColClass).toBe("col-4");
 
+      component.showUnits = true;
       component.showKeyQuantityTypes = false;
       expect(component.nameCssColClass).toBe("col-6");
 
       component.showUnits = false;
+      component.showKeyQuantityTypes = true;
+      expect(component.nameCssColClass).toBe("col-5");
+
+      component.showUnits = false;
+      component.showKeyQuantityTypes = false;
       expect(component.nameCssColClass).toBe("col-7");
     });
   });
 
-  describe('general', () => {
-    it('should handle WBS import modal actions', () => {
-      let hidden: boolean;
-      component.wbsImportModal = { show: () => {
-        hidden = false;
-      }, hide: () => {
-        hidden = true;
-      }, init: (arg: any) => {} } as BsComponentModalComponent;
+  describe('onKeyUpWbsImport', () => {
+    let mockModal: BsComponentModalComponent;
+    let hidden: boolean;
 
+    beforeEach(() => {
       hidden = false;
+      mockModal = { show: () => { hidden = false; }, hide: () => { hidden = true; }, init: (_arg: any) => {} } as BsComponentModalComponent;
+      component.wbsImportModal = mockModal;
+    });
+
+    it('should hide the import modal when Enter key is pressed', () => {
       component.wbsImportPopup.importOptions = undefined;
-      component.onKeyUpWbsImport({key: KeyboardEventKey.Enter} as KeyboardEvent);
-
+      component.onKeyUpWbsImport({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(hidden).toBe(true);
+    });
 
-      hidden = false;
+    it('should hide the import modal when Escape key is pressed', () => {
       component.wbsImportPopup.importOptions = undefined;
-      component.onKeyUpWbsImport({key: KeyboardEventKey.Escape} as KeyboardEvent);
-
+      component.onKeyUpWbsImport({ key: KeyboardEventKey.Escape } as KeyboardEvent);
       expect(hidden).toBe(true);
+    });
 
+    it('should show the import modal when showWbsImportModal is called', () => {
       component.showWbsImportModal();
       expect(hidden).toBe(false);
+    });
 
-      component.closeWbsImportModal({} as ImportOptions);
+    it('should hide the import modal and update import options when closeWbsImportModal is called', () => {
+      const opts = {} as ImportOptions;
+      component.closeWbsImportModal(opts);
       expect(hidden).toBe(true);
-
-
+      expect(component.wbsImportOptions).toBe(opts);
     });
   });
   /*

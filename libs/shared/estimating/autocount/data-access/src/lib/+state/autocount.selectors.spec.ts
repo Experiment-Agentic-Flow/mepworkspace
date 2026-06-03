@@ -1,11 +1,11 @@
 import {
   AIDetectionStatus,
   AISymbol,
-  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   MatchExtended,
   MatchSelection,
+  PatternSymbolCategory,
   PendingMissedSymbolsData,
   ResultsToDraw,
   SearchResult,
@@ -962,13 +962,13 @@ describe('Autocount Selectors', () => {
         {
           id: 'id1',
           name: 'symbol1',
-          category: AutocountAICategory.Communications,
+          category: PatternSymbolCategory.Communications,
           iconUrl: 'url1',
         },
         {
           id: 'id2',
           name: 'symbol2',
-          category: AutocountAICategory.FireAlarm,
+          category: PatternSymbolCategory.FireAlarm,
           iconUrl: 'url2',
         },
       ];
@@ -983,10 +983,10 @@ describe('Autocount Selectors', () => {
 
   describe('getAISymbolCategories', () => {
     it('should return AISymbolCategories from state', () => {
-      const categories: AutocountAICategory[] = [
-        AutocountAICategory.Communications,
-        AutocountAICategory.FireAlarm,
-        AutocountAICategory.LightingFixtures,
+      const categories: PatternSymbolCategory[] = [
+        PatternSymbolCategory.Communications,
+        PatternSymbolCategory.FireAlarm,
+        PatternSymbolCategory.LightingFixtures,
       ];
 
       state[AUTOCOUNT_FEATURE_KEY].AISymbolCategories = categories;

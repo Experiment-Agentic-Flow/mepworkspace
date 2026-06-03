@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ESTIMATES_FEATURE_KEY, EstimatesState } from './estimates.reducer';
+import { ESTIMATES_FEATURE_KEY, EstimatesState } from './estimates-state.interface';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>(ESTIMATES_FEATURE_KEY);

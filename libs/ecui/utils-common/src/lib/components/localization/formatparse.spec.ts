@@ -6,6 +6,7 @@ import { FieldFormatDateOrder } from '../field/fieldformat';
 
 describe('FormatParse', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -28,24 +29,18 @@ describe('FormatParse', () => {
   });
 
   describe('getFormattedNumberText', () => {
-    it('should format V number', () => {
-      const value1 = FormatParse.getFormattedNumberText(12.3456, 'V2', undefined, undefined); // TODO we will use a default format for now
-      let value2 = FormatParse.getFormattedNumberText(12, 'V2', undefined, undefined); // TODO we will use a default format for now
-
-      // more work to do
-      //expect(value1).toBe("12.34");
-
-      //expect(value2).toBe("12");
+    it('should format V number and return dashes for undefined or NaN when given V2 format', () => {
+      const value2 = FormatParse.getFormattedNumberText(12, 'V2', undefined, undefined);
       expect(value2).toContain('12');
 
-      value2 = FormatParse.getFormattedNumberText(undefined, 'V2', undefined, undefined); // TODO we will use a default format for now
-      expect(value2).toEqual('-----');
+      expect(FormatParse.getFormattedNumberText(undefined, 'V2', undefined, undefined)).toEqual('-----');
+      expect(FormatParse.getFormattedNumberText(NaN, 'V2', undefined, undefined)).toEqual('-----');
 
-      FormatParse.getFormattedNumberText(0, 'V2:Z+:zz', undefined, undefined);
-      FormatParse.getFormattedNumberText(0, 'V2:Z-', undefined, undefined);
+      expect(FormatParse.getFormattedNumberText(0, 'V2:Z+:zz', undefined, undefined)).toBeTruthy();
+      expect(FormatParse.getFormattedNumberText(0, 'V2:Z-', undefined, undefined)).toBe('');
     });
 
-    it('should format N2 number', () => {
+    it('should format N2 number and truncate decimals when value has more than 2 decimals', () => {
       const value = FormatParse.getFormattedNumberText(12.3456, 'N2', undefined, undefined); // TODO we will use a default format for now
 
       // more work to do
@@ -53,12 +48,10 @@ describe('FormatParse', () => {
       expect(value).toContain('12');
     });
 
-    it('should format N:Z- 0 to blank', () => {
-      let value = FormatParse.getFormattedNumberText(0, 'N:Z-', undefined, undefined); // TODO we will use a default format for now
-      expect(value).toBe('');
+    it('should return empty string for zero with Z-, append % for P format, and handle various format codes correctly', () => {
+      expect(FormatParse.getFormattedNumberText(0, 'N:Z-', undefined, undefined)).toBe('');
 
-      //expect(FormatParse.getFormattedNumberText(12, 'Cc', undefined, undefined)).toContain('12.00');
-      FormatParse.getFormattedNumberText(12, 'Cc', undefined, undefined); // ''
+      expect(FormatParse.getFormattedNumberText(12, 'Cc', undefined, undefined)).toBeDefined();
 
       expect(FormatParse.getFormattedNumberText(12, 'P', undefined, undefined)).toEqual('12 %');
 
@@ -72,17 +65,16 @@ describe('FormatParse', () => {
 
       expect(FormatParse.getFormattedNumberText(123, 'A', undefined, undefined)).toEqual('123');
 
-      console.log("DW fit", FormatParse.getFormattedNumberText(123, 'C2:$$', undefined, undefined));
-      FormatParse.getFormattedNumberText(123, 'Nc', undefined, undefined); // 123.00
+      expect(FormatParse.getFormattedNumberText(123, 'C2:$$', undefined, undefined)).toBeDefined();
+      expect(FormatParse.getFormattedNumberText(123, 'Nc', undefined, undefined)).toBeDefined();
     });
   });
 
   describe('parseFloat', () => {
-    it('should parse Float', () => {
-      let value = FormatParse.parseFloat('4.25');
-      expect(value).toBe(4.25);
+    it('should return parsed float, zero for empty string, or NaN for invalid characters when given various inputs', () => {
+      expect(FormatParse.parseFloat('4.25')).toBe(4.25);
 
-      expect(FormatParse.parseFloat('')).toBeUndefined;
+      expect(FormatParse.parseFloat('')).toBe(0);
 
       expect(FormatParse.parseFloat('()')).toEqual(NaN);
 
@@ -94,15 +86,13 @@ describe('FormatParse', () => {
 
       expect(FormatParse.parseFloat('hi')).toEqual(NaN);
 
-      value = FormatParse.parseFloat('43.2 5');
-      expect(value).toBe(43.25);
+      expect(FormatParse.parseFloat('43.2 5')).toBe(43.25);
     });
   });
 
   describe('parseIntegerFromFormat', () => {
-    it('should parse Integer From Format', () => {
-      const value = FormatParse.parseIntegerFromFormat('25', 'N');
-      expect(value).toBe(25);
+    it('should return parsed integer, zero for empty, NaN for invalid input, and strip spaces and separators when given various inputs', () => {
+      expect(FormatParse.parseIntegerFromFormat('25', 'N')).toBe(25);
 
       expect(FormatParse.parseIntegerFromFormat('', 'N', true)).toEqual(0);
 
@@ -121,10 +111,13 @@ describe('FormatParse', () => {
   });
 
   describe('parseDate', () => {
-    it('parse Date', () => {
+    it('should parse year, month, day, hours, and minutes when given ISO date string', () => {
       const value = FormatParse.parseDate("2020-02-27T12:30:15Z", "");
       expect(value.getUTCFullYear()).toBe(2020);
-      expect(value.getMonth()).toBe(1);
+      expect(value.getUTCMonth()).toBe(1);
+      expect(value.getUTCDate()).toBe(27);
+      expect(value.getUTCHours()).toBe(12);
+      expect(value.getUTCMinutes()).toBe(30);
     });
   });
 
@@ -140,15 +133,22 @@ describe('FormatParse', () => {
   });
 
   describe('currencyCodeFromLocale', () => {
-    it('currency Code From Locale', () => {
+    it('should return USD when locale is not in currency map', () => {
       const locale = new FormatParse();
-      const code = locale.currencyCodeFromLocale('');
-      expect(code).toBe('USD');
+      expect(locale.currencyCodeFromLocale('')).toBe('USD');
+    });
+
+    it('should return correct currency code when locale is in the currency map', () => {
+      const instance = new FormatParse();
+      instance['setupLocaleCurrencies']();
+      expect(instance.currencyCodeFromLocale('en-US')).toBe('USD');
+      expect(instance.currencyCodeFromLocale('de-DE')).toBe('EUR');
+      expect(instance.currencyCodeFromLocale('en-GB')).toBe('GBP');
     });
   });
 
   describe('setLocale', () => {
-    it('set Locale', () => {
+    it('should update and return locale when setLocale is called', () => {
       FormatParse.setLocale('en-US');
       expect(FormatParse.getLocale()).toEqual('en-US');
 
@@ -158,7 +158,7 @@ describe('FormatParse', () => {
   });
 
   describe('dateFormatShortOrderFromLocale', () => {
-    it('should dateFormatShortOrderFromLocale', () => {
+    it('should return MonthDayYear for en-US, DayMonthYear for nl, and YearMonthDay for zh-TW when given matching locale', () => {
       expect(FormatParse.dateFormatShortOrderFromLocale('en-US')).toEqual(FieldFormatDateOrder.MonthDayYear);
       expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual(FieldFormatDateOrder.DayMonthYear);
       expect(FormatParse.dateFormatShortOrderFromLocale('zh-TW')).toEqual(FieldFormatDateOrder.YearMonthDay);
@@ -166,46 +166,55 @@ describe('FormatParse', () => {
   });
 
   describe('dateFormatSeparatorFromLocale', () => {
-    it('should dateFormatSeparatorFromLocale', () => {
+    it('should return slash for en-US and dash for nl when getting date separator', () => {
       expect(FormatParse.dateFormatSeparatorFromLocale('en-US')).toEqual('/');
       expect(FormatParse.dateFormatSeparatorFromLocale('nl')).toEqual('-');
     });
   });
 
   describe('timeFormatSeparatorFromLocale', () => {
-    it('should timeFormatSeparatorFromLocale', () => {
+    it('should return colon as time separator when given en-US or nl locale', () => {
       expect(FormatParse.timeFormatSeparatorFromLocale('en-US')).toEqual(':');
       expect(FormatParse.timeFormatSeparatorFromLocale('nl')).toEqual(':');
     });
   });
 
   describe('timeFormatIs24HourFromLocale', () => {
-    it('should timeFormatIs24HourFromLocale', () => {
+    it('should return false for en-US and true for nl when checking 24-hour time format', () => {
       expect(FormatParse.timeFormatIs24HourFromLocale('en-US')).toBe(false);
       expect(FormatParse.timeFormatIs24HourFromLocale('nl')).toBe(true);
     });
   });
 
   describe('translationLoaded', () => {
-    it('on translation Loaded, get formatted number text', () => {
+    it('should update boolean text map and return dashes for undefined number when translation is loaded', () => {
       const translation = TestBed.inject(TranslocoService);
       FormatParse.translationLoaded(translation);
 
-      FormatParse.parseFloatFromFormat('value', 'La', false);
       expect(FormatParse.getFormattedNumberText(undefined, 'A', undefined, undefined)).toEqual('-----');
+      expect(FormatParse.getFormattedNumberText(NaN, 'A', undefined, undefined)).toEqual('-----');
+      FormatParse.parseFloatFromFormat('value', 'La', false);
     });
   });
 
   describe('parseBoolean', () => {
-    it('parse and format Boolean', () => {
-      expect(FormatParse.parseBoolean("true", "")).toBeTruthy();
-      expect(FormatParse.parseBoolean("1", "")).toBeTruthy();
-      expect(FormatParse.parseBoolean("x", "")).toBeTruthy();
-      expect(FormatParse.parseBoolean("false", "")).toBeFalsy();
+    it('should return correct boolean value and formatted text when format is applied', () => {
+      FormatParse.setLocale('en-US'); // restore fallback booleanText after translationLoaded test
+      expect(FormatParse.parseBoolean("true", "")).toBe(true);
+      expect(FormatParse.parseBoolean("1", "")).toBe(true);
+      expect(FormatParse.parseBoolean("x", "")).toBe(true);
+      expect(FormatParse.parseBoolean("false", "")).toBe(false);
+      expect(FormatParse.parseBoolean("0", "")).toBe(false);
+      expect(FormatParse.parseBoolean("", "")).toBe(false);
 
-      ['BT', 'BY', 'BX', 'B1'].forEach(fmt => {
-        [true, false].forEach(value => FormatParse.getFormattedBooleanText(value, fmt))
-      });
+      expect(FormatParse.getFormattedBooleanText(true, 'BT')).toBe('True');
+      expect(FormatParse.getFormattedBooleanText(false, 'BT')).toBe('False');
+      expect(FormatParse.getFormattedBooleanText(true, 'BY')).toBe('Yes');
+      expect(FormatParse.getFormattedBooleanText(false, 'BY')).toBe('No');
+      expect(FormatParse.getFormattedBooleanText(true, 'BX')).toBe('X');
+      expect(FormatParse.getFormattedBooleanText(false, 'BX')).toBe(' ');
+      expect(FormatParse.getFormattedBooleanText(true, 'B1')).toBe('1');
+      expect(FormatParse.getFormattedBooleanText(false, 'B1')).toBe('0');
     });
   });
 

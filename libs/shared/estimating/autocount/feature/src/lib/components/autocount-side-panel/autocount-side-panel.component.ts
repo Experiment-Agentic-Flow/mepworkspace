@@ -1,21 +1,25 @@
 import {
   AfterViewInit,
   Component,
+  computed,
+  effect,
   ElementRef,
   EventEmitter,
   HostBinding,
   Output,
   QueryList,
-  ViewChildren,
-  computed,
-  effect,
   signal,
+  ViewChildren,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  allAutocountCategories,
+  AutocountContextType,
+  PatternSymbolCategory,
+  SearchResult,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@jsverse/transloco';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
@@ -32,6 +36,15 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+  @Output() reviewInGridClicked = new EventEmitter<{ searchId: string; subSearchId?: string }>();
+
+  readonly reviewPrimarySearchId = signal<string>(undefined);
+  readonly reviewSubSearchId = signal<string>(undefined);
+
+  readonly showReviewPanel = computed(() => {
+    const type = this.autocountFacade.activeContext()?.type;
+    return type === AutocountContextType.ReviewingOnDrawing || type === AutocountContextType.AddingMissedSymbols;
+  });
   @ViewChildren('displayGrid') private displayGrids!: QueryList<ElementRef<HTMLElement>>;
   @HostBinding('style.--autocount-side-panel-display-grid-width.px') displayGridWidthPx: number | undefined;
 
@@ -39,18 +52,15 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
 
   public static readonly COLLAPSED_STORAGE_KEY = 'autocount-panel-collapsed-categories';
 
-  private loadCollapsedCategories(): Set<string> {
-    try {
-      const stored = this.sessionStorageService.get<string[]>(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY);
-      return stored ? new Set<string>(stored) : new Set<string>();
-    } catch {
-      return new Set<string>();
-    }
+  private loadCollapsedCategories(): Set<PatternSymbolCategory> {
+    const stored =
+      this.sessionStorageService.get<PatternSymbolCategory[]>(AutoCountSidePanelComponent.COLLAPSED_STORAGE_KEY) || [];
+    return new Set(stored);
   }
 
-  private readonly collapsedCategories = signal<Set<string>>(this.loadCollapsedCategories());
+  private readonly collapsedCategories = signal(this.loadCollapsedCategories());
 
-  toggleCategoryCollapsed(category: string): void {
+  toggleCategoryCollapsed(category: PatternSymbolCategory): void {
     this.collapsedCategories.update((set) => {
       const newSet = new Set(set);
 
@@ -71,63 +81,22 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
   patternDataUrls = [];
 
   readonly searches = this.autocountFacade.activeDrawingSearches;
-  readonly autocountAICategoryValues = Object.values(AutocountAICategory);
+  readonly autocountAICategoryValues = Object.values(PatternSymbolCategory);
   readonly autoCountIndexMap = new Map<string, number>(
     this.autocountAICategoryValues.map((val, index) => [val, index])
   );
 
-  // Category display order for side panel
-  private readonly categoryOrder = [
-    AutocountAICategory.OutletsAndReceptacles,
-    AutocountAICategory.SwitchesAndSensors,
-    ScheduleCategory.ScheduleLightingFixtures, // Lighting Fixtures
-    AutocountAICategory.LightingFixtures, // Emergency and Exit Sign Fixtures
-    AutocountAICategory.FireAlarm,
-    ScheduleCategory.Security,
-    AutocountAICategory.Communications,
-    AutocountAICategory.MotorsAndControls,
-    AutocountAICategory.MotorizedAndHVACEquipment,
-    AutocountAICategory.PowerDistributionEquipment,
-    ScheduleCategory.ConduitsAndRaceways,
-    ScheduleCategory.Pipes,
-    ScheduleCategory.PipeFittings,
-    ScheduleCategory.Ducts,
-    ScheduleCategory.DuctFittings,
-    ScheduleCategory.Valves,
-    ScheduleCategory.Dampers,
-    ScheduleCategory.TrapsAndDrains,
-    ScheduleCategory.ControlsAndSensors,
-    ScheduleCategory.PlumbingFixtures,
-    ScheduleCategory.TerminalUnits,
-    ScheduleCategory.FireProtectionSystems,
-    ScheduleCategory.MechanicalEquipment,
-    ScheduleCategory.TanksAndStorage,
-    ScheduleCategory.Insulation,
-    AutocountAICategory.OldAutomatedSearch,
-  ];
-
   private readonly categoryOrderMap = new Map<string, number>(
-    this.categoryOrder.map((category, index) => [category, index])
+    allAutocountCategories.map((category, index) => [category, index])
   );
 
-  readonly automatedSearchResults = computed(() => {
-    const groups = (this.searches()?.filter((search) => Boolean(search.isAutomated)) || []).reduce((groups, search) => {
-      let category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
-
-      // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
-      // Squash here for grouping purposes while maintaining compatibility with both enums
-      if (category === ScheduleCategory.SwitchesAndSensors) {
-        category = AutocountAICategory.SwitchesAndSensors;
-      }
-
-      if (category === ScheduleCategory.OutletsAndReceptacles) {
-        category = AutocountAICategory.OutletsAndReceptacles;
-      }
-
+  readonly searchGroups = computed(() => {
+    const groups = (this.searches() || []).reduce((groups, search) => {
+      const category = search.category || null;
       let existingGroup = groups.find((group) => group.category === category);
       if (!existingGroup) {
         existingGroup = {
-          category: category,
+          category,
           categoryLabel: this.translateCategory(category),
           collapsed: this.collapsedCategories().has(category),
           searches: [],
@@ -155,25 +124,6 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
       const orderB = this.categoryOrderMap.get(b.category) ?? Number.MAX_SAFE_INTEGER;
       return orderA - orderB;
     });
-  });
-
-  readonly customSearchResults = computed(() => {
-    const customSearches = this.searches()?.filter((search) => !Boolean(search?.isAutomated)) || [];
-
-    if (customSearches.length === 0) {
-      return [];
-    }
-
-    const customSearchGroup: SearchGroup[] = [
-      {
-        category: AutocountAICategory.Undefined,
-        categoryLabel: this.translocoService.translate(`${featureScopeName}.panel.customAutoCounts`),
-        collapsed: this.collapsedCategories().has(AutocountAICategory.Undefined),
-        searches: customSearches,
-      },
-    ];
-
-    return customSearchGroup;
   });
 
   readonly doneAndRepeatableSearches = computed(() =>
@@ -218,18 +168,34 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
     this.autoCountPanelCancelled.emit();
   }
 
+  onCloseReviewPanel(): void {
+    this.autocountFacade.closeContext();
+  }
+
+  onReviewInGrid(event: { searchId: string; subSearchId?: string }): void {
+    this.reviewInGridClicked.emit(event);
+  }
+
+  onReviewOnDrawing(): void {
+    this.autocountFacade.reviewOnDrawing();
+  }
+
   onNewSearchClicked() {
     this.newSearchClicked.emit();
   }
 
   onShowSearchResult(searchResult: SearchResult) {
     if (searchResult.isDone) {
+      this.reviewPrimarySearchId.set(searchResult.searchId);
+      this.reviewSubSearchId.set(undefined);
       this.showAutoCountSearchResult.emit({ searchId: searchResult.searchId });
     }
   }
 
   onShowSubSearchResult(searchId: string, subSearchResult: SearchResult) {
     if (subSearchResult.isDone) {
+      this.reviewPrimarySearchId.set(searchId);
+      this.reviewSubSearchId.set(subSearchResult.searchId);
       this.showAutoCountSearchResult.emit({ searchId: searchId, subSearchId: subSearchResult.searchId });
     }
   }
@@ -267,36 +233,15 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
     this.displayGridWidthPx = maxWidth > 0 ? maxWidth : undefined;
   }
 
-  private translateCategory(category: AutocountAICategory | ScheduleCategory): string {
-    switch (category) {
-      case AutocountAICategory.OutletsAndReceptacles:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.OutletsAndReceptacles`);
-      case AutocountAICategory.SwitchesAndSensors:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.SwitchesAndSensors`);
-      case AutocountAICategory.OldAutomatedSearch:
-        return this.translocoService.translate(`${featureScopeName}.panel.AISymbolRecognition`);
-      case AutocountAICategory.Communications:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.Communications`);
-      case AutocountAICategory.FireAlarm:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.FireAlarm`);
-      case AutocountAICategory.LightingFixtures:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.LightingFixtures`);
-      case AutocountAICategory.MotorizedAndHVACEquipment:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.MotorizedAndHVACEquipment`);
-      case AutocountAICategory.MotorsAndControls:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.MotorsAndControls`);
-      case AutocountAICategory.PowerDistributionEquipment:
-        return this.translocoService.translate(`${featureScopeName}.aiSymbol.PowerDistributionEquipment`);
-      case AutocountAICategory.Undefined:
-        return '';
-    }
-
-    return this.translocoService.translate(`${featureScopeName}.scheduleCategories.${category}`);
+  private translateCategory(category: PatternSymbolCategory): string {
+    return this.translocoService.translate(
+      category ? `${featureScopeName}.categories.${category}` : `${featureScopeName}.uncategorized`
+    );
   }
 }
 
 class SearchGroup {
-  category: AutocountAICategory | ScheduleCategory;
+  category: PatternSymbolCategory;
   categoryLabel: string;
   collapsed: boolean;
   searches: SearchResult[];

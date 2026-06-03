@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal, Signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemlevelTablesComponent } from './systemlevel-tables.component';
 
@@ -32,7 +32,8 @@ const featureFlagsApiStub = {
   },
   get flagsLoaded$() {
     return of(true)
-  }
+  },
+  getFlagStatus (flagName: string) { const flag: Signal<boolean> = signal(true); return flag; }
 };
 
 //TODO: Random build failure issue
@@ -111,31 +112,50 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   describe('ngAfterViewInit', () => {
-    it('ngAfterViewInit', () => {
-      const spy = spyOn(component, "scrollToSystemTables");
+    it('should subscribe to facade loaded$ when URL ends with system-tables', () => {
+      const facade = TestBed.inject(CostLibrariesFacade);
+      const loadedSpy = jest.spyOn(facade, 'loaded$', 'get').mockReturnValue(of(true));
       component.ngAfterViewInit();
-      expect(spy).toHaveBeenCalled();
+      expect(loadedSpy).toHaveBeenCalled();
     });
   });
 
   describe('clickSystemTable', () => {
-    it('clickSystemTable', () => {
-      const spy = spyOn(component.router, "navigate");
-      component.clickSystemTable( { route: "home"});
-      expect(spy).toHaveBeenCalled();
+    it('should navigate to the given route when a system table is clicked', () => {
+      const spy = jest.spyOn(component.router, 'navigate');
+      component.clickSystemTable({ route: 'home' });
+      expect(spy).toHaveBeenCalledWith(['home']);
     });
   });
 
   describe('onKeyUpSystemTable', () => {
-    it('onKeyUpSystemTable', () => {
-      let event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
-      const spy = spyOn(component.router, 'navigate');
-      component.onKeyUpSystemTable(event, { route: "home"});
+    it('should not navigate when a non-activating key is pressed', () => {
+      const event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Delete });
+      const spy = jest.spyOn(component.router, 'navigate');
+      component.onKeyUpSystemTable(event, { route: 'home' });
       expect(spy).not.toHaveBeenCalled();
+    });
 
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
-      component.onKeyUpSystemTable(event, { route: "home"});
-      expect(spy).toHaveBeenCalled();
+    it('should navigate and suppress the event when Space key is pressed', () => {
+      const event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const spy = jest.spyOn(component.router, 'navigate');
+      component.onKeyUpSystemTable(event, { route: 'home' });
+      expect(spy).toHaveBeenCalledWith(['home']);
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should navigate and suppress the event when Enter key is pressed', () => {
+      const event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Enter });
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const spy = jest.spyOn(component.router, 'navigate');
+      component.onKeyUpSystemTable(event, { route: 'home' });
+      expect(spy).toHaveBeenCalledWith(['home']);
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
     });
   });
 
