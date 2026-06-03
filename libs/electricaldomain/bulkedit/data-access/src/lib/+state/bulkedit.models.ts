@@ -21,6 +21,16 @@ export interface BulkEditEntity {
   name: string;
 }
 
+export type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
+
+export type EarthFaultSelectivityRowData = Pick<
+  DisplayableDeviceCombination,
+  'ownerId' | 'ocpd' | 'rcd' | 'ocpdOptions' | 'rcdOptions'
+>;
+
+export type RcdSelectionRowData = Pick<DisplayableDeviceCombination, 'hasRcd'>;
+
+
 export type BulkEditFilterOperation =
   | '='
   | '<>'
@@ -374,7 +384,7 @@ export interface BatchUpdateCablesRequest {
 // Request body for PATCH batchupdate/{projectId}
 export interface BatchUpdateDeviceCombinationRequest {
   devicesToUpdate: DisplayableDeviceCombination[];
-  appliedState: DisplayableDeviceCombination;
+  appliedStates: DisplayableDeviceCombination[];
 }
 
 export interface BatchUpdateDeviceCombinationResult {

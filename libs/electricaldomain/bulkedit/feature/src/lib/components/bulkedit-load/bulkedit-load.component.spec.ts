@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { BulkEditLoadComponent } from './bulkedit-load.component';
-import { BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditFilterProviderService, BulkEditExtraInfoProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 
 describe('BulkEditLoadComponent', () => {
@@ -16,6 +16,7 @@ describe('BulkEditLoadComponent', () => {
   let bulkLoadsLoadedSignal: WritableSignal<boolean>;
   let loadRowOptionsSignal: WritableSignal<Record<string, any>>;
   let filterProviderMock: Pick<BulkEditFilterProviderService, 'filter$' | 'requestFilter' | 'shouldWaitForFilter'>;
+  let extraInfoProviderMock: Pick<BulkEditExtraInfoProviderService, 'requestExtraInfo'>;
   let mockParamMap: { get: jest.Mock };
   let shouldWaitForFilter: boolean;
 
@@ -30,6 +31,8 @@ describe('BulkEditLoadComponent', () => {
     bulkEditFacadeMock.bulkLoadsLoadedSignal = bulkLoadsLoadedSignal as BulkEditFacade['bulkLoadsLoadedSignal'];
     bulkEditFacadeMock.loadRowOptionsSignal = loadRowOptionsSignal as BulkEditFacade['loadRowOptionsSignal'];
     bulkEditFacadeMock.isWaitingForFilterSignal = signal(false);
+    bulkEditFacadeMock.extraColumnsSignal = signal([]);
+    bulkEditFacadeMock.extraColumnsValuesSignal = signal({});
     bulkEditFacadeMock.getBulkLoads = jest.fn();
     bulkEditFacadeMock.getRowLoadOptionsWithCurrentState = jest.fn();
 
@@ -43,6 +46,10 @@ describe('BulkEditLoadComponent', () => {
       },
     };
 
+    extraInfoProviderMock = {
+      requestExtraInfo: jest.fn(),
+    };
+
     mockParamMap = { get: jest.fn().mockReturnValue('proj-1') };
 
     await TestBed.configureTestingModule({
@@ -53,6 +60,7 @@ describe('BulkEditLoadComponent', () => {
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
         { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
+        { provide: BulkEditExtraInfoProviderService, useValue: extraInfoProviderMock },
         {
           provide: ActivatedRoute,
           useValue: { parent: { snapshot: { paramMap: mockParamMap } } },
@@ -184,14 +192,14 @@ describe('BulkEditLoadComponent', () => {
 
     it('should set grid width when initialized', () => {
       // Arrange
-      const expectedWidth = component.gridOptions.columns
+      const expectedWidth = component.gridOptions().columns
         .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
 
       // Act
       createComponent();
 
       // Assert
-      expect(component.gridOptions.width).toBe(expectedWidth);
+      expect(component.gridOptions().width).toBe(expectedWidth);
     });
   });
 

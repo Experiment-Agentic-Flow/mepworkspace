@@ -489,6 +489,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -522,6 +523,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -555,6 +557,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -587,6 +590,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'REV-A ',
         autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -619,6 +623,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: ' -DRAFT',
+        storeFileTextData: undefined,
       });
     });
 
@@ -652,6 +657,40 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'PROJECT_',
         autoRenameSuffix: '_V2',
+        storeFileTextData: undefined,
+      });
+    });
+
+    it('should pass storeFileTextData when provided in options', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        storeFileTextData: true
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        storeFileTextData: true,
       });
     });
 
@@ -685,7 +724,37 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: false,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        storeFileTextData: undefined,
       });
+    });
+  });
+
+  describe('isTextSearchEnabled', () => {
+    it('should return true when TruEst_LC_2DCanvas_TextSearch flag is enabled', () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
+            return signal(true);
+          }
+          return signal(false);
+        }),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.isTextSearchEnabled()).toBe(true);
+    });
+
+    it('should return false when TruEst_LC_2DCanvas_TextSearch flag is disabled', () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation(() => signal(false)),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.isTextSearchEnabled()).toBe(false);
     });
   });
 
@@ -1590,6 +1659,160 @@ describe('DrawingsFacade', () => {
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
       });
+    });
+  });
+
+  describe('searchDrawing', () => {
+    it('should dispatch searchDrawing action and return matches when status is success', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      const matches = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+      store.overrideSelector(drawingsQuery.getTextSearchStatus, 'success' as any);
+      store.overrideSelector(drawingsQuery.getTextSearchMatches, matches);
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchDrawing('drawing-1', 'path/to/drawing.png', 'pipe').subscribe((result) => {
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: '[textSearch] Search Drawing' })
+        );
+        expect(result).toEqual(matches);
+        done();
+      });
+    });
+
+    it('should throw when status is failure', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getTextSearchStatus, 'failure' as any);
+      store.overrideSelector(drawingsQuery.getTextSearchMatches, []);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchDrawing('drawing-1', 'path/to/drawing.png', 'pipe').subscribe({
+        error: (err) => {
+          expect(err.message).toBe('OCR search failed');
+          done();
+        },
+      });
+    });
+  });
+
+  describe('clearTextSearch', () => {
+    it('should dispatch clearTextSearch action', () => {
+      // Arrange
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act
+      subject.clearTextSearch();
+
+      // Assert
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[textSearch] Clear Text Search' })
+      );
+    });
+  });
+
+  describe('countAllDrawings', () => {
+    it('should dispatch countAllDrawings with estimateId and return counts when status is success', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      const counts = [{ drawingId: 'drawing-1', count: 3 }];
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'success' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCounts, counts);
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.countAllDrawings('pipe').subscribe((result) => {
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: '[allDrawingsTextSearch] Count All Drawings', estimateId: 'estimate-id-1', query: 'pipe' })
+        );
+        expect(result).toEqual(counts);
+        done();
+      });
+    });
+
+    it('should throw when count status is failure', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'failure' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCounts, []);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.countAllDrawings('pipe').subscribe({
+        error: (err) => {
+          expect(err.message).toBe('OCR all-drawings count search failed');
+          done();
+        },
+      });
+    });
+  });
+
+  describe('searchAllDrawings', () => {
+    it('should dispatch searchAllDrawings with estimateId and return results when status is success', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      const results = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchStatus, 'success' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchResults, results);
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchAllDrawings('duct').subscribe((result) => {
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ type: '[allDrawingsTextSearch] Search All Drawings', estimateId: 'estimate-id-1', query: 'duct' })
+        );
+        expect(result).toEqual(results);
+        done();
+      });
+    });
+
+    it('should throw when search all drawings status is failure', (done) => {
+      // Arrange
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchStatus, 'failure' as any);
+      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchResults, []);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act & Assert
+      subject.searchAllDrawings('duct').subscribe({
+        error: (err) => {
+          expect(err.message).toBe('OCR all-drawings bounding box search failed');
+          done();
+        },
+      });
+    });
+  });
+
+  describe('clearAllDrawingsTextSearch', () => {
+    it('should dispatch clearAllDrawingsTextSearch action', () => {
+      // Arrange
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+      const subject = TestBed.inject(DrawingsFacade);
+
+      // Act
+      subject.clearAllDrawingsTextSearch();
+
+      // Assert
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        expect.objectContaining({ type: '[allDrawingsTextSearch] Clear All Drawings Text Search' })
+      );
     });
   });
 });
