@@ -25,6 +25,7 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
   searchValue: string = '';
   integratedDistributors: IntegratedDistributor[] = [];
   filters: IntegratedDistributorsFilters | null = null;
+  activeFilters: { id: string, label: string }[] = [];
   integratedDistributorsStats = {
     directConnectEnabled: 0,
     isIntegratedForPricing: 0,
@@ -66,6 +67,11 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
 
     this.stateService.integratedDistributorsFilters$.pipe(takeUntil(this.unsubscribe$)).subscribe(filters => {
       this.filters = filters;
+      this.activeFilters = [];
+
+      if (filters) {
+        this.setActiveFilters();
+      }
     });
 
     this.stateService.isExtractReportFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -88,6 +94,22 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
+  setActiveFilters() {
+    const keys = (Object.keys(this.filters as IntegratedDistributorsFilters) as Array<keyof IntegratedDistributorsFilters>)
+      .filter(key => key !== 'generalCompanyFilter' && this.filters![key] !== null);
+
+    keys.sort((a, b) => {
+      const labelA = this.translocoService.translate(`${this.translationBaseSelector}.grid.${a}`);
+      const labelB = this.translocoService.translate(`${this.translationBaseSelector}.grid.${b}`);
+      return labelA.localeCompare(labelB);
+    });
+
+    keys.forEach(key => {
+      var activeFilter = { id: key, label: this.translocoService.translate(`${this.translationBaseSelector}.grid.${key}`) };
+      this.activeFilters.push(activeFilter);
+    });
+  }
+
   searchChanged(event: any) {
     this.searchSubject$.next(event.target.value);
   }
@@ -98,5 +120,15 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
 
   onFiltersClick() {
     this.openFilterPanelEvent.emit();
+  }
+
+  onRemoveFilterClick(filterId: string) {
+    this.filters = { ...this.filters, [filterId]: null } as IntegratedDistributorsFilters;
+    this.stateService.filterIntegratedDistributors(this.filters);
+  }
+
+  onClearAllFiltersClick() {
+    this.filters = { ...new IntegratedDistributorsFilters(), generalCompanyFilter: this.filters?.generalCompanyFilter ?? null };
+    this.stateService.filterIntegratedDistributors(this.filters);
   }
 };

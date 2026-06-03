@@ -30,11 +30,21 @@
               <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
           </modus-wc-text-input>
 
-          <modus-wc-button id="filters" aria-label="Filters" size="sm" class="filter-button" color="tertiary" variant="outlined" (click)="onFiltersClick()">
+          <modus-wc-button id="filters" aria-label="Filters" size="sm" class="filter-item" color="tertiary" variant="outlined" (click)="onFiltersClick()">
             <modus-wc-icon decorative="" name="filter" size="xs" variant="solid"></modus-wc-icon>
             {{ t('filterBtn') }}
             <modus-wc-icon decorative="" name="toggle_right_panel" size="xs"></modus-wc-icon>
           </modus-wc-button>
+
+          @if (activeFilters.length > 0) {
+            @for (filter of activeFilters; track filter; let index = $index) {
+              <modus-wc-chip [aria-label]="filter.label" [label]="filter.label" class="filter-item" shape="rectangle" show-remove="true" size="md" variant="filled" (chipRemove)="onRemoveFilterClick(filter.id)"></modus-wc-chip>
+            }
+            <modus-wc-button id="clearAll" aria-label="Clear All" size="sm" class="filter-item" color="tertiary" variant="outlined" (click)="onClearAllFiltersClick()">
+              <modus-wc-icon decorative="" name="delete" size="xs" variant="outlined"></modus-wc-icon>
+              {{ t('clearAllBtn') }}
+            </modus-wc-button>
+          }
         </div>
       </modus-wc-card>
 
