@@ -21,14 +21,12 @@
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
         "loadingState": "Schutzgeräte werden geladen...",
         "columns": {
-            "ownerName": "Eigentümername",
-            "protectedComponentName": "Name der geschützten Komponente",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD",
-      "ocpdEarthFaultSelectivity": "OCPD Erdschluss-Selektivität",
-      "rcdEarthFaultSelectivity": "RCD Erdschluss-Selektivität",
-      "afddEarthFaultSelectivity": "AFDD Erdschluss-Selektivität"
+          "ownerName": "Eigentümername",
+          "protectedComponentName": "Name der geschützten Komponente",
+          "ocpd": "OCPD",
+          "rcd": "RCD",
+          "afdd": "AFDD",
+          "earthFaultSelectivity": "Erdschluss-Selektivität"
         }
     },
     "cable": {
