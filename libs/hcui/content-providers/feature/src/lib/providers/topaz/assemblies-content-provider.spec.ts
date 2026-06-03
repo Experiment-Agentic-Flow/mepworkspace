@@ -103,13 +103,11 @@ describe('AssembliesContentProvider', () => {
           ],
         };
 
-        searchService.getAssemblyDetails = jasmine
-          .createSpy('getAssemblyDetails')
-          .and.returnValue(of(lenghtCountAssemblyDetails));
+        searchService.getAssemblyDetails = jest.fn(() => of(lenghtCountAssemblyDetails));
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail).toEqual(
-            jasmine.objectContaining({
+            expect.objectContaining({
               assemblyType: testCase.assemblyType,
               assemblyCategory: AssemblyCategory.Assembly,
               itemId: lenghtCountAssemblyDetails.assemblyId,
@@ -117,7 +115,7 @@ describe('AssembliesContentProvider', () => {
               itemDescription: lenghtCountAssemblyDetails.name,
               measureType: testCase.expectedAssemblyMeasureType,
               children: [
-                jasmine.objectContaining({
+                expect.objectContaining({
                   itemDescription: 'Test1',
                   itemId: '99',
                   measureType: testCase.expectedChildrenMeasureType,
@@ -145,11 +143,11 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
+      searchService.getAssemblyDetails = jest.fn(() => of(assemblyDetails));
 
       subject.getContentDetails('42336').subscribe((assemblyDetail) => {
         expect(assemblyDetail).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             itemId: assemblyDetails.assemblyId,
             catalog: Catalog.Assemblies,
             itemDescription: assemblyDetails.name,
@@ -164,7 +162,7 @@ describe('AssembliesContentProvider', () => {
     it('should map the details of the selected assembly', (done) => {
       const subject = TestBed.inject(AssembliesContentProvider);
       const searchService = TestBed.inject(AssemblySearchService);
-      searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
+      searchService.getAssemblyDetails = jest.fn(() =>
         of({
           assemblyId: '42336',
           name: '100A 480V SERVICE',
@@ -179,7 +177,7 @@ describe('AssembliesContentProvider', () => {
 
       subject.getContentDetails('42336').subscribe((assemblyDetail) => {
         expect(assemblyDetail).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             itemId: '42336',
             catalog: Catalog.Assemblies,
             itemDescription: '100A 480V SERVICE',
@@ -206,18 +204,19 @@ describe('AssembliesContentProvider', () => {
             ],
           };
 
-          spyOn(assemblySearchService, 'getAssemblyDetails')
-            .withArgs('42336')
-            .and.returnValue(new BehaviorSubject(assemblyDetails).asObservable());
+          jest
+            .spyOn(assemblySearchService, 'getAssemblyDetails')
+            .mockReturnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([
-                jasmine.objectContaining({
+              expect.arrayContaining([
+                expect.objectContaining({
                   size: 'No Size',
                 }),
               ])
             );
+            expect(assemblySearchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
             done();
           });
         });
@@ -235,18 +234,19 @@ describe('AssembliesContentProvider', () => {
             ],
           };
 
-          spyOn(assemblySearchService, 'getAssemblyDetails')
-            .withArgs('42336')
-            .and.returnValue(new BehaviorSubject(assemblyDetails).asObservable());
+          jest
+            .spyOn(assemblySearchService, 'getAssemblyDetails')
+            .mockReturnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([
-                jasmine.objectContaining({
+              expect.arrayContaining([
+                expect.objectContaining({
                   size: '16mm',
                 }),
               ])
             );
+            expect(assemblySearchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
             done();
           });
         });
@@ -280,11 +280,11 @@ describe('AssembliesContentProvider', () => {
             components: [testCase.component],
             assemblyType: testCase.assemblyType,
           };
-          spyOn(assemblySearchService, 'getAssemblyDetails').and.returnValue(of(assemblyDetail));
+          jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetail));
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)])
+              expect.arrayContaining([expect.objectContaining(testCase.expected)])
             );
             done();
           });
@@ -324,11 +324,11 @@ describe('AssembliesContentProvider', () => {
             components: [<any>{ ...testCase.component }],
             assemblyType: testCase.assemblyType,
           };
-          spyOn(assemblySearchService, 'getAssemblyDetails').and.returnValue(of(assemblyDetail));
+          jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetail));
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)])
+              expect.arrayContaining([expect.objectContaining(testCase.expected)])
             );
             done();
           });
@@ -387,11 +387,11 @@ describe('AssembliesContentProvider', () => {
             },
           ],
         };
-        spyOn(assemblySearchService, 'getAssemblyDetails').and.returnValue(of(lenghtCountAssemblyDetails));
+        jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(lenghtCountAssemblyDetails));
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail).toEqual(
-            jasmine.objectContaining({
+            expect.objectContaining({
               assemblyType: testCase.expectedAssemblyType,
               measureType: testCase.expectedMeasureType,
               assemblyCategory: AssemblyCategory.Assembly,
@@ -430,13 +430,13 @@ describe('AssembliesContentProvider', () => {
             },
           ],
         };
-        spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
         laborUnits$.next(testCase.laborUnits);
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
-            jasmine.arrayContaining([
-              jasmine.objectContaining({
+            expect.arrayContaining([
+              expect.objectContaining({
                 laborHours: testCase.expectedLaborHours,
               }),
             ])
@@ -458,13 +458,13 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+      jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
       laborUnits$.next(LaborUnits.TrimbleLabor);
 
       subject.getContentDetails('42336').subscribe((assemblyDetail) => {
         expect(assemblyDetail.children).toEqual(
-          jasmine.arrayContaining([
-            jasmine.objectContaining({
+          expect.arrayContaining([
+            expect.objectContaining({
               laborHours: 4,
             }),
           ])
@@ -497,12 +497,13 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+      jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
 
       subject.getContentDetails('42336').subscribe((assemblyDetail) => {
         assemblyDetail.children.forEach((child) => {
           expect(child.catalog).toBe(Catalog.TopazComponent);
         });
+        expect(assemblySearchService.getAssemblyDetails).toHaveBeenCalledWith('42336');
         done();
       });
     });
@@ -527,15 +528,15 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('12345').and.returnValue(of(assemblyDetails));
+      jest.spyOn(assemblySearchService, 'getAssemblyDetails').mockReturnValue(of(assemblyDetails));
 
       subject.getContentDetails('12345').subscribe((assemblyDetail) => {
         expect(assemblyDetail.children).toEqual(
-          jasmine.arrayContaining([
-            jasmine.objectContaining({
+          expect.arrayContaining([
+            expect.objectContaining({
               itemId: '100',
               itemDescription: 'Component with UPC and TSI',
-              itemProps: jasmine.objectContaining({
+              itemProps: expect.objectContaining({
                 upc: '123456789012',
                 tsi: 'TSI-12345',
               }),
@@ -603,13 +604,11 @@ describe('AssembliesContentProvider', () => {
           ],
         };
 
-        spyOn(searchService, 'getAssemblySeededDetails')
-          .withArgs('42336')
-          .and.returnValue(of(lenghtCountAssemblyDetails));
+        jest.spyOn(searchService, 'getAssemblySeededDetails').mockReturnValue(of(lenghtCountAssemblyDetails));
 
         subject.getAssemblySeededDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail).toEqual(
-            jasmine.objectContaining({
+            expect.objectContaining({
               assemblyType: testCase.assemblyType,
               assemblyCategory: AssemblyCategory.Assembly,
               itemId: lenghtCountAssemblyDetails.assemblyId,
@@ -617,7 +616,7 @@ describe('AssembliesContentProvider', () => {
               itemDescription: lenghtCountAssemblyDetails.name,
               measureType: testCase.expectedAssemblyMeasureType,
               children: [
-                jasmine.objectContaining({
+                expect.objectContaining({
                   itemDescription: 'Test1',
                   itemId: '99',
                   measureType: testCase.expectedChildrenMeasureType,
@@ -626,6 +625,7 @@ describe('AssembliesContentProvider', () => {
               ],
             })
           );
+          expect(searchService.getAssemblySeededDetails).toHaveBeenCalledWith('42336');
           done();
         });
       });

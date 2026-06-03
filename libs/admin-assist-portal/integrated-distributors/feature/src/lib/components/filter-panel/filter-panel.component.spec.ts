@@ -112,8 +112,8 @@ describe('FilterPanelComponent', () => {
   describe('setupFilterOptions', () => {
     it('should correctly populate and sort filterOptions in setupFilterOptions', () => {
       translocoServiceStub.translate = jest.fn((key: string) => {
-        if (key.includes('companyId')) return 'ID';
-        if (key.includes('companyName')) return 'Alpha Name';
+        if (key.includes('companyName')) return 'Company Name';
+        if (key.includes('companyId')) return 'Company ID';
         return key;
       }) as any;
 
@@ -122,8 +122,8 @@ describe('FilterPanelComponent', () => {
       const hasGeneralFilter = component.filterOptions.some(opt => opt.id === 'generalCompanyFilter');
       expect(hasGeneralFilter).toBe(false);
       expect(component.filterOptions.length).toBeGreaterThan(0);
-      expect(component.filterOptions[0].label).toBe('Alpha Name');
-      expect(component.filterOptions[1].label).toBe('ID');
+      expect(component.filterOptions[0].label).toBe('Company ID');
+      expect(component.filterOptions[1].label).toBe('Company Name');
     });
   });
 
@@ -153,6 +153,26 @@ describe('FilterPanelComponent', () => {
 
       expect(addFilterSpy).toHaveBeenCalled();
       expect(component.activeFilters.length).toBe(1);
+    });
+
+    it('should sort the filters', () => {
+      const addFilterSpy = jest.spyOn(component, 'addFilter');
+      component.filters = {
+        companyName: 'Test Company',
+        companyId: 123,
+      } as any;
+      translocoServiceStub.translate = jest.fn((key: string) => {
+        if (key.includes('companyId')) return 'Company ID';
+        if (key.includes('companyName')) return 'Company Name';
+        return key;
+      }) as any;
+
+      component.setFilters();
+
+      expect(addFilterSpy).toHaveBeenCalledTimes(0);
+      expect(component.activeFilters.at(0).get('id')?.value).toBe('companyId');
+      expect(component.activeFilters.at(1).get('id')?.value).toBe('companyName');
+      expect(component.activeFilters.length).toBe(2);
     });
 
     it('should transform date filters correctly including time options validation', () => {

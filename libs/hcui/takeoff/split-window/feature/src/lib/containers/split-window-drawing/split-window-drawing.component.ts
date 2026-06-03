@@ -52,7 +52,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly mepDialogService = inject(MepDialogService);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
-  private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
@@ -105,7 +104,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       this.isSpinnerVisible = false;
     });
 
-    this.stateService.selectedDrawing$
+    this.drawingsApi.selectedDrawing$
       .pipe(takeUntilDestroyed(), withLatestFrom(this.sharedGraphicalTakeoffApi.multiPageRunInfo$))
       .subscribe(([selectedDrawing, multiPageRunInfo]) => {
         this.activeDrawing = selectedDrawing;
@@ -169,7 +168,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   }
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])
+    combineLatest([this.estimatesApi.selectedEstimateId$, this.authenticateApi.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.selectedEstimateId = selectedEstimateId;

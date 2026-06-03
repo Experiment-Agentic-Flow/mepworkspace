@@ -231,7 +231,7 @@ describe('GraphicalTakeoffComponent', () => {
         return signal(false);
       },
       toggleSearchText: jest.fn(),
-      clearOcrSearchHighlights: jest.fn(),
+      clearTextSearchHighlights: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -2253,11 +2253,11 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
         expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
       });
 
-      it('should not call clearOcrSearchHighlights or toggleSearchText when search is not visible on split', () => {
+      it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible on split', () => {
         sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
         const mockWindow = { stateOptions: {} };
         jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
@@ -2269,7 +2269,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
         expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });
