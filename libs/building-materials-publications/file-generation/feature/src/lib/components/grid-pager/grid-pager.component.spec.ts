@@ -258,6 +258,7 @@ describe('GridPagerComponent', () => {
   describe('grid input', () => {
     let mockGridInstance: {
       pageIndex: jest.Mock;
+      totalCount: jest.Mock;
       on: jest.Mock;
       off: jest.Mock;
     };
@@ -268,35 +269,43 @@ describe('GridPagerComponent', () => {
       return registeredCall![1] as (e: { fullName: string }) => void;
     };
 
+    const getContentReadyHandler = (): (() => void) => {
+      const registeredCall = mockGridInstance.on.mock.calls.find(([event]) => event === 'contentReady');
+      return registeredCall![1] as () => void;
+    };
+
     beforeEach(() => {
       jest.resetAllMocks();
       mockGridInstance = {
         pageIndex: jest.fn(),
+        totalCount: jest.fn().mockReturnValue(0),
         on: jest.fn(),
         off: jest.fn(),
       };
       mockGrid = { instance: mockGridInstance } as unknown as { instance: typeof mockGridInstance };
     });
 
-    it('should subscribe to optionChanged when grid is provided', () => {
+    it('should subscribe to optionChanged and contentReady when grid is provided', () => {
       createComponent();
 
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
 
       expect(mockGridInstance.on).toHaveBeenCalledWith('optionChanged', expect.any(Function));
+      expect(mockGridInstance.on).toHaveBeenCalledWith('contentReady', expect.any(Function));
     });
 
     it('should unsubscribe from previous grid when grid changes', () => {
       createComponent();
       fixture.componentRef.setInput('grid', mockGrid);
       fixture.detectChanges();
-      const secondGridInstance = { pageIndex: jest.fn(), on: jest.fn(), off: jest.fn() };
+      const secondGridInstance = { pageIndex: jest.fn(), totalCount: jest.fn().mockReturnValue(0), on: jest.fn(), off: jest.fn() };
 
       fixture.componentRef.setInput('grid', { instance: secondGridInstance });
       fixture.detectChanges();
 
       expect(mockGridInstance.off).toHaveBeenCalledWith('optionChanged', expect.any(Function));
+      expect(mockGridInstance.off).toHaveBeenCalledWith('contentReady', expect.any(Function));
     });
 
     it('should unsubscribe when grid is set to null', () => {
@@ -308,6 +317,7 @@ describe('GridPagerComponent', () => {
       fixture.detectChanges();
 
       expect(mockGridInstance.off).toHaveBeenCalledWith('optionChanged', expect.any(Function));
+      expect(mockGridInstance.off).toHaveBeenCalledWith('contentReady', expect.any(Function));
     });
 
     it('should restore pageIndex when sort column option changes', () => {
@@ -371,6 +381,46 @@ describe('GridPagerComponent', () => {
 
       expect(mockGridInstance.pageIndex).toHaveBeenCalledTimes(1);
       expect(mockGridInstance.pageIndex).not.toHaveBeenCalledWith(1);
+    });
+
+    it('should use filteredCount from contentReady for totalCount', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      mockGridInstance.totalCount.mockReturnValue(5);
+
+      getContentReadyHandler()();
+
+      expect((component as any).totalCount()).toBe(5);
+    });
+
+    it('should clamp currentPage to last filtered page when filter reduces total pages', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      (component as any).currentPage.set(4);
+      mockGridInstance.totalCount.mockReturnValue(5); // only 5 items after filter, fits on page 1
+
+      getContentReadyHandler()();
+
+      expect((component as any).currentPage()).toBe(1);
+    });
+
+    it('should reset filteredCount to null when grid is removed', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 50 }, (_, i) => i));
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      mockGridInstance.totalCount.mockReturnValue(5);
+      getContentReadyHandler()();
+
+      fixture.componentRef.setInput('grid', null);
+      fixture.detectChanges();
+
+      expect((component as any).filteredCount()).toBeNull();
+      expect((component as any).totalCount()).toBe(50);
     });
   });
 });
