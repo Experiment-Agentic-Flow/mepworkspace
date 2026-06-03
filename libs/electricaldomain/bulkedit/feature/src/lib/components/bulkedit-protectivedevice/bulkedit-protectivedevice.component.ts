@@ -188,8 +188,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         cssClass: 'narrow-column-header',
         allowEditing: true,
         allowFiltering: true,
-        // TODO Will be implement in ELCAP-573
-        //disable: this.shouldShowEarthFaultSelectivityColumn(),
+        disable: false,
         width: 100,
         minWidth: 80,
         lookup: {
@@ -313,17 +312,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const targetRows = this.navigationService.bulkEditTargetRows;
       const deviceField = getDeviceUITypeName(this.navigationService.deviceType);
 
-      const selectedDevice : DisplayableDeviceCombination = {
-        ocpd : deviceField === OCPD ? this.buildSelectedDevice() : null,
-        rcd : deviceField === RCD ? this.buildSelectedDevice() : null,
-        afdd : deviceField === AFDD ? this.buildSelectedDevice() : null,
-        hasRcd : this.navigationService.hasRcd,
-        hasAfdd : this.navigationService.hasAfdd,
-        ocpdOptions: this.navigationService.ocpdOptions,
-        rcdOptions: this.navigationService.rcdOptions,
-        afddOptions: this.navigationService.afddOptions
-      };
-
       // Collect the pre-edit DisplayableDeviceCombination for each target row
       const devices = this.bulkProtectiveDevicesSignal().filter(d => targetRows.some(row => row.ownerId === d.ownerId && row.locationId === d.locationId));
 
@@ -350,6 +338,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       };
     }
   }
+
   ngOnInit(): void {
     const projectId = this.projectId;
     if (projectId && this.navigationService.shouldLoadFresh() && !this.filterProvider.shouldWaitForFilter) {
@@ -489,24 +478,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const currentRow = event.row?.data as DisplayableDeviceCombination | undefined;
-    const earthFaultSelectivityOptions = this.getEarthFaultSelectivityOptions(event.dataField, currentRow);
-    if (earthFaultSelectivityOptions) {
-      const isDisabled = earthFaultSelectivityOptions.available === false;
-      const tooltip = isDisabled ? earthFaultSelectivityOptions.notAvailableReason : undefined;
-
-      event.editorOptions = {
-        ...event.editorOptions,
-        disabled: isDisabled,
-        hint: tooltip,
-        elementAttr: {
-          ...(event.editorOptions?.elementAttr ?? {}),
-          title: tooltip ?? '',
-        },
-      };
-      return;
-    }
-
     const ownerId = event.row?.data?.ownerId?.toString() as string | undefined;
     if (!ownerId) {
       return;
@@ -548,7 +519,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     if (event.dataField === 'earthFaultSelectivity') {
       event.editorOptions = {
         ...event.editorOptions,
-        disabled: !this.isEarthFaultSelectivityEditable(event.row?.data, protectiveDeviceOptions),
+        disabled: !this.isEarthFaultSelectivityEditable(event.row?.data),
       };
     }
   }
@@ -558,12 +529,30 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const cellElement = event.cellElement as HTMLElement;
+
+    if (event.column?.dataField === 'earthFaultSelectivity') {
+      const isEditable = this.isEarthFaultSelectivityEditable(
+        event.data as EarthFaultSelectivityRowData | undefined,
+      );
+
+      cellElement.classList.toggle('readonly-column', !isEditable);
+      cellElement.classList.remove('disabled-cell');
+
+      if (!isEditable) {
+        cellElement.removeAttribute('title');
+        cellElement.setAttribute('aria-disabled', 'true');
+        return;
+      }
+
+      cellElement.removeAttribute('aria-disabled');
+    }
+
     const options = this.getEarthFaultSelectivityOptions(
       event.column?.dataField,
       event.data as DisplayableDeviceCombination | undefined,
     );
 
-    const cellElement = event.cellElement as HTMLElement;
     if (!options || options.available !== false) {
       cellElement.classList.remove('disabled-cell');
       cellElement.removeAttribute('title');
@@ -577,6 +566,14 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   private onEditingStart(event: EditingStartEvent): void {
+    if (
+      event.column?.dataField === 'earthFaultSelectivity' &&
+      !this.isEarthFaultSelectivityEditable(event.data as EarthFaultSelectivityRowData | undefined)
+    ) {
+      event.cancel = true;
+      return;
+    }
+
     const options = this.getEarthFaultSelectivityOptions(
       event.column?.dataField,
       event.data as DisplayableDeviceCombination | undefined,
@@ -893,18 +890,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private isEarthFaultSelectivityEditable(
     rowData: EarthFaultSelectivityRowData | null | undefined,
-    protectiveDeviceOptions: DeviceCombinationOptions,
   ): boolean {
-    const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
-    if (!deviceField) {
-      return false;
-    }
-
-    if (deviceField === 'ocpd') {
-      return Boolean(protectiveDeviceOptions.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available);
-    }
-
-    return Boolean(protectiveDeviceOptions.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
+    return this.getEarthFaultSelectivityDeviceField(rowData) !== null;
   }
 
   private isRcdSelectionDisabled(rowData: RcdSelectionRowData | null | undefined): boolean {
