@@ -6,6 +6,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { DistributorIntegrationsComponent } from './containers/distributor-integrations.component';
+import { AdminAssistPortalDistributorIntegrationsDataAccessModule } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
   {
@@ -20,6 +21,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     TranslocoModule,
     TranslocoLocaleModule,
     AdminAssistPortalSharedFeatureModule,
+    AdminAssistPortalDistributorIntegrationsDataAccessModule,
     RouterModule.forChild(distributorIntegrationsFeatureRoutes)
   ],
   declarations: [DistributorIntegrationsComponent],
