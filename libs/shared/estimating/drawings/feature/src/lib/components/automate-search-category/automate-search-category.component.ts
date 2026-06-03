@@ -252,7 +252,9 @@ export class AutomateSearchCategoryComponent {
     if (!this.schedulesApi.schedulesLoaded()) {
       this.loadSchedulesInProgress = true;
       const estimateId = this.estimatesApi.selectedEstimateId();
-      const listCategories = ['Estimating:Schedules'];
+      const listCategories = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()
+        ? [['Estimating:Schedules'], ['Estimating:Designations']]
+        : [['Estimating:Schedules']];
       this.schedulesApi.loadSchedules(estimateId, listCategories);
     }
   }

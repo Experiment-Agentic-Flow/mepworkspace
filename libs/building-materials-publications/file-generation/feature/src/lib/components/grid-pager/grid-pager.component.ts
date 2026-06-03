@@ -6,6 +6,7 @@ import {
   effect,
   input,
   linkedSignal,
+  signal,
 } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
@@ -21,10 +22,13 @@ export class GridPagerComponent<T = unknown> {
   readonly pageSizeOptions = input<number[]>([10, 25, 50, 100]);
   readonly grid = input<DxDataGridComponent | null>(null);
 
-  readonly currentPage = linkedSignal<T[], number>({
-    source: this.items,
-    computation: (items, previous) => {
-      const totalPages = Math.ceil(items.length / this.pageSize()) || 1;
+  private readonly filteredCount = signal<number | null>(null);
+
+  readonly currentPage = linkedSignal<{ items: T[]; filteredCount: number | null }, number>({
+    source: () => ({ items: this.items(), filteredCount: this.filteredCount() }),
+    computation: ({ items, filteredCount }, previous) => {
+      const count = filteredCount ?? items.length;
+      const totalPages = Math.ceil(count / this.pageSize()) || 1;
       return Math.min(previous?.value ?? 1, totalPages);
     },
   });
@@ -37,7 +41,7 @@ export class GridPagerComponent<T = unknown> {
     },
   });
 
-  protected readonly totalCount = computed(() => this.items().length);
+  protected readonly totalCount = computed(() => this.filteredCount() ?? this.items().length);
   protected readonly totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()) || 1);
 
   protected readonly startRecord = computed(() =>
@@ -54,6 +58,7 @@ export class GridPagerComponent<T = unknown> {
     effect((onCleanup) => {
       const gridInstance = this.grid()?.instance;
       if (!gridInstance) {
+        this.filteredCount.set(null);
         return;
       }
 
@@ -69,8 +74,16 @@ export class GridPagerComponent<T = unknown> {
         }
       };
 
+      const onContentReady = () => {
+        this.filteredCount.set(gridInstance.totalCount());
+      };
+
       gridInstance.on('optionChanged', onOptionChanged);
-      onCleanup(() => gridInstance.off('optionChanged', onOptionChanged));
+      gridInstance.on('contentReady', onContentReady);
+      onCleanup(() => {
+        gridInstance.off('optionChanged', onOptionChanged);
+        gridInstance.off('contentReady', onContentReady);
+      });
     });
   }
 
