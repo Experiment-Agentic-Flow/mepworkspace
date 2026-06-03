@@ -35,4 +35,12 @@ export class PublishContentListManagementEventsEffects {
         return ContentListManagementEvents.listsLoadedFailure();
       })
     ));
+
+  listDeletedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.listDeletedSuccess),
+      map((action) => {
+        return ContentListManagementEvents.listDeletedSuccess({ listId: action.listId });
+      })
+    ));
 }

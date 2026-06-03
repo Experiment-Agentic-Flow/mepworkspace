@@ -76,7 +76,9 @@ export class BulkEditFacade {
 
   waitForFilterCompleted() { this.store.dispatch(BulkEditActions.waitForFilterCompleted()); }
 
-  waitForExtraInfo() { this.store.dispatch(BulkEditActions.waitForExtraInfo()); }
+  waitForExtraInfo(discriminator: string) { 
+    this.store.dispatch(BulkEditActions.waitForExtraInfo({ discriminator })); 
+  }
 
   waitForExtraInfoCompleted() { this.store.dispatch(BulkEditActions.waitForExtraInfoCompleted()); }
 
@@ -126,8 +128,8 @@ export class BulkEditFacade {
   batchUpdateProtectiveDevices(
     projectId: string,
     devices: DisplayableDeviceCombination[],
-    toBeAppliedState: DisplayableDeviceCombination): void {
-      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedState }));
+    toBeAppliedStates: DisplayableDeviceCombination[]): void {
+      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedStates }));
   }
   
   batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {

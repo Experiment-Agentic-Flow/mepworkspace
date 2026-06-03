@@ -2145,16 +2145,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('replace audit trail item button', () => {
     [
-      { tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`, selectedRowsData: [] },
+      { tooltip: `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`, selectedRowsData: [] },
       {
-        tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`,
+        tooltip: `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`,
         selectedRowsData: [
           { id: '1', isAssembly: false },
           { id: '2', catalog: Catalog.Custom },
         ],
       },
       {
-        tooltip: `${featureScopeName}.disabledReplaceAssemblyTooltip`,
+        tooltip: `${featureScopeName}.enabledReplaceAssemblyButtonTooltip`,
         selectedRowsData: [{ id: '1', isAssembly: true }],
       },
       {
@@ -2215,7 +2215,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       {
         selectedRowsData: [{ id: '1', isAssembly: true }],
-        disabled: true,
+        disabled: false,
       },
       {
         selectedRowsData: [{ id: '1', catalog: Catalog.TopazComponent }],
