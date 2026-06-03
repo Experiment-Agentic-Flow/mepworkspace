@@ -3,7 +3,7 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-commo
 import { TranslocoService } from "@jsverse/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
+import { DefaultTwineViews } from "./DefaultTwineViews";
 import { UserAppSettingManager} from '@hcworkspace/ecui/ui-common';
 import { UserDataModelValue, UserAppSettingsViews } from "@hcworkspace/ecui/ui-common-model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";

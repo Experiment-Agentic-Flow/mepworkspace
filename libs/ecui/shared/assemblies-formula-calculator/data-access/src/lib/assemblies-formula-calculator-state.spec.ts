@@ -4,55 +4,60 @@ import { AssembliesFormulaCalculatorStatus } from '@hcworkspace/ecui/shared/asse
 import { AssembliesFormulaCalculatorState } from './assemblies-formula-calculator-state';
 
 describe('AssembliesFormulaCalculatorState', () => {
-  const createState = () => {
+  let state: InstanceType<typeof AssembliesFormulaCalculatorState>;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [AssembliesFormulaCalculatorState],
     });
+    state = TestBed.inject(AssembliesFormulaCalculatorState);
+  });
 
-    return TestBed.inject(AssembliesFormulaCalculatorState);
+  const createFormulaWithVariables = (
+    ...variables: Array<{ name: string; order: number; unit?: string; drawingId?: string; annotationId?: string }>
+  ) => {
+    const formula = new Formula();
+    formula.id = 'test-formula';
+    formula.name = 'Test Formula';
+    formula.unit = 'FT';
+    formula.variables = variables as any;
+    formula.formulaMetaData = undefined as any;
+    return formula;
   };
 
-  describe('status', () => {
-    it('should initialize with default status None', () => {
-      const state = createState();
+  describe('initial state', () => {
+    it('should have default status as None when instantiated', () => {
       expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
-  });
 
-  describe('variablesList', () => {
-    it('should initialize with empty variablesList', () => {
-      const state = createState();
+    it('should have empty variablesList when instantiated', () => {
       expect(state.variablesList()).toEqual([]);
     });
-  });
 
-  describe('valuesList', () => {
-    it('should initialize with empty valuesList', () => {
-      const state = createState();
+    it('should have empty valuesList when instantiated', () => {
       expect(state.valuesList()).toEqual([]);
     });
-  });
 
-  describe('warningMessage', () => {
-    it('should initialize with empty error and warning messages', () => {
-      const state = createState();
+    it('should have empty error and warning messages when instantiated', () => {
       expect(state.errorMessage()).toBe('');
       expect(state.warningMessage()).toBe('');
     });
   });
 
   describe('formulaLoaded', () => {
-    it('should set formulaResult with correct values from formula', () => {
-      const state = createState();
-
+    it('should set formulaResult with correct values when formula is loaded', () => {
+      // Arrange
       const formula = new Formula();
       formula.id = 'test-id';
       formula.name = 'Test Formula';
       formula.unit = 'FT';
 
+      // Act
       state.formulaLoaded(formula);
 
+      // Assert
       const result = state.formulaResult();
       expect(result.id).toBe('test-id');
       expect(result.name).toBe('Test Formula');
@@ -60,46 +65,48 @@ describe('AssembliesFormulaCalculatorState', () => {
       expect(result.unit).toBe('FT');
     });
 
-    it('should clear error and warning messages', () => {
-      const state = createState();
+    it('should clear error and warning messages when formula is loaded', () => {
+      // Arrange
       state.setMessages('error', 'warning');
-
       const formula = new Formula();
       formula.id = 'test-id';
       formula.name = 'Test';
       formula.unit = 'EA';
 
+      // Act
       state.formulaLoaded(formula);
 
+      // Assert
       expect(state.errorMessage()).toBe('');
       expect(state.warningMessage()).toBe('');
     });
 
-    it('should reset status to None', () => {
-      const state = createState();
-
+    it('should reset status to None when formula is loaded after a non-None status', () => {
+      // Arrange
       state.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
-
       const formula = new Formula();
       formula.id = 'test-id';
       formula.name = 'Test';
       formula.unit = 'EA';
 
+      // Act
       state.formulaLoaded(formula);
 
+      // Assert
       expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
 
-    it('should handle formula with empty values', () => {
-      const state = createState();
-
+    it('should set formulaResult with empty strings and reset status when formula has empty field values', () => {
+      // Arrange
       const formula = new Formula();
       formula.id = '';
       formula.name = '';
       formula.unit = '';
 
+      // Act
       state.formulaLoaded(formula);
 
+      // Assert
       const result = state.formulaResult();
       expect(result.id).toBe('');
       expect(result.name).toBe('');
@@ -108,103 +115,81 @@ describe('AssembliesFormulaCalculatorState', () => {
       expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
 
-    it('should sort variables by order', () => {
-      const state = createState();
-
+    it('should sort variablesList ascending by order when formula is loaded', () => {
+      // Arrange
       const formula = new Formula();
-      const variableA = { name: 'A', order: 2 } as any;
-      const variableB = { name: 'B', order: 1 } as any;
-      formula.variables = [variableA, variableB];
+      formula.variables = [{ name: 'A', order: 2 }, { name: 'B', order: 1 }] as any;
       formula.formulaMetaData = undefined as any;
 
+      // Act
       state.formulaLoaded(formula);
 
+      // Assert
       const variables = state.variablesList();
       expect(variables.length).toBe(2);
       expect(variables[0].name).toBe('B');
       expect(variables[1].name).toBe('A');
+      const values = state.valuesList();
+      expect(values.length).toBe(2);
+      expect(values[0].name).toBe('B');
+      expect(values[1].name).toBe('A');
     });
 
-    it('should filter variables when metadata lists variablesUsed', () => {
-      const state = createState();
-
+    it('should filter variablesList to only variablesUsed when formulaMetaData specifies them', () => {
+      // Arrange
       const formula = new Formula();
-      const variableA = { name: 'A', order: 1 } as any;
-      const variableB = { name: 'B', order: 2 } as any;
-      formula.variables = [variableA, variableB];
+      formula.variables = [{ name: 'A', order: 1 }, { name: 'B', order: 2 }] as any;
       formula.formulaMetaData.variablesUsed = ['B'];
 
+      // Act
       state.formulaLoaded(formula);
 
+      // Assert
       const variables = state.variablesList();
       expect(variables.length).toBe(1);
       expect(variables[0].name).toBe('B');
+      const values = state.valuesList();
+      expect(values.length).toBe(1);
+      expect(values[0].name).toBe('B');
     });
   });
 
   describe('updateValueChange', () => {
-    it('should update value and valueName for the specified variable', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN', drawingId: 'drawing1', annotationId: 'annotation1' } as any;
-      formula.variables = [variableA];
-      formula.formulaMetaData = undefined as any;
-
+    it('should update value, valueName, and preserve other fields when variable name matches', () => {
+      // Arrange
+      const formula = createFormulaWithVariables(
+        { name: 'A', order: 1, unit: 'IN', drawingId: 'drawing1', annotationId: 'annotation1' },
+      );
       state.formulaLoaded(formula);
 
+      // Act
       state.updateValueChange('A', 50, 'Updated Value Name');
 
+      // Assert
       const values = state.valuesList();
       expect(values.length).toBe(1);
       expect(values[0].name).toBe('A');
       expect(values[0].value).toBe(50);
       expect(values[0].valueName).toBe('Updated Value Name');
-    });
-
-    it('should preserve unit from original value', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
-      formula.variables = [variableA];
-      formula.formulaMetaData = undefined as any;
-
-      state.formulaLoaded(formula);
-
-      state.updateValueChange('A', 75, 'New Name');
-
-      const values = state.valuesList();
       expect(values[0].unit).toBe('IN');
+      expect(values[0].drawingId).toBeUndefined();
+      expect(values[0].annotationId).toBeUndefined();
     });
 
-    it('should not modify other values in the list', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
-      const variableB = { name: 'B', order: 2, unit: 'FT' } as any;
-      const variableC = { name: 'C', order: 3, unit: 'M' } as any;
-      formula.variables = [variableA, variableB, variableC];
-      formula.formulaMetaData = undefined as any;
-
+    it('should not modify other values in the list when a single variable is updated', () => {
+      // Arrange
+      const formula = createFormulaWithVariables(
+        { name: 'A', order: 1, unit: 'IN' },
+        { name: 'B', order: 2, unit: 'FT' },
+        { name: 'C', order: 3, unit: 'M' },
+      );
       state.formulaLoaded(formula);
+      const [, valueBBefore, valueCBefore] = state.valuesList();
 
-      const valuesBefore = state.valuesList();
-      const valueBBefore = valuesBefore[1];
-      const valueCBefore = valuesBefore[2];
-
+      // Act
       state.updateValueChange('A', 100, 'Changed A');
 
+      // Assert
       const valuesAfter = state.valuesList();
       expect(valuesAfter.length).toBe(3);
       expect(valuesAfter[1].name).toBe(valueBBefore.name);
@@ -215,87 +200,67 @@ describe('AssembliesFormulaCalculatorState', () => {
       expect(valuesAfter[2].valueName).toBe(valueCBefore.valueName);
     });
 
-    it('should update the middle value in a list', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
-      const variableB = { name: 'B', order: 2, unit: 'FT' } as any;
-      const variableC = { name: 'C', order: 3, unit: 'M' } as any;
-      formula.variables = [variableA, variableB, variableC];
-      formula.formulaMetaData = undefined as any;
-
+    it('should update the middle variable when the middle name is targeted', () => {
+      // Arrange
+      const formula = createFormulaWithVariables(
+        { name: 'A', order: 1, unit: 'IN' },
+        { name: 'B', order: 2, unit: 'FT' },
+        { name: 'C', order: 3, unit: 'M' },
+      );
       state.formulaLoaded(formula);
 
+      // Act
       state.updateValueChange('B', 200, 'Middle Value');
 
+      // Assert
       const values = state.valuesList();
       expect(values[1].name).toBe('B');
       expect(values[1].value).toBe(200);
       expect(values[1].valueName).toBe('Middle Value');
     });
 
-    it('should update the last value in a list', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
-      const variableB = { name: 'B', order: 2, unit: 'FT' } as any;
-      const variableC = { name: 'C', order: 3, unit: 'M' } as any;
-      formula.variables = [variableA, variableB, variableC];
-      formula.formulaMetaData = undefined as any;
-
+    it('should update the last variable when the last name is targeted', () => {
+      // Arrange
+      const formula = createFormulaWithVariables(
+        { name: 'A', order: 1, unit: 'IN' },
+        { name: 'B', order: 2, unit: 'FT' },
+        { name: 'C', order: 3, unit: 'M' },
+      );
       state.formulaLoaded(formula);
 
+      // Act
       state.updateValueChange('C', 300, 'Last Value');
 
+      // Assert
       const values = state.valuesList();
       expect(values[2].name).toBe('C');
       expect(values[2].value).toBe(300);
       expect(values[2].valueName).toBe('Last Value');
     });
 
-    it('should handle updating with zero value', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
-      formula.variables = [variableA];
-      formula.formulaMetaData = undefined as any;
-
+    it('should set value to zero when zero is passed to updateValueChange', () => {
+      // Arrange
+      const formula = createFormulaWithVariables({ name: 'A', order: 1, unit: 'IN' });
       state.formulaLoaded(formula);
 
+      // Act
       state.updateValueChange('A', 0, 'Zero Value');
 
+      // Assert
       const values = state.valuesList();
       expect(values[0].value).toBe(0);
       expect(values[0].valueName).toBe('Zero Value');
     });
 
-    it('should handle updating with negative value', () => {
-      const state = createState();
-
-      const formula = new Formula();
-      formula.id = 'test-formula';
-      formula.name = 'Test Formula';
-      formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
-      formula.variables = [variableA];
-      formula.formulaMetaData = undefined as any;
-
+    it('should set value to a negative number when a negative value is passed to updateValueChange', () => {
+      // Arrange
+      const formula = createFormulaWithVariables({ name: 'A', order: 1, unit: 'IN' });
       state.formulaLoaded(formula);
 
+      // Act
       state.updateValueChange('A', -50, 'Negative Value');
 
+      // Assert
       const values = state.valuesList();
       expect(values[0].value).toBe(-50);
       expect(values[0].valueName).toBe('Negative Value');
@@ -303,25 +268,19 @@ describe('AssembliesFormulaCalculatorState', () => {
   });
 
   describe('setStatus', () => {
-    it('should update status to Calculating', () => {
-      const state = createState();
-
+    it('should update status to Calculating when setStatus is called with Calculating', () => {
       state.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
 
       expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.Calculating);
     });
 
-    it('should update status to Loading', () => {
-      const state = createState();
-
+    it('should update status to Loading when setStatus is called with Loading', () => {
       state.setStatus(AssembliesFormulaCalculatorStatus.Loading);
 
       expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.Loading);
     });
 
-    it('should reset status back to None', () => {
-      const state = createState();
-
+    it('should reset status back to None when setStatus is called with None after Calculating', () => {
       state.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
       state.setStatus(AssembliesFormulaCalculatorStatus.None);
 
@@ -330,46 +289,44 @@ describe('AssembliesFormulaCalculatorState', () => {
   });
 
   describe('setMessages', () => {
-    it('should return empty warning message when not set', () => {
-      const state = createState();
-
+    it('should return empty warningMessage when empty string is set as warning', () => {
       state.setMessages('error', '');
 
       expect(state.warningMessage()).toBe('');
-    });
-
-    it('should return error message when set', () => {
-      const state = createState();
-
-      state.setMessages('error', '');
-
       expect(state.errorMessage()).toBe('error');
     });
 
-    it('should return trimmed warning message when set', () => {
-      const state = createState();
+    it('should return the set string as errorMessage when error message is provided', () => {
+      state.setMessages('error', '');
 
+      expect(state.errorMessage()).toBe('error');
+      expect(state.warningMessage()).toBe('');
+    });
+
+    it('should return trimmed warningMessage when warning with surrounding whitespace is set', () => {
       state.setMessages('', ' warning ');
 
       expect(state.warningMessage()).toBe('warning');
+      expect(state.errorMessage()).toBe('');
     });
 
-    it('should return empty error message when set to undefined', () => {
-      const state = createState();
-
+    it('should return empty errorMessage when error is set to undefined', () => {
       state.setMessages(undefined as any, '');
 
       expect(state.errorMessage()).toBe('');
+      expect(state.warningMessage()).toBe('');
     });
   });
 
   describe('setFormulaResult', () => {
-    it('should update formulaResult state', () => {
-      const state = createState();
-
+    it('should update all formulaResult fields when setFormulaResult is called', () => {
+      // Arrange
       const newResult = { id: 'new-id', name: 'New Name', value: 42, unit: 'IN' };
+
+      // Act
       state.setFormulaResult(newResult as any);
 
+      // Assert
       const result = state.formulaResult();
       expect(result.id).toBe('new-id');
       expect(result.name).toBe('New Name');
@@ -377,20 +334,19 @@ describe('AssembliesFormulaCalculatorState', () => {
       expect(result.unit).toBe('IN');
     });
 
-    it('should replace previous formulaResult', () => {
-      const state = createState();
-
+    it('should replace the previous formulaResult when setFormulaResult is called after formulaLoaded', () => {
+      // Arrange
       const formula = new Formula();
       formula.id = 'original-id';
       formula.name = 'Original';
       formula.unit = 'FT';
       state.formulaLoaded(formula);
-
       expect(state.formulaResult().id).toBe('original-id');
 
-      const newResult = { id: 'updated-id', name: 'Updated', value: 100, unit: 'M' };
-      state.setFormulaResult(newResult as any);
+      // Act
+      state.setFormulaResult({ id: 'updated-id', name: 'Updated', value: 100, unit: 'M' } as any);
 
+      // Assert
       const result = state.formulaResult();
       expect(result.id).toBe('updated-id');
       expect(result.name).toBe('Updated');
@@ -398,25 +354,22 @@ describe('AssembliesFormulaCalculatorState', () => {
       expect(result.unit).toBe('M');
     });
 
-    it('should handle result with zero value', () => {
-      const state = createState();
-
-      const newResult = { id: 'zero-id', name: 'Zero', value: 0, unit: 'EA' };
-      state.setFormulaResult(newResult as any);
+    it('should store a zero value when setFormulaResult is called with value of zero', () => {
+      state.setFormulaResult({ id: 'zero-id', name: 'Zero', value: 0, unit: 'EA' } as any);
 
       expect(state.formulaResult().value).toBe(0);
     });
   });
 
   describe('setFormulaResultValue', () => {
-    it('should update only the value while preserving id, name and unit', () => {
-      const state = createState();
+    it('should update only the value while preserving id, name, and unit when setFormulaResultValue is called', () => {
+      // Arrange
+      state.setFormulaResult({ id: 'new-id', name: 'New Name', value: 42, unit: 'IN' });
 
-      const resultValue = { id: 'new-id', name: 'New Name', value: 42, unit: 'IN' };
-      state.setFormulaResult(resultValue);
-
+      // Act
       state.setFormulaResultValue(100);
 
+      // Assert
       const result = state.formulaResult();
       expect(result.id).toBe('new-id');
       expect(result.name).toBe('New Name');
@@ -424,14 +377,14 @@ describe('AssembliesFormulaCalculatorState', () => {
       expect(result.unit).toBe('IN');
     });
 
-    it('should handle setting formula result value to zero', () => {
-      const state = createState();
+    it('should set formulaResult value to zero when zero is passed to setFormulaResultValue', () => {
+      // Arrange
+      state.setFormulaResult({ id: 'id', name: 'Name', value: 99, unit: 'EA' });
 
-      const resultValue = { id: 'id', name: 'Name', value: 99, unit: 'EA' };
-      state.setFormulaResult(resultValue);
-
+      // Act
       state.setFormulaResultValue(0);
 
+      // Assert
       expect(state.formulaResult().value).toBe(0);
     });
   });

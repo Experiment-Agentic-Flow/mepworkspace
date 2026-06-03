@@ -3,7 +3,8 @@ import { LabEqUserRateColumnRowComponent } from "./user-rate-column-row.componen
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { BaseRateColumnRow } from "../../containers/labeqratetable/base-rate-column-row";
+import { UserRateColumnRow } from "../../containers/labeqratetable/user-rate-column-row";
 import { LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -23,6 +24,8 @@ describe('LabEqUserRateColumnRowComponent', () => {
   };
 
   beforeEach(async() => {
+    jest.resetAllMocks();
+    jest.restoreAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         UiCommonModule, StoreModule.forRoot({}),
@@ -90,16 +93,23 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
   describe('changedName', () => {
     it('should trim and emit name changes when the value changes', () => {
-      component.rowUpdated = new EventEmitter<{ row: UserRateColumnRow, fieldName: string}>();
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+
+      // Name differs → emit is called
       component.userRateColumnRow.name = "hello";
       component.userRateColumnRow.nameLogic.value = "hello!";
       component.changedName();
       expect(component.userRateColumnRow.name).toBe("hello");
+      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'name', oldValue: "hello" }));
 
+      // Leading whitespace, but after trim equals current name → no emit, value stays unchanged
+      emitSpy.mockClear();
       component.userRateColumnRow.name = "hello";
       component.userRateColumnRow.nameLogic.value = " hello";
       component.changedName();
       expect(component.userRateColumnRow.name).toBe("hello");
+      expect(component.userRateColumnRow.nameLogic.value).toBe(" hello");
+      expect(emitSpy).not.toHaveBeenCalled();
     });
 
     it('should flag duplicate names when another row already uses the same value', () => {
@@ -114,24 +124,40 @@ describe('LabEqUserRateColumnRowComponent', () => {
   });
 
   describe('onExpandOrCollapseRowKeypress', () => {
-    it('should ignore non-space keypresses and expand the row manually when toggled', () => {
+    it('should not call stopPropagation or preventDefault when a non-space key is pressed', () => {
+      const stopPropSpy = jest.fn();
+      const preventDefaultSpy = jest.fn();
+
       component.onExpandOrCollapseRowKeypress({
         key: KeyboardEventKey.ArrowUp,
-        stopPropagation: () => {},
-        preventDefault: () => {}
-      } as KeyboardEvent);
+        stopPropagation: stopPropSpy,
+        preventDefault: preventDefaultSpy
+      } as unknown as KeyboardEvent);
       expect(component.userRateColumnRow.isExpanded).toBeFalsy();
+      expect(stopPropSpy).not.toHaveBeenCalled();
+      expect(preventDefaultSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call stopPropagation and preventDefault when Space key is pressed', () => {
+      const stopPropSpy = jest.fn();
+      const preventDefaultSpy = jest.fn();
 
       component.onExpandOrCollapseRowKeypress({
         key: KeyboardEventKey.Space,
-        stopPropagation: () => {},
-        preventDefault: () => {}
-      } as KeyboardEvent);
-
+        stopPropagation: stopPropSpy,
+        preventDefault: preventDefaultSpy
+      } as unknown as KeyboardEvent);
+      expect(stopPropSpy).toHaveBeenCalledTimes(1);
+      expect(preventDefaultSpy).toHaveBeenCalledTimes(1);
       expect(component.userRateColumnRow.isExpanded).toBeFalsy();
+    });
 
+    it('should toggle isExpanded when expandOrCollapseRow is called', () => {
+      expect(component.userRateColumnRow.isExpanded).toBeFalsy();
       component.expandOrCollapseRow();
       expect(component.userRateColumnRow.isExpanded).toBe(true);
+      component.expandOrCollapseRow();
+      expect(component.userRateColumnRow.isExpanded).toBe(false);
     });
   });
 
@@ -146,17 +172,22 @@ describe('LabEqUserRateColumnRowComponent', () => {
       urc.id = '1';
       urc.name = 'urc1';
       urc.userRateColumn = new UserRateColumn();
-      component.userRateColumnRow = urc ;
+      component.userRateColumnRow = urc;
       component.typeChanged(LabEqUserRateColumnType.Percent);
       expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
-      expect(updateSpy).toHaveBeenCalled();
+      expect(component.userRateColumnRow.userRateColumn.valueType).toBe(LabEqUserRateColumnType.Percent);
+      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ row: urc, fieldName: 'valueType' }));
 
-      component.expandOrCollapseRow();
-      expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
+      // Changing to Amount clears applyTo and selectedRateColumn
+      component.typeChanged(LabEqUserRateColumnType.Amount);
+      expect(component.selectedType).toEqual(component.customRateColumnValueType[0]);
+      expect(component.userRateColumnRow.userRateColumn.valueType).toBe(LabEqUserRateColumnType.Amount);
+      expect(component.userRateColumnRow.userRateColumn.applyTo).toBe('');
+      expect(component.selectedRateColumn).toBeUndefined();
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('rate table updates from facade', () => {
     it('should call the facade and update row data when table settings change', () => {
       let labEqRateTableDto = new LabEqRateTableDto();
       labEqRateTableDto.id = '1';
@@ -178,6 +209,8 @@ describe('LabEqUserRateColumnRowComponent', () => {
       component.ngOnInit();
       expect(getUpdatedRateTableSpy).toHaveBeenCalled();
       expect(component.allUserRateColumnRows.length).toBe(1);
+      expect(component.allUserRateColumnRows[0].userRateColumn.id).toBe('11');
+      expect(component.allUserRateColumnRows[0].userRateColumn.name).toBe('UR1');
       expect(component.allColumns.length).toBe(1);
 
       component.setAllUserRateColumnRows = [new UserRateColumnRow(userRateColumn)];
@@ -198,7 +231,8 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
       component.applyToRateColumnChanged(component.allBaseRateColumnRows[0].id);
       expect(component.selectedRateColumn).toEqual(component.allBaseRateColumnRows[0].baseRateColumn.name);
-      expect(updateSpy).toHaveBeenCalled();
+      expect(component.userRateColumnRow.userRateColumn.applyTo).toEqual(component.allBaseRateColumnRows[0].id);
+      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'applyTo' }));
     });
   });
 
@@ -233,10 +267,14 @@ describe('LabEqUserRateColumnRowComponent', () => {
       component.allBaseRateColumns.push(baserateColumn);
       const updateSpy = jest.spyOn(component.rowUpdated, 'emit');
       component.allBaseRateColumnChanged({newValue: [br.id], allSelected: false});
-      expect(updateSpy).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'sumTo' }));
+      expect(component.userRateColumnRow.userRateColumn.sumTo).toEqual([br.id]);
+      expect(component.userRateColumnRow.userRateColumn.applyToEntireColumn).toBe(false);
 
       component.allBaseRateColumnChanged({newValue: [br.id, baserateColumn.id], allSelected: true});
-      expect(updateSpy).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledTimes(2);
+      expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'sumTo' }));
+      expect(component.userRateColumnRow.userRateColumn.applyToEntireColumn).toBe(true);
     });
   });
 });

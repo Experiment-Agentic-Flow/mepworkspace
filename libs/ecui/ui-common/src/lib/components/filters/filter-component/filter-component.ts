@@ -2,7 +2,8 @@ import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChange
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { IFilterComponent, FilterSource, updateConditionTexts } from "../filter-conditions/filter-source";
+import { FilterSource, updateConditionTexts } from "../filter-conditions/filter-source";
+import { IFilterComponent } from "../filter-conditions/filter-component.interface";
 
 import { FilterComboBoxComponent } from "../filter-combobox-component/filter-combobox-component";
 

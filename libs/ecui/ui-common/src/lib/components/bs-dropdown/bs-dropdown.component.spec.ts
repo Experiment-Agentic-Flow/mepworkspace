@@ -5,7 +5,7 @@ import { TestHelper } from '../../test-helper';
 
 import { BsDropdownComponent } from "./bs-dropdown.component"
 import { Router } from "@angular/router";
-import { DropdownItem } from "./base-dropdown/base-dropdown";
+import { DropdownItem } from "./base-dropdown/dropdown-item";
 
 describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;
@@ -22,6 +22,7 @@ describe(BsDropdownComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(BsDropdownComponent);
     component = fixture.componentInstance;
     component.id = "bsd";
@@ -29,15 +30,14 @@ describe(BsDropdownComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => {
+    it('should create and render required elements when initialized', () => {
       expect(component).toBeTruthy();
 
       const helper = new TestHelper(fixture.debugElement);
-      // Must have these
       expect(helper.mustHaveIds([`${component.id}Button`, `${component.id}List`])).toEqual([]);
-      let fontIcon = helper.getElementById(`${component.id}FontIcon`);
-      let svgIcon = helper.getElementById(`${component.id}FontIcon`);
-      expect(!!fontIcon || !!svgIcon).toBeTruthy;
+      const fontIcon = helper.getElementById(`${component.id}FontIcon`);
+      const svgIcon = helper.getElementById(`${component.id}FontIcon`);
+      expect(!!fontIcon || !!svgIcon).toBeTruthy();
     });
 
     it('should render text when text is provided', () => {
@@ -62,49 +62,94 @@ describe(BsDropdownComponent.name, () => {
   });
 
   describe('onFocus', () => {
-    it('should emit focus when onFocus is called', () => {
-      const spy = jest.spyOn(component.focus, 'emit')
-      const event = new FocusEvent('');
+    it('should emit the focus event when onFocus is called', () => {
+      const spy = jest.spyOn(component.focus, 'emit');
+      const event = new FocusEvent('focus');
       component.onFocus(event);
-      expect(spy).toHaveBeenCalled();
-    })
+      expect(spy).toHaveBeenCalledWith(event);
+    });
   });
 
   describe('onBlur', () => {
-    it('should emit blur when onBlur is called', () => {
-      const spy = jest.spyOn(component.blur, 'emit')
-      const event = new FocusEvent('');
+    it('should emit the blur event when onBlur is called', () => {
+      const spy = jest.spyOn(component.blur, 'emit');
+      const event = new FocusEvent('blur');
       component.onBlur(event);
-      expect(spy).toHaveBeenCalled();
-    })
+      expect(spy).toHaveBeenCalledWith(event);
+    });
   });
 
   describe('itemClicked', () => {
-    it('should handle item click outcomes when itemClicked is called', () => {
-      const spy = jest.spyOn(component.onItem, 'emit')
-      component.itemClicked({text:'item', key:'1'} as DropdownItem);
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
-
+    it('should navigate to the url when item has a url', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
-      component.itemClicked({text:'item', key:'1', url: 'item', action: () => {}} as DropdownItem);
-      fixture.detectChanges();
-      expect(routerSpy).toHaveBeenCalled();
-      component.itemClicked({text:'item', key:'1', url: undefined, action: () => {}} as DropdownItem);
+      const item = { text: 'item', key: '1', url: '/some-route' } as DropdownItem;
+
+      component.itemClicked(item);
+
+      expect(routerSpy).toHaveBeenCalledWith(['/some-route']);
+    });
+
+    it('should invoke the action when item has an action but no url', () => {
+      const action = jest.fn();
+      const item = { text: 'item', key: '1', url: undefined, action } as DropdownItem;
+
+      component.itemClicked(item);
+
+      expect(action).toHaveBeenCalled();
+    });
+
+    it('should emit the item key when item has neither url nor action', () => {
+      const onItemSpy = jest.spyOn(component.onItem, 'emit');
+      const item = { text: 'item', key: '42' } as DropdownItem;
+
+      component.itemClicked(item);
+
+      expect(onItemSpy).toHaveBeenCalledWith('42');
+    });
+
+    it('should prefer url over action when item has both url and action', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const action = jest.fn();
+      const item = { text: 'item', key: '1', url: '/route', action } as DropdownItem;
+
+      component.itemClicked(item);
+
+      expect(routerSpy).toHaveBeenCalledWith(['/route']);
+      expect(action).not.toHaveBeenCalled();
     });
   });
 
   describe('ngOnChanges', () => {
-    it('should update items when itemsSource changes', () => {
+    it('should map itemsSource to items using textPath and keyPath when itemsSource changes', () => {
       component.textPath = "name";
       component.keyPath = "id";
-      const available = [{name:"item1", id: "1", text:"item1", key:"1", url: "item1"}, {name:"item2", id: "2", text:"item2", key:"2", url: "item1" }, {name:"item3", id: "3", text:"item3", key:"3", url: "item1", action: (text) => text}]
+      const available = [
+        { name: "item1", id: "1" },
+        { name: "item2", id: "2" },
+        { name: "item3", id: "3" }
+      ];
       component.itemsSource = available;
+
       component.ngOnChanges({ itemsSource: <any>{ currentValue: available } });
-      expect(component.itemsSource.length).toBe(3);
+
+      expect(component.items.length).toBe(3);
+      expect(component.items[0].text).toBe("item1");
+      expect(component.items[0].key).toBe("1");
+      expect(component.items[2].text).toBe("item3");
+      expect(component.items[2].key).toBe("3");
+    });
+
+    it('should not update items when itemsSource change has no currentValue', () => {
+      component.textPath = "name";
+      component.keyPath = "id";
+      component.items = [{ text: "existing", key: "0" } as DropdownItem];
+
       component.ngOnChanges({ itemsSource: <any>{ currentValue: undefined } });
-      expect(component.itemsSource.length).toBe(3);
+
+      expect(component.items.length).toBe(1);
+      expect(component.items[0].text).toBe("existing");
     });
   });
 

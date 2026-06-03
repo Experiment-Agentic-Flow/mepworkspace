@@ -1,5 +1,5 @@
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, SpecializedStageItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { Assembly, AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const assemblyLoaded = createAction('[Assembly Takeoff] Assembly Loaded', props<{ assembly: Assembly }>());
@@ -40,13 +40,50 @@ export const specializedAssemblyDescriptionChanged = createAction(
   props<{ description: string }>()
 );
 
-export const assemblyItemsAddedToPreview = createAction('[Assembly Takeoff] Assembly Items Added To Preview');
+export const specializedStageItemSelected = createAction(
+  '[Assembly Takeoff] Specialized Stage Item Selected',
+  props<{ item: SpecializedStageItem }>()
+);
 
-export const previewPriceAndLaborCalculated = createAction(
-  '[Assembly Takeoff] Preview Price And Labor Calculated',
+export const specializedStageItemDetailsLoaded = createAction(
+  '[Assembly Takeoff] Specialized Stage Item Details Loaded',
+  props<{ items: AssemblyItem[] }>()
+);
+
+export const specializedStageItemDetailsLoadFailure = createAction(
+  '[Assembly Takeoff] Specialized Stage Item Details Load Failure'
+);
+
+export const stageCountChanged = createAction(
+  '[Assembly Takeoff] Stage Count Changed',
+  props<{ count: number }>()
+);
+
+export const stageLengthChanged = createAction(
+  '[Assembly Takeoff] Stage Length Changed',
+  props<{ length: number }>()
+);
+
+export const stageRunsToFillChanged = createAction(
+  '[Assembly Takeoff] Stage Runs To Fill Changed',
+  props<{ runsToFill: number }>()
+);
+
+export const stageItemAddedToPreview = createAction(
+  '[Assembly Takeoff] Stage Item Added To Preview',
+  props<{ itemId: string; totalPrice?: number; totalLabor?: number }>()
+);
+
+export const stagePriceAndLaborCalculated = createAction(
+  '[Assembly Takeoff] Stage Price And Labor Calculated',
   props<{ totalPrice: number; totalLabor: number }>()
 );
 
-export const previewPriceAndLaborCalculationFailure = createAction(
-  '[Assembly Takeoff] Preview Price And Labor Calculation Failure'
+export const specializedStageItemDeselected = createAction(
+  '[Assembly Takeoff] Specialized Stage Item Deselected'
+);
+
+export const assemblyCategoryChanged = createAction(
+  '[Assembly Takeoff] Assembly Category Changed',
+  props<{ category: AssemblyCategory }>()
 );

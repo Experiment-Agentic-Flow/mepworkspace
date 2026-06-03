@@ -4,6 +4,7 @@ import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
   selector: 'fabui-work-packages',
+  standalone: true,
   imports: [TranslocoModule],
   providers: [
     {

@@ -38,10 +38,8 @@ Using Jira Epic data (Epic plus child issues) for requirements, and repository a
 3. **Assumptions and scope boundaries** — Explicit assumptions; clear **in scope** vs **out of scope** for this design iteration.
 
 **Output instructions:**
-- Read the Jira Epic summary/title to identify the requirement name (e.g. "Reports Management System").
-- Convert it to a kebab-case folder name (e.g. `reports-management-system/`): lowercase, spaces replaced by hyphens, strip special characters.
-- Create that folder in the workspace root unless an output base path is explicitly provided in the prompt input.
-- Save the result as **`impact-map.md`** inside that new folder.
+- Use the Jira Epic key (e.g. `HON-1234`) as the folder name.
+- Save the result as **`docs/specs/{EPIC_KEY}/impact-map.md`** (e.g. `docs/specs/HON-1234/impact-map.md`).
 - This folder is the **shared output directory** for all artifacts derived from this requirement (`impact-map.md`, `high-level-design.md`, `adrs.md`, diagrams, etc.).
 
 **Failure handling:**

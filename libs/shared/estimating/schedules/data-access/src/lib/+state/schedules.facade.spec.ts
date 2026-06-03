@@ -107,10 +107,11 @@ describe('SchedulesFacade', () => {
         AiDesignationsActions.createAiDesignationsSuccess({
           drawingId: 'drawing-123',
           description: 'Test Description',
+          listId: 'list-123',
         })
       );
 
-      expect(emits[0]).toEqual({ drawingId: 'drawing-123', description: 'Test Description', type: '[AI Designations] Create AI Designations Success' });
+      expect(emits[0]).toEqual({ drawingId: 'drawing-123', description: 'Test Description', listId: 'list-123', type: '[AI Designations] Create AI Designations Success' });
     });
   });
 

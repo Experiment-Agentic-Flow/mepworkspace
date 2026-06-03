@@ -6,10 +6,10 @@ import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from './wbsitems-spreadsheetrowcell-commandexecuter';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate } from '../../../data/estimate';
 
 describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   let subject: WbsItemsSpreadsheetRowCellCommandExecuter;
@@ -73,11 +73,12 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeFilldown', () => {
-    it('should query and execute Filldown', () => {
+    it('should return false when no valid selection exists', () => {
       expect(subject.executeFilldown()).toBeFalsy();
 
       const state = new CommandState(true);
       expect(subject.queryFilldown(state, 2)).toBeFalsy();
+      expect(state.isDisabled).toBe(true);
     });
   });
 
@@ -139,42 +140,43 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardCut', () => {
-    it('should query and execute ClipboardCut', () => {
+    it('should return false when selection is row selection and no single cell is selected', () => {
       const row = new ViewRow();
       row.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
-      spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-      const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
+      jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row]);
+      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
 
       const state = new CommandState(true);
       subject.queryClipboardCut(state, 2);
+      expect(state.isDisabled).toBe(true);
 
-      spyOn(subject, 'doClipboardCopyRows').and.returnValue(false);
       expect(subject.executeClipboardCut()).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleCell: true, isRowSelection: false } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: true, isRowSelection: false } as any);
       expect(subject.executeClipboardCut()).toBeFalsy();
 
-      viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, isRowSelection: false } as any);
       expect(subject.executeClipboardCut()).toBeFalsy();
     });
   });
 
   describe('executeClipboardCopy', () => {
-    it('should query and execute ClipboardCopy', () => {
-      const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+    it('should return false when no cell or row selection exists', () => {
+      const viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: false, isRowSelection: false, isCellOrCellsSelection: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
       const state = new CommandState(true);
-      viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
+      viewStateSpy.mockReturnValue({ isSingleCell: false, isRowSelection: true } as any);
       subject.queryClipboardCopy(state, 2);
+      expect(state.isDisabled).toBe(true);
 
-      viewStateSpy.and.returnValue(throwError('error') as any);
+      viewStateSpy.mockReturnValue({ isRowSelection: false, isCellOrCellsSelection: false, isSingleCell: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
     });
   });
 
   describe('doClipboardCopyRows', () => {
-    it('Clipboard Copy Rows and Clipboard Copy cells', () => {
+    it('should return false when rows are empty and return true when copying cells with valid row data', () => {
       const viewState = new ViewState();
 
       expect(subject.doClipboardCopyRows(new SpreadsheetClipboard(), [], true)).toBeFalsy();
@@ -186,7 +188,7 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       viewState.columns[1] = cInfo;
       row.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
 
-      spyOn(viewState, 'getRowAtIndex').and.returnValue(row);
+      jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
       expect(subject.doClipboardCopyCells(new SpreadsheetClipboard(), viewState, [{ colIndex: 1, rowIndex: 1 }])).toBeTruthy();
     });
   });
@@ -195,10 +197,10 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should query and execute Delete', () => { // COVERAGE_ONLY
       const state = new CommandState(true);
 
-      spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+      jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       subject.queryDelete(state, 1);
 
-      spyOn(subject, 'queryDelete').and.returnValue(false);
+      jest.spyOn(subject, 'queryDelete').mockReturnValue(false);
       expect(subject.executeDelete(2)).toBeTruthy();
     });
   });
@@ -207,15 +209,15 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should execute Clipboard Paste', () => { // COVERAGE_ONLY
       // subject.clipboard = new SpreadsheetClipboard();
       // subject.clipboard.clipboardRawTextEntry = 'test';
-      // let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
+      // let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
       // let viewRow = new ViewRow();
       // viewRow.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      // let spy = spyOn(viewState, 'getRowAtIndex').and.returnValue(viewRow);
+      // let spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(viewRow);
 
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
       // expect(subject.executeClipboardPaste()).toBeTruthy();
 
-      // viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+      // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       // expect(subject.executeClipboardPaste()).toBeFalsy();
 
       // subject.clipboard = new SpreadsheetClipboard();
@@ -248,19 +250,19 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // let cell = new SpreadsheetClipboardCell(1, 1);
       // cell.fieldName = 'wbsItemsByCode.UniFormat.code';
       // subject.clipboard.cellEntries = [cell];
-      // viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+      // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
       // expect(subject.executeClipboardPaste()).toBeFalsy();
 
       // subject.clipboard = new SpreadsheetClipboard();
       // subject.clipboard.cellEntries = [cell, cell];
-      // viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
+      // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
       // expect(subject.executeClipboardPaste()).toBeFalsy();
 
-      // viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [] } as any);
+      // viewStateSpy.mockReturnValue({ isSingleCell: false, ranges: [] } as any);
       // subject.clipboard.clipboardRawTextEntry = 'test';
       // expect(subject.queryClipboardPaste(new CommandState())).toBeFalsy();
 
@@ -273,8 +275,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
     it('should check And Paste Value To Cell', () => { // COVERAGE_ONLY
       // let row = new ViewRow();
       // row.dataItem = new EstimateItemParentHeader(new Estimate('1', 'est'), '2');
-      // let spy = spyOn(viewState, 'getRowAtIndex').and.returnValue(row);
-      // let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
+      // let spy = jest.spyOn(viewState, 'getRowAtIndex').mockReturnValue(row);
+      // let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
 
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), 'true')).toBeFalsy();
 
@@ -306,14 +308,14 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // row.dataItem.estimate.wbsHierarchies.add(wbsHierarchy);
       // row.dataItem.estimate.wbsItemsByCode = { 'UniFormat': new WbsItem('1', '1', 'UniFormat', 'UniFormat') };
 
-      // spy.and.returnValue(row);
+      // spy.mockReturnValue(row);
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
 
       // row.dataItem.columnIndex = 100;
-      // spy.and.returnValue(row);
+      // spy.mockReturnValue(row);
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
 
-      // spy.and.returnValue(new ViewRow());
+      // spy.mockReturnValue(new ViewRow());
       // expect(subject.checkAndPasteValueToCell(new Estimate('1', 'est'), cell)).toBeFalsy();
     });
   });
@@ -380,7 +382,7 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
 
       const row1 = new ViewRow();
       row1.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
-      spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+      jest.spyOn(subject.viewState, 'getSelectedRows').mockReturnValue([row1]);
 
       const state = new CommandState();
       state.isDisabled = false;
@@ -446,14 +448,14 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
       // row.entity = new EstimateItem('1', '1');
       // subject.clipboard.rowEntries = [row];
 
-      // let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
-      // spyOn(subject.viewState.viewTable, 'getRowByIndex').and.returnValue(undefined);
+      // let viewStateSpy = jest.spyOn(subject.viewState, 'getSelection').mockReturnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
+      // jest.spyOn(subject.viewState.viewTable, 'getRowByIndex').mockReturnValue(undefined);
       // expect(subject.executeClipboardPasteInsert()).toBeTruthy();
     });
   });
 
   describe('general', () => {
-    it('should query and execute queryPrintView and executeExportView', () => {
+    it('should enable print and export view commands when queried and return false when executed', () => {
       const state = new CommandState(true);
       expect(subject.queryPrintView(state)).toBeTruthy();
       expect(subject.executePrintView()).toBeFalsy();
