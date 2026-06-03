@@ -45,16 +45,18 @@ export class MockLabEqRateTableDto {
     return br;
   }
 
-  static createUserRateColumn(name: string, isPercent: boolean, value: number, applyToEntireColumn: boolean) {
-    const ur = new UserRateColumn();
-    ur.id = FieldUtils.createGuidString();
-    ur.name = name;
-    ur.valueType = isPercent ? LabEqUserRateColumnType.Percent : LabEqUserRateColumnType.Amount;
-    ur.value = value;
-    ur.applyToEntireColumn = applyToEntireColumn;
+  // not used
+  //
+  // static createUserRateColumn(name: string, isPercent: boolean, value: number, applyToEntireColumn: boolean) {
+  //   const ur = new UserRateColumn();
+  //   ur.id = FieldUtils.createGuidString();
+  //   ur.name = name;
+  //   ur.valueType = isPercent ? LabEqUserRateColumnType.Percent : LabEqUserRateColumnType.Amount;
+  //   ur.value = value;
+  //   ur.applyToEntireColumn = applyToEntireColumn;
 
-    return ur;
-  }
+  //   return ur;
+  // }
 
   static getMockRateTables(): LabEqRateTableDto[] {
     //TODO: replace these mock trades with real data when ready

@@ -355,7 +355,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade) {
-        //row = cloneDeep(row);
         if (!row.isNewItem) {
           const existingMembers = row.labEqRateTable.memberRows.filter((i) => !i.isNewItem);
           let members = existingMembers.map((row) => row.memberDto);
@@ -364,11 +363,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
               this.addBaseRateAndCustomRateColumnId(row);
             }
           });
-          this.labEqDbsFacade.updateRateTableMember(members);
+          this.labEqDbsFacade.updateRateTableMember(cloneDeep(members));
         } else {
           this.addBaseRateAndCustomRateColumnId(row);
           row.memberDto.hidden = false;
-          this.labEqDbsFacade.createRateTableMembers(row.memberDto);
+          this.labEqDbsFacade.createRateTableMembers(cloneDeep(row.memberDto));
           row.isNewItem = false;
         }
       }
@@ -998,7 +997,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
               ? allDatabases.find((dto) => dto.id == rateTable.databaseId)
               : undefined;
 
-            this.loadRateTableData(cloneDeep(rateTable), cloneDeep(database), allRateTables, cloneDeep(allRateTableMembers), cloneDeep(allTrades));
+            this.loadRateTableData(rateTable, cloneDeep(database), allRateTables, cloneDeep(allRateTableMembers), cloneDeep(allTrades));
 
             this.rateTableIsLoading = false;
           },
@@ -1042,7 +1041,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.allLabEqRateTableDtos = allRateTableDtos;
 
     if (rateTableDto && labEqDatabase) {
-      //rateTableDto = cloneDeep(rateTableDto);
       this.allLabEqRateTableDtos = allRateTableDtos.filter((dto) => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos
         .filter((t) => t.databaseId === rateTableDto.databaseId)
@@ -1511,7 +1509,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.baseRateColumnRows.push(new BaseRateColumnRow(baseRate));
     this.viewState.columnsChanged(true);
-    this.labEqDbsFacade.addBaseRate(this.labEqRateTable.id, baseRate);
+    this.labEqDbsFacade.addBaseRate(this.labEqRateTable.id, cloneDeep(baseRate));
   }
 
   revertToOriginal(rows) {
@@ -1543,7 +1541,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.viewState.columnsChanged(true);
 
-    this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
+    this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, cloneDeep(userRate));
   }
 
   onTradeChecked(tradesCheckBoxChanged: TradePieceListCheckBox[]) {
@@ -1553,13 +1551,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (isAllChecked && isAllChecked.isChecked) {
       this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
       if (allMemberDtoChanges.length) {
-        this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
+        this.labEqDbsFacade.updateRateTableMember(cloneDeep(allMemberDtoChanges));
       }
     } else {
       this.tradeCheckboxes = tradesCheckBoxChanged;
       this.updateMemberRows(allMemberDtoChanges, tradesCheckBoxChanged);
       if (allMemberDtoChanges.length) {
-        this.labEqDbsFacade.updateRateTableMember(allMemberDtoChanges);
+        this.labEqDbsFacade.updateRateTableMember(cloneDeep(allMemberDtoChanges));
       }
     }
     this.viewState.refreshGrid(ViewTableRowsChangedReason.condition);
@@ -1921,7 +1919,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         errorRows[i].nameLogic.errorCode = 'nameAlreadyExists2';
       }
       //this.viewState.updateColumns(this.viewState.columns);
-      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+      this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
     }
   }
 
@@ -2011,7 +2009,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
         this.viewState.updateColumns(this.viewState.columns);
 
-        this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+        this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
         return;
       }
     }
@@ -2072,10 +2070,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (fieldName === FieldPath.nameof<UserRateColumnRow>('name')) {
       this.changeUserRateColumnName(userRateColumnRow, oldValue);
     } else {
-      console.log("updateUserRateColumnRow", fieldName, userRateColumnRow, oldValue);
-      if (fieldName === FieldPath.nameof<UserRateColumn>('sumTo')) {
-        //this.labEqRateTable = cloneDeep(this.labEqRateTable);
-
+      if (true) { //(fieldName === FieldPath.nameof<UserRateColumn>('sumTo')) {
         const ucol = this.labEqRateTable.userRateColumns.find((urc) => urc.id === userRateColumnRow.userRateColumn.id);
         if (ucol) {
           ucol.sumTo = userRateColumnRow.userRateColumn.sumTo;
@@ -2100,7 +2095,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.refreshGrid();
         }
       }
-      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+      this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
       this.getSelectedCellValue();
     }
   }
@@ -2199,7 +2194,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
         this.viewState.updateColumns(this.viewState.columns);
 
-        this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+        this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
         return;
       }
       this.userRateColumnRows.forEach((i) => (i.isExpanded = false));
@@ -2208,7 +2203,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   updateRateTableModel() {
-    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+    this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
   }
 }
 
@@ -2224,7 +2219,6 @@ export class BaseRateColumnRow {
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
-    //baseRateColumn = cloneDeep(baseRateColumn);
     this.id = baseRateColumn.id; // this is just used for unique element ids, the record has no id of its own
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
@@ -2265,10 +2259,6 @@ export class UserRateColumnRow {
   public nameLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
-    //userRateColumn = cloneDeep(userRateColumn);
-    //if (memberUserRate) {
-      //memberUserRate = cloneDeep(memberUserRate);
-    //}
     this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
     this.userRateColumn = userRateColumn;
     this.memberUserRate = memberUserRate;
