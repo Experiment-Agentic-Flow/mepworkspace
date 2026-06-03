@@ -170,6 +170,19 @@ describe('ManagePropertyContainerComponent', () => {
     expect(component.filteredInactiveColumnsList).toEqual([]);
   });
 
+  it('should do nothing when activating a column that does not exist in inactiveColumnsList', () => {
+    // Arrange
+    const activeListBefore = [...component.activeColumnsList];
+    const inactiveListBefore = [...component.inactiveColumnsList];
+
+    // Act
+    component.activateColumn('nonExistentColumn');
+
+    // Assert
+    expect(component.activeColumnsList).toEqual(activeListBefore);
+    expect(component.inactiveColumnsList).toEqual(inactiveListBefore);
+  });
+
   it('should add column to active list and fixed list when activating a fixed column', () => {
     component.inactiveColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
     component.activeColumnsList = [
