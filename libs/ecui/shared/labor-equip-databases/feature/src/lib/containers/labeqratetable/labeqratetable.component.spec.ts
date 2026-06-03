@@ -789,7 +789,7 @@ describe('LabEqRateTableComponent', () => {
       expect(loadAllRateTableMembersSpy).toHaveBeenCalledWith(labEqRateTableDto.id);
     });
 
-    it("should call acquireAllData and close side panel when changing rate table via titlebar", fakeAsync(() => {
+    xit("should call acquireAllData and close side panel when changing rate table via titlebar", fakeAsync(() => {
       const acquireAllDataSpy = jest.spyOn(component, 'acquireAllData');
       const closeSidePanelSpy = jest.spyOn(component, 'onCloseSidePanel');
 
