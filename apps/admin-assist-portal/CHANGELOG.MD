@@ -70,3 +70,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.16.2] [06/02/2026]
 - Add collapsable top section with caret toggle on Integrated Distributors page [CONHI-70862](https://jira.trimble.tools/browse/CONHI-70862)
+- Add active filters section on Integrated Distributors page [CONHI-71022](https://jira.trimble.tools/browse/CONHI-71022)
