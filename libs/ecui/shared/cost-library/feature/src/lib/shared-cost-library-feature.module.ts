@@ -35,7 +35,7 @@ const authGuards: any[] = [canActivateWithValidAuthentication];
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
   { path: 'cost', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards] },
+  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards], data: { isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [...authGuards] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [...authGuards] },
   { path: 'units', component: LibrariesComponent, canActivate: [...authGuards] },

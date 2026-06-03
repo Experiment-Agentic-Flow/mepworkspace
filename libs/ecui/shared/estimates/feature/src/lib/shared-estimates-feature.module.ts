@@ -40,7 +40,7 @@ const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
-  { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards] },
+  { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards], data: { isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
   {
     path: ':estimateId',
     component: EstimateComponent,

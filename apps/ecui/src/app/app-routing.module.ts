@@ -121,7 +121,7 @@ const appRoutes: Routes = [
     canActivate: [...authGuards],
     data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'], isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
   { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
   { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
   { path: ROUTE_PATHS.ESTIMATES, children: [...estimatingRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] } },
