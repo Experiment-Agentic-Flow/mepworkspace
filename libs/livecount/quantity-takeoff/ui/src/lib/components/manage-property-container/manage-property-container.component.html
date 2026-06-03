@@ -73,6 +73,7 @@
               ></mep-add-custom-property>
             }
             <mep-manage-property-row
+              #draggableActiveList
               [dataSource]="draggableActiveColumnsList"
               [isActiveList]="true"
               (itemStateChanged)="deactivateColumn($event)"

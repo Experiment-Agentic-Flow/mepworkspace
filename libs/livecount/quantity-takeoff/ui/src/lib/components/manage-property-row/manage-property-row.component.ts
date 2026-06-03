@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
-import { DxListModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
+import { DxListModule, DxScrollViewModule, DxTooltipModule, DxListComponent } from 'devextreme-angular';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
+import DataSource from 'devextreme/data/data_source';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -23,7 +24,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
     MultiSelectDropdownComponent,
   ],
 })
-export class ManagePropertyRowComponent {
+export class ManagePropertyRowComponent implements OnChanges {
   readonly FilterCategoryType = FilterCategoryType;
   quantityTypes = [
     PropertyType.LengthMeasure,
@@ -33,8 +34,10 @@ export class ManagePropertyRowComponent {
     PropertyType.Count,
   ];
 
+  @ViewChild(DxListComponent) private dxListComponent!: DxListComponent;
   @ViewChildren(MultiSelectDropdownComponent) dropdowns!: QueryList<MultiSelectDropdownComponent>;
   @Input() dataSource: PropertyInfo[];
+  listDataSource: PropertyInfo[] | DataSource;
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
@@ -46,6 +49,14 @@ export class ManagePropertyRowComponent {
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
   @Output() filterSelectionApplied = new EventEmitter<FilterableItem[]>();
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dataSource'] || changes['isActiveList']) {
+      this.listDataSource = this.isActiveList
+        ? new DataSource({ store: this.dataSource ?? [], paginate: false })
+        : this.dataSource;
+    }
+  }
 
   handleDropdownOpen(openedDropdown: MultiSelectDropdownComponent): void {
     // Close all other dropdowns when one opens
@@ -86,5 +97,14 @@ export class ManagePropertyRowComponent {
 
   handleSelectionApplied(selectedItems) {
     this.filterSelectionApplied.emit(selectedItems);
+  }
+
+  scrollToBottom(): void {
+    if (!this.dataSource?.length) {
+      return;
+    }
+    requestAnimationFrame(() => {
+      this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
+    });
   }
 }
