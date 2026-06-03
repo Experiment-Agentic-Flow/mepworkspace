@@ -10,27 +10,30 @@
       #savedOverlaysList
       [dataSource]="overlaysForDrawing"
       (onSelectionChanged)="onSelectionChanged($event)"
-      [selectionMode]="single"
+      selectionMode="single"
       [activeStateEnabled]="true"
       itemTemplate="item"
       [(selectedItemKeys)]="selectedKeys"
     >
       <div *dxTemplate="let item of 'item'">
-        <div class="saved-overlay">
-          <div>{{ item.numberText | drawingFullName: item.name }}</div>
+        <div class="saved-overlay"
+        [title]="item.numberText | drawingFullName: item.name">
+          <div 
+            class="overlay-name"
+          >{{ item.numberText | drawingFullName: item.name }}</div>
           <div class="toggle-realign-buttons">
             <mep-toggle-button
               id="{{ 'savedOverlayToggle_' + item.id }}"
               class="overlay-toggle-button"
               [value]="item.id === currentToggledOnId"
               (valueChanged)="onToggleValueChanged($event, item.id)"
-              (toggleClick)="onToggleClick($event, item.id)"
+              title="" (toggleClick)="onToggleClick($event, item.id)"
             >
             </mep-toggle-button>
             <button
               id="{{ 'realignButton_' + item.id }}"
               class="btn realign-button"
-              (click)="onRealignButtonClick(item)"
+              title="" (click)="onRealignButtonClick(item)"
             >{{ t('realign') }}</button>
           </div>
         </div>

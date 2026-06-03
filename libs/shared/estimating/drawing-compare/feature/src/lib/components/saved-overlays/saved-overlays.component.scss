@@ -26,15 +26,24 @@
   margin-right: 16px;
 }
 
-::ng-deep .saved-overlay > div {
-  float: left;
+.saved-overlay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
   font-family: $primary-font;
   font-style: normal;
   font-weight: 400;
   font-size: 12px;
   line-height: 16px;
-  display: flex;
-  align-items: end;
+}
+
+.overlay-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 :host ::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
@@ -51,7 +60,7 @@
 }
 
 :host ::ng-deep .overlay-toggle-button {
-  float: right;
+  display: block;
 }
 
 :host ::ng-deep .dx-list {
@@ -106,9 +115,12 @@
 }
 
 .toggle-realign-buttons {
-  float: right;
+  margin-left: auto;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  flex-shrink: 0;
 }
 
 .realign-button {
