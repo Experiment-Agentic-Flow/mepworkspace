@@ -1,11 +1,10 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
-import { cloneDeep } from 'lodash';
 
 @Injectable()
 export class AssemblyFacade {
@@ -21,6 +20,11 @@ export class AssemblyFacade {
   assemblyKey$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
   specializedAssemblyDescription: Signal<string>;
+  specializedAccessoriesItems: Signal<SpecializedStageItem[]>;
+  specializedWiringItems: Signal<SpecializedStageItem[]>;
+  selectedStageItem: Signal<SpecializedStageItem | undefined>;
+  assemblyCategory: Signal<AssemblyCategory | undefined>;
+  selectedStageHeader: Signal<StageHeader | undefined>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -46,18 +50,24 @@ export class AssemblyFacade {
     this.specializedAssemblyDescription = this.store.selectSignal(
       AssemblyTakeoffQuery.getSpecializedAssemblyDescription
     );
+    this.specializedAccessoriesItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAccessoriesItems);
+    this.specializedWiringItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedWiringItems);
     this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
     this.previewTotalPrice = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalPrice);
     this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
+    this.selectedStageItem = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageItem);
+    this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
+    this.selectedStageHeader = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeader);
   }
 
   assemblySelectedForTakeoff(
     catalog: string,
     itemId: string,
     assemblyName: string,
-    assemblyCategory: AssemblyCategory
+    assemblyCategory: AssemblyCategory,
+    listId?: string
   ) {
-    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory }));
+    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory, listId }));
   }
 
   countChanged(count: number) {
@@ -76,15 +86,39 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyAction.specializedAssemblyDescriptionChanged({ description }));
   }
 
-  assemblyItemsAddedToPreview() {
-    this.store.dispatch(AssemblyAction.assemblyItemsAddedToPreview());
-  }
-
   takeoffCommitted() {
     this.store.dispatch(AssemblyAction.takeoffCommitted());
   }
 
   takeoffEdited(drawingId: string) {
     this.store.dispatch(AssemblyAction.takeoffEdited({ drawingId }));
+  }
+
+  specializedStageItemSelected(item: SpecializedStageItem) {
+    this.store.dispatch(AssemblyAction.specializedStageItemSelected({ item }));
+  }
+
+  specializedStageItemDeselected() {
+    this.store.dispatch(AssemblyAction.specializedStageItemDeselected());
+  }
+
+  assemblyCategoryChanged(category: AssemblyCategory) {
+    this.store.dispatch(AssemblyAction.assemblyCategoryChanged({ category }));
+  }
+
+  stageCountChanged(count: number) {
+    this.store.dispatch(AssemblyAction.stageCountChanged({ count }));
+  }
+
+  stageLengthChanged(length: number) {
+    this.store.dispatch(AssemblyAction.stageLengthChanged({ length }));
+  }
+
+  stageRunsToFillChanged(runsToFill: number) {
+    this.store.dispatch(AssemblyAction.stageRunsToFillChanged({ runsToFill }));
+  }
+
+  stageItemAddedToPreview(itemId: string, totalPrice?: number, totalLabor?: number) {
+    this.store.dispatch(AssemblyAction.stageItemAddedToPreview({ itemId, totalPrice, totalLabor }));
   }
 }

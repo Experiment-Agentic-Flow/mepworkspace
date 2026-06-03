@@ -34,7 +34,7 @@
     "allocateCost": "Allouer les coûts",
     "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
     "totals": {
-      "revisedTotals": "Totaux révisés",
+      "totals": "Totaux",
       "remainder": "Reste",
       "finalPrice": "Prix final"
     },
@@ -43,7 +43,6 @@
       "total": "Total",
       "totalQty": "Total / Qté",
       "quantity": "Quantité",
-      "totalMaterialLabor": "Total matériel et main-d'œuvre",
       "material": "Matériel",
       "totalLaborHrs": "Main-d'œuvre totale (h)",
       "totalLabor": "Main-d'œuvre totale",

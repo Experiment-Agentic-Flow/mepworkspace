@@ -11,9 +11,25 @@
     "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance.",
     "hideColumn": "Hide column",
     "summationTooltip": "Quantity-based value",
+    "customPropertyTooltip": "Custom property",
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
-    "noItemsToDisplay": "There are no items to display. Clear the filters."
+    "noItemsToDisplay": "There are no items to display. Clear the filters.",
+    "dropdownOptions": {
+      "manageProperties": "Manage properties and columns",
+      "mergeProperties": "Merge properties"
+    }
+  },
+  "inlineCustomProperty": {
+    "propertyName": "Property name",
+    "type": "Type",
+    "descriptive": "Descriptive",
+    "count": "Count",
+    "length": "Length",
+    "area": "Area",
+    "volume": "Volume",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "filterDropdown": {
     "selectAll": "Select All",

@@ -77,76 +77,106 @@ export class OPFSService {
 
   /**
    * Save connect file data to a JSON file using SyncAccessHandle for better performance
-   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * Data is saved in:
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @param data The connect file data to save
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async saveConnectFileData(connectFileId: string, versionId: string, data: ConnectFileItem[]): Promise<boolean> {
+  async saveConnectFileData(
+    connectFileId: string,
+    versionId: string | null,
+    data: ConnectFileItem[]
+  ): Promise<boolean> {
+    const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
-
-      // Create or get the data file within the version's subfolder
-      const fileHandle = await versionDirHandle.getFileHandle(`data.json`, { create: true });
-
-      // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}/${versionId}`);
+      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'data.json', true);
+      return this.writeJsonToFile(fileHandle, data, `connect file ${path}`);
     } catch (err) {
-      console.error(`Failed to save connect file data for ${connectFileId}/${versionId}:`, err);
-      return false; // Operation failed
+      console.error(`Failed to save connect file data for ${path}:`, err);
+      return false;
     }
   }
 
   /**
    * Load connect file data from a JSON file
-   * Reads from subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * Reads from:
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    */
-  async loadConnectFileData(connectFileId: string, versionId: string): Promise<ConnectFileItem[]> {
+  async loadConnectFileData(connectFileId: string, versionId: string | null): Promise<ConnectFileItem[]> {
+    const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
-
-      // Get the data file handle
-      const fileHandle = await versionDirHandle.getFileHandle(`data.json`);
-
-      // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}/${versionId}`, []);
+      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'data.json', false);
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${path}`, []);
     } catch (err) {
-      throw new Error(`Connect file ${connectFileId}/${versionId} not found or corrupted: ${err.message}`);
+      throw new Error(
+        `Connect file ${path} not found or corrupted: ${err instanceof Error ? err.message : String(err)}`
+      );
     }
   }
 
   /**
    * Check if a connect file version exists
-   * Checks for subdirectory structure: connect-files/{connectFileId}/{versionId}/data.json
+   * Checks:
+   * - Flat structure (legacy): connect-files/{connectFileId}/data.json (when versionId is null)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/data.json (when versionId exists)
    * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @returns true if both the directory and file exist, false otherwise
    */
-  async connectFileExists(connectFileId: string, versionId: string): Promise<boolean> {
+  async connectFileExists(connectFileId: string, versionId: string | null): Promise<boolean> {
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
-
-      // Check if the data file exists
-      await versionDirHandle.getFileHandle(`data.json`);
+      const dirHandle = await this.getConnectFileDirectory(connectFileId, versionId, false);
+      await dirHandle.getFileHandle('data.json');
       return true;
     } catch (err) {
-      return false; // Directory or file does not exist
+      return false;
     }
   }
 
   /**
-   * Get the directory handle for a specific connect file version
-   * @param connectFileId The Trimble Connect file ID
-   * @param versionId The Trimble Connect version ID
-   * @param create Whether to create the directory if it doesn't exist
-   * @returns Promise<FileSystemDirectoryHandle> for the version directory
+   * Build the path string for a connect file, handling both versioned and legacy structures
+   * @param connectFileId The connect file ID
+   * @param versionId The version ID (null for legacy models)
+   * @returns The formatted path string
    */
-  private async getConnectFileVersionDirectory(
+  private buildConnectFilePath(connectFileId: string, versionId: string | null): string {
+    return versionId ? `${connectFileId}/${versionId}` : connectFileId;
+  }
+
+  /**
+   * Get file handle for a connect file, supporting both versioned and legacy structures
+   * @param connectFileId The connect file ID
+   * @param versionId The version ID (null for legacy models)
+   * @param fileName The name of the file to access (e.g., 'data.json', 'pSetDef.json')
+   * @param create Whether to create directories/file if they don't exist
+   * @returns Promise resolving to the file handle
+   */
+  private async getConnectFileHandle(
     connectFileId: string,
-    versionId: string,
+    versionId: string | null,
+    fileName: string,
+    create: boolean
+  ): Promise<FileSystemFileHandle> {
+    const dirHandle = await this.getConnectFileDirectory(connectFileId, versionId, create);
+    return await dirHandle.getFileHandle(fileName, { create });
+  }
+
+  /**
+   * Get the directory handle for a connect file, supporting both versioned and legacy structures
+   * @param connectFileId The Trimble Connect file ID
+   * @param versionId The Trimble Connect version ID (null for legacy models)
+   * @param create Whether to create the directory if it doesn't exist
+   * @returns Promise<FileSystemDirectoryHandle> for the connect file directory
+   */
+  private async getConnectFileDirectory(
+    connectFileId: string,
+    versionId: string | null,
     create: boolean
   ): Promise<FileSystemDirectoryHandle> {
     const connectFilesDirHandle = await this.getConnectFilesDirectory();
@@ -154,8 +184,13 @@ export class OPFSService {
     // Get or create the connect file subdirectory
     const connectFileSubDirHandle = await connectFilesDirHandle.getDirectoryHandle(connectFileId, { create });
 
-    // Get or create the version subdirectory
-    return await connectFileSubDirHandle.getDirectoryHandle(versionId, { create });
+    if (versionId) {
+      // Versioned structure: return version subdirectory
+      return await connectFileSubDirHandle.getDirectoryHandle(versionId, { create });
+    } else {
+      // Legacy structure: return the connect file directory itself
+      return connectFileSubDirHandle;
+    }
   }
 
   /**
@@ -181,7 +216,7 @@ export class OPFSService {
    * Clean up estimate directory by removing old processed data (items.json, elements/, metadata.json)
    * This is called before reprocessing to ensure a fresh start
    * Preserves any other files that might exist in the estimate directory
-   * 
+   *
    * @param estimateId The ID of the estimate to clean up
    * @returns Promise<boolean> indicating whether the cleanup was successful
    */
@@ -197,7 +232,7 @@ export class OPFSService {
 
       // Remove processable files/directories (failures are non-fatal)
       await this.removeEntryIfExists(estimateSubDirHandle, 'items.json', estimateId);
-      await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME , estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME, estimateId);
       await this.removeEntryIfExists(estimateSubDirHandle, this.elementsDir, estimateId, { recursive: true });
       return true;
     } catch (err) {
@@ -252,13 +287,13 @@ export class OPFSService {
   }
 
   /**
-   * Delete a quantity takeoff item by ID
-   * This method deletes the item from the estimate's items.json file
+   * Delete one or more quantity takeoff items by ID
+   * This method deletes the items from the estimate's items.json file
    * @param estimateId The ID of the estimate
-   * @param itemId The ID of the item to delete
+   * @param itemIds A single item ID or an array of item IDs to delete
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteEstimateItem(estimateId: string, itemId: string): Promise<boolean> {
+  async deleteEstimateItems(estimateId: string, itemIds: string | string[]): Promise<boolean> {
     try {
       const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
@@ -271,20 +306,23 @@ export class OPFSService {
         []
       );
 
+      // Normalize to array for uniform handling
+      const idsToDelete = Array.isArray(itemIds) ? new Set(itemIds) : new Set([itemIds]);
+
       // Perform deletion
       const initialLength = items.length;
-      const updatedItems = items.filter((item) => item.id !== itemId);
+      const updatedItems = items.filter((item) => !idsToDelete.has(item.id!));
 
       // Only save if we actually removed something
       if (updatedItems.length !== initialLength) {
         await this.writeJsonToFile(fileHandle, updatedItems, `items for estimate ${estimateId}`);
-        return true; // Item deleted successfully
+        return true; // Items deleted successfully
       }
 
-      console.warn(`Item with ID ${itemId} not found in estimate ${estimateId}`);
-      return false; // Item not found
+      console.warn(`No items found with IDs ${[...idsToDelete].join(', ')} in estimate ${estimateId}`);
+      return false; // Items not found
     } catch (err) {
-      console.error(`Failed to delete item with ID ${itemId} from estimate ${estimateId}:`, err);
+      console.error(`Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`, err);
       return false; // Operation failed
     }
   }
@@ -604,12 +642,14 @@ export class OPFSService {
   }
 
   /**
-   * Replace an item in the estimate's items.json file
+   * Replace one or more items in the estimate's items.json file.
+   * Uses a Map for O(1) lookup and exits the loop early once all replacements are applied,
+   * avoiding unnecessary iteration over the remaining records.
    * @param estimateId The ID of the estimate
-   * @param updatedItem The updated item to replace the existing one with
+   * @param updatedItems A single item or an array of items to replace
    * @returns Promise resolving to true if replacement was successful, false otherwise
    */
-  async replaceEstimateItem(estimateId: string, updatedItem: ConnectFileItem): Promise<boolean> {
+  async replaceEstimateItems(estimateId: string, updatedItems: ConnectFileItem | ConnectFileItem[]): Promise<boolean> {
     const estimatesDirHandle = await this.getEstimatesDirectory();
     try {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
@@ -622,22 +662,30 @@ export class OPFSService {
         []
       );
 
-      // Find the item index
-      const itemIndex = records.findIndex((record) => record.id === updatedItem.id);
+      // Normalize to array for uniform handling
+      const itemsToReplace = Array.isArray(updatedItems) ? updatedItems : [updatedItems];
 
-      // Replace the item if found, otherwise add it
-      if (itemIndex >= 0) {
-        records[itemIndex] = updatedItem;
+      // Build a lookup map for O(1) access
+      const updateMap = new Map(itemsToReplace.map((item) => [item.id, item]));
+
+      // Replace matching items in-place; break early once all replacements are applied
+      let replacedCount = 0;
+      for (let i = 0; i < records.length && replacedCount < updateMap.size; i++) {
+        const replacement = updateMap.get(records[i].id);
+        if (replacement) {
+          records[i] = replacement;
+          replacedCount++;
+        }
       }
 
       // Write the updated records back to the file
       return await this.writeJsonToFile(
         fileHandle,
         records,
-        `item ${updatedItem.id} in items.json for estimate ${estimateId}`
+        `items in items.json for estimate ${estimateId}`
       );
     } catch (err) {
-      console.error(`Failed to replace item ${updatedItem.id} for estimate ${estimateId}:`, err);
+      console.error(`Failed to replace items for estimate ${estimateId}:`, err);
       return false;
     }
   }
@@ -742,49 +790,47 @@ export class OPFSService {
 
   /**
    * Save PSet definition data for a connect file version
-   * Data is saved in a subdirectory structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
+   * Data is saved in:
+   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is null)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
    * @param connectFileId The connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @param pSetDefData The PSet definition data to save
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  async savePSetDefinition(connectFileId: string, versionId: string, pSetDefData: PsetDefinition[]): Promise<boolean> {
+  async savePSetDefinition(
+    connectFileId: string,
+    versionId: string | null,
+    pSetDefData: PsetDefinition[]
+  ): Promise<boolean> {
+    const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, true);
-
-      // Create or get the pSetDef file within the version's subfolder
-      const fileHandle = await versionDirHandle.getFileHandle('pSetDef.json', { create: true });
-
-      // Use the common file writing helper
-      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${connectFileId}/${versionId}`);
+      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'pSetDef.json', true);
+      return this.writeJsonToFile(fileHandle, pSetDefData, `pSetDef for connect file ${path}`);
     } catch (err) {
-      console.error(`Failed to save pSetDef data for ${connectFileId}/${versionId}:`, err);
-      return false; // Operation failed
+      console.error(`Failed to save pSetDef data for ${path}:`, err);
+      return false;
     }
   }
 
   /**
    * Load PSet definition data for a connect file version
-   * Reads from subdirectory structure: connect-files/{connectFileId}/{versionId}/pSetDef.json
+   * Reads from:
+   * - Flat structure (legacy): connect-files/{connectFileId}/pSetDef.json (when versionId is null)
+   * - Versioned structure: connect-files/{connectFileId}/{versionId}/pSetDef.json (when versionId exists)
    * @param connectFileId The connect file ID
-   * @param versionId The Trimble Connect version ID
+   * @param versionId The Trimble Connect version ID (optional for legacy models)
    * @returns Promise resolving to the PSet definition data or null if not found
    */
-  async loadPSetDefinition(connectFileId: string, versionId: string): Promise<PsetDefinition[] | null> {
+  async loadPSetDefinition(connectFileId: string, versionId: string | null): Promise<PsetDefinition[] | null> {
+    const path = this.buildConnectFilePath(connectFileId, versionId);
     try {
-      const versionDirHandle = await this.getConnectFileVersionDirectory(connectFileId, versionId, false);
-
-      // Get the pSetDef file handle
-      const fileHandle = await versionDirHandle.getFileHandle('pSetDef.json');
-
-      // Use the common file reading helper
-      return await this.readJsonFromFile<PsetDefinition[]>(
-        fileHandle,
-        `pSetDef for connect file ${connectFileId}/${versionId}`,
-        null
-      );
+      const fileHandle = await this.getConnectFileHandle(connectFileId, versionId, 'pSetDef.json', false);
+      return await this.readJsonFromFile<PsetDefinition[] | null>(fileHandle, `pSetDef for connect file ${path}`, null);
     } catch (err) {
-      console.warn(`PSet definition for connect file ${connectFileId}/${versionId} not found or corrupted: ${err.message}`);
+      console.warn(
+        `PSet definition for connect file ${path} not found or corrupted: ${err instanceof Error ? err.message : String(err)}`
+      );
       return null;
     }
   }
@@ -945,13 +991,13 @@ export class OPFSService {
   }
 
   /**
-   * Delete all elements associated with a parent item by removing the elements file
+   * Delete all elements associated with one or more parent items by removing their elements files
    *
    * @param estimateId The ID of the estimate
-   * @param parentId The ID of the parent item whose elements should be deleted
+   * @param parentIds A single parent ID or an array of parent IDs whose elements should be deleted
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteElementsFileForParent(estimateId: string, parentId: string): Promise<boolean> {
+  async deleteElementsFilesForParents(estimateId: string, parentIds: string | string[]): Promise<boolean> {
     // Get the estimates directory
     const estimatesDirHandle = await this.getEstimatesDirectory();
 
@@ -962,21 +1008,29 @@ export class OPFSService {
       // Get the elements subfolder
       const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
 
-      // Sanitize the parentId for use as a filename
-      const parentIdHash = await this.createHash(parentId);
+      // Normalize to array for uniform handling
+      const idsToDelete = Array.isArray(parentIds) ? parentIds : [parentIds];
 
-      // Remove the elements file for this parent
-      await elementsSubDirHandle.removeEntry(`${parentIdHash}.json`);
+      for (const parentId of idsToDelete) {
+        try {
+          // Sanitize the parentId for use as a filename
+          const parentIdHash = await this.createHash(parentId);
+
+          // Remove the elements file for this parent
+          await elementsSubDirHandle.removeEntry(`${parentIdHash}.json`);
+        } catch (err) {
+          // "file not found" is fine - nothing to delete for this parent
+          if (err instanceof DOMException && err.name === 'NotFoundError') {
+            console.info(`No elements file found for parent ${parentId} in estimate ${estimateId}, nothing to delete`);
+            continue;
+          }
+          throw err;
+        }
+      }
 
       return true;
     } catch (err) {
-      // Check if this is a "file not found" error, which is fine - nothing to delete
-      if (err instanceof DOMException && err.name === 'NotFoundError') {
-        console.info(`No elements file found for parent ${parentId} in estimate ${estimateId}, nothing to delete`);
-        return true; // Consider this a success since the end state is as expected
-      }
-
-      console.error(`Error deleting elements file for parent ${parentId} in estimate ${estimateId}:`, err);
+      console.error(`Error deleting elements files for parents in estimate ${estimateId}:`, err);
       return false;
     }
   }

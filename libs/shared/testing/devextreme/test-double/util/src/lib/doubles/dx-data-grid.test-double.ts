@@ -50,6 +50,7 @@ export class DxDataGridTestDoubleComponent {
   instance = {
     option: jest.fn().mockName('option'),
     on: jest.fn().mockName('on'),
+    off: jest.fn().mockName('off'),
     columnOption: jest.fn().mockName('columnOption'),
     cellValue: jest.fn().mockName('cellValue'),
     addRow: jest.fn().mockName('addRow'),
@@ -194,42 +195,6 @@ export class DxoTextsTestDoubleComponent {
 }
 
 @Component({
-  selector: 'dxi-column',
-  template: '',
-  standalone: false,
-})
-export class DxiColumnTestDoubleComponent {
-  @Input() visible;
-  @Input() setCellValue;
-  @Input() allowFiltering;
-  @Input() allowSorting;
-  @Input() width;
-  @Input() minWidth;
-  @Input() dataField;
-  @Input() headerCellTemplate;
-  @Input() caption;
-  @Input() allowEditing;
-  @Input() cellTemplate;
-  @Input() alignment;
-  @Input() showInColumnChooser;
-  @Input() editorOptions;
-  @Input() allowSearch;
-  @Input() allowGrouping;
-  @Input() sortingMethod;
-  @Input() sortIndex;
-  @Input() cssClass;
-  @Input() calculateSortValue;
-  @Input() allowReordering;
-  @Input() allowResizing;
-  @Input() sortOrder;
-  @Input() groupIndex;
-  @Input() showEditorAlways;
-  @Input() calculateCellValue;
-  @Input() allowHeaderFiltering;
-  @Input() customizeText;
-}
-
-@Component({
   selector: 'dxo-selection',
   template: '',
   standalone: false,
@@ -318,6 +283,35 @@ export class DxiSortByGroupSummaryInfoTestDoubleComponent {
 }
 
 @Component({
+  selector: 'dxi-data-grid-column',
+  template: '',
+  standalone: false,
+})
+export class DxiDataGridColumnTestDoubleComponent {
+  @Input() setCellValue;
+  @Input() cssClass;
+  @Input() allowEditing;
+  @Input() allowSorting;
+  @Input() allowFiltering;
+  @Input() allowSearch;
+  @Input() editorOptions;
+  @Input() width;
+  @Input() visible;
+  @Input() dataField;
+  @Input() alignment;
+}
+
+@Component({
+  selector: 'dxi-data-grid-validation-rule',
+  template: '',
+  standalone: false,
+})
+export class DxiDataGridValidationRuleTestDoubleComponent {
+  @Input() message;
+  @Input() ignoreEmptyValue;
+}
+
+@Component({
   selector: 'dxo-format',
   template: '',
   standalone: false,
@@ -346,6 +340,67 @@ export class DxoScrollingTestDoubleComponent {
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
   @Input() showSortIndexes: any;
+}
+
+@Component({
+  selector: 'dxo-data-grid-editing',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridEditingTestDoubleComponent {
+  @Input() allowUpdating;
+  @Input() allowDeleting;
+}
+
+@Component({
+  selector: 'dxo-data-grid-filter-row',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridFilterRowTestDoubleComponent {
+  @Input() applyFilter;
+  @Input() visible;
+}
+
+@Component({
+  selector: 'dxo-data-grid-scrolling',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridScrollingTestDoubleComponent {}
+
+@Component({
+  selector: 'dxo-data-grid-load-panel',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridLoadPanelTestDoubleComponent {
+  @Input() enabled;
+}
+
+@Component({
+  selector: 'dxo-data-grid-texts',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridTextsTestDoubleComponent {}
+
+@Component({
+  selector: 'dxo-data-grid-format',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridFormatTestDoubleComponent {
+  @Input() precision;
+}
+
+@Component({
+  selector: 'dxo-data-grid-lookup',
+  template: '',
+  standalone: false,
+})
+export class DxoDataGridLookupTestDoubleComponent {
+  @Input() dataSource;
 }
 
 @Component({

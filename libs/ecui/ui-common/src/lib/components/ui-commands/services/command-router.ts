@@ -3,8 +3,10 @@
 
 import { Injectable } from '@angular/core'
 import { TwineException } from "@hcworkspace/ecui/utils-common";
-import { CommandExecuter, CommandNameMap } from './command-executer'
+import { CommandExecuter } from './command-executer'
+import { CommandNameMap } from './command-name-map'
 import { Subject } from "rxjs";
+import { CommandState } from './command-state';
 
 // This is a first pass at a central command router. Components that are available for "commanding" using standard
 // two part dotted commands (like "spreadsheet.HideColumn") can register a CommandExecuter here to process commands
@@ -149,28 +151,3 @@ export class CommandRouter {
     commandPrefixes: string[] | undefined;
     notify: (commandPrefix: string) => void;
 }*/
-
-export class CommandState {
-  // the router will set this
-  public cmdName: string | undefined;
-
-  // NOTE: menuLabelOverride and toolTipOverride is not yet implemented, there is a tooltipHelper that is handling this
-  // sortof thing but this should be refactored.
-
-  // The query command can override the label and/or tooltip.  If undefined, use default values.
-  public menuLabelOverride: string | undefined;
-  public toolTipOverride: string | undefined;
-
-  constructor(
-    public isDisabled: boolean = false,
-    public isChecked: boolean = false,
-    public isHidden: boolean = false) {
-  }
-
-  // quick one-liner to set the state values
-  setState(isDisabled: boolean = false, isChecked: boolean = false, isHidden: boolean = false) {
-    this.isDisabled = isDisabled;
-    this.isChecked = isChecked;
-    this.isHidden = isHidden;
-  }
-}

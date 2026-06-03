@@ -11,7 +11,6 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
-  StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
 import {
   HcuiProjectsFeatureModule,
@@ -27,7 +26,6 @@ import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import {
-  PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
   HcuiTakeoffSplitDrawingFeatureModule,
   HcuiTakeoffSplitWindowFeatureModule,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
@@ -134,7 +132,6 @@ import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-
 import {
   PROJECTS_FEATURE_KEY,
   ProjectsConfig,
-  ProjectsStateService as ProjectsDataAccessStateServiceInterface,
   ProjectsEffects,
   SharedPlatformProjectsDataAccessModule,
   initialState as projectsInitialState,
@@ -202,13 +199,10 @@ import { viewsConfig } from './module-configs/views.config';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -347,6 +341,8 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_takeoff_schedules: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
       ),
+      //When this is enabled for all users in hcui, set this flag to signal(true)
+      feature_ai_takeoff_designations: featureFlagsApi.getFlagStatus('TruEst_DesignationLinkAutocount'),      
     };
   }),
 
@@ -356,24 +352,12 @@ const providers: EnvironmentProviders | Provider = [
     };
   }),
   {
-    provide: McaaFeatureStateServiceInterface,
-    useExisting: McaaFeatureStateService,
-  },
-  {
-    provide: ProjectsDataAccessStateServiceInterface,
-    useExisting: ProjectsDataAccessStateService,
-  },
-  {
     provide: ProjectsHcuiFeatureStateServiceInterface,
     useExisting: ProjectsFeatureStateService,
   },
   {
     provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
     useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
-  },
-  {
-    provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
-    useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
   },
   {
     provide: SharedAutocountFeatureStateServiceInterface,

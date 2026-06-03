@@ -326,6 +326,42 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
+  describe('specialized stage item selectors', () => {
+    it('should return specialized items', () => {
+      const items = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+      featureState.specializedItems = items;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedItems(storeState);
+
+      expect(result).toEqual(items);
+    });
+
+    it('should return only accessories items', () => {
+      featureState.specializedItems = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories }]);
+    });
+
+    it('should return only wiring items', () => {
+      featureState.specializedItems = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
+
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring }]);
+    });
+  });
+
   describe('getAssemblyKey', () => {
     it('should return the assembly key', () => {
       featureState.key = 'My assembly key';
@@ -338,11 +374,93 @@ describe('Assembly Takeoff Selectors', () => {
 
   describe('getAssemblyCategory', () => {
     it('should return the assembly category', () => {
-      featureState.assemblyCategory = AssemblyCategory.Specialized;
+      featureState.assemblyCategory = AssemblyCategory.SpecializedBase;
 
       const result = AssemblyTakeoffSelectors.getAssemblyCategory(storeState);
 
-      expect(result).toEqual(AssemblyCategory.Specialized);
+      expect(result).toEqual(AssemblyCategory.SpecializedBase);
+    });
+  });
+
+  describe('getSelectedStageHeader', () => {
+    it('should return undefined when selectedStageHeaderKey is undefined', () => {
+      featureState.stageHeaders = {};
+      featureState.selectedStageHeaderKey = undefined;
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return the matching stage header when selectedStageHeaderKey is set', () => {
+      const header = {
+        headerKey: 'key-1',
+        assemblyHeaderId: 'assembly-1',
+        description: 'Test header',
+        count: 2,
+        length: 5,
+        runsToFill: 1,
+        category: AssemblyCategory.SpecializedAccessories,
+        assemblyType: AssemblyType.LengthAndCount,
+        totalPrice: 100,
+        totalLabor: 50,
+        isEditing: false,
+      };
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedAccessories]: [header as any],
+      };
+      featureState.selectedStageHeaderKey = 'key-1';
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
+
+      expect(result).toEqual(header);
+    });
+
+    it('should return undefined when no header matches selectedStageHeaderKey', () => {
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedAccessories]: [{ headerKey: 'other-key' } as any],
+      };
+      featureState.selectedStageHeaderKey = 'non-existent-key';
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should search across multiple categories to find the matching header', () => {
+      const header = { headerKey: 'key-wiring', category: AssemblyCategory.SpecializedWiring } as any;
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedAccessories]: [{ headerKey: 'key-acc' } as any],
+        [AssemblyCategory.SpecializedWiring]: [header],
+      };
+      featureState.selectedStageHeaderKey = 'key-wiring';
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
+
+      expect(result).toEqual(header);
+    });
+  });
+
+  describe('getSelectedStageItem', () => {
+    it('should return undefined when no stage item is selected', () => {
+      featureState.selectedStageItem = undefined;
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageItem(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return the selected stage item', () => {
+      const item = {
+        id: 'stage-item-1',
+        description: 'Test item',
+        category: AssemblyCategory.SpecializedAccessories,
+      };
+      featureState.selectedStageItem = item as any;
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageItem(storeState);
+
+      expect(result).toEqual(item);
     });
   });
 });

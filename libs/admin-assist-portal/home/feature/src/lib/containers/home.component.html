@@ -3,7 +3,7 @@
     <modus-wc-card layout="vertical" class="welcome-card-container">
       @if (!showSkeleton) {
         <div class="card-container">
-          <div class="flex-column">
+          <div class="flex-column justify-content-center">
             <div class="flex-row">
               <span id="welcomeMessage" class="welcome-text">{{ t('welcome', { firstName: firstName }) }}</span>
               <img src="./assets/images/waving-hand.png" alt="Hand" width="24" height="24" />
@@ -20,7 +20,7 @@
             }
           </div>
 
-          <img src="assets/images/customer-support.svg" alt="Customer Support" width="auto" height="auto" />
+          <img src="assets/images/construction.svg" alt="Customer Support" width="280" height="320" />
         </div>
       } @else {
         <div class="flex-row gap-15">
@@ -152,7 +152,7 @@
             <div class="flex-row flex-space-between">
               <span id="branchConfigurationTitle" class="bold-text">{{ t('viewAndEdit') }}</span>
 
-              <modus-wc-icon name="pencil" size="md" custom-class="outlined-icon"></modus-wc-icon>
+              <modus-wc-icon name="tree_structure" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
           <span id="branchConfigurationMessage">{{ t('searchFor') }}</span>
@@ -214,7 +214,7 @@
             <div class="flex-row flex-space-between">
               <span id="viewIntegratedDistributorsTitle" class="bold-text">{{ t('viewIntegrated') }}</span>
 
-              <modus-wc-icon name="check_circle" size="md" custom-class="outlined-icon"></modus-wc-icon>
+              <modus-wc-icon name="file_merge" size="md" custom-class="outlined-icon"></modus-wc-icon>
             </div>
           </span>
           <span id="viewIntegratedDistributorsMessage">{{ t('seeAllDistributors') }}</span>

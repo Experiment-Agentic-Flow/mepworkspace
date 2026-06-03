@@ -6,7 +6,7 @@ import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { LabEqItem } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';

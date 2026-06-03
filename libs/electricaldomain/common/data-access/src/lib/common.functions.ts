@@ -1,8 +1,9 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
-import { TranslocoService, isNumber } from "@jsverse/transloco";
+import { TranslocoService } from "@jsverse/transloco";
+import { isNumber } from "@jsverse/utils";
 import { Observable, throwError } from "rxjs";
-import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
-import { UICONFIG_TOKEN } from './common.constants';
+import { CircuitProtectionDeviceType, DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { AFDD, OCPD, RCD, UICONFIG_TOKEN } from './common.constants';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -560,3 +561,25 @@ export function getDeviceUITypeName(deviceType: number): string {
         return 'Unknown';
     }
 }
+
+export function getCircuitProtectionDeviceType (deviceField: string): CircuitProtectionDeviceType {
+  switch(deviceField) {
+    case OCPD: return CircuitProtectionDeviceType.Ocpd;
+    case RCD: return CircuitProtectionDeviceType.AddOnRcd;
+    case AFDD: return CircuitProtectionDeviceType.AddOnAfdd;
+    default: return "unknown" as any;
+  }
+}
+
+/**
+ * Calculates the number of circuits per support.
+ * @param noOfSupports Number of supports.
+ * @param noInGroup Number of grouped circuits.
+ * @param notApplicableLabel The label to use when the number of supports is 0.
+ * @returns The number of circuits per support as a string, or the "not applicable" label if supports is 0.
+ */
+export const getNumberOfCircuitsPerSupport = (noOfSupports: number | null, noInGroup: number | null, notApplicableLabel: string): string => {
+  return noInGroup == null || noOfSupports == null || noOfSupports <= 0
+    ? notApplicableLabel
+    : Math.ceil(noInGroup / noOfSupports).toString();
+};

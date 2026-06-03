@@ -16,7 +16,7 @@ import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assemb
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 
 @Injectable({
@@ -200,6 +200,7 @@ export class AssemblyLibrarySearchService {
     id: string;
     description: string;
     assemblyType: string;
+    assemblyCategory: AssemblyCategory;
     key: string;
   }): LengthCountAssemblyDetail {
     let mappedData = <LengthCountAssemblyDetail>{};
@@ -207,6 +208,7 @@ export class AssemblyLibrarySearchService {
     mappedData.assemblyId = item.id;
     mappedData.name = item.description;
     mappedData.assemblyType = item.assemblyType;
+    mappedData.assemblyCategory = item.assemblyCategory;
     mappedData.key = item.key;
 
     return mappedData;

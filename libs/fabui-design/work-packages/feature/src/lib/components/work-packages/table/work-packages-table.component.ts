@@ -1,12 +1,14 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
   inject,
   input,
   output,
+  signal,
   ViewChild,
   computed,
   NgZone,
@@ -17,12 +19,12 @@ import {
   WorkPackage,
   WorkPackageStatus,
   ShopStructureService,
+  STATUS_CONFIG,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   ModusWcIconComponent,
   ModusWcButtonComponent,
-  ModusWcBadgeComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
 import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
@@ -30,6 +32,7 @@ import { WorkPackageMaterialsCellComponent } from './cells/work-package-material
 import { WorkPackageTagsCellComponent } from './cells/work-package-tags-cell.component';
 import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshops-cell.component';
 import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-areas-cell.component';
+import { WorkPackageGroupsCellComponent } from './cells/work-package-groups-cell.component';
 
 @Component({
   selector: 'fabui-work-packages-table',
@@ -39,23 +42,26 @@ import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-are
     DxDataGridModule,
     ModusWcIconComponent,
     ModusWcButtonComponent,
-    ModusWcBadgeComponent,
     WorkPackageProjectCellComponent,
     WorkPackageProgressCellComponent,
     WorkPackageMaterialsCellComponent,
     WorkPackageTagsCellComponent,
     WorkPackageWorkshopsCellComponent,
     WorkPackageWorkAreasCellComponent,
+    WorkPackageGroupsCellComponent,
   ],
   templateUrl: './work-packages-table.component.html',
   styleUrls: ['./work-packages-table.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesTableComponent implements AfterViewInit {
+  readonly statusConfig = STATUS_CONFIG;
+
   private shopStructure = inject(ShopStructureService);
   private elRef = inject(ElementRef);
   private ngZone = inject(NgZone);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('dataGrid', { static: false }) dataGrid!: DxDataGridComponent;
 
@@ -84,6 +90,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly rowClick = output<WorkPackage>();
   readonly editClick = output<WorkPackage>();
   readonly deleteClick = output<WorkPackage>();
+  readonly addGroupClick = output<WorkPackage>();
   readonly createClick = output<void>();
 
   readonly pageSizes = [25, 50, 100];
@@ -91,12 +98,19 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
   readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v5' : 'wp-grid-master-v5'
+    this.hideProjectColumn() ? 'wp-grid-project-v9' : 'wp-grid-master-v9'
   );
 
   // Highlighted row for scroll-to animation
   private highlightedWpId: string | null = null;
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Floating action overlay state
+  readonly hoveredRow = signal<WorkPackage | null>(null);
+  readonly hoveredRowTop = signal(0);
+  readonly hoveredRowHeight = signal(0);
+  private floatingActionsHovered = false;
+  private hideFloatingTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Project lookup map for fast access
   private projectsMap = computed(() => {
@@ -147,24 +161,6 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     return this.workshops().find((w) => w.slug === slug);
   }
 
-  getStatusBadgeColor(status: WorkPackageStatus): string {
-    switch (status) {
-      case 'Complete':
-        return 'success';
-      case 'In Progress':
-        return 'primary';
-      case 'Ready':
-        return 'tertiary';
-      case 'At Risk':
-        return 'warning';
-      case 'Hold':
-        return 'danger';
-      case 'Draft':
-      default:
-        return 'secondary';
-    }
-  }
-
   // DX event handlers
   onSelectionChanged(e: { selectedRowKeys: string[] }): void {
     this.selectionChange.emit(new Set(e.selectedRowKeys));
@@ -188,6 +184,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     this.deleteClick.emit(wp);
   }
 
+  onAddGroupClick(wp: WorkPackage): void {
+    this.addGroupClick.emit(wp);
+  }
+
   onCreateClick(): void {
     this.createClick.emit();
   }
@@ -200,11 +200,63 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     this.pageSizeChange.emit(size);
   }
 
-  // Row prepared handler for highlight animation
+  // Row prepared — attach hover listeners + highlight animation
   onRowPrepared(e: { rowType?: string; data?: WorkPackage; rowElement?: HTMLElement }): void {
-    if (e.rowType === 'data' && e.data && e.data.id === this.highlightedWpId && e.rowElement) {
+    if (e.rowType !== 'data' || !e.data || !e.rowElement) return;
+
+    if (e.data.id === this.highlightedWpId) {
       e.rowElement.classList.add('highlight-new');
     }
+
+    const wp = e.data;
+    const rowEl = e.rowElement;
+
+    this.ngZone.runOutsideAngular(() => {
+      rowEl.addEventListener('mouseenter', () => {
+        if (this.hideFloatingTimer) {
+          clearTimeout(this.hideFloatingTimer);
+          this.hideFloatingTimer = null;
+        }
+        const host = this.elRef.nativeElement as HTMLElement;
+        const hostRect = host.getBoundingClientRect();
+        const rowRect = rowEl.getBoundingClientRect();
+        this.ngZone.run(() => {
+          this.hoveredRow.set(wp);
+          this.hoveredRowTop.set(rowRect.top - hostRect.top);
+          this.hoveredRowHeight.set(rowRect.height);
+          this.cdr.markForCheck();
+        });
+      });
+
+      rowEl.addEventListener('mouseleave', () => {
+        this.scheduleHideFloating();
+      });
+    });
+  }
+
+  onFloatingActionsEnter(): void {
+    this.floatingActionsHovered = true;
+    if (this.hideFloatingTimer) {
+      clearTimeout(this.hideFloatingTimer);
+      this.hideFloatingTimer = null;
+    }
+  }
+
+  onFloatingActionsLeave(): void {
+    this.floatingActionsHovered = false;
+    this.scheduleHideFloating();
+  }
+
+  private scheduleHideFloating(): void {
+    if (this.hideFloatingTimer) clearTimeout(this.hideFloatingTimer);
+    this.hideFloatingTimer = setTimeout(() => {
+      if (!this.floatingActionsHovered) {
+        this.ngZone.run(() => {
+          this.hoveredRow.set(null);
+          this.cdr.markForCheck();
+        });
+      }
+    }, 80);
   }
 
   formatDate(date: Date | string | undefined): string {

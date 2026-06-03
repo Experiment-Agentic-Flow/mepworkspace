@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -6,9 +6,12 @@ import {
   ModusWcIconComponent,
   ModusWcLoaderComponent,
   ModusWcProgressComponent,
+  ModusWcCollapseComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModelClassificationService,
+  NewModelScanService,
+  NEW_MODEL_SCAN_DURATION_MS,
   Project,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
@@ -39,6 +42,7 @@ export interface DashboardModel {
     ModusWcIconComponent,
     ModusWcLoaderComponent,
     ModusWcProgressComponent,
+    ModusWcCollapseComponent,
   ],
   templateUrl: './project-dashboard.component.html',
   styleUrls: ['./project-dashboard.component.scss'],
@@ -46,6 +50,10 @@ export interface DashboardModel {
 })
 export class ProjectDashboardComponent {
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly newModelScan = inject(NewModelScanService);
+
+  /** CSS var `--scan-duration` for progress bar (matches {@link NEW_MODEL_SCAN_DURATION_MS}). */
+  readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
 
   project = input.required<Project>();
   progressPercentage = input.required<number>();
@@ -63,6 +71,8 @@ export class ProjectDashboardComponent {
   openViewer = output<void>();
   openModel = output<DashboardModel>();
   viewAllWorkPackages = output<void>();
+  /** Opens main viewer with soft WP focus (dashboard recent WP row). */
+  openWorkPackageInViewer = output<WorkPackage>();
 
   readonly statusConfig = STATUS_CONFIG;
 
@@ -92,12 +102,20 @@ export class ProjectDashboardComponent {
     });
   });
 
+  readonly otherSectionCollapsed = signal(true);
+
   readonly hasAnyModels = computed(
     () =>
       this.newSectionModels().length > 0 ||
       this.corsaSectionModels().length > 0 ||
       this.otherSectionModels().length > 0
   );
+
+  /** Simulated Connect scan before showing "New model" rows (session-scoped per TC project). */
+  readonly newModelScanState = computed(() => {
+    const id = this.tcProjectId();
+    return this.newModelScan.getState(id)();
+  });
 
   readonly metricTiles: MetricTile[] = [
     { label: 'Progress', icon: 'bar_graph_line', colorClass: 'progress' },
@@ -181,5 +199,13 @@ export class ProjectDashboardComponent {
 
   onViewAllWorkPackages(): void {
     this.viewAllWorkPackages.emit();
+  }
+
+  onOpenWorkPackageInViewer(wp: WorkPackage): void {
+    this.openWorkPackageInViewer.emit(wp);
+  }
+
+  onFetchNewModels(): void {
+    this.newModelScan.startScan(this.tcProjectId());
   }
 }

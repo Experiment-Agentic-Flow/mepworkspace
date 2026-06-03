@@ -22,6 +22,7 @@ import {
   ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { extractModusValue, ModusWcDateFormatPipe, getColorName } from '@hcworkspace/fabui-design/shared/util';
+import { ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 
 export interface BasicsFormData {
   name: string;
@@ -31,6 +32,8 @@ export interface BasicsFormData {
   startDate?: string;
   estimatedCompletion?: string;
   projectType: string;
+  /** Matches `ProjectStatus` wire values (active/in-progress, on-hold, completed). */
+  status: string;
   description?: string;
 }
 
@@ -72,6 +75,7 @@ export class Step2BasicsComponent implements OnInit {
   readonly projectPhoto = input<string | undefined>(undefined);
   readonly savedContacts = input<SavedContact[]>([]);
   readonly projectTypeOptions = input<Array<{ value: string; label: string }>>([]);
+  readonly statusOptions = input<Array<{ value: string; label: string }>>([]);
   readonly validationErrors = input<Record<string, string>>({});
 
   // Outputs
@@ -101,9 +105,10 @@ export class Step2BasicsComponent implements OnInit {
     prefix: [''],
     sequence: ['', Validators.required],
     suffix: [''],
-    startDate: ['', Validators.required],
-    estimatedCompletion: ['', Validators.required],
-    projectType: ['', Validators.required],
+    startDate: [''],
+    estimatedCompletion: [''],
+    projectType: [''],
+    status: [ProjectStatus.Active as string, Validators.required],
     description: [''],
   });
 
@@ -156,6 +161,7 @@ export class Step2BasicsComponent implements OnInit {
           startDate: data.startDate || '', // Empty string is falsy for required validation
           estimatedCompletion: data.estimatedCompletion || '',
           projectType: data.projectType || '',
+          status: (data.status || ProjectStatus.Active) as string,
           description: data.description || '',
         },
         { emitEvent: true }
@@ -177,6 +183,7 @@ export class Step2BasicsComponent implements OnInit {
       startDate: values.startDate ?? undefined,
       estimatedCompletion: values.estimatedCompletion ?? undefined,
       projectType: values.projectType || '',
+      status: values.status || ProjectStatus.Active,
       description: values.description ?? undefined,
     };
     this.valueChange.emit(formData);
@@ -226,6 +233,11 @@ export class Step2BasicsComponent implements OnInit {
   onProjectTypeChange(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.form.patchValue({ projectType: value });
+  }
+
+  onStatusChange(event: CustomEvent<string> | Event): void {
+    const value = this.extractValue(event);
+    this.form.patchValue({ status: value as string });
   }
 
   onDescriptionChange(event: CustomEvent<string> | Event): void {

@@ -136,6 +136,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       CreateSecondaryAutoCount(_rotation.originalRotation);
       CreateLayerStyleForAutoCountDraw();
       DrawSelectedSecondaryResultsReviewOnDrawing();
+      _graphicalTakeoffAutoCountPage.WaitForTextReviewOnDrawingUncountedResults();
       Assert.Equal(_expectedUncountedSearchResults.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountModalReviewOnDrawing();
     }
@@ -255,8 +256,6 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
       _graphicalTakeoffAutoCountPage.ClickOnReturnedSecondarySearchResult(0);
       _graphicalTakeoffAutoCountHelper.DeselectResultsReviewOnDrawing();
-      _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
-      _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
       _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
 
     }

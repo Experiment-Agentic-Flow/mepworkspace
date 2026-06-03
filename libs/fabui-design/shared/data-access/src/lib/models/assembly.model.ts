@@ -32,6 +32,7 @@ export type FabItemType =
   | 'assembly' // Assembly assembly
   | 'uwp' // Unassigned Work Package (transient)
   | 'wp' // Work Package
+  | 'group' // Named grouping of assemblies + loose parts under a work package
   | 'loose' // Loose Components container
   | 'lc'; // Loose Component item
 
@@ -164,6 +165,7 @@ export interface IFabItem {
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
   materials?: string[];
+  tags?: string[];
 
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
@@ -175,8 +177,14 @@ export interface IFabItem {
 
   // Work package association
   workPackageId?: string;
+  /** When set, this assembly or loose-component row belongs to a WP group (see fabItemType "group"). */
+  workPackageGroupId?: string;
+  /** Workshop slug for default assignment (seeded WPs). */
+  workshopSlug?: string;
   startDate?: Date; // Fabrication start date (work packages)
   deliveryDate?: Date; // End / need-by date (work packages)
+  vdcDueDate?: Date; // VDC coordination due date
+  fabricationStartDate?: Date; // Scheduled fabrication start date
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
@@ -262,6 +270,7 @@ export interface WorkPackageCreateRequest {
   description?: string;
   status?: string;
   tags?: string[];
+  materials?: string[];
   workshopSlug?: string;
   workAreaSlug?: string;
   vdcDueDate?: Date | string;
@@ -278,6 +287,28 @@ export interface WorkPackageUpdateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  materials?: string[];
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
+}
+
+/**
+ * Create a named group under a work package (viewer / fabrication state).
+ * Assemblies must already belong to the work package; loose element IDs must exist on the WP's ungrouped loose list.
+ */
+export interface WorkPackageGroupCreateRequest {
+  workPackageId: string;
+  name: string;
+  assemblyIds: string[];
+  elementIds: string[];
+}
+
+export interface WorkPackageGroupUpdateRequest {
+  workPackageId: string;
+  groupId: string;
+  name: string;
 }
 
 // ============================================

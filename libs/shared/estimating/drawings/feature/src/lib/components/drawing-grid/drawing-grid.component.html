@@ -1,6 +1,10 @@
 <div id="drawings-container" [mepSpinner]="isBusy()" mepSpinnerSize="large">
   <mep-grid #drawingsGrid id="newDrawingsListGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true">
-    <mep-previous-drawings *mepTemplate="let itemData of 'previousVersionsTemplate'" [activeVersionId]="itemData.key" />
+    <mep-previous-drawings 
+    *mepTemplate="let itemData of 'previousVersionsTemplate'" 
+    [activeVersionId]="itemData.key" 
+    (previousDrawingRestored)="onPreviousDrawingRestored()"
+  />
   </mep-grid>
 </div>
 

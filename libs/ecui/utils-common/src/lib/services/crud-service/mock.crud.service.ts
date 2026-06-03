@@ -1,5 +1,6 @@
 import { Observable, of, throwError } from 'rxjs';
-import { CrudService, JsonPatch } from './CrudService';
+import { CrudService } from './crud.service';
+import { JsonPatch } from './json-patch';
 import { Guid } from 'guid-typescript';
 
 // basic mock CRUD service - for use in unit tests

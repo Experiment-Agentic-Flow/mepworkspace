@@ -17,7 +17,6 @@ import {
   ModusWcAutocompleteComponent,
   ModusWcTextareaComponent,
   ModusWcIconComponent,
-  ModusWcCheckboxComponent,
   ModusWcCollapseComponent,
   ModusWcBadgeComponent,
   ModusWcAlertComponent,
@@ -52,7 +51,6 @@ import {
     ModusWcAutocompleteComponent,
     ModusWcTextareaComponent,
     ModusWcIconComponent,
-    ModusWcCheckboxComponent,
     ModusWcCollapseComponent,
     ModusWcBadgeComponent,
     ModusWcAlertComponent,
@@ -215,19 +213,23 @@ export class WorkPackageFormComponent implements OnInit {
   /** Require prefix and number for creation. Due date is optional at creation time. */
   readonly isCreateValid = computed(() => this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0);
 
-  /** Filtered assembly checklist (only unassigned or belonging to this WP). */
-  readonly filteredAssemblies = computed(() => {
+  /**
+   * Assemblies on this WP (additive list): only rows the user picked in the viewer
+   * or that already belong to the WP in edit mode — not the full project checklist.
+   */
+  readonly assemblyRows = computed(() => {
     const search = this.assemblySearch().toLowerCase().trim();
     const selected = this.selectedAssemblyIds();
-    const editingWpId = this.editingWorkPackage()?.id || null;
-
-    return this.allAssemblies()
-      .filter((a) => !a.workPackageId || a.workPackageId === editingWpId)
-      .map((assembly) => ({ assembly, checked: selected.has(assembly.id) }))
-      .filter((item) => {
-        if (!search) return true;
-        return item.assembly.name.toLowerCase().includes(search) || item.assembly.id.toLowerCase().includes(search);
-      });
+    const byId = new Map(this.allAssemblies().map((a) => [a.id, a]));
+    const rows: IFabItem[] = [];
+    for (const id of selected) {
+      const a = byId.get(id);
+      if (a) rows.push(a);
+    }
+    if (!search) return rows;
+    return rows.filter(
+      (a) => a.name.toLowerCase().includes(search) || a.id.toLowerCase().includes(search)
+    );
   });
 
   /** Build a map of elementId → assemblyId for auto-detection. */
@@ -258,12 +260,13 @@ export class WorkPackageFormComponent implements OnInit {
         }
         this.userSetNumber = true;
         this.endDate.set(dateToInputString(wp.deliveryDate));
-        this.color.set(wp.workPackageColor || this.nextColor());
+        this.color.set(this.normalizeHex(wp.workPackageColor || this.nextColor()));
         this.description.set(wp.description || '');
         this.status.set(wp.status || 'Draft');
         this.vdcDueDate.set(dateToInputString(wp.vdcDueDate));
         this.fabricationStartDate.set(dateToInputString(wp.fabricationStartDate));
         this.tags.set(wp.tags ? [...wp.tags] : []);
+        this.workshopSlug.set(wp.workshopSlug || '');
       }
     });
 
@@ -280,7 +283,7 @@ export class WorkPackageFormComponent implements OnInit {
     // Set color from nextColor when creating
     effect(() => {
       if (!this.editingWorkPackage()) {
-        this.color.set(this.nextColor());
+        this.color.set(this.normalizeHex(this.nextColor()));
       }
     });
 
@@ -384,6 +387,7 @@ export class WorkPackageFormComponent implements OnInit {
         this.tagsSectionExpanded.set(false);
       }
     });
+
   }
 
   ngOnInit(): void {
@@ -427,6 +431,24 @@ export class WorkPackageFormComponent implements OnInit {
   onDescriptionChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
     this.description.set(value);
+  }
+
+
+  private normalizeHex(c: string): string {
+    let x = c.trim().replace(/^#/, '').toUpperCase();
+    if (!x) {
+      return '#000000';
+    }
+    if (x.length === 3) {
+      x = x
+        .split('')
+        .map((ch) => ch + ch)
+        .join('');
+    }
+    if (!/^[0-9A-F]{6}$/.test(x)) {
+      return '#000000';
+    }
+    return `#${x}`;
   }
 
   onStatusChange(event: CustomEvent<string> | Event): void {
@@ -507,29 +529,31 @@ export class WorkPackageFormComponent implements OnInit {
     this.assemblySearch.set(value);
   }
 
-  onAssemblyToggle(assembly: IFabItem): void {
+  onAssemblyRemove(assembly: IFabItem): void {
     const current = new Set(this.selectedAssemblyIds());
-    if (current.has(assembly.id)) {
-      current.delete(assembly.id);
-    } else {
-      current.add(assembly.id);
-    }
+    current.delete(assembly.id);
     this.selectedAssemblyIds.set(current);
+    this.syncSelectionToFacade();
   }
 
   /**
-   * Collects all element IDs from the currently selected assemblies
-   * and emits them so the parent can push the full selection to the viewer.
+   * Pushes assembly element IDs plus any loose picks (elements not covered by a
+   * still-selected assembly) so removing an assembly does not wipe loose parts.
    */
   private syncSelectionToFacade(): void {
-    const selectedIds = this.selectedAssemblyIds();
-    const elementIds: string[] = [];
+    const selectedAsm = this.selectedAssemblyIds();
+    const map = this.elementToAssemblyMap();
+    const assemblyElementIds: string[] = [];
     for (const assembly of this.allAssemblies()) {
-      if (selectedIds.has(assembly.id) && assembly.itemIds) {
-        elementIds.push(...assembly.itemIds);
+      if (selectedAsm.has(assembly.id) && assembly.itemIds) {
+        assemblyElementIds.push(...assembly.itemIds);
       }
     }
-    this.selectionSyncRequested.emit(elementIds);
+    const looseFromSelection = this.selectedElementIds().filter((id) => {
+      const asmId = map[id];
+      return !asmId || !selectedAsm.has(asmId);
+    });
+    this.selectionSyncRequested.emit([...new Set([...assemblyElementIds, ...looseFromSelection])]);
   }
 
   // ============================================
@@ -563,13 +587,6 @@ export class WorkPackageFormComponent implements OnInit {
       assemblyIds: [...this.selectedAssemblyIds()],
       looseElementIds: [...this.selectedElementIds()],
     });
-
-    // Auto-bump number for next WP (Create & Continue), preserving padding
-    const currentSuffix = this.numberSuffix();
-    const currentNum = this.numberValue();
-    const padLen = currentSuffix.length;
-    this.numberSuffix.set(String(currentNum + 1).padStart(padLen, '0'));
-    this.userSetNumber = true;
   }
 
   /** Save all sections at once (edit mode). */
@@ -584,6 +601,7 @@ export class WorkPackageFormComponent implements OnInit {
       color: this.color(),
       description: this.description().trim(),
       tags: [...this.tags()],
+      workshopSlug: this.workshopSlug() || undefined,
     });
     // Save assemblies
     this.assembliesSubmitted.emit({ assemblyIds: [...this.selectedAssemblyIds()] });
@@ -593,24 +611,5 @@ export class WorkPackageFormComponent implements OnInit {
 
   onCancel(): void {
     this.cancelRequested.emit();
-  }
-
-  /** Reset form fields for the next WP while preserving prefix + bumped number. */
-  resetForNextCreate(nextColor: string): void {
-    this.endDate.set('');
-    this.color.set(nextColor);
-    this.description.set('');
-    this.status.set('Draft');
-    this.vdcDueDate.set('');
-    this.fabricationStartDate.set('');
-    this.tags.set([]);
-    this.tagInput.set('');
-    this.selectedAssemblyIds.set(new Set());
-    this.assemblySearch.set('');
-    this.detailsSectionExpanded.set(true);
-    this.assemblySectionExpanded.set(false);
-    this.looseSectionExpanded.set(false);
-    this.datesSectionExpanded.set(false);
-    this.tagsSectionExpanded.set(false);
   }
 }

@@ -1,7 +1,8 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  Signal,
   TemplateRef,
   ViewChild,
   computed,
@@ -54,6 +55,8 @@ import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths'
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
 export class BidBreakdownGridComponent implements OnInit {
+  readonly gridId = 'bid-breakdown-grid';
+
   bidBreakdowns = input<BidBreakdown[]>([]);
 
   private readonly mepGrid = viewChild(MEPGridComponent);
@@ -73,6 +76,10 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly gridViewsApi = inject(GridViewsApi);
   private readonly router = inject(Router);
 
+  // Pre-computed per-grid signals — must be initialised in class body (injection context)
+  private readonly selectedViewSig: Signal<View | undefined> = this.gridViewsApi.selectedView(this.gridId);
+  private readonly isGridViewUpdatedSig: Signal<boolean> = this.gridViewsApi.isGridViewUpdated(this.gridId);
+
   private readonly selectedEstimateName = computed(() => this.estimatesApi.selectedEstimate()?.name ?? '');
   private readonly bidBreakdownName = computed(
     () => this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
@@ -88,7 +95,7 @@ export class BidBreakdownGridComponent implements OnInit {
   constructor() {
     // Applies the selected view when the active view changes or the grid instance is recreated.
     effect(() => {
-      const view = this.gridViewsApi.selectedView();
+      const view = this.selectedViewSig();
       const grid = this.mepGrid();
 
       if (!view || !grid?.dxGrid?.instance || this.isAppliedViewUnchanged(view, grid)) {
@@ -100,13 +107,13 @@ export class BidBreakdownGridComponent implements OnInit {
 
     // Shows a success toast when an existing view update completes.
     effect(() => {
-      if (!this.gridViewsApi.isGridViewUpdated()) {
+      if (!this.isGridViewUpdatedSig()) {
         return;
       }
 
-      const selectedView = this.gridViewsApi.selectedView();
+      const selectedView = this.selectedViewSig();
       if (!selectedView || selectedView.isDefaultView) {
-        this.gridViewsApi.setIsGridUpdated(false);
+        this.gridViewsApi.setIsGridUpdated(false, this.gridId);
         return;
       }
 
@@ -115,7 +122,7 @@ export class BidBreakdownGridComponent implements OnInit {
       });
       this.toastService.success(message);
       this.gridViewsApi.setGridEdited(false);
-      this.gridViewsApi.setIsGridUpdated(false);
+      this.gridViewsApi.setIsGridUpdated(false, this.gridId);
     });
   }
 
@@ -125,7 +132,7 @@ export class BidBreakdownGridComponent implements OnInit {
       this.downloadBidBreakdownTemplate,
       this.viewSelectorTemplate,
       this.viewOptionsTemplate,
-      () => this.gridViewsApi.loadSelectedViewGridConfig(),
+      () => this.gridViewsApi.loadSelectedViewGridConfig(this.gridId),
       (state: unknown) => this.currentGridState.set(state)
     );
     this.gridOptions.onContentReady = () => {
@@ -155,17 +162,22 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   onSaveViewChanges(): void {
-    const selectedView = this.gridViewsApi.selectedView();
+    const selectedView = this.selectedViewSig();
     if (selectedView && !selectedView.isDefaultView && this.currentGridState() != null) {
-      this.gridViewsApi.updateGridView(selectedView.id, 'Value', {
-        gridConfig: this.currentGridState(),
-        inactiveColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
-      });
+      this.gridViewsApi.updateGridView(
+        selectedView.id,
+        'Value',
+        {
+          gridConfig: this.currentGridState(),
+          inactiveColumnsInfo: selectedView.inactiveColumnsInfo ?? [],
+        },
+        this.gridId
+      );
     }
   }
 
   onDiscardViewChanges(): void {
-    const selectedView = this.gridViewsApi.selectedView();
+    const selectedView = this.selectedViewSig();
     const grid = this.mepGrid();
 
     if (selectedView && grid?.dxGrid?.instance) {
@@ -175,19 +187,20 @@ export class BidBreakdownGridComponent implements OnInit {
 
   private initGridViews(): void {
     const defaultView = this.gridConfig.getDefaultView();
-    this.gridViewsApi.setDefaultView(defaultView);
-    this.gridViewsApi.checkApplicationSettingsGroupExists();
+    this.gridViewsApi.setDefaultView(defaultView, this.gridId);
+    this.gridViewsApi.checkApplicationSettingsGroupExists(this.gridId);
 
-    this.gridViewsApi.isApplicationSettingsGroupExists$
+    this.gridViewsApi
+      .isApplicationSettingsGroupExists$(this.gridId)
       .pipe(
         filter((exists): exists is boolean => exists !== undefined),
         take(1)
       )
       .subscribe((exists) => {
         if (exists) {
-          this.gridViewsApi.getAllGridViews();
+          this.gridViewsApi.getAllGridViews(this.gridId);
         } else {
-          this.gridViewsApi.setSelectedView(defaultView);
+          this.gridViewsApi.setSelectedView(defaultView, this.gridId);
         }
       });
   }
@@ -210,7 +223,6 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   private toDefinitionView(item: BidBreakdown): BidBreakdownView {
-
     const bidBreakdownView: BidBreakdownView = {
       description: !item.description?.trim()
         ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
@@ -218,7 +230,6 @@ export class BidBreakdownGridComponent implements OnInit {
       totalCost: item.totalCost,
       totalPerQty: 0,
       quantity: 0,
-      totalMaterialAndLabor: 0,
       materialCost: item.materialCost,
       totalLaborHrs: item.totalLaborHrs,
       totalLaborCost: item.totalLaborCost,

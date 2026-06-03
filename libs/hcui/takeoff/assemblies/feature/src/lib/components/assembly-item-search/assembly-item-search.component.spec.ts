@@ -260,7 +260,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       jest.spyOn(itemsFacade, 'customItemAdded').mockImplementation();
 
       const mapper = TestBed.inject(AssemblyMapperService);
-      jest.spyOn(mapper, 'mapLineItemToAssemblyItem').mockReturnValue({ id: '1' } as any);
+      mapper.mapCustomLineItemToAssemblyItem = jest.fn().mockReturnValue({ id: '1' } as any);
 
       jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
@@ -287,7 +287,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       jest.spyOn(itemsFacade, 'customItemAdded').mockImplementation();
 
       const mapper = TestBed.inject(AssemblyMapperService);
-      jest.spyOn(mapper, 'mapLineItemToAssemblyItem').mockReturnValue({ id: '1' } as any);
+      mapper.mapCustomLineItemToAssemblyItem = jest.fn().mockReturnValue({ id: '1' } as any);
 
       jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess') {
@@ -507,7 +507,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           },
         },
       };
-      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Specialized);
+      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.SpecializedBase);
 
       component.onAssembliesContentSearchReady(contentSearchOptions);
 

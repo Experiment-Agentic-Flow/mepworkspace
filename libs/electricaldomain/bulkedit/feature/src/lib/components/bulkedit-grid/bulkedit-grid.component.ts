@@ -1,56 +1,122 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, OnDestroy, SimpleChanges, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  signal,
+  input,
+  output,
+  ViewChild,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  computed,
+  effect,
+  Signal,
+  inject,
+  PLATFORM_ID
+} from '@angular/core';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
+import {
+  BulkEditColumnOptions,
+  BulkEditGridOptions,
+  BulkEditChangeEvent,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
-  EditCanceledEvent,
   EditingStartEvent,
   EditorPreparingEvent,
   FocusedCellChangedEvent,
   OptionChangedEvent,
-  RowUpdatedEvent,
   RowUpdatingEvent,
   RowClickEvent,
   SavedEvent,
-  SelectionChangedEvent  
+  SelectionChangedEvent,
+  CellClickEvent,
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
+import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
+import { CustomDesignAllowanceEditorComponent } from '../custom-editors/design-allowance/design-allowance.component';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxLoadPanelModule,
+    BulkEditFilterHeaderBtnDirective,
+    CustomEuroClassEditorComponent,
+    CustomCpcEditorComponent,
+    CustomDesignAllowanceEditorComponent,
+    TranslocoDirective
+  ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true
+  standalone: true,
 })
 export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
-    (this.gridOptions()?.columns || []).map((column) => this.withoutBlankHeaderFilter(column))
+    (this.gridOptions()?.columns || []).map((column) => this.withNormalizedHeaderFilter(column))
   );
 
   /**
-   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values, 
-   * but in bulk edit scenarios this can be confusing and isn't typically useful. 
+   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values,
+   * but in bulk edit scenarios this can be confusing and isn't typically useful.
    * This method wraps the column's header filter data source to filter out the '(Blanks)' option.
    * @param column The column configuration object
    * @returns A new column configuration object with the modified header filter
    */
-  private withoutBlankHeaderFilter(column: BulkEditColumnOptions): BulkEditColumnOptions {
+  private withNormalizedHeaderFilter(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    const component = this;
+    const childColumns = column.columns?.map((childColumn) => this.withNormalizedHeaderFilter(childColumn));
     const originalHeaderFilter = column.headerFilter;
     const originalDataSource = originalHeaderFilter?.dataSource;
+    const originalCalculateFilterExpression = column.calculateFilterExpression;
+    const shouldUseDisplayValueHeaderFilter = this.shouldUseDisplayValueHeaderFilter(column);
+
+    const needsCustomFilterExpression = shouldUseDisplayValueHeaderFilter || !!originalCalculateFilterExpression;
 
     return {
       ...column,
+      ...(childColumns ? { columns: childColumns } : {}),
+      ...(needsCustomFilterExpression ? {
+        calculateFilterExpression: function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string) {
+          if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
+            return (rowData: any) => {
+              const displayValue = component.resolveColumnDisplayValue(rowData, column);
+
+              if (component.isBlankValue(filterValue)) {
+                return component.isBlankValue(displayValue);
+              }
+
+              return String(displayValue) === String(filterValue);
+            };
+          }
+
+          return originalCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
+        },
+      } : {}),
       headerFilter: {
         ...originalHeaderFilter,
         dataSource: (options: any) => {
+          if (shouldUseDisplayValueHeaderFilter) {
+            options.dataSource = {
+              store: this.buildDisplayValueHeaderFilterItems(column),
+              paginate: false,
+            };
+            return;
+          }
+
           if (typeof originalDataSource === 'function') {
             originalDataSource(options);
+          } else if (originalDataSource) {
+            options.dataSource = originalDataSource;
           }
 
           const source = options?.dataSource;
@@ -58,9 +124,13 @@ export class BulkEditGridComponent implements OnDestroy {
 
           const previousPostProcess = source.postProcess;
           source.postProcess = (results: any[]) => {
-            const processed = typeof previousPostProcess === 'function'
-              ? previousPostProcess(results)
-              : results;
+            const processed = typeof previousPostProcess === 'function' ? previousPostProcess(results) : results;
+            const normalizedItems = processed ?? [];
+
+            // Check if any item represents a blank value (null/undefined) and is labeled as '(Blanks)'
+            const hasDescribedNullItem = normalizedItems.some(
+              (item: any) => item?.value == null && !this.isBlankHeaderFilterItem(item, column)
+            );
 
             /**
              * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
@@ -68,7 +138,14 @@ export class BulkEditGridComponent implements OnDestroy {
              * Future enhancement: If product requirements explicitly call for removing the '(Blanks)'
              * option, uncomment the filter logic below and add comprehensive test coverage.
              */
-            return processed;
+
+            // If there are no items representing blank values, or if the '(Blanks)' item is already properly labeled, return the original items unfiltered.
+            if (!hasDescribedNullItem) {
+              return normalizedItems;
+            }
+
+            // Otherwise, filter out any items that represent blank values but are not labeled as '(Blanks)' to avoid confusion in the header filter.
+            return normalizedItems.filter((item: any) => !this.isBlankHeaderFilterItem(item, column));
             // return (processed ?? []).filter(
             //   (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
             // );
@@ -76,6 +153,83 @@ export class BulkEditGridComponent implements OnDestroy {
         },
       },
     };
+  }
+
+  private shouldUseDisplayValueHeaderFilter(column: BulkEditColumnOptions): boolean {
+    if (!column.dataField || column.allowHeaderFiltering === false || column.columns?.length) {
+      return false;
+    }
+
+    return typeof column.calculateDisplayValue === 'function' && !column.headerFilter?.dataSource;
+  }
+
+  private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
+    const seen = new Set<string>();
+    let hasBlank = false;
+    const valueField = column.lookup?.valueExpr || 'value';
+    const displayField = typeof column.lookup?.displayExpr === 'string'
+      ? column.lookup.displayExpr
+      : 'text';
+
+    for (const row of this.dataSource() ?? []) {
+      const displayValue = this.resolveColumnDisplayValue(row, column);
+
+      if (this.isBlankValue(displayValue)) {
+        hasBlank = true;
+        continue;
+      }
+
+      seen.add(String(displayValue));
+    }
+
+    const items = Array.from(seen)
+      .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
+      .map((value) => ({
+        text: value,
+        [valueField]: value,
+        [displayField]: value,
+      }));
+
+    if (hasBlank) {
+      items.push({
+        text: '(Blanks)',
+        [valueField]: null,
+        [displayField]: '(Blanks)',
+      });
+    }
+
+    return items;
+  }
+
+  private resolveColumnDisplayValue(rowData: any, column: BulkEditColumnOptions): any {
+    if (!rowData || !column.dataField) return '';
+
+    if (typeof column.calculateDisplayValue === 'function') {
+      return column.calculateDisplayValue(rowData);
+    }
+
+    return rowData[column.dataField];
+  }
+
+  private isBlankValue(value: any): boolean {
+    return value == null || String(value).trim() === '';
+  }
+
+  private isBlankHeaderFilterItem(item: any, column: BulkEditColumnOptions): boolean {
+    if (!item || typeof item !== 'object') {
+      return false;
+    }
+
+    const displayField = typeof column.lookup?.displayExpr === 'string'
+      ? column.lookup.displayExpr
+      : 'text';
+    const itemText = item.text ?? item[displayField] ?? item.description ?? '';
+
+    if (itemText === '(Blanks)') {
+      return true;
+    }
+
+    return this.isBlankValue(itemText) && this.isBlankValue(item.value);
   }
 
   onBulkValueChanged = output<BulkEditChangeEvent>();
@@ -89,12 +243,15 @@ export class BulkEditGridComponent implements OnDestroy {
   onEditorPreparing = output<EditorPreparingEvent>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
+  onCellClick = output<CellClickEvent>();
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
+  onValidationErrorsChanged = output<boolean>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
-  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
+  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false })
+  private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
 
   selectedRowKeys = signal<(string | number)[]>([]);
 
@@ -136,6 +293,24 @@ export class BulkEditGridComponent implements OnDestroy {
   handleEditorPreparing(event: EditorPreparingEvent): void {
     // Keep filter-row UX consistent across columns: lookup cells use search text input too.
     const preparingEvent = event as any;
+
+    // For data row editors with spin buttons, validate on each value change
+    if (event.parentType === 'dataRow' && event.editorOptions?.showSpinButtons) {
+      const originalOnValueChanged = event.editorOptions.onValueChanged;
+      event.editorOptions.onValueChanged = (args: any) => {
+        if (originalOnValueChanged) {
+          originalOnValueChanged(args);
+        }
+        
+        // Only validate inline when triggered by a spin button click.
+        // Manual typing is validated by handleRowValidating when editing ends.
+        const isSpinButtonClick = !!args.event?.target?.closest?.('.dx-numberbox-spin-button');
+        if (isSpinButtonClick) {
+          this.validateSpinButtonValue(preparingEvent.dataField, preparingEvent.row?.data, args.value);
+        }
+      };
+    }
+
     if (event.parentType === 'filterRow' && !!preparingEvent.lookup) {
       const originalOnValueChanged = event.editorOptions?.onValueChanged;
       event.editorName = 'dxTextBox';
@@ -164,6 +339,11 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onRowClick.emit(event);
   }
 
+  handleCellClick(event: CellClickEvent): void {
+    this.gridOptions()?.onCellClick?.(event);
+    this.onCellClick.emit(event);
+  }
+
   handleSelectionChanged(event: SelectionChangedEvent): void {
     this.selectedRowKeys.set(event.selectedRowKeys as (string | number)[]);
     this.gridOptions()?.onSelectionChanged?.(event);
@@ -171,21 +351,35 @@ export class BulkEditGridComponent implements OnDestroy {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
- handleContentReady(event: ContentReadyEvent): void {
-  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
-  this.gridOptions()?.onContentReady?.(event);
-  this.onContentReady.emit(event);
-}
-
-handleOptionChanged(event: OptionChangedEvent): void {
-  if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+  handleContentReady(event: ContentReadyEvent): void {
     const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
     if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+
+    const instance = this.dataGrid?.instance;
+    if (!instance) return;
+
+    const scrollingBefore = instance.option('scrolling.useNative');
+
+    if (scrollingBefore !== false) {
+      instance.option('scrolling.useNative', false);
+
+      setTimeout(() => {
+        instance.updateDimensions();
+      }, 0);
+    }
+
+    this.gridOptions()?.onContentReady?.(event);
+    this.onContentReady.emit(event);
   }
-  this.gridOptions()?.onOptionChanged?.(event);
-  this.onOptionChanged.emit(event);
-}
+
+  handleOptionChanged(event: OptionChangedEvent): void {
+    if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+      const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+      if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+    }
+    this.gridOptions()?.onOptionChanged?.(event);
+    this.onOptionChanged.emit(event);
+  }
 
   handleSaved(event: SavedEvent): void {
     this.gridOptions()?.onSaved?.(event);
@@ -202,17 +396,70 @@ handleOptionChanged(event: OptionChangedEvent): void {
   //
 
   loading = input<string | false>(false);
-  
-  private loadingEffect = effect(() => {
-    const loadingMessage = this.loading();
-  
-    const instance = this.dataGrid?.instance;
-    if (!instance) return;
-  
-    if (loadingMessage) {
-      instance.beginCustomLoading(loadingMessage);
-    } else {
-      instance.endCustomLoading();
-    }
+
+  private readonly _isLoading = signal(false);
+  private readonly _loadingText = signal('');
+
+  readonly isLoading: Signal<boolean> = this._isLoading.asReadonly();
+  readonly loadingText: Signal<string> = this._loadingText.asReadonly();
+
+  private readonly loadingEffect = effect(() => {
+    const msg = this.loading();
+    this._isLoading.set(!!msg);
+    this._loadingText.set(typeof msg === 'string' ? msg : '');
   });
+
+  private readonly _document = inject(DOCUMENT);
+  private readonly _platformId = inject(PLATFORM_ID);
+
+  readonly loadPanelPosition = {
+    my: 'center' as const,
+    at: 'center' as const,
+    of: isPlatformBrowser(this._platformId)
+      ? (this._document.defaultView ?? undefined)
+      : undefined,
+  };
+
+  //
+  // Validation error tracking
+  //
+
+  handleRowValidating(event: any): void {
+    this.gridOptions()?.onRowValidating?.(event);
+
+    // !event.isValid signifies that there are validation errors in the current edit.
+    this.onValidationErrorsChanged.emit(!event.isValid);
+  }
+
+  handleEditCanceled(event: any): void {
+    this.gridOptions()?.onEditCanceled?.(event);
+
+    // When the user escapes, the invalid edit is discarded — clear that row's error
+    this.onValidationErrorsChanged.emit(false);
+  }
+
+  private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
+    const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
+    if (!column?.validationRules?.length) return;
+
+    const isValid = column.validationRules.every((rule: any) => {
+      if (rule.type === 'custom' && rule.validationCallback) {
+        return rule.validationCallback({ data: rowData, value, rule });
+      }
+      return true;
+    });
+
+    this.onValidationErrorsChanged.emit(!isValid);
+  }
+
+  private findColumnByDataField(columns: BulkEditColumnOptions[], dataField: string): BulkEditColumnOptions | undefined {
+    for (const col of columns) {
+      if (col.dataField === dataField) return col;
+      if (col.columns) {
+        const found = this.findColumnByDataField(col.columns, dataField);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  }
 }

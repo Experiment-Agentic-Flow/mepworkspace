@@ -373,7 +373,7 @@ export default class Calculate {
    * @param ocrX - Horizontal position in OCR DPI space (PNG_CONVERSION_DPI pixels per inch).
    * @param ocrY - Vertical position in OCR DPI space, measured from the top of the image.
    */
-  getCanvasCoordsFromOcrCoords(ocrX: number, ocrY: number) {
+  getCanvasCoordsFromTextSearchCoords(ocrX: number, ocrY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const vectorRasterDpiRatio = PNG_CONVERSION_DPI / this.sharedGraphicalTakeoffFacade.dpi();

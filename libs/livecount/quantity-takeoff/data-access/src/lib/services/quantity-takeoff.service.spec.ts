@@ -77,19 +77,6 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.body).toEqual(newTakeoffItem);
   });
 
-  it('should make a service call to delete takeoff item', () => {
-    const id = '1';
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.deleteTakeoffItem(id).subscribe();
-
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/${id}`);
-    expect(request.request.method).toEqual('DELETE');
-  });
-
   it('should make a service call to update takeoff item', () => {
     const estimateId = '1';
     const itemId = '2';
@@ -220,6 +207,28 @@ describe('QuantityTakeoffService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse); // Respond with mock data
     });
+
+    it('should handle null versionIds by sending empty strings for legacy models', () => {
+    const mockConnectFileVersions = [
+      { connectFileId: 'id1', versionId: 'v1' },
+      { connectFileId: 'legacy-id', versionId: null },  // Legacy model with null versionId
+      { connectFileId: 'id3', versionId: 'v3' },
+    ];
+    const mockResponse = { data: 'mockData' };
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    service.getPsetDefinitions(mockConnectFileVersions).subscribe((response) => {
+      expect(response).toEqual(mockResponse);
+    });
+
+    // The null versionId should be sent as an empty string to maintain positional alignment
+    const req = httpTestingController.expectOne(
+      `${quantityTakeoffURI}/connect3DModel/Properties?connectFileIds=id1&connectFileIds=legacy-id&connectFileIds=id3&versionIds=v1&versionIds=&versionIds=v3`
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(mockResponse);
+  });
   });
 
   describe('getActiveProperties', () => {
@@ -346,6 +355,67 @@ describe('QuantityTakeoffService', () => {
       // Verify error was handled
       expect(actualError).toBeDefined();
       expect(actualError.status).toBe(404);
+    });
+  });
+
+  describe('deleteTakeoffEntries', () => {
+    let httpTestingController: HttpTestingController;
+    let quantityTakeoffURI: string;
+
+    beforeEach(() => {
+      httpTestingController = TestBed.inject(HttpTestingController);
+      quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    });
+
+    afterEach(() => {
+      httpTestingController.verify();
+    });
+
+    const mockRequest = {
+      estimateId: 'est-1',
+      groupId: 'cust_user_est-1_DELETE_TAKEOFF_ENTRIES',
+      transactionId: 'txn-abc-123',
+      deletions: [
+        { deletionType: 0, takeoffEntryIdentifiers: [{ id: 'item-1', parentId: '' }, { id: 'item-2', parentId: '' }] },
+      ],
+      updatedParents: [] as ConnectFileItem[],
+    };
+
+    it('should POST to the correct endpoint', () => {
+      service.deleteTakeoffEntries(mockRequest).subscribe();
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/managetakeoff/deletetakeoffentries`
+      );
+      expect(req.request.method).toBe('POST');
+      req.flush(true);
+    });
+
+    it('should send the full request body as provided', () => {
+      service.deleteTakeoffEntries(mockRequest).subscribe();
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/managetakeoff/deletetakeoffentries`
+      );
+      expect(req.request.body).toEqual(mockRequest);
+      req.flush(true);
+    });
+
+    it('should propagate HTTP errors to the subscriber', () => {
+      let actualError: any;
+
+      service.deleteTakeoffEntries(mockRequest).subscribe({
+        next: () => fail('Expected an error, not a success response'),
+        error: (err) => (actualError = err),
+      });
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/managetakeoff/deletetakeoffentries`
+      );
+      req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+
+      expect(actualError).toBeDefined();
+      expect(actualError.status).toBe(500);
     });
   });
 });

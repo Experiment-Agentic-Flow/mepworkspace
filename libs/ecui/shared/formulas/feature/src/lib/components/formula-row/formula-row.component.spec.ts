@@ -2,6 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -117,20 +118,48 @@ describe('FormulaRowComponent', () => {
   });
 
   describe('onKeyUp', () => {
-    it('should navigate to edit by key', () => {
+    it('should navigate to edit formula when Space key is pressed and formula id is valid', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
+      component.formula = { ...component.formula, id: 'abc' };
+
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
+
+      expect(router.navigate).toHaveBeenCalledWith(['formulas/edit', 'abc']);
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should navigate to edit formula when Enter key is pressed and formula id is valid', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
+      component.formula = { ...component.formula, id: 'abc' };
+
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+      expect(router.navigate).toHaveBeenCalledWith(['formulas/edit', 'abc']);
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not navigate when a non-navigation key is pressed', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
+      component.formula = { ...component.formula, id: 'abc' };
+
+      component.onKeyUp({ key: 'A' } as KeyboardEvent);
+
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate when Space key is pressed and formula id is too short', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.debugtest = 0;
+      // component.formula.id is '1' (length 1, not > 1) — else branch increments debugtest
 
-      //navigate
-      let event = {key: KeyboardEventKey.Space};
-      component.onKeyUp(event as KeyboardEvent);
-      event = {key: KeyboardEventKey.Enter};
-      component.onKeyUp(event as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
-      //no navigate
-      let eventA = {key: 'A'};
-      component.onKeyUp(eventA as KeyboardEvent);
-
-      expect(component.debugtest).toBe(2);
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(component.debugtest).toBe(1);
     });
   });
 });

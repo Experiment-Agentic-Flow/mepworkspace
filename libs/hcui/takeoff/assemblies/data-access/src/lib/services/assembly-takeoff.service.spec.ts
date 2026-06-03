@@ -47,6 +47,23 @@ describe('AssemblyTakeoffService', () => {
     });
   });
 
+  describe('getAssemblyDefinition', () => {
+    it('should get the assembly definition for the given estimate and item', () => {
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+
+      let emittedResult = null;
+      subject.getAssemblyDefinition('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl = estimateLineItemURI + '/v1/estimate-id/assemblies/definitions/item-id';
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush({ itemId: 'item-id', components: [] });
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);

@@ -1,4 +1,5 @@
 import {
+  CreateExportError,
   Export,
   FieldSet,
   FileGenerationEntity,
@@ -207,6 +208,22 @@ describe('FileGeneration Selectors', () => {
       expect(result).toBeNull();
     });
 
+    it('selectCreateExportError() should return the create export error', () => {
+      const createExportError: CreateExportError = {
+        errorMessage: 'Unable to create export',
+      };
+      const stateWithCreateExportError: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          createExportError,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectCreateExportError(stateWithCreateExportError);
+
+      expect(result).toEqual(createExportError);
+    });
+
     it('selectIsDownloading() should return true when a download is in progress', () => {
       const downloadingState: FileGenerationPartialState = {
         fileGeneration: {
@@ -340,6 +357,89 @@ describe('FileGeneration Selectors', () => {
       const result = FileGenerationSelectors.selectFieldSets(stateWithoutFieldSets);
 
       expect(result).toEqual([]);
+    });
+
+    it('selectDeletedExportFileName() should return the deleted export file name', () => {
+      const stateWithDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: 'ED_Export_File.pdf',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithDeletedFileName);
+
+      expect(result).toBe('ED_Export_File.pdf');
+    });
+
+    it('selectDeletedExportFileName() should return null when no file was deleted', () => {
+      const stateWithoutDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithoutDeletedFileName);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectDownloadingFileName() should return the current downloading file name', () => {
+      const stateWithDownloadingFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          downloadingFileName: 'ED_Export_File.pdf',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDownloadingFileName(stateWithDownloadingFileName);
+
+      expect(result).toBe('ED_Export_File.pdf');
+    });
+
+    it('selectLastProcessedExport() should return the last processed export', () => {
+      const lastProcessedExport: Export = {
+        id: '2',
+        publicationType: 'ES',
+        fileName: 'ES_Export_File.pdf',
+      } as Export;
+      const stateWithLastProcessedExport: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          lastProcessedExport,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectLastProcessedExport(stateWithLastProcessedExport);
+
+      expect(result).toEqual(lastProcessedExport);
+    });
+
+    it('selectMergedExportId() should return the merged export id', () => {
+      const stateWithMergedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          mergedExportId: 'export-456',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectMergedExportId(stateWithMergedExportId);
+
+      expect(result).toBe('export-456');
+    });
+
+    it('selectMergedExportId() should return null when no merged export id exists', () => {
+      const stateWithoutMergedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          mergedExportId: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectMergedExportId(stateWithoutMergedExportId);
+
+      expect(result).toBeNull();
     });
   });
 });

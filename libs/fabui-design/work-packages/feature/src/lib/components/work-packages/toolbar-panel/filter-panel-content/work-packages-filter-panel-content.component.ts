@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FilterPanelConfig,
@@ -22,8 +22,10 @@ import {
   Material,
   STATUS_CONFIG,
   MATERIAL_COLORS,
-  getAllTags,
   MOCK_PROJECTS,
+  WorkPackagesService,
+  getAllTagsFromPackages,
+  getAllWorkPackageGroupNamesFromPackages,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 /**
@@ -48,6 +50,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterPanelContentComponent {
+  private readonly wpService = inject(WorkPackagesService);
+
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
 
@@ -101,6 +105,7 @@ export class WorkPackagesFilterPanelContentComponent {
           initialState['workshop'] = filter.workshopSlugs || [];
           initialState['workArea'] = filter.workAreaSlugs || [];
           initialState['tags'] = filter.tags || [];
+          initialState['group'] = filter.groupNames || [];
           initialState['projectType'] = filter.projectTypes || [];
           initialState['generalContractor'] = filter.generalContractors || [];
           initialState['projectManager'] = filter.projectManagers || [];
@@ -240,8 +245,8 @@ export class WorkPackagesFilterPanelContentComponent {
       expanded: false,
     });
 
-    // Tags Filter - uses getAllTags() to get all available tags
-    const allTags = getAllTags();
+    // Tags Filter
+    const allTags = getAllTagsFromPackages(this.wpService.workPackages());
     if (allTags.length > 0) {
       sections.push({
         id: 'tags',
@@ -253,6 +258,18 @@ export class WorkPackagesFilterPanelContentComponent {
         selectedValues: state['tags'] || [],
         expanded: false,
         showSearch: allTags.length > 8,
+      });
+    }
+
+    const allGroupNames = getAllWorkPackageGroupNamesFromPackages(this.wpService.workPackages());
+    if (allGroupNames.length > 0) {
+      sections.push({
+        id: 'group',
+        title: 'Group',
+        options: allGroupNames.map((n) => ({ value: n, label: n })),
+        selectedValues: state['group'] || [],
+        expanded: false,
+        showSearch: allGroupNames.length > 8,
       });
     }
 
@@ -325,6 +342,7 @@ export class WorkPackagesFilterPanelContentComponent {
         workArea: 'tertiary',
         material: 'tertiary',
         tags: 'tertiary',
+        group: 'tertiary',
         needByDate: 'tertiary',
         packageId: 'primary',
       },
@@ -557,6 +575,11 @@ export class WorkPackagesFilterPanelContentComponent {
   // Computed: Tags section (respects search filter)
   readonly tagsSection = computed(() => {
     const section = this.visibleSections().find((s) => s.id === 'tags');
+    return section?.visible !== false ? section : null;
+  });
+
+  readonly groupSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'group');
     return section?.visible !== false ? section : null;
   });
 
@@ -813,6 +836,7 @@ export class WorkPackagesFilterPanelContentComponent {
       workAreaSlugs: state['workArea']?.length ? state['workArea'] : undefined,
       materials: state['material']?.length ? (state['material'] as Material[]) : undefined,
       tags: state['tags']?.length ? state['tags'] : undefined,
+      groupNames: state['group']?.length ? state['group'] : undefined,
       packageIdSearch: this.packageIdSearch() || undefined,
       dueDateRange: this.dueDateRangeFilter(),
       needByDateFrom: this.needByDateFrom(),

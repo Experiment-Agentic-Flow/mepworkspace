@@ -102,10 +102,13 @@ describe('ClipboardRulesService', () => {
         MiscFabricGroupType.polygonCircle,
         AnnotationGroupType.polygonWorkspace,
         MiscFabricGroupType.polygonWorkspaceCircle,
+        MiscFabricGroupType.avoidanceAreaCircle,
         AnnotationGroupType.rectangle,
         AnnotationGroupType.rectangularWorkspace,
         AnnotationGroupType.autoCountTakeoff,
         AnnotationGroupType.note,
+        AnnotationGroupType.pathway,
+        AnnotationGroupType.avoidanceArea,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
@@ -210,8 +213,48 @@ describe('ClipboardRulesService', () => {
       });
     });
 
-    describe('scaleAllowsObjectsPasted', function () {
-      it('should return "failed" if paste iso annotations on active drawing with non-isometric scale', function () {
+    describe('scaleAllowsObjectsPasted', () => {
+      [AnnotationGroupType.pathway, AnnotationGroupType.avoidanceArea].forEach((groupType) => {
+        it(`should return "failed" when paste restricted group annotation = "${groupType}" on isometric drawing`, () => {
+          const scale: Scale = { scaleType: ScaleType.NoScale } as Scale;
+          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+
+          expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+            JSON.stringify(
+              ruleResultFactory.failed(
+                'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteRestrictedAnnotationOnIsometricDrawing'
+              )
+            )
+          );
+        });
+      });
+
+      it('should return "failed" when paste endPoint annotation on isometric drawing', () => {
+        const scale: Scale = { scaleType: ScaleType.NoScale } as Scale;
+        const annotation: any = AnnotationsHelper.generateAnnotationObject({
+          groupType: AnnotationGroupType.manualCountTakeoff,
+        });
+        annotation.endPoint = { name: 'endPoint' };
+
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+          JSON.stringify(
+            ruleResultFactory.failed(
+              'sharedGraphicalTakeoffFeature.canvas.copy-paste.rulesWarningMessages.cannotPasteRestrictedAnnotationOnIsometricDrawing'
+            )
+          )
+        );
+      });
+
+      it('should return "passed" when paste non-restricted annotation on isometric drawing', () => {
+        const scale: Scale = { scaleType: ScaleType.NoScale } as Scale;
+        const annotation = AnnotationsHelper.generateAnnotationObject({ groupType: AnnotationGroupType.rectangle });
+
+        expect(JSON.stringify(clipboardRulesService.scaleAllowsObjectsPasted(scale, [annotation]))).toEqual(
+          JSON.stringify(ruleResultFactory.success())
+        );
+      });
+
+      it('should return "failed" if paste iso annotations on active drawing with non-isometric scale', () => {
         const scale: Scale = { scaleType: ScaleType.Imperial } as Scale;
         const annotation: any = AnnotationsHelper.generateAnnotationObject();
         annotation.isIsometric = true;
@@ -225,7 +268,7 @@ describe('ClipboardRulesService', () => {
         );
       });
 
-      it('should return "passed" if paste annotations on active drawing with non-isometric scale', function () {
+      it('should return "passed" if paste annotations on active drawing with non-isometric scale', () => {
         const scale: Scale = { scaleType: ScaleType.Imperial } as Scale;
         const annotation = AnnotationsHelper.generateAnnotationObject();
 

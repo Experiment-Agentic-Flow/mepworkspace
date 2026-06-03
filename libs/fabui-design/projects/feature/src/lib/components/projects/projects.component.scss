@@ -70,6 +70,37 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
   z-index: 1; // Lower than fixed-header-container (z-index: 5)
 }
 
+// Loading More Indicator
+.loading-more-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 0;
+  margin: 1rem 0;
+
+  .loading-more-text {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 0.875rem;
+  }
+}
+
+// All Loaded Message
+.all-loaded-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 0;
+  margin: 1rem 0;
+  border-top: 1px solid var(--fab-color-surface-secondary);
+
+  span {
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
 // Page Header Styles - Matches page-layout-standards.mdc
 .page-header {
   @include page-header;
@@ -523,9 +554,14 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); // Cards adapt to available space
+  // Use min(340px, 100%) so the track min never exceeds the container width on
+  // narrow layouts. Combined with `min-width: 0` on grid items (.enhanced-card),
+  // this prevents a single long tag/word inside a card from inflating the
+  // track's intrinsic min-content and collapsing `auto-fill` to 1 column.
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 1.5rem;
   width: 100%; // Ensure grid fills container width
+  min-width: 0; // Let the grid shrink below its intrinsic content width
   box-sizing: border-box; // Include any borders/padding in width calculation
 
   &.list-view {
@@ -2323,37 +2359,6 @@ modus-wc-input-label .integration-icon {
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
         border-radius: var(--fab-radius-sm);
-      }
-    }
-
-    // Loading More Indicator
-    .loading-more-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      padding: 2rem 0;
-      margin: 1rem 0;
-
-      .loading-more-text {
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        font-size: 0.875rem;
-      }
-    }
-
-    // All Loaded Message
-    .all-loaded-message {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem 0;
-      margin: 1rem 0;
-      border-top: 1px solid var(--fab-color-surface-secondary);
-
-      span {
-        color: var(--modus-wc-color-gray-6, #6a6e79);
-        font-size: 0.875rem;
-        font-weight: 500;
       }
     }
 

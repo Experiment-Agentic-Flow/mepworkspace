@@ -5,13 +5,11 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class LivecountJobsFeatureStateService extends StateService {
   allEstimates$ = this.estimatesFacade.allEstimatesInfo$;
   hasProjectsFeatureOnLC$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
-  featureFlagData$ = this.featureFlagsApi.featureFlagData$;
   isSpinnerVisible$ = this.estimatesFacade.isSpinnerVisible$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   companySettings$ = this.applicationSettingsFacade.applicationSettings$;
@@ -19,7 +17,6 @@ export class LivecountJobsFeatureStateService extends StateService {
 
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
     private projectsFacade: ProjectsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade
@@ -32,11 +29,7 @@ export class LivecountJobsFeatureStateService extends StateService {
     this.projectsFacade.selectProject(estimate.projectId);
   }
 
-  loadAllEstimates() {
-    this.estimatesFacade.loadAllEstimatesInfo(null);
-  }
-
-  selectEstimate(estimateId) {
+  selectEstimate(estimateId: string) {
     this.estimatesFacade.loadAndSelectEstimate(estimateId);
   }
 }

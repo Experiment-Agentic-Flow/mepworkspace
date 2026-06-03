@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import {
   HcuiTakeoffCoreFeatureModule,
   MEPFormTemplateDirective,
@@ -16,33 +16,37 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
-import { SpecializedTakeoffPanelComponent, TakeoffStage } from './specialized-takeoff-panel.component';
+import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/stage-items.component';
+import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
   let fixture: ComponentFixture<SpecializedTakeoffPanelComponent>;
-
-  const assemblyFacadeMock = MockService(AssemblyFacade, {
-    takeoffCommitted: jest.fn(),
-    assemblyItemsAddedToPreview: jest.fn(),
-    specializedAssemblyDescriptionChanged: jest.fn(),
-  });
-  const estimatesApiMock = MockService(EstimatesApi);
-  const coreTakeoffFacadeMock = MockService(CoreTakeoffFacade);
-  const navigationApiMock = MockService(NavigationApi);
+  let assemblyFacadeMock: AssemblyFacade;
+  let estimatesApiMock: EstimatesApi;
+  let coreTakeoffApiMock: CoreTakeoffApi;
+  let navigationApiMock: NavigationApi;
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    // Initialize mocks with minimal default values to satisfy the component's initialization dependencies.
-    // These values should not be used for test asssertions. Each test can and should override these values as needed.
-    assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
-    estimatesApiMock.currency = signal('');
-    coreTakeoffFacadeMock.activeTakeoff = signal({} as any);
-    navigationApiMock.sidebarWidth = signal('');
+    // Initialize mocks fresh each test with minimal default values.
+    // Each test can override these values as needed for its specific scenario.
+    assemblyFacadeMock = MockService(AssemblyFacade, {
+      takeoffCommitted: jest.fn(),
+      stageItemAddedToPreview: jest.fn(),
+      specializedAssemblyDescriptionChanged: jest.fn(),
+      assemblyCategoryChanged: jest.fn(),
+      specializedAssemblyDescription: signal(undefined),
+    });
+    estimatesApiMock = MockService(EstimatesApi, { currency: signal('') });
+    coreTakeoffApiMock = MockService(CoreTakeoffApi, { activeTakeoff: signal({} as any) });
+    navigationApiMock = MockService(NavigationApi, { sidebarWidth: signal('') });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -59,7 +63,6 @@ describe('SpecializedTakeoffPanelComponent', () => {
         { provide: NavigationApi, useValue: navigationApiMock },
         { provide: AssemblyFacade, useValue: assemblyFacadeMock },
         { provide: EstimatesApi, useValue: estimatesApiMock },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeMock },
       ],
     })
       .overrideComponent(SpecializedTakeoffPanelComponent, {
@@ -69,6 +72,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
             AngularSplitModule,
             DxAccordionModule,
             BaseAssemblyComponent,
+            StageItemsComponent,
             ItemDescriptionComponent,
             ItemPreviewGridComponent,
             WbsSelectComponent,
@@ -80,12 +84,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
             MockModule(AngularSplitModule),
             MockModule(DxAccordionModule),
             MockComponent(BaseAssemblyComponent),
+            MockComponent(StageItemsComponent),
             MockComponent(ItemDescriptionComponent),
             MockComponent(ItemPreviewGridComponent),
             MockComponent(WbsSelectComponent),
           ],
         },
       })
+      .overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApiMock })
       .compileComponents();
   });
 
@@ -146,7 +152,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
   describe('Base assembly', () => {
     describe('Accordian', () => {
       it('should set the title to match that of the selected assembly for takeoff', () => {
-        coreTakeoffFacadeMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
+        coreTakeoffApiMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
         createComponent();
 
         expect(component.takeoffStages()[0].title).toBe('Assembly A');
@@ -207,14 +213,59 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(button.nativeElement.disabled).toBe(false);
       });
 
-      it('should add items to preview and expand accessories accordion when clicked', () => {
+      it('should add items to preview and expand accessories accordion when clicked, and collapse wbs accordion', () => {
+        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-123', pricing: { priceTotal: 50 }, labor: { laborTotal: 25 } } as any);
         createComponent();
 
         component.onAddBaseAssemblyClicked();
 
-        expect(assemblyFacadeMock.assemblyItemsAddedToPreview).toHaveBeenCalledTimes(1);
-        expect(component.selectedStageIndex).toEqual(TakeoffStage.Accessories);
+        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-123', 50, 25);
+        expect(component.selectedStageIndex).toEqual(SpecializedTakeoffStages.Accessories);
+        expect(component.selectedWbsAccordionIndex).toEqual(-1);
       });
+
+      it('should call stageItemAddedToPreview with undefined totals when pricing/labor is absent', () => {
+        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-456' } as any);
+        createComponent();
+
+        component.onAddBaseAssemblyClicked();
+
+        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-456', undefined, undefined);
+      });
+    });
+  });
+
+  describe('onStageChanged', () => {
+    it('should dispatch assemblyCategoryChanged with SpecializedBase when stage index is BaseAssembly', () => {
+      createComponent();
+
+      component.onStageChanged(SpecializedTakeoffStages.BaseAssembly);
+
+      expect(assemblyFacadeMock.assemblyCategoryChanged).toHaveBeenCalledWith(AssemblyCategory.SpecializedBase);
+    });
+
+    it('should dispatch assemblyCategoryChanged with SpecializedAccessories when stage index is Accessories', () => {
+      createComponent();
+
+      component.onStageChanged(SpecializedTakeoffStages.Accessories);
+
+      expect(assemblyFacadeMock.assemblyCategoryChanged).toHaveBeenCalledWith(AssemblyCategory.SpecializedAccessories);
+    });
+
+    it('should dispatch assemblyCategoryChanged with SpecializedWiring when stage index is Wiring', () => {
+      createComponent();
+
+      component.onStageChanged(SpecializedTakeoffStages.Wiring);
+
+      expect(assemblyFacadeMock.assemblyCategoryChanged).toHaveBeenCalledWith(AssemblyCategory.SpecializedWiring);
+    });
+
+    it('should NOT dispatch assemblyCategoryChanged when stageIndex has no mapped category', () => {
+      createComponent();
+
+      component.onStageChanged(999 as any);
+
+      expect(assemblyFacadeMock.assemblyCategoryChanged).not.toHaveBeenCalled();
     });
   });
 

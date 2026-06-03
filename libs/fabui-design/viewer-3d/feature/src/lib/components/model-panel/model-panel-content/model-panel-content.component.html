@@ -47,6 +47,7 @@
         [colorByMode]="colorByMode()"
         [hasLoadedModels]="hasVisibleModels()"
         [allowFabricationCreate]="fabricationBomAllowed()"
+        [fabricationDataInitialized]="fabricationDataInitialized()"
         [showCreateFormInput]="assemblyShowCreateForm()"
         [batchModeEnabledInput]="assemblyBatchModeEnabled()"
         (createRequested)="onAssemblyCreateRequest($event)"
@@ -73,6 +74,7 @@
         [editWorkPackageId]="editWorkPackageId()"
         [hasLoadedModels]="hasVisibleModels()"
         [allowFabricationCreate]="fabricationBomAllowed()"
+        [fabricationDataInitialized]="fabricationDataInitialized()"
         (createRequested)="onWorkPackageCreateRequested()"
         (workPackageClicked)="onWorkPackageClick($event)"
         (openInFocusRequested)="openInFocusRequested.emit($event)"
@@ -145,6 +147,65 @@
       </modus-wc-button>
       <modus-wc-button color="primary" (buttonClick)="confirmCorsaClassification()">
         Ingest model
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}
+
+<!-- Warning modal shown before demoting a Fab (corsa) model to reference / other / remove -->
+@let pendingDowngrade = pendingCorsaDowngrade();
+@if (pendingDowngrade) {
+  <fabui-modal
+    [visible]="true"
+    title="Remove Fab status?"
+    subtitle="This will discard the bill of materials and related fabrication data."
+    width="480px"
+    (closed)="cancelCorsaDowngrade()"
+  >
+    <div class="corsa-confirm-body corsa-downgrade-body">
+      <modus-wc-icon name="warning" size="lg" class="corsa-confirm-icon corsa-downgrade-icon"></modus-wc-icon>
+      <div class="corsa-confirm-text">
+        <p>
+          <strong>{{ pendingDowngrade.file.nm || 'This model' }}</strong> is currently a Fab
+          model. Changing its type will permanently remove:
+        </p>
+        <ul class="corsa-downgrade-list">
+          <li>The extracted bill of materials</li>
+          <li>Assemblies built from this model</li>
+          <li>Work-package links driven by its fabrication data</li>
+        </ul>
+        <p class="corsa-confirm-hint">
+          You can re-ingest this model as Fab later, but any manual edits made to its BOM or
+          assemblies will not be recovered.
+        </p>
+      </div>
+    </div>
+
+    <div class="corsa-downgrade-verify">
+      <label for="corsa-downgrade-verify-input" class="corsa-downgrade-verify-label">
+        Type <strong>delete</strong> to confirm.
+      </label>
+      <modus-wc-text-input
+        id="corsa-downgrade-verify-input"
+        size="md"
+        placeholder="delete"
+        autocomplete="off"
+        [value]="corsaDowngradeConfirmInput()"
+        (inputChange)="onCorsaDowngradeConfirmInputChange($event)"
+      >
+      </modus-wc-text-input>
+    </div>
+
+    <div footer class="corsa-confirm-footer">
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCorsaDowngrade()">
+        Cancel
+      </modus-wc-button>
+      <modus-wc-button
+        color="danger"
+        [disabled]="!canConfirmCorsaDowngrade()"
+        (buttonClick)="confirmCorsaDowngrade()"
+      >
+        {{ corsaDowngradeConfirmLabel() }}
       </modus-wc-button>
     </div>
   </fabui-modal>

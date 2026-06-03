@@ -26,7 +26,9 @@
     "pointText": "Punkttext",
     "showWhenSelected": "Bei Auswahl anzeigen",
     "showNever": "Nie anzeigen",
-    "showAlways": "Immer anzeigen"
+    "showAlways": "Immer anzeigen",
+    "annotationDisplay": "[Annotation Display]",
+    "unlinkedTakeoffOpacity": "[Unlinked takeoff opacity]"
   },
   "canvasMaximumZoomSettings": {
     "maximumZoomLevel": "Maximale Zoomstufe",
@@ -137,7 +139,7 @@
     "mergeClasses": {
       "title": "[Merge classes]",
       "description": "[Merging classes will combine all associated symbols. This cannot be undone.]",
-      "mergedClassName": "[Combined category name]",
+      "mergedClassName": "[CCombined class name]",
       "other": "[Other]",
       "merge": "[Merge]",
       "cancel": "[Cancel]"

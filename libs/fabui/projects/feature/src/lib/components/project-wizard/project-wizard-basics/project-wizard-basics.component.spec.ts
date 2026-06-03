@@ -1,9 +1,34 @@
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+  };
+});
+
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { TCProject } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { GeneralContractorService } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
@@ -21,6 +46,7 @@ describe('ProjectWizardBasicsComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     picklist$ = new BehaviorSubject<any[]>([]);
     tcProjects$ = new BehaviorSubject<TCProject[]>([]);
     latestProjectColor$ = new Subject<string | null>();
@@ -50,6 +76,13 @@ describe('ProjectWizardBasicsComponent', () => {
         {
           provide: ProjectsFacade,
           useValue: projectsFacadeMock,
+        },
+        {
+          provide: GeneralContractorService,
+          useValue: {
+            searchGeneralContractors: jest.fn().mockReturnValue(new BehaviorSubject([]).asObservable()),
+            createGeneralContractor: jest.fn(),
+          },
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -141,7 +174,7 @@ describe('ProjectWizardBasicsComponent', () => {
   it('should use status fallback options when picklists are empty', () => {
     const options = component.statusOptions();
 
-    expect(options).toEqual([]);
+    expect(options).toEqual([{ label: '', value: '' }]);
   });
 
   it('should return fallback options when a picklist is empty', () => {
@@ -153,34 +186,59 @@ describe('ProjectWizardBasicsComponent', () => {
       }
     ).buildOptions('status', fallback);
 
-    expect(options).toEqual(fallback);
+    expect(options).toEqual([{ label: '', value: '' }, { label: 'Fallback', value: 'Fallback' }]);
   });
 
   it('should use picklist items when provided', () => {
     const items: PickListItem[] = [{ value: 'Custom' } as PickListItem];
     component.picklists.set({ status: items });
 
-    expect(component.statusOptions()).toEqual(items);
+    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Custom', value: 'Custom' }]);
   });
 
   it('should map picklist stream values for all option groups', () => {
-    const priorityItems: PickListItem[] = [{ value: 'High' } as PickListItem];
     const projectTypeItems: PickListItem[] = [{ value: 'Fabrication' } as PickListItem];
-    const materialTypeItems: PickListItem[] = [{ value: 'Steel' } as PickListItem];
     const shopItems: PickListItem[] = [{ value: 'Shop A' } as PickListItem];
 
     picklist$.next([
-      { name: 'priority', items: priorityItems },
       { name: 'projectType', items: projectTypeItems },
-      { name: 'materialType', items: materialTypeItems },
       { name: 'shopOption', items: shopItems },
       { name: undefined, items: [{ value: 'ignored' }] },
     ]);
 
-    expect(component.priorityOptions()).toEqual(priorityItems);
-    expect(component.projectTypeOptions()).toEqual(projectTypeItems);
-    expect(component.materialTypeOptions()).toEqual(materialTypeItems);
-    expect(component.shopOptions()).toEqual(shopItems);
+    const emptyOpt = { label: '', value: '' };
+    expect(component.projectTypeOptions()).toEqual([emptyOpt, { label: 'Fabrication', value: 'Fabrication' }]);
+    expect(component.shopOptions()).toEqual([emptyOpt, { label: 'Shop A', value: 'Shop A' }]);
+  });
+
+  it('should filter out items with empty value in buildOptions', () => {
+    const items: PickListItem[] = [{ value: '' } as PickListItem, { value: 'Valid' } as PickListItem];
+    component.picklists.set({ status: items });
+
+    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Valid', value: 'Valid' }]);
+  });
+
+  it('should use item label in buildOptions when provided', () => {
+    const items: PickListItem[] = [{ value: 'st1', label: 'Status One' } as PickListItem];
+    component.picklists.set({ status: items });
+
+    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Status One', value: 'st1' }]);
+  });
+
+  it('should return undefined from getFeedback when control is not dirty or touched', () => {
+    const t = (key: string) => key;
+
+    expect(component.getFeedback('name', t)).toBeUndefined();
+  });
+
+  it('should return error feedback from getFeedback when control has errors and is touched', () => {
+    const t = (key: string) => key;
+    component.form.controls.name.markAsTouched();
+    component.form.controls.name.setErrors({ required: true });
+
+    const feedback = component.getFeedback('name', t);
+
+    expect(feedback).toBeDefined();
   });
 
   it('should map draft ISO dates to local Date values when project input changes', () => {
@@ -195,19 +253,18 @@ describe('ProjectWizardBasicsComponent', () => {
     fixture.detectChanges();
 
     expect(component.form.controls.number.value).toBe('ZZ-9-X');
-    expect(component.form.controls.startDate.value).toEqual(new Date(2024, 1, 10));
-    expect(component.form.controls.estimatedCompletion.value).toEqual(new Date(2024, 2, 1));
+    expect(component.form.controls.startDate.value).toBe('2024-02-10');
+    expect(component.form.controls.estimatedCompletion.value).toBe('2024-03-01');
   });
 
-  it('should default start date when draft startDate is missing', () => {
+  it('should leave start date empty when draft startDate is missing', () => {
     const draft: any = { name: 'No start date' };
 
     fixture.componentRef.setInput('project', draft);
     fixture.detectChanges();
 
-    expect(typeof draft.startDate).toBe('string');
-    expect(draft.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(component.form.controls.startDate.value).toBeInstanceOf(Date);
+    expect(draft.startDate).toBeUndefined();
+    expect(component.form.controls.startDate.value).toBeNull();
   });
 
   it('should sync Corsa fields from selected TC project and preserve explicit draft dates', () => {
@@ -223,7 +280,7 @@ describe('ProjectWizardBasicsComponent', () => {
     ]);
 
     const draft: any = {
-      trimbleConnectLinkedProjectId: 'tc-1',
+      trimbleConnect: { projectId: 'tc-1', region: 'us-east-1' },
       startDate: '2025-01-15T00:00:00.000Z',
       estimatedCompletion: '2025-02-20T00:00:00.000Z',
     };
@@ -357,7 +414,6 @@ describe('ProjectWizardBasicsComponent', () => {
       name: 'Project A',
       description: 'Desc',
       projectType: 'Type',
-      materialType: 'Steel',
       prefix: 'ab',
       sequence: '12',
       startDate: new Date(2024, 1, 10),
@@ -377,7 +433,6 @@ describe('ProjectWizardBasicsComponent', () => {
       name: 'Project C',
       description: 'Desc',
       projectType: 'Type',
-      materialType: 'Steel',
       startDate: null,
       estimatedCompletion: null,
       prefix: null,
@@ -389,5 +444,22 @@ describe('ProjectWizardBasicsComponent', () => {
     expect(lastCall?.number).toBeNull();
     expect(lastCall?.startDate).toBeNull();
     expect(lastCall?.estimatedCompletion).toBeNull();
+  });
+
+  it('should emit selected general contractor from form value', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+
+    component.form.patchValue({
+      generalContractor: {
+        id: 'gc-1',
+        name: 'Alpha Mechanical',
+      },
+    });
+
+    const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
+    expect(lastCall?.generalContractor).toEqual({
+      id: 'gc-1',
+      name: 'Alpha Mechanical',
+    });
   });
 });

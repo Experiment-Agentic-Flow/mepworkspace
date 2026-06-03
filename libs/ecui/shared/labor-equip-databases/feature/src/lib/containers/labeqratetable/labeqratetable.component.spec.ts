@@ -8,7 +8,9 @@ import {
   TwineSpreadsheetModule,
 } from "@hcworkspace/ecui/shared/spreadsheet/feature";
 import { ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
-import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
+import { LabEqRateTableComponent, PtbItemNames } from "./labeqratetable.component";
+import { BaseRateColumnRow } from "./base-rate-column-row";
+import { UserRateColumnRow } from "./user-rate-column-row";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
@@ -53,14 +55,14 @@ import { TrackableChange, UtilsCommonModule } from "@hcworkspace/ecui/utils-comm
 import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
-  TradePieceListCheckBox,
   TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { TradePieceListCheckBox } from '../tradepiecelist-sidepanel/trade-piece-list-check-box';
 import { WjContextMenu, WjMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@mescius/wijmo.angular2.grid';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { StateService } from '@hcworkspace/ecui/ui-common';
-import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
+import { LabEqRateTable, LabEqRateTableMemberRow } from './lab-eq-rate-table';
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
@@ -165,6 +167,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(LabEqRateTableComponent);
     component = fixture.componentInstance;
     component.viewState.noWaitForGrid = true;
@@ -197,13 +200,13 @@ describe('LabEqRateTableComponent', () => {
 
 
   describe('component creation', () => {
-    it("should create", () => {
+    it("should create the component when initialized", () => {
       expect(component).toBeTruthy();
     });
   });
 
   describe('parseRateTableFromUrl', () => {
-    it("should parseRateTableIdFromRouter", () => {
+    it("should parse rate table id and labor type when given a labor rate table URL", () => {
       const idAndType = component.parseRateTableFromUrl("/labor/ratetable/123")
       expect(idAndType.rateTableId).toBe("123");
       expect(idAndType.labEqType).toBe(LabEqType.Labor);
@@ -225,10 +228,13 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('createPanelToolbarItems', () => {
-    it("should createPanelToolbarItems", () => {
+    it("should return all 4 panel toolbar items with correct names when called", () => {
       const items = component.createPanelToolbarItems();
       expect(items.length).toBe(4);
+      expect(items.find(item => item.name == PtbItemNames.Info)).toBeTruthy();
       expect(items.find(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
+      expect(items.find(item => item.name == PtbItemNames.BaseRates)).toBeTruthy();
+      expect(items.find(item => item.name == PtbItemNames.UserRates)).toBeTruthy();
     });
   });
 
@@ -354,7 +360,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('selectPanelTooblarItem', () => {
-    it("should selectPanelTooblarItem", () => {
+    it("should update selected panel and side panel visibility state when switching between panel items", () => {
 
       // side panel might not exist yet due to angular setup delays
       if ( ! component.sidePanel) {
@@ -386,7 +392,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('onTradeChecked', () => {
-    it("should onTradeChecked", () => {
+    it("should update member row visibility and call facade when trades are checked or unchecked", () => {
       const dbs = MockLabEqDbDto.getMockDbs();
       const trades = MockLabEqTradeDto.getMockTrades();
       const tbls = MockLabEqRateTableDto.getMockRateTables();
@@ -394,6 +400,9 @@ describe('LabEqRateTableComponent', () => {
       component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
       expect(component.labEqRateTable).toBeDefined();
       expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
+
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const updateRateTableMemberSpy = jest.spyOn(labEqDbsFacade, 'updateRateTableMember');
 
       component.includeSelectAllOption = {id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades'};
       component.tradeCheckboxes = trades.map(trade => new TradePieceListCheckBox(trade));
@@ -403,6 +412,7 @@ describe('LabEqRateTableComponent', () => {
       expect(component.labEqRateTable.memberRows[0].hidden).toBe(false);
       expect(component.labEqRateTable.memberRows[1].hidden).toBe(true);
       expect(component.labEqRateTable.memberRows[2].hidden).toBe(true);
+      expect(updateRateTableMemberSpy).toHaveBeenCalled();
 
       let index = component.tradeCheckboxes.indexOf(component.includeSelectAllOption);
       component.tradeCheckboxes[index].isChecked = false;
@@ -456,11 +466,17 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('addBaseRateColumn', () => {
-    it("should addBaseRateColumn", () => {
-      component.addBaseRateColumn();
-      expect(component.labEqRateTable.baseRateColumns.length).toBe(1);
-      // component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    it("should add a new base rate column to the rate table when called", () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const addBaseRateSpy = jest.spyOn(labEqDbsFacade, 'addBaseRate');
+      const columnsChangedSpy = jest.spyOn(component.viewState, 'columnsChanged');
 
+      component.addBaseRateColumn();
+
+      expect(component.labEqRateTable.baseRateColumns.length).toBe(1);
+      expect(component.baseRateColumnRows.length).toBe(1);
+      expect(addBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, component.labEqRateTable.baseRateColumns[0]);
+      expect(columnsChangedSpy).toHaveBeenCalledWith(true);
     });
 
     xit('should call facade to add base rate column', () => {
@@ -498,7 +514,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('updateBaseRateColumnRow', () => {
-    it("should updateBaseRateColumnRow", () => {
+    it("should update base rate column name and validate uniqueness when name changes", () => {
       let br = new BaseRateColumn();
       br.id = '123';
       component.baseRateColumnRows.push(new BaseRateColumnRow(br));
@@ -522,7 +538,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('updateUserRateColumnRow', () => {
-    it("should updateUserRateColumnRow", () => {
+    it("should update user rate column name and clear error state when name changes", () => {
       let br = new UserRateColumn();
       component.userRateColumnRows.push(new UserRateColumnRow(br));
       component.userRateColumnRows[0].nameLogic = new TextInputLogic();
@@ -564,7 +580,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('changeBaseRateColumnName', () => {
-    it("should clear errorcode when there is no duplicate", () => {
+    it("should clear error code and update columns when base rate column name has no duplicate", () => {
       component.addBaseRateColumn();
       component.baseRateColumnRows[0].name = 'name';
       component.baseRateColumnRows[0].nameLogic.errorCode = 'nameAlreadyExists2';
@@ -576,7 +592,7 @@ describe('LabEqRateTableComponent', () => {
       expect(viewStateUpdateColumnsSpy).toHaveBeenCalled();
 
     });
-    it("should check for case sensitive in baserate", () => {
+    it("should set duplicate error code when base rate column name matches existing name case-insensitively", () => {
       component.addBaseRateColumn();
       expect(component.baseRateColumnRows.length).toBe(component.labEqRateTable.baseRateColumns.length)
       component.baseRateColumnRows[0].name = 'name';
@@ -610,7 +626,7 @@ describe('LabEqRateTableComponent', () => {
       expect(component.userRateColumnRows[0].nameLogic.hasError).toBe(true);
     });
 
-    it("should check for case sensitive in userrate", () => {
+    it("should set duplicate error code when user rate column name matches existing name case-insensitively", () => {
       let ur = new UserRateColumn();
       ur.name = 'NAME'
       component.userRateColumnRows.push(new UserRateColumnRow(ur));
@@ -652,7 +668,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('addBaseRateAndCustomRateColumnId', () => {
-    it('should add column ids to member user rates and cutom rates for new member', () => {
+    it('should add column ids to member user rates and custom rates when member has existing base rate column id', () => {
       const dbs = MockLabEqDbDto.getMockDbs();
       const trades = MockLabEqTradeDto.getMockTrades();
       const tbls = MockLabEqRateTableDto.getMockRateTables();
@@ -685,7 +701,7 @@ describe('LabEqRateTableComponent', () => {
       expect(member.memberDto.memberBaseRates[1].baseRateColumnId).toEqual(tbls[0].baseRateColumns[1].id)
     });
 
-    it('should add ratetable column ids to member user rates and cutom rates', () => {
+    it('should add rate table column ids to member user rates and custom rates when no existing column id', () => {
       const trades = MockLabEqTradeDto.getMockTrades();
       const tbls = MockLabEqRateTableDto.getMockRateTables();
       component.baseRateColumnRows = [new BaseRateColumnRow(tbls[0].baseRateColumns[0]), new BaseRateColumnRow(tbls[0].baseRateColumns[1])];
@@ -709,7 +725,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('changedValueOrAmount', () => {
-    it('should update %rate in memberUserRate value field',() => {
+    it('should update member user rate value field when percent rate is changed',() => {
       const dbs = MockLabEqDbDto.getMockDbs();
       const trades = MockLabEqTradeDto.getMockTrades();
       const tbls = MockLabEqRateTableDto.getMockRateTables();
@@ -748,7 +764,7 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('refreshGrid', () => {
-    it('should refresh grid', () => {
+    it('should refresh grid with refresh reason when called', () => {
       const refreshGridSpy = jest.spyOn(component.viewState, 'refreshGrid');
       component.refreshGrid();
       expect(refreshGridSpy).toHaveBeenCalledWith(ViewTableRowsChangedReason.refresh)
@@ -773,7 +789,7 @@ describe('LabEqRateTableComponent', () => {
       expect(loadAllRateTableMembersSpy).toHaveBeenCalledWith(labEqRateTableDto.id);
     });
 
-    xit("should change to respective RT via titlebar", fakeAsync(() => {
+    it("should call acquireAllData and close side panel when changing rate table via titlebar", fakeAsync(() => {
       const acquireAllDataSpy = jest.spyOn(component, 'acquireAllData');
       const closeSidePanelSpy = jest.spyOn(component, 'onCloseSidePanel');
 
@@ -794,7 +810,7 @@ describe('LabEqRateTableComponent', () => {
       expect(closeSidePanelSpy).toHaveBeenCalled();
     }));
 
-    it("should reload grid on switching rate table",()=>{
+    it("should set rateTableIsLoading to true when selecting a rate table from titlebar", ()=>{
       const titleBarService = TestBed.inject(TitleBarService);
       titleBarService.selectTitleBarItem("1");
       expect(component.rateTableIsLoading).toBeTruthy();

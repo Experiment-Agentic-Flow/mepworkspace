@@ -2,6 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -22,7 +23,9 @@ import {
   orchestrateCopyAnnotationsToNewDrawing,
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
-  orchestrateCopyAnnotationsToNewDrawingsStarted,
+  restoreDrawingVersion,
+  restoreDrawingVersionErrored,
+  restoreDrawingVersionSuccess,
 } from './version-drawings.actions';
 import { ngrxSignalr, VersionDrawingsEffects } from './version-drawings.effects';
 import { VersionDrawingsFacade } from './version-drawings.facade';
@@ -31,6 +34,8 @@ describe('VersionDrawingsEffects', () => {
   let actions$: Observable<any>;
   let versionDrawingsService: VersionDrawingsService;
   let versionDrawingsFacade: VersionDrawingsFacade;
+  let estimatesApi: EstimatesApi;
+  let mepToastServiceMock: MepToastService;
   let correlationId: string = Guid.create().toString();
 
   beforeEach(() => {
@@ -38,6 +43,10 @@ describe('VersionDrawingsEffects', () => {
       hubName: 'VersionDrawingsHub',
       url: 'http://drawings.service',
     };
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of('test-estimate-id'),
+    });
 
     versionDrawingsFacade = MockService(VersionDrawingsFacade, {
       newRequests$: of(<any>[
@@ -53,6 +62,7 @@ describe('VersionDrawingsEffects', () => {
 
     versionDrawingsService = MockService(VersionDrawingsService);
     const toastServiceStub = MockService(ToastService);
+    mepToastServiceMock = MockService(MepToastService, { error: jest.fn() });
 
     TestBed.configureTestingModule({
       imports: [
@@ -71,8 +81,9 @@ describe('VersionDrawingsEffects', () => {
         VersionDrawingsEffects,
         { provide: VersionDrawingsService, useFactory: () => versionDrawingsService },
         { provide: VersionDrawingsFacade, useValue: versionDrawingsFacade },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: MepToastService, useFactory: () => mepToastServiceMock },
         { provide: VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE, useFactory: () => versionDrawingsHubConfigStub },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -214,6 +225,78 @@ describe('VersionDrawingsEffects', () => {
         })
       );
     });
+
+    it('should start hub, handle "RestoreDrawingVersionWithAnnotationsSuccess" event and dispatch RestoreDrawingVersionWithAnnotationsSuccess action', () => {
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'RestoreDrawingVersionWithAnnotationsSuccess') {
+            return of({ correlationId: 'correlationId' });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: restoreDrawingVersionSuccess(),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
+
+    it('should show error toast and dispatch restoreDrawingVersionErrored when RestoreDrawingVersionError hub event fires', async () => {
+      // Arrange
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'RestoreDrawingVersionError') {
+            return of({ correlationId: 'correlationId' });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return { type: 'fake-startSignalRHub', hub: _hub };
+      }) as any);
+
+      actions$ = of(signalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }));
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      // Act
+      const dispatchedAction = await firstValueFrom(versionDrawingsEffect.listenToVersionDrawingEvents$);
+
+      // Assert
+      expect(dispatchedAction).toEqual(restoreDrawingVersionErrored());
+      expect(mepToastServiceMock.error).toHaveBeenCalledWith(
+        'drawingsDataAccess.restoreDrawingVersion.restoreDrawingVersionFailedMessage'
+      );
+    });
   });
 
   describe('orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$', () => {
@@ -282,6 +365,31 @@ describe('VersionDrawingsEffects', () => {
 
       expect(result.type).toEqual('[Version Drawings] Orchestrate Copy Annotations To New Drawings Error');
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('restoreDrawingVersion$', () => {
+    it('should call restoreDrawingVersion service and dispatch restoreDrawingVersionStarted when service succeeds', async () => {
+      const guid = Guid.create();
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+
+      actions$ = of(
+        restoreDrawingVersion({ drawingTobeRestoredId: 'drawing-to-restore', currentDrawingId: 'current-drawing' })
+      );
+      const serviceSpy = jest
+        .spyOn(versionDrawingsService, 'restoreDrawingVersion')
+        .mockReturnValue(of(undefined));
+
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const result = await firstValueFrom(effects.restoreDrawingVersion$);
+
+      expect(result.type).toEqual('[Version Drawings] Restore Drawing Version Started');
+      expect(serviceSpy).toHaveBeenCalledWith({
+        correlationId: guid.toString(),
+        drawingToRestoreId: 'drawing-to-restore',
+        currentDrawingId: 'current-drawing',
+        estimateId: 'test-estimate-id',
+      });
     });
   });
 

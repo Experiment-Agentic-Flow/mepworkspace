@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
+  CreateExportError,
   ExportParameters,
   GenerateFileWizardModel,
   Manufacturer,
@@ -9,7 +10,7 @@ import {
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { IStepperItem } from '@trimble-oss/moduswebcomponents';
 import { BehaviorSubject } from 'rxjs';
-import { GenerateFileWizardService } from '../../services';
+import { GenerateFileWizardService, NotificationsManagerService } from '../../services';
 import { GenerateFileWizardComponent } from './generate-file-wizard.component';
 
 describe('GenerateFileWizardComponent', () => {
@@ -30,16 +31,22 @@ describe('GenerateFileWizardComponent', () => {
     updateExportParameters: jest.Mock;
   };
   let createdExportId$: BehaviorSubject<string | null>;
-  let exportError$: BehaviorSubject<string | null>;
+  let createExportError$: BehaviorSubject<CreateExportError | null>;
   let fileGenerationFacade: {
     createdExportId$: BehaviorSubject<string | null>;
-    exportError$: BehaviorSubject<string | null>;
+    createExportError$: BehaviorSubject<CreateExportError | null>;
     createExport: jest.Mock;
+    resetCreateExportError: jest.Mock;
+  };
+  let notificationsManagerService: {
+    showError: jest.Mock;
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     createdExportId$ = new BehaviorSubject<string | null>(null);
-    exportError$ = new BehaviorSubject<string | null>(null);
+    createExportError$ = new BehaviorSubject<CreateExportError | null>(null);
 
     generateFileWizardService = {
       currentStepIndex: 0,
@@ -71,14 +78,20 @@ describe('GenerateFileWizardComponent', () => {
 
     fileGenerationFacade = {
       createdExportId$,
-      exportError$,
+      createExportError$,
       createExport: jest.fn(),
+      resetCreateExportError: jest.fn(),
+    };
+
+    notificationsManagerService = {
+      showError: jest.fn(),
     };
 
     TestBed.configureTestingModule({
       providers: [
         { provide: GenerateFileWizardService, useValue: generateFileWizardService },
         { provide: FileGenerationFacade, useValue: fileGenerationFacade },
+        { provide: NotificationsManagerService, useValue: notificationsManagerService },
       ],
     });
 
@@ -110,6 +123,17 @@ describe('GenerateFileWizardComponent', () => {
   it('should delegate goToPreviousStep to the service', () => {
     component.goToPreviousStep();
 
+    expect(generateFileWizardService.goToPreviousStep).toHaveBeenCalled();
+    expect(fileGenerationFacade.resetCreateExportError).not.toHaveBeenCalled();
+  });
+
+  it('should reset create export error and delegate goToPreviousStep when export error exists', () => {
+    createExportError$.next({ errorMessage: 'Create export failed' });
+    TestBed.tick();
+
+    component.goToPreviousStep();
+
+    expect(fileGenerationFacade.resetCreateExportError).toHaveBeenCalled();
     expect(generateFileWizardService.goToPreviousStep).toHaveBeenCalled();
   });
 
@@ -167,7 +191,7 @@ describe('GenerateFileWizardComponent', () => {
   });
 
   it('should delegate export parameters change to the service', () => {
-    const exportParameters: Partial<ExportParameters> = { issueDate: '04/06/2026' };
+    const exportParameters: Partial<ExportParameters> = { issueDate: '04/07/2026' };
 
     component.handleExportParametersChanged(exportParameters);
 
@@ -186,6 +210,7 @@ describe('GenerateFileWizardComponent', () => {
   it('should complete wizard and stop loading when created export id is emitted', () => {
     component.generateFile();
     createdExportId$.next('export-123');
+    TestBed.tick();
 
     expect(component.loading()).toBe(false);
     expect(generateFileWizardService.completeWizard).toHaveBeenCalled();
@@ -199,20 +224,26 @@ describe('GenerateFileWizardComponent', () => {
     expect(generateFileWizardService.completeWizard).not.toHaveBeenCalled();
   });
 
-  it('should complete wizard and stop loading when export error is emitted', () => {
+  it('should stop loading and show notification when export error is emitted', () => {
     component.loading.set(true);
+    const error: CreateExportError = { errorMessage: 'Create export failed' };
 
-    exportError$.next('Create export failed');
+    createExportError$.next(error);
     TestBed.tick();
 
     expect(component.loading()).toBe(false);
-    expect(generateFileWizardService.completeWizard).toHaveBeenCalled();
+    expect(notificationsManagerService.showError).toHaveBeenCalledWith(
+      'File generation failed.',
+      'Create export failed'
+    );
+    expect(generateFileWizardService.completeWizard).not.toHaveBeenCalled();
   });
 
-  it('should not complete wizard when export error is not present', () => {
-    exportError$.next(null);
+  it('should not show notification when export error is not present', () => {
+    createExportError$.next(null);
     TestBed.tick();
 
+    expect(notificationsManagerService.showError).not.toHaveBeenCalled();
     expect(generateFileWizardService.completeWizard).not.toHaveBeenCalled();
   });
 

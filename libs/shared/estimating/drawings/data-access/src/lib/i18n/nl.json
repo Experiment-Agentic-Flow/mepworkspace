@@ -1,5 +1,8 @@
 {
   "effects": {
     "realignDrawingOverlaySuccess": "De tekeningen zijn succesvol opnieuw uitgelijnd"
+  },
+  "restoreDrawingVersion": {
+    "restoreDrawingVersionFailedMessage": "Er is een fout opgetreden tijdens het herstellen van de tekening"
   }
 }

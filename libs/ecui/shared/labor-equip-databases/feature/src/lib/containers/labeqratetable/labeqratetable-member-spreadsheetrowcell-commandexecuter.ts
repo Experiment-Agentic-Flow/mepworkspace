@@ -1,5 +1,6 @@
 import { TranslocoService } from '@jsverse/transloco';
-import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
+import { LabEqRateTableMemberRow, LabEqRateTable } from "./lab-eq-rate-table";
+import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';

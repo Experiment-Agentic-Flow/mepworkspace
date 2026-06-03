@@ -68,10 +68,8 @@
   }
 }
 
-.fabui-toolbar-button {
-  flex: 0 0 auto;
-
-  &.fabui-toolbar-button--active {
-   color: var(--fab-color-interactive-primary, #0063a3);
+:host {
+  ::ng-deep .fabui-toolbar-button--active {
+    background-color: var(--modus-wc-color-blue-pale);
   }
 }

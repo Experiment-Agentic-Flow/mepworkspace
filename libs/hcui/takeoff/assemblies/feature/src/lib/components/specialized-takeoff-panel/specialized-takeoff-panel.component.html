@@ -22,13 +22,14 @@
                   [collapsible]="true"
                   [dataSource]="takeoffStages()"
                   [selectedIndex]="selectedStageIndex"
+                  (onSelectionChanged)="onStageChanged($event?.addedItems?.[0]?.key)"
                 >
                   <div *dxTemplate="let item of 'title'">
                     {{ item.title }}
                   </div>
                   <div *dxTemplate="let item of 'item'">
                     <!-- Base Assembly Stage-->
-                    @if (item.key === TakeoffStage.BaseAssembly) {
+                    @if (item.key === SpecializedTakeoffStages.BaseAssembly) {
                       <mep-base-assembly [takeoffForm]="form"> </mep-base-assembly>
 
                       <div class="add-button-container">
@@ -44,8 +45,8 @@
                       </div>
                     }
                     <!-- Accessories Stage -->
-                    @else if (item.key === TakeoffStage.Accessories) {
-                      Accessory assembly content goes here
+                    @else if (item.key === SpecializedTakeoffStages.Accessories) {
+                      <mep-specialized-stage-items [stageType]="SpecializedTakeoffStages.Accessories"></mep-specialized-stage-items>
                     }
                   </div>
                 </dx-accordion>
@@ -70,7 +71,7 @@
                   class="mep-collapsible"
                   [collapsible]="true"
                   [dataSource]="wbsAccordionItems"
-                  [(selectedIndex)]="selectedWbsAccordianIndex"
+                  [(selectedIndex)]="selectedWbsAccordionIndex"
                 >
                   <div *dxTemplate="let item of 'title'">
                     {{ item.title }}
@@ -81,7 +82,7 @@
                 </dx-accordion>
 
                 <!-- Pull content back up because the wbs dropdown component is too tall when expanded (due to size ng-select wrapper) -->
-                <div id="itemPreview" [style.margin-top.px]="selectedWbsAccordianIndex == 0 ? -25 : 0">
+                <div id="itemPreview" [style.margin-top.px]="selectedWbsAccordionIndex == 0 ? -25 : 0">
                   <label class="theme-input-label" data-test-label="includedItems">
                     {{ `${featureScope}.specializedTakeoffPanel.includedItems` | transloco }}
                   </label>

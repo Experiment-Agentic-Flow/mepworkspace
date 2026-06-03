@@ -1,4 +1,5 @@
 export * from './lib/models/connect-file-or-folder-item';
+export * from './lib/models/text-search.model';
 export * from './lib/models/conversion';
 export * from './lib/models/document-to-convert';
 export * from './lib/models/drawing-model';
@@ -13,3 +14,4 @@ export * from './lib/models/drawing-versioning-results.model';
 export * from './lib/models/drawing-versioning-failure.model';
 export * from './lib/models/version-drawing-request.model';
 export * from './lib/models/converted-drawing-status.model';
+export * from './lib/models/restore-drawing-version-request.model';

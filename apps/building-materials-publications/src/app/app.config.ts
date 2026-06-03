@@ -39,6 +39,7 @@ import LogRocket from 'logrocket';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -84,6 +85,11 @@ export const appConfig: ApplicationConfig = {
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
     {

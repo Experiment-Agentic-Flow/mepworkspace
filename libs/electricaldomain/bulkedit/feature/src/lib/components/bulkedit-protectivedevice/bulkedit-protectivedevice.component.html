@@ -1,18 +1,24 @@
-<div *transloco="let t">
-  @defer (when bulkProtectiveDevicesLoadedSignal()) {
-    @if (bulkProtectiveDevicesSignal().length === 0) {
-    <p>No protective devices found for this project.</p>
-    } @else {
+<div *transloco="let t; scope: 'bulkedit'">
+  @if (isWaitingForFilterSignal()) {
+    <p>{{ t('bulkedit.window.waitingState') }}</p>
+  } @else {
+    @defer (when bulkProtectiveDevicesLoadedSignal()) {
+      @if (bulkProtectiveDevicesSignal().length === 0) {
+        <p>{{ t('bulkedit.protectiveDevice.emptyState') }}</p>
+      } @else {
       <bulkedit-grid
       [dataSource]="gridDataSource()"
-      [gridOptions]="gridOptions">
+      [gridOptions]="gridOptions()"
+      [loading]="gridLoadingMessage()"
+      >
       </bulkedit-grid>
+      }
+    } @loading {
+      <div>
+        <p>{{ t('bulkedit.protectiveDevice.loadingState') }}</p>
+      </div>
+    } @placeholder {
+      <p>{{ t('bulkedit.window.fetchingState') }}</p>
     }
-  } @loading {
-    <div>
-      <p>Loading protective devices...</p>
-    </div>
-  } @placeholder {
-    <p>Fetching data...</p>
   }
 </div>

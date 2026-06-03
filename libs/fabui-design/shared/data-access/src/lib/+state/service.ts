@@ -1,9 +1,26 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import type { Project as FabuiProject, SearchProjectsResponse } from '@hcworkspace/fabui/projects/model';
+import type { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 import { FABUI_DESIGN_CORSA_API_URI, mockSearchResponse, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
-import { delay, map, Observable, of } from 'rxjs';
-import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
-import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { combineLatest, Observable, of, throwError } from 'rxjs';
+import { catchError, concatMap, delay, filter, map, take, timeout } from 'rxjs/operators';
+import {
+  buildProjectListSearchRequest,
+  clampPageSize,
+  toCreateRequest,
+  toProjectViewModel,
+  toUpdateRequest,
+} from '../mappers/project.mapper';
+import {
+  MOCK_PROJECTS,
+  MOCK_TASKS,
+  MOCK_WORKERS,
+  computeVisiblePrototypeCorsaProjectMocks,
+  MOCK_TRIMBLE_GATE_MS,
+} from '../mock-database.data';
+import { Project, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
@@ -29,37 +46,24 @@ interface PicklistsResponseDto {
   picklistTypes: PicklistTypeDto[];
 }
 
-interface ProjectsSearchResponseDto {
-  projects: Project[];
-  pagination: {
-    totalCount: number;
-  };
-  stats?: ProjectAggregateStats;
+function toIso(value: string | Date | undefined): string {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === 'string' && value.length) {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  }
+  return new Date().toISOString();
 }
-
-type ProjectDateField =
-  | 'startDate'
-  | 'endDate'
-  | 'estimatedCompletion'
-  | 'actualCompletion'
-  | 'contractStartDate'
-  | 'contractEndDate'
-  | 'fabricationStart'
-  | 'fabricationEnd'
-  | 'assemblyStart'
-  | 'assemblyEnd'
-  | 'qaStart'
-  | 'qaEnd'
-  | 'targetShippingDate'
-  | 'createdAt'
-  | 'lastModifiedAt';
 
 @Injectable({ providedIn: 'root' })
 export class DataAccessService {
   constructor(
     @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
     private dataAccessFacade: DataAccessFacade,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private projectsFacade: ProjectsFacade
   ) {}
 
   getPicklists(listNames: string[]): Observable<
@@ -101,44 +105,65 @@ export class DataAccessService {
     if (this.dataAccessFacade.mockDataMode()) {
       const pageIndex = Math.max(0, page - 1);
 
-      const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
-      const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + p.completion, 0);
-      const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
+      this.projectsFacade.loadCustomerProjects();
 
-      const response = mockSearchResponse<Project, ProjectAggregateStats>(MOCK_PROJECTS, pageIndex, pageSize, {
-        meta: { totalActiveProjects, totalAvgCompletion },
-      });
+      return combineLatest([this.projectsFacade.allUserProjects$, this.projectsFacade.isLoaded$]).pipe(
+        filter(([, loaded]) => loaded),
+        take(1),
+        timeout({ first: MOCK_TRIMBLE_GATE_MS }),
+        map(([accessibleTcProjects]) => computeVisiblePrototypeCorsaProjectMocks(accessibleTcProjects)),
+        catchError(() => of(computeVisiblePrototypeCorsaProjectMocks(undefined))),
+        concatMap((gatedMocks) => {
+          const totalActiveProjects = gatedMocks.filter((p) => p.status === ProjectStatus.Active).length;
+          const totalCompletion = gatedMocks.reduce((sum, p) => sum + (p.completion ?? 0), 0);
+          const totalAvgCompletion =
+            gatedMocks.length > 0 ? Math.round(totalCompletion / gatedMocks.length) : 0;
 
-      return of(response).pipe(delay(3000));
-    } else {
-      const searchParams = {
-        pagination: {
-          page: page,
-          pageSize: pageSize,
-          sortBy: 'name',
-          sortOrder: 'asc',
-        },
-      };
-      return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
-        map((result) => {
-          const totalCount = result.pagination.totalCount;
-          const totalPages = pageSize > 0 ? Math.ceil(totalCount / pageSize) : 0;
-          const pageIndex = Math.max(0, page - 1);
-          return {
-            data: result.projects,
-            pagination: {
-              pageIndex,
-              pageSize,
-              totalItems: totalCount,
-              totalPages,
-              hasPrevious: pageIndex > 0,
-              hasNext: pageIndex < totalPages - 1,
-            },
-            meta: result.stats || { totalActiveProjects: 0, totalAvgCompletion: 0 },
-          } as SearchResponse<Project, ProjectAggregateStats>;
+          const response = mockSearchResponse<Project, ProjectAggregateStats>(gatedMocks, pageIndex, pageSize, {
+            meta: { totalActiveProjects, totalAvgCompletion },
+          });
+
+          return of(response).pipe(delay(3000));
         })
       );
     }
+
+    const safeSize = clampPageSize(pageSize);
+    const req = buildProjectListSearchRequest(page, safeSize);
+
+    return this.httpClient.post<SearchProjectsResponse>(`${this.corsaApiUri}/project/search`, req).pipe(
+      map((result) => {
+        const rows = result.data ?? [];
+        const data = rows.map((p) => toProjectViewModel(p)) as Project[];
+        const totalItems = result.pagination?.totalItems ?? 0;
+        const pageIndex = Math.max(0, page - 1);
+        const totalPages = safeSize > 0 ? Math.ceil(totalItems / safeSize) : 0;
+
+        return {
+          data,
+          pagination: {
+            pageIndex,
+            pageSize: safeSize,
+            totalItems,
+            totalPages,
+            hasPrevious: pageIndex > 0,
+            hasNext: pageIndex < totalPages - 1,
+          },
+          meta: {
+            totalActiveProjects: result.totalActiveProjects ?? 0,
+            totalAvgCompletion: result.totalAvgCompletion ?? 0,
+          },
+        } as SearchResponse<Project, ProjectAggregateStats>;
+      })
+    );
+  }
+
+  getProjectById(id: string): Observable<Project> {
+    if (this.dataAccessFacade.mockDataMode()) {
+      const p = MOCK_PROJECTS.find((x) => x.id === id);
+      return p ? of(p as Project).pipe(delay(100)) : throwError(() => new Error(`Project not found: ${id}`));
+    }
+    return this.httpClient.get<FabuiProject>(`${this.corsaApiUri}/project/${id}`).pipe(map((p) => toProjectViewModel(p) as Project));
   }
 
   getUsers(): Observable<User[]> {
@@ -158,176 +183,54 @@ export class DataAccessService {
 
   createProject(projectData: Partial<Project>): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
-      // Simulate API call with validation and ID generation
-      const newProject: Project = {
-        id: `PROJ-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+      const startDate = toIso(projectData.startDate as string | Date | undefined);
+      const newProject = {
+        ...projectData,
+        id: `PROJ-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
         name: projectData.name || '',
-        location: projectData.location || '',
+        description: projectData.description || 'No description',
+        status: (projectData.status as string) || ProjectStatus.Planning,
+        startDate,
+        location: projectData.location ?? '',
         locationRegion: projectData.locationRegion,
-        description: projectData.description || '',
-        status: projectData.status || ('pending' as any),
-        priority: projectData.priority || ('medium' as any),
-        materialType: projectData.materialType || 'mixed',
-        teamSize: projectData.teamSize || 1,
-        budget: projectData.budget || 0,
-        spent: projectData.spent || 0,
-        completion: projectData.completion || 0,
-        startDate: projectData.startDate || new Date(),
-        estimatedCompletion: projectData.estimatedCompletion || new Date(),
-        actualCompletion: projectData.actualCompletion,
-        // Include all optional fields from projectData
-        prefix: projectData.prefix,
-        sequence: projectData.sequence,
-        suffix: projectData.suffix,
-        number: projectData.number,
-        company: projectData.company,
-        projectPhoto: projectData.projectPhoto,
-        assignedShop: projectData.assignedShop,
-        endDate: projectData.endDate,
-        projectSightMode: projectData.projectSightMode,
-        projectSightPortfolio: projectData.projectSightPortfolio,
-        trimbleConnectMode: projectData.trimbleConnectMode,
-        autoSyncAccess: projectData.autoSyncAccess,
-        primaryMaterial: projectData.primaryMaterial,
-        buildingType: projectData.buildingType,
-        tags: projectData.tags,
-        foreman: projectData.foreman,
-        projectManager: projectData.projectManager,
-        architect: projectData.architect,
-        generalContractor: projectData.generalContractor,
-        constructionManager: projectData.constructionManager,
-        superintendent: projectData.superintendent,
-        fieldEngineer: projectData.fieldEngineer,
-        customerContactPerson: projectData.customerContactPerson,
-        customerEmail: projectData.customerEmail,
-        customerPhone: projectData.customerPhone,
-        shippingStreetAddress: projectData.shippingStreetAddress,
-        shippingCity: projectData.shippingCity,
-        shippingProvinceState: projectData.shippingProvinceState,
-        shippingPostalCode: projectData.shippingPostalCode,
-        shippingCountry: projectData.shippingCountry,
-        shippingContactPerson: projectData.shippingContactPerson,
-        shippingContactPhone: projectData.shippingContactPhone,
-        shippingSpecialInstructions: projectData.shippingSpecialInstructions,
-        contractStartDate: projectData.contractStartDate,
-        contractEndDate: projectData.contractEndDate,
-        contractValue: projectData.contractValue,
-        contractType: projectData.contractType,
-        contractDetails: projectData.contractDetails,
-        fabricationStart: projectData.fabricationStart,
-        fabricationEnd: projectData.fabricationEnd,
-        assemblyStart: projectData.assemblyStart,
-        assemblyEnd: projectData.assemblyEnd,
-        qaStart: projectData.qaStart,
-        qaEnd: projectData.qaEnd,
-        targetShippingDate: projectData.targetShippingDate,
-        notaryName: projectData.notaryName,
-        notaryState: projectData.notaryState,
-        notaryCounty: projectData.notaryCounty,
-        notaryCommissionExpires: projectData.notaryCommissionExpires,
-        additionalProvinceState: projectData.additionalProvinceState,
-        additionalTerritory: projectData.additionalTerritory,
-        additionalRegion: projectData.additionalRegion,
-        additionalCountry: projectData.additionalCountry,
-        notes: projectData.notes,
+        teamSize: projectData.teamSize ?? 1,
+        budget: projectData.budget ?? 0,
+        spent: projectData.spent ?? 0,
+        completion: projectData.completion ?? 0,
+        estimatedCompletion: projectData.estimatedCompletion
+          ? toIso(projectData.estimatedCompletion as string | Date)
+          : startDate,
+        actualCompletion: projectData.actualCompletion ? toIso(projectData.actualCompletion as string | Date) : undefined,
         color: projectData.color || '#0e416c',
-        settings: projectData.settings,
-        permissions: projectData.permissions,
-        createdAt: new Date(),
-        createdBy: 'current-user', // TODO: Get from auth service
-        lastModifiedAt: new Date(),
-        lastModifiedBy: 'current-user', // TODO: Get from auth service
-      };
-      // console.log('\nMockDataMode mode enabled - project creation simulated');
-      // console.log('project =', newProject);
-      return of(newProject).pipe(delay(500)); // Simulate API call with delay
-    } else {
-      const validProject = this.validateProjectData({ ...projectData });
-      // console.log('\nMockDataMode mode disabled - calling real create endpoint');
-      // console.log('projectData =', projectData);
-      // console.log('project =', validProject);
-      return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
+        trimbleConnect: projectData.trimbleConnect ?? undefined,
+        createInfo: { timestamp: new Date().toISOString(), fullName: 'current-user' },
+        updateInfo: { timestamp: new Date().toISOString(), fullName: 'current-user' },
+      } as Project;
+      return of(newProject).pipe(delay(500));
     }
+    const vm = { ...projectData } as ProjectViewModel;
+    return this.httpClient.post<FabuiProject>(`${this.corsaApiUri}/project`, toCreateRequest(vm)).pipe(map((p) => toProjectViewModel(p) as Project));
   }
 
   updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
-      const updatedProject: Project = {
+      const updatedProject = {
         ...projectData,
         id,
-        lastModifiedAt: new Date(),
-        lastModifiedBy: 'current-user',
+        updateInfo: { timestamp: new Date().toISOString(), fullName: 'current-user' },
       } as Project;
       return of(updatedProject).pipe(delay(500));
-    } else {
-      const validProject = this.validateProjectData({ ...projectData });
-      return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
     }
+    const vm = { ...projectData, id } as ProjectViewModel;
+    return this.httpClient
+      .put<FabuiProject>(`${this.corsaApiUri}/project/${id}`, toUpdateRequest(vm))
+      .pipe(map((p) => toProjectViewModel(p) as Project));
   }
 
   deleteProject(project: Project): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
-      // Simulate API call with validation and ID generation
-      // console.log('\nMockDataMode mode enabled - project delete simulated');
-      // console.log('project =', project);
-      return of(project).pipe(delay(500)); // Simulate API call with delay
-    } else {
-      // console.log('\nMockDataMode mode disabled - calling real delete endpoint');
-      // console.log('project =', project);
-      return this.httpClient.delete<Project>(`${this.corsaApiUri}/project/${project.id}`);
+      return of(project).pipe(delay(500));
     }
-  }
-
-  private validateProjectData(projectData: Partial<Project>): Partial<Project> {
-    projectData.description = projectData.description || 'No description';
-    projectData.status = projectData.status || ProjectStatus.Planning;
-    projectData.priority = projectData.priority || ProjectPriority.Medium;
-    projectData.materialType = projectData.materialType || 'mixed';
-
-    // Delete unneeded fields
-    projectData.location = projectData.locationRegion;
-    delete projectData.locationRegion;
-
-    // Ensure all date fields are in ISO 8601 format for API consistency
-    const dateFields: ProjectDateField[] = [
-      'startDate',
-      'endDate',
-      'estimatedCompletion',
-      'actualCompletion',
-      'contractStartDate',
-      'contractEndDate',
-      'fabricationStart',
-      'fabricationEnd',
-      'assemblyStart',
-      'assemblyEnd',
-      'qaStart',
-      'qaEnd',
-      'targetShippingDate',
-      'createdAt',
-      'lastModifiedAt',
-    ];
-    const dateProjectData = projectData as Partial<Record<ProjectDateField, string | Date>>;
-
-    dateFields.forEach((field) => {
-      const value = dateProjectData[field];
-      if (value) {
-        // If it's a Date object, convert to ISO string
-        if (value instanceof Date) {
-          dateProjectData[field] = value.toISOString();
-        }
-        // If it's a string, validate and normalize to ISO format
-        else if (typeof value === 'string') {
-          const parsed = new Date(value);
-          if (!isNaN(parsed.getTime())) {
-            dateProjectData[field] = parsed.toISOString();
-          } else {
-            console.warn(`Invalid date value for ${field}:`, value);
-            delete dateProjectData[field];
-          }
-        }
-      }
-    });
-
-    return projectData;
+    return this.httpClient.delete<void>(`${this.corsaApiUri}/project/${project.id}`).pipe(map(() => project));
   }
 }

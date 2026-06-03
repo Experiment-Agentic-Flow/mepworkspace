@@ -1,33 +1,46 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxDataGridComponent,
+  DxDataGridModule,
+  DxSelectBoxModule,
+  DxTagBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { CellPreparedEvent, RowCollapsedEvent, RowExpandedEvent } from 'devextreme/ui/data_grid';
+import { ValueChangedEvent } from 'devextreme/ui/select_box';
+import { ValueChangedEvent as TagBoxValueChangedEvent } from 'devextreme/ui/tag_box';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
   FileJobStepStatus,
   FILE_JOB_STATUS_ICON,
   FILE_JOB_STATUS_LABEL,
+  FileJobPriority,
+  COUNTRIES,
   FILE_JOB_PRIORITY_ICON,
   FileJob,
-  FILE_JOB_STEP_STATUS_ICON,
-  FILE_JOB_STEP_NAME_LABEL,
   FileJobStepName,
+  FileMetadata,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
 import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
 import { FileJobStatusLabelPipe } from '../../pipes/file-job-status-label.pipe';
+import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
   imports: [
     DxDataGridModule,
+    DxSelectBoxModule,
+    DxTagBoxModule,
     DxTooltipModule,
     FileJobStatusIconPipe,
     FileJobStatusClassPipe,
     FileJobStatusVariantPipe,
     FileJobStatusLabelPipe,
+    FileStatusPopupContentComponent,
   ],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
@@ -39,12 +52,19 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStatus = FileJobStatus;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
+  readonly priorities = Object.values(FileJobPriority);
+  readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
 
-  readonly FileJobStepStatus = FileJobStepStatus;
-  readonly fileJobStepNameLabel = FILE_JOB_STEP_NAME_LABEL;
-  readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
+  readonly priorityReadOnlyStatuses = new Set([
+    FileJobStatus.Completed,
+    FileJobStatus.Failed,
+    FileJobStatus.Terminated,
+  ]);
+
+  readonly countryOptions = COUNTRIES;
 
   readonly files = input<FileJob[]>([]);
+  readonly metadataChange = output<{ fileId: string; changes: Partial<FileMetadata> }>();
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
@@ -52,6 +72,7 @@ export class FileProcessingDashboardGridComponent {
   private readonly allGroupKeys = computed(() => [...new Set(this.files().map((f) => f.manufacturerName))]);
 
   readonly allExpanded = signal(true);
+  readonly activeTooltipId = signal<string | null>(null);
 
   expandAll(): void {
     const instance = this.dataGrid()?.instance;
@@ -86,6 +107,34 @@ export class FileProcessingDashboardGridComponent {
 
   openStep(file: FileJob): void {
     this.router.navigate(['/file-processing', file.fileId]);
+  }
+
+  onPriorityChange(file: FileJob, e: ValueChangedEvent): void {
+    if (!e.event) {
+      return;
+    }
+    this.metadataChange.emit({ fileId: file.fileId, changes: { priority: e.value } });
+  }
+
+  getCountryLabels(vals: Array<{ country: string; shortCountry: string }>): string {
+    return vals.map((v) => v.country).join(', ');
+  }
+
+  onCountriesChange(file: FileJob, e: TagBoxValueChangedEvent): void {
+    if (!e.event) {
+      return;
+    }
+    if (!e.value?.length) {
+      e.component.option('value', e.previousValue);
+      return;
+    }
+    this.metadataChange.emit({ fileId: file.fileId, changes: { countries: e.value } });
+  }
+
+  clearTooltipId(fileId: string): void {
+    if (this.activeTooltipId() === fileId) {
+      this.activeTooltipId.set(null);
+    }
   }
 
   isOpenDisabled(file: FileJob): boolean {
@@ -155,15 +204,19 @@ export class FileProcessingDashboardGridComponent {
   private attachGroupStatusTooltip(target: HTMLElement, jobs: FileJob[]): void {
     const statusCounts = this.countByStatus(jobs);
 
+    target.addEventListener('click', (e) => e.stopPropagation());
+
     const tooltipHost = document.createElement('div');
     target.appendChild(tooltipHost);
 
     new dxTooltip(tooltipHost, {
       target,
-      showEvent: 'mouseenter',
-      hideEvent: 'mouseleave',
-      hideOnOutsideClick: false,
+      showEvent: 'click',
+      hideOnOutsideClick: true,
       width: 180,
+      onShowing: () => {
+        this.activeTooltipId.set(null);
+      },
       contentTemplate: (contentElement) => {
         contentElement.append(this.buildTooltipContent(statusCounts));
       },

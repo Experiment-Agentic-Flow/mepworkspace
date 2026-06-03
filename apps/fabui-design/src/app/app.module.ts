@@ -1,10 +1,9 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
-import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
+import { CorsaBearerInterceptor, FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -45,6 +44,7 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
+import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI, IconModeService } from '@hcworkspace/fabui-design/shared/util';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiDesignSessionPersistenceEffects } from './+state/fabui-design-session-persistence.effects';
@@ -79,6 +79,25 @@ class TranslocoNoopLoader implements TranslocoLoader {
   }
 }
 
+/** Ensures {@link IconModeService} is constructed at bootstrap so modus-wc-icon ↔ CSS bridge runs app-wide. */
+function initIconMode(iconMode: IconModeService): () => void {
+  return () => {
+    void iconMode.getMode();
+  };
+}
+
+/** Map app-specific env labels to values accepted by {@link ENVIRONMENT_TYPE} in shared platform libraries. */
+function resolvePlatformEnvironmentType(): 'dev' | 'stg' | 'prod' {
+  if (environment.type === 'prod-local') {
+    return 'prod';
+  }
+  const t = environment.type;
+  if (t === 'dev' || t === 'stg' || t === 'prod') {
+    return t;
+  }
+  throw new Error(`Unsupported fabui-design environment.type for platform tokens: ${t}`);
+}
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -100,7 +119,6 @@ class TranslocoNoopLoader implements TranslocoLoader {
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
     FabuiDataAccessModule,
-    FabuiProjectsDataAccessModule,
     EffectsModule.forRoot([
       MepAuthenticateEffects,
       AuthRedirectEffects,
@@ -118,8 +136,17 @@ class TranslocoNoopLoader implements TranslocoLoader {
     ConnectionInterruptedComponent, // Network connection status
   ],
   providers: [
-    { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initIconMode,
+      deps: [IconModeService],
+      multi: true,
+    },
+    { provide: ENVIRONMENT_TYPE, useFactory: () => resolvePlatformEnvironmentType() },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
+    { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
+    { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
+    { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {

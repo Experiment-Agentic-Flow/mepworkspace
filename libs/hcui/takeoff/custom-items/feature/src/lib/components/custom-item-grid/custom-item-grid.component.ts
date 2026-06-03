@@ -2,6 +2,7 @@ import {
   Component,
   EventEmitter,
   HostListener,
+  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -10,7 +11,8 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemGridFacade,
@@ -55,6 +57,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
+  private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
+  private isRefreshing = false;
+
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
   constructor(
@@ -62,9 +68,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemGridFacade: CustomItemGridFacade,
-    private viewContainerRef: ViewContainerRef,
+    private viewContainerRef: ViewContainerRef
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -82,6 +87,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
 
+    this.gridOptions.onRowUpdated = (e) => {
+      this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
+    };
+
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
       this.gridOptions.columns.forEach((column) => {
@@ -96,11 +105,15 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.coreTakeoffFacade.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffApi.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 
     this.customItemGridFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      // Clear selection before refresh as the grid tries to restore selection by key which
+      // triggers a phantom fetch for the replaced item that no longer exists in the data source.
+      // NOTE: refresh$ currently only emits after a successful custom item replacement. Revisit this if that behaviour changes.
+      this.mepGrid.dxGrid.instance.clearSelection();
       this.refreshGrid();
     });
 
@@ -137,6 +150,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {
       grid.component.cancelEditData();
+      this.refreshGrid();
     };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -205,7 +219,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private refreshGrid() {
-    this.mepGrid.dxGrid?.instance.refresh();
+    if (this.isRefreshing) return;
+    this.isRefreshing = true;
+    this.mepGrid.dxGrid?.instance.refresh().then((_) => (this.isRefreshing = false));
   }
 
   private addNoDataText(event: any) {

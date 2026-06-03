@@ -27,6 +27,11 @@
             "output": "/assets/modus-icons/outlined"
           },
           {
+            "glob": "*.css",
+            "input": "node_modules/@trimble-oss/modus-icons-css/css",
+            "output": "/assets/modus-icons-css"
+          },
+          {
             "glob": "**/*",
             "input": "node_modules/@trimble-oss/modus-icons/dist/modus-solid/fonts",
             "output": "/assets/modus-icons/solid"
@@ -125,6 +130,17 @@
           "optimization": true,
           "outputHashing": "all"
         },
+        "prod-local": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fabui-design/src/environments/environment.ts",
+              "with": "apps/fabui-design/src/environments/environment.prod-local.ts"
+            }
+          ],
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
         "stg": {
           "fileReplacements": [
             {
@@ -157,6 +173,8 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
+        "host": "0.0.0.0",
+        "port": 4201,
         "prebundle": {
           "exclude": ["@trimble-oss/moduswebcomponents", "@trimble-oss/moduswebcomponents-angular"]
         }
@@ -165,6 +183,9 @@
         "prod": {
           "buildTarget": "fabui-design:build:prod"
         },
+        "prod-local": {
+          "buildTarget": "fabui-design:build:prod-local"
+        },
         "stg": {
           "buildTarget": "fabui-design:build:stg"
         },
@@ -172,8 +193,7 @@
           "buildTarget": "fabui-design:build:dev"
         },
         "local": {
-          "buildTarget": "fabui-design:build:local",
-          "port": 4201
+          "buildTarget": "fabui-design:build:local"
         }
       },
       "defaultConfiguration": "local",

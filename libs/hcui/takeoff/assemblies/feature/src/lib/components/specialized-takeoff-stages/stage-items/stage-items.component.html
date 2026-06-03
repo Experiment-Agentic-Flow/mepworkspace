@@ -1,0 +1,109 @@
+<div class="stage-items-container" *transloco="let t; prefix: 'assembliesTakeoffFeature.stageItemDetailStage'">
+  @if (!selectedStageItem()) {
+    <dx-tree-list
+      #stageTreeList
+      id="specializedTakeoffStageItemsTree"
+      data-test-tree="stage-items"
+      [dataSource]="stageItems()"
+      keyExpr="id"
+      [showColumnHeaders]="false"
+      [height]="'100%'"
+      (onSelectionChanged)="onItemSelected($event)"
+    >
+      <dxi-tree-list-column dataField="description" [visible]="true"></dxi-tree-list-column>
+      <dxo-tree-list-load-panel [enabled]="false"></dxo-tree-list-load-panel>
+      <dxo-tree-list-selection [mode]="'single'"></dxo-tree-list-selection>
+    </dx-tree-list>
+  } @else {
+    <form autocomplete="off" (submit)="$event.preventDefault()" class="selected-item-section">
+      <button
+        class="theme-button-ghost"
+        type="button"
+        data-test-button="backStageItem"
+        (click)="onBackClicked()"
+      >
+        <i class="ticons ticons-chevron_left"></i> {{ t('back') }}
+      </button>
+
+      <span class="selected-item-description">{{ selectedStageItem().description }}</span>
+
+      <mep-assembly-editor-shell [assemblyCategory]="assemblyCategory()">
+        <div assembly-header class="header-details-container" [formGroup]="measureForm">
+          <div class="measure-container">
+            <div>
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="!isCountDisabled()"
+                data-test-label="count"
+                >{{ t('count') }}</label
+              >
+              <dx-number-box
+                class="theme-input"
+                [class.disabledInput]="isCountDisabled()"
+                [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
+                [alwaysShowClearButton]="!isCountDisabled()"
+                (clearButtonClicked)="onCountCleared()"
+                valueChangeEvent="keyup"
+                data-test-input="count"
+                formControlName="count"
+                [format]="measureForm.controls.count.disabled ? disabledFormatter : '#,##0.##'"
+                [readOnly]="measureForm.controls.count.disabled"
+                [min]="0"
+                mepClearButton
+              ></dx-number-box>
+            </div>
+
+            <div>
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="!isLengthDisabled()"
+                data-test-label="length"
+                >{{ t('length') }}</label
+              >
+              <dx-number-box
+                class="theme-input"
+                [class.disabledInput]="isLengthDisabled()"
+                [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
+                [alwaysShowClearButton]="!isLengthDisabled()"
+                (clearButtonClicked)="onLengthCleared()"
+                valueChangeEvent="keyup"
+                data-test-input="length"
+                formControlName="length"
+                [format]="measureForm.controls.length.disabled ? disabledFormatter : '#,##0.##'"
+                [readOnly]="measureForm.controls.length.disabled"
+                [min]="0"
+                mepClearButton
+              ></dx-number-box>
+            </div>
+          </div>
+
+          <div>
+            <label class="theme-input-label" data-test-label="numberOfRunsToFill">{{ t('runsToFill') }}</label>
+            <dx-number-box
+              class="theme-input"
+              valueChangeEvent="keyup"
+              data-test-input="numberOfRunsToFill"
+              [min]="1"
+              [max]="100"
+              [format]="'#,##0'"
+              [formControl]="numberOfRunsControl"
+              [inputAttr]="{ maxLength: 3, onFocus: 'this.select()' }"
+            ></dx-number-box>
+          </div>
+        </div>
+      </mep-assembly-editor-shell>
+
+      <div class="action-buttons">
+        <button
+          class="theme-button-primary-outline"
+          type="button"
+          data-test-button="addStageItem"
+          [disabled]="isAddDisabled()"
+          (click)="onAddClicked()"
+        >
+          {{ t('add') }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
