@@ -25,7 +25,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
   @ViewChild("addPickListMemberPopup") addPickListMemberPopup: BsComponentModalComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
-  @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
   }
@@ -105,6 +104,8 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   memberTypeSource: {id: string, name: string }[] = [];
 
   get selectedMemberTypeId() { return this.assemblyMember?.memberType != undefined ? this.assemblyMember.memberType.toString() : "" };
+  
+  get id() { return this.assemblyMember?.id ?? ""};
 
   constructor(
     private translation: TranslocoService,
@@ -152,6 +153,13 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.pickListRowMoreMenuItems.push(moreMenuItems);
   }
 
+  updatePickListErrorText() {
+    this.pickListErrorText = "";
+    if (this.memberItemsHaveDifferentUnitType(this.assemblyMember.items)) {
+      this.pickListErrorText = this.pickListDifferentUnitTypeErroMessage;
+    }
+  }
+
   getPickListMemberDragDropInfo = (row: AssemblyMemberItem): {isRowToDrag: boolean} => {
     const dragDropInfo = {isRowToDrag: false}
     dragDropInfo.isRowToDrag = true;
@@ -165,8 +173,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       this.assemblyMember.items = [...this.assemblyMember.items];
       this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
       this.itemUpdate.emit(this.id);
-
-      this.pickListErrorText = this.memberItemsHaveDifferentUnitType(this.assemblyMember.items) ? this.pickListDifferentUnitTypeErroMessage : "";
     }
   }
 
@@ -221,7 +227,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.unitRepository.getUnits().subscribe(units => {
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
-      this.pickListErrorText = this.memberItemsHaveDifferentUnitType(this.assemblyMember.items) ? this.pickListDifferentUnitTypeErroMessage : "";
+      this.updatePickListErrorText();
     });
   }
 
@@ -259,52 +265,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
 
   onDescriptionChange() {
     this.onChange(FieldPath.nameof<AssemblyMember>("description"), this.itemDescriptionLogic.value);
-  }
-
-  onAssemblyMemberSpecTableChanged() {
-    this.itemUpdate.emit(this.id);
-  }
-
-  onMemberTypeChanged(selectedMemberTypeId: string) {
-    const newMemberType = parseInt(selectedMemberTypeId);
-    if (Number.isNaN(newMemberType) || !this.assemblyMember)
-      return;
-
-    const oldMemberType = this.assemblyMember.memberType;
-    const changed = newMemberType !== oldMemberType;
-    if (changed) {
-      if (oldMemberType === AssemblyMemberType.Lookup && this.lookupTableIsPopulated) {
-        // force the combobox to reload so it can go back to Lookup 
-        this.memberTypeSource = [...this.memberTypeSource];
-        this.showSnackbar(this.translation.translate("costLibrary.createAssembly.lookupTableIsPopulated"), SnackbarEntryMessageType.Error);
-      } else {
-        if (newMemberType === AssemblyMemberType.PickList && ! this.itemDescriptionLogic.hasValue) {
-          this.focusHelper.requestFocusOnId("itemDescription");
-      }
-
-        if (oldMemberType === AssemblyMemberType.PickList) {
-          if (newMemberType === AssemblyMemberType.Item || newMemberType === AssemblyMemberType.PickItem) {
-            if (this.assemblyMember.items.length > 1) {
-              this.assemblyMember.items = [this.assemblyMember.items[0]];
-            }
-          } else if (newMemberType === AssemblyMemberType.Lookup) {
-            this.assemblyMember.items = [];
-          }
-        }
-
-        this.itemLogic.value = this.assemblyMember.title;        
-        this.assemblyMember.memberType = newMemberType;
-
-        this.itemUpdate.emit(this.id);
-      }
-    }
-  }
-
-  onClearMemberItem() {
-    this.itemLogic.value = "";
-    this.itemDescriptionLogic.value = "";
-    const takeoffItem = new BrowserListItem();
-    this.itemSet.emit(takeoffItem);
   }
 
   showChangeMemberBrowserPopup() {
@@ -370,11 +330,59 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
         this.assemblyMember.items = [...this.assemblyMember.items];
         this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
 
-        this.pickListErrorText = this.memberItemsHaveDifferentUnitType(this.assemblyMember.items) ? this.pickListDifferentUnitTypeErroMessage : "";
+        this.updatePickListErrorText();
 
         this.itemUpdate.emit(this.id);
       }
     }
+  }
+
+  // coming soon on the next ticket!
+  onAssemblyMemberSpecTableChanged() {
+    this.itemUpdate.emit(this.id);
+  }
+
+  onMemberTypeChanged(selectedMemberTypeId: string) {
+    // alas the AssemblyMemberType enum is numeric, but our comboboxes prefer string ids
+    const newMemberType = parseInt(selectedMemberTypeId);
+    if (Number.isNaN(newMemberType) || !this.assemblyMember)
+      return;
+
+    const oldMemberType = this.assemblyMember.memberType;
+    const changed = newMemberType !== oldMemberType;
+    if (changed) {
+      if (oldMemberType === AssemblyMemberType.Lookup && this.lookupTableIsPopulated) {
+        // force the combobox to reload so it can go back to Lookup 
+        this.memberTypeSource = [...this.memberTypeSource];
+        this.showSnackbar(this.translation.translate("costLibrary.createAssembly.lookupTableIsPopulated"), SnackbarEntryMessageType.Error);
+      } else {
+        if (newMemberType === AssemblyMemberType.PickList && ! this.itemDescriptionLogic.hasValue) {
+          this.focusHelper.requestFocusOnId("itemDescription");
+      }
+
+        if (oldMemberType === AssemblyMemberType.PickList) {
+          if (newMemberType === AssemblyMemberType.Item || newMemberType === AssemblyMemberType.PickItem) {
+            if (this.assemblyMember.items.length > 1) {
+              this.assemblyMember.items = [this.assemblyMember.items[0]];
+            }
+          } else if (newMemberType === AssemblyMemberType.Lookup) {
+            this.assemblyMember.items = [];
+          }
+        }
+
+        this.itemLogic.value = this.assemblyMember.title;        
+        this.assemblyMember.memberType = newMemberType;
+
+        this.itemUpdate.emit(this.assemblyMember.id);
+      }
+    }
+  }
+
+  onClearMemberItem() {
+    this.itemLogic.value = "";
+    this.itemDescriptionLogic.value = "";
+    const takeoffItem = new BrowserListItem();
+    this.itemSet.emit(takeoffItem);
   }
 
   memberItemsHaveDifferentUnitType(items: AssemblyMemberItem[]): boolean {

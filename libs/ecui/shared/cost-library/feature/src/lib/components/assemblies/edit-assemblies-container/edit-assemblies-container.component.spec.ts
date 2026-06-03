@@ -54,6 +54,11 @@ describe(EditAssembliesContainerComponent.name, () => {
     get updatedAssembly$() {
       return of(undefined);
     },
+
+    get createdAssembly$() {
+      return of({});
+    },
+    
     get createAssemblyError$() {
       return of("error");
     },

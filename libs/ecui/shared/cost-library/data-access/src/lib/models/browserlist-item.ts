@@ -164,14 +164,6 @@ export class BrowserListItem {
     return value;
   }
 
-  get descValue(): string {
-    let value = "";
-
-    value += this.description;
-
-    return value;
-  }
-
   get title(): string {
     let title = "";
     if (this.code && this.description) {

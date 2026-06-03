@@ -98,7 +98,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(createdAssembly => {
       if (createdAssembly) {
         this.assembly.id = createdAssembly.id;
-        this.assemblyChanged.emit(this.assembly);
+        this.assemblyChanged.emit(this.assembly.clone());
       }
     });
 
@@ -303,7 +303,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
     if (patch.items.length > 0) {
       this.assembliesFacade.updateAssembly(this.assembly.id, patch);
-      this.assemblyChanged.emit(this.assembly);
+      this.assemblyChanged.emit(this.assembly.clone());
     }
   }
 
