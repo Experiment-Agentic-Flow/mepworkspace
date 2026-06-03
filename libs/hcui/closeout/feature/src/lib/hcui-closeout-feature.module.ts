@@ -75,6 +75,7 @@ import { LaborResolverService } from './services/labor-resolver.service';
 import { CostAllocationResolverService } from './services/cost-allocation-resolver.service';
 import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
+import { FeatureFlags } from './closeout-flags';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -201,7 +202,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuType: menuType.estimates,
           menuItemIds: ['menuQuotes', 'menuCloseout'],
           featureFlagGuard: {
-            name: 'DEV_TruEst_Quotes',
+            name: FeatureFlags.DEV_TruEst_Quotes,
             redirectTo: '',
             useDefaultRedirect: false,
           },
@@ -255,7 +256,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuType: menuType.estimates,
           menuItemIds: ['menuCostAllocation', 'menuCloseout'],
           featureFlagGuard: {
-            name: 'TruEst_CostAllocation',
+            name: FeatureFlags.TruEst_CostAllocation,
             redirectTo: '',
             useDefaultRedirect: false,
           },

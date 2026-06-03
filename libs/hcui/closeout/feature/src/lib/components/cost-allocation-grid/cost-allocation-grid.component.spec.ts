@@ -209,64 +209,6 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should setup MutationObserver for noDataInfographic', (done) => {
-      jest.spyOn(component as any, 'addNoDataText');
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      const messageElement = document.createElement('div');
-      messageElement.className = 'infographic-message';
-      infographic.appendChild(messageElement);
-
-      component.ngAfterViewInit();
-
-      setTimeout(() => {
-        fixture.nativeElement.appendChild(infographic);
-
-        setTimeout(() => {
-          expect((component as any).addNoDataText).toHaveBeenCalled();
-          fixture.nativeElement.removeChild(infographic);
-          done();
-        }, 150);
-      }, 50);
-    });
-
-    it('should call addNoDataText immediately when #noDataInfographic already exists', (done) => {
-      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      fixture.nativeElement.appendChild(infographic);
-
-      component.ngAfterViewInit();
-
-      setTimeout(() => {
-        expect(addNoDataTextSpy).toHaveBeenCalled();
-        fixture.nativeElement.removeChild(infographic);
-        done();
-      }, 250);
-    });
-
-    it('should hide infographic and not call addNoDataText when allocations exist', (done) => {
-      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
-      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      fixture.nativeElement.appendChild(infographic);
-
-      component.ngAfterViewInit();
-
-      setTimeout(() => {
-        expect(addNoDataTextSpy).not.toHaveBeenCalled();
-        expect(infographic.style.display).toBe('none');
-        fixture.nativeElement.removeChild(infographic);
-        done();
-      }, 250);
-    });
-  });
-
   describe('onContentReady', () => {
     beforeEach(() => {
       component.ngOnInit();
@@ -318,38 +260,7 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('toggleNoDataInfographic', () => {
-    it('should hide infographic when allocations exist', () => {
-      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
 
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      fixture.nativeElement.appendChild(infographic);
-
-      (component as any).toggleNoDataInfographic();
-
-      expect(infographic.style.display).toBe('none');
-      fixture.nativeElement.removeChild(infographic);
-    });
-
-    it('should show infographic when allocations are empty', () => {
-      fixture.componentRef.setInput('costAllocations', []);
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      infographic.style.display = 'none';
-      fixture.nativeElement.appendChild(infographic);
-
-      (component as any).toggleNoDataInfographic();
-
-      expect(infographic.style.display).toBe('');
-      fixture.nativeElement.removeChild(infographic);
-    });
-
-    it('should not throw when infographic element does not exist', () => {
-      expect(() => (component as any).toggleNoDataInfographic()).not.toThrow();
-    });
-  });
 
   describe('selectedItemsChanged output', () => {
     it('should emit selectedItemsChanged with the matching CostAllocation objects for the selected row keys', () => {
@@ -452,7 +363,7 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('handleNavigate', () => {
+  describe('navigateTo', () => {
     let mockRouter: MockRouter;
 
     beforeEach(() => {
@@ -460,136 +371,36 @@ describe('CostAllocationGridComponent', () => {
       mockRouter.navigate.mockClear();
     });
 
-    it('should navigate to the route in event.detail', () => {
-      (component as any).handleNavigate({ detail: '/estimate-closeout/labor' });
+    it('should navigate to the specified route', () => {
+      component.navigateTo('/estimate-closeout/labor');
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/labor']);
     });
 
-    it('should navigate to any arbitrary route', () => {
+    it('should handle multiple route calls', () => {
       const routes = [
-        '/estimate-closeout/rental-equipment',
-        '/estimate-closeout/general-expenses',
-        '/estimate-closeout/sub-contractors',
-        '/estimate-closeout/quotes',
-      ];
-      routes.forEach((route) => {
-        (component as any).handleNavigate({ detail: route });
-        expect(mockRouter.navigate).toHaveBeenCalledWith([route]);
-      });
-    });
-  });
-
-  describe('addNoDataText', () => {
-    let mockMessageElement: HTMLElement;
-
-    beforeEach(() => {
-      mockMessageElement = document.createElement('div');
-      mockMessageElement.className = 'infographic-message';
-      mockMessageElement.innerHTML = '';
-
-      const infographicElement = document.createElement('div');
-      infographicElement.id = 'noDataInfographic';
-      infographicElement.appendChild(mockMessageElement);
-
-      fixture.nativeElement.appendChild(infographicElement);
-
-      const mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
-      mockTranslocoService.translate.mockImplementation((key: string) => {
-        const map: Record<string, string> = {
-          'closeoutFeature.costAllocationGrid.noDataDescriptionPrefix': 'Add costs in',
-          'closeoutFeature.costAllocationGrid.noDataDescriptionOr': 'or',
-          'closeoutFeature.costAllocationGrid.links.indirectLabor': 'Indirect Labor',
-          'closeoutFeature.costAllocationGrid.links.rentalEquipment': 'Rental Equipment',
-          'closeoutFeature.costAllocationGrid.links.generalExpenses': 'General Expenses',
-          'closeoutFeature.costAllocationGrid.links.subContractors': 'Sub Contractors',
-          'closeoutFeature.costAllocationGrid.links.quotes': 'Quotes',
-        };
-        return map[key] ?? key;
-      });
-    });
-
-    afterEach(() => {
-      const infographicElement = document.getElementById('noDataInfographic');
-      if (infographicElement) {
-        fixture.nativeElement.removeChild(infographicElement);
-      }
-    });
-
-    it('should not add text if message element does not exist', () => {
-      fixture.nativeElement.querySelector('#noDataInfographic')?.remove();
-      const addNoDataTextMethod = (component as any).addNoDataText.bind(component);
-      expect(() => addNoDataTextMethod()).not.toThrow();
-    });
-
-    it('should not modify message element if a link already exists', () => {
-      const existingLink = document.createElement('a');
-      mockMessageElement.appendChild(existingLink);
-      const initialHTML = mockMessageElement.innerHTML;
-
-      (component as any).addNoDataText();
-
-      expect(mockMessageElement.innerHTML).toBe(initialHTML);
-    });
-
-    it('should create links pointing to the correct routes', () => {
-      (component as any).addNoDataText();
-      const expectedRoutes = [
         '/estimate-closeout/labor',
         '/estimate-closeout/rental-equipment',
         '/estimate-closeout/general-expenses',
         '/estimate-closeout/sub-contractors',
         '/estimate-closeout/quotes',
       ];
-      const links = Array.from(mockMessageElement.querySelectorAll('a'));
-      expectedRoutes.forEach((route, i) => {
-        expect(links[i].getAttribute('onclick')).toContain(route);
+      routes.forEach((route) => {
+        component.navigateTo(route);
+        expect(mockRouter.navigate).toHaveBeenCalledWith([route]);
       });
     });
+  });
 
-    it('should assign href="javascript:;" to all links', () => {
-      (component as any).addNoDataText();
-      mockMessageElement.querySelectorAll('a').forEach((link) => {
-        expect(link.getAttribute('href')).toBe('javascript:;');
-      });
+  describe('noDataMessageTemplate', () => {
+    it('should assign messageTemplate to gridOptions.noDataInfoGraphic', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(
+        component.noDataMessageTemplate
+      );
     });
 
-    it('should add the "link" CSS class to all anchors', () => {
-      (component as any).addNoDataText();
-      mockMessageElement.querySelectorAll('a').forEach((link) => {
-        expect(link.className).toBe('link');
-      });
-    });
-
-    it('should dispatch a CustomEvent with bubbles:true on click', () => {
-      (component as any).addNoDataText();
-      mockMessageElement.querySelectorAll('a').forEach((link) => {
-        expect(link.getAttribute('onclick')).toContain('bubbles: true');
-      });
-    });
-
-    it('should add a navigate event listener to the message element', () => {
-      const addSpy = jest.spyOn(mockMessageElement, 'addEventListener');
-      (component as any).addNoDataText();
-      expect(addSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
-    });
-
-    it('should navigate when the navigate CustomEvent fires', () => {
-      const routerSpy = jest.spyOn(TestBed.inject(Router), 'navigate');
-      (component as any).addNoDataText();
-      mockMessageElement.dispatchEvent(new CustomEvent('navigate', { detail: '/test', bubbles: true }));
-      expect(routerSpy).toHaveBeenCalledWith(['/test']);
-    });
-
-    it('should include translated text in the generated HTML', () => {
-      (component as any).addNoDataText();
-      const html = mockMessageElement.innerHTML;
-      expect(html).toContain('Add costs in');
-      expect(html).toContain('Indirect Labor');
-      expect(html).toContain('Rental Equipment');
-      expect(html).toContain('General Expenses');
-      expect(html).toContain('Sub Contractors');
-      expect(html).toContain('Quotes');
-      expect(html).toContain('or');
+    it('should be defined after ViewChild initialization', () => {
+      expect(component.noDataMessageTemplate).toBeDefined();
     });
   });
 
@@ -625,11 +436,14 @@ describe('CostAllocationGridComponent', () => {
 
       (component as any).applyNavigationFilter();
 
+      // Use multiple setTimeout ticks to ensure the deferred columnOption call executes
       setTimeout(() => {
-        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
-        expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
-        done();
-      }, 10);
+        setTimeout(() => {
+          expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
+          expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
+          done();
+        }, 0);
+      }, 0);
     });
 
     it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
@@ -800,43 +614,7 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should disconnect MutationObserver on destroy', () => {
-      component.ngAfterViewInit();
-      const disconnectSpy = jest.spyOn((component as any).observer, 'disconnect');
-      component.ngOnDestroy();
-      expect(disconnectSpy).toHaveBeenCalled();
-    });
 
-    it('should remove event listener and clear message element', () => {
-      const mockMessageElement = document.createElement('div');
-      mockMessageElement.className = 'infographic-message';
-      const infographicElement = document.createElement('div');
-      infographicElement.id = 'noDataInfographic';
-      infographicElement.appendChild(mockMessageElement);
-      fixture.nativeElement.appendChild(infographicElement);
-
-      (component as any).addNoDataText();
-
-      const removeEventListenerSpy = jest.spyOn(mockMessageElement, 'removeEventListener');
-      component.ngOnDestroy();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
-      expect(mockMessageElement.innerHTML).toBe('');
-
-      fixture.nativeElement.removeChild(infographicElement);
-    });
-
-    it('should handle null observer gracefully', () => {
-      (component as any).observer = null;
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-
-    it('should handle null messageElement gracefully', () => {
-      (component as any).messageElement = null;
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-  });
 
   describe('handleReadOnlyCellClick', () => {
     let mockGridInstance: any;
