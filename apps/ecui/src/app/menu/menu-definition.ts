@@ -38,4 +38,15 @@ export class MenuDefinition {
       dataProductId: 'menuProjects',
     };
   }
+
+  settings(): Menu {
+    return {
+      id: 'menuSettings',
+      text: this.translocoService.translate('settings'),
+      link: '/settings',
+      icon: 'icon-settings.svg',
+      items: [],
+      dataProductId: 'menuSettings',
+    };
+  }
 }
