@@ -19,6 +19,9 @@
   "_estimatesApiBaseUrl_note": "Hosts /estimatedata, /estimatelineitem, /takeofforchestrators on stg. See libs/shared/platform/tokens.ts > platformServicesNaTokenFactory for resolution. DO NOT change to a production URL.",
   "LayersApiBaseUrl": "https://org-api.us-east-1.stage.connect.trimble.com",
   "_layersApiBaseUrl_note": "Trimble Connect Organisation API used by the test framework to provision LayersTree documents for API-seeded estimates. Pinned to US-East-1 stage because the stg tenant we currently run against lives in that region. If the test user is in a different region, change this to the matching org-api host (e.g. eu-west-1, ap-southeast-1).",
+  "SharedDrawingTakeoffProjectId": "",
+  "SharedDrawingTakeoffEstimateId": "",
+  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test (HON-38503). Populate by running `npx playwright test src/Tests/EstMep/Drawing.seed.spec.ts --grep @seed` against stage and pasting the two ids from the seed's SHARED ESTIMATE IDS banner. Empty values cause graphical-takeoff specs to fail-fast with a remediation pointer; non-graphical specs are unaffected.",
   "Users": {
     "UserList": [
       {
