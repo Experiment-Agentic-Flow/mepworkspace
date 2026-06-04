@@ -41,5 +41,19 @@
     "all": "Alle",
     "quantityProperties": "Kwantitatieve eigenschappen",
     "descriptiveProperties": "Beschrijvende eigenschappen"
+  },
+  "mergeProperty": {
+    "mergePropertiesHeader": "Eigenschappen samenvoegen",
+    "description": "Selecteer hieronder de eigenschappen die u wilt samenvoegen. Alleen eigenschappen van overeenkomende typen kunnen worden samengevoegd.",
+    "mergedName": "Samengevoegde naam",
+    "cancel": "Annuleren",
+    "merge": "Samenvoegen",
+    "propertyTypeLabels": {
+      "descriptive": "Beschrijvend",
+      "count": "Aantal",
+      "length": "Lengte",
+      "area": "Gebied",
+      "volume": "Volume"
+    }
   }
 }
