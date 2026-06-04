@@ -224,6 +224,100 @@ hr {
   }
 }
 
+// --- WBS Designation card ---
+.wbs-designation-separator {
+  border: none;
+  border-top: 1px solid $col_neutral_gray_1;
+  margin: 0;
+}
+
+.wbs-designation-card {
+  border: 2px solid #6941c6;
+  border-radius: 4px;
+  padding: 12px;
+  background-color: #f7f3ff;
+
+  &--active {
+    background-color: #f0eaff;
+  }
+
+  .wbs-designation-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    input[type='checkbox'] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border: 2px solid #6941c6;
+      border-radius: 3px;
+      background-color: transparent;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+
+      &:checked {
+        background-color: #6941c6;
+        border-color: #6941c6;
+
+        &::after {
+          content: '';
+          position: absolute;
+          left: 3px;
+          top: 0px;
+          width: 5px;
+          height: 9px;
+          border: 2px solid $col_neutral_white;
+          border-top: none;
+          border-left: none;
+          transform: rotate(45deg);
+        }
+      }
+    }
+
+    &__label {
+      font-size: $font-size-14;
+      font-weight: $font-weight-semi-bold;
+      cursor: pointer;
+      flex: 1;
+      margin: 0;
+    }
+
+    &__help {
+      font-size: $font-size-16;
+      color: $col_neutral_gray_5;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+
+  .designation-info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: $font-size-12;
+
+    th {
+      font-weight: $font-weight-bold;
+      text-align: left;
+      padding: 2px 4px 4px 0;
+      color: $col_neutral_gray_7;
+    }
+
+    td {
+      padding: 2px 4px 2px 0;
+      vertical-align: top;
+    }
+  }
+
+  ::ng-deep mep-wbs-select {
+    display: block;
+    margin-top: 8px;
+  }
+}
+
 // DevExtreme slider overrides
 ::ng-deep #searchConfidence {
   .dx-field .dx-slider {
