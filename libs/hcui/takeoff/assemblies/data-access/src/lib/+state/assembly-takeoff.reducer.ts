@@ -47,7 +47,7 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   assemblyParallelRuns: number;
-  stageRunsToFillMemory: number;
+  stageRunsToFillMemory: number | undefined;
   annotationGroupId: string;
   isExistingAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
