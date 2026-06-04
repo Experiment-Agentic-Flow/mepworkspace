@@ -47,6 +47,7 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   assemblyParallelRuns: number;
+  stageRunsToFillMemory?: number;
   annotationGroupId: string;
   isExistingAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
@@ -71,6 +72,7 @@ export const initialState: AssemblyTakeoffState = {
   assemblyCount: undefined,
   assemblyLength: undefined,
   assemblyParallelRuns: 1,
+  stageRunsToFillMemory: undefined,
   annotationGroupId: undefined,
   isExistingAssembly: false,
   isAllAbsoluteAssembly: false,
@@ -140,6 +142,8 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyCategoryChanged, (state, action) => ({
     ...state,
     assemblyCategory: action.category,
+    stageRunsToFillMemory:
+      action.category === AssemblyCategory.SpecializedBase ? undefined : state.stageRunsToFillMemory,
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
     // Guard: In stage context the core measure component re-emits stale base assembly values.
@@ -395,9 +399,10 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyAction.specializedStageItemDetailsLoaded, (state, action) => {
     if (!state.selectedStageItem) return state;
+    const runsToFill = resolveStageRunsToFill(state);
     const items = action.items.map((item) => ({
       ...item,
-      totalQuantity: calculateAssemblyItemTotalQuantity(item, 0, 0, state.assemblyParallelRuns),
+      totalQuantity: calculateAssemblyItemTotalQuantity(item, 0, 0, runsToFill),
       priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
       laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
     }));
@@ -480,10 +485,11 @@ export const assemblyTakeoffReducer = createReducer(
       : state.stageHeaders;
     return {
       ...state,
+      stageRunsToFillMemory: runsToFill,
       stageHeaders: updatedHeaders,
       assemblyItems: state.assemblyItems.map((item) => ({
         ...item,
-        totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count, header.length, runsToFill),
+        totalQuantity: calculateAssemblyItemTotalQuantity(item, header?.count, header?.length, runsToFill),
       })),
     };
   }),
@@ -639,7 +645,7 @@ const createStageHeader = (
   description,
   count: state.assemblyCount ?? 0,
   length: state.assemblyLength ?? 0,
-  runsToFill: state.assemblyParallelRuns,
+  runsToFill: resolveStageRunsToFill(state),
   category,
   assemblyType: state.assemblyType,
   totalPrice,
@@ -681,3 +687,6 @@ const findSelectedStageHeader = (state: AssemblyTakeoffState): StageHeader | und
   }
   return undefined;
 };
+
+const resolveStageRunsToFill = (state: AssemblyTakeoffState): number =>
+  state.stageRunsToFillMemory ?? state.assemblyParallelRuns;
