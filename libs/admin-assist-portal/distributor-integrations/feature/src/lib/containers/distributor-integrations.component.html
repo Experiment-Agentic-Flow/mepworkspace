@@ -6,12 +6,44 @@
     </div>
 
     <modus-wc-card layout="vertical" padding="normal">
-      <div class="d-flex flex-column gap-35">
+      <div class="d-flex flex-column gap-30">
         <div class="d-flex flex-space-between">
-          <div class="d-flex flex-row">
+          <div class="d-flex flex-row gap-15">
             <span id="searchBy" class="card-title">{{ t('searchBy') }}</span>
 
-            <modus-wc-button-group variant="borderless" color="primary" orientation="horizontal" selection-type="single"></modus-wc-button-group>
+            <div class="button-group-container">
+              <modus-wc-button-group variant="borderless" color="primary" orientation="horizontal" selection-type="single" (buttonSelectionChange)="onSelectionChange($event)">
+                <modus-wc-button pressed="true" size="sm">
+                  <div class="d-flex flex-row align-items-center gap-10">
+                    <span>{{ t('active') }}</span>
+
+                    <div class="count-container" [ngClass]="{ 'background-blue': selectedStatus === 'active' }">
+                      <span>{{ totalOfActiveIntegrations }}</span>
+                    </div>
+                  </div>
+                </modus-wc-button>
+
+                <modus-wc-button pressed="false" size="sm">
+                  <div class="d-flex flex-row align-items-center gap-10">
+                    <span>{{ t('inactive') }}</span>
+
+                    <div class="count-container" [ngClass]="{ 'background-blue': selectedStatus === 'inactive' }">
+                      <span>{{ totalOfInactiveIntegrations }}</span>
+                    </div>
+                  </div>
+                </modus-wc-button>
+
+                <modus-wc-button pressed="false" size="sm">
+                  <div class="d-flex flex-row align-items-center gap-10">
+                    <span>{{ t('all') }}</span>
+
+                    <div class="count-container" [ngClass]="{ 'background-blue': selectedStatus === 'all' }">
+                      <span>{{ totalOfIntegrations }}</span>
+                    </div>
+                  </div>
+                </modus-wc-button>
+              </modus-wc-button-group>
+            </div>
           </div>
 
           <modus-wc-button *ngIf="integrations.length > 0" color="tertiary" variant="outlined" size="md" (buttonClick)="onExportClick()">
@@ -35,7 +67,11 @@
             <span class="info-message">0 {{ t('integrationsMatching') }}</span>
           </div>
 
-          <modus-wc-button color="primary" shape="rectangle" size="md" type="button" variant="filled">Click me</modus-wc-button>
+          <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" type="button" variant="filled">
+            <modus-wc-icon name="filter" variant="solid" size="sm"></modus-wc-icon>
+            {{ t('filters') }}
+            <modus-wc-icon name="expand_more" variant="solid" size="sm"></modus-wc-icon>
+          </modus-wc-button>
         </div>
       </div>
     </modus-wc-card>
@@ -58,7 +94,7 @@
                   </div>
                 </div>
 
-                <modus-wc-badge color="tertiary" size="md" variant="filled">{{ integration.type }}</modus-wc-badge>
+                <modus-wc-badge color="tertiary" size="lg" variant="filled">{{ integration.type }}</modus-wc-badge>
               </div>
             </mat-panel-title>
           </mat-expansion-panel-header>
