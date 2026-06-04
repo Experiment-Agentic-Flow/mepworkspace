@@ -8,10 +8,10 @@
       <section-header>
         <!-- Title -->
         @if ( ! (breadcrumbItems && breadcrumbItems.length)) {
-          <div id="{{id + '-section-title'}}" class="section-title" [ngClass]="smallTitle ? 'section-title-small' : 'section-title-normal'">{{tableTitle}}</div>
+          <div id="{{id + '-section-title'}}" class="section-title" [ngClass]="smallTable ? 'section-title-small-size' : 'section-title-normal-size'">{{tableTitle}}</div>
         }
         @if ((breadcrumbItems && breadcrumbItems.length)) {
-          <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
+          <breadcrumb class="section-title" [ngClass]="smallTable ? 'section-title-small-size' : 'section-title-normal-size'" [items]="breadcrumbItems"></breadcrumb>
         }
         <!-- Action buttons -->
 
@@ -32,7 +32,7 @@
                   (escape)="findState.findTextInputEscaped()"
                   (initialized)="findTextInput.autoFocus(false)"
                   [isBubbleErrorToolTip]="true"
-                  [maxLength]="undefined"
+                  [maxLength]="300"
                   [restoreFocusOnError]="false"
                   [simulateNextInputControlOnEnter]="false"
                   [escapeKeyReverts]="false"
@@ -75,7 +75,7 @@
               id="add-button"
               [dataTestField]="dataTestField"
               style="float: right"
-              [isButtonMedium]="smallTitle ? true : false"
+              [isButtonMedium]="smallTable ? true : false"
               [height]="primaryButtonHeight"
               [text]="buttonText"
               (onButton)="newEntry(buttonText)"
@@ -145,12 +145,11 @@
             [id]="'table-row:' + row.id"
             tabindex="0"
             style="line-height: 2.5; cursor: pointer; overflow-y:visible; color: #212529;"
-          [ngStyle]="{
-            'background-color': isSelectedRow(row)
-              ? 'rgb(188, 213, 231)'
-              : bkgdColor(rowIndex),
-              cursor: pointer
-          }"
+            [ngStyle]="{
+              'background-color': isSelectedRow(row)
+                ? 'rgb(188, 213, 231)'
+                : bkgdColor(rowIndex)
+            }"
             cdkDrag
             [cdkDragDisabled]="!isDraggable(rowIndex)"
             class="ellipses"
