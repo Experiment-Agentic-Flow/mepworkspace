@@ -546,3 +546,49 @@ export interface BulkEditExtraInfo {
   Columns?: BulkEditExtraColumnInfo[];
 }
 
+//
+// Batch Update Models for Loads
+//
+
+// Patch object for ViewLoad — all properties nullable for partial updates.
+export interface ViewLoadPatch {
+  connectionType?: number | null;
+  loadType?: {
+    id?: number | null;
+    isDomesticLighting?: boolean | null;
+    lengthToFirstFitting?: number | null;
+    installedInLocationWhichRequiresAfdd?: boolean | null;
+    socketIsForSpecificEquipment?: boolean | null;
+    socketUsedByInstructedOrSkilledPerson?: boolean | null;
+    socketUsedUnderSupervision?: boolean | null;
+    socketNotInDwelling?: boolean | null;
+  } | null;
+  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  disconnection?: { maxDisconnectionTimeMode?: number | null; disconnectionTime?: number | null } | null;
+  diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
+  cableSizing?: { maxCableSize?: number | null } | null;
+  voltageDrop?: { limitPercentage?: number | null; useGlobalLimit?: boolean | null } | null;
+}
+
+// Request body for PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsRequest {
+  loads: ViewLoad[];
+  activeLoadId: string | null;
+  patch: ViewLoadPatch;
+}
+
+// A single load result inside the batch response.
+export interface BatchUpdateLoadResult {
+  loadId: string;
+  currentState: DisplayableViewLoad | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[] | null;
+}
+
+// Response from PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsResponse {
+  results: BatchUpdateLoadResult[];
+  activeLoadOptions: LoadOptions | null;
+}
+
