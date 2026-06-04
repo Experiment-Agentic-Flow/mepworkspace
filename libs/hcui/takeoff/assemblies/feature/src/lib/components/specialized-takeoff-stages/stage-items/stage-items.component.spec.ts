@@ -474,9 +474,6 @@ describe('StageItemsComponent', () => {
   });
 
   describe('resetOnStageHeaderChange', () => {
-    it('should reset form and set runs-to-fill to parallel runs when stage header key changes', () => {
-      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
-  describe('resetOnStageHeaderChange', () => {
     it('should reset form and keep runs-to-fill from current Step 2 header when header key changes', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(4);
