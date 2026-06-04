@@ -41,5 +41,19 @@
     "all": "All",
     "quantityProperties": "Quantity properties",
     "descriptiveProperties": "Descriptive properties"
+  },
+  "mergeProperty": {
+    "mergePropertiesHeader": "Merge properties",
+    "description": "Select the properties below that you want to merge. Only matching property types can be merged.",
+    "mergedName": "Merged name",
+    "cancel": "Cancel",
+    "merge": "Merge",
+    "propertyTypeLabels": {
+      "descriptive": "Descriptive",
+      "count": "Count",
+      "length": "Length",
+      "area": "Area",
+      "volume": "Volume"
+    }
   }
 }
