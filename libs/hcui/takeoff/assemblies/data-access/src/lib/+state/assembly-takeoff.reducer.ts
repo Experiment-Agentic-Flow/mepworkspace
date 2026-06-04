@@ -750,7 +750,7 @@ const createStageHeader = (
   description,
   count: state.assemblyCount ?? 0,
   length: state.assemblyLength ?? 0,
-  runsToFill: resolveStageRunsToFill(state),
+  runsToFill: state.stageRunsToFillMemory ?? state.assemblyParallelRuns,
   category,
   assemblyType: state.assemblyType,
   totalPrice,
@@ -792,6 +792,3 @@ const findSelectedStageHeader = (state: AssemblyTakeoffState): StageHeader | und
   }
   return undefined;
 };
-
-const resolveStageRunsToFill = (state: AssemblyTakeoffState): number =>
-  state.stageRunsToFillMemory ?? state.assemblyParallelRuns;
