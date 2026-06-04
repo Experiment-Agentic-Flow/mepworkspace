@@ -1,5 +1,5 @@
 import { Component, signal, computed, inject, DestroyRef, effect } from '@angular/core';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, switchMap } from 'rxjs';
 import { EMPTY } from 'rxjs';
@@ -13,6 +13,32 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { getReturnUrlParam } from '../../return-url.helper';
+
+type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
+const BREAKPOINT_QUERIES: Record<'horizontal' | 'vertical', Record<Breakpoint, string>> = {
+  horizontal: {
+    sm: '(max-width: 768px)',
+    md: '(min-width: 769px) and (max-width: 992px)',
+    lg: '(min-width: 993px) and (max-width: 1200px)',
+    xl: '(min-width: 1201px)',
+  },
+  vertical: {
+    sm: '(max-height: 768px)',
+    md: '(min-height: 769px) and (max-height: 992px)',
+    lg: '(min-height: 993px) and (max-height: 1200px)',
+    xl: '(min-height: 1201px)',
+  },
+};
+
+function resolveBreakpoint(
+  breakpoints: Record<string, boolean>,
+  queries: Record<Breakpoint, string>
+): Breakpoint {
+  if (breakpoints[queries.sm]) return 'sm';
+  if (breakpoints[queries.md]) return 'md';
+  if (breakpoints[queries.lg]) return 'lg';
+  return 'xl';
+}
 
 @Component({
   selector: 'fabui-project-details-page',
@@ -65,18 +91,60 @@ export class ProjectDetailsPageComponent {
 
   private breakpointObserver = inject(BreakpointObserver);
 
+  private readonly allBreakpoints = toSignal(
+    this.breakpointObserver
+      .observe([
+        ...Object.values(BREAKPOINT_QUERIES.horizontal),
+        ...Object.values(BREAKPOINT_QUERIES.vertical),
+      ])
+      .pipe(
+        map((result) => ({
+          horizontal: resolveBreakpoint(result.breakpoints, BREAKPOINT_QUERIES.horizontal),
+          vertical: resolveBreakpoint(result.breakpoints, BREAKPOINT_QUERIES.vertical),
+        }))
+      ),
+    { initialValue: { horizontal: 'xl' as Breakpoint, vertical: 'xl' as Breakpoint } }
+  );
+
   public panelOrientation = toSignal(
     this.breakpointObserver
-      .observe([Breakpoints.Handset, '(max-width: 768px)'])
+      .observe([BREAKPOINT_QUERIES.horizontal.sm])
       .pipe(map((result) => (result.matches ? 'vertical' : 'horizontal'))),
     { initialValue: 'horizontal' }
   );
   public toolbarOrientation = toSignal(
     this.breakpointObserver
-      .observe([Breakpoints.Handset, '(max-width: 768px)'])
+      .observe([BREAKPOINT_QUERIES.horizontal.sm])
       .pipe(map((result) => (result.matches ? 'horizontal' : 'vertical'))),
     { initialValue: 'horizontal' }
   );
+
+  private readonly currentBreakpoint = computed(() => {
+    const all = this.allBreakpoints();
+    return this.panelOrientation() === 'vertical' ? all.vertical : all.horizontal;
+  });
+
+  readonly panelSize = computed(() => {
+    if (!this.isPanelOpen()) return '0%';
+    const bp = this.currentBreakpoint();
+    if (bp === 'sm') return '75%';
+    if (bp === 'md') return '50%';
+    return '25%'; // lg, xl
+  });
+
+  readonly panelMinSize = computed(() => {
+    const bp = this.currentBreakpoint();
+    if (bp === 'sm') return '50%';
+    if (bp === 'md') return '30%';
+    return '20%'; // lg, xl
+  });
+
+  readonly panelMaxSize = computed(() => {
+    const bp = this.currentBreakpoint();
+    if (bp === 'sm') return '90%';
+    if (bp === 'md') return '75%';
+    return '50%'; // lg, xl
+  });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
