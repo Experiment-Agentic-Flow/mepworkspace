@@ -116,6 +116,23 @@ describe('BomPartsDataSourceBuilderService', () => {
       const dsOptions = MockDataSourceCtor.mock.calls[0][0] as Record<string, unknown>;
       expect(dsOptions['reshapeOnPush']).toBe(true);
     });
+
+    it('should reset seenBomIds so a new data source does not carry over seen ids from the previous one', async () => {
+      // Arrange — first data source seeds 'p1' in seenBomIds via a skip > 0 page load
+      httpClientMock.get.mockReturnValue(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      await captureLoadFn()({ skip: 20 } as unknown as LoadOptions);
+
+      // Act — new call to getDataSource resets seenBomIds
+      httpClientMock.get.mockReturnValue(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      const load2 = (MockCustomStoreCtor.mock.calls[1][0] as { load: (opts: LoadOptions) => Promise<unknown> }).load;
+      const result = (await load2({ skip: 20 } as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+
+      // Assert — p1 is not filtered because seenBomIds was cleared on getDataSource()
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0].id).toBe('p1');
+    });
   });
 
   // ─── load callback — request shape ───────────────────────────────────────────
@@ -415,6 +432,76 @@ describe('BomPartsDataSourceBuilderService', () => {
       expect(firstResult['data']).toEqual([]);
       expect(firstResult['totalCount']).toBe(0);
       expect(firstResult).not.toHaveProperty('groupCount');
+    });
+  });
+
+  // ─── load callback — cross-page deduplication ────────────────────────────────
+
+  describe('load callback — cross-page deduplication', () => {
+    it('should filter out flat items with ids already seen on a previous page', async () => {
+      // Arrange — page 1 (skip: 0) populates seenBomIds with 'p1'
+      httpClientMock.get
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 2 }))
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' }), makePart({ id: 'p2' })], totalCount: 2 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+
+      // Act
+      await load({ skip: 0 } as unknown as LoadOptions);
+      const page2 = (await load({ skip: 1 } as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+
+      // Assert — p1 is filtered on page 2 since it was already seen on page 1
+      expect(page2.data.map((p) => p.id)).toEqual(['p2']);
+    });
+
+    it('should reset the seen-id set and include all items when skip is 0', async () => {
+      // Arrange — seed seenBomIds with 'p1' via a skip > 0 load, then reload from skip 0
+      httpClientMock.get
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 2 }))
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' }), makePart({ id: 'p2' })], totalCount: 2 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+
+      // Act
+      await load({ skip: 1 } as unknown as LoadOptions);
+      const freshLoad = (await load({ skip: 0 } as unknown as LoadOptions)) as {
+        data: Array<{ id: string }>;
+      };
+
+      // Assert — both items present because seenBomIds was reset on skip: 0
+      expect(freshLoad.data.map((p) => p.id)).toEqual(['p1', 'p2']);
+    });
+
+    it('should reset the seen-id set when skip is undefined', async () => {
+      // Arrange
+      httpClientMock.get
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }))
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+
+      // Act — seed with skip: 1, then load without skip (undefined = falsy)
+      await load({ skip: 1 } as unknown as LoadOptions);
+      const freshLoad = (await load({} as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+
+      // Assert — p1 not filtered because seenBomIds was reset
+      expect(freshLoad.data.map((p) => p.id)).toEqual(['p1']);
+    });
+
+    it('should not apply cross-page deduplication to grouped response items', async () => {
+      // Arrange
+      const grouped = [{ key: 'Mechanical', items: null }];
+      httpClientMock.get.mockReturnValue(of({ data: grouped, totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      // Act — two consecutive grouped loads; dedup must not filter group rows
+      await load(groupedLoadOptions);
+      const result = (await load(groupedLoadOptions)) as { data: unknown[] };
+
+      // Assert
+      expect(result.data).toHaveLength(1);
     });
   });
 });

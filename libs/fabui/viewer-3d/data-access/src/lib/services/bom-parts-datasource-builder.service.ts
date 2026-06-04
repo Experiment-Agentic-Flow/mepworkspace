@@ -21,12 +21,19 @@ export class BomPartsDataSourceBuilderService {
   private readonly httpClient = inject(HttpClient);
   private readonly corsaApiBaseURI = inject(API_SERVICE_BASE_URI);
   private readonly toastService = inject(MepToastService);
+  /**
+   * Tracks BOM item IDs seen across virtual-scroll pages to suppress cross-page duplicates
+   * that Corsa's paginated grouped-search occasionally returns at page boundaries.
+   * Reset whenever a fresh load begins (skip === 0) or a new data source is created.
+   */
+  private seenBomIds = new Set<string>();
 
   /**
    * Builds a DevExtreme `DataSource` for BOM parts.
    * @returns A new `DataSource` instance. Call this once per grid initialization.
    */
   getDataSource(projectId: string | undefined, modelId: string | undefined): DataSource {
+    this.seenBomIds = new Set<string>();
     const customStore = new CustomStore({
       key: 'id',
       load: (dxLoadOptions: LoadOptions) => {
@@ -82,8 +89,20 @@ export class BomPartsDataSourceBuilderService {
           }
 
           const parts = Array.isArray(response?.data) ? response.data : [];
+          // Reset the cross-page dedup set on the first page of every load
+          // (new filter/sort/refresh triggers skip=0 or undefined).
+          if (!dxLoadOptions.skip) {
+            this.seenBomIds = new Set<string>();
+          }
+          // Corsa's paginated grouped-search can return the same group at page boundaries.
+          // Filter those out here to prevent DevExtreme E1040 duplicate-key errors.
+          const uniqueParts = parts.filter((part: any) => {
+            if (this.seenBomIds.has(part.id)) return false;
+            this.seenBomIds.add(part.id);
+            return true;
+          });
           return {
-            data: parts.map((part: any) => this.mapPartToBOMItem(part)),
+            data: uniqueParts.map((part: any) => this.mapPartToBOMItem(part)),
             totalCount: response?.totalCount ?? 0,
           };
         })

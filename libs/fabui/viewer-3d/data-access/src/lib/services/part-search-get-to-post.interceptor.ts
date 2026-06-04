@@ -18,6 +18,19 @@ const PART_AGGREGATIONS = [
  */
 const BOM_PART_GROUP_FIELDS = ['productname', 'domain', 'category', 'familyname', 'parttype', 'size'] as const;
 
+/**
+ * Maps DevExtreme column dataField names (camelCase, as produced by mapPartToBOMItem)
+ * to the lowercase Corsa groupBy field names. Required to avoid Corsa 500 errors when
+ * the DX selector duplicates a BOM_PART_GROUP_FIELDS entry, and to normalise casing.
+ */
+const DX_SELECTOR_TO_CORSA_FIELD: Readonly<Record<string, string>> = {
+  productName: 'productname',
+  domain: 'domain',
+  category: 'category',
+  partType: 'parttype',
+  size: 'size',
+};
+
 /** Aggregations requested alongside BOM grouped search. */
 const BOM_PART_AGGREGATIONS = [
   { function: 'sum', field: 'length', alias: 'length_sum' },
@@ -137,9 +150,26 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
 
     // Grouping — DX grouped mode sends only the outermost field (sequential drill-down);
     // BOM grouped mode sends all 6 fixed fields in one request to compute quantities.
+    //
+    // For DX grouped mode we request a two-level groupBy: the DX column first, then the
+    // remaining BOM identity fields. This collapses raw parts into distinct BOM line items
+    // server-side so each leaf group represents exactly one BOM line item. Counting leaf
+    // groups per outer key gives the correct DX `count`, preventing phantom skeleton rows.
+    //
+    // The DX selector is normalised to a Corsa field name via DX_SELECTOR_TO_CORSA_FIELD, and
+    // that field is excluded from the sub-levels to avoid sending duplicate fields (Corsa 500).
+    //
+    // pageSize:500 (API max) fetches all leaf groups in one request so we can re-aggregate
+    // client-side without a second round-trip.
+    const corsaOuterField = isGrouped
+      ? (DX_SELECTOR_TO_CORSA_FIELD[dxGroup![0].selector] ?? dxGroup![0].selector.toLowerCase())
+      : undefined;
     const grouping = isGrouped
       ? {
-          groupBy: [{ field: dxGroup![0].selector }],
+          groupBy: [
+            { field: corsaOuterField! },
+            ...BOM_PART_GROUP_FIELDS.filter((f) => f !== corsaOuterField).map((f) => ({ field: f })),
+          ],
           aggregations: PART_AGGREGATIONS,
           includeItems: false,
         }
@@ -151,9 +181,16 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
           }
         : undefined;
 
+    // When in DX grouped mode we override pagination to fetch all leaf groups in one page so
+    // client-side re-aggregation has the full dataset. Capture the original skip/take so we
+    // can slice the re-aggregated outer groups back to the DX-requested page.
+    const dxGroupSkip = isGrouped ? (skip ?? 0) : 0;
+    const dxGroupTake = isGrouped ? (take ?? 20) : 20;
+    const resolvedPagination = isGrouped ? { pageIndex: 0, pageSize: 500 } : pagination;
+
     const body = {
       ...(search && { search }),
-      pagination,
+      pagination: resolvedPagination,
       ...(sort?.length && { sort }),
       ...(grouping && { grouping }),
     };
@@ -165,16 +202,49 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       body,
     });
 
-    return next.handle(postRequest).pipe(map((event) => this.transformResponse(event, isGrouped, isBomGrouped)));
+    return next
+      .handle(postRequest)
+      .pipe(map((event) => this.transformResponse(event, isGrouped, isBomGrouped, dxGroupSkip, dxGroupTake)));
   }
 
-  private transformResponse(event: HttpEvent<unknown>, isGrouped: boolean, isBomGrouped: boolean): HttpEvent<unknown> {
+  private transformResponse(
+    event: HttpEvent<unknown>,
+    isGrouped: boolean,
+    isBomGrouped: boolean,
+    dxGroupSkip = 0,
+    dxGroupTake = 20
+  ): HttpEvent<unknown> {
     if (!(event instanceof HttpResponse)) return event;
 
     const body = event.body as any;
 
     if (isBomGrouped) {
-      const groups: any[] = body?.data ?? [];
+      const rawGroups: any[] = body?.data ?? [];
+
+      // Corsa occasionally returns duplicate group rows with identical 6-field combinations.
+      // Merge them before mapping: sum itemCount and sum each aggregation value so the
+      // resulting BOM item has correct quantity and per-unit averages.
+      const dedupedMap = new Map<string, any>();
+      for (const group of rawGroups) {
+        const id = BOM_PART_GROUP_FIELDS.map((f) =>
+          JSON.stringify((group.groupKey as any[] | undefined)?.find((k: any) => k.field === f)?.value ?? null)
+        ).join('\0');
+        if (!dedupedMap.has(id)) {
+          dedupedMap.set(id, {
+            ...group,
+            aggregations: (group.aggregations as any[] | undefined)?.map((a: any) => ({ ...a })) ?? [],
+          });
+        } else {
+          const prev = dedupedMap.get(id)!;
+          prev.itemCount = (prev.itemCount ?? 1) + (group.itemCount ?? 1);
+          for (const agg of (group.aggregations as any[] | undefined) ?? []) {
+            const prevAgg = (prev.aggregations as any[]).find((a: any) => a.alias === agg.alias);
+            if (prevAgg) prevAgg.value = (prevAgg.value ?? 0) + (agg.value ?? 0);
+          }
+        }
+      }
+      const groups = Array.from(dedupedMap.values());
+
       const data = groups.map((group: any) => {
         const getKey = (field: string): any =>
           (group.groupKey as any[] | undefined)?.find((k: any) => k.field === field)?.value ?? null;
@@ -183,8 +253,10 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
         const quantity = group.itemCount ?? 1;
 
         return {
-          // Stable unique key derived from the compound group identity.
-          id: BOM_PART_GROUP_FIELDS.map((f) => String(getKey(f) ?? '')).join('\0'),
+          // Stable unique key. JSON.stringify each segment so null and '' produce distinct
+          // tokens ('null' vs '""'), preventing DevExtreme E1040 when Corsa returns separate
+          // groups for null vs empty-string values of the same field.
+          id: BOM_PART_GROUP_FIELDS.map((f) => JSON.stringify(getKey(f))).join('\0'),
           partId: null,
           data: {
             productName: getKey('productname'),
@@ -210,21 +282,46 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
     }
 
     if (isGrouped) {
-      const flatGroups: any[] = body?.data ?? [];
-      const dxData = flatGroups.map((group: any) => ({
-        key: group.groupKey?.[0]?.value ?? null,
-        count: group.itemCount ?? 0,
-        // Always null: groupPaging:true means DevExtreme lazy-loads on expand.
+      const leafGroups: any[] = body?.data ?? [];
+
+      // Re-aggregate leaf groups (one per distinct BOM line item) into outer DX groups.
+      // Each leaf group has a compound groupKey: [0] = DX column value, [1..N] = BOM identity.
+      // We group by the first key value, count sub-groups (= BOM item count), and sum aggregations.
+      const outerMap = new Map<
+        unknown,
+        { key: unknown; count: number; aggSums: Map<string, number> }
+      >();
+
+      for (const leaf of leafGroups) {
+        const outerKey = (leaf.groupKey as any[] | undefined)?.[0]?.value ?? null;
+        if (!outerMap.has(outerKey)) {
+          outerMap.set(outerKey, { key: outerKey, count: 0, aggSums: new Map() });
+        }
+        const entry = outerMap.get(outerKey)!;
+        entry.count += 1;
+        for (const agg of PART_AGGREGATIONS) {
+          const val =
+            (leaf.aggregations as any[] | undefined)?.find((a: any) => a.alias === agg.alias)?.value ?? 0;
+          entry.aggSums.set(agg.alias, (entry.aggSums.get(agg.alias) ?? 0) + val);
+        }
+      }
+
+      const allOuterGroups = Array.from(outerMap.values());
+      const totalGroupCount = allOuterGroups.length;
+      const pagedGroups = allOuterGroups.slice(dxGroupSkip, dxGroupSkip + dxGroupTake);
+
+      const dxData = pagedGroups.map((entry) => ({
+        key: entry.key,
+        count: entry.count,
+        // Always null: groupPaging:true means DevExtreme lazy-loads items on expand.
         items: null,
-        summary: PART_AGGREGATIONS.map(
-          (agg) => (group.aggregations as any[] | undefined)?.find((a) => a.alias === agg.alias)?.value ?? 0
-        ),
+        summary: PART_AGGREGATIONS.map((agg) => entry.aggSums.get(agg.alias) ?? 0),
       }));
 
       return event.clone({
         body: {
           data: dxData,
-          totalCount: body?.pagination?.totalItems ?? 0,
+          totalCount: totalGroupCount,
         },
       });
     }
