@@ -3180,6 +3180,34 @@ describe('AssemblyTakeoffReducer ', () => {
 
       expect(result.assemblyCategory).toBe(AssemblyCategory.SpecializedAccessories);
     });
+
+    it('should clear stageRunsToFillMemory when category changes to SpecializedBase', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        stageRunsToFillMemory: 6,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.assemblyCategoryChanged({ category: AssemblyCategory.SpecializedBase })
+      );
+
+      expect(result.stageRunsToFillMemory).toBeUndefined();
+    });
+
+    it('should preserve stageRunsToFillMemory when category changes within Step 2', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        stageRunsToFillMemory: 6,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.assemblyCategoryChanged({ category: AssemblyCategory.SpecializedWiring })
+      );
+
+      expect(result.stageRunsToFillMemory).toBe(6);
+    });
   });
 
   describe('assemblyCountChanged guard', () => {
@@ -3402,6 +3430,50 @@ describe('AssemblyTakeoffReducer ', () => {
       );
 
       expect(result).toBe(testState);
+    });
+
+    it('should initialize new stage header runsToFill from stageRunsToFillMemory when present', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: {
+          id: 'stage-item-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          description: 'A',
+        } as any,
+        stageRunsToFillMemory: 7,
+        assemblyParallelRuns: 2,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items: [] }));
+
+      expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].runsToFill).toBe(7);
+    });
+
+    it('should calculate initial absolute item totalQuantity using stageRunsToFillMemory when present', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: {
+          id: 'stage-item-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          description: 'A',
+        } as any,
+        stageRunsToFillMemory: 4,
+        assemblyParallelRuns: 1,
+      };
+
+      const items = [
+        <AssemblyItem>{
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 2,
+          frequency: 1,
+          priceQuantity: 1,
+          laborQuantity: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items }));
+
+      expect(result.assemblyItems[0].totalQuantity).toBe(8);
     });
   });
 
@@ -3690,6 +3762,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(testState, AssemblyAction.stageRunsToFillChanged({ runsToFill: 3 }));
 
       expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].runsToFill).toBe(3);
+      expect(result.stageRunsToFillMemory).toBe(3);
     });
 
     it('should recalculate totalQuantity for all items using new runsToFill', () => {
