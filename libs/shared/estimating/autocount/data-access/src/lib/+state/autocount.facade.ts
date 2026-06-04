@@ -88,7 +88,7 @@ export class AutocountFacade {
 
     if (autocountAI()) {
       const activeDrawing = this.drawingsApi.selectedDrawing();
-      const url = activeDrawing?.pngPath;
+      const url = activeDrawing.pngPath;
 
       // define only primary search
       const template: SearchTemplate = {

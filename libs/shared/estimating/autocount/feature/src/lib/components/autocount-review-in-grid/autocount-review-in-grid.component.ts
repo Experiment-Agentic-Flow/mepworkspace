@@ -27,8 +27,6 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   readonly selectedSearchId = this.autocountFacade.selectedSearchId;
   readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
 
-  readonly autocountAI = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI');
-
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private autocountFacade: AutocountFacade) {}
