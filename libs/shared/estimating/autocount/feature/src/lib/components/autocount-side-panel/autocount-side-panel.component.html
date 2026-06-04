@@ -27,11 +27,9 @@
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
       <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
-          @if (searchResult.isDone) {
-            <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
-              <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-            </div>
-          }
+          <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+            <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+          </div>
           <mep-autocount-editable-name
             id="searchItemNameContainer_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
             class="nameContainer"
@@ -133,14 +131,12 @@
           <ul id="subSearchesList">
             @for (subSearchResult of searchResult.subSearches; track subSearchResult.searchId; let subIndex = $index) {
               <li>
-                @if (subSearchResult.isDone) {
-                  <div
-                    class="search-pattern-image"
-                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
-                  >
-                    <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
-                  </div>
-                }
+                <div
+                  class="search-pattern-image"
+                  (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                >
+                  <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
+                </div>
                 <mep-autocount-editable-name
                   id="subSearchItemNameContainer_{{ category }}_{{ subIndex }}"
                   class="nameContainer"
@@ -209,3 +205,13 @@
     </button>
   </footer>
 </ng-content>
+
+<div class="review-panel-overlay" [class.visible]="showReviewPanel()">
+  @if (reviewPrimarySearchId()) {
+    <mep-autocount-review-on-drawing
+      [primarySearchId]="reviewPrimarySearchId()"
+      [subSearchId]="reviewSubSearchId()"
+      (reviewInGridClicked)="onReviewInGrid($event)"
+    />
+  }
+</div>

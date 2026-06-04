@@ -225,6 +225,21 @@ export interface IEstimateLineItem {
   readonly estimateId: string;
   readonly itemDescription?: string;
   readonly quantity?: number;
+  /**
+   * Component rows attached to an assembly parent. Returned by the
+   * assembly takeoff POSTs (`/v2/assemblylineitem`,
+   * `/v2/assemblylineitem/update`) and used by the cleanup path to
+   * stash every line-item id created during the test.
+   *
+   * Self-referential by design — child line items have the same
+   * shape as the parent (orchestrator returns nested
+   * `IEstimateLineItem` objects). Typing this explicitly here is
+   * what lets the `stashIdsForCleanup` helper iterate children
+   * without an inline `as readonly { id?: unknown }[]` cast that
+   * would otherwise be needed to escape the `unknown`-typed index
+   * signature below.
+   */
+  readonly children?: readonly IEstimateLineItem[];
   readonly [key: string]: unknown;
 }
 
@@ -243,6 +258,261 @@ export interface IDeleteLineItemsRequest {
   readonly estimateId: string;
   readonly correlationId: string;
   readonly transactionId?: string;
+}
+
+/**
+ * Shape of a Custom Library content list returned by
+ * `POST /contentlistmanager/contentlist/lists`.
+ *
+ * Mirrors the product-side `ContentList` interface
+ * (`libs/shared/content/list-management/model/src/lib/content-list.model.ts`)
+ * — we type only the fields tests actively read so the schema stays narrow
+ * and the open-ended index signature absorbs the rest of the response.
+ *
+ * Why this lives next to `IEstimate` / `IProject`
+ *   The List Management service is hosted on the same MEP Platform Services
+ *   origin (`https://<env>-services.trimbleplatform.ninja`) that powers
+ *   Estimates and Projects — the front-end factory at
+ *   `libs/shared/content/list-management/tokens.ts` composes the base URL as
+ *   `${PLATFORM_SERVICES_URI}/contentlistmanager`. We reuse the existing
+ *   `estimatesApiBaseUrl` for the host, so the Custom Library resource is
+ *   architecturally a sibling of Estimate / Project rather than a third
+ *   service tier.
+ */
+export interface ICustomLibraryList {
+  readonly id: string;
+  readonly description: string;
+  readonly parentId: string | null;
+  readonly hasChildren?: boolean;
+  readonly isSeeded?: boolean;
+  readonly orderKey?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists`.
+ *
+ * The Custom Library category constant is `"Estimating:ItemLibrary"` —
+ * verified against
+ * `libs/shared/estimating/content-provider/item-library/feature/src/lib/`
+ * `search-config/item-library-search-config.factory.ts` line 25
+ * (`private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary'`).
+ * The search adapter filters list lookups by this category, so any list
+ * created under a different category will not surface in the Items-tab
+ * "Custom Library" provider search.
+ *
+ * `parentId: null` makes the list a top-level entry in the user's Custom
+ * Library section — mirrors the `parentId: null` used by the Trimble
+ * Library bootstrap in `TrimbleContentExplorerService.createList()`.
+ */
+export interface ICreateCustomLibraryListRequest {
+  readonly categories: readonly string[];
+  readonly description: string;
+  readonly parentId: string | null;
+}
+
+/**
+ * Shape of a Custom Library item returned by
+ * `POST /contentlistmanager/contentlist/lists/{listId}/items`.
+ *
+ * Mirrors the product-side `ContentListItem` interface
+ * (`libs/shared/content/list-management/model/src/lib/content-list-item.model.ts`).
+ * `itemProps` is the polymorphic property bag whose shape depends on the
+ * owning list's category — for `Estimating:ItemLibrary` items the bag
+ * carries unit price, labor hours, measure type, etc. (see
+ * `ICreateCustomLibraryItemRequest` for the writable subset we send).
+ */
+export interface ICustomLibraryItem {
+  readonly id: string;
+  readonly listId: string;
+  readonly description: string;
+  readonly source?: string;
+  readonly sourceIdentifier?: string;
+  readonly orderKey?: number;
+  readonly itemProps: Readonly<Record<string, unknown>>;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists/{listId}/items`.
+ *
+ * The `itemProps` shape mirrors `ItemLibraryListItemResolver.resolveNewItem()`
+ * (`libs/shared/estimating/content/item-library/feature/src/lib/services/`
+ * `item-library-list-item.resolver.ts`) — that resolver is the canonical
+ * source of truth for what the front-end sends when a user creates a new
+ * Custom Library item via the UI. `measureType` is the per-item count /
+ * length discriminator (`"count"` or `"length"`); the rest are pricing /
+ * labor defaults the audit-trail row inherits when the item is taken off.
+ *
+ * `source` is `"ItemLibrary"` (matches `Catalog.ItemLibrary` in
+ * `libs/data-models/estimate-models/src/lib/models/catalog.ts`). This is the
+ * discriminator the audit-trail Source column reads to render
+ * "Custom Library" via the
+ * `apps/hcui/src/assets/i18n/en-US.json` → `"CustomLibrary": "Custom Library"`
+ * mapping.
+ */
+export interface ICreateCustomLibraryItemRequest {
+  readonly description: string;
+  readonly source: string;
+  /**
+   * Non-empty identifier the List Management backend uses as the row key
+   * in its source-relocation logic (an item with the same `source` +
+   * `sourceIdentifier` pair is treated as a duplicate / relocation
+   * candidate). Required by server-side validation even though the
+   * TypeScript `ContentListItem` model marks it optional — the backend
+   * rejects the POST with `'Source Identifier' must not be empty.`
+   * when the field is missing or blank.
+   *
+   * For test-only Custom Library items we set this to a fresh UUID per
+   * item. The Items-tab takeoff flow uses `item.id` (not
+   * `sourceIdentifier`) to load catalog details for non-favorites
+   * results, so the UUID value is purely a backend constraint and has
+   * no observable effect on the takeoff path under test.
+   */
+  readonly sourceIdentifier: string;
+  readonly itemProps: {
+    readonly catalogNumber: string;
+    readonly material: string;
+    readonly manufacturer: string;
+    readonly itemType: string;
+    readonly size: string;
+    readonly unitPrice: number;
+    readonly discountMultiplier: number;
+    readonly netPrice: number;
+    readonly priceQuantity: number;
+    readonly laborHours: number;
+    readonly laborQuantity: number;
+    /** `"count"` or `"length"` — the count/length discriminator. */
+    readonly measureType: "count" | "length";
+    readonly labor2Hours: number;
+    readonly labor3Hours: number;
+    readonly necaNormal: number;
+    readonly necaDifficult: number;
+    readonly necaVeryDifficult: number;
+  };
+}
+
+/**
+ * Shape of a Favourites list — the user-owned content list that surfaces
+ * in the Estimate's Favourites tab. The wire shape is identical to
+ * `ICustomLibraryList` (both are returned by
+ * `GET /contentlistmanager/contentlist/lists`); the only difference is
+ * the list's `categories` array, which is `["Estimating:Favorites", <region>]`
+ * for favourites vs `["Estimating:ItemLibrary"]` for Custom Library.
+ *
+ * Why a distinct type alias rather than reusing `ICustomLibraryList`
+ *   The two are semantically different resources at the contract level
+ *   (different categories, different consumers, different lifecycles —
+ *   Favourites are user-curated catalog shortcuts; Custom Library is a
+ *   per-user item catalog). Aliasing keeps the call sites in
+ *   `Favorites.ts` self-documenting and lets a future divergence in
+ *   the wire shape (e.g. a favourites-only metadata field) be expressed
+ *   without retroactively widening `ICustomLibraryList`.
+ */
+export interface IFavoriteList {
+  readonly id: string;
+  readonly description: string;
+  readonly parentId: string | null;
+  readonly hasChildren?: boolean;
+  readonly isSeeded?: boolean;
+  readonly orderKey?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists` when the
+ * target category is `Estimating:Favorites`. The shape matches the
+ * Custom Library create — only the `categories` values differ.
+ */
+export interface ICreateFavoriteListRequest {
+  readonly categories: readonly string[];
+  readonly description: string;
+  readonly parentId: string | null;
+}
+
+/**
+ * Shape of a favourites list item returned by
+ * `POST /contentlistmanager/contentlist/lists/{listId}/items`. Mirrors
+ * the product-side `ContentListItem` model
+ * (`libs/shared/content/list-management/model/src/lib/`
+ * `content-list-item.model.ts`).
+ *
+ * For a Trimble Assembly favourite, `source === "Assemblies"` and
+ * `sourceIdentifier` is the Topaz catalog `assemblyId`. The `itemProps`
+ * bag carries the resolver's per-source enrichment — for assemblies it's
+ * `{ itemType: <group or "Assembly"> }` per
+ * `libs/shared/estimating/content/favorites/feature/src/lib/services/`
+ * `favorites-list-item.resolver.ts:26-33`.
+ */
+export interface IFavoriteListItem {
+  readonly id: string;
+  readonly listId: string;
+  readonly description: string;
+  readonly source?: string;
+  readonly sourceIdentifier?: string;
+  readonly orderKey?: number;
+  readonly itemProps?: Readonly<Record<string, unknown>>;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists/{listId}/items`
+ * when adding a Trimble Assembly to a favourites list.
+ *
+ * Verified against the product-side resolver
+ * `libs/shared/estimating/content/favorites/feature/src/lib/services/`
+ * `favorites-list-item.resolver.ts:26-33` — the UI builds this exact shape
+ * when a user picks an assembly in the "Add Items to List" panel and
+ * clicks "Add Item".
+ *
+ *   - `description` is the assembly's catalog name (the audit-trail row's
+ *     `itemDescription` cell value).
+ *   - `sourceIdentifier` is the Topaz catalog `assemblyId` — the
+ *     content-list-management backend enforces this is non-empty
+ *     (`'Source Identifier' must not be empty.`), so callers MUST resolve
+ *     the id from the Topaz search before posting.
+ *   - `source` is the provider key — `"Assemblies"` for Trimble Assemblies
+ *     (`TOPAZ_ASSEMBLIES_PROVIDER_KEY` in the product code).
+ *   - `itemProps.itemType` is the assembly's `group` field (or `"Assembly"`
+ *     as a safe fallback when `group` is empty); the favourites takeoff
+ *     panel reads this to render the assembly's type label.
+ */
+export interface IAddFavoriteAssemblyRequest {
+  readonly description: string;
+  readonly sourceIdentifier: string;
+  readonly source: "Assemblies";
+  readonly itemProps: {
+    readonly itemType: string;
+  };
+}
+
+/**
+ * Shape of the Topaz Trimble Assemblies search response
+ * (`POST {topazAssembliesUrl}/assemblies?api-version=3`).
+ *
+ * Verified against
+ * `libs/shared/estimating/content/topaz/data-access/src/lib/services/`
+ * `assembly-search.service.ts:42-53` (URL + method) and
+ * `libs/shared/estimating/content/topaz/data-access/src/lib/adapters/`
+ * `assembly-search.adapter.ts:60-68` (response shape — `assemblyId`
+ * mapped to UI `id`).
+ *
+ * We type only the fields the test consumes (`assemblyId`, `name`,
+ * `group`). The open-ended index signature absorbs everything else
+ * (`unitPrice`, `unitLabor`, `assemblyType`, etc.) so the schema stays
+ * narrow but the response parse never throws on an unknown field.
+ */
+export interface ITopazAssembly {
+  readonly assemblyId: string;
+  readonly name: string;
+  readonly group?: string;
+  readonly [key: string]: unknown;
+}
+
+export interface ITopazAssemblySearchResponse {
+  readonly totalItems: number;
+  readonly items: readonly ITopazAssembly[];
+  readonly [key: string]: unknown;
 }
 
 /**
@@ -294,6 +564,30 @@ export interface IEnvironmentConfiguration {
    * data mutation against production.
    */
   estimatesApiBaseUrl?: string;
+  /**
+   * Base URL for the Topaz Trimble Assemblies search API, e.g.
+   * "https://stg-topaz.mepdevelopment.net/assembly". This is the host
+   * the dev / stg HCUI app calls for the Assemblies content provider
+   * (verified against
+   * `libs/shared/estimating/content/topaz/tokens.ts:27-42` —
+   * `TOPAZ_ASSEMBLIES_URI` resolves to this exact URL for both `dev`
+   * and `stg` environments).
+   *
+   * Used by the `favoritesApi` fixture to resolve a Trimble Assembly's
+   * catalog `assemblyId` from its description before posting to the
+   * favourites list — the content-list-management backend rejects
+   * adds without a non-empty `sourceIdentifier`, and the only API
+   * route that returns the id by name is the Topaz keyword search.
+   *
+   * Falls back to the stage Topaz host when omitted (the dev tenant we
+   * currently run against shares the stage Topaz instance, per the
+   * product code's `dev / stg` switch arm).
+   *
+   * ⚠ Do NOT set this to a production hostname. The `favoritesApi`
+   * fixture applies the same allowlist guard as `projectsApi` /
+   * `estimatesApi` / `layersApi`.
+   */
+  topazAssembliesApiBaseUrl?: string;
   /**
    * Base URL for the Trimble Connect Organisation API that hosts the
    * customer's per-estimate LayersTree forest, e.g.

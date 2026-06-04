@@ -15,7 +15,9 @@ import {
   AfterContentChecked
 } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { BaseDropdown, BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { BaseDropdown } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { BsBaseItem } from '../../bs-dropdown/base-dropdown/bs-base-item';
+import { HierarchicalItem } from '../../bs-dropdown/base-dropdown/hierarchical-item';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../../common/keyboard';

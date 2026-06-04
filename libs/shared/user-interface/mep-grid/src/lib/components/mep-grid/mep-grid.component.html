@@ -56,7 +56,7 @@
   ></mep-toolbar-templates>
 </dx-data-grid>
 
-@if (isInfoGraphicVisible$ | async) {
+@if (isInfoGraphicVisible()) {
   <mep-infographic
     id="noDataInfographic"
     [title]="gridOptions.noDataInfoGraphic.title"

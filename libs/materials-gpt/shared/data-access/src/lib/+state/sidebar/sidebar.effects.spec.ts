@@ -11,8 +11,8 @@ import { AgenticPlatformSdk } from '@trimble-agentic-external-npm-local/agentic-
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 
 // Mock Agentic SDK
-const mockListThreads = jest.fn();
-const mockDeleteThread = jest.fn();
+const mockListThreadsV2 = jest.fn();
+const mockDeleteThreadV2 = jest.fn();
 let lastAuthCallback: () => Promise<string>;
 
 jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-ts', () => ({
@@ -23,8 +23,8 @@ jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-ts', () => (
     lastAuthCallback = config.authProvider.getAccessToken;
     return {
       agents: {
-        listThreads: mockListThreads,
-        deleteThread: mockDeleteThread,
+        listThreadsV2: mockListThreadsV2,
+        deleteThreadV2: mockDeleteThreadV2,
       },
     };
   }),
@@ -94,7 +94,7 @@ describe('SidebarEffects', () => {
 
   describe('loadThreads$', () => {
     beforeEach(() => {
-      mockListThreads.mockReset();
+      mockListThreadsV2.mockReset();
     });
 
     it('should dispatch loadThreadsSuccess when API returns threads', (done) => {
@@ -107,7 +107,7 @@ describe('SidebarEffects', () => {
         },
       };
 
-      mockListThreads.mockResolvedValue(mockResponse);
+      mockListThreadsV2.mockResolvedValue(mockResponse);
 
       actions$.next(SidebarActions.loadThreads());
 
@@ -122,7 +122,7 @@ describe('SidebarEffects', () => {
           }),
         });
 
-        expect(mockListThreads).toHaveBeenCalledTimes(1);
+        expect(mockListThreadsV2).toHaveBeenCalledTimes(1);
 
         expect(action).toEqual(
           SidebarActions.loadThreadsSuccess({
@@ -139,7 +139,7 @@ describe('SidebarEffects', () => {
 
     it('should dispatch loadThreadsFailure when API throws error', (done) => {
       const error = new Error('Failed');
-      mockListThreads.mockRejectedValue(error);
+      mockListThreadsV2.mockRejectedValue(error);
 
       actions$.next(SidebarActions.loadThreads());
 
@@ -152,11 +152,11 @@ describe('SidebarEffects', () => {
 
   describe('deleteThread$', () => {
     beforeEach(() => {
-      mockDeleteThread.mockReset();
+      mockDeleteThreadV2.mockReset();
     });
 
     it('should delete thread and dispatch loadThreads()', (done) => {
-      mockDeleteThread.mockResolvedValue(undefined);
+      mockDeleteThreadV2.mockResolvedValue(undefined);
 
       actions$.next(SidebarActions.deleteThread({ id: '123' }));
 
@@ -170,7 +170,7 @@ describe('SidebarEffects', () => {
           }),
         });
 
-        expect(mockDeleteThread).toHaveBeenCalledWith('123');
+        expect(mockDeleteThreadV2).toHaveBeenCalledWith('123');
         expect(action).toEqual(SidebarActions.loadThreads());
         done();
       });
@@ -178,7 +178,7 @@ describe('SidebarEffects', () => {
 
     it('should dispatch loadThreadsFailure on delete error', (done) => {
       const error = new Error('Delete failed');
-      mockDeleteThread.mockRejectedValue(error);
+      mockDeleteThreadV2.mockRejectedValue(error);
 
       actions$.next(SidebarActions.deleteThread({ id: '123' }));
 

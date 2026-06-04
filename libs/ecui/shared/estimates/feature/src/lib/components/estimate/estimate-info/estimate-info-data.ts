@@ -4,10 +4,11 @@ import { EstimateInfoSectionClient, EstimateInfoSectionJobEstimate } from '@hcwo
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogicMode } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FieldUtils, TextInputRules } from "@hcworkspace/ecui/utils-common";
-import { EstimateInfo, EstimateInfoSections } from "../../../data/Estimate";
+import { EstimateInfo, EstimateInfoSections } from "../../../data/estimate";
 import { DataEntryInfo, DataEntryLogic } from "@hcworkspace/ecui/shared/components";
 import { DataEntryMode, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
-import { DataEntryRow, DataEntryCell } from "./dataentryrowcell";
+import { DataEntryCell } from "./data-entry-cell.interface";
+import { DataEntryRow } from "./data-entry-row.interface";
 
 export class EstimateInfoData {
   estimateDataEntryRows: DataEntryRow[] = [];

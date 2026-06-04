@@ -1,10 +1,12 @@
 import {
+  AfterViewInit,
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
   effect,
   inject,
   input,
+  OnDestroy,
   output,
   signal,
   ViewChild,
@@ -14,6 +16,7 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DevextremeDatagridUtils } from '../../../utils';
 import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
 
 @Component({
@@ -23,7 +26,7 @@ import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
   styleUrls: ['./select-manufacturer.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SelectManufacturerComponent {
+export class SelectManufacturerComponent implements AfterViewInit, OnDestroy {
   @ViewChild(DxDataGridComponent) private readonly dataGrid: DxDataGridComponent;
 
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
@@ -37,7 +40,7 @@ export class SelectManufacturerComponent {
   readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
   readonly loading = computed(() => !this.manufacturers());
 
-  protected isFilterApplied = signal<boolean>(false);
+  protected isFilterSortingApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -52,17 +55,29 @@ export class SelectManufacturerComponent {
   }
 
   resetFilters(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) {
-      return;
-    }
-
-    grid.clearFilter();
-    this.updateFilterAppliedState();
+    DevextremeDatagridUtils.clearAllFilters(this.dataGrid);
+    DevextremeDatagridUtils.clearAllSorting(this.dataGrid);
+    this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
-    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+  protected updateFilterSortingAppliedState(): void {
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(this.dataGrid);
+    this.isFilterSortingApplied.set(hasFilter || hasSorting);
+  }
+
+  ngAfterViewInit(): void {
+    document.addEventListener('mouseover', this.onHeaderFilterItemHover, true);
+  }
+
+  private readonly onHeaderFilterItemHover = (event: MouseEvent): void => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('.dx-item-content.dx-list-item-content');
+    if (!target) return;
+
+    target.title = target.scrollWidth > target.offsetWidth ? target.innerText.trim() : '';
+  };
+
+  ngOnDestroy(): void {
+    document.removeEventListener('mouseover', this.onHeaderFilterItemHover, true);
   }
 }

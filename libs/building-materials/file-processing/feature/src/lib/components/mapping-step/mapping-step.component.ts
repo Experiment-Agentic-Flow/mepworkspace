@@ -27,14 +27,15 @@ import {
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { forkJoin, race, take } from 'rxjs';
 import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DxDataGridModule, DxTagBoxModule, SharedUserInterfaceMepSpinnerModule, SampleValuesOverflowDirective],
+  imports: [DxDataGridModule, DxTagBoxModule, SampleValuesOverflowDirective],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -47,6 +48,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   private readonly toastService = inject(FileProcessingToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly navigationService = inject(FileProcessingNavigationService);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -56,6 +58,15 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   });
   private readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
+  private readonly _statusFilter = signal<Set<string>>(new Set());
+  readonly statusFilter = this._statusFilter.asReadonly();
+
+  onFilterToggle(status: string): void {
+    const next = new Set(this._statusFilter());
+    next.has(status) ? next.delete(status) : next.add(status);
+    this._statusFilter.set(next);
+  }
+
   readonly isSaving = signal(false);
 
   readonly isContinueDisabled = computed(
@@ -82,6 +93,14 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       targetFields: row.ignored ? [IGNORE_TARGET_FIELD.name] : row.targetFields,
     }))
   );
+  readonly filteredMappingRows = computed(() => {
+    const rows = this.mappingRows();
+    const filter = this._statusFilter();
+    if (filter.size === 0) {
+      return rows;
+    }
+    return rows.filter((row) => filter.has(this.getStatus(row) as MappingStepStatus));
+  });
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
 
   readonly mappingOrigin = MappingOrigin;
@@ -115,11 +134,25 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   }
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
     this.registry.register(this);
     this.navigationService.resetSkipGuard();
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
     this.fileProcessingFacade.getTargetFields(fileId);
     this.fileProcessingFacade.getFileMapping(fileId);
+
+    forkJoin([
+      race(
+        this.fileProcessingFacade.getTargetFieldsSuccess$,
+        this.fileProcessingFacade.getTargetFieldsFailure$
+      ).pipe(take(1)),
+      race(
+        this.fileProcessingFacade.getFileMappingSuccess$,
+        this.fileProcessingFacade.getFileMappingFailure$
+      ).pipe(take(1)),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.stepLoadingService.markLoaded());
 
     this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.isSaving.set(false);
@@ -148,6 +181,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
     this.registry.clear();
     this.fileProcessingFacade.clearFileMapping();
   }
@@ -198,9 +232,9 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       aiNames.add(suggested.name);
       return { ...suggested, required: defaultsByName.get(suggested.name)?.required ?? false };
     });
-    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name));
+    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name)).map((field) => ({ ...field }));
     return [
-      { key: '', items: [IGNORE_TARGET_FIELD] },
+      { key: '', items: [{ ...IGNORE_TARGET_FIELD }] },
       ...(aiSuggested.length > 0 ? [{ key: 'Suggested', items: aiSuggested }] : []),
       { key: '', items: nonSuggested },
     ];

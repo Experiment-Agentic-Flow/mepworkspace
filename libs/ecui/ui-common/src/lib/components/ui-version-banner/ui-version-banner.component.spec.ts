@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { UiVersionBannerComponent, BannerLocationProvider, Ping } from './ui-version-banner.component';
+import { UiVersionBannerComponent } from './ui-version-banner.component';
+import { BannerLocationProvider } from './banner-location-provider';
+import { Ping } from './ping.interface';
 import { By } from '@angular/platform-browser';
+import { WindowBannerLocationProvider } from './window-banner-location-provider';
 
 interface TestLocation {
   hostname: string;
@@ -49,24 +52,23 @@ describe('UiVersionBannerComponent', () => {
   }
 
   beforeEach(() => {
+    jest.resetAllMocks();
     // We don't use a real Location implementation because we don't
     // care about the other properties.  These are the only two used
     // in testing.
     locationMock = {
       hostname: undefined,
       origin: "testing"
-    }
-  })
+    };
+  });
 
   afterEach(() => {
     httpMock.verify();
   });
 
-  describe('ngOnInit', () => {
+  describe('version display', () => {
 
-    it('should display version from json when not localhost', async () => {
-
-      // Something other than "localhost" so that the HttpClient is used.
+    it('should fetch and display version from version.json when hostname is not localhost', async () => {
       locationMock.hostname = "not_localhost";
       await initTestBed();
 
@@ -80,22 +82,17 @@ describe('UiVersionBannerComponent', () => {
 
       expect(component.client.Environment).toBe(expectedEnvironment);
       expect(component.client.Version).toBe(expectedVersion);
+      expect(component.hide).toBeFalsy();
 
-      // TODO
-      /*fixture.detectChanges();
+      fixture.detectChanges();
 
-      const env = fixture.debugElement.query(By.css('#ui-env'));
-      expect(env).not.toBeUndefined();
-      expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
-
-      const ver = fixture.debugElement.query(By.css('#ui-ver'));
-      expect(ver).not.toBeUndefined();
-      expect(ver.nativeElement.innerHTML).toBe(expectedVersion);   */
+      const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
+      expect(banner).not.toBeNull();
+      expect(banner.nativeElement.textContent).toContain(expectedVersion);
+      expect(banner.nativeElement.textContent).toContain(expectedEnvironment);
     });
 
-    it('should display version from localhost without http call', async () => {
-
-      // Use "localhost" so that the HttpClient is NOT used.
+    it('should set local version without making an http call when hostname is localhost', async () => {
       locationMock.hostname = "localhost";
       await initTestBed();
 
@@ -106,24 +103,18 @@ describe('UiVersionBannerComponent', () => {
 
       expect(component.client.Environment).toBe(expectedEnvironment);
       expect(component.client.Version).toBe(expectedVersion);
+      expect(component.hide).toBeFalsy();
 
-      // TODO
-      /*fixture.detectChanges();
-
-      const env = fixture.debugElement.query(By.css('#ui-env'));
-      expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
-
-      const ver = fixture.debugElement.query(By.css('#ui-ver'));
-      expect(ver.nativeElement.innerHTML).toBe(expectedVersion);
+      fixture.detectChanges();
 
       const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
-      expect(banner).not.toBeUndefined();
-      expect(window.getComputedStyle(banner.nativeElement).display).not.toBe("none");*/
+      expect(banner).not.toBeNull();
+      expect(banner.nativeElement.textContent).toContain(expectedVersion);
+      expect(banner.nativeElement.textContent).toContain(expectedEnvironment);
+      expect(banner.classes['hide-banner']).toBeFalsy();
     });
 
-    it('should hide when environment not in showInEnvironments', async () => {
-
-      // Something other than "localhost" so that the HttpClient is used.
+    it('should set hide to true and apply hide-banner class when environment is not in showInEnvironments', async () => {
       locationMock.hostname = "not_localhost";
       await initTestBed();
 
@@ -144,7 +135,29 @@ describe('UiVersionBannerComponent', () => {
       fixture.detectChanges();
 
       const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
-      expect(banner).not.toBeUndefined();
+      expect(banner).not.toBeNull();
+      expect(banner.classes['hide-banner']).toBeTruthy();
+    });
+
+    it('should not set client data and should keep hide as false when http request returns an error', async () => {
+      locationMock.hostname = "not_localhost";
+      await initTestBed();
+
+      const req = httpMock.expectOne("testing/version.json");
+      expect(req.request.method).toBe("GET");
+      req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+
+      expect(component.client).toBeUndefined();
+      expect(component.hide).toBe(false);
+    });
+
+  });
+
+  describe('WindowBannerLocationProvider', () => {
+
+    it('should return window.location when getLocation is called', () => {
+      const provider = new WindowBannerLocationProvider();
+      expect(provider.getLocation()).toBe(window.location);
     });
 
   });

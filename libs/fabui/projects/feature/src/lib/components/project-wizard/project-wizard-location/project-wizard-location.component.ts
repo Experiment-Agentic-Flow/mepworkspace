@@ -1,24 +1,28 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
 	FormBuilder,
 	FormControl,
 	FormGroup,
 	ReactiveFormsModule,
-	Validators,
 } from '@angular/forms';
-import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
+import {
+  FabuiModusWcText,
+  FabuiModusWcSelect,
+} from '@hcworkspace/fabui/shared/common/ui';
+import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
+
 type LocationFormGroup = FormGroup<{
 	region: FormControl<string | null>;
 	addressLine1: FormControl<string | null>;
 	addressLine2: FormControl<string | null>;
-	addressLine3: FormControl<string | null>;
 	city: FormControl<string | null>;
 	stateProvince: FormControl<string | null>;
 	postalCode: FormControl<string | null>;
@@ -28,15 +32,15 @@ type LocationFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-location',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect],
 	providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
 	templateUrl: './project-wizard-location.component.html',
 	styleUrls: ['./project-wizard-location.component.scss'],
 })
 export class ProjectWizardLocationComponent {
-	readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
+	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
 
-	readonly valueChange = output<Partial<ProjectWizardDraft>>();
+	readonly valueChange = output<Partial<Project>>();
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
@@ -46,7 +50,6 @@ export class ProjectWizardLocationComponent {
 		region: this.formBuilder.control<string | null>(null),
 		addressLine1: this.formBuilder.control<string | null>(null),
 		addressLine2: this.formBuilder.control<string | null>(null),
-		addressLine3: this.formBuilder.control<string | null>(null),
 		city: this.formBuilder.control<string | null>(null),
 		stateProvince: this.formBuilder.control<string | null>(null),
 		postalCode: this.formBuilder.control<string | null>(null),
@@ -56,6 +59,15 @@ export class ProjectWizardLocationComponent {
 	readonly picklists = signal<Record<string, PickListItem[]>>({});
 	readonly countryOptions = signal<PickListItem[]>([]);
 	readonly regionOptions = signal<PickListItem[]>([]);
+
+	readonly countrySelectOptions = computed<ISelectOption[]>(() => [
+		{ label: '', value: '' },
+		...this.countryOptions().flatMap((item) => {
+			const value = (item.value ?? '').toUpperCase();
+			if (!value) return [];
+			return [{ label: item.label ?? value, value }];
+		}),
+	]);
 
 	constructor() {
 		this.pickListFacade.getPickList(['country', 'locationRegion']);
@@ -86,7 +98,6 @@ export class ProjectWizardLocationComponent {
 					region: jobsiteAddress.region ?? null,
 					addressLine1: jobsiteAddress.addressLine1 ?? null,
 					addressLine2: jobsiteAddress.addressLine2 ?? null,
-					addressLine3: jobsiteAddress.addressLine3 ?? null,
 					city: jobsiteAddress.city ?? null,
 					stateProvince: jobsiteAddress.stateProvince ?? null,
 					postalCode: jobsiteAddress.postalCode ?? null,
@@ -99,17 +110,22 @@ export class ProjectWizardLocationComponent {
 		});
 	}
 
-	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<ProjectWizardDraft> {
+	markAllAsTouched(): void {
+		this.form.markAllAsTouched();
+		this.validityChange.emit(this.form.valid);
+	}
+
+	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<Project> {
 		return {
 			jobsiteAddress: {
 				region: value.region ?? null,
 				addressLine1: value.addressLine1 ?? null,
 				addressLine2: value.addressLine2 ?? null,
-				addressLine3: value.addressLine3 ?? null,
 				city: value.city ?? null,
 				stateProvince: value.stateProvince ?? null,
 				postalCode: value.postalCode ?? null,
-				country: value.country ?? null,
+				//country: value.country ?? null,
+        country: 'US', //!!! hardcoded to US as per pm request - FAB-399
 			},
 		};
 	}
