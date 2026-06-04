@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { LoadOptions } from 'devextreme/data';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { BomPartsDataSourceBuilderService } from './bom-parts-datasource-builder.service';
 
@@ -247,18 +247,34 @@ describe('BomPartsDataSourceBuilderService', () => {
   // ─── load callback — grouped response ────────────────────────────────────────
 
   describe('load callback — grouped response', () => {
-    it('should detect grouped response and include groupCount', async () => {
+    it('should include groupCount when grouped load options are provided', async () => {
       // Arrange
       const grouped = [{ key: 'Mechanical', items: null, count: 5 }];
       httpClientMock.get.mockReturnValue(of({ data: grouped, totalCount: 1 }));
       subject.getDataSource(undefined, undefined);
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
 
       // Act
-      const result = (await captureLoadFn()({})) as Record<string, unknown>;
+      const result = (await captureLoadFn()(groupedLoadOptions)) as Record<string, unknown>;
 
       // Assert
       expect(result['groupCount']).toBe(1);
       expect(result['totalCount']).toBe(1);
+    });
+
+    it('should include groupCount when grouped request returns empty data', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
+      subject.getDataSource(undefined, undefined);
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      // Act
+      const result = (await captureLoadFn()(groupedLoadOptions)) as Record<string, unknown>;
+
+      // Assert
+      expect(result['data']).toEqual([]);
+      expect(result['totalCount']).toBe(0);
+      expect(result['groupCount']).toBe(0);
     });
 
     it('should pass null items through as null', async () => {
@@ -268,7 +284,9 @@ describe('BomPartsDataSourceBuilderService', () => {
       subject.getDataSource(undefined, undefined);
 
       // Act
-      const result = (await captureLoadFn()({})) as { data: Array<{ items: null }> };
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      const result = (await captureLoadFn()(groupedLoadOptions)) as { data: Array<{ items: null }> };
 
       // Assert
       expect(result.data[0].items).toBeNull();
@@ -281,7 +299,9 @@ describe('BomPartsDataSourceBuilderService', () => {
       subject.getDataSource(undefined, undefined);
 
       // Act
-      const result = (await captureLoadFn()({})) as { data: Array<{ items: unknown[] }> };
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      const result = (await captureLoadFn()(groupedLoadOptions)) as { data: Array<{ items: unknown[] }> };
 
       // Assert
       expect(result.data[0].items).toEqual([]);
@@ -294,7 +314,9 @@ describe('BomPartsDataSourceBuilderService', () => {
       subject.getDataSource(undefined, undefined);
 
       // Act
-      const result = (await captureLoadFn()({})) as {
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      const result = (await captureLoadFn()(groupedLoadOptions)) as {
         data: Array<{ items: Array<{ productName: string }> }>;
       };
 
@@ -310,7 +332,9 @@ describe('BomPartsDataSourceBuilderService', () => {
       subject.getDataSource(undefined, undefined);
 
       // Act
-      const result = (await captureLoadFn()({})) as {
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      const result = (await captureLoadFn()(groupedLoadOptions)) as {
         data: Array<{ items: Array<{ key: string; items: Array<{ productName: string }> }> }>;
       };
 
@@ -342,6 +366,55 @@ describe('BomPartsDataSourceBuilderService', () => {
 
       // Act & Assert
       await expect(captureLoadFn()({})).rejects.toThrow('Timeout');
+    });
+  });
+
+  // ─── load callback — overlapping requests ────────────────────────────────────
+
+  describe('load callback — overlapping requests', () => {
+    it('should return a canceled result for a superseded grouped load', async () => {
+      // Arrange
+      const firstRequest$ = new Subject<{ data: any[]; totalCount: number }>();
+      httpClientMock.get
+        .mockReturnValueOnce(firstRequest$.asObservable())
+        .mockReturnValueOnce(of({ data: [makePart()], totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
+
+      // Act
+      const firstPromise = load(groupedLoadOptions);
+      const secondResult = (await load({})) as Record<string, unknown>;
+      const firstResult = (await firstPromise) as Record<string, unknown>;
+
+      // Assert
+      expect(httpClientMock.get).toHaveBeenCalledTimes(2);
+      expect(secondResult['totalCount']).toBe(1);
+      expect(firstResult['data']).toEqual([]);
+      expect(firstResult['totalCount']).toBe(0);
+      expect(firstResult['groupCount']).toBe(0);
+    });
+
+    it('should return a canceled result without groupCount for a superseded flat load', async () => {
+      // Arrange
+      const firstRequest$ = new Subject<{ data: any[]; totalCount: number }>();
+      httpClientMock.get
+        .mockReturnValueOnce(firstRequest$.asObservable())
+        .mockReturnValueOnce(of({ data: [makePart()], totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+
+      // Act
+      const firstPromise = load({});
+      const secondResult = (await load({})) as Record<string, unknown>;
+      const firstResult = (await firstPromise) as Record<string, unknown>;
+
+      // Assert
+      expect(httpClientMock.get).toHaveBeenCalledTimes(2);
+      expect(secondResult['totalCount']).toBe(1);
+      expect(firstResult['data']).toEqual([]);
+      expect(firstResult['totalCount']).toBe(0);
+      expect(firstResult).not.toHaveProperty('groupCount');
     });
   });
 });
