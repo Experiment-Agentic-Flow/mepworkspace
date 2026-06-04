@@ -634,14 +634,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     // flush assemblyVariables into assembly.variables before saving as changes to variables are made to the assemblyVariables
     // and not directly to the assembly.variables to avoid frozen store issues
     if (this.assembly) {
-      this.assembly.variables = this.assemblyVariables;
+      this.assembly.variables = this.assemblyVariables.map(v => Variable.clone(v));
     }
     this.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
     if (this.assembly) {
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     }
     if (this.assembly?.variables) {
-      this.assemblyVariables = this.assembly.variables.map(v => Variable.clone(v));
+      //this.assemblyVariables = this.assembly.variables.map(v => Variable.clone(v));
       // Keep assemblyVariable in sync with the fresh mutable clones to avoid frozen NgRx store references
       if (this.assemblyVariable) {
         const updatedVar = this.assemblyVariables.find(v => v.id === this.assemblyVariable.id);
@@ -669,6 +669,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
     patch.replace(path + index, Variable.clone(variable));
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   patchAddVariable(variable: Variable) {
@@ -678,6 +679,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const path = FieldPath.nameof<Assembly>("variables") + "/";
     patch.add(path + "-", Variable.clone(variable));
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   patchDeleteVariable(index: number) {
@@ -687,6 +689,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const path = FieldPath.nameof<Assembly>("variables") + "/";
     patch.remove(path + index);
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   patchReorderVariable(previousIndex: number, currentIndex: number) {
@@ -703,6 +706,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     });
 
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   // this sends a patch to replace an entire member - this does not patch fields within a member
@@ -724,6 +728,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const path = FieldPath.nameof<Assembly>("members") + "/";
     patch.add(path + "-", member.clone());
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   patchDeleteMember(index: number) {
@@ -733,6 +738,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const path = FieldPath.nameof<Assembly>("members") + "/";
     patch.remove(path + index);
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   patchReorderMember(previousIndex: number, currentIndex: number) {
@@ -748,6 +754,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     });
 
     this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   collapseWbsLists() {
