@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
+  AuthenticatedLogin,
   GetSession,
   MepAuthenticateEffects,
   MepAuthenticateFacade,
@@ -188,6 +189,18 @@ describe('LoginOrchestrationEffects', () => {
           c: LayersActions.initializeLayersForest(),
           d: LayersActions.initializeLayerTemplatesForest(),
         })
+      );
+    });
+  });
+
+  describe('loadProfileAfterAuthentication$', () => {
+    it('should dispatch loadUserProfile on AuthenticatedLogin action', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new AuthenticatedLogin({} as any) });
+
+      expect(subject.loadProfileAfterAuthentication$).toBeObservable(
+        hot('a', { a: UserProfileCommands.loadUserProfile() })
       );
     });
   });

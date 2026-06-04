@@ -107,10 +107,17 @@ export class LoginOrchestrationEffects {
     )
   );
 
+  loadProfileAfterAuthentication$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.AuthenticatedLogin),
+      map(() => UserProfileCommands.loadUserProfile())
+    )
+  );
+
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
-      mergeMap(() => [new RequestLoadUserSettings(), UserProfileCommands.loadUserProfile()])
+      mergeMap(() => [new RequestLoadUserSettings()])
     )
   );
 

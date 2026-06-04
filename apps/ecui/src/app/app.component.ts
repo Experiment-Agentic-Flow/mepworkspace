@@ -15,8 +15,8 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
-import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
 import { environment } from '../environments/environment';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -39,6 +39,16 @@ export class AppComponent implements OnInit, OnDestroy {
   customerLoaded$ = this.customerFacade.loaded$;
   importInProgress$ = this.companySetupFacade.selectShowSpinner$;
   isCustomersPage = false;
+
+  startupLoading$ = combineLatest([
+    this.importInProgress$,
+    this.customerLoaded$,
+    this.authSessionAcquired$,
+  ]).pipe(
+    map(([importInProgress, customerLoaded, sessionAcquired]) =>
+      importInProgress || !customerLoaded || !sessionAcquired
+    )
+  );
 
   alive = true;
   private unsubscribe = new Subject<void>();
