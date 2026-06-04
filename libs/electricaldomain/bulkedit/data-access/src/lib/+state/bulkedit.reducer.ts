@@ -357,7 +357,15 @@ const reducer = createReducer(
       const result = response.results.find(
         r => r.currentState?.ownerId === device.ownerId && r.currentState?.locationId === device.locationId
       );
-      return result?.currentState ?? device;
+      // return result?.currentState ?? device; this was the problem line, we were losing options after batch update which caused issues with the UI
+      return result?.currentState ?
+       {
+         ...result.currentState,
+         rcdOptions: result.currentState.rcdOptions ?? device.rcdOptions,
+         ocpdOptions: result.currentState.ocpdOptions ?? device.ocpdOptions,
+         afddOptions: result.currentState.afddOptions ?? device.afddOptions
+       }
+        : device;
     });
 
     return {
