@@ -358,6 +358,19 @@ describe('StageItemsComponent', () => {
       expect(component.measureForm.controls.length.value).not.toBe(99);
     });
 
+    it('should not sync length form control from assemblyLength$ when no stage header key', () => {
+      const lengthSubject = new BehaviorSubject<number>(0);
+      assemblyFacadeMock.assemblyLength$ = lengthSubject.asObservable();
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      lengthSubject.next(99);
+
+      expect(component.measureForm.controls.length.value).not.toBe(99);
+    });
+
     it('should sync runs-to-fill control from selectedStageHeader when header becomes available', () => {
       const selectedStageHeaderSignal = assemblyFacadeMock.selectedStageHeader as WritableSignal<any>;
       (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(2);
@@ -460,6 +473,9 @@ describe('StageItemsComponent', () => {
     });
   });
 
+  describe('resetOnStageHeaderChange', () => {
+    it('should reset form and set runs-to-fill to parallel runs when stage header key changes', () => {
+      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
   describe('resetOnStageHeaderChange', () => {
     it('should reset form and keep runs-to-fill from current Step 2 header when header key changes', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
