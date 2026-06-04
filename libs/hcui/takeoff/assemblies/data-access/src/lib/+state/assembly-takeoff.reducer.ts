@@ -594,7 +594,7 @@ export const assemblyTakeoffReducer = createReducer(
       stageHeaders: updatedHeaders,
       assemblyItems: state.assemblyItems.map((item) => ({
         ...item,
-        totalQuantity: calculateAssemblyItemTotalQuantity(item, header?.count, header?.length, runsToFill),
+        totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count, header.length, runsToFill),
       })),
     };
   }),
