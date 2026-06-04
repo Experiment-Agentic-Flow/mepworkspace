@@ -17,6 +17,7 @@ describe('RestoreDrawingComponent', () => {
   let fixture: ComponentFixture<RestoreDrawingComponent>;
   let versionDrawingsFacade: VersionDrawingsFacade;
   let restoreDrawingVersionSuccess$: Subject<void>;
+  let restoreDrawingVersionErrored$: Subject<void>;
 
   const defaultCurrentDrawing = { id: 'current-id', versionNumber: 3, versionText: 'v3' } as Drawing;
   const defaultPreviousDrawing = { id: 'previous-id', versionNumber: 2, versionText: undefined } as Drawing;
@@ -25,9 +26,11 @@ describe('RestoreDrawingComponent', () => {
     component = undefined;
     fixture = undefined;
     restoreDrawingVersionSuccess$ = new Subject<void>();
+    restoreDrawingVersionErrored$ = new Subject<void>();
 
     versionDrawingsFacade = MockService(VersionDrawingsFacade, {
       restoreDrawingVersionSuccess$: restoreDrawingVersionSuccess$.asObservable(),
+      restoreDrawingVersionErrored$: restoreDrawingVersionErrored$.asObservable(),
       restoreDrawingVersion: jest.fn(),
     });
 
@@ -89,6 +92,32 @@ describe('RestoreDrawingComponent', () => {
 
       expect(component.inProgress()).toBe(true);
       expect(versionDrawingsFacade.restoreDrawingVersion).toHaveBeenCalledWith('previous-id', 'current-id');
+    });
+  });
+
+  describe('restoreDrawingVersionErrored$ subscription', () => {
+    it('should set inProgress to false when restoreDrawingVersionErrored$ emits', () => {
+      // Arrange
+      createComponent();
+      component.inProgress.set(true);
+
+      // Act
+      restoreDrawingVersionErrored$.next();
+
+      // Assert
+      expect(component.inProgress()).toBe(false);
+    });
+
+    it('should emit complete when restoreDrawingVersionErrored$ emits', () => {
+      // Arrange
+      createComponent();
+      jest.spyOn(component.complete, 'emit');
+
+      // Act
+      restoreDrawingVersionErrored$.next();
+
+      // Assert
+      expect(component.complete.emit).toHaveBeenCalled();
     });
   });
 });

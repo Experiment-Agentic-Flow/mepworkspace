@@ -12,27 +12,34 @@ describe('GraphicalTakeoffCalculatorToggler', () => {
 
   describe('isTakeoffCalculatorPanelOpen', () => {
     it('should initialize with panel closed', () => {
-      expect(service.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBe(false);
     });
   });
 
   describe('toggleTakeoffCalculatorPanel', () => {
     it('should toggle panel state', () => {
       service.toggleTakeoffCalculatorPanel();
-      expect(service.isTakeoffCalculatorPanelOpen()).toBeTrue();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBe(true);
 
       service.toggleTakeoffCalculatorPanel();
-      expect(service.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBe(false);
+    });
+  });
+
+  describe('openTakeoffCalculatorPanel', () => {
+    it('should set panel state to open', () => {
+      service.openTakeoffCalculatorPanel();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBeTrue();
     });
   });
 
   describe('closeTakeoffCalculatorPanel', () => {
     it('should set panel state explicitly', () => {
       service.toggleTakeoffCalculatorPanel();
-      expect(service.isTakeoffCalculatorPanelOpen()).toBeTrue();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBe(true);
 
       service.closeTakeoffCalculatorPanel();
-      expect(service.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBe(false);
     });
   });
 });

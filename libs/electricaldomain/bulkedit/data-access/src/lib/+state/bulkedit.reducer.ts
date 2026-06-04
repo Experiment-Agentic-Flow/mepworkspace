@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -11,7 +11,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   loaded: boolean; // has the BulkEdit list been loaded
   error?: string | null; // last known error (if any)
   waitForFilter?: boolean; // whether we're waiting for the filter to be provided
-
+  waitForExtraInfo?: boolean; // whether we're waiting for the extra info to be provided  
   bulkCables: DisplayableViewCable[];
   bulkCablesLoaded: boolean;
   bulkCablesError?: string | null;
@@ -63,6 +63,13 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
+
+  //additionalInfo?: AdditionalInformation[];
+  extraInfo?: BulkEditExtraInfo;
+
+  extraColumns?: CustomColumn[] | undefined;
+
+  extraColumnsValues?: Record<string,Record<string, any>>;
 }
 
 export interface BulkEditPartialState {
@@ -95,6 +102,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   batchApplyingProtectiveDevices: false,
   batchApplyErrorProtectiveDevices: null,
   batchApplyResponseProtectiveDevices: null,
+  waitForFilter: false,
+  waitForExtraInfo: false,
 });
 
 const reducer = createReducer(
@@ -254,6 +263,18 @@ const reducer = createReducer(
     ...state,
     waitForFilter: false,  
     loaded: true,
+  })),
+
+  on(BulkEditActions.waitForExtraInfo, (state) => ({
+    ...state,
+    waitForExtraInfo: true,
+    extraColumns: undefined,
+    extraColumnsValues: undefined,
+  })),
+
+  on(BulkEditActions.waitForExtraInfoCompleted, (state) => ({
+    ...state,
+    waitForExtraInfo: false,
   })),
 
   //#region Bulk protective devices reducers
@@ -428,6 +449,24 @@ const reducer = createReducer(
       },
     },
   })),
+    on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({
+    ...state,
+    extraInfo: {
+      ...state.extraInfo,
+      ...ExtraInfo,
+    },
+  })),
+    on(BulkEditActions.updateExtraColumns, (state, { Columns }) => ({
+    ...state,
+    extraColumns: Columns,
+    
+  })),
+  on(BulkEditActions.updateExtraColumnsValues, (state, { values }) => ({
+    ...state,
+    extraColumnsValues: values,
+    
+  })),
+  
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

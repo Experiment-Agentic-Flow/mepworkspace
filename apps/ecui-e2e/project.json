@@ -1,0 +1,42 @@
+{
+  "name": "ecui-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/ecui-e2e/src",
+  "projectType": "application",
+  "tags": ["scope:ecui", "type:e2e"],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test",
+        "cwd": "{workspaceRoot}/apps/ecui-e2e"
+      },
+      "configurations": {
+        "ci": {
+          "command": "npx playwright test --reporter=list",
+          "cwd": "{workspaceRoot}/apps/ecui-e2e"
+        }
+      }
+    },
+    "e2e-ui": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test --ui",
+        "cwd": "{workspaceRoot}/apps/ecui-e2e"
+      }
+    },
+    "e2e-debug": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx playwright test --debug",
+        "cwd": "{workspaceRoot}/apps/ecui-e2e"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["apps/ecui-e2e/**/*.ts"]
+      }
+    }
+  }
+}

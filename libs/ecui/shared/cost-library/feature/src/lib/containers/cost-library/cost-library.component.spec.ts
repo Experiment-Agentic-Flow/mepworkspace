@@ -476,8 +476,8 @@ describe(CostLibraryComponent.name, () => {
       component.library = new LibraryDataVM();
       component.library.items = [];
       component.library.costCenters = [];
-      const itemsContainerComponent = spyOn(component.itemsContainerComponent, 'costCenterAdded');
-      itemsContainerComponent.and.returnValue();
+      const itemsContainerComponent = jest.spyOn(component.itemsContainerComponent, 'costCenterAdded');
+      itemsContainerComponent.mockReturnValue();
       component.costCenterAdded(dto);
 
       fixture.detectChanges();
@@ -496,20 +496,20 @@ describe(CostLibraryComponent.name, () => {
       fixture.detectChanges();
 
       libraryDto.items = [];
-      libraryDto.items.push(itemDto); const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+      libraryDto.items.push(itemDto); const spy = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(
         of(libraryDto) as any
       );
-      const itemsSpy = spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').and.returnValue(
+      const itemsSpy = jest.spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').mockReturnValue(
         of([]) as any
       );
-      const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      const ctSvcSpy = jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(
         of(systemCostTypes) as any
       );
-      const asmSpy = spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([]) as any);
-      const urSpy = spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
-      const frSpy = spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
-      const spyOnUnitsReset = spyOn(component.unitRepository, 'reset');
-      const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
+      const asmSpy = jest.spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').mockReturnValue(of([]) as any);
+      const urSpy = jest.spyOn(component.unitRepository, 'getUnits').mockReturnValue(of([]) as any);
+      const frSpy = jest.spyOn(component.formulaRepository, 'getFormulas').mockReturnValue(of([]) as any);
+      const spyOnUnitsReset = jest.spyOn(component.unitRepository, 'reset');
+      const spyOnFormulasReset = jest.spyOn(component.formulaRepository, 'reset');
 
       component.ngOnInit();
       expect(spyOnUnitsReset).toHaveBeenCalled();
@@ -521,15 +521,15 @@ describe(CostLibraryComponent.name, () => {
       expect(itemsSpy).toHaveBeenCalled();
       expect(spy).toHaveBeenCalled();
       expect(component.selectedChipWbsHierarchies).toBeDefined();
-      expect(Array.isArray(component.selectedChipWbsHierarchies)).toBeTrue();
+      expect(Array.isArray(component.selectedChipWbsHierarchies)).toBe(true);
       expect(component.costLibraryId).toBe('1');
     });
 
     it('should not update itemSelected when userAppSettings returns undefined', () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const spy = spyOn(service, 'getSettingByKeys');
+      const spy = jest.spyOn(service, 'getSettingByKeys');
       const userDataModelValue = undefined;
-      spy.and.returnValue(of(userDataModelValue));
+      spy.mockReturnValue(of(userDataModelValue));
       component.itemSelected = undefined;
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
@@ -538,18 +538,18 @@ describe(CostLibraryComponent.name, () => {
 
     it('should restore itemSelected from user settings when matching library is found', () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const serviceSpyOn = spyOn(service, 'getSettingByKeys');
+      const serviceSpyOn = jest.spyOn(service, 'getSettingByKeys');
       const userDataModelValue = {} as UserDataModelValue;
       userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true,
         selectedItemsWbsItemId: "", selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "",
         search: {matchCase: false, matchWholeWord: false, recentTexts:[]} }];
-      serviceSpyOn.and.returnValue(of(userDataModelValue));
+      serviceSpyOn.mockReturnValue(of(userDataModelValue));
 
       component.ngOnInit();
       expect(serviceSpyOn).toHaveBeenCalled();
-      expect(component.itemSelected).toBeTrue();
-      expect(component.searchState.matchCase).toBeFalse();
-      expect(component.searchState.matchWholeWord).toBeFalse();
+      expect(component.itemSelected).toBe(true);
+      expect(component.searchState.matchCase).toBe(false);
+      expect(component.searchState.matchWholeWord).toBe(false);
     });
   });
 
@@ -672,13 +672,13 @@ describe(CostLibraryComponent.name, () => {
     });
 
     it('should add item to library items and set creatingItem flag when items view is selected', () => {
-      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
-      addItemSpy.and.returnValue(true as any);
+      const addItemSpy = jest.spyOn(component.itemsContainerComponent, 'addItemRow');
+      addItemSpy.mockReturnValue(true as any);
       component.itemSelected = true;
       component.showFilter = true;
       component.createItemOrAssembly();
       expect(component.library.items.length).toBe(1);
-      expect(component.creatingItem).toBeTrue();
+      expect(component.creatingItem).toBe(true);
 
       component.showFilter = false;
       component.createItemOrAssembly();
@@ -686,13 +686,13 @@ describe(CostLibraryComponent.name, () => {
 
       // Else part
       component.itemSelected = false;
-      addItemSpy.and.returnValue(false as any);
+      addItemSpy.mockReturnValue(false as any);
       component.createItemOrAssembly();
       expect(component.library.items.length).toBe(2);
     });
 
     it('should create Item with wbs initialized from selected wbsItem', () => {
-      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow').and.returnValue(true);
+      const addItemSpy = jest.spyOn(component.itemsContainerComponent, 'addItemRow').mockReturnValue(true);
 
       component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('TestAddItem', 2)]; // two level hierarchy
       const wbsItemInitializeTo = component.library.wbsHierarchies.last().wbsTypes.last().wbsItems[0];
@@ -816,14 +816,14 @@ describe(CostLibraryComponent.name, () => {
       component.library.wbsHierarchies = [];
 
       const Service = TestBed.inject(CostLibraryService);
-      const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(Service, 'update').mockReturnValue(of(libraryDto) as any);
       //component.library.wbsHierarchies = [];
 
       component.onWbsHierarchyAdd(wbsHierarchy);
       fixture.detectChanges();
       expect(component.selectedChipWbsHierarchies.length).toBe(1);
 
-      svc.and.returnValue(throwError('error'));
+      svc.mockReturnValue(throwError('error'));
       //component.library.wbsHierarchies = [];
 
       component.onWbsHierarchyAdd(wbsHierarchy);
@@ -836,7 +836,7 @@ describe(CostLibraryComponent.name, () => {
       const wbsHierarchy = new WbsHierarchy();
       wbsHierarchy.id = '1';
       const Service = TestBed.inject(CostLibraryService);
-      const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(Service, 'update').mockReturnValue(of(libraryDto) as any);
       component.onWbsHierarchyAdd(wbsHierarchy);
       expect(svc).not.toHaveBeenCalled();
     });
@@ -941,14 +941,14 @@ describe(CostLibraryComponent.name, () => {
       component.library.items.push(new ItemVM());
       component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
       component.onRadioButtonSelected(ItemsOrAssembliesRadio.items);
-      expect(component.itemSelected).toBeTrue();
+      expect(component.itemSelected).toBe(true);
       expect(component.costCenterInput.value).toBe('');
       expect(component.costCenterInput.errorCode).toBe('');
       expect(component.costCenterInput.errorArgs).toBeUndefined();
 
       component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
       component.onRadioButtonSelected(ItemsOrAssembliesRadio.assemblies);
-      expect(component.itemSelected).toBeFalse();
+      expect(component.itemSelected).toBe(false);
       expect(component.costCenterInput.value).toBe('');
       expect(component.costCenterInput.errorCode).toBe('');
       expect(component.costCenterInput.errorArgs).toBeUndefined();
@@ -970,7 +970,7 @@ describe(CostLibraryComponent.name, () => {
       selectedChip.selected.push('1');
 
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
-      const spy = spyOn(component.itemsContainerComponent, 'filterCostCenters');
+      const spy = jest.spyOn(component.itemsContainerComponent, 'filterCostCenters');
       component.onSelectCostCenter(selectedChip);
       expect(spy).toHaveBeenCalled();
 
@@ -1015,7 +1015,7 @@ describe(CostLibraryComponent.name, () => {
       });
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'delete').and.returnValue(of(true) as any);
+      const svc = jest.spyOn(costCenterService, 'delete').mockReturnValue(of(true) as any);
       component.removeCostCenter('1');
       fixture.detectChanges();
       expect(component.library.costCenters.length).toBe(0);
@@ -1027,8 +1027,8 @@ describe(CostLibraryComponent.name, () => {
       component.library.costCenters = costCenters;
       const costCenterService = TestBed.inject(CostCenterService);
       const response = cold('#', null, { error: 'Error' });
-      const spy = spyOn(costCenterService, 'delete').and.returnValue(response as any);
-      spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+      const spy = jest.spyOn(costCenterService, 'delete').mockReturnValue(response as any);
+      jest.spyOn(window.console, 'log').mockReturnValue((<any>{ log: error }) as any);
 
       component.removeCostCenter('1');
 
@@ -1073,7 +1073,7 @@ describe(CostLibraryComponent.name, () => {
       component.setBreadcrumbs(library.name);
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'add').and.returnValue(of(library) as any);
+      const svc = jest.spyOn(costCenterService, 'add').mockReturnValue(of(library) as any);
 
       const value = { library, fieldName: 'name', extra: '' };
       component.onLibraryUpdated(value);
@@ -1086,7 +1086,7 @@ describe(CostLibraryComponent.name, () => {
       const value2 = { library, fieldName: 'costCenters', extra: 'new' };
       component.library.costCenters = [];
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.chipAdded, 'emit');
+      const spy = jest.spyOn(service.chipAdded, 'emit');
       component.onLibraryUpdated(value2);
       expect(svc).toHaveBeenCalled();
       expect(spy).toHaveBeenCalled();
@@ -1117,8 +1117,8 @@ describe(CostLibraryComponent.name, () => {
 
       const costCenterService = TestBed.inject(CostCenterService);
       const response = cold('#', null, { error: 'Error' });
-      const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
-      spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+      const spy = jest.spyOn(costCenterService, 'add').mockReturnValue(response as any);
+      jest.spyOn(window.console, 'log').mockReturnValue((<any>{ log: error }) as any);
       component.library = new LibraryDataVM();
       component.library.items = [];
       component.library.costCenters = [];
@@ -1135,7 +1135,7 @@ describe(CostLibraryComponent.name, () => {
       component.costCenterInput.errorCode = '';
       component.costCenterInput.value = '';
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.doneAdding, 'emit');
+      const spy = jest.spyOn(service.doneAdding, 'emit');
       component.onCostCenterEditorFocusOut();
       expect(spy).toHaveBeenCalled();
     });
@@ -1145,7 +1145,7 @@ describe(CostLibraryComponent.name, () => {
     it('should not emit doneAdding when cost center input has an error', () => {
       component.costCenterInput.errorCode = 'something went wrong';
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.doneAdding, 'emit');
+      const spy = jest.spyOn(service.doneAdding, 'emit');
       component.onCostCenterEditorFocusOut();
       expect(spy).not.toHaveBeenCalled();
     });
@@ -1156,7 +1156,7 @@ describe(CostLibraryComponent.name, () => {
       const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
       const url = '/libraries';
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.onKeyUpBreadcrumb(event, url);
 
       expect(routerSpy).toHaveBeenCalledWith([url]);
@@ -1168,7 +1168,7 @@ describe(CostLibraryComponent.name, () => {
       const event = { key: KeyboardEventKey.ArrowUp } as KeyboardEvent;
       const url = '/libraries';
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.onKeyUpBreadcrumb(event, url);
 
       expect(routerSpy).not.toHaveBeenCalled();
@@ -1203,12 +1203,12 @@ describe(CostLibraryComponent.name, () => {
       let event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
 
       const costCenterService = TestBed.inject(CostLibraryService);
-      const svc = spyOn(costCenterService, 'getById').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(costCenterService, 'getById').mockReturnValue(of(libraryDto) as any);
       component.setBreadcrumbs('');
       component.onItemFieldChanged(event);
       expect(svc).toHaveBeenCalled();
 
-      svc.and.returnValue(throwError('error'));
+      svc.mockReturnValue(throwError('error'));
       component.dataItemCode = new FilterSource('code', 'code');
       let fitem = new FilterItem();
       fitem.value = item1.id;
@@ -1269,7 +1269,7 @@ describe(CostLibraryComponent.name, () => {
 
       component.costCenterInput.value = 'New cost center';
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(costCenterService, 'add').mockReturnValue(of(libraryDto) as any);
       component.addCostCenter();
       expect(svc).toHaveBeenCalled();
     });
@@ -1280,8 +1280,8 @@ describe(CostLibraryComponent.name, () => {
       component.costCenterInput.value = 'New cost center';
       const costCenterService = TestBed.inject(CostCenterService);
       const response = cold('#', null, { error: 'Error' });
-      const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
-      spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+      const spy = jest.spyOn(costCenterService, 'add').mockReturnValue(response as any);
+      jest.spyOn(window.console, 'log').mockReturnValue((<any>{ log: error }) as any);
 
       component.addCostCenter();
       expect(spy).toHaveBeenCalled();
@@ -1340,7 +1340,8 @@ describe(CostLibraryComponent.name, () => {
   describe('updateContainerComponentSearchState', () => {
     it('should call setSearchState on items container when search state is updated', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
-      const spy = spyOn(component.itemsContainerComponent, "setSearchState");
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component.itemsContainerComponent, "setSearchState").mockImplementation(() => {});
       component.updateContainerComponentSearchState();
       expect(spy).toHaveBeenCalled();
     });
@@ -1423,10 +1424,10 @@ describe(CostLibraryComponent.name, () => {
   describe('assemblyBreadcrumbClicked', () => {
     it('should reset assembly state when assembly breadcrumb is clicked', () => {
       component.assemblyBreadcrumbClicked(undefined);
-      expect(component.addAssembly).toBeFalse();
+      expect(component.addAssembly).toBe(false);
       expect(component.assemblyToEdit).toBeUndefined();
-      expect(component.assemblyNameHasError).toBeFalse();
-      expect(component.isEditAssembly).toBeFalse();
+      expect(component.assemblyNameHasError).toBe(false);
+      expect(component.isEditAssembly).toBe(false);
     });
   });
 
@@ -1434,7 +1435,7 @@ describe(CostLibraryComponent.name, () => {
     it('should set creatingItem to false and clear expanded row when library breadcrumb is clicked', () => {
       component.creatingItem = true;
       component.itemBreadcrumbClicked("library");
-      expect(component.creatingItem).toBeFalse();
+      expect(component.creatingItem).toBe(false);
       expect(component.expandedRow.itemRow).toBeUndefined();
     });
   });
@@ -1489,9 +1490,9 @@ describe(CostLibraryComponent.name, () => {
       assembly.note = 'test';
 
       component.editAssembly(assembly);
-      expect(component.addAssembly).toBeTrue();
+      expect(component.addAssembly).toBe(true);
       expect(component.assemblyToEdit).toBeDefined();
-      expect(component.isEditAssembly).toBeTrue();
+      expect(component.isEditAssembly).toBe(true);
     });
   });
 
@@ -1535,7 +1536,8 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onSearchClear', () => {
     it('should clear searchInputText and update search state when search is cleared', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.searchState.searchInputText = "hello";
       component.onSearchClear();
@@ -1547,7 +1549,8 @@ describe(CostLibraryComponent.name, () => {
   describe('onSearchGo', () => {
 
     it('should update container search state when searching in assemblies view', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.itemSelected = false;
       component.searchState.searchInputText = "hello";
@@ -1556,7 +1559,8 @@ describe(CostLibraryComponent.name, () => {
     });
 
     it('should update container search state when searching in items view', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.itemSelected = true;
       component.searchState.searchInputText = "hello";
@@ -1567,7 +1571,7 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onMerge', () => {
     it('should display the merge dialog popup while click on merge', () => {
-      const spy = spyOn(component.mergeModal, 'show');
+      const spy = jest.spyOn(component.mergeModal, 'show');
       component.onMerge();
       expect(spy).toHaveBeenCalled();
     });
@@ -1575,8 +1579,8 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onMergeConfirm', () => {
     it('should hide modal and reload items when merge is confirmed', () => {
-      const spy = spyOn(component.mergeModal, 'hide');
-      const reloadItemsSpy = spyOn(component, 'reloadItems');
+      const spy = jest.spyOn(component.mergeModal, 'hide');
+      const reloadItemsSpy = jest.spyOn(component, 'reloadItems');
       component.onMergeConfirm();
       expect(spy).toHaveBeenCalled();
       expect(reloadItemsSpy).toHaveBeenCalled();
@@ -1586,7 +1590,7 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onMergeCancel', () => {
     it('should close the merge dialog popup while clicking on Cancel button', () => {
-      const spy = spyOn(component.mergeModal, 'hide');
+      const spy = jest.spyOn(component.mergeModal, 'hide');
       component.onMergeCancel();
       expect(spy).toHaveBeenCalled();
     });
@@ -1594,7 +1598,7 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onKeyUpCostLibraryItemsImport', () => {
     it('should close the cost library import dialog popup while clicking on escape', () => {
-      const spy = spyOn(component.costLibraryItemsImportModal, 'hide');
+      const spy = jest.spyOn(component.costLibraryItemsImportModal, 'hide');
       component.onKeyUpCostLibraryItemsImport({ key: 'Escape' } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
     });
@@ -1612,23 +1616,23 @@ describe(CostLibraryComponent.name, () => {
       let assembliesFacade = TestBed.inject(AssembliesFacade);
       component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, translocoService, null, null);
 
-      const spy = spyOn(component, 'reloadItems');
+      const spy = jest.spyOn(component, 'reloadItems');
       libraryDto.items = [];
       libraryDto.items.push(itemDto);
 
       const assembly = new AssemblyDto();
       assembly.id = '1';
 
-      const spy1 = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+      const spy1 = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(
         of(libraryDto) as any
       );
 
-      spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(
         of(systemCostTypes) as any
       );
-      spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([assembly]) as any);
-      spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
-      spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
+      jest.spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').mockReturnValue(of([assembly]) as any);
+      jest.spyOn(component.unitRepository, 'getUnits').mockReturnValue(of([]) as any);
+      jest.spyOn(component.formulaRepository, 'getFormulas').mockReturnValue(of([]) as any);
 
       expect(component.assembliesContainerComponent).toBeDefined();
       component.itemsImportOk();
@@ -1638,8 +1642,9 @@ describe(CostLibraryComponent.name, () => {
 
   describe('showCostLibraryItemsImportModal', () => {
     it('should show import modal and load import fields when import button is clicked', () => {
-      const spy = spyOn(component.costLibraryItemsImportModal, 'show');
-      const loadImportFieldsSpy = spyOn(component, 'loadImportFields');
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component.costLibraryItemsImportModal, 'show').mockImplementation(() => {});
+      const loadImportFieldsSpy = jest.spyOn(component, 'loadImportFields').mockImplementation(() => {});
       component.showCostLibraryItemsImportModal();
       expect(spy).toHaveBeenCalled();
       expect(loadImportFieldsSpy).toHaveBeenCalled();
@@ -1761,11 +1766,11 @@ describe(CostLibraryComponent.name, () => {
       expect(result.length).toBe(2);
 
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.chipRenamed, 'emit');
+      const spy = jest.spyOn(service.chipRenamed, 'emit');
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       component.costCenterInput.value = 'New cost center';
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(costCenterService, 'add').mockReturnValue(of(libraryDto) as any);
       component.addCostCenter();
       expect(svc).toHaveBeenCalled();
 
@@ -1790,7 +1795,7 @@ describe(CostLibraryComponent.name, () => {
       costCenters[0].name = 'b';
 
       const CLservice = TestBed.inject(CostLibraryService);
-      spyOn(CLservice, 'getById').and.returnValue(throwError('error'));
+      jest.spyOn(CLservice, 'getById').mockReturnValue(throwError('error'));
 
       item = new ItemVM();
       item.code = 'code';
@@ -1856,11 +1861,11 @@ describe(CostLibraryComponent.name, () => {
     it('should update assembly state when assembly events are triggered', () => {
       let assemblyNameError = false;
       component.assemblyNameError(assemblyNameError);
-      expect(component.assemblyNameHasError).toBeFalse();
+      expect(component.assemblyNameHasError).toBe(false);
 
       assemblyNameError = true;
       component.assemblyNameError(assemblyNameError);
-      expect(component.assemblyNameHasError).toBeTrue();
+      expect(component.assemblyNameHasError).toBe(true);
 
       let assembly = new Assembly();
       assembly.id = '1';

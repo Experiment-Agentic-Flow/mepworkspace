@@ -73,9 +73,9 @@ describe('EditSpacerComponent', () => {
       component.spacer.totalsPageItem.name = 'old name';
       component.spacerNameLogic = new TextInputLogic();
       component.spacerNameLogic.value = 'Spacer 1';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         fieldName: 'name',
         newValue: 'Spacer 1'
       }));
@@ -86,7 +86,7 @@ describe('EditSpacerComponent', () => {
       component.spacerNameLogic = new TextInputLogic();
       component.spacerNameLogic.value = 'test';
       component.spacerNameLogic.errorCode = 'error';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
       expect(spy).not.toHaveBeenCalled();
     });

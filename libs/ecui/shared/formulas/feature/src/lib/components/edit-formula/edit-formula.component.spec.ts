@@ -199,7 +199,7 @@ describe('EditFormulaComponent', () => {
       expect(component.formula.variables.length).toBe(0);
       component.addNewVariable();
       expect(component.formula.variables.length).toBe(1);
-      expect(component.showEditVariablePanel).toBeTrue();
+      expect(component.showEditVariablePanel).toBe(true);
       expect(component.selectedVariable).toBeTruthy();
 
       component.addNewVariable();
@@ -208,7 +208,7 @@ describe('EditFormulaComponent', () => {
       // select variable1 by row click
       component.onVariableRowClick({row: component.formula.variables[0]});
       expect(component.formula.variables[0] === component.selectedVariable).toBeTruthy();
-      expect(component.showEditVariablePanel).toBeTrue();
+      expect(component.showEditVariablePanel).toBe(true);
 
       // change variable1 name
       let event = { fieldName: 'name', oldValue: "", newValue: 'test' };
@@ -257,7 +257,7 @@ describe('EditFormulaComponent', () => {
       variable.initialValue = 3;
 
       component.formula.variables = [variable];
-      const modalSpy = jasmine.createSpyObj('BsConfirmModalComponent', ['init', 'show']);
+      const modalSpy = { init: jest.fn(), show: jest.fn() } as unknown as BsConfirmModalComponent;
       component.formulaVariableDeleteConfirmModal = modalSpy;
 
       component.deleteVariable(variable);
@@ -273,7 +273,7 @@ describe('EditFormulaComponent', () => {
       variable.name = "test";
 
       component.formula.variables = [variable];
-      component.formulaVariableDeleteConfirmModal = jasmine.createSpyObj('BsConfirmModalComponent', ['init', 'show']);
+      component.formulaVariableDeleteConfirmModal = { init: jest.fn(), show: jest.fn() } as unknown as BsConfirmModalComponent;
 
       component.deleteVariable(variable);
 
@@ -292,7 +292,7 @@ describe('EditFormulaComponent', () => {
 
       component.onVariableCheckbox();
 
-      expect(component.showVariables).toBeFalse();
+      expect(component.showVariables).toBe(false);
       expect(component.showEditVariablePanel).toBeFalsy();
       expect(component.selectedVariable).toBeUndefined();
     });
@@ -349,14 +349,14 @@ describe('EditFormulaComponent', () => {
     it('should clear error when name is valid', () => {
       component.nameLogic.value = 'Test';
       const result = component.validateNameKey();
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
       expect(component.nameLogic.hasError).toBeFalsy();
     });
 
     it('should set error and return false when name exceeds maximum length', () => {
       component.nameLogic.value = 'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
       const result = component.validateNameKey();
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(component.nameLogic.hasError).toBeTruthy();
     });
   });
@@ -391,7 +391,7 @@ describe('EditFormulaComponent', () => {
       changes.formulaDefinition = "2 + 2";
       component.formula.id = '2';
       component.formula.formulaDefinition = "2 + 2";
-      const saveSpy = spyOn(component, 'saveFormula').and.callThrough();
+      const saveSpy = jest.spyOn(component, 'saveFormula');
       component.onFormulaDefinitionChanged(changes);
       expect(saveSpy).toHaveBeenCalled();
     });

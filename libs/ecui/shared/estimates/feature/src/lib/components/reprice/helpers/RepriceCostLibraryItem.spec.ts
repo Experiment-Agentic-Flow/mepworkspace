@@ -68,8 +68,8 @@ describe('RepriceCostLibraryItem', () => {
 
   beforeEach(() => {
     translation = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translation, 'translate');
-    translationSpy.and.returnValue("");
+    const translationSpy = jest.spyOn(translation, 'translate');
+    translationSpy.mockReturnValue("");
   });
 
   function addCostTypesToEstimate(estimate: Estimate, costTypes: CostTypeDto[]) {
@@ -128,7 +128,7 @@ describe('RepriceCostLibraryItem', () => {
         
     it('should set deletedItemColumnHeadersLogic costLibrary to deleted library message when libraryId is set but not found in costLibraries', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
   
       const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
@@ -154,7 +154,7 @@ describe('RepriceCostLibraryItem', () => {
 
     it('should set deletedItemColumnHeadersLogic costLibrary to no cost library message when estimateItem has no libraryId', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
   
       const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
@@ -222,7 +222,7 @@ describe('RepriceCostLibraryItem', () => {
     ];    
     const clItemSvc = TestBed.inject(CostLibraryItemService);
 
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
     const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
     subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translation);
     adapter.confirmClicked(new selectionInfo());
@@ -319,7 +319,7 @@ describe('RepriceCostLibraryItem', () => {
         'costItemsByCode.Labor.rate',
         'takeoffunit',
       ];
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
 
       let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
@@ -346,7 +346,7 @@ describe('RepriceCostLibraryItem', () => {
       const costLibraryItemsForWbs = cloneDeep(results);
       costLibraryItemsForWbs[0].workBreakDownIds[wbsType.code] = wbsItem2.id;
 
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
+      const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(costLibraryItemsForWbs) as any);
 
       let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
@@ -381,7 +381,7 @@ describe('RepriceCostLibraryItem', () => {
       const costLibraryItemsForWbs = cloneDeep(results);
       costLibraryItemsForWbs[0].workBreakDownIds = {};
 
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
+      const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(costLibraryItemsForWbs) as any);
 
       let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
@@ -416,7 +416,7 @@ describe('RepriceCostLibraryItem', () => {
       const costLibraryItemsForWbs = cloneDeep(results);
       costLibraryItemsForWbs[0].workBreakDownIds[wbsType.code] = wbsItem.id;
 
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
+      const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(costLibraryItemsForWbs) as any);
 
       let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
@@ -473,7 +473,7 @@ describe('RepriceCostLibraryItem', () => {
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];    
     const clItemSvc = TestBed.inject(CostLibraryItemService);
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
     let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
     let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
     
@@ -531,7 +531,7 @@ describe('RepriceCostLibraryItem', () => {
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    const getItemByIds = jest.spyOn(clItemSvc, 'getItemsByIds').mockReturnValue(of(results) as any);
     let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
     let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
@@ -552,7 +552,7 @@ describe('RepriceCostLibraryItem', () => {
     const estimate = new Estimate('estid', 'estname');    
     const estimateItem = new EstimateItem(estimate, '1');
     estimateItems.push(estimateItem);
-    const spy = spyOn(subject.estimateItemIndexSubject,"next");
+    const spy = jest.spyOn(subject.estimateItemIndexSubject,"next");
     subject.getNextEstimateItem();
     expect(spy).toHaveBeenCalled();
     expect(subject.estimateItemIndex).toEqual(1);

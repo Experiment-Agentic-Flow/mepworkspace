@@ -84,50 +84,50 @@ describe('TotalsPageRowItem', () => {
     it('should return true for isNetCosts and false for others when type is NetCosts', () => {
       subject.type = TotalsPageRowItemType.NetCosts;
 
-      expect(subject.isNetCosts).toBeTrue();
-      expect(subject.isGrandTotal).toBeFalse();
-      expect(subject.isMarkup).toBeFalse();
-      expect(subject.isSubtotal).toBeFalse();
-      expect(subject.isSpacer).toBeFalse();
-      expect(subject.isCostTypeTotal).toBeFalse();
+      expect(subject.isNetCosts).toBe(true);
+      expect(subject.isGrandTotal).toBe(false);
+      expect(subject.isMarkup).toBe(false);
+      expect(subject.isSubtotal).toBe(false);
+      expect(subject.isSpacer).toBe(false);
+      expect(subject.isCostTypeTotal).toBe(false);
     });
 
     it('should return true for isGrandTotal and false for others when type is GrandTotal', () => {
       subject.type = TotalsPageRowItemType.GrandTotal;
 
-      expect(subject.isGrandTotal).toBeTrue();
-      expect(subject.isNetCosts).toBeFalse();
-      expect(subject.isMarkup).toBeFalse();
+      expect(subject.isGrandTotal).toBe(true);
+      expect(subject.isNetCosts).toBe(false);
+      expect(subject.isMarkup).toBe(false);
     });
 
     it('should return true for isMarkup and false for others when type is Markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.isMarkup).toBeTrue();
-      expect(subject.isNetCosts).toBeFalse();
-      expect(subject.isSubtotal).toBeFalse();
-      expect(subject.isSpacer).toBeFalse();
+      expect(subject.isMarkup).toBe(true);
+      expect(subject.isNetCosts).toBe(false);
+      expect(subject.isSubtotal).toBe(false);
+      expect(subject.isSpacer).toBe(false);
     });
 
     it('should return true for isSubtotal when type is Subtotal', () => {
       subject.type = TotalsPageRowItemType.Subtotal;
 
-      expect(subject.isSubtotal).toBeTrue();
-      expect(subject.isMarkup).toBeFalse();
+      expect(subject.isSubtotal).toBe(true);
+      expect(subject.isMarkup).toBe(false);
     });
 
     it('should return true for isSpacer when type is Spacer', () => {
       subject.type = TotalsPageRowItemType.Spacer;
 
-      expect(subject.isSpacer).toBeTrue();
-      expect(subject.isMarkup).toBeFalse();
+      expect(subject.isSpacer).toBe(true);
+      expect(subject.isMarkup).toBe(false);
     });
 
     it('should return true for isCostTypeTotal when type is CostType', () => {
       subject.type = TotalsPageRowItemType.CostType;
 
-      expect(subject.isCostTypeTotal).toBeTrue();
-      expect(subject.isMarkup).toBeFalse();
+      expect(subject.isCostTypeTotal).toBe(true);
+      expect(subject.isMarkup).toBe(false);
     });
   });
 
@@ -142,34 +142,34 @@ describe('TotalsPageRowItem', () => {
     it('should return true for isPercentMarkup and false for others when calcType is Percent', () => {
       subject.calcType = MarkupCalcType.Percent;
 
-      expect(subject.isPercentMarkup).toBeTrue();
-      expect(subject.isPerHourMarkup).toBeFalse();
-      expect(subject.isMarginPercentMarkup).toBeFalse();
+      expect(subject.isPercentMarkup).toBe(true);
+      expect(subject.isPerHourMarkup).toBe(false);
+      expect(subject.isMarginPercentMarkup).toBe(false);
     });
 
     it('should return true for isPerHourMarkup and false for others when calcType is PerHour', () => {
       subject.calcType = MarkupCalcType.PerHour;
 
-      expect(subject.isPerHourMarkup).toBeTrue();
-      expect(subject.isPercentMarkup).toBeFalse();
-      expect(subject.isMarginPercentMarkup).toBeFalse();
+      expect(subject.isPerHourMarkup).toBe(true);
+      expect(subject.isPercentMarkup).toBe(false);
+      expect(subject.isMarginPercentMarkup).toBe(false);
     });
 
     it('should return true for isMarginPercentMarkup and false for others when calcType is MarginPercent', () => {
       subject.calcType = MarkupCalcType.MarginPercent;
 
-      expect(subject.isMarginPercentMarkup).toBeTrue();
-      expect(subject.isPercentMarkup).toBeFalse();
-      expect(subject.isPerHourMarkup).toBeFalse();
+      expect(subject.isMarginPercentMarkup).toBe(true);
+      expect(subject.isPercentMarkup).toBe(false);
+      expect(subject.isPerHourMarkup).toBe(false);
     });
 
     it('should return false for all markup type getters when type is not Markup', () => {
       subject.type = TotalsPageRowItemType.Subtotal;
       subject.calcType = MarkupCalcType.Percent;
 
-      expect(subject.isPercentMarkup).toBeFalse();
-      expect(subject.isPerHourMarkup).toBeFalse();
-      expect(subject.isMarginPercentMarkup).toBeFalse();
+      expect(subject.isPercentMarkup).toBe(false);
+      expect(subject.isPerHourMarkup).toBe(false);
+      expect(subject.isMarginPercentMarkup).toBe(false);
     });
   });
 
@@ -321,37 +321,37 @@ describe('TotalsPageRowItem', () => {
     it('should return true when type is Markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should return true when type is Spacer', () => {
       subject.type = TotalsPageRowItemType.Spacer;
 
-      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should return true when type is Subtotal', () => {
       subject.type = TotalsPageRowItemType.Subtotal;
 
-      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should return false when type is NetCosts', () => {
       subject.type = TotalsPageRowItemType.NetCosts;
 
-      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should return false when type is GrandTotal', () => {
       subject.type = TotalsPageRowItemType.GrandTotal;
 
-      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should return false when type is CostType', () => {
       subject.type = TotalsPageRowItemType.CostType;
 
-      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
   });
 
@@ -366,90 +366,90 @@ describe('TotalsPageRowItem', () => {
       subject.type = TotalsPageRowItemType.Markup;
       subject.calcType = MarkupCalcType.Percent;
 
-      expect(subject.fieldChangeAllowed('percent', ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.fieldChangeAllowed('percent', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should allow percent change when type is MarginPercent markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
       subject.calcType = MarkupCalcType.MarginPercent;
 
-      expect(subject.fieldChangeAllowed('percent', ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.fieldChangeAllowed('percent', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should not allow percent change when type is PerHour markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
       subject.calcType = MarkupCalcType.PerHour;
 
-      expect(subject.fieldChangeAllowed('percent', ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.fieldChangeAllowed('percent', ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should allow name change for Markup with non-empty id', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should allow name change for Subtotal with non-empty id', () => {
       subject.type = TotalsPageRowItemType.Subtotal;
 
-      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should allow name change for Spacer with non-empty id', () => {
       subject.type = TotalsPageRowItemType.Spacer;
 
-      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should not allow name change when id is empty', () => {
       const emptyIdSubject = new TotalsPageRowItem('eid', '');
       emptyIdSubject.type = TotalsPageRowItemType.Markup;
 
-      expect(emptyIdSubject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBeFalse();
+      expect(emptyIdSubject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should not allow name change for NetCosts', () => {
       subject.type = TotalsPageRowItemType.NetCosts;
 
-      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.fieldChangeAllowed('name', ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should allow tag change when type is Markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.fieldChangeAllowed('tag', ChangeMethod.CellEdit)).toBeTrue();
+      expect(subject.fieldChangeAllowed('tag', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should not allow tag change when type is Subtotal', () => {
       subject.type = TotalsPageRowItemType.Subtotal;
 
-      expect(subject.fieldChangeAllowed('tag', ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.fieldChangeAllowed('tag', ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should return false for unknown field name', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.fieldChangeAllowed('unknownField', ChangeMethod.CellEdit)).toBeFalse();
+      expect(subject.fieldChangeAllowed('unknownField', ChangeMethod.CellEdit)).toBe(false);
     });
   });
 
   describe('static fieldChangeAllowed', () => {
     it('should return true when entity is undefined', () => {
-      expect(TotalsPageRowItem.fieldChangeAllowed(undefined, 'name', ChangeMethod.CellEdit)).toBeTrue();
+      expect(TotalsPageRowItem.fieldChangeAllowed(undefined, 'name', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should allow name change when entity is a Markup TotalsPageRowItem with non-empty id', () => {
       const subject = new TotalsPageRowItem('eid', 'id');
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(TotalsPageRowItem.fieldChangeAllowed(subject, 'name', ChangeMethod.CellEdit)).toBeTrue();
+      expect(TotalsPageRowItem.fieldChangeAllowed(subject, 'name', ChangeMethod.CellEdit)).toBe(true);
     });
 
     it('should deny tag change when entity is a Subtotal TotalsPageRowItem', () => {
       const subject = new TotalsPageRowItem('eid', 'id');
       subject.type = TotalsPageRowItemType.Subtotal;
 
-      expect(TotalsPageRowItem.fieldChangeAllowed(subject, 'tag', ChangeMethod.CellEdit)).toBeFalse();
+      expect(TotalsPageRowItem.fieldChangeAllowed(subject, 'tag', ChangeMethod.CellEdit)).toBe(false);
     });
   });
 
@@ -463,45 +463,45 @@ describe('TotalsPageRowItem', () => {
     it('should allow name copy for Subtotal but not other fields', () => {
       subject.type = TotalsPageRowItemType.Subtotal;
 
-      expect(subject.canCopyCell('name')).toBeTrue();
-      expect(subject.canCopyCell('tag')).toBeFalse();
-      expect(subject.canCopyCell('percent')).toBeFalse();
+      expect(subject.canCopyCell('name')).toBe(true);
+      expect(subject.canCopyCell('tag')).toBe(false);
+      expect(subject.canCopyCell('percent')).toBe(false);
     });
 
     it('should allow name copy for Spacer but not other fields', () => {
       subject.type = TotalsPageRowItemType.Spacer;
 
-      expect(subject.canCopyCell('name')).toBeTrue();
-      expect(subject.canCopyCell('tag')).toBeFalse();
+      expect(subject.canCopyCell('name')).toBe(true);
+      expect(subject.canCopyCell('tag')).toBe(false);
     });
 
     it('should not allow any copy for NetCosts', () => {
       subject.type = TotalsPageRowItemType.NetCosts;
 
-      expect(subject.canCopyCell('name')).toBeFalse();
-      expect(subject.canCopyCell('tag')).toBeFalse();
-      expect(subject.canCopyCell('percent')).toBeFalse();
+      expect(subject.canCopyCell('name')).toBe(false);
+      expect(subject.canCopyCell('tag')).toBe(false);
+      expect(subject.canCopyCell('percent')).toBe(false);
     });
 
     it('should not allow any copy for GrandTotal', () => {
       subject.type = TotalsPageRowItemType.GrandTotal;
 
-      expect(subject.canCopyCell('name')).toBeFalse();
-      expect(subject.canCopyCell('percent')).toBeFalse();
+      expect(subject.canCopyCell('name')).toBe(false);
+      expect(subject.canCopyCell('percent')).toBe(false);
     });
 
     it('should allow name, tag, and percent copy for Markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.canCopyCell('name')).toBeTrue();
-      expect(subject.canCopyCell('tag')).toBeTrue();
-      expect(subject.canCopyCell('percent')).toBeTrue();
+      expect(subject.canCopyCell('name')).toBe(true);
+      expect(subject.canCopyCell('tag')).toBe(true);
+      expect(subject.canCopyCell('percent')).toBe(true);
     });
 
     it('should not allow copy for unknown fields in Markup', () => {
       subject.type = TotalsPageRowItemType.Markup;
 
-      expect(subject.canCopyCell('value')).toBeFalse();
+      expect(subject.canCopyCell('value')).toBe(false);
     });
   });
 
@@ -633,7 +633,7 @@ describe('TotalsPageRowItem', () => {
 
       const markupRow = result.find(r => r.type === TotalsPageRowItemType.Markup && r.id === 'markup-1');
       expect(markupRow).toBeDefined();
-      expect(markupRow.isPercentMarkup).toBeTrue();
+      expect(markupRow.isPercentMarkup).toBe(true);
       expect(markupRow.percent).toBe(10);
       expect(markupRow.value).toBe(10);
       expect(markupRow.tag).toBe('markup-tag');
@@ -669,7 +669,7 @@ describe('TotalsPageRowItem', () => {
         const result = TotalsPageRowItemGroupRow.factory(true, estimate, undefined);
 
         expect(result).toBeDefined();
-        expect(result instanceof TotalsPageRowItemGroupRow).toBeTrue();
+        expect(result instanceof TotalsPageRowItemGroupRow).toBe(true);
       });
 
       it('should create instance with id starting with @ when factory is called', () => {
@@ -678,7 +678,7 @@ describe('TotalsPageRowItem', () => {
 
         const result = TotalsPageRowItemGroupRow.factory(false, estimate, undefined) as TotalsPageRowItemGroupRow;
 
-        expect(result.id.startsWith('@')).toBeTrue();
+        expect(result.id.startsWith('@')).toBe(true);
       });
     });
   });

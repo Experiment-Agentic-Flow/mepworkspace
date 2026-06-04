@@ -97,11 +97,11 @@ describe('EstimateWbsItemsChange', () => {
       subject.estimateDataAccess = undefined;
 
       const resultUndefined = subject.deleteWbsItemFromEstimate(undefined, '123');
-      expect(resultUndefined).toBeTrue();
+      expect(resultUndefined).toBe(true);
       expect(localEstimate.wbsItems.length).toBe(1);
 
       const resultNotFound = subject.deleteWbsItemFromEstimate(localEstimate, '12345678');
-      expect(resultNotFound).toBeTrue();
+      expect(resultNotFound).toBe(true);
       expect(localEstimate.wbsItems.length).toBe(1);
     });
 
@@ -122,14 +122,14 @@ describe('EstimateWbsItemsChange', () => {
       estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
       expect(estimateItem.wbsItemsByCode[wbsItem.wbsType.code]).toBe(wbsItem);
 
-      spyOn(estimateDataAccess, 'batchUpdateBegin');
-      spyOn(estimateDataAccess, 'batchUpdateEnd');
-      spyOn(estimateDataAccess, 'updateItem');
+      jest.spyOn(estimateDataAccess, 'batchUpdateBegin');
+      jest.spyOn(estimateDataAccess, 'batchUpdateEnd');
+      jest.spyOn(estimateDataAccess, 'updateItem');
       subject.estimateDataAccess = estimateDataAccess;
 
       const result = subject.deleteWbsItemFromEstimate(localEstimate, '567');
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
       expect(localEstimate.wbsItems.length).toBe(0);
       expect(wbsHierarchy.wbsTypes.last().wbsItems.length).toBe(0);
       expect(estimateDataAccess.batchUpdateBegin).toHaveBeenCalledTimes(1);
