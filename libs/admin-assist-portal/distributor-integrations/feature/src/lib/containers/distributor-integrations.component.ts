@@ -14,6 +14,10 @@ import { formatDate } from '@angular/common';
 })
 export class DistributorIntegrationsComponent implements OnInit {
   isLoading = false;
+  totalOfIntegrations = 0;
+  totalOfActiveIntegrations = 0;
+  totalOfInactiveIntegrations = 0;
+  selectedStatus: string = 'active';
   integrations: Array<Integration> = [];
 
   constructor(
@@ -27,6 +31,13 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.stateService.showSpinner$.subscribe((showSpinner) => {
       this.isLoading = !showSpinner;
     });
+  }
+  
+  onSelectionChange(event: any) {
+    const selectedButtons = event.detail.selectedButtons;
+    const buttonTexts = selectedButtons.map((btn) => btn.textContent.trim().split(':')[0].toLowerCase());
+    
+    this.selectedStatus = buttonTexts[0];
   }
 
   onExportClick() {
