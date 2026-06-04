@@ -10,7 +10,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { filter, map, pairwise, skipWhile, take, timeout } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
@@ -92,6 +92,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
+     toObservable(this.bulkEditFacade.batchApplyingSignal).pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      ).subscribe(() => {
+        this.bulkEditGrid()?.repaint();
+      });
   }
 
   /**
@@ -2061,17 +2068,24 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     const projectId = this.projectId;
     if (!projectId) return;
     
-    const grid = this.bulkEditGrid()?.gridInstance;
-    if (grid?.hasEditData()) {
-      // saveEditData() resolves after onRowUpdating fires (dispatching batchUpdateCables),
-      await grid.saveEditData();
-      if (this.bulkEditFacade.batchUpdatingSignal()) {
-        /* Waits for the batch update to complete (BulkEditActions.batchUpdateCablesSuccess batchUpdating: false in bulkedit.reducer.ts) before proceeding with apply, 
-           to ensure the latest data is available for the apply operation.
-        */
-        await firstValueFrom(this.batchUpdating$.pipe(filter(updating => !updating)));
+    try {
+      const grid = this.bulkEditGrid()?.gridInstance;
+      if (grid?.hasEditData()) {
+        await grid.saveEditData();
+        await firstValueFrom(
+          this.batchUpdating$.pipe(
+            skipWhile(v => !v),
+            filter(v => !v),
+            timeout(15_000),
+            take(1)
+          ),
+          { defaultValue: false }
+        );
       }
-    }
+    } catch (err) {
+    console.error('applyCableChanges: save/sync failed', err);
+    return;
+  }
     const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
 
