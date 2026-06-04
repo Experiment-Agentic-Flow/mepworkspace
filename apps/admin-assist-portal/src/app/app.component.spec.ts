@@ -3,11 +3,12 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { AppComponent } from './app.component';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import jwt_decode from 'jwt-decode';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as env from '../environments/environment';
 
 jest.mock('jwt-decode', () => ({
   __esModule: true,
@@ -18,7 +19,6 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let routerEvents$: Subject<any> = new Subject<any>();
-  let stateService: LoginOrchestrationStateService;
 
   //#region Service Mocks
 
@@ -33,15 +33,6 @@ describe('AppComponent', () => {
     snapshot: { data: {} },
   };
 
-  const stateServiceStub = {
-    isAuthenticated$: of(true),
-    sessionToken$: of({
-      jwt: 'fake.jwt.token',
-    }),
-    myProfileUrl: 'https://trimble.com/profile',
-    logout: jest.fn()
-  };
-
   const spinnerFacadeStub = {
     showSpinner$: of(false),
   };
@@ -49,6 +40,17 @@ describe('AppComponent', () => {
   const toastMessageFacadeStub = {
     toastMessage$: of(undefined),
     resetToastMessageConfig: jest.fn()
+  };
+
+  const authApiStub = {
+    isAuthenticated$: of(true),
+    sessionToken$: of({
+      jwt: 'fake.jwt.token',
+    }),
+  };
+
+  const mepAuthenticateFacadeStub = {
+    logout: jest.fn(),
   };
 
   //#endregion
@@ -61,14 +63,13 @@ describe('AppComponent', () => {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: SpinnerFacade, useValue: spinnerFacadeStub },
         { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
-        { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeStub },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
-    stateService = TestBed.inject(LoginOrchestrationStateService) as any;
     fixture.detectChanges();
   });
 
@@ -167,7 +168,7 @@ describe('AppComponent', () => {
 
     component.onMyTrimbleClick();
 
-    expect(openSpy).toHaveBeenCalledWith(stateService.myProfileUrl, '_blank');
+    expect(openSpy).toHaveBeenCalledWith(env.environment.myProfileUrl, '_blank');
   });
 
    it('should call logout and remove localStorage item on signOut', () => {
@@ -175,7 +176,7 @@ describe('AppComponent', () => {
 
     component.onSignOutClick();
 
-    expect(stateService.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
+    expect(mepAuthenticateFacadeStub.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
     expect(removeSpy).toHaveBeenCalledWith('isInternalUser');
   });
 

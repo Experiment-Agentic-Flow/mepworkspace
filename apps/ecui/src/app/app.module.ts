@@ -54,7 +54,6 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -158,7 +157,6 @@ import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-e
 import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
 import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -239,8 +237,6 @@ const env = browserWindow['__environment'] || {};
     { provide: EcuiSharedEstimatesStateServiceInterface, useExisting: EcuiSharedEstimatesStateService },
     { provide: EcuiUiCommonStateServiceInterface, useExisting: EcuiUiCommonStateService },
     { provide: EcuiUtilsCommonStateServiceInterface, useExisting: EcuiUtilsCommonStateService },
-
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: EcuiGraphicalTakeoffStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },

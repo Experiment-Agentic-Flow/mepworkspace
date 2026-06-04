@@ -13,7 +13,6 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -73,7 +72,6 @@ import { projectsConfig } from './app/module-configs/projects.config';
 import { userSettingsConfig } from './app/module-configs/user-settings.config';
 import { HvacSettingsStateService } from './app/module-services/hvac-settings-state.service';
 import { HvacStandardsFeatureStateService } from './app/module-services/hvac-standards-feature-state.service';
-import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { ProjectsStateService } from './app/module-services/project-state.service';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
@@ -163,7 +161,6 @@ bootstrapApplication(AppComponent, {
       provide: ProjectsConfig,
       useValue: projectsConfig,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,

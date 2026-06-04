@@ -65,12 +65,10 @@ import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fa
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 import { API_SERVICE_BASE_URI } from './tokens';
 import {
@@ -128,7 +126,6 @@ import {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
 
     { provide: ProjectsConfig, useValue: projectsConfig },
 

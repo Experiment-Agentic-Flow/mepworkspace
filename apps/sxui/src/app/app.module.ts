@@ -30,7 +30,6 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -91,7 +90,6 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
@@ -161,7 +159,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
       provide: JobContentsConfig,
       useValue: jobContentsConfig,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
       useExisting: OrdersDataAccessStateService,

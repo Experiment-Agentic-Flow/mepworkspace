@@ -25,7 +25,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { environment } from './environments/environment';
 import { CommonModule } from '@angular/common';
-import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 
 
 
@@ -56,7 +55,6 @@ bootstrapApplication(AppComponent, {
     SharedMepChatBotFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepSliderPanelModule,
-    LoginOrchestrationStateService
   ),
     {
       provide: ENVIRONMENT_TYPE,
