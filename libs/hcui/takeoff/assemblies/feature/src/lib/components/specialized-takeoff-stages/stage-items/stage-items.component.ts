@@ -92,7 +92,6 @@ export class StageItemsComponent {
 
   onBackClicked() {
     this.measureForm.reset();
-    this.numberOfRunsControl.setValue(this.defaultRunsToFill());
     this.assemblyFacade.specializedStageItemDeselected();
   }
 
@@ -163,6 +162,13 @@ export class StageItemsComponent {
     this.assemblyFacade.assemblyLength$.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe((length) => {
       this.measureForm.controls.length.setValue(length, { emitEvent: false });
     });
+
+    toObservable(this.assemblyFacade.selectedStageHeader)
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((header) => {
+        const persistedRuns = header?.runsToFill ?? this.defaultRunsToFill();
+        this.numberOfRunsControl.setValue(persistedRuns, { emitEvent: false });
+      });
   }
 
   private resetOnStageItemChange() {
@@ -174,7 +180,8 @@ export class StageItemsComponent {
       )
       .subscribe(() => {
         this.measureForm.reset(undefined, { emitEvent: false });
-        this.numberOfRunsControl.setValue(this.defaultRunsToFill(), { emitEvent: false });
+        const persistedRuns = this.assemblyFacade.selectedStageHeader()?.runsToFill ?? this.defaultRunsToFill();
+        this.numberOfRunsControl.setValue(persistedRuns, { emitEvent: false });
       });
   }
 
