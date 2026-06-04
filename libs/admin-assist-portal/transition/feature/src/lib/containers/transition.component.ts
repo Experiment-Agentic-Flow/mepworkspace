@@ -56,7 +56,7 @@ export class TransitionComponent {
           const { code } = queryParams;
 
           switch(true) {
-            case code === undefined && (prevUrl !== undefined || isAutomation === 'true'):
+            case code === undefined && prevUrl !== undefined:
               const tpaasUrl = isAutomation
                 ? this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
                 : this.mepCredentialService.tpaasUrl;
