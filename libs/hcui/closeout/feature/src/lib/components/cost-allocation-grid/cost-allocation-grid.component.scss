@@ -95,6 +95,7 @@ mep-grid {
   #noDataInfographic {
     left: 40%;
     top: 45%;
+    cursor: default;
 
     .infographic-content {
       padding: $spacing-04;
@@ -107,6 +108,10 @@ mep-grid {
 
     .infographic-message {
       text-align: center;
+
+      .link {
+        cursor: pointer;
+      }
     }
   }
 }
