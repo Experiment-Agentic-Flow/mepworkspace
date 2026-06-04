@@ -145,12 +145,19 @@ describe('PartSearchGetToPostInterceptor', () => {
       req.flush({ data: [], pagination: { totalItems: 0 } });
     });
 
-    it('should include grouping with the outermost DX field and PART_AGGREGATIONS', (done) => {
+    it('should include multi-level grouping with the outer DX field plus remaining BOM identity fields', (done) => {
       const group = JSON.stringify([{ selector: 'domain' }]);
       http.get(SEARCH_URL, { params: { group } }).subscribe(() => done());
       const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
       expect(req.request.body.grouping).toEqual({
-        groupBy: [{ field: 'domain' }],
+        groupBy: [
+          { field: 'domain' },
+          { field: 'productname' },
+          { field: 'category' },
+          { field: 'familyname' },
+          { field: 'parttype' },
+          { field: 'size' },
+        ],
         aggregations: [
           { function: 'count', alias: 'partId_count' },
           { function: 'sum', field: 'length', alias: 'length_sum' },
@@ -158,6 +165,40 @@ describe('PartSearchGetToPostInterceptor', () => {
         ],
         includeItems: false,
       });
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should override pagination to pageSize 500 for DX grouped requests', (done) => {
+      const group = JSON.stringify([{ selector: 'domain' }]);
+      http.get(SEARCH_URL, { params: { group, skip: '20', take: '10' } }).subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      expect(req.request.body.pagination).toEqual({ pageIndex: 0, pageSize: 500 });
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should map camelCase productName selector to lowercase productname Corsa field', (done) => {
+      const group = JSON.stringify([{ selector: 'productName' }]);
+      http.get(SEARCH_URL, { params: { group } }).subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      expect(req.request.body.grouping.groupBy[0]).toEqual({ field: 'productname' });
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should map camelCase partType selector to lowercase parttype Corsa field', (done) => {
+      const group = JSON.stringify([{ selector: 'partType' }]);
+      http.get(SEARCH_URL, { params: { group } }).subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      expect(req.request.body.grouping.groupBy[0]).toEqual({ field: 'parttype' });
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should exclude the outer Corsa field from BOM sub-group levels to prevent duplicate fields', (done) => {
+      const group = JSON.stringify([{ selector: 'category' }]);
+      http.get(SEARCH_URL, { params: { group } }).subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      const groupByFields = req.request.body.grouping.groupBy.map((g: { field: string }) => g.field);
+      // 'category' must appear exactly once — as the outer field, not duplicated in sub-levels
+      expect(groupByFields.filter((f: string) => f === 'category')).toHaveLength(1);
       req.flush({ data: [], pagination: { totalItems: 0 } });
     });
   });
@@ -197,8 +238,15 @@ describe('PartSearchGetToPostInterceptor', () => {
       const group = JSON.stringify([{ selector: 'domain' }]);
       http.get(SEARCH_URL, { params: { bomgrouped: 'true', group } }).subscribe(() => done());
       const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
-      // DX grouping wins — only one field, not the 6 BOM fields
-      expect(req.request.body.grouping.groupBy).toEqual([{ field: 'domain' }]);
+      // DX grouping wins: multi-level groupBy, not the flat 6-field BOM groupBy
+      expect(req.request.body.grouping.groupBy).toEqual([
+        { field: 'domain' },
+        { field: 'productname' },
+        { field: 'category' },
+        { field: 'familyname' },
+        { field: 'parttype' },
+        { field: 'size' },
+      ]);
       req.flush({ data: [], pagination: { totalItems: 0 } });
     });
   });
@@ -363,7 +411,8 @@ describe('PartSearchGetToPostInterceptor', () => {
     it('should transform DX grouped response into DX group format with key, count, items and summary', (done) => {
       const group = JSON.stringify([{ selector: 'domain' }]);
       http.get(SEARCH_URL, { params: { group } }).subscribe((res: any) => {
-        expect(res.data).toEqual([{ key: 'Mechanical', count: 5, items: null, summary: [5, 100, 50] }]);
+        // count reflects number of leaf sub-groups (BOM line items), not raw itemCount
+        expect(res.data).toEqual([{ key: 'Mechanical', count: 1, items: null, summary: [5, 100, 50] }]);
         expect(res.totalCount).toBe(1);
         done();
       });
@@ -371,7 +420,14 @@ describe('PartSearchGetToPostInterceptor', () => {
       req.flush({
         data: [
           {
-            groupKey: [{ field: 'domain', value: 'Mechanical' }],
+            groupKey: [
+              { field: 'domain', value: 'Mechanical' },
+              { field: 'productname', value: 'Steel Pipe' },
+              { field: 'category', value: 'Pipe' },
+              { field: 'familyname', value: 'Round' },
+              { field: 'parttype', value: 'Standard' },
+              { field: 'size', value: '2in' },
+            ],
             itemCount: 5,
             aggregations: [
               { alias: 'partId_count', value: 5 },
@@ -392,7 +448,20 @@ describe('PartSearchGetToPostInterceptor', () => {
       });
       const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
       req.flush({
-        data: [{ groupKey: [{ field: 'domain', value: 'Piping' }], itemCount: 2, aggregations: [] }],
+        data: [
+          {
+            groupKey: [
+              { field: 'domain', value: 'Piping' },
+              { field: 'productname', value: 'X' },
+              { field: 'category', value: 'Y' },
+              { field: 'familyname', value: 'Z' },
+              { field: 'parttype', value: 'A' },
+              { field: 'size', value: 'B' },
+            ],
+            itemCount: 2,
+            aggregations: [],
+          },
+        ],
         pagination: { totalItems: 1 },
       });
     });
@@ -462,7 +531,8 @@ describe('PartSearchGetToPostInterceptor', () => {
 
     it('should build a stable composite id for BOM items from all 6 group key fields', (done) => {
       http.get(SEARCH_URL, { params: { bomgrouped: 'true' } }).subscribe((res: any) => {
-        expect(res.data[0].id).toBe(['Steel Pipe', 'Mechanical', 'Pipe', 'Round', 'Standard', '2in'].join('\0'));
+        // JSON.stringify per segment so null and '' produce distinct tokens
+        expect(res.data[0].id).toBe('"Steel Pipe"\0"Mechanical"\0"Pipe"\0"Round"\0"Standard"\0"2in"');
         done();
       });
       const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
@@ -482,6 +552,148 @@ describe('PartSearchGetToPostInterceptor', () => {
           },
         ],
         pagination: { totalItems: 1 },
+      });
+    });
+
+    it('should produce distinct ids for BOM items where one field is null versus empty string', (done) => {
+      http.get(SEARCH_URL, { params: { bomgrouped: 'true' } }).subscribe((res: any) => {
+        const [first, second] = res.data as Array<{ id: string }>;
+        expect(first.id).not.toBe(second.id);
+        done();
+      });
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      req.flush({
+        data: [
+          {
+            groupKey: [
+              { field: 'productname', value: 'X' },
+              { field: 'domain', value: 'Y' },
+              { field: 'category', value: 'Z' },
+              { field: 'familyname', value: 'A' },
+              { field: 'parttype', value: 'B' },
+              { field: 'size', value: null },
+            ],
+            itemCount: 1,
+            aggregations: [],
+          },
+          {
+            groupKey: [
+              { field: 'productname', value: 'X' },
+              { field: 'domain', value: 'Y' },
+              { field: 'category', value: 'Z' },
+              { field: 'familyname', value: 'A' },
+              { field: 'parttype', value: 'B' },
+              { field: 'size', value: '' },
+            ],
+            itemCount: 1,
+            aggregations: [],
+          },
+        ],
+        pagination: { totalItems: 2 },
+      });
+    });
+
+    it('should merge within-page BOM groups with identical 6-field keys by summing itemCount', (done) => {
+      http.get(SEARCH_URL, { params: { bomgrouped: 'true' } }).subscribe((res: any) => {
+        expect(res.data).toHaveLength(1);
+        expect(res.data[0].quantity).toBe(5); // 2 + 3
+        done();
+      });
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      const groupKey = [
+        { field: 'productname', value: 'Steel Pipe' },
+        { field: 'domain', value: 'Mechanical' },
+        { field: 'category', value: 'Pipe' },
+        { field: 'familyname', value: 'Round' },
+        { field: 'parttype', value: 'Standard' },
+        { field: 'size', value: '2in' },
+      ];
+      req.flush({
+        data: [
+          { groupKey, itemCount: 2, aggregations: [] },
+          { groupKey, itemCount: 3, aggregations: [] },
+        ],
+        pagination: { totalItems: 2 },
+      });
+    });
+
+    it('should count leaf sub-groups per outer key as the DX group item count', (done) => {
+      const group = JSON.stringify([{ selector: 'domain' }]);
+      http.get(SEARCH_URL, { params: { group } }).subscribe((res: any) => {
+        expect(res.data).toHaveLength(1);
+        expect(res.data[0].count).toBe(2); // 2 leaf groups = 2 BOM line items
+        done();
+      });
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      req.flush({
+        data: [
+          {
+            groupKey: [
+              { field: 'domain', value: 'Mechanical' },
+              { field: 'productname', value: 'Pipe A' },
+              { field: 'category', value: 'Pipe' },
+              { field: 'familyname', value: 'Round' },
+              { field: 'parttype', value: 'Standard' },
+              { field: 'size', value: '2in' },
+            ],
+            itemCount: 3,
+            aggregations: [],
+          },
+          {
+            groupKey: [
+              { field: 'domain', value: 'Mechanical' },
+              { field: 'productname', value: 'Pipe B' },
+              { field: 'category', value: 'Pipe' },
+              { field: 'familyname', value: 'Square' },
+              { field: 'parttype', value: 'Special' },
+              { field: 'size', value: '4in' },
+            ],
+            itemCount: 5,
+            aggregations: [],
+          },
+        ],
+        pagination: { totalItems: 2 },
+      });
+    });
+
+    it('should slice outer DX group results using the original skip and take', (done) => {
+      const group = JSON.stringify([{ selector: 'domain' }]);
+      // DX requests the second page of outer groups: skip 1, take 1
+      http.get(SEARCH_URL, { params: { group, skip: '1', take: '1' } }).subscribe((res: any) => {
+        expect(res.data).toHaveLength(1);
+        expect(res.data[0].key).toBe('Electrical');
+        expect(res.totalCount).toBe(2); // 2 distinct outer keys total
+        done();
+      });
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      req.flush({
+        data: [
+          {
+            groupKey: [
+              { field: 'domain', value: 'Mechanical' },
+              { field: 'productname', value: 'Pipe' },
+              { field: 'category', value: 'C' },
+              { field: 'familyname', value: 'F' },
+              { field: 'parttype', value: 'T' },
+              { field: 'size', value: 'S' },
+            ],
+            itemCount: 2,
+            aggregations: [],
+          },
+          {
+            groupKey: [
+              { field: 'domain', value: 'Electrical' },
+              { field: 'productname', value: 'Wire' },
+              { field: 'category', value: 'C' },
+              { field: 'familyname', value: 'F' },
+              { field: 'parttype', value: 'T' },
+              { field: 'size', value: 'S' },
+            ],
+            itemCount: 1,
+            aggregations: [],
+          },
+        ],
+        pagination: { totalItems: 2 },
       });
     });
   });
