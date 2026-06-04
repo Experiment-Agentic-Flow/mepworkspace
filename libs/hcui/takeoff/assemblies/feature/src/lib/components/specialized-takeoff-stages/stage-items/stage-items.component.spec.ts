@@ -461,13 +461,8 @@ describe('StageItemsComponent', () => {
   });
 
   describe('resetOnStageHeaderChange', () => {
-    it('should reset form and set runs-to-fill to parallel runs when stage header key changes', () => {
+    it('should reset form and keep runs-to-fill from current Step 2 header when header key changes', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
-  describe('resetOnStageItemChange', () => {
-    it('should reset form and keep runs-to-fill from current Step 2 header when switching to another Step 2 item', () => {
-      const selectedItemSignal = assemblyFacadeMock.selectedStageItem as WritableSignal<
-        SpecializedStageItem | undefined
-      >;
       (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({ runsToFill: 9 });
 
@@ -478,7 +473,7 @@ describe('StageItemsComponent', () => {
       component.measureForm.controls.count.setValue(99, { emitEvent: false });
       component.numberOfRunsControl.setValue(2, { emitEvent: false });
 
-      selectedItemSignal.set({ id: 'new-item', description: 'New' } as SpecializedStageItem);
+      headerKeySignal.set('new-header-key');
       TestBed.tick();
       fixture.detectChanges();
 
@@ -487,9 +482,7 @@ describe('StageItemsComponent', () => {
     });
 
     it('should reset form and fallback to parallel runs when selectedStageHeader has no runsToFill', () => {
-      const selectedItemSignal = assemblyFacadeMock.selectedStageItem as WritableSignal<
-        SpecializedStageItem | undefined
-      >;
+      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
 
