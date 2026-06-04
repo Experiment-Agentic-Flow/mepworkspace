@@ -80,6 +80,8 @@ let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     gridConfig = {
       initializeConfigurations: jest.fn(),
       getDataSourceConfiguration: jest.fn(),
@@ -114,9 +116,6 @@ describe(TakeoffItemGridComponent.name, () => {
       takeoffManagerLoadedSuccess$: new Subject<any>(),
       isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
-      publishTakeoffDataResponse$: new Subject<{
-        isSuccess: boolean;
-      }>(),
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
@@ -136,7 +135,6 @@ describe(TakeoffItemGridComponent.name, () => {
       selectedRows: jest.fn().mockReturnValue([]),
       set3DView: jest.fn(),
       processModelUpdates: jest.fn(),
-      publishTakeoffData: jest.fn(),
       setFieldsToProject: jest.fn(),
       addTakeoffEntry: jest.fn(),
       deleteTakeoffEntries: jest.fn(),
@@ -278,10 +276,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
-  });
-
-  beforeEach(() => {
-    jest.clearAllMocks();
   });
 
   describe('ngOnInit', () => {
@@ -3149,250 +3143,6 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
-  describe('publishTakeoffData', () => {
-    let mockPublishResponse$: Subject<{ isSuccess: boolean }>;
-
-    const mockDxGridInstance = () => {
-      component.itemsGrid = {
-        dxGrid: {
-          instance: {
-            instance: jest.fn().mockReturnValue({
-              beginCustomLoading: jest.fn(),
-              endCustomLoading: jest.fn(),
-            }),
-          },
-        },
-      } as any as MEPGridComponent;
-    };
-
-    beforeEach(() => {
-      const estimate = { id: 'estimate-123' } as Estimate;
-      const dataSource = {
-        reload: jest.fn().mockResolvedValue(undefined),
-        items: jest.fn().mockImplementation(() => []),
-      } as unknown as DataSource;
-
-      estimatesApi.selectedEstimate$ = of(estimate);
-      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
-      gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
-      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
-      mockPublishResponse$ = new Subject<{ isSuccess: boolean }>();
-      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as any) = mockPublishResponse$.asObservable();
-      fixture.detectChanges();
-    });
-
-    it('should call beginCustomLoading when publish button is clicked', async () => {
-      mockDxGridInstance();
-      const beginLoadingSpy = jest.spyOn(component.itemsGrid.dxGrid.instance.instance(), 'beginCustomLoading');
-      component.selectedEstimateId = 'estimate-123';
-      component.activeColumnsList = [
-        { id: 'itemDescription', name: 'Item Description' },
-        { id: 'count', name: 'Count' },
-      ];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      expect(beginLoadingSpy).toHaveBeenCalled();
-    });
-
-    it('should build correct publish request with estimate id and active columns', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-456';
-      component.activeColumnsList = [
-        { id: 'itemDescription', name: 'Item Description' },
-        { id: 'count', name: 'Count' },
-        { id: 'documentName', name: 'Document' }, // Should be filtered out
-        { id: 'origin', name: 'Origin' }, // Should be filtered out
-        { id: 'rowSelector', name: 'Selector' }, // Should be filtered out
-      ];
-      (gridConfig as any).rowSelector = 'rowSelector';
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      expect(quantityTakeoffManagerFacade.publishTakeoffData).toHaveBeenCalledWith({
-        estimateId: 'estimate-456',
-        activeColumns: ['id', 'jobModelId', 'estimateId', 'itemDescription', 'count'],
-      });
-    });
-
-    it('should call endCustomLoading after receiving response', async () => {
-      mockDxGridInstance();
-      const endLoadingSpy = jest.spyOn(component.itemsGrid.dxGrid.instance.instance(), 'endCustomLoading');
-      component.selectedEstimateId = 'estimate-111';
-      component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      expect(endLoadingSpy).toHaveBeenCalled();
-    });
-
-    it('should show success toast when publish is successful', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-222';
-      component.activeColumnsList = [{ id: 'count', name: 'Count' }];
-      (translocoService.translate as jest.Mock).mockReturnValue('Publish successful');
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      expect(toastService.success).toHaveBeenCalledWith('Publish successful');
-      expect(toastService.error).not.toHaveBeenCalled();
-    });
-
-    it('should show error toast when publish fails', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-333';
-      component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
-      (translocoService.translate as jest.Mock).mockReturnValue('Publish failed');
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: false });
-      await publishPromise;
-
-      expect(toastService.error).toHaveBeenCalledWith('Publish failed');
-      expect(toastService.success).not.toHaveBeenCalled();
-    });
-
-    it('should filter out documentName from active columns', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-444';
-      component.activeColumnsList = [
-        { id: 'itemDescription', name: 'Item Description' },
-        { id: 'documentName', name: 'Document Name' },
-        { id: 'count', name: 'Count' },
-      ];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      const request = (quantityTakeoffManagerFacade.publishTakeoffData as jest.Mock).mock.calls[0][0];
-      expect(request.activeColumns).not.toContain('documentName');
-      expect(request.activeColumns).toContain('itemDescription');
-      expect(request.activeColumns).toContain('count');
-    });
-
-    it('should filter out origin from active columns', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-555';
-      component.activeColumnsList = [
-        { id: 'origin', name: 'Origin' },
-        { id: 'itemDescription', name: 'Item Description' },
-      ];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      const request = (quantityTakeoffManagerFacade.publishTakeoffData as jest.Mock).mock.calls[0][0];
-      expect(request.activeColumns).not.toContain('origin');
-      expect(request.activeColumns).toContain('itemDescription');
-    });
-
-    it('should filter out rowSelector from active columns', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-666';
-      component.activeColumnsList = [
-        { id: 'rowSelector', name: 'Row Selector' },
-        { id: 'count', name: 'Count' },
-      ];
-      (gridConfig as any).rowSelector = 'rowSelector';
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      const request = (quantityTakeoffManagerFacade.publishTakeoffData as jest.Mock).mock.calls[0][0];
-      expect(request.activeColumns).not.toContain('rowSelector');
-      expect(request.activeColumns).toContain('count');
-    });
-
-    it('should always include required properties (id, jobModelId, estimateId)', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-777';
-      component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      const request = (quantityTakeoffManagerFacade.publishTakeoffData as jest.Mock).mock.calls[0][0];
-      expect(request.activeColumns).toContain('id');
-      expect(request.activeColumns).toContain('jobModelId');
-      expect(request.activeColumns).toContain('estimateId');
-    });
-
-    it('should handle empty active columns list', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-888';
-      component.activeColumnsList = [];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      const request = (quantityTakeoffManagerFacade.publishTakeoffData as jest.Mock).mock.calls[0][0];
-      expect(request.activeColumns).toEqual(['id', 'jobModelId', 'estimateId']);
-    });
-
-    it('should handle 3D property columns in active columns', async () => {
-      mockDxGridInstance();
-      component.selectedEstimateId = 'estimate-999';
-      component.activeColumnsList = [
-        { id: 'PropertyName,PSetName_modelId', name: '3D Property', modelId: 'modelId' },
-        { id: 'itemDescription', name: 'Item Description' },
-      ];
-
-      const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'publishTakeoffDataButton'
-      );
-      const publishPromise = publishTakeoffDataButton.itemClicked({});
-      mockPublishResponse$.next({ isSuccess: true });
-      await publishPromise;
-
-      const request = (quantityTakeoffManagerFacade.publishTakeoffData as jest.Mock).mock.calls[0][0];
-      expect(request.activeColumns).toContain('PropertyName,PSetName_modelId');
-      expect(request.activeColumns).toContain('itemDescription');
-    });
-  });
-
   describe('onAddTakeoffElementClick', () => {
     const mockDxGridInstance = () => {
       component.itemsGrid = {
@@ -3958,19 +3708,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
     describe('Toolbar button visibility', () => {
       [AddTakeoffWorkflow.AddItem, AddTakeoffWorkflow.AddElement, AddTakeoffWorkflow.None].forEach((workflow) => {
-        it(`should ${workflow === AddTakeoffWorkflow.None ? 'show' : 'hide'} publish takeoff data button when workflow is ${workflow}`, (done) => {
-          const publishTakeoffDataButton = component.gridOptions.toolbarOptions.items.find(
-            (item) => item.id === 'publishTakeoffDataButton'
-          );
-
-          mockActiveAddTakeoffWorkflowSubject.next(workflow);
-
-          publishTakeoffDataButton.hideItem$.subscribe((isHidden) => {
-            expect(isHidden).toBe(workflow !== AddTakeoffWorkflow.None);
-            done();
-          });
-        });
-
         it(`should ${workflow === AddTakeoffWorkflow.None ? 'show' : 'hide'} add takeoff element button when workflow is ${workflow}`, (done) => {
           const addTakeoffElementButton = component.gridOptions.toolbarOptions.items.find(
             (item) => item.id === 'addTakeoffElementButton'
