@@ -3,8 +3,9 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
-import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 
 @Injectable()
 export class BulkEditFacade {
@@ -142,6 +143,10 @@ export class BulkEditFacade {
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
   loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
+  // Batch update for loads
+  batchUpdatingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingLoads);
+  modifiedLoadIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedLoadIds);
+
   // Extra columns
   extraColumnsSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumns);
   extraColumnsValuesSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumnsValues);
@@ -156,6 +161,14 @@ export class BulkEditFacade {
 
   getRowOptionsForLoad(loadId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
+  }
+
+  /**
+   * Sends a batch-update PATCH for the given loads with the specified patch.
+   * @param loads The pre-edit ViewLoad bodies (before the user's change).
+   */
+  batchUpdateLoads(projectId: string, loads: ViewLoad[], patch: ViewLoadPatch): void {
+    this.store.dispatch(BulkEditActions.batchUpdateLoads({ projectId, loads, patch }));
   }
 
   updateExtraInfo(extraInfo: BulkEditExtraInfo): void {
