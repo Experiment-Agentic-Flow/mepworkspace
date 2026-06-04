@@ -8,7 +8,8 @@ export type ToolbarDock = 'viewport' | 'host';
 export type ToolbarPositionX = 'start' | 'center' | 'end';
 export type ToolbarPositionY = 'top' | 'center' | 'bottom';
 export type ToolbarButtonSize = 'sm' | 'md' | 'lg';
-export type ToolbarButtonColor = 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
+export type ToolbarButtonShape = 'square' | 'circle';
+export type ToolbarButtonColor = 'default' | 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
 
 export type ToolbarToolId =
   | 'info'
@@ -65,7 +66,8 @@ export class FabuiToolbarComponent {
   readonly positionY = input<ToolbarPositionY>('top');
   readonly tools = input<readonly ToolbarToolId[]>([]);
   readonly buttonSize = input<ToolbarButtonSize>('sm');
-  readonly buttonColor = input<ToolbarButtonColor>('tertiary');
+  readonly buttonShape = input<ToolbarButtonShape>('square');
+  readonly buttonColor = input<ToolbarButtonColor>('default');
   readonly buttonHasBackground = input<boolean>(false);
   readonly showActiveState = input<boolean>(false);
   readonly activeTool = input<ToolbarToolId | null | undefined>(undefined);

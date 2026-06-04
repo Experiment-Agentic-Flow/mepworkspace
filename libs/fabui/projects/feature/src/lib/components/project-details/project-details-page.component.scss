@@ -47,7 +47,7 @@
   .fabui-toolbar-track {
     @media (max-width: 768px) {
       margin: 1rem !important;
-      border-radius: var(--fab-radius-lg) !important;
+      border-radius: 999px !important;
       box-shadow: var(--fab-shadow-sm) !important;
       background-color: var(--fab-color-surface-primary) !important;
     }

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcBadge, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
@@ -11,7 +11,7 @@ import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 @Component({
   selector: 'fabui-project-summary',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, ModusWcBadge, ModusWcIcon, FabuiLayoutComponent, FormatDateTimePipe],
+  imports: [CommonModule, TranslocoModule, ModusWcIcon, FabuiLayoutComponent, FormatDateTimePipe],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
