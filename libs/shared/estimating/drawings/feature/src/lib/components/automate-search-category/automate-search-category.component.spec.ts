@@ -17,6 +17,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
@@ -33,6 +34,7 @@ describe('AutomateSearchCategoryComponent', () => {
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let toastService: MepToastService;
   let estimatesApi: EstimatesApi;
+  let dialogService: MepDialogService;
 
   beforeEach(() => {
     schedulesApi = MockService(SchedulesApi, {
@@ -66,6 +68,7 @@ describe('AutomateSearchCategoryComponent', () => {
       aiTakeoffAll: signal(false),
       aiTakeoffReceptacles: signal(false),
       aiTakeoffSchedules: signal(false),
+      aiTakeoffDesignations: signal(false),
     });
 
     toastService = MockService(MepToastService, {
@@ -73,6 +76,10 @@ describe('AutomateSearchCategoryComponent', () => {
       success: jest.fn(),
       info: jest.fn(),
       warning: jest.fn(),
+    });
+
+    dialogService = MockService(MepDialogService, {
+      customDialogWithMultipleResults: jest.fn().mockReturnValue({ afterClosed$: EMPTY }),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -106,6 +113,7 @@ describe('AutomateSearchCategoryComponent', () => {
         { provide: SchedulesApi, useValue: schedulesApi },
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: MepDialogService, useValue: dialogService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -1060,7 +1068,7 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(schedulesApi, 'schedulesLoaded').mockReturnValue(false);
 
       const comp = createComponent();
-      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', ['Estimating:Schedules']);
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-999', [['Estimating:Schedules']]);
     });
 
     it('should not load Schedules if schedules already loaded', () => {
@@ -1295,6 +1303,82 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
+  describe('loadSchedules', () => {
+    it('should not call loadSchedules when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(true);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+    });
+
+    it('should not set loadSchedulesInProgress when schedulesLoaded is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(true);
+
+      // Act
+      const comp = createComponent();
+
+      // Assert
+      expect(comp.loadSchedulesInProgress).toBe(false);
+    });
+
+    it('should set loadSchedulesInProgress to true when schedulesLoaded is false', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+
+      // Act
+      const comp = createComponent();
+
+      // Assert
+      expect(comp.loadSchedulesInProgress).toBe(true);
+    });
+
+    it('should call loadSchedules with only Schedules category when aiTakeoffDesignations is false', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(false);
+      estimatesApi.selectedEstimateId = signal('estimate-123');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', [['Estimating:Schedules']]);
+    });
+
+    it('should call loadSchedules with Schedules and Designations categories when aiTakeoffDesignations is true', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      sharedGraphicalTakeoffFeatures.aiTakeoffDesignations = signal(true);
+      estimatesApi.selectedEstimateId = signal('estimate-123');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('estimate-123', [
+        ['Estimating:Schedules'],
+        ['Estimating:Designations'],
+      ]);
+    });
+
+    it('should use the current selectedEstimateId when calling loadSchedules', () => {
+      // Arrange
+      schedulesApi.schedulesLoaded = signal(false);
+      estimatesApi.selectedEstimateId = signal('my-estimate-id');
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('my-estimate-id', expect.any(Array));
+    });
+  });
+
   describe('categories computed signal', () => {
     it('should deduplicate when company categories overlap with trimble categories', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
@@ -1388,6 +1472,114 @@ describe('AutomateSearchCategoryComponent', () => {
       const ids = component.categories().map((c) => c.id);
       expect(ids).not.toContain(PatternSymbolCategory.OutletsAndReceptacles);
       expect(ids).not.toContain(PatternSymbolCategory.LightingFixtures);
+    });
+  });
+
+  describe('onProcessSchedulesClicked - dialog path', () => {
+    beforeEach(() => {
+      createComponent();
+      component.aiScheduleReaderComponentRef = {
+        instance: { showInProgressSpinner: false },
+        destroy: jest.fn(),
+      } as any;
+    });
+
+    it('should call createSchedulesAndContentList with Estimating:Schedules directly when aiTakeoffDesignations is false', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(false));
+      const schedules: AISchedule[] = [{ id: 's1', name: 'Panel A', designations: [], drawingId: 'd1' } as any];
+
+      // Act
+      component.onProcessSchedulesClicked(schedules);
+
+      // Assert
+      expect(dialogService.customDialogWithMultipleResults).not.toHaveBeenCalled();
+      expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
+        'default-estimate-id',
+        'Estimating:Schedules',
+        expect.any(Array)
+      );
+    });
+
+    it('should open dialog when aiTakeoffDesignations is true', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+
+      // Act
+      component.onProcessSchedulesClicked([]);
+
+      // Assert
+      expect(dialogService.customDialogWithMultipleResults).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call createSchedulesAndContentList with Estimating:Designations when dialog result is Primary', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      const afterClosed$ = new Subject<MEPDialogResult>();
+      (dialogService.customDialogWithMultipleResults as jest.Mock).mockReturnValue({ afterClosed$: afterClosed$.asObservable() });
+      const schedules: AISchedule[] = [{ id: 's1', name: 'Panel A', designations: [], drawingId: 'd1' } as any];
+
+      // Act
+      component.onProcessSchedulesClicked(schedules);
+      afterClosed$.next(MEPDialogResult.Primary);
+
+      // Assert
+      expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
+        'default-estimate-id',
+        'Estimating:Designations',
+        expect.any(Array)
+      );
+      expect(component.aiScheduleReaderComponentRef!.instance.showInProgressSpinner).toBe(true);
+    });
+
+    it('should call createSchedulesAndContentList with Estimating:Schedules when dialog result is Outline', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      const afterClosed$ = new Subject<MEPDialogResult>();
+      (dialogService.customDialogWithMultipleResults as jest.Mock).mockReturnValue({ afterClosed$: afterClosed$.asObservable() });
+      const schedules: AISchedule[] = [{ id: 's1', name: 'Panel A', designations: [], drawingId: 'd1' } as any];
+
+      // Act
+      component.onProcessSchedulesClicked(schedules);
+      afterClosed$.next(MEPDialogResult.Outline);
+
+      // Assert
+      expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
+        'default-estimate-id',
+        'Estimating:Schedules',
+        expect.any(Array)
+      );
+      expect(component.aiScheduleReaderComponentRef!.instance.showInProgressSpinner).toBe(true);
+    });
+
+    it('should not call createSchedulesAndContentList when dialog is cancelled', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      const afterClosed$ = new Subject<MEPDialogResult>();
+      (dialogService.customDialogWithMultipleResults as jest.Mock).mockReturnValue({ afterClosed$: afterClosed$.asObservable() });
+      const schedules: AISchedule[] = [{ id: 's1', name: 'Panel A', designations: [], drawingId: 'd1' } as any];
+
+      // Act
+      component.onProcessSchedulesClicked(schedules);
+      afterClosed$.next(MEPDialogResult.Cancel);
+
+      // Assert
+      expect(schedulesApi.createAiDesignationsAndContentList).not.toHaveBeenCalled();
+    });
+
+    it('should not call createSchedulesAndContentList when dialog emits Secondary', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      const afterClosed$ = new Subject<MEPDialogResult>();
+      (dialogService.customDialogWithMultipleResults as jest.Mock).mockReturnValue({ afterClosed$: afterClosed$.asObservable() });
+      const schedules: AISchedule[] = [{ id: 's1', name: 'Panel A', designations: [], drawingId: 'd1' } as any];
+
+      // Act
+      component.onProcessSchedulesClicked(schedules);
+      afterClosed$.next(MEPDialogResult.Secondary);
+
+      // Assert
+      expect(schedulesApi.createAiDesignationsAndContentList).not.toHaveBeenCalled();
     });
   });
 });
