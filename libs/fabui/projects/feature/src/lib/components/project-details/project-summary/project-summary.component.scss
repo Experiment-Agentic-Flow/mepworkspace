@@ -149,6 +149,8 @@
     gap: 0.5rem;
 
     & .project-details__summary--widget-list {
+      width: 100%;
+      overflow: hidden;
       display: flex;
       flex-direction: row;
       gap: 0.5rem;
@@ -167,6 +169,8 @@
     }
     
     & .project-details__summary--widget-list-content {
+      max-width: 100%;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -176,6 +180,15 @@
         text-overflow: ellipsis;
         overflow: hidden;
         white-space: nowrap;
+        &[data-color="primary"] {
+          color: var(--fab-color-status-info);
+        }
+        &[data-color="danger"] {
+          color: var(--fab-color-status-error);
+        }
+        &[data-color="success"] {
+          color: var(--fab-color-status-success);
+        }
       }
       & .project-details__summary--widget-list-content-label {
         font-size: 0.6875rem;

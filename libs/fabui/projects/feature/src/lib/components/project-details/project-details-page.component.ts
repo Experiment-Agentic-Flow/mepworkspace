@@ -13,6 +13,8 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { getReturnUrlParam } from '../../return-url.helper';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 
 type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 const BREAKPOINT_QUERIES: Record<'horizontal' | 'vertical', Record<Breakpoint, string>> = {
@@ -56,6 +58,7 @@ function resolveBreakpoint(
 export class ProjectDetailsPageComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
+  private readonly pickListFacade = inject(PickListFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -82,6 +85,18 @@ export class ProjectDetailsPageComponent {
   readonly totalWorkPackages = signal<number>(0);
   readonly completedWorkPackages = signal<number>(0);
   readonly activeWorkPackages = signal<number>(0);
+
+  readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
+  readonly mappedPickLists = computed(() => {
+    const mapped: Record<string, PickListItem[]> = {};
+    this.pickLists().forEach((list) => {
+      const key = list?.name?.toLowerCase();
+      if (key) {
+        mapped[key] = list.items ?? [];
+      }
+    });
+    return mapped;
+  });
 
   private readonly projectId$ = toObservable(this.projectId);
 
@@ -147,6 +162,9 @@ export class ProjectDetailsPageComponent {
   });
 
   constructor() {
+    //--- add all picklists needed in project details page and its children
+    this.pickListFacade.getPickList(['Status']);
+
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('projectId');
       if (!id || id === this.projectId()) {
