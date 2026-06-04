@@ -99,7 +99,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   formulaForCalculator: Formula;
   private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
-  protected ButtonTypes = ButtonTypes;
+  protected buttonTypePrimary = ButtonTypes.Primary;
 
   getFormulaForCalculator() {
     if (this.assembly) {
@@ -635,11 +635,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     // and not directly to the assembly.variables to avoid frozen store issues
     if (this.assembly) {
       this.assembly.variables = this.assemblyVariables.map(v => Variable.clone(v));
+      this.assembly.members = this.assemblyMembers.map(m => m.clone());
     }
+
     this.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
     if (this.assembly) {
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     }
+
     if (this.assembly?.variables) {
       //this.assemblyVariables = this.assembly.variables.map(v => Variable.clone(v));
       // Keep assemblyVariable in sync with the fresh mutable clones to avoid frozen NgRx store references
@@ -651,6 +654,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         }
       }
     }
+
     if (this.updateVariable) {
       // the formula definitions are listening to for variable changes, so we need to create a whole new array to trigger change
       this.updateVariable = false;
@@ -668,7 +672,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const path = FieldPath.nameof<Assembly>("variables") + "/";
 
     patch.replace(path + index, Variable.clone(variable));
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
@@ -678,7 +682,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("variables") + "/";
     patch.add(path + "-", Variable.clone(variable));
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
@@ -688,7 +692,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("variables") + "/";
     patch.remove(path + index);
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
@@ -705,7 +709,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       patch.replace(path + index + "/order", variable.order);
     });
 
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
@@ -718,7 +722,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("members") + "/";
     patch.replace(path + index, member.clone());
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   patchAddMember(member: AssemblyMember) {
@@ -727,7 +732,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("members") + "/";
     patch.add(path + "-", member.clone());
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
@@ -737,7 +742,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     const patch = new JsonPatch();
     const path = FieldPath.nameof<Assembly>("members") + "/";
     patch.remove(path + index);
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
@@ -753,7 +758,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       patch.replace(path + index + "/order", item.order);
     });
 
-    this.assembliesFacade.updateAssembly(this.assembly.id, patch);
+    //this.assembliesFacade.updateAssembly(this.assembly.id, patch);
     this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 

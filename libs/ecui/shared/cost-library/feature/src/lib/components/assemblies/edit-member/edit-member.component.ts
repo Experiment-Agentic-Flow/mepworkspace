@@ -29,8 +29,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.initializeFromAssemblyMember(event);
   }
   @Input("variables") set set_variables(event: Variable[]) {
-    if (Array.isArray(event))
-      this.variables = [...event];
+    this.variables = [...(event ?? [])];
     
     this.formulaForCalculator = this.getFormulaForCalculator();
   }
@@ -167,9 +166,10 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     return dragDropInfo;
   }  
 
-  onPickListRowMoreMenu(event: { row: AssemblyMemberItem; menuItem: string }) {
-    if (event.menuItem === MoreKeys.Delete && event.row) {
-      this.assemblyMember.items.remove(event.row);
+  onPickListRowMoreMenu(event: { row: { id: string } ; menuItem: string }) {
+    const member = event?.row as AssemblyMemberItem;
+    if (event?.menuItem === MoreKeys.Delete && member) {
+      this.assemblyMember.items.remove(member);
       this.assemblyMember.items = [...this.assemblyMember.items];
       this.assemblyMember.unit = this.assemblyMember.items.length ? this.assemblyMember.items[0].costLibraryItemUnit : "";
       this.itemUpdate.emit(this.id);
