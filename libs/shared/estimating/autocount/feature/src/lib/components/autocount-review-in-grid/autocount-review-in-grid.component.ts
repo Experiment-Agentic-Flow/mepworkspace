@@ -1,12 +1,9 @@
-import { Component, computed, EventEmitter, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Subject } from 'rxjs';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
 @Component({
   selector: 'mep-autocount-review-in-grid',
@@ -15,41 +12,26 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
   standalone: false,
 })
 export class AutoCountReviewInGridComponent implements OnDestroy {
-  @Output() close = new EventEmitter();
-  @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
-  @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
-
-  primarySearchId: string;
-  subSearchId: string;
-  drawingRotation: number;
-
-  readonly selectedSearchId = this.autocountFacade.selectedSearchId;
+  @Input() primarySearchId: string;
+  @Input() subSearchId: string;
+  @Input() drawingRotation: number;
   readonly selectedSearch = this.autocountFacade.selectedSearch;
   readonly isAutomatedSearch = computed(() => Boolean(this.selectedSearch()?.isAutomated));
   readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
   readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
   readonly remainingSelectionCount$ = this.autocountFacade.remainingSelectionCount$;
+
+  @Output() close = new EventEmitter();
+  @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
+
+  readonly selectedSearchId = this.autocountFacade.selectedSearchId;
   readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
 
   readonly autocountAI = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI');
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private autocountFacade: AutocountFacade,
-    private mepDialogService: MepDialogService,
-    private readonly featureFlagsApi: FeatureFlagsApi
-  ) {}
-
-  init(searchId: string, subSearchId?: string, rotation: number = 0) {
-    this.primarySearchId = searchId;
-    this.subSearchId = subSearchId;
-    this.drawingRotation = rotation;
-  }
-
-  selectAll(state: boolean) {
-    this.autoDrawComponent.selectAll(state);
-  }
+  constructor(private autocountFacade: AutocountFacade) {}
 
   onReviewOnDrawing() {
     this.autocountFacade.reviewOnDrawing();
@@ -57,15 +39,6 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
 
   onClose() {
     this.close.emit();
-  }
-
-  deleteSelectedMatches() {
-    const deleteDialog = this.mepDialogService.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.autocountFacade.deleteSelectedMatches();
-      }
-    });
   }
 
   onDefineSecondarySearchArea(match: Match) {
@@ -79,10 +52,6 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
       width: match.width,
       orientation: match.orientation,
     });
-  }
-
-  onEditSearch(): void {
-    this.autocountFacade.editSearch();
   }
 
   ngOnDestroy(): void {

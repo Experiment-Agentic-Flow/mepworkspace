@@ -21,7 +21,8 @@ import {
   WbsItemDelete,
   ClearWbsItemsState,
 } from './wbs-items.actions';
-import { WbsItemsState, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState } from './wbs-items-state.interface';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';

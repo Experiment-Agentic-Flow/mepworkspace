@@ -1,21 +1,27 @@
 
 // Scrollbar style
 .bulkedit-content::-webkit-scrollbar,
-.common-contentarea::-webkit-scrollbar {
+.common-contentarea::-webkit-scrollbar,
+.common-side-nav .mat-drawer-inner-container::-webkit-scrollbar,
+.common-side-nav-content::-webkit-scrollbar {
   width: 8px !important;
-  height: 6px !important;
+  height: 8px !important;
   display: block !important;
 }
 
 .bulkedit-content::-webkit-scrollbar-track,
-.common-contentarea::-webkit-scrollbar-track {
+.common-contentarea::-webkit-scrollbar-track,
+.common-side-nav .mat-drawer-inner-container::-webkit-scrollbar-track,
+.common-side-nav-content::-webkit-scrollbar-track {
   background: transparent;
   border-radius: 8px;
   margin: 0 5px;
 }
 
 .bulkedit-content::-webkit-scrollbar-thumb,
-.common-contentarea::-webkit-scrollbar-thumb {
+.common-contentarea::-webkit-scrollbar-thumb,
+.common-side-nav .mat-drawer-inner-container::-webkit-scrollbar-thumb,
+.common-side-nav-content::-webkit-scrollbar-thumb {
   background-color: #B7B9C3 !important;
   border-radius: 8px !important;
   opacity: 0.6;
@@ -23,7 +29,9 @@
 }
 
 .bulkedit-content::-webkit-scrollbar-thumb:hover,
-.common-contentarea::-webkit-scrollbar-thumb:hover {
+.common-contentarea::-webkit-scrollbar-thumb:hover,
+.common-side-nav .mat-drawer-inner-container::-webkit-scrollbar-thumb:hover,
+.common-side-nav-content::-webkit-scrollbar-thumb:hover {
   cursor: pointer;
 }
 

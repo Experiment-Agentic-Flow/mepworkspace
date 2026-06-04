@@ -14,7 +14,11 @@
     "customPropertyTooltip": "Custom property",
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
-    "noItemsToDisplay": "There are no items to display. Clear the filters."
+    "noItemsToDisplay": "There are no items to display. Clear the filters.",
+    "dropdownOptions": {
+      "manageProperties": "Manage properties and columns",
+      "mergeProperties": "Merge properties"
+    }
   },
   "inlineCustomProperty": {
     "propertyName": "Property name",

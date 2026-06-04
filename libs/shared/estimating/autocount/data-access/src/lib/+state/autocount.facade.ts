@@ -75,6 +75,10 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.closeContext());
   }
 
+  resetContext() {
+    this.store.dispatch(AutocountActions.resetContext());
+  }
+
   drawPrimarySearch() {
     this.store.dispatch(AutocountActions.drawPrimarySearch());
   }

@@ -29,6 +29,13 @@ export class RestoreDrawingComponent {
         this.inProgress.set(false);
         this.complete.emit();
       });
+
+    this.versionDrawingsFacade.restoreDrawingVersionErrored$.pipe(
+      takeUntilDestroyed())
+      .subscribe(() => {
+        this.inProgress.set(false);
+        this.complete.emit();
+      });
   }
 
   closeDialog() {

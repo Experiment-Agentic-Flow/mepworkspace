@@ -6,6 +6,10 @@ import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 import { EstimateItemsTabPage } from "./estimate-items-tab.page";
 import { AuditTrailGridPage } from "./audit-trail-grid.page";
+import { AssembliesTabPage } from "./assemblies-tab.page";
+import { EstimateAssembliesTabPage } from "./estimate-assemblies-tab.page";
+import { FavoritesTabPage } from "./favorites-tab.page";
+import { LibraryTabPage } from "./library-tab.page";
 
 /**
  * Page Object Model for the Estimate detail page (`/estimate-takeoff`).
@@ -19,11 +23,28 @@ import { AuditTrailGridPage } from "./audit-trail-grid.page";
  * Tab structure (left sidebar — see
  * `automation/apps/hcui-e2e/hcui-e2e/Pages/AuditTrail/AuditTrailPage.cs`
  * for the original Selenium ID inventory):
- *   - `#estimateTakeoffSearch`     — Library / Item Search
+ *   - `#estimateTakeoffSearch`     — **Items** (catalog search; HON-38344
+ *                                    enters here. The toolbar template
+ *                                    uses `{{ t('library') }}` which
+ *                                    resolves to "Items" in en-US — see
+ *                                    `apps/hcui/src/assets/i18n/en-US.json`
+ *                                    key `library`. The internal codename
+ *                                    is "library" but the user-facing tab
+ *                                    label is "Items", which is why
+ *                                    HON-38344's ticket calls this the
+ *                                    "Items" tab even though the POM is
+ *                                    named `LibraryTabPage`.)
  *   - `#favoritesTakeoff`          — Favourites
  *   - `#assembliesTakeoff`         — Assemblies
  *   - `#estimateAssembliesTakeoff` — Estimate Assemblies
- *   - `#estimateTakeoffCustomItem` — **Estimate Item** (HON-38253 enters here)
+ *   - `#estimateTakeoffCustomItem` — **Estimate Items** (HON-38253 enters
+ *                                    here — labeled `estimateItemText`
+ *                                    which resolves to "Estimate Items").
+ *                                    NOT the same as `#estimateTakeoffSearch`
+ *                                    above — that one renders the catalog
+ *                                    search panel (HON-38344), this one
+ *                                    renders the per-estimate local items
+ *                                    grid + Create/Takeoff buttons.
  *   - `#estimateTakeoffAuditTrail` — **Audit Trail** (HON-38253 verifies here)
  *
  * Why no `goto()`?
@@ -35,8 +56,48 @@ export class EstimatePage extends BasePage {
   /** Estimate Item tab — opens the items panel where new items are created. */
   readonly estimateItemsTabLink: Locator;
 
+  /**
+   * Items tab — opens the catalog-search panel where existing catalog items
+   * (Trade Service, Building Data, Item Library, etc.) are searched and
+   * taken off. The internal codename is "library" but the user-facing
+   * label is "Items"; see the class JSDoc above for the i18n mapping.
+   */
+  readonly itemsTabLink: Locator;
+
   /** Audit Trail tab — surfaces the grid of takeoff entries. */
   readonly auditTrailTabLink: Locator;
+
+  /**
+   * Assemblies tab — surfaces the library search for assemblies that can be
+   * taken off into the estimate (HON-38340).
+   *
+   * The anchor lives inside a `dxi-toolbar-item` template; DevExtreme
+   * sometimes wraps the element in an extra `<div>` based on toolbar-overflow
+   * state, but the `id` attribute survives wrapping so locator-by-id stays
+   * stable.
+   */
+  readonly assembliesTabLink: Locator;
+
+  /**
+   * Favourites tab — surfaces the favourites takeoff search panel
+   * (HON-38428). User clicks here to take off an item from a
+   * pre-curated favourites list (any catalog source — Trimble
+   * Assemblies, Item Library, etc., flattened across the user's
+   * lists). HON-38431 uses the same surface to drill into the
+   * platform-seeded `Trimble Recommendations - Electrical` list.
+   *
+   * Same toolbar-anchor mechanics as `assembliesTabLink` — id-by-locator
+   * survives DevExtreme's overflow-wrapper transforms.
+   */
+  readonly favoritesTabLink: Locator;
+
+  /**
+   * Estimate Assemblies tab — lists every assembly already taken off into
+   * the current estimate, with a toolbar Takeoff button that re-takes off
+   * the selected assembly using its existing definition as the template
+   * (HON-38421).
+   */
+  readonly estimateAssembliesTabLink: Locator;
 
   /**
    * "Continue" button on the takeoff-options landing page that appears when
@@ -51,7 +112,13 @@ export class EstimatePage extends BasePage {
     // hierarchy), so we use them directly rather than role+name to avoid
     // ambiguity with translated labels in non-English locales.
     this.estimateItemsTabLink = page.locator("#estimateTakeoffCustomItem");
+    this.itemsTabLink = page.locator("#estimateTakeoffSearch");
     this.auditTrailTabLink = page.locator("#estimateTakeoffAuditTrail");
+    this.assembliesTabLink = page.locator("#assembliesTakeoff");
+    this.favoritesTabLink = page.locator("#favoritesTakeoff");
+    this.estimateAssembliesTabLink = page.locator(
+      "#estimateAssembliesTakeoff"
+    );
     this.continueWithoutDrawingsButton = page.locator("#btnNavigateAuditTrail");
   }
 
@@ -182,6 +249,88 @@ export class EstimatePage extends BasePage {
   async openEstimateItemsTab(): Promise<EstimateItemsTabPage> {
     await this.estimateItemsTabLink.click();
     const items = new EstimateItemsTabPage(this.page);
+    await items.expectVisible();
+    return items;
+  }
+
+  /**
+   * Click the Assemblies tab and return its POM (HON-38340).
+   *
+   * Mirrors {@link openEstimateItemsTab}: clicks the toolbar anchor and
+   * awaits the tab content's readiness probe before handing the POM back,
+   * so callers can immediately drive search / select / takeoff without an
+   * extra wait.
+   *
+   * The Assemblies tab content is provided by `<mep-assembly-takeoff>`
+   * which wraps a `<mep-takeoff-search>` (id `assemblyTakeoffSearch`,
+   * `data-test="assembly-search"`) and — once Takeoff is clicked — a
+   * `<mep-assembly-takeoff-panel>` (id `assemblyTakeoffPanel`). See
+   * `AssembliesTabPage` and `AssemblyTakeoffPanelPage` for the POMs that
+   * cover those surfaces.
+   */
+  async openAssembliesTab(): Promise<AssembliesTabPage> {
+    await this.assembliesTabLink.click();
+    const assemblies = new AssembliesTabPage(this.page);
+    await assemblies.expectVisible();
+    return assemblies;
+  }
+
+  /**
+   * Click the Favourites tab and return its POM (HON-38428).
+   *
+   * Mirrors {@link openAssembliesTab}: clicks the toolbar anchor and
+   * awaits the tab content's readiness probe before handing the POM
+   * back, so callers can immediately drive search / select / takeoff
+   * without an extra wait.
+   *
+   * The Favourites tab content is provided by `<mep-favorite-takeoff>`
+   * which wraps `<mep-takeoff-search id="favoritesTakeoffSearch">`. When
+   * Takeoff is clicked on an assembly favourite, the same
+   * `<mep-assembly-takeoff-panel>` opens that the Assemblies tab uses —
+   * see `FavoritesTabPage.clickTakeoff` for the cross-POM wiring.
+   */
+  async openFavouritesTab(): Promise<FavoritesTabPage> {
+    await this.favoritesTabLink.click();
+    const favorites = new FavoritesTabPage(this.page);
+    await favorites.expectVisible();
+    return favorites;
+  }
+
+  /**
+   * Click the Estimate Assemblies tab and return its POM (HON-38421).
+   *
+   * Mirrors {@link openAssembliesTab} — clicks the toolbar anchor and
+   * awaits the tab content's readiness probe (grid visible) before
+   * handing the POM back. The tab content is provided by
+   * `<mep-estimate-assemblies-takeoff-container>` (id
+   * `estimateAssembliesTakeoffContainer`), which wraps the per-estimate
+   * grid (`#estimateAssembliesTakeoffGrid`) and a conditionally-mounted
+   * `<mep-assembly-takeoff-panel>` for re-takeoff. See
+   * `EstimateAssembliesTabPage` for the row-select + Takeoff flow.
+   */
+  async openEstimateAssembliesTab(): Promise<EstimateAssembliesTabPage> {
+    await this.estimateAssembliesTabLink.click();
+    const estimateAssemblies = new EstimateAssembliesTabPage(this.page);
+    await estimateAssemblies.expectVisible();
+    return estimateAssemblies;
+  }
+
+  /**
+   * Click the Items (catalog search) tab and return its POM.
+   *
+   * The Items tab is the catalog-search surface that HON-38344's flow
+   * enters: provider dropdown (Trade Service is the default), search
+   * input, results grid, Takeoff button. Awaits visibility of the
+   * search-component anchor so callers can immediately interact with
+   * the returned POM.
+   *
+   * NOT to be confused with `openEstimateItemsTab()` above — that one
+   * opens `#estimateTakeoffCustomItem` (the "Estimate Items" local-items
+   * grid). See the class-level JSDoc for the full id/label mapping.
+   */
+  async openLibraryTab(): Promise<LibraryTabPage> {
+    await this.itemsTabLink.click();
+    const items = new LibraryTabPage(this.page);
     await items.expectVisible();
     return items;
   }

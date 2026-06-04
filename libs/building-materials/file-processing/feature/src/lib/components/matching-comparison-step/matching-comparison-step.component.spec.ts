@@ -9,9 +9,10 @@ import {
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { MatchingComparisonStepComponent } from './matching-comparison-step.component';
-import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
+import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
@@ -126,6 +127,7 @@ describe('MatchingComparisonStepComponent', () => {
         { provide: Router, useValue: { navigate: jest.fn() } },
         StepStrategyRegistryService,
         FileProcessingToastService,
+        FileProcessingStepLoadingService,
       ],
     }).compileComponents();
 
@@ -205,6 +207,7 @@ describe('MatchingComparisonStepComponent', () => {
           { provide: Router, useValue: { navigate: jest.fn() } },
           StepStrategyRegistryService,
           FileProcessingToastService,
+          FileProcessingStepLoadingService,
         ],
       }).compileComponents();
 
@@ -342,27 +345,94 @@ describe('MatchingComparisonStepComponent', () => {
       expect(component.panelOpen()).toBe(false);
     });
 
-    it('should set selectedRowIndex and open panel for Updated data row', () => {
+    it('should set selectedRowIndex, selectedRow, and open panel for Updated data row', () => {
+      // Arrange
+      const rowData = { status: ComparisonProductStatus.Updated };
+
+      // Act
+      component.onRowClick({ rowType: 'data', rowIndex: 1, data: rowData } as RowClickEvent);
+
+      // Assert
+      expect(component.selectedRowIndex()).toBe(1);
+      expect(component.selectedRow()).toBe(rowData);
+      expect(component.panelOpen()).toBe(true);
+    });
+
+    it('should not set selectedRow for non-Updated row', () => {
       component.onRowClick({
         rowType: 'data',
-        rowIndex: 1,
-        data: { status: ComparisonProductStatus.Updated },
+        rowIndex: 0,
+        data: { status: ComparisonProductStatus.New },
       } as RowClickEvent);
 
-      expect(component.selectedRowIndex()).toBe(1);
-      expect(component.panelOpen()).toBe(true);
+      expect(component.selectedRow()).toBeNull();
     });
   });
 
   describe('onPanelClose()', () => {
-    it('should close panel and reset selectedRowIndex to null', () => {
+    it('should close panel, reset selectedRowIndex, and reset selectedRow to null', () => {
+      // Arrange
       component.selectedRowIndex.set(1);
+      component.selectedRow.set({
+        status: ComparisonProductStatus.Updated,
+        changesCount: 1,
+        changedFields: new Set(),
+        beforeValues: {},
+        attributes: [],
+      } as any);
       component.panelOpen.set(true);
 
+      // Act
       component.onPanelClose();
 
+      // Assert
       expect(component.panelOpen()).toBe(false);
       expect(component.selectedRowIndex()).toBeNull();
+      expect(component.selectedRow()).toBeNull();
+    });
+  });
+
+  describe('onGridOptionChanged()', () => {
+    it('should not reset state when option name is not paging', () => {
+      // Arrange
+      component.selectedRowIndex.set(1);
+      component.selectedRow.set({
+        status: ComparisonProductStatus.Updated,
+        changesCount: 1,
+        changedFields: new Set(),
+        beforeValues: {},
+        attributes: [],
+      } as any);
+      component.panelOpen.set(true);
+
+      // Act
+      component.onGridOptionChanged({ name: 'columns' } as OptionChangedEvent);
+
+      // Assert
+      expect(component.panelOpen()).toBe(true);
+      expect(component.selectedRowIndex()).toBe(1);
+      expect(component.selectedRow()).not.toBeNull();
+    });
+
+    it('should close panel, reset selectedRowIndex and selectedRow when paging option changes', () => {
+      // Arrange
+      component.selectedRowIndex.set(1);
+      component.selectedRow.set({
+        status: ComparisonProductStatus.Updated,
+        changesCount: 1,
+        changedFields: new Set(),
+        beforeValues: {},
+        attributes: [],
+      } as any);
+      component.panelOpen.set(true);
+
+      // Act
+      component.onGridOptionChanged({ name: 'paging' } as OptionChangedEvent);
+
+      // Assert
+      expect(component.panelOpen()).toBe(false);
+      expect(component.selectedRowIndex()).toBeNull();
+      expect(component.selectedRow()).toBeNull();
     });
   });
 
@@ -554,14 +624,19 @@ describe('MatchingComparisonStepComponent', () => {
     });
 
     describe('selectedRow', () => {
-      it('should return null when selectedRowIndex is null', () => {
+      it('should return null initially', () => {
         expect(component.selectedRow()).toBeNull();
       });
 
-      it('should return the row at selectedRowIndex', () => {
-        component.selectedRowIndex.set(1);
+      it('should return the row set via onRowClick', () => {
+        // Arrange
+        const rowData = { status: ComparisonProductStatus.Updated };
 
-        expect(component.selectedRow()?.status).toBe(ComparisonProductStatus.Updated);
+        // Act
+        component.onRowClick({ rowType: 'data', rowIndex: 1, data: rowData } as RowClickEvent);
+
+        // Assert
+        expect(component.selectedRow()).toBe(rowData);
       });
     });
 
@@ -571,7 +646,17 @@ describe('MatchingComparisonStepComponent', () => {
       });
 
       it('should return only changed attributes for the selected row', () => {
-        component.selectedRowIndex.set(1);
+        // Arrange
+        component.selectedRow.set({
+          status: ComparisonProductStatus.Updated,
+          changesCount: 1,
+          changedFields: new Set(['fieldA']),
+          beforeValues: {},
+          attributes: [
+            { name: 'fieldA', afterValue: 'newA', beforeValue: 'oldA', changed: true },
+            { name: 'fieldB', afterValue: 'b2', beforeValue: 'b2', changed: false },
+          ],
+        } as any);
 
         expect(component.panelChangeRows()).toEqual([{ column: 'fieldA', before: 'oldA', after: 'newA' }]);
       });
@@ -638,6 +723,7 @@ describe('MatchingComparisonStepComponent', () => {
         component.onPanelNavigate(false);
 
         expect(component.selectedRowIndex()).toBe(0);
+        expect(component.selectedRow()?.changesCount).toBe(1);
       });
 
       it('should navigate to the next Changed row when isNext is true', () => {
@@ -646,22 +732,25 @@ describe('MatchingComparisonStepComponent', () => {
         component.onPanelNavigate(true);
 
         expect(component.selectedRowIndex()).toBe(2);
+        expect(component.selectedRow()?.changesCount).toBe(3);
       });
 
-      it('should not change selectedRowIndex when navigating prev from the first Changed row', () => {
+      it('should not change selectedRowIndex or selectedRow when navigating prev from the first Changed row', () => {
         component.selectedRowIndex.set(0);
 
         component.onPanelNavigate(false);
 
         expect(component.selectedRowIndex()).toBe(0);
+        expect(component.selectedRow()).toBeNull();
       });
 
-      it('should not change selectedRowIndex when navigating next from the last Changed row', () => {
+      it('should not change selectedRowIndex or selectedRow when navigating next from the last Changed row', () => {
         component.selectedRowIndex.set(2);
 
         component.onPanelNavigate(true);
 
         expect(component.selectedRowIndex()).toBe(2);
+        expect(component.selectedRow()).toBeNull();
       });
     });
   });
@@ -730,6 +819,7 @@ describe('MatchingComparisonStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
           ],
         }).compileComponents();
 
@@ -789,6 +879,191 @@ describe('MatchingComparisonStepComponent', () => {
       fixture.destroy();
 
       expect(registry.currentStrategy()).toBeNull();
+    });
+  });
+
+  describe('stepLoadingService lifecycle', () => {
+    it('should call markLoading on ngOnInit', () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+
+      expect(stepLoadingService.isLoading()).toBe(true);
+    });
+
+    it('should call markLoaded after successful dataSource load', async () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(stepLoadingService.isLoading()).toBe(false);
+    });
+
+    it('should call markLoaded after failed dataSource load', async () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsFailureSubject.next({ error: 'fail' });
+      await loadPromise.catch(() => {});
+
+      expect(stepLoadingService.isLoading()).toBe(false);
+    });
+
+    it('should call markLoaded on ngOnDestroy', () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      stepLoadingService.markLoading();
+
+      fixture.destroy();
+
+      expect(stepLoadingService.isLoading()).toBe(false);
+    });
+  });
+
+  describe('isFirstLoadDone', () => {
+    it('should be false before any load completes', () => {
+      expect(component.isFirstLoadDone()).toBe(false);
+    });
+
+    it('should be true after the first successful load', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(component.isFirstLoadDone()).toBe(true);
+    });
+
+    it('should remain false after a failed load', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsFailureSubject.next({ error: 'fail' });
+      await loadPromise.catch(() => {});
+
+      expect(component.isFirstLoadDone()).toBe(false);
+    });
+  });
+
+  describe('statusFilter / activeComparisonFilter', () => {
+    it('should send default filter (New,Updated) to backend when no explicit selection', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+
+    it('should send only New to backend when only New is selected', async () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith('test-file-id', 1, 20, ComparisonProductStatus.New);
+    });
+
+    it('should send all 3 statuses when Total is selected', async () => {
+      component.onSelectAllFilters();
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      const call = (mockFacade.loadComparisonResults as jest.Mock).mock.calls[0][3] as string;
+      const statuses = call.split(',');
+      expect(statuses).toHaveLength(3);
+      expect(statuses).toContain(ComparisonProductStatus.New);
+      expect(statuses).toContain(ComparisonProductStatus.Updated);
+      expect(statuses).toContain(ComparisonProductStatus.Unchanged);
+    });
+
+    it('should revert to default when onSelectAllFilters is called while all 3 are already active', async () => {
+      component.onSelectAllFilters();
+
+      component.onSelectAllFilters();
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+
+    it('should fall back to default when all explicitly-selected filters are deselected', async () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+      component.onFilterToggle(ComparisonProductStatus.New);
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+  });
+
+  describe('filter-change effect', () => {
+    let mockRefresh: jest.Mock;
+
+    beforeEach(() => {
+      mockRefresh = jest.fn();
+      Object.defineProperty(component, 'dataGrid', {
+        value: () => ({
+          instance: { repaintRows: mockRepaintRows, repaint: mockRepaint, refresh: mockRefresh },
+        }),
+        configurable: true,
+        writable: true,
+      });
+    });
+
+    it('should NOT call dataGrid.refresh when filter changes before first load', () => {
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(mockRefresh).not.toHaveBeenCalled();
+    });
+
+    it('should call dataGrid.refresh when filter changes after first load', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(mockRefresh).toHaveBeenCalled();
+    });
+
+    it('should reset selectedRowIndex, selectedRow, and close panel when filter changes after first load', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+      component.selectedRowIndex.set(1);
+      component.selectedRow.set({
+        status: ComparisonProductStatus.Updated,
+        changesCount: 1,
+        changedFields: new Set(),
+        beforeValues: {},
+        attributes: [],
+      } as any);
+      component.panelOpen.set(true);
+
+      component.onFilterToggle(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.selectedRowIndex()).toBeNull();
+      expect(component.selectedRow()).toBeNull();
+      expect(component.panelOpen()).toBe(false);
     });
   });
 });

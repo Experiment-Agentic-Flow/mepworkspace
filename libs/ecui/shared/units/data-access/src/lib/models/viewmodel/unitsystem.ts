@@ -1,4 +1,6 @@
-import { UnitSystemDto, UnitSystemIndex, UnitSystemName } from '../dto/unitsystem';
+import { UnitSystemDto } from '../dto/unit-system-dto';
+import { UnitSystemIndex } from '../dto/unit-system-index';
+import { UnitSystemName } from '../dto/unit-system-name';
 
 export class UnitSystem {
   id: string;

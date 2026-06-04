@@ -24,6 +24,7 @@ import {
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 @Component({
   selector: 'mep-raw-data-transformation-step',
@@ -38,6 +39,7 @@ export class RawDataTransformationStepComponent implements FileProcessingStepStr
   private readonly destroyRef = inject(DestroyRef);
   readonly toastService = inject(FileProcessingToastService);
   private readonly registry = inject(StepStrategyRegistryService);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private fileId: string | null = null;
   private readonly POLLING_INTERVAL_MS = 10000;
@@ -86,6 +88,7 @@ export class RawDataTransformationStepComponent implements FileProcessingStepStr
   }
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
     this.registry.register(this);
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId');
     this.setupJobStatusSubscription();
@@ -102,6 +105,7 @@ export class RawDataTransformationStepComponent implements FileProcessingStepStr
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
     this.registry.clear();
   }
 
@@ -143,11 +147,13 @@ export class RawDataTransformationStepComponent implements FileProcessingStepStr
 
     if (isProcessing) {
       this.isLoading.set(true);
+      this.stepLoadingService.markLoaded();
       if (!this.isPollingActive) {
         this.startPolling();
       }
     } else {
       this.isLoading.set(false);
+      this.stepLoadingService.markLoaded();
       this.stopPolling();
       this.hasWarning.set(stepStatus === FileJobStepStatus.Warning);
 

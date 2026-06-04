@@ -122,8 +122,8 @@ describe('ViewCostLibrariesComponent', () => {
         { id: '1', isOnline: true, name: 'cost1' },
         { id: '2', isOnline: true, name: 'cost2' },
       ];
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
-      spyOn(costlibrariesFacadeStub, 'clearCostLibraryError').and.callThrough();
+      jest.spyOn(costlibrariesFacadeStub, 'allCostlibraries$', 'get').mockReturnValue(of(costLibrary) as any);
+      jest.spyOn(costlibrariesFacadeStub, 'clearCostLibraryError');
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -137,8 +137,8 @@ describe('ViewCostLibrariesComponent', () => {
         { id: '1', isOnline: true, name: 'Sample Cost Library' },
         { id: '2', isOnline: true, name: 'cost2' },
       ];
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
-      spyOnProperty(costlibrariesFacadeStub, 'loadError$').and.returnValue(of(undefined));
+      jest.spyOn(costlibrariesFacadeStub, 'allCostlibraries$', 'get').mockReturnValue(of(costLibrary) as any);
+      jest.spyOn(costlibrariesFacadeStub, 'loadError$', 'get').mockReturnValue(of(undefined));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -152,10 +152,10 @@ describe('ViewCostLibrariesComponent', () => {
         { id: '1', isOnline: true, name: 'cost1' },
         { id: '2', isOnline: true, name: 'Sample Cost Library' },
       ];
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
-      spyOnProperty(costlibrariesFacadeStub, 'deletedLibrary$').and.returnValue(of(undefined));
-      spyOnProperty(costlibrariesFacadeStub, 'deleteError$').and.returnValue(of(undefined));
-      spyOnProperty(costlibrariesFacadeStub, 'updateError$').and.returnValue(of(undefined));
+      jest.spyOn(costlibrariesFacadeStub, 'allCostlibraries$', 'get').mockReturnValue(of(costLibrary) as any);
+      jest.spyOn(costlibrariesFacadeStub, 'deletedLibrary$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(costlibrariesFacadeStub, 'deleteError$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(costlibrariesFacadeStub, 'updateError$', 'get').mockReturnValue(of(undefined));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -165,7 +165,7 @@ describe('ViewCostLibrariesComponent', () => {
 
     it('should assign systemwbses observables.', () => { // COVERAGE_ONLY
       const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(throwError('error'));
+      jest.spyOn(costlibrariesFacadeStub, 'allCostlibraries$', 'get').mockReturnValue(throwError('error'));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -175,19 +175,19 @@ describe('ViewCostLibrariesComponent', () => {
 
     //TODO: fix it
     xit('should validate errors', () => { // COVERAGE_ONLY
-      spyOnProperty(TestBed.inject(CostLibrariesFacade), 'error$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(CostLibrariesFacade), 'error$', 'get').mockReturnValue(throwError('error') as any);
       const snackbarService = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackbarService, 'show');
+      const spy = jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      spyOnProperty(TestBed.inject(CostLibrariesFacade), 'deleteError$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(CostLibrariesFacade), 'deleteError$', 'get').mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
 
-      spyOnProperty(TestBed.inject(CostLibrariesFacade), 'updateError$').and.returnValue(throwError('error') as any);
+      jest.spyOn(TestBed.inject(CostLibrariesFacade), 'updateError$', 'get').mockReturnValue(throwError('error') as any);
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
       expect(spy).toHaveBeenCalled();
@@ -208,52 +208,55 @@ describe('ViewCostLibrariesComponent', () => {
   });
 
   describe('moreClicked', () => {
-    it('should update status flag', () => {
-      const cdto = { id: library.id, IsOnline: library.isOnline };
-      const patch = new JsonPatch();
-      patch.replace('isOnline', cdto.IsOnline);
-      library.isOnline = true;
-      const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-      let updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(of(library) as any);
+    it('should call updateCostLibrary with correct id and update isOnline when enabling library sharing', () => {
+      const costLibrariesFacade = TestBed.inject(CostLibrariesFacade);
+      const updateSpy = jest.spyOn(costLibrariesFacade, 'updateCostLibrary');
+      const onlineLibrary: CostLibraryDto = { ...library, isOnline: true };
+      jest.spyOn(costLibrariesFacade, 'updatedLibrary$', 'get').mockReturnValue(of(onlineLibrary) as any);
 
+      component.costLibraryCollection = [library];
       component.moreClicked('Enable Library Sharing', library);
       fixture.detectChanges();
-      expect(editCostTypeSpy).toHaveBeenCalled();
-      expect(updatedLibrarySpy).toHaveBeenCalled();
 
-      component.costLibraryCollection = [library,
-        { id: '1', isOnline: true, name: 'cost1' },
-        { id: '2', isOnline: true, name: 'Sample Cost Library' },
-      ];
-      library.isOnline = false;
-      component.moreClicked('Disable Library Sharing', library);
-      fixture.detectChanges();
-      //  expect(editCostTypeSpy).toHaveBeenCalled();
-      expect(updatedLibrarySpy).toHaveBeenCalled();
-
-      const lib = {
-        name: null,
-        id: '234',
-        isOnline: false,
-      };
-      component.moreClicked('Disable Library Sharing', lib);
-      expect(updatedLibrarySpy).toHaveBeenCalled();
-
-      updatedLibrarySpy.and.returnValue(of(undefined) as any);
-      component.moreClicked('Disable Library Sharing', lib);
-      expect(updatedLibrarySpy).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledWith(library.id, expect.any(JsonPatch));
+      expect(library.isOnline).toBe(true);
     });
 
-    it('should display the delete popup', () => {
-      // const elem = document.getElementById("dialog-box") as HTMLElement;
-      // expect(elem).toBeNull();
+    it('should call updateCostLibrary with correct id and update isOnline when disabling library sharing', () => {
+      const costLibrariesFacade = TestBed.inject(CostLibrariesFacade);
+      const updateSpy = jest.spyOn(costLibrariesFacade, 'updateCostLibrary');
+      library.isOnline = true;
+      const offlineLibrary: CostLibraryDto = { ...library, isOnline: false };
+      jest.spyOn(costLibrariesFacade, 'updatedLibrary$', 'get').mockReturnValue(of(offlineLibrary) as any);
 
-      const spy = spyOn(component, 'showDeletePopup');
+      component.costLibraryCollection = [library];
+      component.moreClicked('Disable Library Sharing', library);
+      fixture.detectChanges();
+
+      expect(updateSpy).toHaveBeenCalledWith(library.id, expect.any(JsonPatch));
+      expect(library.isOnline).toBe(false);
+    });
+
+    it('should not update isOnline when updatedLibrary emits a library with a different id', () => {
+      const costLibrariesFacade = TestBed.inject(CostLibrariesFacade);
+      jest.spyOn(costLibrariesFacade, 'updateCostLibrary');
+      const differentLibrary: CostLibraryDto = { id: '999', isOnline: true, name: 'other' };
+      jest.spyOn(costLibrariesFacade, 'updatedLibrary$', 'get').mockReturnValue(of(differentLibrary) as any);
+
+      component.costLibraryCollection = [library];
+      const originalIsOnline = library.isOnline;
+      component.moreClicked('Enable Library Sharing', library);
+      fixture.detectChanges();
+
+      expect(library.isOnline).toEqual(originalIsOnline);
+    });
+
+    it('should set deleteCostLibraryDto and call showDeletePopup when delete key is clicked', () => {
+      component.costLibraryDeleteConfirmModal = new BsConfirmModalComponent();
       component.moreClicked('delete', library);
       fixture.detectChanges();
-      const elem1 = document.getElementById('dialog-box') as HTMLElement;
-      expect(elem1).toBeDefined();
-      expect(spy).toHaveBeenCalled();
+
+      expect(component.deleteCostLibraryDto).toEqual(library);
     });
 
     it('should change status flag', () => { // COVERAGE_ONLY
@@ -268,58 +271,96 @@ describe('ViewCostLibrariesComponent', () => {
   });
 
   describe('showDeletePopup', () => {
-    it('should delete cost library', () => {
+    it('should set deleteCostLibraryDto to the library and show the confirmation modal', () => {
       component.costLibraryDeleteConfirmModal = new BsConfirmModalComponent();
-      const spy = spyOn(component, 'showCostLibraryDeleteConfirmModal');
+      const showSpy = jest.spyOn(component.costLibraryDeleteConfirmModal, 'show');
+
       component.showDeletePopup(library);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+
+      expect(component.deleteCostLibraryDto).toEqual(library);
+      expect(showSpy).toHaveBeenCalled();
     });
   });
 
   describe('showCostLibraryDeleteConfirmModal', () => {
-    it('should delete cost library 2', () => {
+    it('should do nothing when costLibraryDeleteConfirmModal is undefined', () => {
       component.costLibraryDeleteConfirmModal = undefined;
-      component.showCostLibraryDeleteConfirmModal();
+      expect(() => component.showCostLibraryDeleteConfirmModal()).not.toThrow();
+    });
 
+    it('should call init and show on the modal when costLibraryDeleteConfirmModal is set', () => {
       component.costLibraryDeleteConfirmModal = new BsConfirmModalComponent();
+      const initSpy = jest.spyOn(component.costLibraryDeleteConfirmModal, 'init');
+      const showSpy = jest.spyOn(component.costLibraryDeleteConfirmModal, 'show');
+
       component.showCostLibraryDeleteConfirmModal();
       fixture.detectChanges();
+
+      expect(initSpy).toHaveBeenCalled();
+      expect(showSpy).toHaveBeenCalled();
       expect(component.costLibraryDeleteConfirmModal.validatorBlur({ value: '' })).toBeTruthy();
     });
   });
 
   describe('onTabCostLibraryNavigation', () => {
-    it('on Tab by space key should navigate to respective Cost Library page', () => {
+    it('should navigate to the cost library page when Enter key is pressed', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
+
       component.onTabCostLibraryNavigation({ key: KeyboardEventKey.Enter } as KeyboardEvent, library);
       fixture.detectChanges();
-      expect(routerSpy).toHaveBeenCalled();
+
+      expect(routerSpy).toHaveBeenCalledWith([`/libraries/costs/${library.id}`]);
+    });
+
+    it('should navigate to the cost library page when Space key is pressed', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       component.onTabCostLibraryNavigation({ key: KeyboardEventKey.Space } as KeyboardEvent, library);
       fixture.detectChanges();
 
+      expect(routerSpy).toHaveBeenCalledWith([`/libraries/costs/${library.id}`]);
+    });
+
+    it('should not navigate when a key other than Enter or Space is pressed', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      routerSpy.mockClear();
+
       component.onTabCostLibraryNavigation({ key: KeyboardEventKey.Tab } as KeyboardEvent, library);
       fixture.detectChanges();
-      expect(routerSpy).toHaveBeenCalled();
+
+      expect(routerSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('confirmOk', () => {
-    it('should call deleteCostLibrary with the object in the facade that particular cost library should be deleted when clicking confirmOk()', () => {
+    it('should not call deleteCostLibrary when deleteCostLibraryDto is undefined', () => {
+      const costLibrariesFacade = TestBed.inject(CostLibrariesFacade);
+      const deleteSpy = jest.spyOn(costLibrariesFacade, 'deleteCostLibrary');
+      jest.spyOn(component.loaderStatus, 'emit');
+
       component.deleteCostLibraryDto = undefined;
-      spyOn(component.loaderStatus, 'emit');
       component.confirmOk();
 
-      const costLibrariesFacade = TestBed.inject(CostLibrariesFacade);
+      expect(deleteSpy).not.toHaveBeenCalled();
+      expect(component.loaderStatus.emit).not.toHaveBeenCalled();
+    });
 
-      spyOn(costLibrariesFacade, 'deleteCostLibrary');
+    it('should call deleteCostLibrary with the library id and reset deleteCostLibraryDto when deleteCostLibraryDto is set', () => {
+      const costLibrariesFacade = TestBed.inject(CostLibrariesFacade);
+      const deleteSpy = jest.spyOn(costLibrariesFacade, 'deleteCostLibrary');
+      jest.spyOn(component.loaderStatus, 'emit');
+
       component.deleteCostLibraryDto = library;
       fixture.detectChanges();
       component.confirmOk();
-      expect(component.deleteCostLibraryDto).toEqual(null);
-      expect(component.loaderStatus.emit).toHaveBeenCalled();
+
+      expect(deleteSpy).toHaveBeenCalledWith(library.id);
+      expect(component.deleteCostLibraryDto).toBeNull();
+      expect(component.loaderStatus.emit).toHaveBeenCalledWith({ showLoader: true, showAlert: false });
     });
   });
 

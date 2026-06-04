@@ -60,6 +60,7 @@ type ProjectFilterData = Project & {};
   styleUrls: ['./projects-filter-panel-content.component.scss'],
 })
 export class ProjectsFilterPanelContentComponent {
+  private static readonly TAG_LABEL_MAX_LENGTH = 20;
   private readonly filterProjectDefaults: ProjectFilterData = {};
   private readonly normalizeFilterProject = (project: Project): ProjectFilterData => ({
     ...this.filterProjectDefaults,
@@ -71,7 +72,22 @@ export class ProjectsFilterPanelContentComponent {
     status: (project) => this.normalizeStatus(project.status),
     projectType: (project) => project.projectType,
     assignedShop: (project) => this.normalizeText(project.assignedShop),
+    generalContractor: (project) => this.getGeneralContractorName(project),
+    tags: (project) => this.getPrimaryTag(project),
   };
+
+  private getGeneralContractorName(project: ProjectFilterData): string | null {
+    return project.generalContractor?.name ?? null;
+  }
+
+  private getPrimaryTag(project: ProjectFilterData): string | null {
+    if (!project.tags || project.tags.length === 0) {
+      return null;
+    }
+
+    const firstTag = project.tags[0];
+    return this.normalizeText(firstTag);
+  }
 
   // Inputs
   readonly projects = input<ProjectFilterData[]>([]);
@@ -112,6 +128,10 @@ export class ProjectsFilterPanelContentComponent {
   readonly projectTypePicklist = signal<Array<{ value: string; label: string }>>([]);
 
   constructor() {
+    if (!this.sharedFacade.picklistsRead()) {
+      this.sharedFacade.getPicklists(['projectType']);
+    }
+
     combineLatest({
       projectTypePicklist: this.sharedFacade.projectTypePicklist$,
       // Other picklists can be added here as needed
@@ -203,6 +223,9 @@ export class ProjectsFilterPanelContentComponent {
       }
     }
 
+    const tagsSectionIndex = sections.findIndex((section) => section.id === 'tags');
+    const tagsSection = tagsSectionIndex >= 0 ? sections.splice(tagsSectionIndex, 1)[0] : undefined;
+
     const dueDateSection: FilterSectionConfig = {
       id: 'dueDate',
       title: this.translocoService.translate('projects.filter.dueDate'),
@@ -215,6 +238,10 @@ export class ProjectsFilterPanelContentComponent {
     };
     sections.push(dueDateSection);
 
+    if (tagsSection) {
+      sections.push(tagsSection);
+    }
+
     return {
       sections,
       showActiveFiltersBar: true,
@@ -225,6 +252,8 @@ export class ProjectsFilterPanelContentComponent {
         projectType: 'tertiary',
         dueDate: 'tertiary',
         assignedShop: 'tertiary',
+        generalContractor: 'tertiary',
+        tags: 'tertiary',
       },
     };
   });
@@ -305,6 +334,14 @@ export class ProjectsFilterPanelContentComponent {
     }
   }
 
+  private truncateTagLabel(label: string): string {
+    if (label.length <= ProjectsFilterPanelContentComponent.TAG_LABEL_MAX_LENGTH) {
+      return label;
+    }
+
+    return `${label.slice(0, ProjectsFilterPanelContentComponent.TAG_LABEL_MAX_LENGTH)}...`;
+  }
+
   private buildPicklistOptions(
     projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
@@ -324,16 +361,35 @@ export class ProjectsFilterPanelContentComponent {
   }
 
   private buildUniqueOptions(
+    projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
     sectionId: string
   ): { value: string; label: string; count: number }[] {
-    const cached = this.uniqueSectionOptionsCache()[sectionId];
-    if (cached !== undefined) {
-      return cached;
+    const sectionConfig = UNIQUE_SECTION_CONFIG.find((section) => section.id === sectionId);
+
+    // Check cache first if section has an API field
+    if (sectionConfig?.apiField) {
+      const cached = this.uniqueSectionOptionsCache()[sectionId];
+      if (cached !== undefined) {
+        // Unique section counts are sourced from uniqueSectionOptionsCache refreshes.
+        return cached;
+      }
+      // Not yet loaded — return placeholder so section is visible and clickable.
+      // When the accordion is expanded, fetchUniqueOptions will be called to fetch from the API,
+      // and the cache will be updated, causing filterConfig to recompute automatically.
+      return [{ value: '', label: '', count: 0 }];
     }
-    // Not yet loaded — return a placeholder so the section is visible in the accordion.
-    // filterConfig will recompute automatically once the cache is populated.
-    return [{ value: '', label: '', count: 0 }];
+
+    // Fallback for sections without API field: compute options from input projects
+    const counts = this.countByAccessor(projects, accessor);
+    return Object.entries(counts)
+      .filter(([value]) => !!this.normalizeText(value))
+      .map(([value, count]) => ({
+        value,
+        label: sectionId === 'tags' ? this.truncateTagLabel(value) : value,
+        count,
+      }))
+      .sort((left, right) => left.label.localeCompare(right.label));
   }
 
   /**
@@ -361,10 +417,17 @@ export class ProjectsFilterPanelContentComponent {
       .pipe(take(1))
       .subscribe({
         next: (response) => {
-          const options = response.data.map((group) => {
-            const value = group.groupKey[0]?.value ?? '';
-            return { value, label: value, count: group.itemCount };
-          });
+          const options = response.data
+            .map((group) => {
+              const value = group.groupKey[0]?.value ?? '';
+              // Empty value represents projects with no value set (e.g. no general contractor assigned)
+              return {
+                value,
+                label: sectionId === 'tags' ? this.truncateTagLabel(value) : value,
+                count: group.itemCount,
+              };
+            })
+            .filter((option) => !(sectionId === 'tags' && option.value === ''));
           this.uniqueSectionOptionsCache.update((cache) => ({ ...cache, [sectionId]: options }));
         },
         error: () => {
@@ -498,6 +561,7 @@ export class ProjectsFilterPanelContentComponent {
       status: 'status',
       projectType: 'projecttype',
       assignedShop: 'assignedshop',
+      tags: 'tags',
     };
 
     const conditions: FilterElement[] = [];
@@ -558,7 +622,7 @@ export class ProjectsFilterPanelContentComponent {
             ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
             : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
-          this.buildUniqueOptions(this.getAccessor(section.accessorKey), section.id),
+          this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey), section.id),
         collapseOnSelect: false,
       })
     );
@@ -852,7 +916,8 @@ export class ProjectsFilterPanelContentComponent {
         }
 
         const option = section.options.find((opt) => opt.value === value);
-        const displayLabel = option?.label || value;
+        const rawLabel = option?.label || value;
+        const displayLabel = value === '' ? this.translocoService.translate('projects.filter.none') : rawLabel;
         const formatter = config.labelFormatters?.[section.id];
         const finalLabel = formatter ? formatter(displayLabel) : displayLabel;
 

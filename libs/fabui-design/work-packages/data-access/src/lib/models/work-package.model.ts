@@ -183,9 +183,9 @@ export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
   },
   Ready: {
     label: 'Ready',
-    color: 'success',
-    icon: 'check_circle',
-    bgColor: '#1e8a44',
+    color: 'tertiary',
+    icon: 'bolt',
+    bgColor: '#0891b2',
     textColor: '#ffffff',
   },
   'In Progress': {

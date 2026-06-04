@@ -19,13 +19,13 @@ import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
   let typicalsApi: TypicalsApi;
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
@@ -58,7 +58,7 @@ describe('TakeoffAuditTrailComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
-  coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+  coreTakeoffApi = MockService(CoreTakeoffApi, {
     takeoffFinished$: EMPTY,
     takeoffSaved$: EMPTY,
   });
@@ -103,7 +103,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -538,7 +538,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
     const takeoffFinishedSubject = new Subject<void>();
-    coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+    coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
     fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     component = fixture.componentInstance;
 
