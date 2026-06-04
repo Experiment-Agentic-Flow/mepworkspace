@@ -128,7 +128,7 @@ npx nx g @nx/angular:lib estimate/feature --directory libs/livecount --prefix li
 | `npx nx graph --file=<project-name-graph>.json` | Visualize full dependency graph |
 | `npx nx graph --focus=<project-name> --file=<focused-project-name-graph>.json` | Focus on single project dependencies |
 | `npx nx build <app>` | Production build |
-| `npx nx test <project>` | Run Jest/Karma tests |
+| `npx nx test <project>` | Run Jest tests |
 | `npx nx lint <project>` | Lint project |
 | `npx nx affected:test --base=origin/develop` | Test only changed projects |
 | `npx nx affected --target=build --parallel` | Build changed projects in parallel |

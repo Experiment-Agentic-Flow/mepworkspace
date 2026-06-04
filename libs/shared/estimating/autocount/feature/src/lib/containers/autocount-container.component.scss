@@ -1,5 +1,14 @@
-#autocountReviewOnDrawingBottomPanel {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
+::ng-deep .autocount-review-popup {
+  .dx-popup-normal {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .dx-popup-content,
+  .dx-popup-content.dx-popup-content-scrollable {
+    padding: 0 !important;
+    flex: 1 1 auto;
+    height: 100%;
+  }
 }

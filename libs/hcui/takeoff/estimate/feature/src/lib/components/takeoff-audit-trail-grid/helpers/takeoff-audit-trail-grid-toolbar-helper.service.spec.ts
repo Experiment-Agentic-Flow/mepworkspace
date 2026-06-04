@@ -1,23 +1,15 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
 import { featureScopeName } from '../../../transloco.scope';
 import { TakeoffAuditTrailGridToolbarHelperService } from './takeoff-audit-trail-grid-toolbar-helper.service';
 
 describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   let service: TakeoffAuditTrailGridToolbarHelperService;
   let translocoService: TranslocoService;
-  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -30,7 +22,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
           },
         }),
       ],
-      providers: [TakeoffAuditTrailGridToolbarHelperService, { provide: FeatureFlagsApi, useValue: featureFlagsApi }],
+      providers: [TakeoffAuditTrailGridToolbarHelperService],
     });
 
     service = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
@@ -64,27 +56,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       expect(service.isReplaceButtonDisabled(rows)).toBe(true);
     });
 
-    it('should return true when an assembly is selected and TruEst_ReplaceAssembly FF is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(false);
-        } else return signal(false);
-      });
-
-      const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
-
-      expect(service.isReplaceButtonDisabled(rows)).toBe(true);
-    });
-
-    it('should return false when an assembly is selected and TruEst_ReplaceAssembly FF is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(true);
-        } else return signal(false);
-      });
-
-      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
-
+    it('should return false when an assembly is selected', () => {
       const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
 
       expect(service.isReplaceButtonDisabled(rows)).toBe(false);
@@ -100,29 +72,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
   });
 
   describe('getReplaceButtonTooltip', () => {
-    it('should provide a translated tooltip for the replace button when no rows are selected and TruEst_ReplaceAssembly FF is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(false);
-        } else return signal(false);
-      });
-
-      const rows: EstimateLineItem[] = [];
-
-      const result = service.getReplaceButtonTooltip(rows);
-
-      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceButtonTooltip`);
-      expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltip`);
-    });
-
-    it('should provide a translated tooltip for the replace button when no rows are selected and TruEst_ReplaceAssembly FF is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(true);
-        } else return signal(false);
-      });
-      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
-
+    it('should provide a translated tooltip for the replace button when no rows are selected', () => {
       const rows: EstimateLineItem[] = [];
 
       const result = service.getReplaceButtonTooltip(rows);
@@ -133,33 +83,11 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`);
     });
 
-    it('should provide a translated tooltip for the replace button when multiple rows are selected and TruEst_ReplaceAssembly FF is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(false);
-        } else return signal(false);
-      });
-
+    it('should provide a translated tooltip for the replace button when multiple rows are selected', () => {
       const rows: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
 
       const result = service.getReplaceButtonTooltip(rows);
 
-      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceButtonTooltip`);
-      expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltip`);
-    });
-
-    it('should provide a translated tooltip for the replace button when multiple rows are selected and TruEst_ReplaceAssembly FF is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(true);
-        } else return signal(false);
-      });
-
-      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
-
-      const rows: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
-
-      const result = service.getReplaceButtonTooltip(rows);
       expect(translocoService.translate).toHaveBeenCalledWith(
         `${featureScopeName}.disabledReplaceButtonTooltipForReplaceAssemblyFeature`
       );
@@ -186,29 +114,7 @@ describe('TakeoffAuditTrailGridToolbarHelperService', () => {
       expect(result).toEqual(`${featureScopeName}.disabledReplaceDesignationTooltip`);
     });
 
-    it('should provide a translated tooltip when an assembly is selected and TruEst_ReplaceAssembly FF is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(false);
-        } else return signal(false);
-      });
-
-      const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
-
-      const result = service.getReplaceButtonTooltip(rows);
-
-      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
-      expect(result).toEqual(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
-    });
-
-    it('should provide a translated tooltip when an assembly is selected and TruEst_ReplaceAssembly FF is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_ReplaceAssembly') {
-          return signal(true);
-        } else return signal(false);
-      });
-      jest.spyOn(service, 'isReplaceAssemblyEnabled').mockReturnValue(true);
-
+    it('should provide a translated tooltip when an assembly is selected', () => {
       const rows: EstimateLineItem[] = [{ id: '1', isAssembly: true } as EstimateLineItem];
 
       const result = service.getReplaceButtonTooltip(rows);

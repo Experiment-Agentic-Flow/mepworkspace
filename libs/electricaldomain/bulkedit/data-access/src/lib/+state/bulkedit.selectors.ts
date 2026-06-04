@@ -73,6 +73,13 @@ export const selectLoadRowOptions = createSelector(selectBulkEditState, (state: 
 export const selectRowOptionsForLoad = (loadId: string) =>
   createSelector(selectLoadRowOptions, (loadRowOptions) => loadRowOptions[loadId] ?? null);
 
+// Batch update selectors for loads
+export const selectBatchUpdatingLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingLoads);
+export const selectModifiedLoadIds = createSelector(
+  selectBulkEditState,
+  (state: BulkEditState) => state.modifiedLoadIds
+);
+
 
 //#region Additional information selectors
 export const selectExtraColumns = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumns);

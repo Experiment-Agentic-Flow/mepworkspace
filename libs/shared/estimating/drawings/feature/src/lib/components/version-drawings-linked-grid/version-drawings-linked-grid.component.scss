@@ -16,6 +16,9 @@
   & .dx-toolbar-before{
     width: 100%;
   }
+  & tr > td {
+    padding-left: 0;
+  }
   & .dx-datagrid-search-panel {
     width: 100% !important;
   }
