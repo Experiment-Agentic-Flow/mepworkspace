@@ -69,8 +69,34 @@
 }
 
 :host {
-  ::ng-deep .fabui-toolbar-button--active {
-    color: var(--fab-color-status-info) !important;
-    background-color: var(--fab-color-status-info-bg) !important;
+  ::ng-deep .fabui-toolbar-button {
+    /*
+    handle active state for default color
+    default color variant is designed to accommodate fabui-design
+    it's based on tertiary color but has custom hover, active, selected styles
+    */
+    &.fabui-toolbar-button--default {
+      &:hover {
+        background-color: var(--fab-color-surface-secondary) !important;
+      }
+      &.fabui-toolbar-button--selected,
+      &.fabui-toolbar-button--selected:hover,
+      &.fabui-toolbar-button--selected:active {
+        color: var(--fab-color-status-info) !important;
+        background-color: var(--fab-color-status-info-bg) !important;
+      }
+    }
+    /*
+    add selected states for non-default (modus) colors as needed
+    modus has pressed state but shouldn't be used as replacement for selected tool,
+    it's different behaviorally and visually, so we add separate selected state styles instead of relying on pressed state styles
+    ex: (all btn classes involved - check config inputs)
+    &.modus-wc-btn.modus-wc-btn-primary.modus-wc-btn-borderless {
+      //styles...
+      &.fabui-toolbar-button--selected {
+        //selected styles for primary color variant
+      }
+    }
+    */
   }
 }

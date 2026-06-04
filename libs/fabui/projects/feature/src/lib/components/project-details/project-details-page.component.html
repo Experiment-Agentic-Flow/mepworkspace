@@ -53,10 +53,11 @@
         [positionX]="toolbarOrientation() === 'horizontal' ? 'end' : 'center'"
         [positionY]="toolbarOrientation() === 'horizontal' ? 'bottom' : 'top'"
         [tools]="toolbarTools()"
-        [buttonSize]="'sm'"
+        [buttonSize]="'md'"
+        [buttonShape]="toolbarOrientation() === 'horizontal' ? 'circle' : 'square'"
         [buttonHasBackground]="false"
         [showActiveState]="true"
-        [buttonColor]="'tertiary'"
+        [buttonColor]="'default'"
         [activeTool]="activeTool()"
         (toolSelected)="onToolbarToolSelected($event)"
       ></fabui-toolbar>
