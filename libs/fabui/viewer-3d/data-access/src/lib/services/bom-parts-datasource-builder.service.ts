@@ -7,11 +7,17 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LoadOptions } from 'devextreme/data';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { firstValueFrom, map, tap } from 'rxjs';
+import { firstValueFrom, map, Subject, takeUntil } from 'rxjs';
+
+interface PartSearchResponse {
+  data?: any[];
+  totalCount?: number;
+}
 
 @Injectable()
 export class BomPartsDataSourceBuilderService {
   private dataSource!: DataSource;
+  private activeLoadCancellation$: Subject<void> | null = null;
   private readonly httpClient = inject(HttpClient);
   private readonly corsaApiBaseURI = inject(API_SERVICE_BASE_URI);
   private readonly toastService = inject(MepToastService);
@@ -43,6 +49,10 @@ export class BomPartsDataSourceBuilderService {
     modelId: string | undefined,
     dxLoadOptions: LoadOptions
   ): Promise<any> {
+    this.activeLoadCancellation$?.next();
+    this.activeLoadCancellation$?.complete();
+    this.activeLoadCancellation$ = new Subject<void>();
+
     const dxParams = buildDxQueryParams(dxLoadOptions);
     const params = {
       ...dxParams,
@@ -51,33 +61,58 @@ export class BomPartsDataSourceBuilderService {
       ...(modelId && { modelid: modelId }),
     };
     const url = `${this.corsaApiBaseURI}/part/search`;
-    return firstValueFrom(
-      this.httpClient.get<any>(url, { params }).pipe(
-        map((response) => {
-          const isGrouped =
-            Array.isArray(response.data) &&
-            response.data.length > 0 &&
-            'key' in response.data[0] &&
-            'items' in response.data[0];
+    const isGroupedRequest = this.isGroupedLoadRequest(dxLoadOptions);
 
-          if (isGrouped) {
+    return firstValueFrom(
+      this.httpClient.get<PartSearchResponse>(url, { params }).pipe(
+        takeUntil(this.activeLoadCancellation$),
+        map((response) => {
+          if (isGroupedRequest) {
+            const groups = Array.isArray(response?.data) ? response.data : [];
+            const totalCount = response?.totalCount ?? 0;
+
             return {
-              data: response.data.map((group: any) => ({
+              data: groups.map((group: any) => ({
                 ...group,
                 items: this.mapGroupedItems(group.items),
               })),
-              totalCount: response.totalCount,
-              groupCount: response.totalCount,
+              totalCount,
+              groupCount: totalCount,
             };
           }
 
+          const parts = Array.isArray(response?.data) ? response.data : [];
           return {
-            data: response.data.map((part: any) => this.mapPartToBOMItem(part)),
-            totalCount: response.totalCount,
+            data: parts.map((part: any) => this.mapPartToBOMItem(part)),
+            totalCount: response?.totalCount ?? 0,
           };
         })
-      )
+      ),
+      { defaultValue: this.createCanceledLoadResult(dxLoadOptions) }
     );
+  }
+
+  private isGroupedLoadRequest(dxLoadOptions: LoadOptions): boolean {
+    return Array.isArray(dxLoadOptions.group) && dxLoadOptions.group.length > 0;
+  }
+
+  private createCanceledLoadResult(dxLoadOptions: LoadOptions): {
+    data: any[];
+    totalCount: number;
+    groupCount?: number;
+  } {
+    if (this.isGroupedLoadRequest(dxLoadOptions)) {
+      return {
+        data: [],
+        totalCount: 0,
+        groupCount: 0,
+      };
+    }
+
+    return {
+      data: [],
+      totalCount: 0,
+    };
   }
 
   private mapGroupedItems(items: any[] | null | undefined): any[] | null {
