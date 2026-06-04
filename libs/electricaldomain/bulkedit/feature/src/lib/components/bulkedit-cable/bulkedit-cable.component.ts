@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditColumnOptions, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -29,7 +29,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly translocoService = inject(TranslocoService);
-  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
+  private readonly batchUpdating$ = toObservable(this.bulkEditFacade.batchUpdatingSignal);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
@@ -2057,10 +2057,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Collects all current states of the cables that were modified (as ViewCable[])
    * and dispatches the batch-apply action to persist changes to the backend.
    */
-  private applyCableChanges(): void {
+  private async applyCableChanges(): Promise<void> {
     const projectId = this.projectId;
     if (!projectId) return;
-
+    
+    const grid = this.bulkEditGrid()?.gridInstance;
+    if (grid?.hasEditData()) {
+      // saveEditData() resolves after onRowUpdating fires (dispatching batchUpdateCables),
+      await grid.saveEditData();
+      if (this.bulkEditFacade.batchUpdatingSignal()) {
+        /* Waits for the batch update to complete (BulkEditActions.batchUpdateCablesSuccess batchUpdating: false in bulkedit.reducer.ts) before proceeding with apply, 
+           to ensure the latest data is available for the apply operation.
+        */
+        await firstValueFrom(this.batchUpdating$.pipe(filter(updating => !updating)));
+      }
+    }
     const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
 
@@ -2075,7 +2086,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       .filter((vc): vc is ViewCable => vc !== null);
 
     if (proposedStates.length === 0) return;
-
     this.bulkEditFacade.batchApplyCables(projectId, proposedStates);
   }
 
