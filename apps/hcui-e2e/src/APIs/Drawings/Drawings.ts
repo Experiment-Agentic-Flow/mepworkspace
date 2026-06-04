@@ -229,7 +229,7 @@ export class Drawings {
    * Begins the conversion job on the Trimble Conversion service. The
    * call returns synchronously (the platform queues the job); the
    * actual conversion completes asynchronously and is observable via
-   * {@link listDrawingsForEstimate} / {@link pollUntilDrawingReady}.
+   * {@link listDrawingsForEstimate} / {@link pollUntilNewDrawingComplete}.
    *
    * Mirrors `TrimbleConversionService.begin` in
    * `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:44-65`.
@@ -295,9 +295,40 @@ export class Drawings {
    *   the list (the saga may have failed silently — the error message
    *   includes the last-seen list snapshot to aid diagnosis).
    */
-  async pollUntilDrawingReady(
+  /**
+   * Polls the drawing list for a drawing **not present in the
+   * baseline** to reach `status === Complete`. Returns that drawing.
+   *
+   * Why this signature and not `pollUntilDrawingReady(estimateId, drawingId, ...)`
+   * ----------------------------------------------------------------------------
+   * The `drawingId` returned by `getNewUploads()` is a **conversion
+   * slot token** (format: `mep-{tenant}-{guid}`), not the canonical
+   * `Drawing.id` that ends up attached to the estimate after the
+   * saga runs. The backend allocates a separate UUID for the
+   * `Drawing` entity and notifies the front-end of the pairing via a
+   * SignalR `drawingCreated` event (see
+   * `libs/shared/estimating/drawings/data-access/src/lib/services/notifications-dotnet-core.service.ts:38-50`).
+   * Without a SignalR subscription, an e2e seed has no direct way to
+   * map slot-id → drawing-id, so we instead use a baseline-diff
+   * strategy: capture the list before upload (typically empty for a
+   * freshly-created estimate), then poll for the FIRST new drawing
+   * whose status reaches Complete.
+   *
+   * @param estimateId - The estimate the new drawing should land on.
+   * @param baselineIds - Drawing ids that existed BEFORE the upload.
+   *   Anything outside this set is considered "ours". Pass `[]` if
+   *   the estimate was freshly created and you know it had no
+   *   prior drawings.
+   * @param deadlineMs - Total polling budget; defaults to 5 minutes.
+   * @param pollIntervalMs - Delay between polls; defaults to 2 s.
+   * @returns the new {@link IDrawing} once it's ready.
+   * @throws if no new drawing appears, OR a new drawing appears but
+   *   never reaches Complete, before the deadline elapses. Error
+   *   carries the last list snapshot for diagnosis.
+   */
+  async pollUntilNewDrawingComplete(
     estimateId: string,
-    drawingId: string,
+    baselineIds: readonly string[],
     deadlineMs: number = 300_000,
     pollIntervalMs: number = 2_000
   ): Promise<IDrawing> {
@@ -305,25 +336,51 @@ export class Drawings {
     const deadline = start + deadlineMs;
     let pollCount = 0;
     let lastSnapshot = "<no list returned yet>";
+    let lastProgressLogMs = 0;
+    const baselineSet = new Set(baselineIds);
+    // Status enum mirror: 0=None, 1=InProgress, 2=Complete, 3=NewVersion.
+    const statusName = (s: number | undefined): string =>
+      s === 0 ? "None" :
+      s === 1 ? "InProgress" :
+      s === 2 ? "Complete" :
+      s === 3 ? "NewVersion" :
+      `Unknown(${s})`;
 
     while (Date.now() < deadline) {
       pollCount++;
       try {
         const drawings = await this.listDrawingsForEstimate(estimateId);
-        lastSnapshot = drawings
+        const newDrawings = drawings.filter((d) => !baselineSet.has(d.id));
+        lastSnapshot = newDrawings
           .map(
             (d) =>
-              `${d.id.substring(0, 8)}:status=${d.status}:isConverting=${d.isConverting}`
+              `{id=${d.id}, status=${statusName(d.status)}, ` +
+              `isConverting=${d.isConverting ?? "<absent>"}, ` +
+              `originalFileName=${d.originalFileName ?? "<absent>"}}`
           )
-          .join(", ");
-        const match = drawings.find((d) => d.id === drawingId);
-        if (match && match.status === DRAWING_STATUS_COMPLETE) {
+          .join("; ");
+        const ready = newDrawings.find(
+          (d) => d.status === DRAWING_STATUS_COMPLETE
+        );
+        if (ready) {
           console.log(
-            `[Drawings API] Drawing ready after ${pollCount} polls ` +
+            `[Drawings API] New drawing ready after ${pollCount} polls ` +
               `(${Math.round((Date.now() - start) / 1000)}s). ` +
-              `drawingId="${drawingId}", estimateId="${estimateId}".`
+              `drawingId="${ready.id}", estimateId="${estimateId}".`
           );
-          return match;
+          return ready;
+        }
+        // Periodic progress log every 15 s so a slow conversion shows
+        // up in the terminal output rather than appearing as a silent
+        // 5-minute hang.
+        const elapsed = Date.now() - start;
+        if (elapsed - lastProgressLogMs >= 15_000) {
+          lastProgressLogMs = elapsed;
+          console.log(
+            `[Drawings API] poll ${pollCount} @ ${Math.round(elapsed / 1000)}s ` +
+              `— ${newDrawings.length} new drawing(s), none Complete yet. ` +
+              `Snapshot: [${lastSnapshot || "<empty>"}].`
+          );
         }
       } catch (e) {
         lastSnapshot = `<list call threw: ${e instanceof Error ? e.message : String(e)}>`;
@@ -332,10 +389,10 @@ export class Drawings {
     }
 
     throw new Error(
-      `[Drawings API] pollUntilDrawingReady timed out after ` +
+      `[Drawings API] pollUntilNewDrawingComplete timed out after ` +
         `${Math.round(deadlineMs / 1000)} s (${pollCount} polls). ` +
-        `drawingId="${drawingId}", estimateId="${estimateId}". ` +
-        `Last list snapshot: [${lastSnapshot}].`
+        `estimateId="${estimateId}", baselineIds=${JSON.stringify(baselineIds)}. ` +
+        `Last new-drawings snapshot: [${lastSnapshot}].`
     );
   }
 

@@ -40,7 +40,7 @@
  *      `sharedTakeoffEstimate`).
  *   3. LayersTree for the new estimate so the takeoff route resolver
  *      doesn't 404 when graphical tests open it.
- *   4. Drawing (uploaded as a PDF, converted to SVG + PNG by the
+ *   4. Drawing (uploaded as PDF or PNG, converted to SVG + PNG by the
  *      Trimble Conversion service, calibrated with a deterministic
  *      Imperial scale).
  *
@@ -59,10 +59,14 @@
  *     rotate the shared estimate, delete the existing one via the UI
  *     or API first, clear the env JSON fields, then re-run.
  *
- * PDF asset
- * ---------
- * Reads `src/Assets/drawings/foundation-grid.pdf`. The PDF is not
- * tracked in git — drop a valid PDF there before running the seed.
+ * Drawing asset (PDF or PNG)
+ * --------------------------
+ * Reads either `src/Assets/drawings/foundation-grid.pdf` or
+ * `src/Assets/drawings/foundation-grid.png` (PDF wins if both exist).
+ * The asset file is intentionally NOT tracked in git — drop one valid
+ * single-page drawing there before running the seed. The Trimble
+ * Conversion service accepts both formats; the seed derives
+ * `incomingFormat` + `Content-Type` from the discovered extension.
  * See `src/Assets/drawings/README.md` for full requirements.
  *
  * Why a separate seed spec instead of a CLI script
@@ -94,24 +98,58 @@ import {
 } from "../../Auth/token-helper";
 
 /**
- * Path the seed reads the placeholder PDF from. The file is intentionally
- * NOT in git (see `Assets/drawings/README.md`); the seed fails fast with
- * a remediation pointer if it's missing.
+ * Directory the seed scans for the drawing asset.
+ *
+ * The Trimble Conversion service accepts both PDF and PNG as
+ * `incomingFormat`. The seed prefers PDF (vector source, smaller
+ * post-conversion artefacts), falling back to PNG. Whichever filename
+ * exists first wins; both filenames are gitignored so dropping either
+ * one is sufficient.
  */
-const PDF_ASSET_PATH = path.resolve(
+const DRAWING_ASSETS_DIR = path.resolve(
   process.cwd(),
   "src",
   "Assets",
-  "drawings",
-  "foundation-grid.pdf"
+  "drawings"
 );
 
+/** Candidate filenames, in priority order. */
+const CANDIDATE_FILENAMES = ["foundation-grid.pdf", "foundation-grid.png"];
+
 /**
- * Filename used by the seed for the uploaded asset. Stored verbatim in
- * the drawing record (`originalFileName`) so a developer can recognise
- * the seed's drawing in the All Estimates grid.
+ * Resolves the drawing asset on disk. Returns the absolute path,
+ * the bare filename (stored verbatim in `originalFileName`), the
+ * extension (passed to `beginConversion` as `incomingFormat`), and
+ * the MIME type for the presigned PUT (`application/pdf` or
+ * `image/png`).
+ *
+ * Throws a remediation error if neither candidate exists — the test
+ * cannot proceed without a real drawing blob.
  */
-const SEED_DRAWING_FILENAME = "foundation-grid.pdf";
+function resolveDrawingAsset(): {
+  absolutePath: string;
+  filename: string;
+  extension: "pdf" | "png";
+  mimeType: "application/pdf" | "image/png";
+} {
+  for (const filename of CANDIDATE_FILENAMES) {
+    const absolutePath = path.resolve(DRAWING_ASSETS_DIR, filename);
+    if (fs.existsSync(absolutePath)) {
+      const extension = filename.endsWith(".pdf") ? "pdf" : "png";
+      const mimeType =
+        extension === "pdf" ? "application/pdf" : "image/png";
+      return { absolutePath, filename, extension, mimeType };
+    }
+  }
+  throw new Error(
+    `[Drawing.seed] No drawing asset found in "${DRAWING_ASSETS_DIR}".\n` +
+      `Drop ONE of these files (single-page, any visual content; ` +
+      `downstream tests don't inspect the visuals):\n` +
+      CANDIDATE_FILENAMES.map((f) => `  - ${f}`).join("\n") +
+      `\n` +
+      `See apps/hcui-e2e/src/Assets/drawings/README.md for requirements.`
+  );
+}
 
 /**
  * Imperial "1 inch on screen represents 10 feet in the drawing" scale.
@@ -219,25 +257,22 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     }
 
     // -------------------------------------------------------------------------
-    // Pre-flight: PDF asset must exist.
+    // Pre-flight: drawing asset must exist (PDF preferred, PNG fallback).
     // -------------------------------------------------------------------------
-    if (!fs.existsSync(PDF_ASSET_PATH)) {
+    const asset = resolveDrawingAsset();
+    const drawingBytes = fs.readFileSync(asset.absolutePath);
+    if (drawingBytes.length < 100) {
       throw new Error(
-        `[Drawing.seed] PDF asset not found at "${PDF_ASSET_PATH}".\n` +
-          `Drop a valid single-page PDF at that path (any content; the ` +
-          `downstream tests do not inspect the PDF's visuals) and re-run.\n` +
-          `See apps/hcui-e2e/src/Assets/drawings/README.md for the full ` +
-          `requirement spec.`
+        `[Drawing.seed] Drawing asset at "${asset.absolutePath}" is suspiciously ` +
+          `small (${drawingBytes.length} bytes). Real PDFs / PNGs are at least a ` +
+          `few KB. Replace the placeholder before re-running.`
       );
     }
-    const pdfBytes = fs.readFileSync(PDF_ASSET_PATH);
-    if (pdfBytes.length < 100) {
-      throw new Error(
-        `[Drawing.seed] PDF asset at "${PDF_ASSET_PATH}" is suspiciously ` +
-          `small (${pdfBytes.length} bytes). Real PDFs are at least a few KB. ` +
-          `Replace the placeholder with a valid PDF before re-running.`
-      );
-    }
+    console.log(
+      `[Drawing.seed] Using drawing asset "${asset.filename}" ` +
+        `(${asset.extension.toUpperCase()}, ${drawingBytes.length} bytes, ` +
+        `mime=${asset.mimeType}).`
+    );
 
     const token = extractBearerToken(AUTH_FILE);
     const licenseId = readConnectLicenseId(AUTH_FILE);
@@ -286,6 +321,14 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
 
     let projectId: string | undefined;
     let estimateId: string | undefined;
+    // The conversion-service slot id (format: `mep-{tenant}-{guid}`).
+    // Sent as `documentToConvert.documentId` and `beginConversion.drawingId`.
+    // NOT the canonical Drawing.id — see Drawings.pollUntilNewDrawingComplete
+    // for the slot-id vs drawing-id distinction.
+    let slotId: string | undefined;
+    // The canonical Drawing.id assigned by the backend; learnt from the
+    // drawings-list endpoint via baseline-diff. Used for patchDrawingScale
+    // and cleanup deleteDrawing — those operate on the entity id.
     let drawingId: string | undefined;
     let scaleId: string | undefined;
 
@@ -353,7 +396,24 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(`[Drawing.seed] step 2/7 — created estimate ${estimateId}`);
 
       // -----------------------------------------------------------------------
-      // Step 3: Reserve the upload slot and stream the PDF blob up.
+      // Step 3a: Baseline list snapshot — captures what (if anything) is
+      // already attached to this freshly-created estimate BEFORE we
+      // upload. If the listing reports any pre-existing drawings here,
+      // that's important diagnostic info for the polling step below
+      // (any drawing id we DIDN'T see in the baseline must be ours).
+      // -----------------------------------------------------------------------
+      const baselineDrawings = await drawingsApi.listDrawingsForEstimate(
+        estimateId
+      );
+      console.log(
+        `[Drawing.seed] step 3a/7 — baseline drawings on estimate ` +
+          `${estimateId}: count=${baselineDrawings.length} ids=[` +
+          baselineDrawings.map((d) => d.id).join(", ") +
+          `]`
+      );
+
+      // -----------------------------------------------------------------------
+      // Step 3b: Reserve the upload slot and stream the drawing blob up.
       //
       // The backend allocates the drawingId BEFORE the blob is uploaded
       // (the drawing record is created in `PendingUpload` state by the
@@ -361,11 +421,15 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // then transition it through the conversion pipeline.
       // -----------------------------------------------------------------------
       const [uploadEntry] = await drawingsApi.getNewUploads(1);
-      drawingId = uploadEntry.drawingId;
-      await drawingsApi.putBlobToPresignedUrl(uploadEntry.uploadUrl, pdfBytes);
+      slotId = uploadEntry.drawingId;
+      await drawingsApi.putBlobToPresignedUrl(
+        uploadEntry.uploadUrl,
+        drawingBytes,
+        asset.mimeType
+      );
       console.log(
-        `[Drawing.seed] step 3/7 — uploaded PDF (${pdfBytes.length} bytes) ` +
-          `to drawingId=${drawingId}`
+        `[Drawing.seed] step 3b/7 — uploaded ${asset.extension.toUpperCase()} ` +
+          `(${drawingBytes.length} bytes) to slotId=${slotId}`
       );
 
       // -----------------------------------------------------------------------
@@ -376,51 +440,66 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // apply our own calibrated scale in step 6.
       // -----------------------------------------------------------------------
       await drawingsApi.saveDocumentToConvert({
-        documentId: drawingId,
+        documentId: slotId,
         estimateId,
         scaleId: NOT_SET_SCALE_ID,
-        connectFileId: "",
+        // `null` (not "") for non-Connect uploads — matches the product
+        // code's "add-drawings-without-connect" path. The conversion
+        // service silently parks the job if this is an empty string.
+        connectFileId: null,
         runScaleDetectionOption: 0,
         runTitleBlockExtraction: false,
       });
       console.log(`[Drawing.seed] step 4/7 — registered DocumentToConvert`);
 
       // -----------------------------------------------------------------------
-      // Step 5: Kick off the conversion job + poll until complete.
+      // Step 5: Kick off the conversion job + poll for a new drawing to
+      // reach Complete. We DO NOT poll by `slotId` — the slot id is a
+      // conversion-service token, not the canonical `Drawing.id` (the
+      // backend assigns a fresh UUID for the entity and pushes the
+      // pairing via SignalR `drawingCreated`). With an empty baseline
+      // (freshly-created estimate), any new drawing in the listing is
+      // ours.
+      //
+      // `incomingFormat` is derived from the asset extension so PDF
+      // and PNG assets both work; `outputFormat: "svg;png"` matches
+      // the product code (see
+      // libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:44-65).
+      // `supportsPageReviews: true` matches the product browser-side
+      // value (`pdfLoader.isSupported` is `true` for Chromium).
       // -----------------------------------------------------------------------
-      const fileNameWithoutExt = SEED_DRAWING_FILENAME.replace(/\.[^.]+$/, "");
-      const fileExt = SEED_DRAWING_FILENAME.replace(/.*\.([^.]+)$/, "$1");
+      const fileNameWithoutExt = asset.filename.replace(/\.[^.]+$/, "");
       await drawingsApi.beginConversion({
-        drawingId,
+        drawingId: slotId,
         jobId: estimateId,
-        incomingFormat: fileExt,
+        incomingFormat: asset.extension,
         fileName: fileNameWithoutExt,
         outputFormat: "svg;png",
         dpi: 150,
         userId,
-        supportsPageReviews: false,
+        supportsPageReviews: true,
       });
       console.log(
-        `[Drawing.seed] step 5/7 — convert/begin dispatched, polling ` +
-          `for status=Complete (deadline 5 min)...`
+        `[Drawing.seed] step 5/7 — convert/begin dispatched ` +
+          `(incomingFormat=${asset.extension}, slotId=${slotId}), ` +
+          `polling for a new drawing to reach status=Complete (deadline 5 min)...`
       );
-      const ready = await drawingsApi.pollUntilDrawingReady(
+      const ready = await drawingsApi.pollUntilNewDrawingComplete(
         estimateId,
-        drawingId,
+        baselineDrawings.map((d) => d.id),
         300_000,
         3_000
       );
-      if (ready.status !== DRAWING_STATUS_COMPLETE) {
-        throw new Error(
-          `[Drawing.seed] Drawing reached the polling deadline but status ` +
-            `is ${ready.status} (expected ${DRAWING_STATUS_COMPLETE}). ` +
-            `The conversion service may have errored — check the ` +
-            `Trimble Conversion logs for drawingId=${drawingId}.`
-        );
-      }
+      drawingId = ready.id;
+      console.log(
+        `[Drawing.seed] step 5/7 — conversion complete. ` +
+          `canonical drawingId=${drawingId}`
+      );
 
       // -----------------------------------------------------------------------
       // Step 6: Create the calibrated scale + apply it to the drawing.
+      // Uses the canonical drawingId (from polling), NOT the slot id —
+      // the Scale-patch endpoint operates on the Drawing entity id.
       // -----------------------------------------------------------------------
       const scale = await drawingsApi.createScale({ ...SEED_SCALE });
       scaleId = scale.id;

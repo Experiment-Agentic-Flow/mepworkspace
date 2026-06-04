@@ -5,6 +5,15 @@
 > Type: Enablement / Test infrastructure (no end-user acceptance criteria)
 > Blocks: HON-38489, HON-38490, HON-38492 … HON-38514 (every graphical takeoff
 > scenario in the Graphical Takeoff epic)
+>
+> **Status (2026-06-04): BLOCKED — needs backend support.** Client-side seed
+> is correct (payload contracts aligned with product code, polling logic
+> validated against actual response shapes), but the Trimble Conversion
+> service on Dev does not progress jobs queued by the seed: the Drawing
+> entity is created at `status=None` and `isConverting=<absent>` and stays
+> there indefinitely. See "Runtime blocker (2026-06-04)" section at the
+> end of this document for full diagnostics, reproduction artefacts, and
+> the four payload hypotheses already eliminated.
 
 ## Why this ticket exists
 
@@ -332,3 +341,98 @@ server-side.
   the `finally` block deletes whatever was captured. The smoke test
   logs a clear message if nothing fires, pointing future scenario
   authors at the right area.
+
+---
+
+## Runtime blocker (2026-06-04)
+
+The seed (`src/Tests/EstMep/Drawing.seed.spec.ts`) was executed against
+Dev four times in succession across two input formats (PNG and PDF).
+**Every run reached step 5/7 — convert/begin dispatched — and then
+stalled at the polling phase for the full 5-minute deadline.** The
+seed's pipeline is otherwise correct: project, estimate, blob upload,
+DocumentToConvert registration, and conversion-begin all return 2xx.
+
+### Observed symptoms (constant across all four runs)
+
+```
+Snapshot: [{
+  id=<UUID>,                       // canonical Drawing.id, freshly assigned
+  status=None,                     // 0 — never advances
+  isConverting=<absent>,           // field never populated
+  originalFileName=foundation-grid // bare name, no extension
+}]
+```
+
+Most recent failure: drawingId `23ef624d-398b-4907-bf08-5bbe672dcd1b`
+on estimate `c7c1a857-b91d-4c8a-af55-912a83c10542` (Dev tenant
+`MepWbsCustomerForest_<tenant>_dev`). The conversion service either:
+- isn't picking up the queued job, OR
+- is picking it up but never writing the status-update back to the
+  Drawings projection.
+
+### Client-side hypotheses already eliminated
+
+| # | Hypothesis | Fix attempted | Outcome |
+|---|---|---|---|
+| 1 | Polling matches the slot id (`mep-{tenant}-{guid}`) instead of the canonical `Drawing.id` (a fresh UUID). The product code learns the pairing via SignalR `drawingCreated`; without that channel, the seed never finds its drawing. | Baseline-diff polling — capture the list before upload, wait for any new drawing to reach Complete. New method: `Drawings.pollUntilNewDrawingComplete`. | ✅ Polling fixed — we now identify the right drawing. Drawing still stuck at None. |
+| 2 | `supportsPageReviews: false` mismatch with the product code (sends `pdfLoader.isSupported`, which is `true` in Chrome). | Set to `true`. | No effect. |
+| 3 | `connectFileId: ""` (empty string) vs product code's `null` for non-Connect uploads. Speculated the conversion service silently parks jobs with an invalid Connect foreign key. | Set to `null`, widened `IDocumentToConvert.connectFileId` type to `string \| null`. | No effect. |
+| 4 | PNG-specific conversion path may not be supported despite the service nominally accepting PNG input. | Switched to a generated minimal PDF (`apps/hcui-e2e/scripts/make-minimal-pdf.cjs` writes a 596-byte valid PDF — passes the seed's sanity check). | No effect — same stall. |
+
+### What this rules in / rules out
+
+- **Ruled out: client payload contract.** Every request the seed makes
+  is shape-equivalent to what `DrawingsService` + `TrimbleConversionService`
+  produce (cross-checked against the product code paths cited inline in
+  `Drawings.ts`).
+- **Ruled out: ID translation.** The slot id (`mep-…`) and canonical
+  `Drawing.id` (UUID) are different by design; the polling now handles
+  both correctly. The Drawing entity DOES land on the estimate
+  (proving `saveDocumentToConvert` succeeds end-to-end).
+- **Ruled out: file format.** Both PNG and PDF inputs produce the
+  identical failure pattern.
+- **Likely cause (needs backend confirmation):** a server-side
+  prerequisite that the no-Connect path skips today (e.g. Trimble
+  Connect file pre-registration, tenant-level conversion-service
+  binding, or a feature flag that's off on Dev). The conversion worker
+  may be queueing jobs but not consuming them.
+
+### Recommended next step
+
+Hand off to a drawings/conversion-service engineer with:
+- Most recent drawingId: `23ef624d-398b-4907-bf08-5bbe672dcd1b`
+- Most recent estimateId: `c7c1a857-b91d-4c8a-af55-912a83c10542`
+- Environment: Dev (`appconfig-estimating-dev.azconfig.io`,
+  `dev-services.trimbleplatform.ninja`).
+- Time window: 2026-06-04 around 13:30 UTC.
+
+Ask them to inspect the conversion-service worker logs for any of the
+drawingIds listed above and confirm whether the job was actually
+consumed. If not, the conversion service on Dev may need a config
+refresh or there is an additional prerequisite step the e2e seed
+hasn't replicated.
+
+### What is committable today
+
+These client-side improvements are **independent** of the runtime
+blocker and should be kept regardless of how the conversion-service
+issue resolves:
+
+1. `Drawings.pollUntilNewDrawingComplete` — replaces the broken
+   `pollUntilDrawingReady(estimateId, slotId, …)` with a baseline-diff
+   polling strategy that handles the slot-id vs canonical-id split.
+2. `Drawing.seed.spec.ts` auto-discovers `foundation-grid.pdf` or
+   `foundation-grid.png` (PDF preferred) and derives `incomingFormat`
+   + Content-Type from the file extension.
+3. `IDocumentToConvert.connectFileId` widened to `string | null` and
+   the seed sends `null` for the non-Connect path.
+4. Seed tracks `slotId` (for `beginConversion`) separately from the
+   canonical `drawingId` (for `patchDrawingScale` + cleanup) — they
+   are not interchangeable.
+5. Polling diagnostics: full ids, status names, periodic progress
+   log every 15 s so a slow conversion does not appear as a silent
+   5-minute hang.
+6. `apps/hcui-e2e/scripts/make-minimal-pdf.cjs` — one-shot helper to
+   produce a valid `foundation-grid.pdf` for first-time setup without
+   needing to source one externally.
