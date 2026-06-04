@@ -16,7 +16,7 @@ export class DistributorOnboardingService {
     return this.httpClient.get<Array<Integration>>(`${this.baseUri}/integrations`);
   }
 
-  generateIntegrationsReport(request: GenerateReport): Observable<Array<Report>> {
+  generateIntegrationsReport(request?: GenerateReport): Observable<Array<Report>> {
     return this.httpClient.post<Array<Report>>(`${this.baseUri}/integrations/report`, request);
   }
 }
