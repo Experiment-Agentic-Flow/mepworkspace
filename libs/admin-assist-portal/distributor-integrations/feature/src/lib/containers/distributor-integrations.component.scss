@@ -18,6 +18,10 @@
   gap: 30px;
 }
 
+.margin-top-25 {
+  margin-top: 25px;
+}
+
 .flex-space-between {
   flex-grow: 1;
   justify-content: space-between;
@@ -41,6 +45,12 @@
   font-weight: 400;
   font-size: 16px;
   color: #000000;
+}
+
+.info-message {
+  font-weight: 400;
+  font-size: 16px;
+  color: #6A6E79;
 }
 
 .integration-name {
