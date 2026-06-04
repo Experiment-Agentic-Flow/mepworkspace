@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import {AgentNameGuard } from './agent-name.guard';
-import { LoginOrchestrationStateService } from '../module-services/login-ochestration-state.service';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { signal } from '@angular/core';
@@ -10,27 +9,14 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('AgentNameGuard', () => {
   let guard: AgentNameGuard;
-  let stateService: LoginOrchestrationStateService;
+
   beforeEach(() => {
-
-
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [
-        AgentNameGuard,
-        {
-          provide: LoginOrchestrationStateService,
-          useFactory: () =>
-            MockService(LoginOrchestrationStateService,  {
-              isAuthenticated$: EMPTY,
-              sessionToken$: EMPTY,
-              agentName: signal('')
-            }),
-        },
-      ],
+      providers: [AgentNameGuard],
     });
+
     guard = TestBed.inject(AgentNameGuard);
-    stateService = TestBed.inject(LoginOrchestrationStateService); // <-- add this
     guard.window = <any>{
       location: {
         _href: 'http://localhost/currentUrl',
@@ -86,13 +72,9 @@ describe('AgentNameGuard', () => {
         queryParams: { agentname: 'new-agent' },
       } as unknown as ActivatedRouteSnapshot;
 
-      stateService.agentName.set('existing-agent');
-      const setSpy = jest.spyOn(stateService.agentName, 'set');
-
       const result = guard.canActivate(route);
 
       expect(result).toBe(true);
-      expect(setSpy).not.toHaveBeenCalled();
     });
   });
 

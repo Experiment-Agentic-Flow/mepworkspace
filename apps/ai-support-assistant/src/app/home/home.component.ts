@@ -1,6 +1,5 @@
 import { Component, signal, WritableSignal } from '@angular/core';
-
-import { LoginOrchestrationStateService } from '../module-services/login-ochestration-state.service';
+import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { Subject } from 'rxjs';
 
@@ -14,11 +13,11 @@ import { Subject } from 'rxjs';
 export class HomeComponent {
   appAgentName: WritableSignal<string> = signal('');
   isReady: WritableSignal<boolean> = signal(false);
-  constructor(private stateService: LoginOrchestrationStateService) {}
+  constructor(private chatBotApi: ChatBotApi) {}
 
   ngOnInit(): void {
-    if (this.stateService.agentName()) {
-      this.appAgentName.set(this.stateService.agentName());
+    if (this.chatBotApi.agentName) {
+      this.appAgentName.set(this.chatBotApi.agentName);
       this.isReady.set(true);
     }
   }

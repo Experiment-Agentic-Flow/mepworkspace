@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/shared/user-card.model';
@@ -9,6 +8,8 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageConfig } from './models/shared/toast-message-config.model';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as env from '../environments/environment';
 
 validateDevExtremeLicense();
 
@@ -37,14 +38,14 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private spinnerFacade: SpinnerFacade,
     private toastMessageFacade: ToastMessageFacade,
-    private stateService: LoginOrchestrationStateService
+    private mepAuthenticateFacade: MepAuthenticateFacade,
   ) {
     const navigationEnd$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       startWith(this.router.url)
     );
 
-    combineLatest([navigationEnd$, this.stateService.isAuthenticated$])
+    combineLatest([navigationEnd$, this.mepAuthenticateFacade.isAuthenticated$])
       .pipe(map(([_, isAuthenticated]) => {
           this.selectedPath = this.router.url.split('/')[1];
 
@@ -71,7 +72,7 @@ export class AppComponent implements OnInit {
     });
 
     
-    this.stateService.sessionToken$.subscribe((sessionToken) => {
+    this.mepAuthenticateFacade.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         this.setUserCard(claims.picture, claims.email[0], claims.name);
@@ -97,11 +98,11 @@ export class AppComponent implements OnInit {
   }
 
   onMyTrimbleClick() {
-    window.open(this.stateService.myProfileUrl, '_blank');
+    window.open(env.environment.myProfileUrl, '_blank');
   }
 
   onSignOutClick() {
-    this.stateService.logout(AdminAssistPortalRoutes.Transition);
+    this.mepAuthenticateFacade.logout(AdminAssistPortalRoutes.Transition);
     localStorage.removeItem('isInternalUser');
   }
 

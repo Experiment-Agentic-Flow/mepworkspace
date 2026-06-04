@@ -24,7 +24,6 @@ import { EffectsModule } from "@ngrx/effects";
 import { StoreModule } from "@ngrx/store";
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { metaReducers, reducers } from "./+state/app.reducer";
-import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
 import { AppEndpointModule } from "./app-endpoint.module";
@@ -65,10 +64,6 @@ import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
-    { 
-      provide: LoginStateServiceInterface, 
-      useExisting: LoginOrchestrationStateService 
-    },
     { 
       provide: HomeStateServiceInterface, 
       useExisting: AdminAssistPortalStateService 

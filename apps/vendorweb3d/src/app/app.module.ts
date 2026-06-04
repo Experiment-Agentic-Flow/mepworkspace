@@ -35,7 +35,6 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { navigationConfig } from './module-configs/navigation.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -45,7 +44,6 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { SharedStateServiceInterface } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -123,10 +121,6 @@ import LogRocket from 'logrocket';
       useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
-    { 
-      provide: SharedStateServiceInterface, 
-      useExisting: LoginOrchestrationStateService 
-    },
     {
       provide: LOGGER_CONFIG,
       useFactory: () => ({
@@ -154,7 +148,6 @@ import LogRocket from 'logrocket';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,

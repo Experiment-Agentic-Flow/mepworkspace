@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HomeComponent } from './home.component';
-import { LoginOrchestrationStateService } from '../module-services/login-ochestration-state.service';
+import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
   let fixture: ComponentFixture<HomeComponent>;
-  let mockStateService: { agentName: jest.Mock };
+  let mockChatBotApi: { agentName: string };
 
   beforeEach(async () => {
-    mockStateService = { agentName: jest.fn() };
+    mockChatBotApi = { agentName: '' };
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [
         {
-          provide: LoginOrchestrationStateService,
-          useValue: mockStateService,
+          provide: ChatBotApi,
+          useValue: mockChatBotApi,
         },
         provideZoneChangeDetection()
       ],
@@ -26,12 +26,12 @@ describe('HomeComponent', () => {
   });
 
   it('should create', () => {
-    mockStateService.agentName.mockReturnValue('test-agent');
+    mockChatBotApi.agentName = 'test-agent';
     expect(component).toBeTruthy();
   });
 
   it('should set appAgentName and isReady to true if agentName exists', () => {
-    mockStateService.agentName.mockReturnValue('test-agent');
+    mockChatBotApi.agentName = 'test-agent';
     const fixture = TestBed.createComponent(HomeComponent);
     const app = fixture.componentInstance;
     app.ngOnInit();
@@ -40,7 +40,7 @@ describe('HomeComponent', () => {
   });
 
   it('should not set appAgentName or isReady if agentName is falsy', () => {
-    mockStateService.agentName.mockReturnValue('');
+    mockChatBotApi.agentName = '';
     const fixture = TestBed.createComponent(HomeComponent);
     const app = fixture.componentInstance;
     app.ngOnInit();

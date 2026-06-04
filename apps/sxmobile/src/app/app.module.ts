@@ -13,7 +13,6 @@ import {
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -57,7 +56,6 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
 import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module';
@@ -165,7 +163,6 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],
 })

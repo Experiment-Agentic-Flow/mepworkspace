@@ -11,7 +11,6 @@ import {
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -65,7 +64,6 @@ import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-a
 import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './app/module-configs/mep-license.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
-import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
 import { routes } from './app/routes';
@@ -156,7 +154,6 @@ bootstrapApplication(AppComponent, {
       useExisting: NavigationStateService,
     },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
     { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
