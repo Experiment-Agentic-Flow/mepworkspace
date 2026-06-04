@@ -64,7 +64,7 @@
                 <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
             </modus-wc-text-input>
 
-            <span class="info-message">0 {{ t('integrationsMatching') }}</span>
+            <span class="info-message">{{ totalOfIntegrations === 1 ? t('integrationMatching') : t('integrationsMatching', { count: totalOfIntegrations }) }}</span>
           </div>
 
           <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" type="button" variant="filled">
@@ -85,7 +85,7 @@
                 <div class="d-flex flex-column">
                   <div class="d-flex flex-row align-items-center gap-15">
                     <span class="integration-name">{{ integration.distributorName }}</span>
-                    <modus-wc-badge color="primary" size="md" variant="outlined">{{ integration.currentTransitionStatus }}</modus-wc-badge>
+                    <modus-wc-badge color="primary" size="md" variant="outlined">{{ integration.currentTransitionStatus | transitionStatus }}</modus-wc-badge>
                   </div>
 
                   <div class="d-flex flex-row align-items-center gap-5">
@@ -107,8 +107,8 @@
     </div>
 
     <ng-template #noIntegrations>
-      <div class="info-message">
-        {{ t('infoMessage') }}
+      <div class="d-flex justify-content-center margin-top-25">
+        <span class="info-message" [innerHTML]="t('infoMessage')"></span>
       </div>
     </ng-template>
   </div>

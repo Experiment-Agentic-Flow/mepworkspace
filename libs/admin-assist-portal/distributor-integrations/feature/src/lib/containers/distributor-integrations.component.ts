@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { DistributorOnboardingFacade, GenerateReport, Integration, Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { ToastMessageConfig } from 'apps/admin-assist-portal/src/app/models/shared/toast-message-config.model';
 import { filter, take } from 'rxjs';
@@ -123,13 +123,21 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.distributorOnboardingFacade.getIntegrations();
 
     this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
+      this.totalOfIntegrations = 0;
+      this.totalOfActiveIntegrations = 0;
+      this.totalOfInactiveIntegrations = 0;
+
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
 
     this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
       this.stateService.hideSpinner();
+
       this.integrations = integrations;
+      this.totalOfIntegrations = integrations.length;
+      this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
+      this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
     });
   }
 }
