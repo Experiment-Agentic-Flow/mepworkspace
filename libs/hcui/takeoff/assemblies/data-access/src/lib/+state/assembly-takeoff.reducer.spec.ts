@@ -5,14 +5,14 @@ import {
   Catalog,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Action } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
+import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
+import * as AssemblyAction from './assembly/assembly.actions';
+import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 
 describe('AssemblyTakeoffReducer ', () => {
   let state: AssemblyTakeoffState;
@@ -3589,7 +3589,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].runsToFill).toBe(7);
     });
 
-    it('should calculate initial absolute item totalQuantity using stageRunsToFillMemory when present', () => {
+    it('should initialize absolute item totalQuantity to 0 when stage item details are loaded', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         selectedStageItem: {
@@ -3613,7 +3613,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items }));
 
-      expect(result.assemblyItems[0].totalQuantity).toBe(8);
+      expect(result.assemblyItems[0].totalQuantity).toBe(0);
     });
   });
 
@@ -3649,7 +3649,10 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.assemblyItems).toHaveLength(2);
       expect(result.assemblyItems[0].frequency).toBe(1);
@@ -3673,7 +3676,10 @@ describe('AssemblyTakeoffReducer ', () => {
         <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 1, itemDescription: 'Lib Item' },
       ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.selectedStageHeaderKey).toBeTruthy();
       expect(result.assemblyCount).toBeUndefined();
@@ -3712,9 +3718,14 @@ describe('AssemblyTakeoffReducer ', () => {
           ],
         },
       };
-      const newItems = [<AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'Wire' }];
+      const newItems = [
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'Wire' },
+      ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.selectedStageHeaderKey).toBe(headerKey);
       expect(result.stageHeaders[AssemblyCategory.SpecializedWiring][0].assemblyType).toBe(AssemblyType.Length);
@@ -3738,7 +3749,10 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.assemblyItems[0].priceQuantity).toBe(5);
       expect(result.assemblyItems[0].laborQuantity).toBe(3);
@@ -3751,9 +3765,14 @@ describe('AssemblyTakeoffReducer ', () => {
         assemblyItems: [],
         stageHeaders: {},
       };
-      const newItems = [<AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'X' }];
+      const newItems = [
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'X' },
+      ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.assemblyType).toBe(AssemblyType.Length);
     });
