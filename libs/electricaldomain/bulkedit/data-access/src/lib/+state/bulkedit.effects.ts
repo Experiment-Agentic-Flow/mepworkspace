@@ -6,7 +6,7 @@ import { from, merge, of } from 'rxjs';
 import { catchError, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 
@@ -289,6 +289,34 @@ export class BulkEditEffects {
           catchError((error) =>
             of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
           )
+        );
+      })
+    )
+  );
+
+  /**
+   * Sends the BatchUpdateLoadsRequest to the backend.
+   * The pre-edit ViewLoad bodies are passed directly in the action.
+   */
+  batchUpdateLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchUpdateLoads),
+      /**
+       * exhaustMap: Ignore rapid-fire edits while a batch update is in-flight.
+       * The current request completes before accepting the next one.
+       * This prevents race conditions where overlapping PATCH requests
+       * could apply stale pre-edit states.
+       */
+      exhaustMap((action) => {
+        const request: BatchUpdateLoadsRequest = {
+          loads: action.loads,
+          activeLoadId: null,
+          patch: action.patch,
+        };
+
+        return this.bulkEditService.batchUpdateLoads(action.projectId, request).pipe(
+          map((response) => BulkEditActions.batchUpdateLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchUpdateLoadsFailure({ error })))
         );
       })
     )
