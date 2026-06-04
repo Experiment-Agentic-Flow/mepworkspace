@@ -189,6 +189,23 @@ export class StageItemsComponent {
         takeUntilDestroyed()
       )
       .subscribe((length) => this.measureForm.controls.length.setValue(length, { emitEvent: false }));
+    combineLatest([this.assemblyFacade.assemblyCount$, toObservable(this.assemblyFacade.selectedStageHeaderKey)])
+      .pipe(
+        filter(([_, key]) => !!key),
+        map(([count]) => count),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe((count) => this.measureForm.controls.count.setValue(count, { emitEvent: false }));
+
+    combineLatest([this.assemblyFacade.assemblyLength$, toObservable(this.assemblyFacade.selectedStageHeaderKey)])
+      .pipe(
+        filter(([_, key]) => !!key),
+        map(([length]) => length),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe((length) => this.measureForm.controls.length.setValue(length, { emitEvent: false }));
     this.assemblyFacade.assemblyLength$.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe((length) => {
       this.measureForm.controls.length.setValue(length, { emitEvent: false });
     });
