@@ -2,7 +2,9 @@
   <fabui-layout [direction]="'row'" [fill]="'content'" [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}">
     <div fabuiContent class="project-details__layout-content-container">
       <dx-splitter [width]="'100%'" [height]="'100%'" [separatorSize]="4" [orientation]="panelOrientation()">
-        <dxi-splitter-item>
+        <dxi-splitter-item
+          [collapsible]="false"
+        >
           <div class="project-details__body-container">
             <fabui-project-details
               [projectId]="projectId()"
@@ -18,15 +20,13 @@
             ></fabui-project-details>
           </div>
         </dxi-splitter-item>
-        <!-- implement breakpoint based sizes to handle responsive design properly -->
-        <!-- [size], [minSize], [maxSize] per breakpoint -->
         <dxi-splitter-item
           [collapsible]="true"
           [collapsed]="!isPanelOpen()"
           [collapsedSize]="'0%'"
-          [size]="'25%'"
-          [minSize]="'25%'"
-          [maxSize]="'75%'"
+          [size]="panelSize()"
+          [minSize]="panelMinSize()"
+          [maxSize]="panelMaxSize()"
         >
           <div class="project-details__panel-container">
             <div class="project-details__panel-container__content">

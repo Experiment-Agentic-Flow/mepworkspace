@@ -74,6 +74,7 @@
     }
   
     & .project-details__summary--widget-icon {
+      display: none;
       background-color: var(--fab-color-surface-secondary);
       border-radius: var(--fab-radius-lg);
       padding: 0.15rem 0.5rem;
@@ -107,6 +108,10 @@
     & .project-details__summary--widget-content {
       display: flex;
       flex-direction: column;
+      /*--- icons are hidden (match fabui-design) so center the content ---*/
+      align-items: center;
+      width: 100%;
+      /*---*/
       gap: 0;
       & .project-details__summary--widget-content-value {
         font-size: 1.25rem;
