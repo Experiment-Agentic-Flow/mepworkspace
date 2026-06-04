@@ -49,4 +49,26 @@ export class MenuDefinition {
       dataProductId: 'menuSettings',
     };
   }
+
+  drawings(): Menu {
+    return {
+      id: 'menuDrawings',
+      text: this.translocoService.translate('drawings.title'),
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      items: [],
+      dataProductId: 'menuDrawings',
+    };
+  }
+
+  takeoff(): Menu {
+    return {
+      id: 'menuTakeoff',
+      text: this.translocoService.translate('takeoff.title'),
+      link: '/graphical-takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+      dataProductId: 'menuTakeoff',
+    };
+  }
 }

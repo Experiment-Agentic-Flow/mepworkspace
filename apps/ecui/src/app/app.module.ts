@@ -1,5 +1,6 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { computed, NgModule, signal } from '@angular/core';
+import { computed, inject, NgModule, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   EcuiGraphicalTakeoffFeatureModule,
@@ -56,7 +57,7 @@ import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import { NavigationFacade, SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
@@ -174,6 +175,8 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { map } from 'rxjs/operators';
+import { menuType } from './menu/menu-type';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -286,8 +289,14 @@ const env = browserWindow['__environment'] || {};
       };
     }),
     provideUserProfileConfig((): UserProfileConfig => {
+      const navigationFacade = inject(NavigationFacade);
+      const canSignOut = toSignal(
+        navigationFacade.menuType$.pipe(map((type) => type !== menuType.shared)),
+        { initialValue: true },
+      );
       return {
         isNewUserProfileEnabled: signal(true),
+        canSignOut,
       };
     }),
   ],

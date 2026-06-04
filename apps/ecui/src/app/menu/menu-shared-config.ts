@@ -7,12 +7,11 @@ import { MenuDefinition } from './menu-definition';
 export class MenuSharedConfig {
   menuOptions$: Observable<MenuOptions>;
 
-  constructor(private menuDefinition: MenuDefinition) {
+   constructor(private menuDefinition: MenuDefinition) {
     this.menuOptions$ = of({
       menuTop: [
-        this.menuDefinition.costLibrary(),
-        this.menuDefinition.estimates(),
-        this.menuDefinition.projects(),
+        this.menuDefinition.drawings(),
+        this.menuDefinition.takeoff(),
       ],
       menuBottom: [
         this.menuDefinition.settings(),
