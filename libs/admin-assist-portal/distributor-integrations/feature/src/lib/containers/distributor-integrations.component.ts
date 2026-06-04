@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { DistributorOnboardingFacade, GenerateReport, Integration, Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { ToastMessageConfig } from 'apps/admin-assist-portal/src/app/models/shared/toast-message-config.model';
-import { filter } from 'rxjs';
+import { filter, take } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
 
@@ -38,7 +38,9 @@ export class DistributorIntegrationsComponent implements OnInit {
 
     this.distributorOnboardingFacade.generateIntegrationsReport(request);
 
-    this.distributorOnboardingFacade.integrationsReport$.pipe(filter((report): report is Array<Report> => !!report)).subscribe((report) => {
+    this.distributorOnboardingFacade.integrationsReport$.pipe(
+      filter((report): report is Array<Report> => !!report), take(1)
+    ).subscribe((report) => {
       this.exportToExcel(report);
 
       this.stateService.hideSpinner();
@@ -57,7 +59,7 @@ export class DistributorIntegrationsComponent implements OnInit {
 
     worksheet.columns = [
       { header: 'Distributor Name', key: 'distributorName', width: 30 },
-      { header: 'ID', key: 'distributorId', width: 20 },
+      { header: 'ID', key: 'tsDistributorId', width: 20 },
       { header: 'Integration Type', key: 'integrationType', width: 25 },
       { header: 'Current Stage', key: 'currentStage', width: 20 },
       { header: 'Total Active Time', key: 'totalActiveTime', width: 20 },
@@ -71,7 +73,7 @@ export class DistributorIntegrationsComponent implements OnInit {
     reports.forEach(report => {
       worksheet.addRow({
         distributorName: report.distributorName,
-        distributorId: report.distributorId,
+        tsDistributorId: report.tsDistributorId,
         integrationType: report.integrationType,
         currentStage: report.currentStage,
         totalActiveTime: report.totalActiveTime,
