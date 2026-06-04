@@ -47,7 +47,7 @@ export interface AssemblyTakeoffState {
   assemblyCount: number;
   assemblyLength: number;
   assemblyParallelRuns: number;
-  stageRunsToFillMemory?: number;
+  stageRunsToFillMemory: number;
   annotationGroupId: string;
   isExistingAssembly: boolean;
   isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
@@ -149,7 +149,7 @@ export const assemblyTakeoffReducer = createReducer(
     // Guard: In stage context the core measure component re-emits stale base assembly values.
     // This cannot be solved at effect level alone because reducers run synchronously before effects,
     // so the state would be corrupted before any effect can react.
-    if (state.selectedStageItem || state.selectedStageHeaderKey || state.selectedStageHeaderKey) return state;
+    if (state.selectedStageItem || state.selectedStageHeaderKey) return state;
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
 
     return {
