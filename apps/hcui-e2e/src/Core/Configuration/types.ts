@@ -549,7 +549,15 @@ export interface IDocumentToConvert {
   readonly documentId: string;
   readonly estimateId: string;
   readonly scaleId: string;
-  readonly connectFileId: string;
+  /**
+   * Trimble Connect file id. Send `null` for uploads NOT associated
+   * with a Connect file (matches the product code's no-Connect path
+   * — see `add-drawings-without-connect.component.ts:46-48` and
+   * `drawing-grid.component.ts:839-843`). Sending an empty string
+   * `""` causes the conversion service to silently park the job
+   * (root cause of HON-38503's initial "status=None forever" hang).
+   */
+  readonly connectFileId: string | null;
   /**
    * `0` = No, `1` = YesImperial, `2` = YesMetric. The HON-38503 seed
    * uses `0` to keep conversion output deterministic (auto-detection
