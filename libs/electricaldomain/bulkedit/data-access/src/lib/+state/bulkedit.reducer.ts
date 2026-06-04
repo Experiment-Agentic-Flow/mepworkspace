@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, BulkEditExtraInfo, CustomColumn } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices, BulkEditExtraInfo, CustomColumn, BatchUpdateLoadsResponse } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -64,6 +64,16 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
 
+  // Batch update state for loads
+  batchUpdatingLoads: boolean;
+
+  /**
+   * Tracks which loads have unsaved changes (modifiedLoadIds).
+   * Accumulates IDs from batchUpdateLoads actions; reset on getBulkLoadsSuccess.
+   * TODO: this will be used at other events like updateBulkLoadRow, but currently that action is not implemented in the UI.
+   */
+  modifiedLoadIds: string[];
+
   //additionalInfo?: AdditionalInformation[];
   extraInfo?: BulkEditExtraInfo;
 
@@ -97,6 +107,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkLoadsLoaded: false,
   bulkLoadsError: null,
   loadRowOptions: {},
+  batchUpdatingLoads: false,
+  modifiedLoadIds: [],
   modifiedProtectiveDeviceKeys: [],
   batchUpdatingProtectiveDevices: false,
   batchApplyingProtectiveDevices: false,
@@ -404,6 +416,7 @@ const reducer = createReducer(
     ...state,
     bulkLoads: loads,
     bulkLoadsLoaded: true,
+    modifiedLoadIds: [], // reset on fresh load
   })),
   on(BulkEditActions.getBulkLoadsFailure, (state, { error }) => ({
     ...state,
@@ -449,7 +462,57 @@ const reducer = createReducer(
       },
     },
   })),
-    on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({
+
+  // Batch update for loads
+  on(BulkEditActions.batchUpdateLoads, (state, { loads }) => {
+    const batchIds = loads
+      .map((l) => l.id)
+      .filter((id): id is string => id != null && !state.modifiedLoadIds.includes(id as string));
+
+    return {
+      ...state,
+      batchUpdatingLoads: true,
+      modifiedLoadIds: [...state.modifiedLoadIds, ...batchIds],
+    };
+  }),
+  // Batch update: replace each load's state with the server response
+  on(BulkEditActions.batchUpdateLoadsSuccess, (state, { response }) => {
+    const updatedLoads = state.bulkLoads.map((load) => {
+      const result = response.results.find((r) => r.loadId === load.id);
+      if (result?.currentState) {
+        return result.currentState;
+      }
+      return load;
+    });
+
+    // Invalidate loadRowOptions for all loads that were updated,
+    // because the server may have coerced dependent fields
+    const updatedLoadRowOptions = { ...state.loadRowOptions };
+    for (const result of response.results) {
+      if (updatedLoadRowOptions[result.loadId]) {
+        updatedLoadRowOptions[result.loadId] = {
+          loadId: result.loadId,
+          stateHash: null,
+          options: null,
+          loading: false,
+          error: null,
+        };
+      }
+    }
+
+    return {
+      ...state,
+      batchUpdatingLoads: false,
+      bulkLoads: updatedLoads,
+      loadRowOptions: updatedLoadRowOptions,
+    };
+  }),
+  on(BulkEditActions.batchUpdateLoadsFailure, (state) => ({
+    ...state,
+    batchUpdatingLoads: false,
+  })),
+
+  on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({
     ...state,
     extraInfo: {
       ...state.extraInfo,

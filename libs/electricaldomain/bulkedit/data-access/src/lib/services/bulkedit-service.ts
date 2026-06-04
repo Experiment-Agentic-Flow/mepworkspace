@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@angular/core";
 import { HttpClient } from '@angular/common/http';
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
-import { ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewLoad } from "../+state/bulkedit.models";
+import { ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
 import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
@@ -136,6 +136,18 @@ export class BulkEditService{
     //after a Load Type is changed so it is same to call the endpoint with `loadTypeChanged=false``
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
     return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
+  }
+
+  /**
+   * Batch-updates multiple loads with a partial patch.
+   * PATCH load/batchupdate/{projectId}
+   */
+  batchUpdateLoads(projectId: string, request: BatchUpdateLoadsRequest): Observable<BatchUpdateLoadsResponse> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cBatchUpdateLoads URL:', 'background: black; color: Orange');
+    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/batchupdate/${projectId}`;
+    console.log(url);
+    return this.httpClient.patch<BatchUpdateLoadsResponse>(url, request, { headers: { 'Accept-Language': lang } });
   }
 
   //#region Private methods
