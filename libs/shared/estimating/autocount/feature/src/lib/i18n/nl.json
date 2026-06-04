@@ -44,7 +44,12 @@
     "addClassToAILibraryTooltip": "Voeg deze symboolklasse toe aan de AI-symboolbibliotheek van uw bedrijf om te gebruiken in Automatisch tellen vanaf de Tekeningen pagina. Symboolklassen kunnen worden beheerd in Instellingen.",
     "deleteSelectedResults": "Geselecteerde resultaten verwijderen",
     "reviewInGridButtonTootltip": "In raster controleren",
-    "reviewOnDrawingButtonTooltip": "Op tekening reviewen"
+    "reviewOnDrawingButtonTooltip": "Op tekening reviewen",
+    "takeoffDesignationLabel": "Takeoff and add to audit trail",
+    "takeoffDesignationTooltip": "Assign a takeoff designation to the counted symbols",
+    "designationLabel": "Designation",
+    "designationKeyHeader": "Key",
+    "designationDescriptionHeader": "Description"
   },
   "search": {
     "cancelButton": "Annuleren",

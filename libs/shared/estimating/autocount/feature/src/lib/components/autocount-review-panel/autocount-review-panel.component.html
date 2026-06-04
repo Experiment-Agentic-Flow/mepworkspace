@@ -127,6 +127,48 @@
           [dropdownPosition]="'top'"
         ></mep-style-selector>
       </div>
+
+      @if (designationLinkAutocount() && !designation()) {
+        <hr class="wbs-designation-separator" />
+
+        <div id="autoCountWbsDesignation" class="wbs-designation-card" [class.wbs-designation-card--active]="useTakeoffDesignation()">
+          <div class="wbs-designation-toggle">
+            <input
+              type="checkbox"
+              id="useTakeoffDesignationCheckbox"
+              [ngModel]="useTakeoffDesignation()"
+              (ngModelChange)="useTakeoffDesignation.set($event)"
+            />
+            <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{ t('takeoffDesignationLabel') }}</label>
+            <i #takeoffDesignationTooltipIcon class="modus-icons wbs-designation-toggle__help">help_outlined</i>
+            <dx-tooltip
+              [target]="takeoffDesignationTooltipIcon"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <div>{{ t('takeoffDesignationTooltip') }}</div>
+            </dx-tooltip>
+          </div>
+          @if (useTakeoffDesignation()) {
+            <table class="designation-info-table">
+              <thead>
+                <tr>
+                  <th>{{ t('designationKeyHeader') }}</th>
+                  <th>{{ t('designationDescriptionHeader') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{{ designation()?.key }}</td>
+                  <td>{{ designation()?.description }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <mep-wbs-select [isTitleVisible]="false"></mep-wbs-select>
+          }
+        </div>
+      }
     </div>
   </div>
   <footer id="autoCountSearchResultButtons">
