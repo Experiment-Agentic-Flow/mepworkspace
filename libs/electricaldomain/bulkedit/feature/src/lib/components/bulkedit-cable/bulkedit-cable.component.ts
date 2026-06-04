@@ -14,6 +14,7 @@ import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
+import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -82,7 +83,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
      * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
      * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
      */
-    this.filterProvider.requestFilter("cable");
+    this.filterProvider.requestFilter("cable");    
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as string[] | undefined;
       // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit). 
@@ -91,8 +92,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
-
-    this.extraInfoProvider.requestExtraInfo("cable");
   }
 
   /**
@@ -318,21 +317,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Converts extra columns from the store into grid column definitions.
    */
-  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => {
-    const extraCols = this.extraColumnsSignal();
-    if (!extraCols?.length) return [];
-    return extraCols.map(col => ({
-      dataField: col.dataField ?? col.colId ?? '',
-      caption: col.caption ?? col.dataField ?? '',
-      cssClass: 'column-header',
-      allowEditing: col.allowEditing ?? false,
-      allowFiltering: col.allowFiltering ?? true,
-      allowSorting: col.allowSorting ?? true,
-      width: col.width ?? 120,
-      minWidth: 80,
-      visibleIndex: col.visibleIndex ?? Number.MAX_SAFE_INTEGER, // Place at end by default
-    }));
-  });
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
 
   private baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
@@ -889,11 +874,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
     const allColumns = [...this.baseGridOptions.columns, ...extraCols];
-    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
     return {
       ...this.baseGridOptions,
       columns: allColumns,
-      width: totalWidth,
     };
   });
 
