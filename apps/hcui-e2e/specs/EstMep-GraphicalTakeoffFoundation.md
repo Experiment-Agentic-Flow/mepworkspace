@@ -392,26 +392,56 @@ on estimate `c7c1a857-b91d-4c8a-af55-912a83c10542` (Dev tenant
   (proving `saveDocumentToConvert` succeeds end-to-end).
 - **Ruled out: file format.** Both PNG and PDF inputs produce the
   identical failure pattern.
-- **Likely cause (needs backend confirmation):** a server-side
-  prerequisite that the no-Connect path skips today (e.g. Trimble
-  Connect file pre-registration, tenant-level conversion-service
-  binding, or a feature flag that's off on Dev). The conversion worker
-  may be queueing jobs but not consuming them.
+- **Ruled out: environment-specific worker issue.** A sixth attempt
+  was run against Stage (`stg-services.trimbleplatform.ninja`) using
+  identical seed code and a fresh Cognito login. The Stage run failed
+  with the IDENTICAL signature: drawing `ebc5ddfa-7723-4591-bc51-7df96685ea06`
+  on estimate `0215538e-8456-4090-8001-7adbe0e4dca0` parked at
+  `status=None` for the full 5-minute deadline. Two independent
+  conversion-service workers (Dev + Stage) reproducing the same
+  failure for the same payload proves the issue is not infrastructure
+  health; it is something our seed isn't doing that the product code
+  does.
+- **Likely cause (needs backend confirmation):** a runtime prerequisite
+  the product code satisfies via channels the e2e seed does not. The
+  strongest candidate is **SignalR group registration** — the product
+  code subscribes to `MEP.Drawing` via `NotificationsDotnetCoreService`
+  before dispatching uploads (see
+  `libs/shared/estimating/drawings/data-access/src/lib/services/notifications-dotnet-core.service.ts:143-150`).
+  The conversion worker may inspect the connected SignalR groups
+  before dispatching a job and silently skip jobs whose owning user
+  has no listening group. Other candidates: tenant-level
+  conversion-service binding, a Connect-file pre-registration step
+  the no-Connect path was assumed to skip.
 
 ### Recommended next step
 
-Hand off to a drawings/conversion-service engineer with:
-- Most recent drawingId: `23ef624d-398b-4907-bf08-5bbe672dcd1b`
-- Most recent estimateId: `c7c1a857-b91d-4c8a-af55-912a83c10542`
-- Environment: Dev (`appconfig-estimating-dev.azconfig.io`,
-  `dev-services.trimbleplatform.ninja`).
-- Time window: 2026-06-04 around 13:30 UTC.
+Hand off to a drawings/conversion-service engineer with the following
+diagnostic set:
 
-Ask them to inspect the conversion-service worker logs for any of the
-drawingIds listed above and confirm whether the job was actually
-consumed. If not, the conversion service on Dev may need a config
-refresh or there is an additional prerequisite step the e2e seed
-hasn't replicated.
+**Dev failures (first five attempts)**
+- drawingId `b24b71c7-6982-43dd-aa1d-702c6e2ab57e`, estimateId `d57ae41c-1319-4f56-8501-d1a16b57b3f6`
+- drawingId `23ef624d-398b-4907-bf08-5bbe672dcd1b`, estimateId `c7c1a857-b91d-4c8a-af55-912a83c10542`
+- drawingId `55f36f03-ac33-4607-a7c3-ee8899113aed`, estimateId `2ae9a9e6-1eb9-4fb7-8535-abdd31caad4b`
+- drawingId `e90ee75a-cd41-43ad-a228-f565bff70e70`, estimateId `68894c6e-d17e-47ad-b931-1614f21205cf`
+- drawingId `02a60b6a-86ae-45f4-8857-55beefa6d74d`, estimateId `0129d701-f546-48d5-8047-4d5c02870e4a`
+
+**Stage cross-env failure (sixth attempt)**
+- drawingId `ebc5ddfa-7723-4591-bc51-7df96685ea06`, estimateId `0215538e-8456-4090-8001-7adbe0e4dca0`
+
+**Time window**: 2026-06-04 between 12:00 and 14:30 UTC.
+
+Ask the engineer to:
+1. Inspect conversion-worker logs for any of the drawingIds above on
+   the respective environment and confirm whether the job was ever
+   actually consumed.
+2. Confirm whether the test automation user requires a tenant-level
+   feature flag or conversion-service binding (e.g. `MEP.Drawing`
+   SignalR group registration) that the no-Connect API path does not
+   establish by itself.
+3. Compare the working UI flow against the API-only seed flow and
+   identify the missing prerequisite (the UI flow demonstrably works
+   for the same user on the same env).
 
 ### What is committable today
 
