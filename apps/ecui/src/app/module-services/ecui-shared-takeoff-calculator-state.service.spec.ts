@@ -58,7 +58,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
   describe('linkAnnotationGroup', () => {
     it('should call linkAnnotationGroup on AnnotationsFacade when linkAnnotationGroup is called', () => {
       const facade = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(facade, 'linkAnnotationGroup');
+      const facadeSpy = jest.spyOn(facade, 'linkAnnotationGroup');
 
       service.linkAnnotationGroup('g1', 't1');
 
@@ -70,7 +70,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
   describe('unlinkTakeoffs', () => {
     it('should call unlinkTakeoffs on AnnotationsFacade when unlinkTakeoffs is called', () => {
       const facade = TestBed.inject(AnnotationsFacade);
-      const facadeSpy = spyOn(facade, 'unlinkTakeoffs');
+      const facadeSpy = jest.spyOn(facade, 'unlinkTakeoffs');
       const unlinkIds: UnlinkTakeoffId[] = [{ takeoffId: '1' }];
 
       service.unlinkTakeoffs(unlinkIds);
@@ -82,7 +82,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
 
   describe('isMetricAnnotations', () => {
     it('should set isMetricAnnotations to false when MeasurementSystem is UsScale', () => {
-      expect(service.isMetricAnnotations).toBeFalse();
+      expect(service.isMetricAnnotations).toBe(false);
     });
 
     it('should return imperial units when isMetricAnnotations is false', () => {

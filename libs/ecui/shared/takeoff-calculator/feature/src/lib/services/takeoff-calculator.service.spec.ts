@@ -22,10 +22,12 @@ describe('TakeoffCalculatorService', () => {
       },
     };
 
-    spyOn(localStorage, 'getItem').and.callFake(mockLocalStorage.getItem);
-    spyOn(localStorage, 'setItem').and.callFake(mockLocalStorage.setItem);
-    spyOn(localStorage, 'removeItem').and.callFake(mockLocalStorage.removeItem);
-    spyOn(localStorage, 'clear').and.callFake(mockLocalStorage.clear);
+    // jsdom's localStorage methods are on Storage.prototype and non-configurable
+    // on the instance, so we must spy via Storage.prototype.
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(mockLocalStorage.getItem);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(mockLocalStorage.setItem);
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(mockLocalStorage.removeItem);
+    jest.spyOn(Storage.prototype, 'clear').mockImplementation(mockLocalStorage.clear);
 
     TestBed.configureTestingModule({});
     service = TestBed.inject(TakeoffCalculatorService);
@@ -136,7 +138,7 @@ describe('TakeoffCalculatorService', () => {
 
       service.storageEventListener({ key: 'unknown.key', newValue: JSON.stringify({ id: '1' }) });
 
-      expect(emitted).toBeFalse();
+      expect(emitted).toBe(false);
     });
 
     it('should use fallback value when storageEventListener receives invalid JSON', () => {

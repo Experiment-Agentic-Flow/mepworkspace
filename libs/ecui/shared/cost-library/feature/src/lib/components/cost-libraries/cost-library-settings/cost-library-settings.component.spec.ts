@@ -147,7 +147,7 @@ describe('CostLibrarySettingsComponent', () => {
         { id: '2', name: 'name2' },
         { id: '3', name: 'name3' },
       ];
-      const spy = spyOn(costLibraryService, 'get').and.returnValue(of(list) as any);
+      const spy = jest.spyOn(costLibraryService, 'get').mockReturnValue(of(list) as any);
 
       component.ngOnInit();
 
@@ -156,10 +156,10 @@ describe('CostLibrarySettingsComponent', () => {
 
     it('should show snackbar when service call fails', () => {
       const costLibraryService = TestBed.inject(CostLibraryService);
-      spyOn(costLibraryService, 'get').and.returnValue(throwError({ message: 'error' }) as any);
+      jest.spyOn(costLibraryService, 'get').mockReturnValue(throwError({ message: 'error' }) as any);
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
-      const showSnackbarSpy = spyOn(component, 'showSnackbar');
+      jest.spyOn(router, 'navigate').mockReturnValue(Promise.resolve(true));
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
 
       component.ngOnInit();
 
@@ -226,7 +226,7 @@ describe('CostLibrarySettingsComponent', () => {
 
     it('should set costLibraryAlreadyExists error when update returns 409 conflict', () => {
       const error409: any = { status: 409 };
-      spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error409) as any);
+      jest.spyOn(costLibraryServiceStub, 'update').mockReturnValue(throwError(error409) as any);
       component.name.value = 'value';
       component.name.setInitialValue('valuenew');
 
@@ -238,8 +238,8 @@ describe('CostLibrarySettingsComponent', () => {
 
     it('should show snackbar when update fails with a non-409 server error', () => {
       const error500: any = { status: 500 };
-      spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error500) as any);
-      const showSnackbarSpy = spyOn(component, 'showSnackbar');
+      jest.spyOn(costLibraryServiceStub, 'update').mockReturnValue(throwError(error500) as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
       component.name.value = 'value';
       component.name.setInitialValue('valuenew');
 
@@ -283,15 +283,15 @@ describe('CostLibrarySettingsComponent', () => {
       const data = new LibraryDataDto();
       data.isOnline = false;
       const costLibraryService = TestBed.inject(CostLibraryService);
-      const libraryServiceSpy = spyOn(costLibraryService, 'update').and.returnValue(of(data) as any);
-      const emitSpy = spyOn(component.libraryUpdated, 'emit');
+      const libraryServiceSpy = jest.spyOn(costLibraryService, 'update').mockReturnValue(of(data) as any);
+      const emitSpy = jest.spyOn(component.libraryUpdated, 'emit');
 
       const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpOnline(event);
       fixture.detectChanges();
 
       expect(libraryServiceSpy).toHaveBeenCalled();
-      expect(emitSpy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'isOnline' }));
+      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'isOnline' }));
     });
 
     it('should show snackbar when toggling online fails', () => {
@@ -299,8 +299,8 @@ describe('CostLibrarySettingsComponent', () => {
       component.library.id = 'Library 1';
       component.library.isOnline = true;
       const costLibraryService = TestBed.inject(CostLibraryService);
-      spyOn(costLibraryService, 'update').and.returnValue(throwError('error') as any);
-      const showSnackbarSpy = spyOn(component, 'showSnackbar');
+      jest.spyOn(costLibraryService, 'update').mockReturnValue(throwError('error') as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
 
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpOnline(event);
@@ -315,8 +315,8 @@ describe('CostLibrarySettingsComponent', () => {
       mockFeatureFlagSignal.set(true);
       fixture.detectChanges();
 
-      const simpleModalShowSpy = spyOn(component.simpleModal, 'show');
-      const confirmModalShowSpy = spyOn(component.confirmModal, 'show');
+      const simpleModalShowSpy = jest.spyOn(component.simpleModal, 'show');
+      const confirmModalShowSpy = jest.spyOn(component.confirmModal, 'show');
       const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpPricing(event);
 
@@ -439,7 +439,7 @@ describe('CostLibrarySettingsComponent', () => {
       component.confirmCancel();
       expect(component.confirmModal.show).toBeTruthy();
 
-      const spy = spyOn(component.wbsHierarchyRemoved, 'emit');
+      const spy = jest.spyOn(component.wbsHierarchyRemoved, 'emit');
       component.onRemoveWbsHierarchy(wbsHierarchy);
       component.confirmOk();
       expect(spy).toHaveBeenCalledWith(wbsHierarchy.id);
@@ -450,7 +450,7 @@ describe('CostLibrarySettingsComponent', () => {
     it('should revert name to original and restore nameBackUp when name has error', () => {
       component.name.value = 'value';
       component.name.errorCode = 'fieldMustBeMoreChars';
-      const nameSpy = spyOn(component.name, 'revertToOriginal');
+      const nameSpy = jest.spyOn(component.name, 'revertToOriginal');
 
       component.onSidePanelClose();
       expect(nameSpy).toHaveBeenCalled();
@@ -461,7 +461,7 @@ describe('CostLibrarySettingsComponent', () => {
       component.name.value = '';
       component.name.errorCode = '';
       component.centerName.errorCode = 'fieldMustBeMoreChars';
-      const centerNameSpy = spyOn(component.centerName, 'revertToOriginal');
+      const centerNameSpy = jest.spyOn(component.centerName, 'revertToOriginal');
 
       component.onSidePanelClose();
       expect(centerNameSpy).toHaveBeenCalled();
@@ -567,7 +567,7 @@ describe('CostLibrarySettingsComponent', () => {
       fixture.detectChanges();
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const spy = spyOn(costCenterService, 'update');
+      const spy = jest.spyOn(costCenterService, 'update');
       component.applyChanges();
 
       expect(spy).not.toHaveBeenCalled();
@@ -580,14 +580,14 @@ describe('CostLibrarySettingsComponent', () => {
       costcenter.libraryId = '1';
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const spy = spyOn(costCenterService, 'update').and.returnValue(of(costcenter) as any);
+      const spy = jest.spyOn(costCenterService, 'update').mockReturnValue(of(costcenter) as any);
       const dummyElement = document.createElement('panel');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
 
       component.centerName.setValueDirect('test');
       component.centerName.setInitialValue('test');
       component.centerName.errorCode = '';
-      const dummyElementFocusSpyOn = spyOn(dummyElement, 'focus');
+      const dummyElementFocusSpyOn = jest.spyOn(dummyElement, 'focus');
       component.applyChanges();
       expect(dummyElementFocusSpyOn).not.toHaveBeenCalled();
     });
@@ -599,13 +599,13 @@ describe('CostLibrarySettingsComponent', () => {
       costcenter.libraryId = '1';
 
       const costCenterService = TestBed.inject(CostCenterService);
-      spyOn(costCenterService, 'update').and.returnValue(of(costcenter) as any);
+      jest.spyOn(costCenterService, 'update').mockReturnValue(of(costcenter) as any);
       const dummyElement = document.createElement('panel');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
 
       component.centerName.setInitialValue('new');
       component.centerName.setValueDirect('test');
-      const spyEmit = spyOn(component.costCenterRenamed, 'emit');
+      const spyEmit = jest.spyOn(component.costCenterRenamed, 'emit');
       component.applyChanges();
       expect(spyEmit).toHaveBeenCalledWith(costcenter);
       expect(component.editingCenterId).toBe(undefined);
@@ -613,9 +613,9 @@ describe('CostLibrarySettingsComponent', () => {
 
     it('should handle service error gracefully when update fails', () => {
       const costCenterService = TestBed.inject(CostCenterService);
-      spyOn(costCenterService, 'update').and.returnValue(throwError('error'));
+      jest.spyOn(costCenterService, 'update').mockReturnValue(throwError('error'));
       const dummyElement = document.createElement('panel');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
 
       component.centerName.setInitialValue('new');
       component.centerName.setValueDirect('test');

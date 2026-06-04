@@ -15,7 +15,6 @@ import {
 @Injectable()
 export class MaterialsGptUploadsFacade {
   fileUploads$ = this.store.select(uploadsQuery.getFileUploads);
-  catalogSuppliers$ = this.store.select(uploadsQuery.getCatalogSuppliers);
   toggleUploadsGridSearch$ = this.store.select(uploadsQuery.getToggleUploadsGridSearch);
   previewFile$ = this.store.select(uploadsQuery.getPreviewFile);
 
@@ -24,8 +23,8 @@ export class MaterialsGptUploadsFacade {
     protected actions$: Actions
   ) {}
 
-  uploadFiles(files: File[], documentType: string, catalogSupplierId?: string): void {
-    this.store.dispatch(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
+  uploadFiles(files: File[], documentType: string): void {
+    this.store.dispatch(UploadsActions.uploadFiles({ files, documentType }));
   }
 
   loadFileUploads(
@@ -59,14 +58,6 @@ export class MaterialsGptUploadsFacade {
 
   deleteFile(fileId: number, fileName: string): void {
     this.store.dispatch(UploadsActions.deleteFile({ fileId, fileName }));
-  }
-
-  loadCatalogSuppliers(pageSize: number, pageNumber: number): void {
-    this.store.dispatch(UploadsActions.loadCatalogSuppliers({ pageSize, pageNumber }));
-  }
-
-  clearCatalogSuppliers(): void {
-    this.store.dispatch(UploadsActions.clearCatalogSuppliers());
   }
 
   getGridDataSource(

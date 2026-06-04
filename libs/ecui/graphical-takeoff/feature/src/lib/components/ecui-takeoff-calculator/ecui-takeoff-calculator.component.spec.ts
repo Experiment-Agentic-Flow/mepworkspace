@@ -40,7 +40,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   let stateService: StateService;
   let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService;
   let messageSubject : Subject<MultiWindowMessage>;
-  let snackbarService: jasmine.SpyObj<SnackbarService>;
+  let snackbarService: { show: jest.Mock };
   let featureFlagsApiStub: Partial<FeatureFlagsApi>;
 
   const unitTypeDto1 = new UnitTypeDto('1', 'Length', 1);
@@ -81,9 +81,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   beforeEach(async () => {
     stateService = MockService(StateService);
     stateService.selectedAnnotationGroup$ = EMPTY;
-    stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup');
-    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
-    stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
+    stateService.clearSelectedAnnotationGroup = jest.fn();
+    stateService.linkAnnotationGroup = jest.fn();
+    stateService.unlinkTakeoffs = jest.fn();
 
     sharedTakeoffCalulatorFeatureStateService = MockService(SharedTakeoffCalulatorFeatureStateService);
     //sharedTakeoffCalulatorFeatureStateService.annotationLength$ = EMPTY;
@@ -94,29 +94,30 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
-
-    spyOnAllFunctions(takeoffCalculatorService);
+    // MockService creates stub functions; spy on them so toHaveBeenCalledWith assertions work
+    jest.spyOn(takeoffCalculatorService, 'clear');
+    jest.spyOn(takeoffCalculatorService, 'store');
 
     messageSubject = new Subject<MultiWindowMessage>();
     const multiWindowManager = {
       multiWindowMessage$: messageSubject.asObservable(),
-      sendMessageToParent: jasmine.createSpy('sendMessageToParent')
+      sendMessageToParent: jest.fn(),
     };
 
     canvasManager = MockService(CanvasManager);
 
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      selectAnnotationsByGroupIds: jasmine.createSpy('selectAnnotationsByGroupIds'),
-      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+      selectAnnotationsByGroupIds: jest.fn(),
+      selectAnnotationsByTakeoffIds: jest.fn(),
       canvasTool$: EMPTY,
       cancelRunSuccess$: EMPTY,
-      setCanvasTool: jasmine.createSpy('setCanvasTool'),
+      setCanvasTool: jest.fn(),
     });
 
-    snackbarService = jasmine.createSpyObj('SnackbarService', ['show']);
+    snackbarService = { show: jest.fn() };
 
     featureFlagsApiStub = {
-      getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     };
 
     const formulaRepositoryStub = <any>{
@@ -173,7 +174,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   describe('featureTakeoffCalculatorRefactoring', () => {
     it('should render twineworkspace-takeoff-calculator when flag is false', () => {
-      featureFlagsApiStub.getFlagStatus = jasmine.createSpy('getFlagStatus').and.returnValue(signal(false));
+      featureFlagsApiStub.getFlagStatus = jest.fn().mockReturnValue(signal(false));
       fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
       component = fixture.componentInstance;
       component.set_selectedEstimateItem = { id: '1', estimateId: 'e1', description: 'Test Item', takeoffId: 't1', childItems: [], passesByNumber: {} };
@@ -187,7 +188,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     });
 
     it('should render twineworkspace-takeoff-calculator-new-graphicalview when flag is true', () => {
-      featureFlagsApiStub.getFlagStatus = jasmine.createSpy('getFlagStatus').and.returnValue(signal(true));
+      featureFlagsApiStub.getFlagStatus = jest.fn().mockReturnValue(signal(true));
       fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
       component = fixture.componentInstance;
       component.set_selectedEstimateItem = { id: '1', estimateId: 'e1', description: 'Test Item', takeoffId: 't1', childItems: [], passesByNumber: {} };
@@ -229,7 +230,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         component.keepAnnotationSelected = true;
         component.selectedAnnotationGroup = mockAnnotationGroup;
 
-        const selectAnnotationAndValueSpy = spyOn(component, 'selectAnnotationAndValue');
+        const selectAnnotationAndValueSpy = jest.spyOn(component, 'selectAnnotationAndValue');
         component.ngOnInit();
 
         expect(selectAnnotationAndValueSpy).toHaveBeenCalledTimes(1);
@@ -239,11 +240,11 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         stateService.selectedAnnotationGroup$ = of(mockAnnotationGroup);
         component.keepAnnotationSelected = false;
 
-        const onSelectedAnnotationGroupEmitSpy = spyOn(component.onSelectedAnnotationGroup, 'emit');
+        const onSelectedAnnotationGroupEmitSpy = jest.spyOn(component.onSelectedAnnotationGroup, 'emit');
         component.ngOnInit();
 
         expect(onSelectedAnnotationGroupEmitSpy).toHaveBeenCalledWith(mockAnnotationGroup);
-        expect(component.showAnnotationDetails).toBeTrue();
+        expect(component.showAnnotationDetails).toBe(true);
       });
     });
 
@@ -255,7 +256,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
         messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: 'takeoffEstimateItem', item: {} } } as MultiWindowMessage);
 
-        expect(component.keepAnnotationSelected).toBeFalse();
+        expect(component.keepAnnotationSelected).toBe(false);
       });
 
       it('should keep the annotation selected and invoke selectAnnotationAndValue on estimateItemAddedSuccessfully event when item add is in progress', () => {
@@ -269,8 +270,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
         messageSubject.next({ event: 'estimateItemAddedSuccessfully', data: {} } as MultiWindowMessage);
 
-        expect(component.keepAnnotationSelected).toBeTrue();
-        expect(component.estimateItemAddInProgress).toBeFalse();
+        expect(component.keepAnnotationSelected).toBe(true);
+        expect(component.estimateItemAddInProgress).toBe(false);
         expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['ag-123'], true);
       });
 
@@ -423,7 +424,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     ];
     results.forEach((result) =>
       it(`should emit isInvalidLink event with result when setInvalidLink is called with value ${result.value}`, () => {
-        const emitSpy = spyOn(component.isInvalidLink, 'emit');
+        const emitSpy = jest.spyOn(component.isInvalidLink, 'emit');
         component.setInvalidLink(result);
 
         expect(emitSpy).toHaveBeenCalledWith(result);
@@ -460,7 +461,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     });
   });
 
-  describe('itemCalculatorHeader', () => {
+  describe('onShowPassReview', () => {
     it('should respond to changes to passes', () => {
       const estimateItemId = 'ei1';
       const changeValue = { estimateItemId: estimateItemId, passesByNumber: { passNumber_1: { type: 'add', passNumber: 1 } } };
@@ -481,9 +482,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       expect(component.passesByNumber).toBeTruthy();
 
       component.onShowPassReview(undefined);
-      expect(component.itemCalculatorHeader).toBe(component.itemCalculatorLabel);
+      expect(component.showingPassReview).toBe(false);
       component.onShowPassReview({ type: 'add', passNumber: 1 });
-      expect(component.itemCalculatorHeader.startsWith(component.itemCalculatorPassPrefix)).toBeTruthy();
+      expect(component.showingPassReview).toBe(true);
     });
   });
 
@@ -524,12 +525,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     it('should show popup and set showAddItemScreen to true when estimateAddItemPopup is set', () => {
       component.estimateAddItemPopup = new BsComponentModalComponent();
-      const showSpy = spyOn(component.estimateAddItemPopup, 'show');
+      const showSpy = jest.spyOn(component.estimateAddItemPopup, 'show');
 
       component.showAddItemPopup();
 
       expect(showSpy).toHaveBeenCalledTimes(1);
-      expect(component.showAddItemScreen).toBeTrue();
+      expect(component.showAddItemScreen).toBe(true);
     });
   });
 
@@ -537,7 +538,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     it('should hide popup but not send message to parent when confirmClicked is false', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
       component.estimateAddItemPopup = new BsComponentModalComponent();
-      const hideSpy = spyOn(component.estimateAddItemPopup, 'hide');
+      const hideSpy = jest.spyOn(component.estimateAddItemPopup, 'hide');
 
       component.hideAddItemPopup({ takeoffItems: [] }, false);
 
@@ -548,7 +549,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     it('should hide popup and send AddNewEstimateItem message to parent when confirmed with takeoff items', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
       component.estimateAddItemPopup = new BsComponentModalComponent();
-      const hideSpy = spyOn(component.estimateAddItemPopup, 'hide');
+      const hideSpy = jest.spyOn(component.estimateAddItemPopup, 'hide');
 
       const item = new AddEstimateTakeoffItem();
       item.id = 'ei1';

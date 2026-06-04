@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy, OnInit, signal, ViewChild, WritableSignal, TemplateRef, effect, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimateItemModel, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -10,8 +11,10 @@ import {
 import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { FieldPath, MultiWindowManager, MultiWindowMessage, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
@@ -43,6 +46,15 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private readonly multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
   private readonly toggler = inject(GraphicalTakeoffCalculatorToggler);
+  private readonly userSettingsApi = inject(UserSettingsApi);
+  private readonly annotationsFacade = inject(AnnotationsFacade);
+
+  readonly autoOpenEnabled = this.userSettingsApi.linkedSetting(
+    GraphicalTakeoffCalculatorToggler.ecuiTakeOffCalculatorAutoOpenSettingsKey, false
+  );
+
+  private readonly selectedAnnotationGroupSignal = toSignal(this.annotationsFacade.selectedAnnotationGroup$);
+  private autoOpenedTakeoffCalculatorPanel = false;
 
   customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
@@ -109,6 +121,22 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         });
       } else {
         this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId);
+      }
+    });
+
+    effect(() => {
+      if (!this.autoOpenEnabled()) {
+        this.autoOpenedTakeoffCalculatorPanel = false;
+        return;
+      }
+      const group = this.selectedAnnotationGroupSignal();
+      const hasSelection = !!group?.annotations?.length;
+      if (hasSelection) {
+        this.autoOpenedTakeoffCalculatorPanel = true;
+        this.toggler.openTakeoffCalculatorPanel();
+      } else if (this.autoOpenedTakeoffCalculatorPanel) {
+        this.autoOpenedTakeoffCalculatorPanel = false;
+        this.toggler.closeTakeoffCalculatorPanel();
       }
     });
   }
@@ -297,5 +325,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (selectedAnnotationGroup) {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     }
+  }
+
+  setAutoOpen(e: { value?: boolean }) {
+    this.autoOpenEnabled.set(e.value);
   }
 }

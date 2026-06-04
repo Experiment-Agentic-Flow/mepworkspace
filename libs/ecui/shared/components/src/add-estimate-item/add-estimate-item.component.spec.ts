@@ -195,13 +195,15 @@ describe('AddEstimateItemComponent', () => {
   });
 
   beforeEach(() => {
+    // Jasmine automatically restores spies after each test; Jest does not — restore here
+    jest.restoreAllMocks();
 
     fixture = TestBed.createComponent(AddEstimateItemComponent);
     component = fixture.componentInstance;
     const element = document.createElement('div');
     element.className = "show";
 
-    spyOn(document, 'getElementById').and.returnValue(element);
+    jest.spyOn(document, 'getElementById').mockReturnValue(element);
     fixture.detectChanges();
     localStorage.setItem('selectedFeature', 'estimates');
   });
@@ -240,7 +242,7 @@ describe('AddEstimateItemComponent', () => {
 
   describe('ngOnInit', () => {
     let costLibraries: CostLibraryDto[];
-    let getSettingsSpy: jasmine.Spy;
+    let getSettingsSpy: jest.SpyInstance;
 
     beforeEach(() => {
       const costCenters: CostCenterDto[] = [];
@@ -266,16 +268,16 @@ describe('AddEstimateItemComponent', () => {
       wbsHierarchy2.isOnline = true;
       wbsHierarchy2.wbsTypes = [];
 
-      spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries));
+      jest.spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').mockReturnValue(of(costLibraries));
 
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
-      spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([wbsHierarchy1, wbsHierarchy2]));
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([wbsHierarchy1, wbsHierarchy2]));
 
       const costType = new CostTypeDto();
       costType.code = 'CT1';
       costType.iconName = 'icon1';
       const costTypeService = TestBed.inject(CosttypeService);
-      spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of([costType]));
+      jest.spyOn(costTypeService, 'getAllCostTypes').mockReturnValue(of([costType]));
 
       const userSettings = {
         addItemsToEstimateBrowser: {
@@ -289,7 +291,7 @@ describe('AddEstimateItemComponent', () => {
         },
       } as unknown as UserDataModelValue;
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      getSettingsSpy = spyOn(userAppSettingManager, 'getSettings').and.returnValue(of(userSettings));
+      getSettingsSpy = jest.spyOn(userAppSettingManager, 'getSettings').mockReturnValue(of(userSettings));
     });
 
     it('should filter cost libraries and reload wbs hierarchies when ngOnInit called', () => {
@@ -324,9 +326,9 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('ngOnInit- else part', () => { // COVERAGE_ONLY
-      const cSpy = spyOnProperty(costLibrariesFacadeStub, 'loadError$').and.returnValue(of(undefined) as any);
-      const aSpy = spyOnProperty(assembliesFacadeStub, 'allAssemblies$').and.returnValue(of(undefined) as any);
-      const Spy = spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of(undefined) as any);
+      const cSpy = jest.spyOn(costLibrariesFacadeStub, 'loadError$', 'get').mockReturnValue(of(undefined) as any);
+      const aSpy = jest.spyOn(assembliesFacadeStub, 'allAssemblies$', 'get').mockReturnValue(of(undefined) as any);
+      const Spy = jest.spyOn(assembliesFacadeStub, 'error$', 'get').mockReturnValue(of(undefined) as any);
 
       component.allAssemblies = [];
       component.ngOnInit();
@@ -364,7 +366,7 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('should call initializeFromDtos with no userSettings', () => {
-      getSettingsSpy.and.returnValue(of(null));
+      getSettingsSpy.mockReturnValue(of(null));
 
       component.ngOnInit();
 
@@ -438,14 +440,14 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('should filter CL items or assemblies if WBS selected as none', () => {
-      spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+      jest.spyOn(component, 'filterCostLibraryItemsOrAssemblies');
       component.organizeByWbsChanged(WbsHierarchy.noneWbsId, true);
 
       expect(component.filterCostLibraryItemsOrAssemblies).toHaveBeenCalled();
     });
 
     it('should not filter CL items or assemblies if WBS selected is not none', () => {
-      spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+      jest.spyOn(component, 'filterCostLibraryItemsOrAssemblies');
       component.organizeByWbsChanged(Guid.create().toString(), true);
 
       expect(component.filterCostLibraryItemsOrAssemblies).not.toHaveBeenCalled();
@@ -486,7 +488,7 @@ describe('AddEstimateItemComponent', () => {
       component.costLibraryItems = [bli];
       component.loadedItems = true;
 
-      spyOn(component as any, 'refreshWbsItemsForCurrentOrganizeBy').and.callThrough();
+      jest.spyOn(component as any, 'refreshWbsItemsForCurrentOrganizeBy');
       component.organizeByWbsChanged('code test');
       expect(component.displayedItemsOrAssemblies.length).toBe(1);
     });
@@ -529,7 +531,7 @@ describe('AddEstimateItemComponent', () => {
       subcontractorCost.costTypeId = 'subcontractor-type-1'; 
       
       item.costs = { Labor: laborCost, Material: materialCost, Equipment: equipmentCost, Subcontractor: subcontractorCost };
-      const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([item]));
+      const getItemsSpy = jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of([item]));
 
       component.selectedCostLibraryChanged(true);
 
@@ -574,7 +576,7 @@ describe('AddEstimateItemComponent', () => {
 
       const assemblies = [assembly];
       
-      const getAssembliesSpy = spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.callFake(() => {
+      const getAssembliesSpy = jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockImplementation(() => {
         expect(component.loadingAssemblies).toBe(true);
         return of(assemblies);
       });
@@ -619,10 +621,10 @@ describe('AddEstimateItemComponent', () => {
         { id: '2', workBreakdownTypeIds: ['wbs-root-id', 'wbs-new-id'], name: 'CL2', isOnline: true }
       ]; 
 
-      const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(EMPTY);
-      const getAssembliesSpy = spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(EMPTY);
+      const getItemsSpy = jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(EMPTY);
+      const getAssembliesSpy = jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(EMPTY);
 
-      expect(component.browsingForItems).toBeTrue();
+      expect(component.browsingForItems).toBe(true);
       expect(component.selectedCostLibraryId).toBe('2');
 
       component.selectedCostLibraryChanged(true);
@@ -648,10 +650,10 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('should call getAssemblies and not getItemsByLibraryId when browsing for assemblies', () => {
-      const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(EMPTY);
-      const getAssembliesSpy = spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(EMPTY);
+      const getItemsSpy = jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(EMPTY);
+      const getAssembliesSpy = jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(EMPTY);
 
-      expect(component.browsingForItems).toBeTrue();
+      expect(component.browsingForItems).toBe(true);
 
       component.browsingForItems = false;
 
@@ -667,7 +669,7 @@ describe('AddEstimateItemComponent', () => {
   
     it('should set loadingAssemblies to false when getCostLibraryAssemblies returns empty array', () => {
       component.browsingForItems = false;
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([]));
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(of([]));
 
       component.selectedCostLibraryChanged(true);
 
@@ -692,7 +694,7 @@ describe('AddEstimateItemComponent', () => {
       const active = new AssemblyDto();
       const deleted = new AssemblyDto();
       deleted.isDeleted = true;
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([active, deleted]));
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(of([active, deleted]));
 
       component.selectedCostLibraryChanged(true);
 
@@ -703,9 +705,9 @@ describe('AddEstimateItemComponent', () => {
     }); 
 
     it('should set loadingItems to false and show error snackbar when getItemsByLibraryId throws', () => {
-      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(throwError(() => new Error('error')));
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(throwError(() => new Error('error')));
       const snackbarService = TestBed.inject(SnackbarService);
-      const snackbarSpy = spyOn(snackbarService, 'show');
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
 
       component.selectedCostLibraryChanged(true);
 
@@ -726,9 +728,9 @@ describe('AddEstimateItemComponent', () => {
 
     it('should set loadingAssemblies to false and show error snackbar when getCostLibraryAssemblies throws', () => {
       component.browsingForItems = false;
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(throwError(() => 'error'));
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(throwError(() => 'error'));
       const snackbarService = TestBed.inject(SnackbarService);
-      const snackbarSpy = spyOn(snackbarService, 'show');
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
 
       component.selectedCostLibraryChanged(true);
 
@@ -749,7 +751,7 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('should set loadingItems to false when getItemsByLibraryId returns empty array', () => {
-      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([]));
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of([]));
 
       component.selectedCostLibraryChanged(true);
 
@@ -776,7 +778,7 @@ describe('AddEstimateItemComponent', () => {
       const deleted = new ItemDto();
       deleted.costs = {};
       deleted.isDeleted = true;
-      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([active, deleted]));
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of([active, deleted]));
 
       component.selectedCostLibraryChanged(true);
 
@@ -793,7 +795,7 @@ describe('AddEstimateItemComponent', () => {
       const deleted = new ItemDto();
       deleted.costs = {};
       deleted.isDeleted = true;  
-      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([deleted]));
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of([deleted]));
 
       component.selectedCostLibraryChanged(true);
 
@@ -941,59 +943,59 @@ describe('AddEstimateItemComponent', () => {
 
   describe('wbsLoadSaveSetup', () => {
     it("should call wbsHierarchyChangeNotified when wbsHierarchyUpdated$ emits an update", () => {
-      const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsHierarchyChangeNotified");
       const wbsHierarchy = new WbsHierarchy();
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
       update.patch.replace("name", "hello");
 
-      spyOnProperty(wbsLoadSaveStub, "wbsHierarchyUpdated$", "get").and.returnValue(of(update) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsHierarchyUpdated$", "get", 'get').mockReturnValue(of(update) as any);
       component.wbsLoadSaveSetup();
       expect(spy).toHaveBeenCalledWith(wbsHierarchy.id, ChangeType.Update);
     });
 
     it("should call wbsTypeChangeNotified when wbsTypeUpdated$ emits an update", () => {
-      const spy = spyOn(component, "wbsTypeChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsTypeChangeNotified");
       const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const update = {wbsType: wbsHierarchy.wbsTypes[0], patch: new JsonPatch()};
       update.patch.replace("name", "hello");
 
-      spyOnProperty(wbsLoadSaveStub, "wbsTypeUpdated$", "get").and.returnValue(of(update) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsTypeUpdated$", "get", 'get').mockReturnValue(of(update) as any);
       component.wbsLoadSaveSetup();
       expect(spy).toHaveBeenCalledWith(wbsHierarchy.wbsTypes[0].id, ChangeType.Update);
     });
 
     it("should call wbsItemChangeNotified when wbsItemUpdated$ emits an update", () => {
-      const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsItemChangeNotified");
       const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const update = {wbsItem: wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch()};
       update.patch.replace("name", "hello");
 
-      spyOnProperty(wbsLoadSaveStub, "wbsItemUpdated$", "get").and.returnValue(of(update) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsItemUpdated$", "get", 'get').mockReturnValue(of(update) as any);
       component.wbsLoadSaveSetup();
       expect(spy).toHaveBeenCalledWith(wbsHierarchy.wbsTypes[0].id, wbsHierarchy.wbsTypes[0].wbsItems[0].id, ChangeType.Update);
     });
 
     it("should call wbsHierarchyChangeNotified when wbsHierarchyDeleted$ emits a deletion", () => {
-      const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsHierarchyChangeNotified");
       const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const deletedId = wbsHierarchy.id;
 
-      spyOnProperty(wbsLoadSaveStub, "wbsHierarchyDeleted$", "get").and.returnValue(of(deletedId) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsHierarchyDeleted$", "get", 'get').mockReturnValue(of(deletedId) as any);
       component.wbsLoadSaveSetup();
       expect(spy).toHaveBeenCalledWith(deletedId, ChangeType.Delete);
     });
 
     it("should call wbsItemChangeNotified when wbsItemDeleted$ emits a deletion", () => {
-      const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
+      const spy = jest.spyOn(component, "wbsItemChangeNotified");
       const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const deleted = { wbsTypeId: wbsHierarchy.wbsTypes[0].id, wbsItemId: wbsHierarchy.wbsTypes[0].wbsItems[0].id };
 
-      spyOnProperty(wbsLoadSaveStub, "wbsItemDeleted$", "get").and.returnValue(of(deleted) as any);
+      jest.spyOn(wbsLoadSaveStub, "wbsItemDeleted$", "get", 'get').mockReturnValue(of(deleted) as any);
       component.wbsLoadSaveSetup();
       expect(spy).toHaveBeenCalledWith(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
     });
@@ -1013,7 +1015,7 @@ describe('AddEstimateItemComponent', () => {
       wbsHierarchy.wbsTypeClient = WbsTypeClients.system;
       wbsHierarchy.isOnline = true;
       component.wbsHierarchies = [];
-      spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([wbsHierarchy]));
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([wbsHierarchy]));
 
       component.wbsHierarchyChangeNotified('new-hierarchy', ChangeType.Add);
       expect(component.attributes.length).toEqual(1);
@@ -1032,7 +1034,7 @@ describe('AddEstimateItemComponent', () => {
       wbsHierarchy.wbsTypeClient = WbsTypeClients.system;
       wbsHierarchy.isOnline = true;
       component.wbsHierarchies = [];
-      spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([wbsHierarchy]));
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([wbsHierarchy]));
 
       component.wbsTypeChangeNotified('new-hierarchy', ChangeType.Update);
 
@@ -1042,7 +1044,7 @@ describe('AddEstimateItemComponent', () => {
 
     it('should not refresh attributes when change type is Add or Delete', () => {
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
-      const getHierarchiesSpy = spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([]));
+      const getHierarchiesSpy = jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([]));
 
       component.wbsTypeChangeNotified('1', ChangeType.Add);
       component.wbsTypeChangeNotified('1', ChangeType.Delete);
@@ -1093,7 +1095,7 @@ describe('AddEstimateItemComponent', () => {
 
   describe('onCostLibraryListSelectionChanged', () => {
     it('should update selected library and trigger reload when cost library selection changes', () => {
-      const selectedCostLibraryChangedSpy = spyOn(component, 'selectedCostLibraryChanged');
+      const selectedCostLibraryChangedSpy = jest.spyOn(component, 'selectedCostLibraryChanged');
 
       // no cost center
       component.selectedCostLibraryId = '1';
@@ -1101,7 +1103,7 @@ describe('AddEstimateItemComponent', () => {
       expect(component.selectedCostLibraryId).toBe('2');
       expect(selectedCostLibraryChangedSpy).toHaveBeenCalledWith(true);
 
-      selectedCostLibraryChangedSpy.calls.reset();
+      selectedCostLibraryChangedSpy.mockClear();
 
       // with cost center
       component.selectedCostLibraryId = '2';
@@ -1110,7 +1112,7 @@ describe('AddEstimateItemComponent', () => {
       expect(component.selectedCostCenterId).toBe('3');
       expect(selectedCostLibraryChangedSpy).toHaveBeenCalledWith(true);
 
-      selectedCostLibraryChangedSpy.calls.reset();
+      selectedCostLibraryChangedSpy.mockClear();
 
       // no change - should not trigger reload
       component.onCostLibraryListSelectionChanged('2@3');
@@ -1272,8 +1274,8 @@ describe('AddEstimateItemComponent', () => {
   describe('onKeyAddAttributes', () => {
     it('should check onkeypress1', () => { // COVERAGE_ONLY
       let event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
 
       component.onKeyAddAttributes(event);
       component.onAddAttributes();
@@ -1292,7 +1294,7 @@ describe('AddEstimateItemComponent', () => {
   describe('handleAttributeKeydown', () => {
     it('should stop event propagation and focus target element when handleAttributeKeydown called', () => {
       const someElement = fixture.nativeElement as HTMLElement;
-      spyOn(someElement, 'focus').and.callThrough();
+      jest.spyOn(someElement, 'focus');
 
       const event = new KeyboardEvent("1");
       event.cancelBubble = false;
@@ -1450,8 +1452,8 @@ describe('AddEstimateItemComponent', () => {
     it('should check keypress', () => { // COVERAGE_ONLY
       let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       const index: number = undefined;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.selectedWbsItem = new BrowserListWbsItem();
       component.selectedWbsItem.code = 'Wbs 1';
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
@@ -1460,16 +1462,16 @@ describe('AddEstimateItemComponent', () => {
       fixture.detectChanges();
 
       event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       component.addItemToTakeoffList([new BrowserListItem()]);
       expect(component.addItemToTakeoffList).toBeTruthy();
       fixture.detectChanges();
 
       event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       component.addItemToTakeoffList([new BrowserListItem()]);
       expect(component.addItemToTakeoffList).toBeTruthy();
@@ -1538,8 +1540,8 @@ describe('AddEstimateItemComponent', () => {
     it('should allow multiple selection and Add Item to Takeoff list on drag and dropping the list from cost library pane', () => {
       let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       const index: number = undefined;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.takeoffList = [];
       const wbs = new WbsItem();
       wbs.code = 'Wbs 1';
@@ -1549,8 +1551,8 @@ describe('AddEstimateItemComponent', () => {
       fixture.detectChanges();
 
       event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       expect(component.takeoffList.length).toBe(2);
       fixture.detectChanges();
@@ -1561,8 +1563,8 @@ describe('AddEstimateItemComponent', () => {
         preventDefault: () => { },
         stopPropagation: () => { },
       } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       component.addItemToTakeoffList([new BrowserListItem()]);
       expect(component.takeoffList.length).toBe(3);
@@ -1574,8 +1576,8 @@ describe('AddEstimateItemComponent', () => {
         preventDefault: () => { },
         stopPropagation: () => { },
       } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeypressPreventDefault(event);
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       component.addItemToTakeoffList([new BrowserListItem()]);
@@ -1589,8 +1591,8 @@ describe('AddEstimateItemComponent', () => {
         preventDefault: () => { },
         stopPropagation: () => { },
       } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       component.addItemToTakeoffList([new BrowserListItem()]);
       expect(component.addItemToTakeoffList).toBeTruthy();
@@ -1603,8 +1605,8 @@ describe('AddEstimateItemComponent', () => {
         preventDefault: () => { },
         stopPropagation: () => { },
       } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
       component.addItemToTakeoffList([new BrowserListItem()]);
       expect(component.addItemToTakeoffList).toBeTruthy();
@@ -1614,8 +1616,8 @@ describe('AddEstimateItemComponent', () => {
       const item = new BrowserListItem();
       item.code = 'Item 1';
       event = { ctrlKey: false, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onRowSelection(event, item);
       component.onDragBrowserListItem({ dataTransfer: {} } as DragEvent, item);
       component.dropBrowserListItem({
@@ -1631,8 +1633,8 @@ describe('AddEstimateItemComponent', () => {
       const item2 = new BrowserListItem();
       item2.code = 'Item 2';
       event = { shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onRowSelection(event, item2);
       component.onDragBrowserListItem({ dataTransfer: {} } as DragEvent, item2);
       component.dropBrowserListItem({
@@ -1669,16 +1671,16 @@ describe('AddEstimateItemComponent', () => {
     it('should allow multiple selection in Takeoff list pane', () => {
       let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       const index: number = undefined;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.selectedTakeoffItems = [];
       component.onKeyupSelectedTakeoffItems(event, new AddEstimateTakeoffItem(), index);
       expect(component.selectedTakeoffItems.length).toBe(1);
       fixture.detectChanges();
 
       event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.selectedTakeoffItems = [new AddEstimateTakeoffItem()];
       component.onKeyupSelectedTakeoffItems(event, new AddEstimateTakeoffItem(), index);
 
@@ -1693,8 +1695,8 @@ describe('AddEstimateItemComponent', () => {
         preventDefault: () => { },
         stopPropagation: () => { },
       } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.selectedTakeoffItems = [];
       component.takeoffList = [];
       const takeoffItem1 = new AddEstimateTakeoffItem();
@@ -1713,8 +1715,8 @@ describe('AddEstimateItemComponent', () => {
       component.onKeyupSelectedTakeoffItems(event, takeoffItem1, 0);
 
       event = { key: KeyboardEventKey.ArrowUp, ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.selectedTakeoffItems = [];
       component.takeoffList = [];
       const takeoffItem2 = new AddEstimateTakeoffItem();
@@ -1728,8 +1730,8 @@ describe('AddEstimateItemComponent', () => {
       fixture.detectChanges();
 
       event = { key: KeyboardEventKey.ArrowDown, ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.selectedTakeoffItems = [];
       component.takeoffList = [];
       const takeoffItem3 = new AddEstimateTakeoffItem();
@@ -1758,8 +1760,8 @@ describe('AddEstimateItemComponent', () => {
       item.code = 'Item 1';
       event = { ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.selectedTakeoffItems = [];
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onTakeoffRowSelection(item, event);
       expect(component.selectedTakeoffItems.length).toBe(1);
 
@@ -1770,8 +1772,8 @@ describe('AddEstimateItemComponent', () => {
       item2.code = 'Item 2';
       event = { shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
       component.selectedTakeoffItems = [];
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onTakeoffRowSelection(item2, event);
 
       const item3 = new AddEstimateTakeoffItem();
@@ -1876,10 +1878,10 @@ describe('AddEstimateItemComponent', () => {
       takeoffItem.costItemsByCode = { costDto };
       takeoffItem.workBreakDownIds = { ['Master_Format']: '1_10' };
       component.takeoffList = [takeoffItem];
-      const spy2 = spyOn(component.okClicked, 'emit');
+      const spy2 = jest.spyOn(component.okClicked, 'emit');
 
       component.onConfirmDialog();
-      expect(spy2).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy2).toHaveBeenCalledWith(expect.objectContaining({
         wbsItemId: '',
         attributeWbsTypeIds: [component.attributes[0].wbsHierarchy.id]
       }));
@@ -1908,12 +1910,12 @@ describe('AddEstimateItemComponent', () => {
 
   describe('onCancelDialog', () => {
     it('should emit cancelClicked with current attributeWbsTypeIds when dialog cancelled', () => {
-      const spy = spyOn(component.cancelClicked, 'emit');
+      const spy = jest.spyOn(component.cancelClicked, 'emit');
       component.attributeWbsTypeIds = ['wbs-1', 'wbs-2'];
 
       component.onCancelDialog();
 
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
         attributeWbsTypeIds: ['wbs-1', 'wbs-2']
       }));
     });
@@ -2665,7 +2667,7 @@ describe('AddEstimateItemComponent', () => {
       item.description = 'test';
       let items = [item];
 
-      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of(items) as any);
+      jest.spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').mockReturnValue(of(items) as any);
       expect(items.length).toBeGreaterThan(0);
       expect(component.costTypeIconsInUse.length).toBe(0);
     });

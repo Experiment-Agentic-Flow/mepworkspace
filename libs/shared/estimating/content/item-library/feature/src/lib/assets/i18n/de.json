@@ -107,7 +107,7 @@
       "caption": "NECA Very Difficult",
       "maxRangeError": "NECA Very Difficult must be between 0.00 and 99999.00"
     },
-    "measureType": "Takeoff Base",
+    "measureType": "Takeoff Type",
     "measureTypeLookup": {
       "count": "Count Based",
       "length": "Length Based"

@@ -52,7 +52,7 @@ describe('Estimate', () => {
 
       const result = estimate.ensureDefaultCostType();
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       const ct = estimate.getDefaultCostType();
       expect(ct).toBeTruthy();
     });
@@ -63,7 +63,7 @@ describe('Estimate', () => {
 
       const result = estimate.ensureDefaultCostType();
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
       expect(estimate.getDefaultCostType()).toBeTruthy();
     });
 
@@ -72,7 +72,7 @@ describe('Estimate', () => {
 
       const result = estimate.ensureDefaultCostType();
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(estimate.getDefaultCostType()).toBeTruthy();
     });
   });
@@ -85,7 +85,7 @@ describe('Estimate', () => {
 
       const result = estimate.ensureKeyWbsType();
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       const wt = estimate.getKeyWbsType();
       expect(wt).toBeTruthy();
     });
@@ -98,7 +98,7 @@ describe('Estimate', () => {
 
       const result = estimate.ensureKeyWbsType();
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
       expect(estimate.getKeyWbsType()).toBeTruthy();
     });
 
@@ -109,7 +109,7 @@ describe('Estimate', () => {
 
       const result = estimate.ensureKeyWbsType();
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(estimate.getKeyWbsType()).toBeTruthy();
     });
   });
@@ -427,7 +427,7 @@ describe('Estimate', () => {
       expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
 
       estimate.setMepEstimateDto(undefined);
-      spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined as any);
+      jest.spyOn(estimate, 'getKeyWbsType').mockReturnValue(undefined as any);
       expect(estimate.keyWbsTypeFieldName).toBe('');
 
       estimate.connectCostItemToEstimateItem(undefined, undefined);

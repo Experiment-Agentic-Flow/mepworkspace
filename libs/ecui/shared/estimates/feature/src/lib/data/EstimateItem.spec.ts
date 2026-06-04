@@ -444,14 +444,14 @@ describe('EstimateItem', () => {
       const recs = estimate.estimateItems.getAll();
       const codeFieldName = EstimateItem.nameof("code");
       const item = recs.find(i => i.getCostItemsAsArray().length > 0);
-      expect(item.fieldChangeRequiresRecalc(codeFieldName)).toBeFalse();
-      expect(item.fieldChangeRequiresRecalc('total')).toBeTrue();
-      expect(item.fieldChangeRequiresRecalc(EstimateItem.nameof('takeoffQuantity'))).toBeTrue();
-      expect(item.fieldChangeRequiresRecalc(EstimateItem.nameof('description'))).toBeFalse();
+      expect(item.fieldChangeRequiresRecalc(codeFieldName)).toBe(false);
+      expect(item.fieldChangeRequiresRecalc('total')).toBe(true);
+      expect(item.fieldChangeRequiresRecalc(EstimateItem.nameof('takeoffQuantity'))).toBe(true);
+      expect(item.fieldChangeRequiresRecalc(EstimateItem.nameof('description'))).toBe(false);
 
       const estimateEntity = new EstimatingEntity(estimate,'1','1')
-      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,codeFieldName)).toBeFalse();
-      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,'total')).toBeTrue();
+      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,codeFieldName)).toBe(false);
+      expect(EstimateItem.fieldChangeRequiresRecalc(estimateEntity,'total')).toBe(true);
     });
   });
 
@@ -467,21 +467,21 @@ describe('EstimateItem', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
-      expect(item.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBeFalse();
-      expect(item.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBeFalse();
-      expect(item.fieldChangeAllowed('createdOn', ChangeMethod.CellEdit)).toBeFalse();
-      expect(item.fieldChangeAllowed('lastModifiedOn', ChangeMethod.CellEdit)).toBeFalse();
-      expect(item.fieldChangeAllowed('isActive', ChangeMethod.CellEdit)).toBeFalse();
+      expect(item.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBe(false);
+      expect(item.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBe(false);
+      expect(item.fieldChangeAllowed('createdOn', ChangeMethod.CellEdit)).toBe(false);
+      expect(item.fieldChangeAllowed('lastModifiedOn', ChangeMethod.CellEdit)).toBe(false);
+      expect(item.fieldChangeAllowed('isActive', ChangeMethod.CellEdit)).toBe(false);
 
       item.isAssemblyMember = false;
       item.isAssemblyHeader = false;
-      expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBeTrue();
+      expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBe(true);
       item.isAssemblyMember = true;
       item.isAssemblyHeader = false;
-      expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBeFalse();
+      expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBe(false);
       item.isAssemblyMember = false;
       item.isAssemblyHeader = true;
-      expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBeFalse();
+      expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBe(false);
     });
 
     describe('fieldChangeAllowed on combine total item fields', () => {
@@ -518,7 +518,7 @@ describe('EstimateItem', () => {
         ];
 
         alwaysDisallowed.forEach((fieldName) => {
-          expect(item.fieldChangeAllowed(fieldName, ChangeMethod.CellEdit)).toBeFalse();
+          expect(item.fieldChangeAllowed(fieldName, ChangeMethod.CellEdit)).toBe(false);
         });
       });
 
@@ -532,7 +532,7 @@ describe('EstimateItem', () => {
         ];
 
         alwaysAllowed.forEach((fieldName) => {
-          expect(item.fieldChangeAllowed(fieldName, ChangeMethod.CellEdit)).toBeTrue();
+          expect(item.fieldChangeAllowed(fieldName, ChangeMethod.CellEdit)).toBe(true);
         });
       });
 
@@ -545,7 +545,7 @@ describe('EstimateItem', () => {
 
         alwaysAllowedWbsItem.forEach((fieldName) => {
           const wiFieldName = EstimateItem.composeWbsItemFieldName("testwbs", fieldName);
-          expect(item.fieldChangeAllowed(wiFieldName, ChangeMethod.CellEdit)).toBeTrue();
+          expect(item.fieldChangeAllowed(wiFieldName, ChangeMethod.CellEdit)).toBe(true);
         });
       });
 
@@ -564,7 +564,7 @@ describe('EstimateItem', () => {
 
         alwaysDisallowedCostItem.forEach((fieldName) => {
           const ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, fieldName);
-          expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+          expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
         });
       });
 
@@ -581,7 +581,7 @@ describe('EstimateItem', () => {
 
         alwaysDisallowedCostItem.forEach((fieldName) => {
           const ciFieldName = EstimateItem.composeCostItemFieldName(costTypeMaterial, fieldName);
-          expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+          expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
         });
       });
 
@@ -592,51 +592,51 @@ describe('EstimateItem', () => {
         });
 
         let ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, "rate");
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeTrue();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].rate = 11;
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
         item.childItems[0].costItemsByCode[costTypeLabor.code].rate = 10;
         item.childItems[1].costItemsByCode[costTypeLabor.code].rate = 11;
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
 
         // missing property is treated as 0
         item.childItems.forEach((child) => {
           delete child.costItemsByCode[costTypeLabor.code].rate;
         });
 
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeTrue();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
       });
 
       it('should check rateAdjusted field', () => {
 
         let ciFieldName = EstimateItem.composeCostItemFieldName(costTypeLabor, "rateAdjusted");
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeTrue();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].rateAdjusted = 11;
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].rateAdjusted = 10;
         item.childItems[1].costItemsByCode[costTypeLabor.code].rateAdjusted = 11;
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
 
 
         item.childItems.forEach((child) => {
           delete child.costItemsByCode[costTypeLabor.code].rateAdjusted;
         });
 
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeTrue();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
 
         item.childItems.forEach((child) => {
           child.costItemsByCode[costTypeLabor.code].rateAdjusted = 10;
         });
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].costAdjustment = 11;
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
 
         item.childItems[0].costItemsByCode[costTypeLabor.code].costAdjustment = 10;
         item.childItems[0].costItemsByCode[costTypeLabor.code].costAdjustment = 11;
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(false);
 
         // missing property is treated as 0
         item.childItems.forEach((child) => {
@@ -644,7 +644,7 @@ describe('EstimateItem', () => {
           delete child.costItemsByCode[costTypeLabor.code].costAdjustmentMethod;
         });
 
-        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBeTrue();
+        expect(item.fieldChangeAllowed(ciFieldName, ChangeMethod.CellEdit)).toBe(true);
       });
     });
   });
@@ -774,7 +774,7 @@ describe('EstimateItem', () => {
 
       let cis = item.getCostItemsAsArray();
       expect(cis.length).toBeGreaterThan(0);
-      expect(cis.every(ci => ci instanceof CostItem)).toBeTrue();
+      expect(cis.every(ci => ci instanceof CostItem)).toBe(true);
 
       item.costItemsByCode = undefined;
       cis = item.getCostItemsAsArray();
@@ -911,11 +911,11 @@ describe('EstimateItem', () => {
       expect(item.code).toBeTruthy();
       expect(item.orderFieldName).toEqual('order');
       expect(item.getChildItems()).toEqual([]);
-      expect(item.hasChildItems).toBeFalse();
+      expect(item.hasChildItems).toBe(false);
       expect(item.typeDisplayName).toEqual('Estimate Item');
 
       item.childItems = [];
-      expect(item.hasChildItems).toBeFalse();
+      expect(item.hasChildItems).toBe(false);
     });
   });
 
@@ -1019,7 +1019,7 @@ describe('EstimateItem', () => {
       estimate.formulaRepository = new RepositoryById<Formula>();
       estimate.formulaRepository.load([formula]);
 
-      spyOn(estimate.formulaRepository, 'getById').and.returnValue(formula as any);
+      jest.spyOn(estimate.formulaRepository, 'getById').mockReturnValue(formula as any);
       expect(estimateItem.formulaName).toBeDefined();
       expect(estimateItem.formulaName).toBeDefined();
     });
@@ -1267,7 +1267,7 @@ describe(EstimateItemGroupRow.name, () => {
     it('should check isCombinedTotalItem', () => {
       record.groupType = ViewRecGroupType.CombinedTotal;
 
-      expect(record.isCombinedTotalItem).toBeTrue();
+      expect(record.isCombinedTotalItem).toBe(true);
       expect(record.hasTakeoffQuantity).toBe(true);
     });
 
@@ -1302,7 +1302,7 @@ describe(EstimateItemGroupRow.name, () => {
         combineLikeItemsInfo
       ) as EstimateItemGroupRow;
 
-      expect(result.isCombinedTotalItem).toBeTrue();
+      expect(result.isCombinedTotalItem).toBe(true);
       expect(result.hasTakeoffQuantity).toBe(true);
     });
   });

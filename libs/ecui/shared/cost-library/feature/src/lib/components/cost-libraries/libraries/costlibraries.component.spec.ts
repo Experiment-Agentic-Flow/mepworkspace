@@ -77,7 +77,7 @@ describe('CostLibrariesComponent', () => {
   describe('btnClick', () => {
     it('should navigate to create route when btnClick is called', () => {
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
       component.btnClick();
       expect(spy).toHaveBeenCalledWith(['/libraries/costs/create']);
     });
@@ -85,24 +85,24 @@ describe('CostLibrariesComponent', () => {
 
   describe('setLoaderStatus', () => {
     it('should emit loader status and update showAlert when setLoaderStatus is called with showAlert false', () => {
-      spyOn(component.loaderStatus, 'emit');
+      jest.spyOn(component.loaderStatus, 'emit');
       component.setLoaderStatus({ showLoader: true, showAlert: false });
       expect(component.loaderStatus.emit).toHaveBeenCalledWith({ showLoader: true });
-      expect(component.showAlert).toBeFalse();
+      expect(component.showAlert).toBe(false);
     });
 
     it('should emit loader status and set showAlert to true when setLoaderStatus is called with showAlert true', () => {
-      spyOn(component.loaderStatus, 'emit');
+      jest.spyOn(component.loaderStatus, 'emit');
       component.setLoaderStatus({ showLoader: false, showAlert: true });
       expect(component.loaderStatus.emit).toHaveBeenCalledWith({ showLoader: false });
-      expect(component.showAlert).toBeTrue();
+      expect(component.showAlert).toBe(true);
     });
   });
 
   describe('newCostLibraryFromScratch', () => {
     it('should navigate to create route when newCostLibraryFromScratch is called', () => {
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
       component.newCostLibraryFromScratch();
       expect(spy).toHaveBeenCalledWith(['/libraries/costs/create']);
     });
@@ -111,15 +111,15 @@ describe('CostLibrariesComponent', () => {
   describe('closeAlert', () => {
     it('should navigate to libraries and clear alert flags when closeAlert is called', () => {
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
       component.isNotFound = true;
       component.isTimeOut = true;
 
       component.closeAlert();
 
       expect(spy).toHaveBeenCalledWith(['/libraries']);
-      expect(component.isNotFound).toBeFalse();
-      expect(component.isTimeOut).toBeFalse();
+      expect(component.isNotFound).toBe(false);
+      expect(component.isTimeOut).toBe(false);
     });
   });
 });

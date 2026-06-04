@@ -382,6 +382,24 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
+  describe('getSelectedStageHeaderKey', () => {
+    it('should return the selected stage header key', () => {
+      featureState.selectedStageHeaderKey = 'header-key-1';
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
+
+      expect(result).toEqual('header-key-1');
+    });
+
+    it('should return undefined when no stage header key is selected', () => {
+      featureState.selectedStageHeaderKey = undefined;
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
+
+      expect(result).toBeUndefined();
+    });
+  });
+
   describe('getSelectedStageHeader', () => {
     it('should return undefined when selectedStageHeaderKey is undefined', () => {
       featureState.stageHeaders = {};

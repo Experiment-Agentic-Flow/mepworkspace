@@ -76,7 +76,7 @@ describe('estimateItemsQuery', () => {
       const error = estimateItemsQuery.getError(state);
 
       expect(error).toBeTruthy();
-      expect(error instanceof EstimateError).toBeTrue();
+      expect(error instanceof EstimateError).toBe(true);
       expect(error.type).toBe('add');
       expect(error.message).toBe('error message');
       expect(error).toEqual(estimateError);

@@ -134,7 +134,7 @@ describe('ManageTotalsPageItemComponent', () => {
       subtotal.totalsPageItem.compoundingSubtotal = true;
       component.totalsPageItemList = [subtotal];
       component.totalsPageItem = subtotal;
-      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       const event = { id: 'Id1', fieldName: 'applyToMarkupsAndTotals', oldValue: ['subtotal'], newValue: ['subtotal1'] };
       component.onChangeTotalsPageItem(event);
@@ -149,12 +149,12 @@ describe('ManageTotalsPageItemComponent', () => {
       subtotal.totalsPageItem.compoundingSubtotal = true;
       component.totalsPageItemList = [subtotal];
       component.totalsPageItem = subtotal;
-      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       const event = { id: 'Id1', fieldName: 'compoundingSubtotal', oldValue: true, newValue: false };
       component.onChangeTotalsPageItem(event);
 
-      expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toBeFalse();
+      expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toBe(false);
       expect(fieldChangedSpy).toHaveBeenCalledWith(event);
     });
   });
@@ -162,19 +162,19 @@ describe('ManageTotalsPageItemComponent', () => {
   describe('createTotalsPageItem', () => {
     it('should add new item to list when creating totals page item by type', ()=> {
       const length = component.totalsPageItemList.length;
-      const itemAddedSpy = spyOn(component.itemAdded, 'emit');
+      const itemAddedSpy = jest.spyOn(component.itemAdded, 'emit');
 
       component.createTotalsPageItem('subtotal');
       expect(component.totalsPageItemList.length).toBe(length + 1);
-      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isSubtotal)).toBeTrue();
+      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isSubtotal)).toBe(true);
 
       component.createTotalsPageItem('markup');
       expect(component.totalsPageItemList.length).toBe(length + 2);
-      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isMarkup)).toBeTrue();
+      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isMarkup)).toBe(true);
 
       component.createTotalsPageItem('spacer');
       expect(component.totalsPageItemList.length).toBe(length + 3);
-      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isSpacer)).toBeTrue();
+      expect(component.totalsPageItemList.some(i => i.totalsPageItem.isSpacer)).toBe(true);
 
       expect(itemAddedSpy).toHaveBeenCalledTimes(3);
     });
@@ -221,15 +221,15 @@ describe('ManageTotalsPageItemComponent', () => {
 
       item.totalsPageItem.type = TotalsPageItemType.NetCosts;
       let result = component.getRowDragDropInfo(item);
-      expect(result.isRowToDrag).toBeFalse();
+      expect(result.isRowToDrag).toBe(false);
 
       item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
       result = component.getRowDragDropInfo(item);
-      expect(result.isRowToDrag).toBeFalse();
+      expect(result.isRowToDrag).toBe(false);
 
       item.totalsPageItem.type = TotalsPageItemType.Markup;
       result = component.getRowDragDropInfo(item);
-      expect(result.isRowToDrag).toBeTrue();
+      expect(result.isRowToDrag).toBe(true);
     });
   });
 
@@ -252,7 +252,7 @@ describe('ManageTotalsPageItemComponent', () => {
       let item = new TotalsPageItem("", "");
       item.type = TotalsPageItemType.Subtotal;
       component.totalsPageItems = [item];
-      const panelVisibleSpy = spyOn(component.panelVisible, 'emit');
+      const panelVisibleSpy = jest.spyOn(component.panelVisible, 'emit');
 
       component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
 
@@ -264,7 +264,7 @@ describe('ManageTotalsPageItemComponent', () => {
       let item = new TotalsPageItem("", "");
       item.type = TotalsPageItemType.Subtotal;
       component.totalsPageItems = [item];
-      const panelVisibleSpy = spyOn(component.panelVisible, 'emit');
+      const panelVisibleSpy = jest.spyOn(component.panelVisible, 'emit');
 
       component.breadcrumbClicked({ action: BreadcrumbAction.None});
 
@@ -286,7 +286,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   describe('invokeCommandOnRow', () => {
     it('should add duplicate item to list when duplicate command is invoked', ()=> {
-      const itemAddedSpy = spyOn(component.itemAdded, 'emit');
+      const itemAddedSpy = jest.spyOn(component.itemAdded, 'emit');
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       const originalId = item1.totalsPageItem.id;
       const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Duplicate};
@@ -295,11 +295,11 @@ describe('ManageTotalsPageItemComponent', () => {
       const newItems = component.totalsPageItemList.filter(i => i.totalsPageItem.id !== originalId && i !== netCost && i !== item2 && i !== grandTotal);
       expect(newItems.length).toBe(1);
       expect(newItems[0].totalsPageItem.id).not.toBe(originalId);
-      expect(itemAddedSpy).toHaveBeenCalledWith(jasmine.objectContaining({ item: jasmine.objectContaining({ id: newItems[0].totalsPageItem.id }) }));
+      expect(itemAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ item: expect.objectContaining({ id: newItems[0].totalsPageItem.id }) }));
     });
 
     it('should remove item from list when delete command is invoked', ()=> {
-      const itemDeletedSpy = spyOn(component.itemDeleted, 'emit');
+      const itemDeletedSpy = jest.spyOn(component.itemDeleted, 'emit');
       component.totalsPageConfirmModal = new BsConfirmModalComponent();
 
       item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
@@ -372,7 +372,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   describe('rowOrderChange', () => {
     it('should reject reordering NetCosts/GrandTotal rows or to their positions, and accept valid reordering', () => {
-      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
 
       expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
@@ -421,7 +421,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
   describe('addTotalsPageEditItem', () => {
     it('should add item to list when valid item is provided, and not change list when undefined is provided', () => {
-      const itemAddedSpy = spyOn(component.itemAdded, 'emit');
+      const itemAddedSpy = jest.spyOn(component.itemAdded, 'emit');
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       const initialArrayLength = component.totalsPageItemList.length;
 
@@ -432,7 +432,7 @@ describe('ManageTotalsPageItemComponent', () => {
       let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
       component.addTotalsPageEditItem(tpei);
       expect(component.totalsPageItemList.length).toBe(initialArrayLength + 1);
-      expect(itemAddedSpy).toHaveBeenCalledWith(jasmine.objectContaining({ item: tpei.totalsPageItem }));
+      expect(itemAddedSpy).toHaveBeenCalledWith(expect.objectContaining({ item: tpei.totalsPageItem }));
     });
   });
 
@@ -457,7 +457,7 @@ describe('ManageTotalsPageItemComponent', () => {
     it('should remove item from list when delete confirmation is confirmed', ()=>{
       component.totalsPageConfirmOk();
 
-      const itemDeletedSpy = spyOn(component.itemDeleted, 'emit');
+      const itemDeletedSpy = jest.spyOn(component.itemDeleted, 'emit');
       component.deleteOrDeactivate = PopupActionTypes.Delete;
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       component.totalsPageItemToDelete = item1;
@@ -475,11 +475,11 @@ describe('ManageTotalsPageItemComponent', () => {
       item2.totalsPageItem.active = false;
       component.totalsPageItemList = [netCost, item1, item2, grandTotal];
       component.totalsPageItemToActiveOrDeactive = item1;
-      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.totalsPageConfirmOk();
 
-      expect(fieldChangedSpy).toHaveBeenCalledWith(jasmine.objectContaining({
+      expect(fieldChangedSpy).toHaveBeenCalledWith(expect.objectContaining({
         id: item1.totalsPageItem.id,
         fieldName: 'active',
         oldValue: true
@@ -513,7 +513,7 @@ describe('ManageTotalsPageItemComponent', () => {
       component.totalsPageItemToActiveOrDeactive = item1;
       component.totalsPageConfirmCancel();
       expect(component.totalsPageItemToDelete).toBeUndefined();
-      expect(item1.totalsPageItem.active).toBeTrue();
+      expect(item1.totalsPageItem.active).toBe(true);
     });
 
     it('should clear active/deactive item when cancel is pressed for re-enable confirmation', () =>{
@@ -522,7 +522,7 @@ describe('ManageTotalsPageItemComponent', () => {
       component.totalsPageItemToActiveOrDeactive = item1;
       component.totalsPageConfirmCancel();
       expect(component.totalsPageItemToDelete).toBeUndefined();
-      expect(item1.totalsPageItem.active).toBeFalse();
+      expect(item1.totalsPageItem.active).toBe(false);
     });
   });
 
@@ -531,10 +531,10 @@ describe('ManageTotalsPageItemComponent', () => {
       component.onUndoDelete(undefined);
 
       item1.totalsPageItem.isDeleted = true;
-      const spy = spyOn(component.restoreItem, 'emit');
+      const spy = jest.spyOn(component.restoreItem, 'emit');
       component.onUndoDelete(item1);
       expect(spy).toHaveBeenCalledWith(item1.totalsPageItem);
-      expect(item1.totalsPageItem.isDeleted).toBeFalse();
+      expect(item1.totalsPageItem.isDeleted).toBe(false);
     });
   });
 });

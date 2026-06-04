@@ -23,6 +23,12 @@
 </ng-template>
 
 <ng-template #rightCanvasPanelHeaderTemplate>
+  <mep-toggle-button
+    id="autoOpenTakeoffCalculatorToggle"
+    [labelValue]="'canvasSidePanel.autoOpen' | transloco"
+    [value]="autoOpenEnabled()"
+    (valueChanged)="setAutoOpen($event)"
+  ></mep-toggle-button>
 </ng-template>
 
 <bs-simple-modal #annotationCantLinkModal [id]="'annotationCantLinkModal'"></bs-simple-modal>
