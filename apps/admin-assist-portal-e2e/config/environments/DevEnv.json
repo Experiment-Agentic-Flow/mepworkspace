@@ -3,8 +3,8 @@
   "Environment": "dev",
   "BaseUrl": "https://admin-assist.dev.tradeservice.com",
   "Region": null,
-  "ProductName": "AdminAssistPortal",
-  "ComponentName": "AdminAssistPortal",
+  "ProductName": "SupplyChain",
+  "ComponentName": "SupplyChain",
   "LinuxLogFolder": null,
   "MongoDbSettings": {
     "DatabaseName": ""
@@ -17,11 +17,11 @@
     "UserList": [
       {
         "CompanyName": "AdminUser",
-        "CredentialsKey": "",
+        "CredentialsKey": "SupplyChain:UserAccounts:AutomationTestUserInternal:Password",
         "Password": "",
         "RegionIndustryId": "AdminUser",
         "UserAccountType": "automation",
-        "UserName": ""
+        "UserName": "SupplyChain:UserAccounts:AutomationTestUserInternal:Username"
       }
     ]
   }

@@ -17,11 +17,11 @@
     "UserList": [
       {
         "CompanyName": "AdminUser",
-        "CredentialsKey": "E2E:TestUserPassword",
+        "CredentialsKey": "SupplyChain:UserAccounts:AutomationTestUserInternal:Password",
         "Password": "",
         "RegionIndustryId": "AdminUser",
         "UserAccountType": "automation",
-        "UserName": "E2E:TestUserUserName"
+        "UserName": "SupplyChain:UserAccounts:AutomationTestUserInternal:Username"
       }
     ]
   }
