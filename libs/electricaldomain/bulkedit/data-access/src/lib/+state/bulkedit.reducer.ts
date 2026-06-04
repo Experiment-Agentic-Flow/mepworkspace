@@ -357,7 +357,15 @@ const reducer = createReducer(
       const result = response.results.find(
         r => r.currentState?.ownerId === device.ownerId && r.currentState?.locationId === device.locationId
       );
-      return result?.currentState ?? device;
+      if (!result?.currentState) {
+        return device;
+      }
+      return {
+        ...result.currentState,
+        rcdOptions:  result.currentState.rcdOptions  ?? device.rcdOptions,
+        ocpdOptions: result.currentState.ocpdOptions ?? device.ocpdOptions,
+        afddOptions: result.currentState.afddOptions ?? device.afddOptions,
+      };
     });
 
     return {
