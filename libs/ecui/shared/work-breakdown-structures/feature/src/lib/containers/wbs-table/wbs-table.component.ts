@@ -266,10 +266,11 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     );
     offlineItem.key = WbsMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
-    */
+    
     const deleteItem = new DropdownItem(this.translation.translate('delete'));
     deleteItem.key = WbsMoreKeys.deleteWbsHierarchy;
     this.moreMenuItems.push(deleteItem);
+    */
   }
 
   changeOnlineSettings(wbsHierarchy: WbsHierarchy, newValue: boolean) {
