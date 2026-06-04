@@ -33,7 +33,6 @@ import {
   ConnectFileItem,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
-  TakeoffDataPublishRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, Subject } from 'rxjs';
@@ -230,20 +229,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onElementUpdated() {
     this.endCustomLoading();
     (this.itemsGrid.dxGrid.dataSource as DataSource).reload();
-  }
-
-  async publishTakeoffData() {
-    this.beginCustomLoading();
-
-    const publishTakeoffDataRequest = this.buildPublishTakeoffDataRequest();
-
-    this.quantityTakeoffManagerFacade.publishTakeoffData(publishTakeoffDataRequest);
-
-    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
-
-    this.endCustomLoading();
-
-    this.handlePublishResponse(response);
   }
 
   downloadTakeoffItems() {
@@ -1243,17 +1228,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'publishTakeoffDataButton',
-        imageSrc: 'assets/images/sync-pending.svg',
-        disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
-        itemClicked: () => this.publishTakeoffData(),
-        hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
-          map((workflow) => workflow !== AddTakeoffWorkflow.None)
-        ),
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
@@ -1336,29 +1310,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ),
       },
     ];
-  }
-
-  private buildPublishTakeoffDataRequest(): TakeoffDataPublishRequest {
-    const requiredTakeoffProperties = ['id', 'jobModelId', 'estimateId'];
-    return {
-      estimateId: this.selectedEstimateId,
-      activeColumns: [
-        ...requiredTakeoffProperties,
-        ...this.activeColumnsList
-          .filter((col) => col.id !== 'documentName' && col.id !== 'origin' && col.id !== this.gridConfig.rowSelector)
-          .map((col) => col.id),
-      ],
-    };
-  }
-
-  private handlePublishResponse(response: { isSuccess: boolean }) {
-    if (response.isSuccess) {
-      this.toastService.success(
-        this.translocoService.translate(featureScopeName + '.publishTakeoffData.successMessage')
-      );
-    } else {
-      this.toastService.error(this.translocoService.translate(featureScopeName + '.publishTakeoffData.failureMessage'));
-    }
   }
 
   private addNewRowToGrid(): void {
