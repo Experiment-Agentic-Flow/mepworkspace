@@ -110,7 +110,7 @@ export class SchedulesFacade {
     this.store.dispatch(SchedulesActions.updateScheduleCategory({ scheduleId, newCategory }));
   }
 
-  loadSchedules(estimateId: string, listCategories: string[]) {
+  loadSchedules(estimateId: string, listCategories: string[][]) {
     this.store.dispatch(SchedulesActions.loadSchedules({ listCategories, estimateId }));
   }
 

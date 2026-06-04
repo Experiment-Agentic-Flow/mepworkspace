@@ -48,8 +48,6 @@ import { DxTooltipModule } from 'devextreme-angular';
   ],
 })
 export class FeedmeComponent implements OnInit {
-  private readonly catalogSuppliersPageSize = 25;
-  private readonly catalogSuppliersPageIndex = 1;
   areFilesUploading: boolean = false;
   uploads: UploadFile[];
   lastLoadedAt: Date;
@@ -75,7 +73,6 @@ export class FeedmeComponent implements OnInit {
   ngOnInit(): void {
     this.loading = true;
     this.uploadsFacade.resetUploadsGridSearch();
-    this.uploadsFacade.loadCatalogSuppliers(this.catalogSuppliersPageSize, this.catalogSuppliersPageIndex);
     this.subscribeToLastLoaded();
     this.subscribeToUploadingFileNames();
     this.subscribeToSuccessfulUploadsFileNames();

@@ -35,6 +35,11 @@ export const getPreviewTotalLabor = createSelector(
   (state: AssemblyTakeoffState) => state.previewTotalLabor
 );
 
+export const getSelectedStageHeaderKey = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.selectedStageHeaderKey
+);
+
 export const getSelectedStageHeader = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState): StageHeader | undefined => {
