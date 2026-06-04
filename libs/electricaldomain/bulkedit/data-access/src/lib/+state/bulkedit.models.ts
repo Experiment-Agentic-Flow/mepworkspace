@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
@@ -14,7 +14,6 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -564,7 +563,7 @@ export interface ViewLoadPatch {
     socketNotInDwelling?: boolean | null;
   } | null;
   loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
-  disconnection?: { maxDisconnectionTimeMode?: number | null; disconnectionTime?: number | null } | null;
+  disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
   diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
   cableSizing?: { maxCableSize?: number | null } | null;
   voltageDrop?: { limitPercentage?: number | null; useGlobalLimit?: boolean | null } | null;
@@ -591,4 +590,3 @@ export interface BatchUpdateLoadsResponse {
   results: BatchUpdateLoadResult[];
   activeLoadOptions: LoadOptions | null;
 }
-
