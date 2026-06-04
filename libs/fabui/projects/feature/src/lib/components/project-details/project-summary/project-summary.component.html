@@ -58,7 +58,15 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Location</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.jobsiteAddress?.addressLine1 }}</div>
+          <div class="project-details__summary--widget-list-content-value">
+            {{ project()?.jobsiteAddress?.addressLine1 }}
+            {{ project()?.jobsiteAddress?.addressLine1 && project()?.jobsiteAddress?.addressLine2 ? ', ' : '' }}
+            {{ project()?.jobsiteAddress?.addressLine2 }}
+            {{ (project()?.jobsiteAddress?.addressLine1 || project()?.jobsiteAddress?.addressLine2) && (project()?.jobsiteAddress?.city || project()?.jobsiteAddress?.stateProvince) ? ', ' : '' }}
+            {{ project()?.jobsiteAddress?.city }}
+            {{ project()?.jobsiteAddress?.city && project()?.jobsiteAddress?.stateProvince ? ', ' : '' }}
+            {{ project()?.jobsiteAddress?.stateProvince }}
+          </div>
         </div>
       </div>
       <div class="project-details__summary--widget-list">
@@ -67,7 +75,7 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Due Date</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.estimatedCompletion }}</div>
+          <div class="project-details__summary--widget-list-content-value">{{ project()?.estimatedCompletion | formatDateTime:'date' }}</div>
         </div>
       </div>
       <div class="project-details__summary--widget-list">
@@ -76,7 +84,11 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Status</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.status }}</div>
+          <div class="project-details__summary--widget-list-content-value" [attr.data-color]="project()?.status ? getStatusColor(project()?.status) : ''">
+            @if (project()?.status) {
+                {{ getStatusLabel(project()?.status) }}
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -95,7 +107,7 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Created</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.createInfo?.timestamp }}</div>
+          <div class="project-details__summary--widget-list-content-value">{{ project()?.createInfo?.timestamp | formatDateTime:'date' }}</div>
         </div>
       </div>
       <div class="project-details__summary--widget-list">
@@ -104,7 +116,7 @@
         </div>
         <div class="project-details__summary--widget-list-content">
           <div class="project-details__summary--widget-list-content-label">Last Modified</div>
-          <div class="project-details__summary--widget-list-content-value">{{ project()?.updateInfo?.timestamp }}</div>
+          <div class="project-details__summary--widget-list-content-value">{{ project()?.updateInfo?.timestamp | formatDateTime:'date' }}</div>
         </div>
       </div>
     </div>
