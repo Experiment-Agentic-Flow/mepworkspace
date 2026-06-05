@@ -1,0 +1,176 @@
+<ng-container *transloco="let t; read: 'autoCount.reviewPanel'">
+  <div class="panel-body">
+    <div id="autocountSidePanelHeaderSection">
+      <span id="autoCountSidePanelName">
+        @if (showBackButton()){
+           <i class="modus-icons back-btn" role="button" (click)="close.emit()">chevron_left</i>
+        }        
+        <mep-autocount-editable-name
+          [search]="selectedSearch()"
+          [primarySearchId]="primarySearchId()"
+          textStyle="h3text"
+        ></mep-autocount-editable-name>
+        <div class="view-toggle">
+          <button
+            #reviewInGridButton
+            class="view-toggle-btn"
+            [class.active]="!isReviewingOnDrawing()"
+            (click)="onReviewInGrid()"
+          >
+            <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
+          </button>
+          <dx-tooltip [target]="reviewInGridButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div>{{ t('reviewInGridButtonTootltip') }}</div>
+          </dx-tooltip>
+          <button
+            #reviewOnDrawingButton
+            class="view-toggle-btn"
+            [class.active]="isReviewingOnDrawing()"
+            (click)="onReviewOnDrawing()"
+          >
+            <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
+          </button>
+          <dx-tooltip [target]="reviewOnDrawingButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div>{{ t('reviewOnDrawingButtonTooltip') }}</div>
+          </dx-tooltip>
+        </div>
+        @if (showCloseButton()) {
+          <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
+        }
+      </span>
+    </div>
+    <div id="autoCountSidePanelCategorySection">
+     
+
+      <mep-autocount-editable-category [primarySearchId]="primarySearchId()" />
+    </div>
+
+    <hr class="seperator" />
+
+    <div id="autoCountSidePanelSelectionSection">
+      <div class="selection-header">
+        <label class="section-label">{{ t('selectionLabel') }}</label>
+        @if (showMissedSymbolsToggle()) {
+          <div class="switch-container" (click)="toggleAddingMissedSymbolsFromLabel()">
+            <dx-switch
+              #addingMissedSymbolsSwitch
+              id="addMissedSymbolsToggle"
+              data-product-id="addMissedSymbolsToggle"
+              [value]="addingMissedSymbols$ | async"
+              (onValueChanged)="onToggleAddingMissedSymbols($event)"
+            >
+            </dx-switch>
+
+            <span class="switch-label">{{ t('addMissedSymbols') }}</span>
+          </div>
+        }
+      </div>
+      <div class="selection-row">
+        <div class="theme-checkbox-input">
+          <input
+            id="autoCountSelectAllResultsInput"
+            type="checkbox"
+            [ngModel]="allUncountedMatchesSelected$ | async"
+            (change)="selectAll($event.target['checked'])"
+          />
+          <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">
+            <span class="selected-count-label">{{ t('selectedCountLabel') }}</span>
+            <span class="selected-count-value">{{
+              t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() })
+            }}</span>
+          </label>
+        </div>
+        <div title="{{ t('deleteSelectedResults') }}">
+          <button
+            id="autoCountSearchResultDeleteSelectedResults"
+            class="theme-input-icon ticons ticons-trash_outline action-icon"
+            [disabled]="!(isAnyMatchSelected$ | async)"
+            (click)="deleteSelectedMatches()"
+          ></button>
+        </div>
+      </div>
+      <div id="searchConfidence">
+        <label id="confidenceLabel">{{ t('confidenceLabel') }}</label>
+        <div class="confidence-slider-container">
+          <input
+            type="range"
+            class="theme-input p-0"
+            [min]="currentSearchConfidence()"
+            [max]="100"
+            [(ngModel)]="currentConfidence"
+            (change)="onChangedSearchConfidence($event.target['value'])"
+          />
+          <div class="label-font">{{ currentConfidence }}%</div>
+        </div>
+      </div>
+    </div>
+    <hr />
+    <div id="annotationOptions">
+      <label class="section-label">{{ t('annotationOptionsLabel') }}</label>
+
+      <div id="autoCountLayer">
+        <label id="layerLabel">{{ t('layerLabel') }}</label>
+        <mep-layer-selector
+          data-product-id="autoCountLayerSelector"
+          [selectedLayerId]="selectedAutoCountLayerId()"
+          (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
+          [dropdownPosition]="'top'"
+        ></mep-layer-selector>
+      </div>
+
+      <div id="autoCountStyle">
+        <label id="styleLabel">{{ t('styleLabel') }}</label>
+        <mep-style-selector
+          data-product-id="autoCountStyleSelector"
+          [selectedStyleId]="selectedAutoCountStyleId()"
+          (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+          [dropdownPosition]="'top'"
+        ></mep-style-selector>
+      </div>
+    </div>
+  </div>
+  <footer id="autoCountSearchResultButtons">
+    @if (aiSymbolLibrary()) {
+      <div class="ai-library-toggle-row" (click)="toggleAddToAILibrary()">
+        <dx-switch
+          #addToAiSymbolLibrarySwitch
+          id="addToAILibraryToggle"
+          data-product-id="addToAILibraryToggle"
+          [(value)]="addToAILibrary"
+          [width]="30"
+          [height]="16"
+        ></dx-switch>
+        <span class="switch-label">{{ t('addClassToAILibrary') }}</span>
+        <i #aiLibraryTooltipIcon class="modus-icons">help_outlined</i>
+        <dx-tooltip
+          [target]="aiLibraryTooltipIcon"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
+        </dx-tooltip>
+      </div>
+    }
+    <div class="footer-buttons">
+      <button
+        id="autoCountSearchResultDrawAndContinueButton"
+        data-product-id="autoCountSearchResultDrawAndContinueButton"
+        type="button"
+        class="theme-button-primary-outline"
+        (click)="onDrawAndContinue()"
+      >
+        {{ t('drawAndContinue') }}
+      </button>
+      <button
+        id="autoCountSearchDrawAndCloseResultsButton"
+        data-product-id="autoCountSearchDrawAndCloseResultsButton"
+        type="submit"
+        class="theme-button-primary"
+        (click)="onDrawAndClose()"
+      >
+        {{ t('drawAndCloseResults') }}
+      </button>
+    </div>
+  </footer>
+</ng-container>

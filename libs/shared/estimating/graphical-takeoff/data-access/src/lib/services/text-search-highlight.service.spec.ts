@@ -1,0 +1,296 @@
+import { TestBed } from '@angular/core/testing';
+import { signal, WritableSignal } from '@angular/core';
+import { MockService } from 'ng-mocks';
+import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import ActiveCanvas from '../framework/+state/active-canvas';
+import Calculate from '../framework/core/calculate';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
+import { TextSearchHighlightService } from './text-search-highlight.service';
+
+const MOCK_IMAGE = {
+  angle: 0,
+  left: 0,
+  top: 0,
+  width: 1000,
+  height: 800,
+  scaleX: 1,
+  scaleY: 1,
+  originX: 'left',
+  originY: 'top',
+} as unknown as fabric.Image;
+
+const MOCK_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220], pageNumber: 1 };
+const MOCK_HIGHLIGHT_2: TextSearchHighlight = { boundingBox: [300, 400, 380, 400, 380, 420, 300, 420], pageNumber: 1 };
+
+describe('TextSearchHighlightService', () => {
+  let service: TextSearchHighlightService;
+  let textSearchHighlightsSignal: WritableSignal<TextSearchHighlight[]>;
+  let activeTextHighlightIndexSignal: WritableSignal<number>;
+  let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
+  let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromTextSearchCoords'>>;
+
+  beforeEach(() => {
+    textSearchHighlightsSignal = signal<TextSearchHighlight[]>([]);
+    activeTextHighlightIndexSignal = signal<number>(-1);
+
+    mockFacade = {
+      textSearchHighlights: textSearchHighlightsSignal,
+      activeTextHighlightIndex: activeTextHighlightIndexSignal,
+    };
+
+    mockCalculate = MockService(Calculate, {
+      getCanvasCoordsFromTextSearchCoords: jest.fn().mockImplementation((x: number, y: number) => ({ x, y })),
+    }) as any;
+
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.backgroundCanvas.backgroundImage = MOCK_IMAGE;
+    // Override add/remove to correctly handle spread args and mutate _objects
+    const bg = ActiveCanvas.backgroundCanvas as any;
+    bg.add = jest.fn().mockImplementation((...objs: any[]) => objs.forEach((o) => bg._objects.push(o)));
+    bg.remove = jest.fn().mockImplementation((...objs: any[]) => objs.forEach((o) => {
+      const idx = bg._objects.indexOf(o);
+      if (idx > -1) bg._objects.splice(idx, 1);
+    }));
+
+    // Prevent real absolutePan from crashing (requires ActiveCanvas.canvas to be set)
+    jest.spyOn(ActiveCanvas, 'absolutePan').mockImplementation();
+
+    TestBed.configureTestingModule({
+      providers: [
+        TextSearchHighlightService,
+        { provide: SharedGraphicalTakeoffFacade, useValue: mockFacade },
+        { provide: Calculate, useValue: mockCalculate },
+      ],
+    });
+
+    service = TestBed.inject(TextSearchHighlightService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('applyHighlights (via signal effect)', () => {
+    it('should not add rects when highlights array is empty', () => {
+      textSearchHighlightsSignal.set([]);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.backgroundCanvas.add).not.toHaveBeenCalled();
+    });
+
+    it('should not add rects when backgroundCanvas has no backgroundImage', () => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = null;
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.backgroundCanvas.add).not.toHaveBeenCalled();
+    });
+
+    it('should not add rects when backgroundCanvas is undefined', () => {
+      ActiveCanvas.backgroundCanvas = undefined;
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      // no crash and no add call
+      expect(true).toBe(true);
+    });
+
+    it('should add a rect to backgroundCanvas for each highlight', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT, MOCK_HIGHLIGHT_2]);
+      TestBed.flushEffects();
+
+      const objects = ActiveCanvas.backgroundCanvas.getObjects();
+      const highlights = objects.filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      expect(highlights).toHaveLength(2);
+    });
+
+    it('should use yellow fill for inactive highlights', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(-1);
+      TestBed.flushEffects();
+
+      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+      expect(rect.fill).toBe('rgb(255, 255, 0)');
+    });
+
+    it('should use orange fill for the active highlight', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT, MOCK_HIGHLIGHT_2]);
+      activeTextHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any[];
+      expect(objects[0].fill).toBe('rgb(255, 255, 0)');
+      expect(objects[1].fill).toBe('rgb(255, 165, 0)');
+    });
+
+    it('should set globalCompositeOperation to multiply on each rect', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+      expect(rect.globalCompositeOperation).toBe('multiply');
+    });
+
+    it('should set groupType to ocrSearchHighlight on each rect', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      const rect = ActiveCanvas.backgroundCanvas.getObjects().find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+      expect(rect.groupType).toBe(MiscFabricGroupType.ocrSearchHighlight);
+    });
+
+    it('should call requestRenderAll on backgroundCanvas after adding rects', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.backgroundCanvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should remove previous highlights before drawing new ones', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT_2]);
+      TestBed.flushEffects();
+
+      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      expect(objects).toHaveLength(1);
+    });
+
+    it('should clear all highlights when highlights signal is set to empty', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      textSearchHighlightsSignal.set([]);
+      TestBed.flushEffects();
+
+      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      expect(objects).toHaveLength(0);
+    });
+  });
+
+  describe('panToHighlight', () => {
+    beforeEach(() => {
+      (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(1);
+      (ActiveCanvas.backgroundCanvas as any).width = 800;
+      (ActiveCanvas.backgroundCanvas as any).height = 600;
+    });
+
+    it('should call absolutePan centered on the active highlight', () => {
+      // identity mock: getCanvasCoordsFromTextSearchCoords(x, y) = {x, y}
+      // MOCK_HIGHLIGHT = [100, 200, 160, 200, 160, 220, 100, 220] → tl={100,200}, br={160,220}
+      // centerX=130, centerY=210, zoom=1, width=800, height=600
+      // panPoint = {130*1 - 800/2, 210*1 - 600/2} = {-270, -90}
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: -90 }));
+    });
+
+    it('should not call absolutePan when activeIndex is -1', () => {
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(-1);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
+    it('should account for zoom level when calculating the pan point', () => {
+      // zoom=2: panPoint = {130*2 - 800/2, 210*2 - 600/2} = {-140, 120}
+      (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(2);
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -140, y: 120 }));
+    });
+
+    it('should skip pan when navigating to a nearby result within 10% of canvas height', () => {
+      // NEARBY_HIGHLIGHT center Y = (205+225)/2 = 215 (identity mock)
+      // MOCK_HIGHLIGHT center Y = (200+220)/2 = 210
+      // screenDist = |215 - 210| * zoom(1) = 5 < threshold(600*0.1=60) → skip
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225], pageNumber: 1 };
+      // Same content on both calls to simulate component recreating the array with .map()
+      const makeHighlights = () => [
+        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+      ];
+
+      // First: navigate to index 0 (no previous → pan happens)
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // Navigate to index 1 — new array instance but same content (same bounding boxes) → skip pan
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
+    it('should pan when navigating to a distant result beyond 10% of canvas height', () => {
+      // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
+      // MOCK_HIGHLIGHT center Y = 210
+      // screenDist = |910 - 210| * 1 = 700 > threshold(60) → pan
+      const FAR_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 900, 160, 900, 160, 920, 100, 920], pageNumber: 1 };
+      const makeHighlights = () => [
+        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 900, 160, 900, 160, 920, 100, 920] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+      ];
+
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // FAR_HIGHLIGHT pan: centerX=130, centerY=910, zoom=1, w=800, h=600
+      // panPoint = {130 - 400, 910 - 300} = {-270, 610}
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: 610 }));
+    });
+
+    it('should always pan when highlights content changes (new search)', () => {
+      // Navigate within first search
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // New search — different content (different boundingBox) → always pan even if Y is close
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225], pageNumber: 1 };
+      textSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalled();
+    });
+
+    it('should skip pan when navigating within the same search (same content, new array instance)', () => {
+      // The component creates a new array on every effect run — simulate that.
+      const highlights = () => [{ boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+                                { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 }];
+
+      textSearchHighlightsSignal.set(highlights()); // first render with index 0
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      // Navigate to index 1 — same content but new array object (as component does with .map())
+      textSearchHighlightsSignal.set(highlights()); // new array, same content
+      activeTextHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // centerY delta = |215 - 210| * zoom(1) = 5 < threshold(60) → skip
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+  });
+});

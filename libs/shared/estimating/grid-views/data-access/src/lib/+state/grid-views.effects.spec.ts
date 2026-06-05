@@ -525,6 +525,40 @@ describe('GridViewsEffects', () => {
 
       sub.unsubscribe();
     });
+
+    it('should persist the view name to scoped localStorage when saveGridViewSuccess fires (estimate scope)', async () => {
+      // Arrange
+      const savedView: View = { id: '99', name: 'NewlySavedView', gridConfig: {}, isDefaultView: false };
+      emitEstimateContext();
+
+      // Act
+      actionsSubject.next(GridViewsActions.saveGridViewSuccess({ gridId: undefined, view: savedView }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      // Assert
+      expect(localStorageService.set).toHaveBeenCalledWith(
+        selectedViewKeyForEstimate(estimateId),
+        savedView.name
+      );
+    });
+
+    it('should persist the view name to user-scoped localStorage when saveGridViewSuccess fires (user scope)', async () => {
+      // Arrange
+      setup(GRID_VIEWS_SAVE_SCOPE.USER);
+      localStorageService = TestBed.inject(LocalStorageService) as jest.Mocked<LocalStorageService>;
+      const savedView: View = { id: '99', name: 'NewlySavedView', gridConfig: {}, isDefaultView: false };
+      emitUserContext();
+
+      // Act
+      actionsSubject.next(GridViewsActions.saveGridViewSuccess({ gridId: testGridId, view: savedView }));
+      await firstValueFrom(effects.persistSelectedView$);
+
+      // Assert
+      expect(localStorageService.set).toHaveBeenCalledWith(
+        selectedViewKeyForUser(userId, testGridId),
+        savedView.name
+      );
+    });
   });
 
   describe('group key filtering', () => {
