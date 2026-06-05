@@ -38,7 +38,7 @@ describe('provideEcuiSharedGraphicalTakeoffConfig', () => {
 
   describe('showAutoOpenAnnotationDetails', () => {
     it('should disable annotation details auto-open', () => {
-      expect(sharedGraphicalTakeoffFeatures.showAutoOpenAnnotationDetails()).toBeFalse();
+      expect(sharedGraphicalTakeoffFeatures.showAutoOpenAnnotationDetails()).toBe(false);
     });
   });
 
