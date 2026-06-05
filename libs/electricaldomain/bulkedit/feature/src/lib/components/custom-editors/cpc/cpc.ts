@@ -94,7 +94,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   onCancel(): void {
     this.showPopup = false;
-    this.cellInfoIp().component?.cancelEditData(); // Manually cancel the edit and close the popup
+    this.cellInfoIp().component?.cancelEditCell(); // Manually cancel the edit and close the popup
   }
 
   //#region Common
