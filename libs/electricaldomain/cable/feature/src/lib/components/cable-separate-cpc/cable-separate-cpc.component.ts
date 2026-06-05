@@ -62,10 +62,7 @@ export class CableSeparateCpcComponent {
     }
 
     if (settings.isAuto && options.cpcSizeCalculationResults != null) {
-      const sizeOption = options.sizeId.availableOptions.find((opt) => {
-         return parseFloat(opt.displayValue) == options.cpcSizeCalculationResults.actualSize;
-      });
-
+      const sizeOption = options.sizeId.availableOptions.find(opt => opt.size === options.cpcSizeCalculationResults.actualSize);
       if(sizeOption != null){
         return sizeOption.value;
       }

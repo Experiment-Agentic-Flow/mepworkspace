@@ -264,7 +264,7 @@ export class LibraryTabPage extends BasePage {
    *   specs do not need locale switching today.
    */
   async ensureProvider(providerName: string): Promise<void> {
-    if (!providerName || providerName.length === 0) {
+    if (!providerName) {
       throw new Error(
         "[LibraryTabPage] ensureProvider requires a non-empty providerName."
       );
@@ -288,13 +288,14 @@ export class LibraryTabPage extends BasePage {
     const activeValueText = this.providerDropdown.locator(
       ".ng-value-container .ng-value"
     );
-    const activeValueCount = await activeValueText.count();
-    const currentText =
-      activeValueCount > 0
+    const getActiveProviderText = async (): Promise<string> => {
+      const count = await activeValueText.count();
+      return count > 0
         ? (await activeValueText.first().innerText()).trim()
         : "";
+    };
 
-    if (currentText === providerName) {
+    if ((await getActiveProviderText()) === providerName) {
       return;
     }
 
@@ -324,6 +325,34 @@ export class LibraryTabPage extends BasePage {
     // ng-select dropdown is open at a time during this step. If a
     // future co-existing listbox ever appears Playwright's
     // strict-mode will fail loudly and we can disambiguate then.
+    const categoryBrowser = this.searchComponent.getByRole("treegrid");
+    const readProviderSurfaceFingerprint = async (): Promise<string> => {
+      const treeVisible = await categoryBrowser
+        .isVisible()
+        .catch(() => false);
+      const level1Count = treeVisible
+        ? await categoryBrowser.locator('[role="row"][aria-level="1"]').count()
+        : 0;
+
+      const resultSnapshot = await this.resultRows.evaluateAll((rows) => {
+        const normalize = (value: string): string =>
+          value.replace(/\s+/g, " ").trim();
+        return {
+          count: rows.length,
+          sample: rows
+            .slice(0, 3)
+            .map((row) => normalize((row as HTMLElement).innerText || "")),
+        };
+      });
+
+      return (
+        `provider=${await getActiveProviderText()};` +
+        `tree=${treeVisible ? 1 : 0}:${level1Count};` +
+        `results=${resultSnapshot.count}:${resultSnapshot.sample.join("||")}`
+      );
+    };
+    const preSelectFingerprint = await readProviderSurfaceFingerprint();
+
     await this.providerDropdown.locator(".ng-select-container").click();
     const option = this.page
       .getByRole("listbox")
@@ -339,6 +368,52 @@ export class LibraryTabPage extends BasePage {
         "and that the spec is using the correct locale string.",
     }).toBeVisible({ timeout: 10_000 });
     await option.click();
+
+    // Post-selection settle gate
+    //   1) Wait for ng-select's active-value text to reflect the chosen
+    //      provider.
+    //   2) Wait for provider-dependent surfaces to either change from the
+    //      pre-click baseline OR become stable for several consecutive
+    //      samples (handles the valid case where two providers render an
+    //      identical initial shape).
+    await expect
+      .poll(async () => await getActiveProviderText(), {
+        timeout: 30_000,
+        message:
+          `[LibraryTabPage.ensureProvider] Provider dropdown did not settle on ` +
+          `"${providerName}" within 30 s after option click.`,
+      })
+      .toBe(providerName);
+
+    await expect(this.searchButton).toBeEnabled({ timeout: 30_000 });
+
+    let lastFingerprint = "";
+    let stableSamples = 0;
+    await expect
+      .poll(
+        async () => {
+          const currentFingerprint = await readProviderSurfaceFingerprint();
+          if (currentFingerprint === lastFingerprint) {
+            stableSamples += 1;
+          } else {
+            stableSamples = 1;
+            lastFingerprint = currentFingerprint;
+          }
+
+          const changedFromBaseline =
+            currentFingerprint !== preSelectFingerprint;
+          const settledWithNoVisibleDiff = stableSamples >= 3;
+          return changedFromBaseline || settledWithNoVisibleDiff;
+        },
+        {
+          timeout: 30_000,
+          message:
+            `[LibraryTabPage.ensureProvider] Provider-dependent UI did not settle ` +
+            `after selecting "${providerName}". Neither a detectable surface ` +
+            `change nor a stable post-click state was observed within 30 s.`,
+        }
+      )
+      .toBe(true);
   }
 
   /**
@@ -363,6 +438,8 @@ export class LibraryTabPage extends BasePage {
    *   host) to hide gives a deterministic gate instead of polling row
    *   count; row count alone could pass for "no results" before the
    *   search has even started.
+    *
+    * @param term — The search string to type into `#contentSearchInput`.
    */
   async search(term: string): Promise<void> {
     await this.searchInput.click();
@@ -403,6 +480,252 @@ export class LibraryTabPage extends BasePage {
       .waitFor({ state: "visible", timeout: 2_000 })
       .catch(() => undefined);
     await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+  }
+
+  /**
+   * Navigate the Trade Service category tree until the results panel
+   * (`#results-panel-view`) populates with catalog items.
+   *
+   * Category browser DOM structure (verified against the live application)
+   *   The Trade Service provider renders a DevExtreme Tree List
+   *   (`role="treegrid"`) below the text-search input. The tree is at
+   *   least 3 levels deep:
+   *     Level 1 — top-level groups, e.g. "Item Categories", "Manufacturer"
+   *     Level 2 — sub-groups, e.g. "Boxes & Cabinets"
+   *     Level 3 — leaf-level categories, e.g. "Box Accessories"
+   *   Each click on a row either expands that node (child rows at the next
+   *   `aria-level` appear in the treegrid) or — for leaf nodes — triggers
+   *   the catalog search that populates `#results-panel-view`. Results are
+   *   checked after each click; the loop terminates as soon as they appear.
+   *
+   * Unlike {@link selectFirstResult}, this method does NOT wait for
+   * `#buttonAddItem` to become enabled — category rows are navigation
+   * nodes, not takeoff-able items. Call {@link selectFirstResult} after
+   * this method to select the actual item and gate on the Takeoff button
+   * becoming enabled.
+   *
+  * Readiness signal
+  *   Spinner retraction alone is NOT sufficient here: a category-row
+  *   click can still be mid-flight on the treegrid / results-panel DOM
+  *   update path even when the overlay never appeared (cache-hit /
+  *   overlay-not-tracked path). Also, `#results-panel-view .dx-data-row`
+  *   is a global count and may already be non-zero from a previous
+  *   interaction. After each click, the walker therefore waits for an
+  *   OBSERVABLE STATE CHANGE relative to pre-click baselines: either
+  *   the acted-on row's DIRECT child changes (DOM-order traversal,
+  *   scoped to that row's subtree), OR the results grid fingerprint
+  *   (count + first few row texts) changes.
+   */
+  async selectFirstDrilldownItem(): Promise<void> {
+    // The Trade Service category browser renders as a DevExtreme Tree List
+    // (ARIA role="treegrid") in the left panel of the search component —
+    // separate from `#results-panel-view` (the right results panel).
+    const categoryBrowser = this.searchComponent.getByRole("treegrid");
+    await expect(categoryBrowser, {
+      message:
+        "Trade Service category treegrid (role='treegrid') was not visible " +
+        "after opening the Library tab. The category browser may require " +
+        "a different interaction to appear, or the Trade Service provider " +
+        "config does not expose a category tree for this estimate's region " +
+        "/ industry pairing. Confirm against the live application.",
+    }).toBeVisible({ timeout: 15_000 });
+
+    // Walk down the tree level by level (up to MAX_DEPTH), clicking the
+    // first row at each level. Each click either expands the node (child
+    // rows at the next aria-level appear) or triggers a catalog search
+    // that populates the results panel. We stop as soon as the results
+    // panel has rows.
+    const MAX_DEPTH = 6; // defensive ceiling — real tree depth is ~3
+
+    const getResultsFingerprint = async (): Promise<string> => {
+      const snapshot = await this.resultRows.evaluateAll((rows) => {
+        const normalize = (value: string): string =>
+          value.replace(/\s+/g, " ").trim();
+        return {
+          count: rows.length,
+          sample: rows
+            .slice(0, 3)
+            .map((row) => normalize((row as HTMLElement).innerText || "")),
+        };
+      });
+      return `count=${snapshot.count};sample=${snapshot.sample.join("||")}`;
+    };
+
+    // Resolve the first DIRECT child row of `parentRow` by DOM order.
+    // We scan subsequent treegrid rows until we hit a row whose
+    // aria-level is <= parentLevel (end of subtree). The first row with
+    // level === parentLevel + 1 in that window is the direct child.
+    const getFirstDirectChildRowOrdinal = async (
+      parentRow: Locator
+    ): Promise<number | null> => {
+      return parentRow.evaluate((rowEl) => {
+        const parent = rowEl as HTMLElement;
+        const tree = parent.closest('[role="treegrid"]');
+        if (!tree) return null;
+
+        const rows = Array.from(
+          tree.querySelectorAll('[role="row"]')
+        ) as HTMLElement[];
+        const parentOrdinal = rows.indexOf(parent);
+        if (parentOrdinal < 0) return null;
+
+        const parentLevel = Number(parent.getAttribute("aria-level") ?? "");
+        if (!Number.isFinite(parentLevel) || parentLevel <= 0) return null;
+
+        for (let i = parentOrdinal + 1; i < rows.length; i++) {
+          const level = Number(rows[i].getAttribute("aria-level") ?? "");
+          if (!Number.isFinite(level) || level <= 0) continue;
+
+          if (level <= parentLevel) return null;
+          if (level === parentLevel + 1) return i;
+        }
+        return null;
+      });
+    };
+
+    let currentRow = categoryBrowser
+      .locator('[role="row"][aria-level="1"]')
+      .first();
+
+    for (let level = 1; level <= MAX_DEPTH; level++) {
+      // Level 1 starts at the first top-level row. Deeper levels are
+      // resolved as the DIRECT child of the previous iteration's row,
+      // never by a global next-level query.
+
+      await expect(currentRow, {
+        message:
+          `No treegrid row found at aria-level="${level}" in the Trade ` +
+          `Service category browser after ${level - 1} drilldown click(s). ` +
+          `The category tree may be shallower than expected, or the previous ` +
+          `row click navigated directly instead of expanding. Inspect the ` +
+          `treegrid DOM against the live application and adjust MAX_DEPTH.`,
+      }).toBeVisible({ timeout: 10_000 });
+
+      const rowLevel = Number(
+        (await currentRow.getAttribute("aria-level")) ?? "0"
+      );
+      if (rowLevel !== level) {
+        throw new Error(
+          `[LibraryTabPage.selectFirstDrilldownItem] Expected current row at level ${level}, ` +
+            `but DOM row reports aria-level="${rowLevel}". The tree traversal ` +
+            `cursor drifted out of sync with the intended path.`
+        );
+      }
+
+      const preDirectChildOrdinal = await getFirstDirectChildRowOrdinal(
+        currentRow
+      );
+      const preResultsFingerprint = await getResultsFingerprint();
+
+      const preExpandedRaw = await currentRow.getAttribute("aria-expanded");
+      const preExpanded = preExpandedRaw?.toLowerCase();
+      const expandToggle = currentRow
+        .locator(".dx-treelist-collapsed, .dx-treelist-expanded")
+        .first();
+      const hasExpandToggle = (await expandToggle.count()) > 0;
+
+      let performedMutatingClick = false;
+      if (hasExpandToggle && preExpanded !== "true") {
+        // DevExtreme Tree List expansion is driven by the chevron cell,
+        // not by generic row selection. Click the toggle explicitly and
+        // wait for aria-expanded to flip to true.
+        await expandToggle.click();
+        performedMutatingClick = true;
+
+        await expect
+          .poll(
+            async () =>
+              (await currentRow.getAttribute("aria-expanded"))?.toLowerCase() ===
+              "true",
+            {
+              timeout: 10_000,
+              message:
+                `[LibraryTabPage.selectFirstDrilldownItem] Clicked the expand ` +
+                `toggle for aria-level="${level}" row, but aria-expanded did ` +
+                `not become "true" within 10 s. The row may be non-expandable ` +
+                `or the Tree List expand contract changed.`,
+            }
+          )
+          .toBe(true);
+      } else if (!hasExpandToggle) {
+        // Leaf rows do not expose a tree toggle. Click the row itself to
+        // trigger the provider search that populates the results panel.
+        await currentRow.click();
+        performedMutatingClick = true;
+      } else {
+        // Row already expanded (hasExpandToggle && preExpanded === "true").
+        // No click is needed. Keep the baseline and continue with result
+        // checks so pre-loaded results can terminate the loop immediately.
+        performedMutatingClick = false;
+      }
+
+      // Wait for spinner — same belt-and-braces pattern as `search()`.
+      await this.searchSpinner
+        .waitFor({ state: "visible", timeout: 2_000 })
+        .catch(() => undefined);
+      await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+
+      // DOM-level readiness gate — a mutating click is not considered
+      // settled until EITHER the results panel changes OR the direct-child
+      // cursor changes.
+      if (performedMutatingClick) {
+        await expect
+          .poll(
+            async () => {
+              const postDirectChildOrdinal =
+                await getFirstDirectChildRowOrdinal(currentRow);
+              const postResultsFingerprint = await getResultsFingerprint();
+              return (
+                postDirectChildOrdinal !== preDirectChildOrdinal ||
+                postResultsFingerprint !== preResultsFingerprint
+              );
+            },
+            {
+              timeout: 30_000,
+              message:
+                `[LibraryTabPage.selectFirstDrilldownItem] Clicked aria-level="${level}" ` +
+                `row in the Trade Service category treegrid, but no observable ` +
+                `post-click state change occurred within 30 s (results-panel ` +
+                `fingerprint unchanged and direct-child cursor unchanged). ` +
+                `This suggests the click did not trigger a tree/results update, ` +
+                `or the update contract changed.`,
+            }
+          )
+          .toBe(true);
+      }
+
+      // Results check intentionally sits OUTSIDE the mutating-click gate so
+      // already-expanded rows can terminate the traversal without a spurious
+      // click.
+      const postResultsFingerprint = await getResultsFingerprint();
+      const hasResults = (await this.resultRows.count()) > 0;
+      const resultsChanged = postResultsFingerprint !== preResultsFingerprint;
+      if (hasResults && (performedMutatingClick ? resultsChanged : true)) {
+        return;
+      }
+
+      // Resolve the next cursor as the DIRECT child of the row we just
+      // acted on. This prevents cross-branch drift when sibling nodes at
+      // the same level are already expanded.
+      const nextChildOrdinal = await getFirstDirectChildRowOrdinal(currentRow);
+      if (nextChildOrdinal === null) {
+        throw new Error(
+          `[LibraryTabPage.selectFirstDrilldownItem] Clicked aria-level="${level}" ` +
+            `row in the Trade Service category treegrid but neither results ` +
+            `appeared in #results-panel-view nor a direct child row was found. ` +
+            `The traversal would drift across branches if it continued via a ` +
+            `global next-level query, so the walker is aborting.`
+        );
+      }
+
+      currentRow = categoryBrowser.locator('[role="row"]').nth(nextChildOrdinal);
+    }
+
+    throw new Error(
+      `[LibraryTabPage.selectFirstDrilldownItem] Exhausted ${MAX_DEPTH} ` +
+        `drilldown levels without results appearing in #results-panel-view. ` +
+        `Increase MAX_DEPTH or investigate the Trade Service category tree depth.`
+    );
   }
 
   /**
@@ -473,3 +796,4 @@ export class LibraryTabPage extends BasePage {
     return panel;
   }
 }
+

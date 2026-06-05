@@ -28,6 +28,24 @@
     "repeatSearch": "Repeat Search",
     "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted"
   },
+  "reviewPanel": {
+    "autoCountReviewLabel": "Auto count review",    
+    "styleLabel": "Style",
+    "layerLabel": "Layer",
+    "selectionLabel": "Selection",
+    "selectedCountLabel": "Selected:",
+    "selectedCount": "{{ selected }} / {{ total }}",
+    "annotationOptionsLabel": "Annotation options",
+    "confidenceLabel": "Confidence",
+    "drawAndContinue": "Draw & Continue",
+    "drawAndCloseResults": "Draw & Close",
+    "addMissedSymbols": "Add Missed Symbols",
+    "addClassToAILibrary": "Add class to AI symbol library",
+    "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.",
+    "deleteSelectedResults": "Delete Selected Results",
+    "reviewInGridButtonTootltip": "Review in grid",
+    "reviewOnDrawingButtonTooltip": "Review on drawing"
+  },
   "search": {
     "cancelButton": "Cancel",
     "searchButton": "Search",
@@ -68,7 +86,6 @@
     "reviewInGrid": "Review in Grid",
     "reviewOnDrawingButton": "Review on Drawing",
     "selectAllResults": "Select All Results",
-    "deleteSelectedResults": "Delete Selected Results",
     "editSearchButton": "Edit Search",
     "editSearchButtonDisabledTooltip": "Searches found using the Automate Takeoff process cannot be edited",
     "addClassToAILibrary": "Add class to AI symbol library",

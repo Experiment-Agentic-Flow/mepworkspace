@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { select, Store, Action } from '@ngrx/store';
 
-import * as fromAssemblies from './assemblies.reducer';
+import { AssembliesPartialState } from './assemblies-state.interface';
 import * as AssembliesSelectors from './assemblies.selectors';
 import * as AssembliesActions from './assemblies.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -28,7 +28,7 @@ export class AssembliesFacade {
   deletedImageError$ = this.store.select(AssembliesSelectors.deletedImageError);
   downloadedImageError$ = this.store.select(AssembliesSelectors.downloadedImageError);
 
-  constructor(private store: Store<fromAssemblies.AssembliesPartialState>) {}
+  constructor(private store: Store<AssembliesPartialState>) {}
 
   dispatch(action: Action) {
     this.store.dispatch(action);

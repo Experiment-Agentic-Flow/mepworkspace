@@ -1,5 +1,6 @@
-import { Component, computed, effect, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -25,8 +26,6 @@ import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
-import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -38,14 +37,13 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {
-  @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
-  autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingBottomPanelComponent;
-
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
-  @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
-
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
+
+  reviewPanelSearchId: string;
+  reviewPanelSubSearchId: string;
+  reviewPanelDrawingRotation: number;
 
   readonly unsubscribe = new Subject<void>();
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
@@ -115,7 +113,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     private translocoService: TranslocoService,
     private drawingsApi: DrawingsApi,
     private annotationsFacade: AnnotationsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
   ) {
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
@@ -197,6 +195,11 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.reviewAutoCountSearchResult(args.searchId, args.subSearchId);
   }
 
+  onReviewInGridFromPanel(args: { searchId: string; subSearchId?: string }): void {
+    this.reviewPanelSearchId = args.searchId;
+    this.reviewPanelSubSearchId = args.subSearchId;
+  }
+
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
   }
@@ -261,8 +264,9 @@ export class AutoCountContainerComponent implements OnDestroy {
 
     const activeDrawing = this.drawingsApi.selectedDrawing();
 
-    this.autoCountReviewInGridComponent.init(searchId, subSearchId, activeDrawing.rotation);
-    this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, activeDrawing?.rotation);
+    this.reviewPanelSearchId = searchId;
+    this.reviewPanelSubSearchId = subSearchId;
+    this.reviewPanelDrawingRotation = activeDrawing?.rotation;
 
     this.autocountFacade.review();
   }
@@ -287,20 +291,26 @@ export class AutoCountContainerComponent implements OnDestroy {
       }
 
       const autoCountCanvasPanelId = 'autoCount';
-      this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
 
       switch (context?.type) {
-        case AutocountContextType.ListingResults: {
+        case AutocountContextType.ListingResults:
+        case AutocountContextType.ReviewingOnDrawing:
+        case AutocountContextType.ReviewingInGrid:
+        case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
-              if (this.autocountFacade.activeContext().type === AutocountContextType.ListingResults) {
-                this.autocountFacade.closeContext();
-              }
+              this.autocountFacade.resetContext();
             },
           });
+          if (context?.type === AutocountContextType.AddingMissedSymbols) {
+            this.sharedGraphicalTakeoffApi.setCanvasTool(
+              { name: MiscFabricGroupType.autocountMissedSymbol },
+              false
+            );
+          }
           break;
         }
         case AutocountContextType.DrawingPrimarySearch: {
@@ -336,13 +346,8 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.initEditAutoCountSearchPopup();
           break;
         }
-        case AutocountContextType.AddingMissedSymbols: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool(
-            {
-              name: MiscFabricGroupType.autocountMissedSymbol,
-            },
-            false
-          );
+        default: {
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
           break;
         }
       }

@@ -24,12 +24,13 @@ describe('TakeoffCalculatorNewSpreadsheeviewComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should render the description', () => {
+    it('should render the description in the template when estimateItem is set', () => {
       fixture.componentRef.setInput('estimateItem', makeItem('My Estimate Item'));
       fixture.detectChanges();
 
       const el: HTMLElement = fixture.nativeElement;
       expect(el.textContent).toContain('My Estimate Item');
+      expect(component.description()).toBe('My Estimate Item');
     });
   });
 
@@ -64,22 +65,31 @@ describe('TakeoffCalculatorNewSpreadsheeviewComponent', () => {
     it('should return default 800px when heightWithoutVariables is 0', () => {
       fixture.componentRef.setInput('heightWithoutVariables', 0);
       fixture.componentRef.setInput('containerHeight', 500);
+      fixture.detectChanges();
 
+      const el: HTMLElement = fixture.nativeElement.querySelector('.takeoff-calculator-placeholder');
       expect(component.componentHeight).toBe('800px');
+      expect(el.style.height).toBe('800px');
     });
 
     it('should return calculated height when both containerHeight and heightWithoutVariables are set', () => {
       fixture.componentRef.setInput('heightWithoutVariables', 370);
       fixture.componentRef.setInput('containerHeight', 800);
+      fixture.detectChanges();
 
+      const el: HTMLElement = fixture.nativeElement.querySelector('.takeoff-calculator-placeholder');
       expect(component.componentHeight).toBe('430px');
+      expect(el.style.height).toBe('430px');
     });
 
     it('should return default 800px when containerHeight is 0 but heightWithoutVariables is set', () => {
       fixture.componentRef.setInput('heightWithoutVariables', 370);
       fixture.componentRef.setInput('containerHeight', 0);
+      fixture.detectChanges();
 
+      const el: HTMLElement = fixture.nativeElement.querySelector('.takeoff-calculator-placeholder');
       expect(component.componentHeight).toBe('800px');
+      expect(el.style.height).toBe('800px');
     });
   });
 });
