@@ -6,7 +6,6 @@ import {
   Inject,
   OnDestroy,
   OnInit,
-  Signal,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -27,7 +26,6 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -49,7 +47,6 @@ import ScrollView from 'devextreme/ui/scroll_view';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../drawings-flags';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
@@ -74,10 +71,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-
-  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DrawingCompareServiceChange
-  );
 
   private readonly allDrawings = computed(() => {
     return [
@@ -193,8 +186,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private versionDrawingsFacade: VersionDrawingsFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private versionDrawingsFacade: VersionDrawingsFacade
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -891,7 +883,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         transformMatrix: null,
         estimateId: result.estimateId,
         status: null,
-        useServiceEndpoint: this.featureDrawingCompareServiceChange(),
       };
     });
 
