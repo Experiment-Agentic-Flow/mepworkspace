@@ -234,11 +234,9 @@ hr {
 .wbs-designation-card {
   border: 2px solid #6941c6;
   border-radius: 4px;
-  padding: 12px;
-  background-color: #f7f3ff;
+  padding: 12px;  
 
-  &--active {
-    background-color: #f0eaff;
+  &--active {   
   }
 
   .wbs-designation-toggle {

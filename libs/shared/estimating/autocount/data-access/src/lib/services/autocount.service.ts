@@ -147,6 +147,7 @@ export interface RunAiForDrawingsRequest {
   scheduleItems: {
     key: string;
     category: PatternSymbolCategory;
+    id?: string;
   }[];
   drawings: {
     drawingUrl: string;
