@@ -23,7 +23,7 @@ export class DrawingCompareService {
     return this.httpClient.post(`${this.drawingCompareBaseUri}/manual`, request);
   }
 
-  automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation) {
+  automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string | null, rotation: number) {
     const request: GetMatrixAutomaticRequest = {
       image1: image1Url,
       image2: image2Url,
