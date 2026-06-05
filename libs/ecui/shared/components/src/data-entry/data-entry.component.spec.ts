@@ -85,19 +85,19 @@ describe(DataEntryComponent.name, () => {
       component.logic = new DataEntryLogic('1', 'name', dataInfo, component.logic.dataChanged);
       component.logic.dataEntryInfo = undefined;
       const result = component.checkValidLogic();
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(component.logic.dataEntryInfo).toBeUndefined();
     });
 
     it('should return false when logic is undefined', () => {
       component.logic = undefined;
-      expect(component.checkValidLogic()).toBeFalse();
+      expect(component.checkValidLogic()).toBe(false);
     });
 
     it('should return true when logic and dataEntryInfo are valid', () => {
       const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName');
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
-      expect(component.checkValidLogic()).toBeTrue();
+      expect(component.checkValidLogic()).toBe(true);
     });
   });
 
@@ -108,7 +108,7 @@ describe(DataEntryComponent.name, () => {
       component.logic.required = false;
       component.logic.disabled = false;
 
-      expect(component.disabled).toBeFalse();
+      expect(component.disabled).toBe(false);
     });
 
     it('should return true when logic.disabled is true', () => {
@@ -116,18 +116,18 @@ describe(DataEntryComponent.name, () => {
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.disabled = true;
 
-      expect(component.disabled).toBeTrue();
+      expect(component.disabled).toBe(true);
     });
 
     it('should return false when logic.disabled is set back to false', () => {
       const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.disabled = true;
-      expect(component.disabled).toBeTrue();
+      expect(component.disabled).toBe(true);
 
       component.logic.disabled = false;
       component.logic.required = false;
-      expect(component.disabled).toBeFalse();
+      expect(component.disabled).toBe(false);
     });
 
     it('should return the isReadOnly state correctly', () => {
@@ -171,20 +171,20 @@ describe(DataEntryComponent.name, () => {
 
     it('should return false when logic is undefined', () => {
       component.logic = undefined;
-      expect(component.isAutoComplete).toBeFalse();
+      expect(component.isAutoComplete).toBe(false);
     });
   });
 
   describe('isButton', () => {
     it("should return false when logic is undefined", () => {
       component.logic = undefined;
-      expect(component.isButton).toBeFalse();
+      expect(component.isButton).toBe(false);
     });
 
     it("should return false when dataEntryMode is not Button", () => {
       const dataInfo = new DataEntryInfo(undefined, 'fieldName', undefined, 'fieldDisplayName', 60, 'left', 'format');
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
-      expect(component.isButton).toBeFalse();
+      expect(component.isButton).toBe(false);
     });
 
     it("should return true when dataEntryMode is Button and fieldName is non-empty", () => {
@@ -194,7 +194,7 @@ describe(DataEntryComponent.name, () => {
         new DataEntryInfo(DataEntryMode.Button, 'fieldName', DataType.String, 'fieldDisplayName'),
         () => {}
       );
-      expect(component.isButton).toBeTrue();
+      expect(component.isButton).toBe(true);
     });
   });
 
@@ -230,7 +230,7 @@ describe(DataEntryComponent.name, () => {
       expect(isCheckBoxComboBox).toBeFalsy();
       const isSpacer = component.isSpacer;
       expect(isSpacer).toBeFalsy();
-      expect(component.checkValidLogic()).toBeFalse();
+      expect(component.checkValidLogic()).toBe(false);
       expect(component.logic).toBeUndefined();
     });
 
@@ -303,7 +303,7 @@ describe(DataEntryComponent.name, () => {
       textInput.validateTextInputOnKey();
       textInput.validateTextInputOnBlur();
       //let seachProvider = TestBed.inject(SearchProvider);
-      spyOn(textInput.autoCompleteProvider,'getEnteredValue').and.callThrough().and.returnValue('hi' as any);
+      jest.spyOn(textInput.autoCompleteProvider,'getEnteredValue').mockReturnValue('hi' as any);
       textInput.textInputLogic.value = '123';
       textInput.onSuggestionEntered('1');
 
@@ -550,11 +550,11 @@ describe(DataEntryComponent.name, () => {
       logic.dataChanged = (id: string, fieldName: string, dataType: DataType, value: any) => {
         changedValue = value;
       };
-      const spyChanged = spyOn(logic, 'dataChanged').and.callThrough();
+      const spyChanged = jest.spyOn(logic, 'dataChanged');
       const dateToChangeTo = new Date();
       logic.onDateValueChanged(dateToChangeTo);
       expect(spyChanged).toHaveBeenCalledTimes(1);
-      expect(spyChanged).toHaveBeenCalledWith(jasmine.any(String), 'date', DataType.Date, dateToChangeTo.toISOString());
+      expect(spyChanged).toHaveBeenCalledWith(expect.any(String), 'date', DataType.Date, dateToChangeTo.toISOString());
       expect(changedValue).toBe(dateToChangeTo.toISOString());
     });
   });

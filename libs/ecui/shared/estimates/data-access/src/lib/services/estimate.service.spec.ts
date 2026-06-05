@@ -103,7 +103,7 @@ describe(EstimateService.name, () => {
 
   describe('get', () => {
     it('should return list of estimates when get is called and languageId is not set', () => {
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       const results = [];
       const estimates = [
@@ -192,7 +192,7 @@ describe(EstimateService.name, () => {
 
   describe('getById', () => {
     it('should return estimate by id when getById is called with id and languageId is not set', () => {
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       const results = [];
       const est = estimate(
@@ -247,9 +247,7 @@ describe(EstimateService.name, () => {
 
   describe('add', () => {
     it('should create estimate and send correct request when add is called with valid dto', () => {
-      spyOn(localStorage, 'getItem')
-        .withArgs('languageId')
-        .and.returnValue('nl' as any);
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => key === 'languageId' ? 'nl' : null);
 
       const results = [];
       const est = new CreateMEPEstimateDto('user', 'test');
@@ -273,7 +271,7 @@ describe(EstimateService.name, () => {
     });
 
     it('should use en-US Accept-Language header when add is called and languageId is not set', () => {
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       const est = new CreateMEPEstimateDto('user', 'test');
       service.add(est).subscribe();
@@ -287,9 +285,7 @@ describe(EstimateService.name, () => {
 
   describe('delete', () => {
     it('should delete estimate when delete is called with id', () => {
-      spyOn(localStorage, 'getItem')
-        .withArgs('languageId')
-        .and.returnValue('nl' as any);
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => key === 'languageId' ? 'nl' : null);
 
       const results = [];
       service.delete('1').subscribe((result) => {
@@ -310,7 +306,7 @@ describe(EstimateService.name, () => {
     });
 
     it('should use en-US Accept-Language header when delete is called and languageId is not set', () => {
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       service.delete('2').subscribe();
 
@@ -324,9 +320,7 @@ describe(EstimateService.name, () => {
 
   describe('update', () => {
     it('should update estimate and send correct request when update is called with valid dto', () => {
-      spyOn(localStorage, 'getItem')
-        .withArgs('languageId')
-        .and.returnValue('nl' as any);
+      jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => key === 'languageId' ? 'nl' : null);
 
       const results = [];
       const est = estimate(
@@ -381,7 +375,7 @@ describe(EstimateService.name, () => {
     });
 
     it('should use en-US Accept-Language header when update is called and languageId is not set', () => {
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 
       const est = estimate(
         '1', 'code', 'ABC', undefined, undefined, '', false, '1', '1',

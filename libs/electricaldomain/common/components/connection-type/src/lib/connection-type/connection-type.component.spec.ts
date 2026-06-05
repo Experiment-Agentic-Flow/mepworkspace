@@ -42,7 +42,7 @@ describe('ConnectionTypeComponent', () => {
     expect(emitSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should return false if isInputEnabledSignal is undefined', () => {
+  it('should return true if isInputEnabledSignal is undefined', () => {
     component.isInputEnabledValue = undefined;
 
     expect(component.isInputEnabled).toBe(true);

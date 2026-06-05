@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
@@ -8,15 +8,17 @@ import { MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffCalculatorToggler } from '../../application-services/graphical-takeoff-calculator-toggler';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
@@ -39,6 +41,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let titleBarService: TitleBarService;
   let annotationsApi: AnnotationsApi;
   let toggler: GraphicalTakeoffCalculatorToggler;
+  let userSettingsApi: UserSettingsApi;
+  let annotationsFacade: AnnotationsFacade;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -58,15 +62,22 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      linkedSetting: (_key, defaultValue) => signal(defaultValue),
+    });
+
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationGroup$: EMPTY,
+    });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get annotationGroupsLoaded$() {
         return EMPTY;
       },
-      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
-      closeRightCanvasPanel: jasmine.createSpy('closeRightCanvasPanel'),
-      setRightCanvasPanel: jasmine.createSpy('setRightCanvasPanel'),
+      selectAnnotationsByTakeoffIds: jest.fn(),
+      closeRightCanvasPanel: jest.fn(),
+      setRightCanvasPanel: jest.fn(),
     });
 
     const navigationFacadeStub = MockService(NavigationFacade);
@@ -107,7 +118,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
 
     titleBarService = MockService(TitleBarService);
-    spyOnAllFunctions(titleBarService);
+    // MockService creates stub functions; spy on them so toHaveBeenCalled assertions work
+    jest.spyOn(titleBarService, 'setTitleBarItem');
 
     const unitRepositoryStub = <any>{
       getRepositoryByKey: () => {
@@ -139,13 +151,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
       linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
-      persistGroups: jasmine.createSpy('persistGroups'),
+      persistGroups: jest.fn(),
     });
 
     messageSubject = new Subject<MultiWindowMessage>();
     const multiWindowManager = {
       multiWindowMessage$: messageSubject.asObservable(),
-      sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
+      sendMessageToParent: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -176,6 +188,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -196,34 +210,34 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
   describe('constructor', () => {
     it('should set the right canvas panel when the takeoff calculator panel is open', () => {
-      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
-      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
+      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock;
+      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock;
 
-      setRightCanvasPanelSpy.calls.reset();
-      closeRightCanvasPanelSpy.calls.reset();
+      setRightCanvasPanelSpy.mockClear();
+      closeRightCanvasPanelSpy.mockClear();
 
       toggler.toggleTakeoffCalculatorPanel();
       fixture.detectChanges();
 
       expect(setRightCanvasPanelSpy).toHaveBeenCalled();
       expect(setRightCanvasPanelSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'ecuiTakeoffCalculator',
           title: 'canvasSidePanel.itemCalculator',
           templateRef: component.rightCanvasPanelTemplate,
           headerTemplateRef: component.rightCanvasPanelHeaderTemplate,
-          onClose: jasmine.any(Function),
+          onClose: expect.any(Function),
         })
       );
       expect(closeRightCanvasPanelSpy).not.toHaveBeenCalled();
     });
 
     it('should close the right canvas panel when the takeoff calculator panel is closed', () => {
-      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
-      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
+      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock;
+      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock;
 
-      setRightCanvasPanelSpy.calls.reset();
-      closeRightCanvasPanelSpy.calls.reset();
+      setRightCanvasPanelSpy.mockClear();
+      closeRightCanvasPanelSpy.mockClear();
 
       toggler.toggleTakeoffCalculatorPanel();
       toggler.toggleTakeoffCalculatorPanel();
@@ -233,24 +247,24 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
 
     it('should set the toggler state to false when panel onClose is called', () => {
-      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
-      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
+      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock;
+      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock;
 
-      setRightCanvasPanelSpy.calls.reset();
-      closeRightCanvasPanelSpy.calls.reset();
+      setRightCanvasPanelSpy.mockClear();
+      closeRightCanvasPanelSpy.mockClear();
 
       toggler.toggleTakeoffCalculatorPanel();
       fixture.detectChanges();
 
-      const panelConfig = setRightCanvasPanelSpy.calls.mostRecent().args[0];
-      const closeTakeoffCalculatorPanelSpy = spyOn(toggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+      const panelConfig = setRightCanvasPanelSpy.mock.calls[setRightCanvasPanelSpy.mock.calls.length - 1][0];
+      const closeTakeoffCalculatorPanelSpy = jest.spyOn(toggler, 'closeTakeoffCalculatorPanel');
 
       panelConfig.onClose();
       fixture.detectChanges();
 
       expect(closeTakeoffCalculatorPanelSpy).toHaveBeenCalled();
 
-      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBe(false);
       expect(closeRightCanvasPanelSpy).toHaveBeenCalled();
     });
 
@@ -262,7 +276,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       const annotationGroups$ = new Subject<AnnotationGroup[]>();
-      spyOnProperty(stateService, 'annotationGroups$', 'get').and.returnValue(annotationGroups$);
+      jest.spyOn(stateService, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
 
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -299,7 +313,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
 
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'deleteAnnotationGroupById');
+      jest.spyOn(stateService, 'deleteAnnotationGroupById');
 
       component.selectedAnnotationGroup = annotationGroupToDelete;
 
@@ -330,6 +344,140 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
+    });
+
+    describe('autoOpen', () => {
+      it('should open the takeoff calculator panel when auto-open is enabled and an annotation is selected', () => {
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => signal(true) as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        jest.spyOn(toggler, 'openTakeoffCalculatorPanel').mockImplementation();
+
+        selectedAnnotationGroup$.next({ annotations: [{}] } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(toggler.openTakeoffCalculatorPanel).toHaveBeenCalled();
+      });
+
+      it('should close the takeoff calculator panel when auto-open is enabled and annotation is deselected', () => {
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({ annotations: [{}] } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => signal(true) as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        jest.spyOn(toggler, 'closeTakeoffCalculatorPanel').mockImplementation();
+
+        selectedAnnotationGroup$.next(undefined);
+        fixture.detectChanges();
+
+        expect(toggler.closeTakeoffCalculatorPanel).toHaveBeenCalled();
+      });
+
+      it('should not close the takeoff calculator panel on initialisation when no annotation is selected and auto-open is enabled', () => {
+        // Arrange
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => signal(true) as any);
+
+        const localToggler = TestBed.inject(GraphicalTakeoffCalculatorToggler);
+        const closeSpy = jest.spyOn(localToggler, 'closeTakeoffCalculatorPanel').mockImplementation();
+
+        // Act
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        expect(closeSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not close the takeoff calculator panel when it was opened manually (not auto-opened) and annotation is deselected', () => {
+        // Arrange
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => signal(true) as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Act – open the panel manually (not through auto-open)
+        toggler.openTakeoffCalculatorPanel();
+        fixture.detectChanges();
+
+        const closeSpy = jest.spyOn(toggler, 'closeTakeoffCalculatorPanel').mockImplementation();
+
+        selectedAnnotationGroup$.next(undefined);
+        fixture.detectChanges();
+
+        // Assert – panel must NOT be closed because it was not auto-opened
+        expect(closeSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not close the panel when auto-open is toggled OFF then ON and no annotation is selected (stale flag reset)', () => {
+        // Arrange – start with auto-open ON and an annotation selected so the flag is set
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({ annotations: [{}] } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        const autoOpenSignal = signal(true);
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((_key, _defaultValue) => autoOpenSignal as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        // autoOpenedTakeoffCalculatorPanel is now true
+
+        // Turn auto-open OFF (flag must be cleared on the early-return path)
+        autoOpenSignal.set(false);
+        fixture.detectChanges();
+
+        // Deselect annotation while auto-open is OFF (effect returns early, so flag stays cleared)
+        selectedAnnotationGroup$.next(undefined);
+        fixture.detectChanges();
+
+        // Re-enable auto-open – no annotation selected, flag should be false → no close
+        const closeSpy = jest.spyOn(toggler, 'closeTakeoffCalculatorPanel').mockImplementation();
+        autoOpenSignal.set(true);
+        fixture.detectChanges();
+
+        // Assert
+        expect(closeSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not affect the panel when auto-open is disabled and an annotation is selected', () => {
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        jest.spyOn(toggler, 'openTakeoffCalculatorPanel').mockImplementation();
+        jest.spyOn(toggler, 'closeTakeoffCalculatorPanel').mockImplementation();
+
+        selectedAnnotationGroup$.next({ annotations: [{}] } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(toggler.openTakeoffCalculatorPanel).not.toHaveBeenCalled();
+        expect(toggler.closeTakeoffCalculatorPanel).not.toHaveBeenCalled();
+      });
+
+      it('should update the auto-open setting when setAutoOpen is called', () => {
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.autoOpenEnabled()).toBe(false);
+        component.setAutoOpen({ value: true });
+        expect(component.autoOpenEnabled()).toBe(true);
+      });
     });
   });
 
@@ -388,8 +536,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
 
       const mockModal = {
-        init: jasmine.createSpy('init'),
-        show: jasmine.createSpy('show'),
+        init: jest.fn(),
+        show: jest.fn(),
       };
       component.noAddedItemVisible = mockModal as unknown as BsSimpleModalComponent;
 
@@ -407,14 +555,14 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       } as AnnotationGroup;
       const stateService = TestBed.inject(StateService);
       const currentAnnotation$ = new Subject<AnnotationGroup>();
-      spyOnProperty(stateService, 'currentAnnotation$', 'get').and.returnValue(currentAnnotation$);
+      jest.spyOn(stateService, 'currentAnnotation$', 'get').mockReturnValue(currentAnnotation$);
 
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const multiWindowManager = TestBed.inject(MultiWindowManager);
-      (multiWindowManager.sendMessageToParent as jasmine.Spy).calls.reset();
+      (multiWindowManager.sendMessageToParent as jest.Mock).mockClear();
 
       component.autoUpdateEnabled = false;
       component.annotationGroups = [];
@@ -429,7 +577,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.annotationGroups = [mockAnnotationGroup];
       currentAnnotation$.next(mockAnnotationGroup);
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledTimes(1);
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', jasmine.objectContaining({ id: 'ag-123' }));
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', expect.objectContaining({ id: 'ag-123' }));
     });
 
     it('should call linkedAnnotationQuantitiesChanged when annotationsSaved$ emits with a matching linked annotation group and autoUpdateEnabled is true', () => {
@@ -446,14 +594,14 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       } as AnnotationSaved;
       const stateService = TestBed.inject(StateService);
       const annotationsSaved$ = new Subject<AnnotationSaved>();
-      spyOnProperty(stateService, 'annotationsSaved$', 'get').and.returnValue(annotationsSaved$);
+      jest.spyOn(stateService, 'annotationsSaved$', 'get').mockReturnValue(annotationsSaved$);
 
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const multiWindowManager = TestBed.inject(MultiWindowManager);
-      (multiWindowManager.sendMessageToParent as jasmine.Spy).calls.reset();
+      (multiWindowManager.sendMessageToParent as jest.Mock).mockClear();
 
       component.annotationGroups = [];
       annotationsSaved$.next(mockAnnotationSaved);
@@ -467,7 +615,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.autoUpdateEnabled = true;
       annotationsSaved$.next(mockAnnotationSaved);
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledTimes(1);
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', jasmine.objectContaining({ id: 'ag-123' }));
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', expect.objectContaining({ id: 'ag-123' }));
     });
 
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
@@ -476,7 +624,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       mockEstimateItem.takeoffId = 'takeoff-id';
       stateService.selectedEstimateItem$ = of(mockEstimateItem);
       const annotationGroupsLoaded$ = new Subject<void>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'annotationGroupsLoaded$', 'get').and.returnValue(annotationGroupsLoaded$);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'annotationGroupsLoaded$', 'get').mockReturnValue(annotationGroupsLoaded$);
 
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -507,19 +655,19 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       const multiWindowManager = TestBed.inject(MultiWindowManager);
 
-      const getQtySpy = spyOn(stateService, 'getAnnotationGroupQuantities').and.callThrough();
-      (multiWindowManager.sendMessageToParent as jasmine.Spy).calls.reset();
+      const getQtySpy = jest.spyOn(stateService, 'getAnnotationGroupQuantities');
+      (multiWindowManager.sendMessageToParent as jest.Mock).mockClear();
 
       component.linkedAnnotationQuantitiesChanged(mockAnnotationGroup);
 
       expect(getQtySpy).toHaveBeenCalledWith(mockAnnotationGroup);
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith(
         'graphicalTakeoffAnnotationChanged',
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'ag-123',
-          count: jasmine.objectContaining({ value: 1, unit: 'each' }),
-          length: jasmine.objectContaining({ value: 1, unit: 'ft' }),
-          area: jasmine.objectContaining({ value: 1, unit: 'sqft' }),
+          count: expect.objectContaining({ value: 1, unit: 'each' }),
+          length: expect.objectContaining({ value: 1, unit: 'ft' }),
+          area: expect.objectContaining({ value: 1, unit: 'sqft' }),
         })
       );
     });
@@ -529,8 +677,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     it('should show modal when value is undefined', () => {
       const mockModal = new BsSimpleModalComponent();
       component.annotationCantLinkModal = mockModal;
-      const initSpy = spyOn(mockModal, 'init');
-      const showSpy = spyOn(mockModal, 'show');
+      const initSpy = jest.spyOn(mockModal, 'init');
+      const showSpy = jest.spyOn(mockModal, 'show');
 
       component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: UnitTypeTypeName.Length });
       component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: UnitTypeTypeName.Length });
@@ -544,8 +692,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     it('should not show modal when value is defined', () => {
       const mockModal = new BsSimpleModalComponent();
       component.annotationCantLinkModal = mockModal;
-      const initSpy = spyOn(mockModal, 'init');
-      const showSpy = spyOn(mockModal, 'show');
+      const initSpy = jest.spyOn(mockModal, 'init');
+      const showSpy = jest.spyOn(mockModal, 'show');
 
       component.isInvalidLink({ value: 5, unit: 'ft', annotationUnitTypeName: UnitTypeTypeName.Length });
 
@@ -557,13 +705,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   describe('showAnnotationCantLinkModal', () => {
     it('should init and show annotation modal with unit mismatch description when unit and annotationUnitTypeName provided', () => {
       const mockModal = new BsSimpleModalComponent();
-      const initSpy = spyOn(mockModal, 'init');
-      const showSpy = spyOn(mockModal, 'show');
+      const initSpy = jest.spyOn(mockModal, 'init');
+      const showSpy = jest.spyOn(mockModal, 'show');
 
       component.showAnnotationCantLinkModal(mockModal, 'ft', 'Length');
 
       expect(initSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           modalClass: 'modal-lg',
           width: '560px',
           title: 'canvasSidePanel.cantLinkAnnotationTitle',
@@ -574,13 +722,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     it('should init and show annotation modal with generic description when unit or annotationUnitTypeName is missing', () => {
       const mockModal = new BsSimpleModalComponent();
-      const initSpy = spyOn(mockModal, 'init');
-      const showSpy = spyOn(mockModal, 'show');
+      const initSpy = jest.spyOn(mockModal, 'init');
+      const showSpy = jest.spyOn(mockModal, 'show');
 
       component.showAnnotationCantLinkModal(mockModal, '', '');
 
       expect(initSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           modalClass: 'modal-lg',
           width: '560px',
           title: 'canvasSidePanel.cantLinkAnnotationTitle',
@@ -611,7 +759,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     it('should update autoLinkEnabled and call setSettingByKeys when value changes', () => {
       component.autoLinkEnabled = false;
 
-      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+      const emitSpy = jest.spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
       component.onAutoLinkEnabledChanged(true);
       expect(component.autoLinkEnabled).toBe(true);
@@ -621,7 +769,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     it('should not call setSettingByKeys when value is unchanged', () => {
       component.autoLinkEnabled = true;
 
-      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+      const emitSpy = jest.spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
       component.onAutoLinkEnabledChanged(true);
       expect(component.autoLinkEnabled).toBe(true);
@@ -633,7 +781,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     it('should update autoUpdateEnabled and call setSettingByKeys when value changes', () => {
       component.autoUpdateEnabled = false;
 
-      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+      const emitSpy = jest.spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
       component.onAutoUpdateEnabledChanged(true);
       expect(component.autoUpdateEnabled).toBe(true);
@@ -643,7 +791,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     it('should not call setSettingByKeys when value is unchanged', () => {
       component.autoUpdateEnabled = true;
 
-      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+      const emitSpy = jest.spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
       component.onAutoUpdateEnabledChanged(true);
       expect(component.autoUpdateEnabled).toBe(true);

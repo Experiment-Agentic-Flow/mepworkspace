@@ -25,6 +25,7 @@ import {
   restoreDrawingVersion,
   restoreDrawingVersionStarted,
   restoreDrawingVersionSuccess,
+  restoreDrawingVersionErrored,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { VersionDrawingsService } from '../../services/version-drawings.service';
@@ -33,6 +34,8 @@ import { VersionDrawingsFacade } from './version-drawings.facade';
 import { createDrawingVersionSuccess } from '../drawings.actions';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -53,6 +56,8 @@ export class VersionDrawingsEffects {
     private versionDrawingsService: VersionDrawingsService,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
   ) {}
 
@@ -157,11 +162,21 @@ export class VersionDrawingsEffects {
           })
         );
 
+        const onRestoreDrawingVersionError$ = hub.on<{ correlationId }>('RestoreDrawingVersionError').pipe(
+          map((result) => {
+            this.toastService.error(
+              this.translocoService.translate('drawingsDataAccess.restoreDrawingVersion.restoreDrawingVersionFailedMessage')
+            );
+            return restoreDrawingVersionErrored();
+          })
+        );
+
         return merge(
           onVersionDrawingSuccess$,
           onVersionDrawingError$,
           onVersionDrawingCancelled$,
           onRestoreDrawingVersionSuccess$,
+          onRestoreDrawingVersionError$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })

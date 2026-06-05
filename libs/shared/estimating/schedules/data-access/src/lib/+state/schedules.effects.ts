@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, concatMap, filter, from, map, merge, of, reduce, switchMap, take, takeUntil } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -28,6 +28,7 @@ import { SchedulesFacade } from './schedules.facade';
 import { SchedulesPartialState } from './schedules.reducer';
 import { SchedulesService } from '../services/schedules.service';
 import { AiDesignationsOrchestrationRequest, AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -175,7 +176,7 @@ export class SchedulesEffects {
                 }
                 return [
                   ContentListManagementCommands.listAdded({ list: contentList }),
-                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description})
+                  SchedulesActions.createAiDesignationsSuccess({drawingId: result.drawingId, description: result.description, listId: result.listId})
                 ]
           }));
           
@@ -229,29 +230,51 @@ export class SchedulesEffects {
     )
   );
 
+  //As a list can be either a schedule or a designation, we need to check all category types to determine if the name already exists 
+  // as at this point in the process we are unsure if this will be saved as a schedule or designation 
+  // if either a schedule or designation with the same name exists we will add a timestamp to the end of the name 
+  // to ensure uniqueness and avoid conflicts with content list management when the list is saved
   getAiDesignationsReturned$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SchedulesActions.getAiDesignationsReturned),
-      map((action) => {
-        return ContentListManagementCommands.checkListExists({
-          description: action.aiSchedule.name,
-          categories: action.listCategories,
-          parentId: null,
-          entityId: this.estimatesApi.selectedEstimateId(),
-          requestId: action.aiSchedule.drawingId
-        });
-      })
-    )
-  );
+      switchMap((action) => {
+        const categories = action.listCategories;
+        const entityId = this.estimatesApi.selectedEstimateId();
+        const requestId = action.aiSchedule.drawingId;
+        const description = action.aiSchedule.name ?? '';
 
-  listsLoadedFailure$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementEvents.listsLoadedFailure),
-      map(() => {
-         this.toastService.error(
-              this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+        return from(categories).pipe(
+          concatMap((category) => {
+            this.store.dispatch(
+              ContentListManagementCommands.checkListExists({
+                description,
+                categories: [category],
+                parentId: null,
+                entityId,
+                requestId
+              })
             );
-        return SchedulesActions.loadSchedulesFailed();
+            return this.actions$.pipe(
+              ofType(ContentListManagementEvents.checkListExistsComplete),
+              filter((a) => a.requestId === requestId && a.entityId === entityId),
+              take(1)
+            );
+          }),
+          reduce((acc: any[], a) => [...acc, a], [] as any[]),
+          map((responses) => {
+            const existsInContentLists = responses.some((r: any) => r.exists);
+            const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
+              (s) => s.name === description
+            );
+            const isDuplicate = existsInContentLists || existsInAiSchedules;
+            const listName = isDuplicate ? `${description}_${this.getDateTimeString()}` : description;
+            return SchedulesActions.getAiDesignationsSuccess({
+              listName,
+              scheduleId: this.schedulesFacade.currentSchedule().id,
+              drawingId: requestId
+            });
+          })
+        );
       })
     )
   );
@@ -259,68 +282,70 @@ export class SchedulesEffects {
   loadSchedules$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SchedulesActions.loadSchedules),
-      map((action) => {
-        return ContentListManagementCommands.loadLists({ categories: action.listCategories, entityId: action.estimateId });
-      })
-    )
-  );  
-  
-  expandedListsLoadedSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
-      filter((_) => this.schedulesFacade.loadingInProgress()),
-      mergeMap((action) => {
-        if (!action.loadedLists || action.loadedLists.length === 0) {
-          return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
-        }
+      switchMap((action) => {
+        const { listCategories, estimateId } = action;
 
-        return this.schedulesService.getAiDesignationsByListIds(action.loadedLists.map(list => list.id)).pipe(
-          map((assemblies) => {
-            const aiSchedules = action.loadedLists.map(list => {
-              const schedule: AISchedule = {
-                id: Guid.create().toString(),
-                drawingId: '',
-                designations: assemblies.filter(assembly => assembly.listId === list.id).map(assembly => ({
-                  id: assembly.id,
-                  key: assembly.key,
-                  description: assembly.description,
-                })),
-                name: list.description,
-                category: assemblies.find(assembly => assembly.listId === list.id)?.scheduleCategory || ''
-              };
-              return schedule;
-            });
-            return SchedulesActions.loadSchedulesSuccess({ schedules: aiSchedules });
-          }),
-          catchError((error) => {
-            this.toastService.error(
-               this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+        const failure$ = this.actions$.pipe(
+          ofType(ContentListManagementEvents.listsLoadedFailure),
+          take(1)
+        );
+
+        return from(listCategories).pipe(
+          concatMap((category) => {
+            this.store.dispatch(
+              ContentListManagementCommands.loadLists({ categories: category, entityId: estimateId })
             );
-            return of(SchedulesActions.loadSchedulesFailed());
+            return this.actions$.pipe(
+              ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
+              filter((_): boolean => !!this.schedulesFacade.loadingInProgress()),
+              take(1)
+            );
+          }),
+          takeUntil(failure$),
+          reduce((acc: any[], event) => [...acc, ...(event.loadedLists || [])], []),
+          switchMap((loadedLists) => {
+            if (!loadedLists.length) {
+              return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
+            }
+
+            return this.schedulesService.getAiDesignationsByListIds(loadedLists.map((list) => list.id)).pipe(
+              map((assemblies) =>
+                SchedulesActions.loadSchedulesSuccess({
+                  schedules: loadedLists.map((list) => ({
+                    id: list.id,
+                    drawingId: '',
+                    designations: assemblies
+                      .filter((assembly) => assembly.listId === list.id && !!assembly.key)
+                      .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
+                    name: list.description,
+                    category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
+                  } as AISchedule)),
+                })
+              ),
+              catchError(() => {
+                this.toastService.error(
+                  this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+                );
+                return of(SchedulesActions.loadSchedulesFailed());
+              })
+            );
           })
         );
       })
     )
   );
 
-  checkListExistsComplete$ = createEffect(() =>
+  deleteAssemblySuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementEvents.checkListExistsComplete),
-      filter(
-        (action) => {
-          const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
-          const schedule = schedulesInProgress.find((schedule) => schedule.drawingId === action.requestId);
-          return action.categories[0] === schedule?.listCategories[0] && action.entityId === this.estimatesApi.selectedEstimateId()
-        }),
-      map((action) => {
-        const existsInContentLists = action.exists;
-        const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
-          schedule => schedule.name === action.description
-        );
-        const isDuplicate = existsInContentLists || existsInAiSchedules;
-        const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
-        return SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: this.schedulesFacade.currentSchedule().id, drawingId: action.requestId});
-      })
+      ofType(AssembliesActions.deleteAssemblySuccess),
+      map((action) => SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: action.assemblyId }))
+    )
+  );
+
+  listDeletedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.listDeletedSuccess),
+      map((action) => SchedulesActions.deleteLoadedScheduleSuccess({ listId: action.listId }))
     )
   );
 

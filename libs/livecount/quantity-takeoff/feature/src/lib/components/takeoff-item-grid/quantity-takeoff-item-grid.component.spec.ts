@@ -63,6 +63,10 @@ let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let mepGridViewsApiService: Partial<GridViewsApi>;
 let isGridEditedSignal = signal(false);
+let isApplicationSettingsGroupExists$Subject: Subject<boolean>;
+let selectedView$Subject: Subject<View>;
+let isGridViewUpdated$Subject: Subject<boolean>;
+let updateGridViewSuccessEvent$Subject: Subject<any>;
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
 let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
@@ -194,19 +198,23 @@ describe(TakeoffItemGridComponent.name, () => {
       customDialog: jest.fn(),
     };
     isGridEditedSignal = signal(false);
+    isApplicationSettingsGroupExists$Subject = new Subject<boolean>();
+    selectedView$Subject = new Subject<View>();
+    isGridViewUpdated$Subject = new Subject<boolean>();
+    updateGridViewSuccessEvent$Subject = new Subject<any>();
     mepGridViewsApiService = {
       setDefaultView: jest.fn(),
       setSelectedView: jest.fn(),
       updateGridView: jest.fn(),
       getAllGridViews: jest.fn(),
-      isApplicationSettingsGroupExists$: new Subject<boolean>(),
-      selectedView$: new Subject<View>(),
-      isGridViewUpdated$: new Subject<boolean>(),
+      isApplicationSettingsGroupExists$: jest.fn().mockReturnValue(isApplicationSettingsGroupExists$Subject.asObservable()),
+      selectedView$: jest.fn().mockReturnValue(selectedView$Subject.asObservable()),
+      isGridViewUpdated$: jest.fn().mockReturnValue(isGridViewUpdated$Subject.asObservable()),
       setIsGridUpdated: jest.fn(),
       loadSelectedViewGridConfig: jest.fn(),
       isGridEdited: isGridEditedSignal,
       setGridEdited: jest.fn((isEdited: boolean) => isGridEditedSignal.set(isEdited)),
-      updateGridViewSuccessEvent$: new Subject<any>(),
+      updateGridViewSuccessEvent$: jest.fn().mockReturnValue(updateGridViewSuccessEvent$Subject.asObservable()),
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
 
@@ -902,7 +910,7 @@ describe(TakeoffItemGridComponent.name, () => {
           translocoService.translate.mockReturnValueOnce(successMessage);
           component.selectedView = { isDefaultView: false } as View;
 
-          (mepGridViewsApiService.isGridViewUpdated$ as Subject<boolean>).next(true);
+          isGridViewUpdated$Subject.next(true);
 
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
           expect(mepGridViewsApiService.setIsGridUpdated).toHaveBeenCalledWith(false);
@@ -931,13 +939,13 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should get Application Settings Group if exists', () => {
-          (mepGridViewsApiService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(true);
+          isApplicationSettingsGroupExists$Subject.next(true);
 
           expect(mepGridViewsApiService.getAllGridViews).toHaveBeenCalled();
         });
 
         it('should set default view as selected view if there are NO application settings available', () => {
-          (mepGridViewsApiService.isApplicationSettingsGroupExists$ as Subject<boolean>).next(false);
+          isApplicationSettingsGroupExists$Subject.next(false);
 
           expect(mepGridViewsApiService.setSelectedView).toHaveBeenCalledWith(component.allActivePropertiesView);
         });
@@ -1141,7 +1149,7 @@ describe(TakeoffItemGridComponent.name, () => {
           jest.clearAllMocks();
 
           // Act
-          (mepGridViewsApiService.updateGridViewSuccessEvent$ as Subject<any>).next({});
+          updateGridViewSuccessEvent$Subject.next({});
 
           // Assert
           expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
@@ -3761,7 +3769,7 @@ describe(TakeoffItemGridComponent.name, () => {
       gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
       quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
       mockSelectedViewSubject = new Subject<any>();
-      (mepGridViewsApiService.selectedView$ as any) = mockSelectedViewSubject.asObservable();
+      (mepGridViewsApiService.selectedView$ as jest.Mock).mockReturnValue(mockSelectedViewSubject.asObservable());
 
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;
