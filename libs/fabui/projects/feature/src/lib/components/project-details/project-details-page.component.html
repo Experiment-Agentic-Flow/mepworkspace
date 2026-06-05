@@ -1,66 +1,33 @@
-<div class="project-details__layout-container">
-  <fabui-layout [direction]="'row'" [fill]="'content'" [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}">
-    <div fabuiContent class="project-details__layout-content-container">
-      <dx-splitter [width]="'100%'" [height]="'100%'" [separatorSize]="4" [orientation]="panelOrientation()">
-        <dxi-splitter-item
-          [collapsible]="false"
-        >
-          <div class="project-details__body-container">
-            <fabui-project-details
-              [projectId]="projectId()"
-              [project]="project()"
-              [loading]="loading()"
-              [error]="error()"
-              [returnUrl]="returnUrl()"
-              [totalWorkPackages]="totalWorkPackages()"
-              [completedWorkPackages]="completedWorkPackages()"
-              [activeWorkPackages]="activeWorkPackages()"
-              [activeTabIndex]="activeTabIndex()"
-              (tabIndexChange)="onTabChange($event)"
-            ></fabui-project-details>
-          </div>
-        </dxi-splitter-item>
-        <dxi-splitter-item
-          [collapsible]="true"
-          [collapsed]="!isPanelOpen()"
-          [collapsedSize]="'0%'"
-          [size]="panelSize()"
-          [minSize]="panelMinSize()"
-          [maxSize]="panelMaxSize()"
-        >
-          <div class="project-details__panel-container">
-            <div class="project-details__panel-container__content">
-              <fabui-project-summary
-                [project]="project()"
-                [loading]="loading()"
-                [error]="error()"
-                [totalWorkPackages]="totalWorkPackages()"
-                [completedWorkPackages]="completedWorkPackages()"
-                [activeWorkPackages]="activeWorkPackages()"
-                [mappedPickLists]="mappedPickLists()"
-              ></fabui-project-summary>
-            </div>
-          </div>
-        </dxi-splitter-item>
-      </dx-splitter>
-    </div>
-    <div fabuiRight class="project-details__toolbar-container">
-      <fabui-toolbar
-        [orientation]="toolbarOrientation()"
-        [dock]="toolbarOrientation() === 'horizontal' ? 'viewport': 'host'"
-        [fullWidth]="true"
-        [fullHeight]="true"
-        [positionX]="toolbarOrientation() === 'horizontal' ? 'end' : 'center'"
-        [positionY]="toolbarOrientation() === 'horizontal' ? 'bottom' : 'top'"
-        [tools]="toolbarTools()"
-        [buttonSize]="'md'"
-        [buttonShape]="toolbarOrientation() === 'horizontal' ? 'circle' : 'square'"
-        [buttonHasBackground]="false"
-        [showActiveState]="true"
-        [buttonColor]="'default'"
-        [activeTool]="activeTool()"
-        (toolSelected)="onToolbarToolSelected($event)"
-      ></fabui-toolbar>
-    </div>
-  </fabui-layout>
-</div>
+<fabui-panel-toolbar-layout
+  [tools]="toolbarTools()"
+  [activeTool]="activeTool()"
+  [(isPanelOpen)]="isPanelOpen"
+  (toolSelected)="onToolbarToolSelected($event)"
+>
+  <div fabuiPageSplitContent>
+    <fabui-project-details
+      [projectId]="projectId()"
+      [project]="project()"
+      [loading]="loading()"
+      [error]="error()"
+      [returnUrl]="returnUrl()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [activeTabIndex]="activeTabIndex()"
+      (tabIndexChange)="onTabChange($event)"
+    ></fabui-project-details>
+  </div>
+
+  <ng-container fabuiPageSplitPanel>
+    <fabui-project-summary
+      [project]="project()"
+      [loading]="loading()"
+      [error]="error()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [mappedPickLists]="mappedPickLists()"
+    ></fabui-project-summary>
+  </ng-container>
+</fabui-panel-toolbar-layout>
