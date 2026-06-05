@@ -210,7 +210,32 @@ describe('TableComponent', () => {
   });
 
   describe('getMoremenuVisible', () => {
-    it('should return true when getRowInfo is not configured and false when hideToggle is true', () => {
+    it('should return false when there are no menu items, regardless of getRowInfo being configured or not', () => {
+      const item = {id: ""};
+
+      component.moreMenuItems = [];
+
+      expect(component.getMoremenuVisible(item)).toBeFalsy();
+
+      component.getRowInfo = new TableGetRowInfo();
+      component.getRowInfo.getToggleInfo = () => ({ hideToggle: false, disableToggle: false, toggleIsOn: false });
+      expect(component.getMoremenuVisible(item)).toBeFalsy();
+
+      component.getRowInfo.getToggleInfo = () => ({ hideToggle: true, disableToggle: false, toggleIsOn: false });
+      expect(component.getMoremenuVisible(item)).toBeFalsy();
+    });
+
+    it('should check rowinfo when there are menu items, and return true if getRowInfo is not configured', () => {
+      const item = {id: ""};
+
+      const deleteItem = new DropdownItem("delete");
+      deleteItem.key = "delete";
+      component.moreMenuItems.push(deleteItem);
+
+      expect(component.getMoremenuVisible(item)).toBeTruthy();
+    });
+
+    it('should check rowinfo when there are menu items, and return !hideToggle', () => {
       const item = {id: ""};
 
       const deleteItem = new DropdownItem("delete");
@@ -218,17 +243,11 @@ describe('TableComponent', () => {
       component.moreMenuItems.push(deleteItem);
 
       component.getRowInfo = new TableGetRowInfo();
+
       component.getRowInfo.getToggleInfo = () => ({ hideToggle: false, disableToggle: false, toggleIsOn: false });
       expect(component.getMoremenuVisible(item)).toBeTruthy();
 
-      component.getRowInfo.getToggleInfo = () => ({ hideToggle: true, disableToggle: false, toggleIsOn: false });
-      expect(component.getMoremenuVisible(item)).toBeFalsy();
-
-      component.moreMenuItems = [];
-      component.getRowInfo.getToggleInfo = () => ({ hideToggle: false, disableToggle: false, toggleIsOn: false });
-      expect(component.getMoremenuVisible(item)).toBeFalsy();
-
-      component.getRowInfo.getToggleInfo = () => ({ hideToggle: true, disableToggle: false, toggleIsOn: false });
+      component.getRowInfo.getToggleInfo = () => ({ hideToggle: true, disableToggle: true, toggleIsOn: false });
       expect(component.getMoremenuVisible(item)).toBeFalsy();
     });
   });
