@@ -2,6 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { firstValueFrom } from 'rxjs';
+import { SearchWorkPackagesRequest } from '@hcworkspace/fabui/work-packages/model';
 import { WorkPackagesDataAccessConfig } from '../config/work-packages.config';
 import { WorkPackagesService } from './work-packages.service';
 
@@ -29,20 +30,78 @@ describe('WorkPackagesService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should post project searches to /workpackage/search', async () => {
+  it('should add projectId as a filter condition when searching by project', async () => {
     const resultPromise = firstValueFrom(
-      service.getWorkPackagesByProject('project-001', { pagination: { pageNumber: 1, pageSize: 5 } })
+      service.getWorkPackagesByProject('project-001', { pagination: { pageIndex: 0, pageSize: 5 } })
+    );
+
+    const request = httpTestingController.expectOne('http://api.service/workpackage/search');
+    expect(request.request.method).toBe('POST');
+    // Verify projectId is added as a filter condition
+    expect(request.request.body).toEqual({
+      pagination: { pageIndex: 0, pageSize: 5 },
+      search: {
+        filters: {
+          group: 'AND',
+          conditions: [{ field: 'project.id', operator: 'eq', values: ['project-001'] }],
+        },
+      },
+    });
+
+    request.flush({ data: [], pagination: { totalItems: 0 } });
+    await expect(resultPromise).resolves.toEqual({ data: [], pagination: { totalItems: 0 } });
+  });
+
+  it('should pass search request through when searching work packages', async () => {
+    const resultPromise = firstValueFrom(
+      service.searchWorkPackages({
+        pagination: { pageIndex: 1, pageSize: 10 },
+        sort: [{ field: 'name', order: 'desc' }],
+      })
     );
 
     const request = httpTestingController.expectOne('http://api.service/workpackage/search');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      pagination: { pageNumber: 1, pageSize: 5 },
-      projectId: 'project-001',
+      pagination: { pageIndex: 1, pageSize: 10 },
+      sort: [{ field: 'name', order: 'desc' }],
     });
 
     request.flush({ data: [], pagination: { totalItems: 0 } });
     await expect(resultPromise).resolves.toEqual({ data: [], pagination: { totalItems: 0 } });
+  });
+
+  it('should pass keyword search criteria through when searching work packages', async () => {
+    const resultPromise = firstValueFrom(
+      service.searchWorkPackages({
+        pagination: { pageIndex: 0, pageSize: 25 },
+        search: { keyword: { value: 'pipe', fields: ['name', 'description'] } },
+      })
+    );
+
+    const request = httpTestingController.expectOne('http://api.service/workpackage/search');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      pagination: { pageIndex: 0, pageSize: 25 },
+      search: { keyword: { value: 'pipe', fields: ['name', 'description'] } },
+    });
+
+    request.flush({ data: [], pagination: { totalItems: 0 } });
+    await expect(resultPromise).resolves.toEqual({ data: [], pagination: { totalItems: 0 } });
+  });
+
+  it('should fail when search request returns an error', async () => {
+    const originalRequest: SearchWorkPackagesRequest = {
+      pagination: { pageIndex: 0, pageSize: 5 },
+      sort: [{ field: 'name', order: 'asc' }],
+    };
+
+    const resultPromise = firstValueFrom(service.searchWorkPackages(originalRequest));
+
+    const request = httpTestingController.expectOne('http://api.service/workpackage/search');
+    request.flush({ message: 'Server error' }, { status: 500, statusText: 'Server Error' });
+
+    await expect(resultPromise).rejects.toMatchObject({ status: 500 });
   });
 
   it('should call getWorkPackage endpoint', async () => {
