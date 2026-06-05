@@ -107,9 +107,7 @@ async function ensureAuthState(): Promise<void> {
   try {
     const context = await browser.newContext({ baseURL: config.baseUrl });
     const page = await context.newPage();
-    await loginToSite(page, login, config.baseUrl);
-
-    await page.waitForURL((url) => !url.href.includes('/login') && !url.href.includes('/transition'), { timeout: 60_000 });
+    await loginToSite(page, login, config.baseUrl, true);
 
     const authDir = path.dirname(AUTH_FILE);
     if (!fs.existsSync(authDir)) fs.mkdirSync(authDir, { recursive: true });
