@@ -4,7 +4,7 @@
   [(isPanelOpen)]="isPanelOpen"
   (toolSelected)="onToolbarToolSelected($event)"
 >
-  <div fabuiPageSplitContent>
+  <ng-container fabuiPageSplitContent>
     <fabui-project-details
       [projectId]="projectId()"
       [project]="project()"
@@ -17,7 +17,7 @@
       [activeTabIndex]="activeTabIndex()"
       (tabIndexChange)="onTabChange($event)"
     ></fabui-project-details>
-  </div>
+  </ng-container>
 
   <ng-container fabuiPageSplitPanel>
     <fabui-project-summary
