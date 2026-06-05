@@ -92,8 +92,14 @@ describe('BomGridComponent', () => {
   });
 
   describe('formatWeight', () => {
-    it('should format value with lb unit and 2 decimal places', () => {
-      expect(component.formatWeight(1.5)).toBe('1.50 lb');
+    it('should convert kg to lb for en-US locale', () => {
+      Object.defineProperty(navigator, 'language', { value: 'en-US', configurable: true });
+      expect(component.formatWeight(1.5)).toBe('3.31 lb');
+    });
+
+    it('should display kg for non en-US locale', () => {
+      Object.defineProperty(navigator, 'language', { value: 'de-DE', configurable: true });
+      expect(component.formatWeight(1.5)).toBe('1.50 kg');
     });
 
     it('should return dash when value is undefined', () => {
@@ -101,17 +107,25 @@ describe('BomGridComponent', () => {
     });
 
     it('should return dash when value is null', () => {
-      expect(component.formatWeight(null as unknown as number)).toBe('-');
+      expect(component.formatWeight(null)).toBe('-');
     });
 
-    it('should format zero value', () => {
-      expect(component.formatWeight(0)).toBe('0.00 lb');
+    it('should format zero value to dash', () => {
+      Object.defineProperty(navigator, 'language', { value: 'en-US', configurable: true });
+      expect(component.formatWeight(0)).toBe('-');
     });
   });
 
   describe('formatLength', () => {
-    it('should format value with ft unit and 2 decimal places', () => {
-      expect(component.formatLength(10)).toBe('10.00 ft');
+    it('should format mm value in imperial for en-US locale', () => {
+      // 304.8mm = 1 foot exactly
+      Object.defineProperty(navigator, 'language', { value: 'en-US', configurable: true });
+      expect(component.formatLength(304.8)).toBe(`1'`);
+    });
+
+    it('should format mm value in metric for non en-US locale', () => {
+      Object.defineProperty(navigator, 'language', { value: 'de-DE', configurable: true });
+      expect(component.formatLength(500)).toBe('500 mm');
     });
 
     it('should return dash when value is undefined', () => {
@@ -119,7 +133,7 @@ describe('BomGridComponent', () => {
     });
 
     it('should return dash when value is null', () => {
-      expect(component.formatLength(null as unknown as number)).toBe('-');
+      expect(component.formatLength(null)).toBe('-');
     });
   });
 

@@ -19,6 +19,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 // @ts-ignore - exceljs doesn't provide type definitions
+import { formatLength as formatLengthUtil, formatWeight as formatWeightUtil } from '@hcworkspace/fabui/shared/common/util';
 import { BomPartsDataSourceBuilderService } from '@hcworkspace/fabui/viewer3D/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { Workbook } from 'exceljs';
@@ -30,11 +31,6 @@ import StateStoring = DevExpress.common.grids.StateStoring;
 const STORAGE_KEYS = {
   GRID_STATE: 'dataGridStorage',
 } as const;
-
-const MEASUREMENT_FORMAT_OPTIONS: Intl.NumberFormatOptions = {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-};
 
 type GroupSummaryEvent = { value: string | number | Date; valueText: string };
 
@@ -100,22 +96,19 @@ export class BomGridComponent implements OnInit {
   }
 
   /**
-   * Format weight value with proper localization
+   * Format length value from mm input.
+   * Displays fractional feet/inches for en-US, or mm/m for all other locales.
    */
-  formatWeight(value: number | undefined): string {
-    return this.formatMeasurement(value, 'lb');
+  formatLength(mm: number | undefined | null): string {
+    return formatLengthUtil(mm === 0 ? undefined : mm);
   }
 
   /**
-   * Format length value with proper localization
+   * Format weight value from kg input.
+   * Displays lb for en-US, or kg for all other locales.
    */
-  formatLength(value: number | undefined): string {
-    return this.formatMeasurement(value, 'ft');
-  }
-
-  private formatMeasurement(value: number | undefined, unit: 'lb' | 'ft'): string {
-    if (value === undefined || value === null) return '-';
-    return `${value.toLocaleString('en-US', MEASUREMENT_FORMAT_OPTIONS)} ${unit}`;
+  formatWeight(kg: number | undefined | null): string {
+    return formatWeightUtil(kg === 0 ? undefined : kg);
   }
 
   /**
