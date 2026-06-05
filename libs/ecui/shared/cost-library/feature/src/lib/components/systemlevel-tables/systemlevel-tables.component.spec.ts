@@ -27,12 +27,6 @@ const costLibraryServiceStub = <any>{
 }
 
 const featureFlagsApiStub = {
-  get featureFlagData$() {
-    return of({ Twine_LaborRateTables: true })
-  },
-  get flagsLoaded$() {
-    return of(true)
-  },
   getFlagStatus (flagName: string) { const flag: Signal<boolean> = signal(true); return flag; }
 };
 

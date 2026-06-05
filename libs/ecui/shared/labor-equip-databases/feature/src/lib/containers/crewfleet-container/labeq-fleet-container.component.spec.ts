@@ -15,7 +15,6 @@ import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { MockComponent } from "ng-mocks";
 import { RouterTestingModule } from "@angular/router/testing";
 import { LabEqFleetContainerComponent } from "./labeq-fleet-container.component";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 describe(LabEqFleetContainerComponent.name, () => {
   let component: LabEqFleetContainerComponent;
@@ -35,15 +34,6 @@ describe(LabEqFleetContainerComponent.name, () => {
   const snackBarServiceStub = <any>{
     show: jest.fn(),
     clearEntry: jest.fn(),
-  };
-
-  const featureFlagsApiStub = {
-    get featureFlagData$() {
-      return of({ Twine_LaborRateTables: true });
-    },
-    get flagsLoaded$() {
-      return of(true);
-    }
   };
 
   beforeEach(async () => {
@@ -69,7 +59,6 @@ describe(LabEqFleetContainerComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
@@ -88,10 +77,6 @@ describe(LabEqFleetContainerComponent.name, () => {
   describe("component creation", () => {
     it("should create the component", () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
-    });
-
-    it("should set featureRateTablesAndCrews to true when Twine_LaborRateTables flag is true", () => {
-      expect(component.featureRateTablesAndCrews).toBe(true);
     });
   });
 

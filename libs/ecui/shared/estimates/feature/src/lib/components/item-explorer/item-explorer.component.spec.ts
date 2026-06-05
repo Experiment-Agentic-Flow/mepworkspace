@@ -30,7 +30,6 @@ import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/featu
 import { CostItem } from '../../data/cost-item'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;
@@ -79,15 +78,6 @@ describe('ItemExplorerComponent', () => {
     };
     const estimateTotalsServiceStub = <any>{};
 
-    const featureFlagsApiStub = {
-      get featureFlagData$() {
-        return of({ Twine_LaborRateTables: true });
-      },
-      get flagsLoaded$() {
-        return of(true);
-      },
-    };
-
     const unitRepositoryStub = <any>{
       getUnits: () => {
         return of([]);
@@ -126,7 +116,6 @@ describe('ItemExplorerComponent', () => {
           provide: EstimateTotalsService,
           useFactory: () => estimateTotalsServiceStub
         },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
         provideZoneChangeDetection()

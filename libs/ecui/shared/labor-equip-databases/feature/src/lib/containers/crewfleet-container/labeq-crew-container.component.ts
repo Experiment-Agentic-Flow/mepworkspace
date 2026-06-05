@@ -6,7 +6,6 @@ import { TranslocoService } from "@jsverse/transloco";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 import { cloneDeep } from 'lodash';
 import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
 
@@ -18,7 +17,6 @@ import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-
 })
 export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
 
   public crew: LabEqCrewDto;
   public allCrews: LabEqCrewDto[] = [];
@@ -43,15 +41,10 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private route: ActivatedRoute,
     private translation: TranslocoService,
     private router: Router
-  ) {
-    this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-      this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-    });
-  }
+  ) {}
 
 
   ngOnInit(): void {

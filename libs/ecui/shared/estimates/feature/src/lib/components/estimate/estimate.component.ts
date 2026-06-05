@@ -282,7 +282,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
-  featureEnableRateTables: boolean = false;
   featureEnableAlternates: boolean = false;
   protected readonly featureTakeoffCalculatorRefactoring = this.featureFlagsApi.getFlagStatus('Twine_TakeoffCalculatorRefactoring');
 
@@ -503,7 +502,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
           this.featureEnableAlternates = data.Twine_Alternates ?? false;
           this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
@@ -1554,18 +1552,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
 
-    if (this.featureEnableRateTables) {
-      this.loadLabEqIntoEstimate(
-        labEqAllData.databases,
-        labEqAllData.trades,
-        labEqAllData.crews,
-        labEqAllData.rateTables,
-        labEqAllData.rateTableMembers
-      );
-    }
+    this.loadLabEqIntoEstimate(
+      labEqAllData.databases,
+      labEqAllData.trades,
+      labEqAllData.crews,
+      labEqAllData.rateTables,
+      labEqAllData.rateTableMembers
+    );
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
-    this.estimate.enableRateTables = this.featureEnableRateTables;
+    this.estimate.enableRateTables = true;
     this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;
@@ -1978,9 +1974,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(this.modifyCellsModalAdapter);
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));
-    if (this.featureEnableRateTables) {
-      this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent));
-    }
+    this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent));
 
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
@@ -3285,12 +3279,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
-        if (this.featureEnableRateTables) {
-          if (costCategory == CostCategory.Labor) {
-            obj.isChoosableColumn = true;
-            obj.canOpenChooser = true;
-            obj.isReadOnly = false;
-          }
+        if (costCategory == CostCategory.Labor) {
+          obj.isChoosableColumn = true;
+          obj.canOpenChooser = true;
+          obj.isReadOnly = false;
         }
       }
     }

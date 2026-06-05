@@ -74,7 +74,6 @@ import {
   LabEqUserRateColumnType,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqService } from "../../utils/labeq-service";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 describe('LabEqRateTableComponent', () => {
   let component: LabEqRateTableComponent;
@@ -98,15 +97,6 @@ describe('LabEqRateTableComponent', () => {
       get isSidebarExpanded$() {
         return of(true);
       },
-    };
-
-    const featureFlagsApiStub = {
-      get featureFlagData$() {
-        return of({ Twine_LaborRateTables: true })
-      },
-      get flagsLoaded$() {
-        return of(true)
-      }
     };
 
     const labeqServiceStub = {
@@ -153,7 +143,6 @@ describe('LabEqRateTableComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         LabEqDbsFacadeStub.provide(),
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
