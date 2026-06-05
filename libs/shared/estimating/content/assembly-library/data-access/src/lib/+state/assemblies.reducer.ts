@@ -2,6 +2,7 @@ import {
   Assembly,
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
+  AssemblyResponse,
   ContentList,
   ListCategories,
   ListStatusMode,
@@ -30,6 +31,8 @@ export interface AssembliesState {
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest;
   selectedDesignationInUse: boolean;
+  linkedAssembly?: AssemblyResponse | null;
+  linkedAssemblyLoading?: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -409,6 +412,21 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
     ...state,
     selectedDesignationInUse: action.inUse,
+  })),
+  on(AssembliesActions.loadAssemblyById, (state) => ({
+    ...state,
+    linkedAssembly: null,
+    linkedAssemblyLoading: true,
+  })),
+  on(AssembliesActions.loadAssemblyByIdSuccess, (state, action) => ({
+    ...state,
+    linkedAssembly: action.assembly,
+    linkedAssemblyLoading: false,
+  })),
+  on(AssembliesActions.loadAssemblyByIdFailure, (state) => ({
+    ...state,
+    linkedAssembly: null,
+    linkedAssemblyLoading: false,
   }))
 );
 

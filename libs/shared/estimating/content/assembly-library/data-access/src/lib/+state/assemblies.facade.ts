@@ -133,4 +133,11 @@ export class AssembliesFacade {
   showOrderedContent() {
     this.store.dispatch(AssembliesActions.showOrderedContent());
   }
+
+  loadAssemblyById(assemblyId: string) {
+    this.store.dispatch(AssembliesActions.loadAssemblyById({ assemblyId }));
+  }
+
+  linkedAssembly = this.store.selectSignal(assembliesQuery.getLinkedAssembly);
+  linkedAssemblyLoading = this.store.selectSignal(assembliesQuery.getLinkedAssemblyLoading);
 }
