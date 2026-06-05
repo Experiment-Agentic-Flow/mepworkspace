@@ -1,11 +1,10 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-
-import * as BulkEditActions from './bulkedit.actions';
-import * as BulkEditSelectors from './bulkedit.selectors';
-import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import * as BulkEditActions from './bulkedit.actions';
+import { BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
 export class BulkEditFacade {
@@ -143,8 +142,9 @@ export class BulkEditFacade {
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
   loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
-  // Batch update for loads
+  // Batch update/apply state for loads
   batchUpdatingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingLoads);
+  batchApplyingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingLoads);
   modifiedLoadIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedLoadIds);
 
   // Extra columns
@@ -161,6 +161,10 @@ export class BulkEditFacade {
 
   getRowOptionsForLoad(loadId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
+  }
+
+  updateBulkLoadRow(loadId: string, changes: Partial<DisplayableViewLoad>): void {
+    this.store.dispatch(BulkEditActions.updateBulkLoadRow({ loadId, changes }));
   }
 
   /**
