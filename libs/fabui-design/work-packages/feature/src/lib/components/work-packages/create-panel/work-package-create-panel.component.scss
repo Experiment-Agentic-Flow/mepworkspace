@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 999;
+  pointer-events: none;
+  overflow: visible;
+  width: fit-content;
+}
+
+@media (max-width: 768px) {
+  :host {
+    z-index: var(--fab-z-sheet, 1040);
+  }
+}
+
+:host(.inset-none) {
+  right: 0;
+  left: auto;
+}
+
+:host(.inset-toolbar-strip) {
+  right: 48px;
+  left: auto;
+}
+
+:host ::ng-deep .fixed-panel-layout.position-right .panel-slider fabui-side-panel {
+  position: relative !important;
+  height: 100%;
+}
+
+:host ::ng-deep .fixed-panel-layout .fabui-side-panel {
+  position: relative !important;
+  animation: none !important;
+  z-index: 1001 !important;
+  height: 100% !important;
+}
+
+:host ::ng-deep .fabui-side-panel.mode-sheet {
+  pointer-events: auto !important;
+}
+
+.fixed-panel-layout {
+  display: flex;
+  height: 100%;
+  pointer-events: none;
+  position: relative;
+}
+
+.fixed-panel-layout.position-right {
+  flex-direction: row-reverse;
+}
+
+.fixed-panel-layout .panel-slider {
+  height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fixed-panel-layout .panel-slider.animations-enabled {
+  transition:
+    width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+}
+
+.fixed-panel-layout .panel-slider.closing {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
+}
+
+.fixed-panel-layout .panel-slider.fully-open {
+  overflow: visible;
+}
+
+.fixed-panel-layout .panel-area {
+  height: 100%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  min-width: inherit;
+}
