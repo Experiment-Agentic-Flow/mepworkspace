@@ -981,14 +981,14 @@ export class EstimateDataAccess {
       this.estimateTotalsService.batchDeleteTotalsPageItemsByIds(idsToDelete).subscribe({
         next: (result) => {
           if (result > 0) {
-            idsToDelete.forEach((id) =>{
+            idsToDelete.forEach((id) => {
               this.estimate.totalsPageItems.removeById(id);
             });
 
             this.writeToHistory(trackableChanges);
             this.estimateChangeNotifyDeleted(trackableChanges);
             this.updateEstimateModifiedDate();
-            }
+          }
 
           this.doneBatch(ChangeType.Delete, totalsPageItems, completed, typeId);
         },

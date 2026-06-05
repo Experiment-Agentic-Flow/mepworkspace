@@ -284,7 +284,7 @@ export class WbsItem {
     return title;
   }
 
-  static toDto(wbsItem: WbsItem) {
+  static toDto(wbsItem: WbsItem): WbsItemDto {
     const wbsItemDto = new WbsItemDto();
     wbsItemDto.id = wbsItem.id;
     wbsItemDto.code = wbsItem.code;

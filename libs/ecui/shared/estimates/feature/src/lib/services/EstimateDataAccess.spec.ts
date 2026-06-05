@@ -619,6 +619,165 @@ describe('EstimateDataAccess', () => {
       subject.batchUpdateBegin();
       subject.batchUpdateEnd();
     });
+
+    it('should call batchUpdateTotalsPageItems and notify updated when batch-updating TotalsPageItems', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tcu = new TrackableChangeUpdate('subtotal1', 'subtotal1', TotalsPageItem.typeId, 'name');
+      const totalsPageItem = new TotalsPageItem(estimate, 'subtotal1', 'Subtotal', 1, 0, 0, ['subtotal']);
+      const batchUpdateSpy = jest.spyOn(totalSvc, 'batchUpdateTotalsPageItems');
+      const updatedSpy = jest.spyOn(subject.ecNotifier.itemsUpdated$, 'next');
+
+      subject.batchUpdateBegin();
+      subject.updateItem(TypeId.TotalsPageItem, totalsPageItem, 'name', tcu, ChangeMethod.RowUpdate);
+      subject.batchUpdateEnd(() => {});
+
+      expect(batchUpdateSpy).toHaveBeenCalledTimes(1);
+      expect(updatedSpy).toHaveBeenCalled();
+    });
+
+    it('should notify updateFailed when batchUpdateTotalsPageItems returns an error', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tcu = new TrackableChangeUpdate('subtotal2', 'subtotal2', TotalsPageItem.typeId, 'name');
+      const totalsPageItem = new TotalsPageItem(estimate, 'subtotal2', 'Subtotal', 1, 0, 0, ['subtotal']);
+      jest.spyOn(totalSvc, 'batchUpdateTotalsPageItems').mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
+      const updateFailedSpy = jest.spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next');
+
+      subject.batchUpdateBegin();
+      subject.updateItem(TypeId.TotalsPageItem, totalsPageItem, 'name', tcu, ChangeMethod.RowUpdate);
+      subject.batchUpdateEnd(() => {});
+
+      expect(updateFailedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('batchAddEnd TotalsPageItem', () => {
+    it('should call batchAddTotalsPageItems and notify added when batch-adding TotalsPageItems', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tpi1 = new TotalsPageItem(estimate, 'tpi-1', 'Item1', 1, 0, 0, ['subtotal']);
+      const tpi2 = new TotalsPageItem(estimate, 'tpi-2', 'Item2', 1, 0, 0, ['subtotal']);
+      const batchAddSpy = jest.spyOn(totalSvc, 'batchAddTotalsPageItems');
+      const addedSpy = jest.spyOn(subject.ecNotifier.itemsAdded$, 'next');
+
+      subject.batchAddBegin();
+      subject.addItem(TypeId.TotalsPageItem, tpi1, ChangeMethod.RowPaste);
+      subject.addItem(TypeId.TotalsPageItem, tpi2, ChangeMethod.RowPaste);
+      subject.batchAddEnd(() => {});
+
+      expect(batchAddSpy).toHaveBeenCalledTimes(1);
+      const dto = batchAddSpy.mock.calls[0][0] as any[];
+      expect(dto.length).toBe(2);
+      expect(addedSpy).toHaveBeenCalled();
+    });
+
+    it('should notify addFailed when batchAddTotalsPageItems returns an error', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tpi = new TotalsPageItem(estimate, 'tpi-err', 'ErrorItem', 1, 0, 0, ['subtotal']);
+      jest.spyOn(totalSvc, 'batchAddTotalsPageItems').mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
+      const addFailedSpy = jest.spyOn(subject.ecNotifier.itemsAddFailed$, 'next');
+
+      subject.batchAddBegin();
+      subject.addItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowPaste);
+      subject.batchAddEnd(() => {});
+
+      expect(addFailedSpy).toHaveBeenCalled();
+    });
+
+    it('should call doneBatch but not notify added when batchAddTotalsPageItems returns 0', () => {
+      // Covers the `if (result > 0)` branch — when result is 0, history/notify are skipped but doneBatch is still called
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tpi = new TotalsPageItem(estimate, 'tpi-zero', 'ZeroItem', 1, 0, 0, ['subtotal']);
+      jest.spyOn(totalSvc, 'batchAddTotalsPageItems').mockReturnValue(of(0) as any);
+      const addedSpy = jest.spyOn(subject.ecNotifier.itemsAdded$, 'next');
+      let completedCalled = false;
+
+      subject.batchAddBegin();
+      subject.addItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowPaste);
+      subject.batchAddEnd(() => { completedCalled = true; });
+
+      expect(addedSpy).not.toHaveBeenCalled();
+      expect(completedCalled).toBe(true);
+    });
+  });
+
+  describe('batchDeleteEnd TotalsPageItem', () => {
+    it('should call batchDeleteTotalsPageItemsByIds and notify deleted when batch-deleting TotalsPageItems', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tpi = new TotalsPageItem(estimate, 'del-1', 'ToDelete', 1, 0, 0, ['subtotal']);
+      subject.estimate.totalsPageItems.add(tpi);
+      const batchDeleteSpy = jest.spyOn(totalSvc, 'batchDeleteTotalsPageItemsByIds');
+      const deletedSpy = jest.spyOn(subject.ecNotifier.itemsDeleted$, 'next');
+
+      subject.batchDeleteBegin();
+      subject.deleteItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowDelete);
+      subject.batchDeleteEnd(() => {});
+
+      expect(batchDeleteSpy).toHaveBeenCalledTimes(1);
+      expect(batchDeleteSpy.mock.calls[0][0]).toContain('del-1');
+      expect(deletedSpy).toHaveBeenCalled();
+    });
+
+    it('should notify deleteFailed when batchDeleteTotalsPageItemsByIds returns an error', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tpi = new TotalsPageItem(estimate, 'del-err', 'ToDelete', 1, 0, 0, ['subtotal']);
+      jest.spyOn(totalSvc, 'batchDeleteTotalsPageItemsByIds').mockReturnValue(throwError(new HttpErrorResponse({ status: 500 })) as any);
+      const deleteFailedSpy = jest.spyOn(subject.ecNotifier.itemsDeleteFailed$, 'next');
+
+      subject.batchDeleteBegin();
+      subject.deleteItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowDelete);
+      subject.batchDeleteEnd(() => {});
+
+      expect(deleteFailedSpy).toHaveBeenCalled();
+    });
+
+    it('should call doneBatch but not remove items or notify deleted when batchDeleteTotalsPageItemsByIds returns 0', () => {
+      // Covers the `if (result > 0)` branch — when result is 0, removeById/history/notify are skipped but doneBatch is still called
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const tpi = new TotalsPageItem(estimate, 'del-zero', 'ZeroDelete', 1, 0, 0, ['subtotal']);
+      subject.estimate.totalsPageItems.add(tpi);
+      jest.spyOn(totalSvc, 'batchDeleteTotalsPageItemsByIds').mockReturnValue(of(0) as any);
+      const deletedSpy = jest.spyOn(subject.ecNotifier.itemsDeleted$, 'next');
+      let completedCalled = false;
+
+      subject.batchDeleteBegin();
+      subject.deleteItem(TypeId.TotalsPageItem, tpi, ChangeMethod.RowDelete);
+      subject.batchDeleteEnd(() => { completedCalled = true; });
+
+      expect(deletedSpy).not.toHaveBeenCalled();
+      expect(subject.estimate.totalsPageItems.getById('del-zero')).toBeDefined();
+      expect(completedCalled).toBe(true);
+    });
+  });
+
+  describe('batchDeleteEnd WbsItem', () => {
+    it('should call doneBatch even when deleteWbsEstimateIntersects returns a falsy result', () => {
+      // Covers the fix that moved doneBatch outside the `if (result)` block for WbsItem deletes
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const wbsItem = new WbsItem(estimate, 'wbs-falsy', 'code', 'name');
+      jest.spyOn(wbsLoadSave, 'deleteWbsEstimateIntersects').mockReturnValue(of(false) as any);
+      const deletedSpy = jest.spyOn(subject.ecNotifier.itemsDeleted$, 'next');
+      let completedCalled = false;
+
+      subject.batchDeleteBegin();
+      subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
+      subject.batchDeleteEnd(() => { completedCalled = true; });
+
+      // With falsy result: history/notify are NOT called but doneBatch IS
+      expect(deletedSpy).not.toHaveBeenCalled();
+      expect(completedCalled).toBe(true);
+    });
+
+    it('should write history and notify deleted when deleteWbsEstimateIntersects returns truthy', () => {
+      const subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      const wbsItem = new WbsItem(estimate, 'wbs-truthy', 'code', 'name');
+      jest.spyOn(wbsLoadSave, 'deleteWbsEstimateIntersects').mockReturnValue(of(true) as any);
+      const deletedSpy = jest.spyOn(subject.ecNotifier.itemsDeleted$, 'next');
+
+      subject.batchDeleteBegin();
+      subject.deleteItem(TypeId.WbsItem, wbsItem, ChangeMethod.RowDelete);
+      subject.batchDeleteEnd(() => {});
+
+      expect(deletedSpy).toHaveBeenCalled();
+    });
   });
 
   describe('general', () => {

@@ -1,6 +1,7 @@
 import { Undefined } from "@hcworkspace/ecui/utils-common";
 import { EstimateItemDto } from "@hcworkspace/ecui/shared/estimates/model";
-import { CostItem, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
+import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/estimate-item";
+import { CostItem } from "libs/ecui/shared/estimates/feature/src/lib/data/cost-item";
 
 // this is just a utility class with static methods.  Ideally this will move to estimate utils library
 export class TakeoffServiceEstimateItem {

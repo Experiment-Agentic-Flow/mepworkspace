@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
+import { Component, signal, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -124,7 +124,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Estimate duplication
   private userName: string;
-  duplicatingHasFailed = false;
+  readonly duplicatingHasFailed = signal(false);
   duplicatingEstimate: DuplicatingEstimate;
   deletingEstimate = false;
   navigatingToEstimate = false;
@@ -133,7 +133,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // create this just before we invoke the duplicate modal
   duplicateData: DuplicateEstimateData;
-  duplicateFailedPopupData: ConfirmModalData;
+  private duplicateFailedPopupData: ConfirmModalData;
 
   // create this just before we invoke the import modal
   importData: ImportEstimateData;
@@ -644,7 +644,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
         this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
-        this.duplicatingHasFailed = false;
+        this.duplicatingHasFailed.set(false);
         this.showDuplicateModal();
         break;
 
@@ -845,7 +845,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       totalsPageItemDtos: (includeTotalsPageItems ? this.estimateTotalsService.getEstimateTotalsByEstimateId(sourceId) : of([] as TotalsPageItemDto[])).pipe(catchError(e => this.errorLoadingTotalsPageItems(e))),
     }).subscribe(
       ({wbsHierarchies, wbsIntersectDtos, estimateItemDtos, totalsPageItemDtos}) => {
-        if (this.duplicatingHasFailed) {
+        if (this.duplicatingHasFailed()) {
           // if we failed already, don't even start the cloner, just clean up the UI
           this.duplicatingEstimate = undefined;          
         } else {
@@ -893,7 +893,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     );
   }
 
-  public showClonerError(error: HttpErrorResponse, typeId: TypeId, isLoading = false) {
+  private showClonerError(error: HttpErrorResponse, typeId: TypeId, isLoading = false) {
     const keys: {[typeId: string]: string} = {
       [TypeId.EstimateItem]: 'estimateItems',
       [TypeId.TotalsPageItem]: 'totalsPageItems',
@@ -916,10 +916,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  processDuplicationFailure() {
+  private processDuplicationFailure() {
     // might get call multiple times if multiple service calls fail, but only need to do this once
-    if ( ! this.duplicatingHasFailed) {
-      this.duplicatingHasFailed = true;
+    if ( ! this.duplicatingHasFailed()) {
+      this.duplicatingHasFailed.set(true);
       // delete the partially created estimate
       if (this.duplicatingEstimate.newEstimateId)
         this.estimatesFacade.deleteEstimate(this.duplicatingEstimate.newEstimateId);

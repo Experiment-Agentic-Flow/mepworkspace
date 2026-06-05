@@ -1,7 +1,6 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input, ViewChild } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, Output, EventEmitter, OnDestroy, Input, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
 import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TrackableChange, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { BsConfirmModalComponent, ConfirmModalData, DropdownItem, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
@@ -40,7 +39,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   @Output() openWbsItems = new EventEmitter<{wbsTypeId: string, caller: string}>();
   @ViewChild('confirmDeleteModal') confirmDeleteModal: BsConfirmModalComponent;
 
-  private unsubscribe = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
@@ -62,7 +61,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
 
-    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deletedId => {
+    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(deletedId => {
       if (deletedId) {
         if (deletedId === this.wbsHierarchyToDelete?.id) {
           this.wbsHierarchyWasDeleted(this.estimate, this.wbsHierarchyToDelete, this.estimateDataAccess);
@@ -73,7 +72,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.wbsLoadSave.wbsHierarchyDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(failure => {
+    this.wbsLoadSave.wbsHierarchyDeleteFailed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(failure => {
       if (failure) {
         if (failure.id === this.wbsHierarchyToDelete?.id) {
           this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.deleteFailed'));
@@ -104,8 +103,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
   }
 
   moreClicked(key: string, wbsHierarchy: WbsHierarchy) {
