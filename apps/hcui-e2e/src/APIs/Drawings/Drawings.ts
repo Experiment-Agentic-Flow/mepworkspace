@@ -223,6 +223,11 @@ export class Drawings {
       timeout: 60_000,
     });
     await this.assertOk(response, `PUT ${this.drawingsPath}/document`);
+    const responseBody = await response.text().catch(() => "<unreadable>");
+    console.log(
+      `[Drawings API] PUT ${this.drawingsPath}/document → ${response.status()}, ` +
+        `body=${responseBody.substring(0, 500) || "<empty>"}`
+    );
   }
 
   /**
@@ -242,6 +247,11 @@ export class Drawings {
       timeout: 60_000,
     });
     await this.assertOk(response, `POST ${this.conversionPath}/convert/begin`);
+    const responseBody = await response.text().catch(() => "<unreadable>");
+    console.log(
+      `[Drawings API] POST ${this.conversionPath}/convert/begin → ${response.status()}, ` +
+        `body=${responseBody.substring(0, 500) || "<empty>"}`
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -346,11 +356,29 @@ export class Drawings {
       s === 3 ? "NewVersion" :
       `Unknown(${s})`;
 
+    let firstSightingLogged = false;
     while (Date.now() < deadline) {
       pollCount++;
       try {
         const drawings = await this.listDrawingsForEstimate(estimateId);
         const newDrawings = drawings.filter((d) => !baselineSet.has(d.id));
+        // First time we see a new drawing, dump EVERY field the API
+        // returned for it. The interface we type against only models the
+        // fields we currently use, so an unmodelled `conversionError`,
+        // `errorMessage`, `processingState`, etc. would be invisible
+        // otherwise. Server-side stalls almost always leave a clue in
+        // one of those unmodelled fields.
+        if (!firstSightingLogged && newDrawings.length > 0) {
+          firstSightingLogged = true;
+          console.log(
+            `[Drawings API] First sighting of new drawing(s) on poll ` +
+              `${pollCount} @ ${Math.round((Date.now() - start) / 1000)}s. ` +
+              `RAW PAYLOAD(S) — all fields the list endpoint returned:\n` +
+              newDrawings
+                .map((d) => `  ${JSON.stringify(d, null, 2)}`)
+                .join("\n")
+          );
+        }
         lastSnapshot = newDrawings
           .map(
             (d) =>
