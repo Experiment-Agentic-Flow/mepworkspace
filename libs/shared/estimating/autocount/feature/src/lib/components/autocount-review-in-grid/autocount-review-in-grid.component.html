@@ -1,48 +1,5 @@
-<div id="autoCountSearchResult" *transloco="let t; read: 'autoCount.searchResult'">
-  <div id="autoCountSearchResultHeader">
-    <div id="autoCountSearchResultHeaderDetails">
-      <h4 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h4>
-      <h5 id="autoCountSearchResultName">
-        {{
-          isAutomatedSearch()
-            ? t('automatedSearchLabel')
-            : subSearchId
-              ? t('secondarySearchLabel')
-              : t('primarySearchLabel')
-        }}
-        <mep-autocount-editable-name
-          [search]="selectedSearch()"
-          [primarySearchId]="primarySearchId"
-          textStyle="h5text"
-        ></mep-autocount-editable-name>
-      </h5>
-    </div>
-    @if (!subSearchId) {
-      <div id="autoCountSearchResultEditSearch">
-        <button
-          id="autoCountSearchResultEditSearchButton"
-          data-product-id="autoCountSearchResultEditSearchButton"
-          class="theme-button-outline"
-          (click)="onEditSearch()"
-          [disabled]="isAutomatedSearch()"
-        >
-          {{ t('editSearchButton') }}
-        </button>
-        @if (isAutomatedSearch()) {
-          <dx-tooltip
-            target="#autoCountSearchResultEditSearchButton"
-            position="top"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-            [hideOnOutsideClick]="false"
-          >
-            <div>{{ t('editSearchButtonDisabledTooltip') }}</div>
-          </dx-tooltip>
-        }
-      </div>
-    }
-  </div>
-  <div id="autoCountSearchResults">
+<div id="autoCountReviewInGrid" *transloco="let t; read: 'autoCount.reviewPanel'">
+  <div id="autoCountMainContent">
     <mep-autocount-result-matches
       class="autocount-result-matches"
       [searchId]="selectedSearchId()"
@@ -53,46 +10,16 @@
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
     ></mep-autocount-result-matches>
   </div>
-  <div id="autoCountSearchResultUncountedResults">
-    <div class="uncounted-results">
-      <h4 class="uncounted-results-title">{{ remainingSelectionCount$ | async }} {{ t('uncountedResults') }}</h4>
-      <div id="autoCountSearchResultMatchesActions">
-        <div class="theme-checkbox-input">
-          <input
-            id="autoCountSelectAllResultsInput"
-            type="checkbox"
-            [ngModel]="allUncountedMatchesSelected$ | async"
-            (change)="selectAll($event.target['checked'])"
-          />
-          <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
-        </div>
 
-        <div title="{{ t('deleteSelectedResults') }}">
-          <button
-            id="autoCountSearchResultDeleteSelectedResults"
-            class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
-            [disabled]="!(isAnyMatchSelected$ | async)"
-            (click)="deleteSelectedMatches()"
-          ></button>
-        </div>
-
-        <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
-      </div>
+  <aside id="autoCountSidePanel">
+    <div class="panel-wrapper">
+      <mep-autocount-review-panel
+        [primarySearchId]="primarySearchId"
+        [subSearchId]="subSearchId"
+        (close)="onClose()"
+        (reviewOnDrawing)="onReviewOnDrawing()"
+        [showCloseButton]="true"
+      />
     </div>
-    <button
-      id="autoCountSearchResultReviewOnDrawing"
-      data-product-id="autoCountSearchResultReviewOnDrawing"
-      class="theme-button-outline"
-      (click)="onReviewOnDrawing()"
-    >
-      {{ t('reviewOnDrawingButton') }}
-    </button>
-  </div>
-
-  <mep-autocount-draw
-    [primarySearchId]="primarySearchId"
-    [subSearchId]="subSearchId"
-    [drawingRotation]="drawingRotation"
-    (close)="onClose()"
-  />
+  </aside>
 </div>

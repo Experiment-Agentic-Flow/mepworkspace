@@ -1776,4 +1776,214 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
     });
   });
+
+  describe('TextSearchActions', () => {
+    describe('searchDrawing', () => {
+      it('should set status to loading and store drawingId and query', () => {
+        // Arrange
+        const { TextSearchActions } = require('./text-search.actions');
+        const state = { ...initialState };
+
+        // Act
+        const result = drawingsReducer(state, TextSearchActions.searchDrawing({ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', query: 'pipe' }));
+
+        // Assert
+        expect(result.textSearch.status).toBe('loading');
+        expect(result.textSearch.drawingId).toBe('drawing-1');
+        expect(result.textSearch.query).toBe('pipe');
+        expect(result.textSearch.matches).toEqual([]);
+        expect(result.textSearch.error).toBeNull();
+      });
+    });
+
+    describe('searchDrawingSuccess', () => {
+      it('should set status to success and store matches', () => {
+        // Arrange
+        const { TextSearchActions } = require('./text-search.actions');
+        const matches = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+        const state = { ...initialState, textSearch: { ...initialState.textSearch, status: 'loading' as const, drawingId: 'drawing-1', query: 'pipe' } };
+
+        // Act
+        const result = drawingsReducer(state, TextSearchActions.searchDrawingSuccess({ drawingId: 'drawing-1', matches }));
+
+        // Assert
+        expect(result.textSearch.status).toBe('success');
+        expect(result.textSearch.matches).toEqual(matches);
+        expect(result.textSearch.error).toBeNull();
+      });
+    });
+
+    describe('searchDrawingFailure', () => {
+      it('should set status to failure, clear matches, and store error', () => {
+        // Arrange
+        const { TextSearchActions } = require('./text-search.actions');
+        const error = new Error('network error');
+        const state = { ...initialState, textSearch: { ...initialState.textSearch, status: 'loading' as const } };
+
+        // Act
+        const result = drawingsReducer(state, TextSearchActions.searchDrawingFailure({ error }));
+
+        // Assert
+        expect(result.textSearch.status).toBe('failure');
+        expect(result.textSearch.matches).toEqual([]);
+        expect(result.textSearch.error).toBe(error);
+      });
+    });
+
+    describe('clearTextSearch', () => {
+      it('should reset textSearch to idle initial state', () => {
+        // Arrange
+        const { TextSearchActions } = require('./text-search.actions');
+        const matches = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+        const state = { ...initialState, textSearch: { status: 'success' as const, drawingId: 'drawing-1', query: 'pipe', matches, error: null } };
+
+        // Act
+        const result = drawingsReducer(state, TextSearchActions.clearTextSearch());
+
+        // Assert
+        expect(result.textSearch.status).toBe('idle');
+        expect(result.textSearch.drawingId).toBeNull();
+        expect(result.textSearch.query).toBeNull();
+        expect(result.textSearch.matches).toEqual([]);
+        expect(result.textSearch.error).toBeNull();
+      });
+    });
+  });
+
+  describe('AllDrawingsTextSearchActions', () => {
+    describe('countAllDrawings', () => {
+      it('should set countStatus to loading and store estimateId and query', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const state = { ...initialState };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.countAllDrawings({ estimateId: 'estimate-1', query: 'duct' }));
+
+        // Assert
+        expect(result.allDrawingsTextSearch.countStatus).toBe('loading');
+        expect(result.allDrawingsTextSearch.estimateId).toBe('estimate-1');
+        expect(result.allDrawingsTextSearch.query).toBe('duct');
+        expect(result.allDrawingsTextSearch.counts).toEqual([]);
+        expect(result.allDrawingsTextSearch.error).toBeNull();
+      });
+    });
+
+    describe('countAllDrawingsSuccess', () => {
+      it('should set countStatus to success and store counts', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const counts = [{ drawingId: 'drawing-1', count: 5 }];
+        const state = { ...initialState, allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, countStatus: 'loading' as const } };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.countAllDrawingsSuccess({ counts }));
+
+        // Assert
+        expect(result.allDrawingsTextSearch.countStatus).toBe('success');
+        expect(result.allDrawingsTextSearch.counts).toEqual(counts);
+        expect(result.allDrawingsTextSearch.error).toBeNull();
+      });
+    });
+
+    describe('countAllDrawingsFailure', () => {
+      it('should set countStatus to failure, clear counts, and store error', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const error = new Error('timeout');
+        const state = { ...initialState, allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, countStatus: 'loading' as const } };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.countAllDrawingsFailure({ error }));
+
+        // Assert
+        expect(result.allDrawingsTextSearch.countStatus).toBe('failure');
+        expect(result.allDrawingsTextSearch.counts).toEqual([]);
+        expect(result.allDrawingsTextSearch.error).toBe(error);
+      });
+    });
+
+    describe('searchAllDrawings', () => {
+      it('should set searchStatus to loading and store estimateId and query', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const state = { ...initialState };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.searchAllDrawings({ estimateId: 'estimate-1', query: 'valve' }));
+
+        // Assert
+        expect(result.allDrawingsTextSearch.searchStatus).toBe('loading');
+        expect(result.allDrawingsTextSearch.estimateId).toBe('estimate-1');
+        expect(result.allDrawingsTextSearch.query).toBe('valve');
+        expect(result.allDrawingsTextSearch.results).toEqual([]);
+        expect(result.allDrawingsTextSearch.error).toBeNull();
+      });
+    });
+
+    describe('searchAllDrawingsSuccess', () => {
+      it('should set searchStatus to success and store results', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const results = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+        const state = { ...initialState, allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, searchStatus: 'loading' as const } };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.searchAllDrawingsSuccess({ results }));
+
+        // Assert
+        expect(result.allDrawingsTextSearch.searchStatus).toBe('success');
+        expect(result.allDrawingsTextSearch.results).toEqual(results);
+        expect(result.allDrawingsTextSearch.error).toBeNull();
+      });
+    });
+
+    describe('searchAllDrawingsFailure', () => {
+      it('should set searchStatus to failure, clear results, and store error', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const error = new Error('server error');
+        const state = { ...initialState, allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, searchStatus: 'loading' as const } };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.searchAllDrawingsFailure({ error }));
+
+        // Assert
+        expect(result.allDrawingsTextSearch.searchStatus).toBe('failure');
+        expect(result.allDrawingsTextSearch.results).toEqual([]);
+        expect(result.allDrawingsTextSearch.error).toBe(error);
+      });
+    });
+
+    describe('clearAllDrawingsTextSearch', () => {
+      it('should reset allDrawingsTextSearch to idle initial state', () => {
+        // Arrange
+        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
+        const state = {
+          ...initialState,
+          allDrawingsTextSearch: {
+            countStatus: 'success' as const,
+            searchStatus: 'success' as const,
+            query: 'valve',
+            estimateId: 'estimate-1',
+            counts: [{ drawingId: 'drawing-1', count: 3 }],
+            results: [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }],
+            error: null,
+          },
+        };
+
+        // Act
+        const result = drawingsReducer(state, AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
+
+        // Assert
+        expect(result.allDrawingsTextSearch.countStatus).toBe('idle');
+        expect(result.allDrawingsTextSearch.searchStatus).toBe('idle');
+        expect(result.allDrawingsTextSearch.query).toBeNull();
+        expect(result.allDrawingsTextSearch.estimateId).toBeNull();
+        expect(result.allDrawingsTextSearch.counts).toEqual([]);
+        expect(result.allDrawingsTextSearch.results).toEqual([]);
+        expect(result.allDrawingsTextSearch.error).toBeNull();
+      });
+    });
+  });
 });

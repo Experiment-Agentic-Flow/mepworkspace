@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as UploadsActions from './uploads.actions';
-import { Paginated, UploadFile, CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
+import { Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 
 export const UPLOADS_FEATURE_KEY = 'uploads';
 
@@ -17,7 +17,6 @@ export interface UploadsState {
   failedToLoadUploads: boolean;
   failedToUploadFiles: boolean;
   isDeleted: boolean;
-  catalogSuppliers?: Paginated<CatalogSupplier>;
   toggleUploadsGridSearch: boolean;
   isDownloading: boolean;
   previewFile: ArrayBuffer | null;
@@ -50,14 +49,6 @@ export const initialState: UploadsState = {
   failedToLoadUploads: false,
   failedToUploadFiles: false,
   isDeleted: false,
-  catalogSuppliers: {
-    items: [],
-    itemCount: null,
-    totalPages: null,
-    totalItems: null,
-    pageNumber: null,
-    pageSize: null,
-  },
   toggleUploadsGridSearch: false,
   isDownloading: false,
   previewFile: null,
@@ -86,14 +77,6 @@ const emptyStateCopy: UploadsState = {
   failedToLoadUploads: false,
   failedToUploadFiles: false,
   isDeleted: false,
-  catalogSuppliers: {
-    items: [],
-    itemCount: null,
-    totalPages: null,
-    totalItems: null,
-    pageNumber: null,
-    pageSize: null,
-  },
   toggleUploadsGridSearch: false,
   isDownloading: false,
   previewFile: null,
@@ -216,33 +199,6 @@ export const uploadsReducer = createReducer(
     return {
       ...state,
       isDeleted: false,
-    };
-  }),
-  on(UploadsActions.loadCatalogSuppliers, (state) => ({
-    ...state,
-    catalogSuppliers: {
-      ...state.catalogSuppliers,
-    },
-  })),
-  on(UploadsActions.loadCatalogSuppliersSuccess, (state, action) => ({
-    ...state,
-    catalogSuppliers: {
-      ...action.catalogSuppliers,
-      items: [...(action.catalogSuppliers?.items ?? [])],
-    },
-  })),
-  on(UploadsActions.loadCatalogSuppliersFailure, (state) => {
-    return {
-      ...state,
-      catalogSuppliers: {
-        ...state.catalogSuppliers,
-      },
-    };
-  }),
-  on(UploadsActions.clearCatalogSuppliers, (state) => {
-    return {
-      ...state,
-      catalogSuppliers: emptyPaginatedState,
     };
   }),
   on(UploadsActions.toggleUploadsGridSearch, (state) => {

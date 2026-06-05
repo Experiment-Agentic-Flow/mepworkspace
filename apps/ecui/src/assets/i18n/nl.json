@@ -456,7 +456,6 @@
     "errorLinePrefix": "nl - Error at Line [[lineNumber]]:",
     "errorLineColumnPrefix": "nl - Error at Line [[lineNumber]], Column [[columnNumber]]:"
   },
-
   "formulas": {
     "title": "nl - Formulas System-level Table",
     "breadcrumbTitle": "nl - System-level Tables",
@@ -1084,7 +1083,6 @@
     "passReviewPrefix": "nl - Pass Review",
     "header": "nl - Passes - {{value}}"
   },
-
   "addFromCostLibraryBrowser": {
     "addItemToEstimate": "nl - Add to Estimate",
     "takeoffItemsTitle": "nl - Takeoff Items ({{count}})",
@@ -1105,14 +1103,12 @@
     "costLibraryLabel": "nl - Cost Library:",
     "browseByWbsLabel": "nl - Browse By WBS:"
   },
-
   "chooseWbsItemBrowser": {
     "chooseWbsItem": "nl - Choose WBS Item",
     "failedToLoadWbsHierarchy": "nl - Failed to load WBS Hierarchy",
     "searchBarPlaceholder": "nl - Search in Code or Name",
     "searchLabel": "nl - Search:"
   },
-
   "itemsOrAssembliesBrowser": {
     "noItemsSelected": "nl - No Items selected by WBS",
     "noItemsSelectedGuide": "nl - Navigate through the Work Breakdown Structure to locate the desired Items",
@@ -1131,7 +1127,6 @@
     "noWbsItemsMatchSearch": "nl - No WBS Items match the search text",
     "noWbsItemsMatchSearchGuide": "nl - To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "nl - No WBS Items",
-
     "searchResultsLabel": "nl - Search Results",
     "itemCountLabel": "nl - Item count: {{count}}",
     "itemCountOfLabel": "nl - Item count: {{count}} of {{ofCount}}",
@@ -1143,7 +1138,6 @@
     "noneWbsItem": "nl - (None)",
     "noneWbsHierarchy": "nl - (No WBS)"
   },
-
   "estimates": {
     "estimate": {
       "newItemDefaultDescription": "nl - (New Item)",
@@ -1283,7 +1277,6 @@
         "para": "nl - The estimate you are looking for has been deleted."
       },
       "endAssembly": "nl - End Assembly",
-
       "alternate": {
         "chooseWbs": "nl - Choose an existing Work Breakdown Structure that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "nl - Base Estimate",
@@ -1423,7 +1416,6 @@
         "other": "nl - Other"
       }
     },
-
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
@@ -1444,7 +1436,6 @@
       "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"
     }
   },
-
   "estimateInfo": {
     "dropList": {
       "bidStatus": {
@@ -1478,7 +1469,6 @@
       "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldName}}\" failed."
     }
   },
-
   "fieldDisplayNames": {
     "rowNumber": "nl - Row Number",
     "labEqRateTable": {
@@ -1672,7 +1662,6 @@
       "laborUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "laborTotalAdjusted": "nl - Total - Adjusted",
       "laborSelectCrew": "nl - Select Crew",
-
       "materialCode": "nl - Price Link",
       "materialConversion": "nl - Conversion",
       "materialQuantity": "nl - Quantity",
@@ -1690,7 +1679,6 @@
       "materialRateAdjusted": "nl - Price - Adjusted",
       "materialUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "materialTotalAdjusted": "nl - Total - Adjusted",
-
       "equipmentCode": "nl - Fleet",
       "equipmentRateTableDatabaseName": "nl - Rate Table Database Name",
       "equipmentRateTableName": "nl - Rate Table Name",
@@ -1711,7 +1699,6 @@
       "equipmentRateAdjusted": "nl - Rate - Adjusted",
       "equipmentUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "equipmentTotalAdjusted": "nl - Total - Adjusted",
-
       "subcontractorConversion": "nl - Productivity",
       "subcontractorQuantity": "nl - Hours",
       "subcontractorUnitCost": "nl - Unit Cost",
@@ -1726,7 +1713,6 @@
       "subcontractorQuantityAdjusted": "nl - Hours - Factored",
       "subcontractorUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "subcontractorTotalAdjusted": "nl - Total - Adjusted",
-
       "otherUnitCost": "nl - Unit Cost",
       "otherTotal": "nl - Total",
       "otherGrossUnitCost": "nl - Gross Unit Cost",
@@ -1998,7 +1984,6 @@
       "formatLongDate": "nl - Long Date",
       "formatFullDate": "nl - Full Date",
       "formatISODate": "nl - ISO 8601 Date",
-
       "formatShortTime": "nl - Short Time",
       "formatMediumTime": "nl - Medium Time",
       "formatLongTime": "nl - Long Time",
@@ -2025,7 +2010,6 @@
       "alignCenter": "nl - Center",
       "alignRight": "nl - Right"
     },
-
     "footerText": {
       "totals_for_this_view": "nl - Totals for this View"
     },
@@ -2073,7 +2057,6 @@
       "pin": "nl - Pin this view",
       "unPin": "nl - Unpin this view"
     },
-
     "viewPopup": {
       "titleRename": "nl - Change Current View Name",
       "titleSaveAs": "nl - Save Current View As",
@@ -2185,14 +2168,12 @@
       "failureDelete": "nl - Failed to delete from Estimate"
     }
   },
-
   "labeq": {
     "databases": {
       "title": "nl - Databases",
       "labor": {
         "emptyStateNoRowsTitle": "nl - No Labor Databases to display",
         "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Labor Database.",
-
         "title": "nl - Labor Databases",
         "titleForCreate": "nl - Create new Labor Database",
         "titleForEdit": "nl - Edit Labor Database"
@@ -2200,7 +2181,6 @@
       "equipment": {
         "emptyStateNoRowsTitle": "nl - No Equipment Databases to display",
         "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Equipment Database.",
-
         "title": "nl - Equipment Databases",
         "titleForCreate": "nl - Create new Equipment Database",
         "titleForEdit": "nl - Edit Equipment Database"
@@ -2209,7 +2189,6 @@
     "rateTables": {
       "emptyStateNoRowsTitle": "nl - No Rate Tables to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Rate Table.",
-
       "title": "nl - Rate Tables",
       "titleForCreate": "nl - Create New Rate Table",
       "titleForEdit": "nl - Edit Rate Table",
@@ -2218,7 +2197,6 @@
     "blends": {
       "emptyStateNoRowsTitle": "nl - No Blended Rate Tables to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Blended Rate Table.",
-
       "title": "nl - Blends",
       "titleForCreate": "nl - Create New Blend",
       "titleForEdit": "nl - Edit Blend"
@@ -2226,7 +2204,6 @@
     "crews": {
       "emptyStateNoRowsTitle": "nl - No Crews to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Crew.",
-
       "title": "nl - Crews",
       "titleForCreate": "nl - Create New Crew",
       "titleForEdit": "nl - Edit Crew",
@@ -2235,7 +2212,6 @@
     "trades": {
       "emptyStateNoRowsTitle": "nl - No Trades to display",
       "emptyStateNoRowsText": "nl - Click the 'Create' button to create a new Trade.",
-
       "title": "nl - Trades",
       "titleForCreate": "nl - Create New Trade",
       "titleForEdit": "nl - Edit Trade"
@@ -2292,7 +2268,6 @@
       }
     }
   },
-
   "labEqRateTable": {
     "loadFailed": "nl - Unable to load a Rate Table with this ID",
     "defaultUserRateColumnName": "nl - Custom Rate",
@@ -2367,7 +2342,6 @@
       "changeItem": "nl - Switch Rate Table"
     }
   },
-
   "canvasSidePanel": {
     "itemCalculator": "nl - Item Takeoff Calculator",
     "noItemSelectedMessage": "nl - No Estimate Item is selected in the Estimate spreadsheet",
@@ -2380,9 +2354,9 @@
     "noLinkedItemsInView": "nl - None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
     "cantLinkAnnotationDescription": "nl - The selected annotation cannot be linked to the selected variable.",
-    "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
+    "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\".",
+    "autoOpen": "nl - Auto-open"
   },
-
   "httpStatus": {
     "400": "nl - Bad Request",
     "401": "nl - Unauthorized",

@@ -28,6 +28,24 @@
     "repeatSearch": "Répéter la recherche",
     "automateTakeoffCannotBeDeleted": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être supprimées"
   },
+   "reviewPanel": {
+    "autoCountReviewLabel": "Examen du comptage automatique",    
+    "styleLabel": "Style",
+    "layerLabel": "Calque",
+    "selectionLabel": "Sélection",
+    "selectedCountLabel": "Sélectionnés:",
+    "selectedCount": "{{ selected }} / {{ total }}",
+    "annotationOptionsLabel": "Options d'annotation",
+    "closeButton": "Fermer",
+    "drawAndContinue": "Dessiner & Continuer",
+    "drawAndCloseResults": "Dessiner & Fermer",
+    "addMissedSymbols": "Ajouter des symboles manqués",
+    "addClassToAILibrary": "Ajouter la classe à la bibliothèque de symboles d'IA",
+    "addClassToAILibraryTooltip": "Ajoutez cette classe de symboles à la bibliothèque de symboles d'IA de votre entreprise dans la section Comptage automatique de la page Dessins. Vous pouvez gérer les classes de symboles dans les Paramètres.",
+    "deleteSelectedResults": "Supprimer les résultats sélectionnés",
+    "reviewInGridButtonTootltip": "Revue dans le tableau",
+    "reviewOnDrawingButtonTooltip": "Révision du dessin"
+  },
   "search": {
     "cancelButton": "Annuler",
     "searchButton": "Rechercher",
@@ -68,7 +86,6 @@
     "reviewInGrid": "Revue dans le tableau",
     "reviewOnDrawingButton": "Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats",
-    "deleteSelectedResults": "Supprimer les résultats sélectionnés",
     "editSearchButton": "Modifier la recherche",
     "editSearchButtonDisabledTooltip": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être modifiées",
     "addClassToAILibrary": "Ajouter la classe à la bibliothèque de symboles d'IA",

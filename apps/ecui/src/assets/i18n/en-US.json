@@ -1091,7 +1091,6 @@
     "passReviewPrefix": "Pass Review",
     "header": "Passes - {{value}}"
   },
-
   "addFromCostLibraryBrowser": {
     "addItemToEstimate": "Add to Estimate",
     "takeoffItemsTitle": "Takeoff Items ({{count}})",
@@ -1112,14 +1111,12 @@
     "costLibraryLabel": "Cost Library:",
     "searchLabel": "Search:"
   },
-
   "chooseWbsItemBrowser": {
     "chooseWbsItem": "Choose WBS Item",
     "failedToLoadWbsHierarchy": "Failed to load WBS Hierarchy",
     "searchBarPlaceholder": "Search in Code or Name",
     "searchLabel": "Search:"
   },
-
   "itemsOrAssembliesBrowser": {
     "noItemsSelected": "No Items selected by WBS",
     "noItemsSelectedGuide": "Navigate through the Work Breakdown Structure to locate the desired Items",
@@ -1138,7 +1135,6 @@
     "noWbsItemsMatchSearch": "No WBS Items match the search text",
     "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "No WBS Items",
-
     "searchResultsLabel": "Search Results",
     "itemCountLabel": "Item count: {{count}}",
     "itemCountOfLabel": "Item count: {{count}} of {{ofCount}}",
@@ -1150,7 +1146,6 @@
     "noneWbsItem": "(None)",
     "noneWbsHierarchy": "(No WBS)"
   },
-
   "estimates": {
     "estimate": {
       "newItemDefaultDescription": "(New Item)",
@@ -1290,7 +1285,6 @@
         "para": "The estimate you are looking for has been deleted."
       },
       "endAssembly": "End Assembly",
-
       "alternate": {
         "chooseWbs": "Choose an existing Work Breakdown Structure that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "Base Estimate",
@@ -1430,7 +1424,6 @@
         "other": "Other"
       }
     },
-
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
@@ -1451,7 +1444,6 @@
       "costLibraryItemsBatchUpdateCompleteFailure": "Failed to update any cost library items. Error message {{errorMessage}}"
     }
   },
-
   "estimateInfo": {
     "dropList": {
       "bidStatus": {
@@ -1487,7 +1479,6 @@
       "updateFailedSectionFieldName": "Update to \"{{section}} {{fieldDisplayName}}\" failed."
     }
   },
-
   "fieldDisplayNames": {
     "rowNumber": "Row Number",
     "labEqRateTable": {
@@ -1678,7 +1669,6 @@
       "laborUnitCostAdjusted": "Unit Cost - Adjusted",
       "laborTotalAdjusted": "Total - Adjusted",
       "laborSelectCrew": "Select Crew",
-
       "materialCode": "Price Link",
       "materialConversion": "Conversion",
       "materialQuantity": "Quantity",
@@ -1696,7 +1686,6 @@
       "materialRateAdjusted": "Price - Adjusted",
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
-
       "equipmentCode": "Fleet",
       "equipmentRateTableDatabaseName": "Rate Table Database Name",
       "equipmentRateTableName": "Rate Table Name",
@@ -1717,7 +1706,6 @@
       "equipmentRateAdjusted": "Rate - Adjusted",
       "equipmentUnitCostAdjusted": "Unit Cost - Adjusted",
       "equipmentTotalAdjusted": "Total - Adjusted",
-
       "subcontractorConversion": "Productivity",
       "subcontractorQuantity": "Hours",
       "subcontractorUnitCost": "Unit Cost",
@@ -1732,7 +1720,6 @@
       "subcontractorQuantityAdjusted": "Hours - Factored",
       "subcontractorUnitCostAdjusted": "Unit Cost - Adjusted",
       "subcontractorTotalAdjusted": "Total - Adjusted",
-
       "otherUnitCost": "Unit Cost",
       "otherTotal": "Total",
       "otherGrossUnitCost": "Gross Unit Cost",
@@ -1898,7 +1885,6 @@
     "errorPageTitle": "Oops! Something went wrong.",
     "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
   },
-
   "commands": {
     "labels": {
       "spreadsheetColumn.EditColumnLabel": "Edit Column Label...",
@@ -1954,13 +1940,11 @@
       "find.MatchCase": "Match case",
       "find.MatchWholeWord": "Match whole word"
     },
-
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
-
     "placeholders": {
       "find.FindTextInput": "Find"
     },
@@ -1969,7 +1953,6 @@
       "find.wrapAround": "Wrapped around while Finding"
     }
   },
-
   "spreadsheet": {
     "modifyCells": {
       "title": "Modify Selected Cells",
@@ -2010,13 +1993,11 @@
       "formatLongDate": "Long Date",
       "formatFullDate": "Full Date",
       "formatISODate": "ISO 8601 Date",
-
       "formatShortTime": "Short Time",
       "formatMediumTime": "Medium Time",
       "formatLongTime": "Long Time",
       "formatFullTime": "Full Time",
       "formatISOTime": "ISO 8601 Time",
-
       "formatType": "Format Type",
       "formatDecimal": "Decimal Places",
       "showZeros": "Show Zeroes",
@@ -2038,7 +2019,6 @@
       "alignCenter": "Center",
       "alignRight": "Right"
     },
-
     "footerText": {
       "totals_for_this_view": "Totals for this View"
     },
@@ -2070,7 +2050,6 @@
       "closeButton": "Close"
     }
   },
-
   "view": {
     "viewManager": {
       "searchPlaceholder": "Search",
@@ -2087,7 +2066,6 @@
       "pin": "Pin this view",
       "unPin": "Unpin this view"
     },
-
     "snackbar": {
       "viewDuplicateSuccess": "View successfully duplicated.",
       "viewUpdateSuccess": "View successfully updated.",
@@ -2106,7 +2084,6 @@
       "replace": "Do you want to replace it?"
     }
   },
-
   "typeName": {
     "estimateItem": "Estimate Item",
     "estimateItems": "Estimate Items",
@@ -2208,7 +2185,6 @@
       "labor": {
         "emptyStateNoRowsTitle": "No Labor Databases to display",
         "emptyStateNoRowsText": "Click the 'Create' button to create a new Labor Database.",
-
         "title": "Labor Databases",
         "titleForCreate": "Create new Labor Database",
         "titleForEdit": "Edit Labor Database"
@@ -2216,7 +2192,6 @@
       "equipment": {
         "emptyStateNoRowsTitle": "No Equipment Databases to display",
         "emptyStateNoRowsText": "Click the 'Create' button to create a new Equipment Database.",
-
         "title": "Equipment Databases",
         "titleForCreate": "Create new Equipment Database",
         "titleForEdit": "Edit Equipment Database"
@@ -2225,7 +2200,6 @@
     "rateTables": {
       "emptyStateNoRowsTitle": "No Rate Tables to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Rate Table.",
-
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
       "titleForEdit": "Edit Rate Table",
@@ -2234,7 +2208,6 @@
     "blends": {
       "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Blended Rate Table.",
-
       "title": "Blends",
       "titleForCreate": "Create New Blend",
       "titleForEdit": "Edit Blend"
@@ -2242,7 +2215,6 @@
     "crews": {
       "emptyStateNoRowsTitle": "No Crews to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Crew.",
-
       "title": "Crews",
       "titleForCreate": "Create New Crew",
       "titleForEdit": "Edit Crew",
@@ -2251,7 +2223,6 @@
     "trades": {
       "emptyStateNoRowsTitle": "No Trades to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Trade.",
-
       "title": "Trades",
       "titleForCreate": "Create New Trade",
       "titleForEdit": "Edit Trade"
@@ -2308,7 +2279,6 @@
       }
     }
   },
-
   "labEqRateTable": {
     "loadFailed": "Unable to load a Rate Table with this ID",
     "defaultUserRateColumnName": "Custom Rate",
@@ -2383,7 +2353,6 @@
       "changeItem": "Switch Rate Table"
     }
   },
-
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
@@ -2401,9 +2370,9 @@
     "noLinkedItemsInView": "None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
-    "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
+    "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\".",
+    "autoOpen": "Auto-open"
   },
-
   "httpStatus": {
     "400": "Bad Request",
     "401": "Unauthorized",
