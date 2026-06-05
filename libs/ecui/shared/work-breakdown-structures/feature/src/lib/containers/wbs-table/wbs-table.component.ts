@@ -254,23 +254,11 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
 
   loadMoreMenu() {
     this.moreMenuItems.clear();
-    /* use a table column to activate/deactivate
-    const onlineItem = new DropdownItem(
-      this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing')
-    );
-    onlineItem.key = WbsMoreKeys.statusOnline;
-    this.moreMenuItems.push(onlineItem);
 
-    const offlineItem = new DropdownItem(
-      this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing')
-    );
-    offlineItem.key = WbsMoreKeys.statusOffline;
-    this.moreMenuItems.push(offlineItem);
-    
-    const deleteItem = new DropdownItem(this.translation.translate('delete'));
-    deleteItem.key = WbsMoreKeys.deleteWbsHierarchy;
-    this.moreMenuItems.push(deleteItem);
-    */
+    // // leave as an example if we want to have a more menu in the future
+    // const deleteItem = new DropdownItem(this.translation.translate('delete'));
+    // deleteItem.key = WbsMoreKeys.deleteWbsHierarchy;
+    // this.moreMenuItems.push(deleteItem);
   }
 
   changeOnlineSettings(wbsHierarchy: WbsHierarchy, newValue: boolean) {
