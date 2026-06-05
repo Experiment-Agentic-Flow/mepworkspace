@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { EstimateDataSource, EstimateDataSourceParts } from '../data/EstimateDataSource';
-import { Estimate } from '../data/Estimate';
+import { EstimateDataSource } from '../data/estimate-data-source';
+import { EstimateDataSourceParts } from '../data/estimate-data-source-parts';
+import { Estimate } from '../data/estimate';
 
 export enum EstimateLoaderLoadMode {
   Spreadsheet = 0,

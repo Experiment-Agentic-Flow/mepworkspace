@@ -18,9 +18,6 @@ describe('AccessGuard', () => {
       get licenseCheckedOut$() {
         return EMPTY;
       },
-      get flagsByGroupLoaded$() {
-        return EMPTY;
-      },
     };
     const termsOfServiceApi = {
       get isTermsAccepted$() {
@@ -35,7 +32,7 @@ describe('AccessGuard', () => {
     };
 
     const routerStub: Router = {
-      parseUrl: () => of(),
+      parseUrl: () => new UrlTree(),
     } as any;
 
     TestBed.configureTestingModule({
@@ -56,18 +53,21 @@ describe('AccessGuard', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const termsApi = TestBed.inject(TermsOfServiceApi);
       const authfacade = TestBed.inject(MepAuthenticateFacade);
+      const router = TestBed.inject(Router);
 
-      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
-      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
+      jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+      jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+      jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
+      jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+      jest.spyOn(router, 'parseUrl');
 
       const accessGuard = TestBed.inject(AccessGuard);
       const emits = [];
       (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual(true);
+      expect(emits[0]).toBe(true);
+      expect(router.parseUrl).not.toHaveBeenCalled();
     });
 
     it('should navigate to customers route when there is no customer selected', () => {
@@ -76,16 +76,16 @@ describe('AccessGuard', () => {
       const termsApi = TestBed.inject(TermsOfServiceApi);
       const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(false));
-      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
-      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
+      jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(false));
+      jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+      jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
+      jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
 
       const accessGuard = TestBed.inject(AccessGuard);
 
       const router = TestBed.inject(Router);
       const urlTree = new UrlTree();
-      spyOn(router, 'parseUrl').and.returnValue(urlTree);
+      jest.spyOn(router, 'parseUrl').mockReturnValue(urlTree);
 
       const emits = [];
       (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
@@ -95,20 +95,20 @@ describe('AccessGuard', () => {
       expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.CUSTOMERS);
     });
 
-    it('should navigate to estimates route when the customer is selected and the session is acquired even if the terms are not accepted', () => {
+    it('should navigate to estimates route when customer is selected and session is acquired but terms are not accepted', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const termsApi = TestBed.inject(TermsOfServiceApi);
       const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
-      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(false));
+      jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+      jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+      jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
+      jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(false));
 
       const router = TestBed.inject(Router);
       const urlTree = new UrlTree();
-      spyOn(router, 'parseUrl').and.returnValue(urlTree);
+      jest.spyOn(router, 'parseUrl').mockReturnValue(urlTree);
 
       const accessGuard = TestBed.inject(AccessGuard);
 
@@ -120,57 +120,80 @@ describe('AccessGuard', () => {
       expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.ESTIMATES);
     });
 
-    [
-      { sessionAcquired: true, licenseCheckedOut: false },
-      { sessionAcquired: false, licenseCheckedOut: true },
-    ].forEach((testcase) => {
-      it('should navigate to api error if the session is not acquired', () => {
-        const customerFacade = TestBed.inject(CustomerFacade);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        const termsApi = TestBed.inject(TermsOfServiceApi);
-        const authfacade = TestBed.inject(MepAuthenticateFacade);
-
-        spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-        spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(testcase.licenseCheckedOut));
-        spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(testcase.sessionAcquired));
-        spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
-
-        const router = TestBed.inject(Router);
-        const urlTree = new UrlTree();
-        spyOn(router, 'parseUrl').and.returnValue(urlTree);
-
-        const accessGuard = TestBed.inject(AccessGuard);
-
-        const emits = [];
-        (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBe(urlTree);
-        expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.API_ERROR);
-      });
-    });
-
-    it('should logout when terms are not accepted', () => {
+    it('should navigate to api error route when session is acquired but license is not checked out', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const termsApi = TestBed.inject(TermsOfServiceApi);
       const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(false));
-      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(false));
+      jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+      jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(false));
+      jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
+      jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+
+      const router = TestBed.inject(Router);
+      const urlTree = new UrlTree();
+      jest.spyOn(router, 'parseUrl').mockReturnValue(urlTree);
 
       const accessGuard = TestBed.inject(AccessGuard);
-
-      const spylogout = spyOn(authfacade, 'logout');
 
       const emits = [];
       (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
-      expect(emits[0]).toBeFalsy();
-      expect(spylogout).toHaveBeenCalled();
+      expect(emits[0]).toBe(urlTree);
+      expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.API_ERROR);
+    });
+
+    it('should navigate to api error route when license is checked out but session is not acquired', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const termsApi = TestBed.inject(TermsOfServiceApi);
+      const authfacade = TestBed.inject(MepAuthenticateFacade);
+
+      jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+      jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+      jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(false));
+      jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+
+      const router = TestBed.inject(Router);
+      const urlTree = new UrlTree();
+      jest.spyOn(router, 'parseUrl').mockReturnValue(urlTree);
+
+      const accessGuard = TestBed.inject(AccessGuard);
+
+      const emits = [];
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(urlTree);
+      expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.API_ERROR);
+    });
+
+    it('should call logout and return false when terms are not accepted and session is not acquired', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const termsApi = TestBed.inject(TermsOfServiceApi);
+      const authfacade = TestBed.inject(MepAuthenticateFacade);
+      const router = TestBed.inject(Router);
+
+      jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+      jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+      jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(false));
+      jest.spyOn(termsApi, 'isTermsAccepted$', 'get').mockReturnValue(of(false));
+
+      const logoutSpy = jest.spyOn(authfacade, 'logout');
+      jest.spyOn(router, 'parseUrl');
+
+      const accessGuard = TestBed.inject(AccessGuard);
+
+      const emits = [];
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(false);
+      expect(logoutSpy).toHaveBeenCalledTimes(1);
+      expect(router.parseUrl).not.toHaveBeenCalled();
     });
   });
 });

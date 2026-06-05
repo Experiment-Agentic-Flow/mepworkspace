@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { WIZARD_STEPS_TITLE, Manufacturer } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
+import { DevextremeDatagridUtils } from '../../../utils';
 import { SelectManufacturerComponent } from './select-manufacturer.component';
 
 describe('SelectManufacturerComponent', () => {
@@ -31,6 +32,8 @@ describe('SelectManufacturerComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     manufacturersSubject = new Subject<Manufacturer[]>();
     fileGenerationFacadeMock = {
       getManufacturers: jest.fn(),
@@ -94,28 +97,33 @@ describe('SelectManufacturerComponent', () => {
   });
 
   it('should do nothing in resetFilters when dataGrid is not available', () => {
-    (component as any).dataGrid = undefined;
+    const clearAllFiltersSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllFilters');
+    const clearAllSortingSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllSorting');
 
     expect(() => component.resetFilters()).not.toThrow();
+    expect(clearAllFiltersSpy).toHaveBeenCalledWith(undefined);
+    expect(clearAllSortingSpy).toHaveBeenCalledWith(undefined);
     expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 
   it('should clear filters and update state in resetFilters when dataGrid is available', () => {
-    const clearFilter = jest.fn();
-    const clearSorting = jest.fn();
-    (component as any).dataGrid = { instance: { clearFilter, clearSorting } };
+    const clearAllFiltersSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllFilters');
+    const clearAllSortingSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllSorting');
+    const dataGridMock = { instance: {} };
+    (component as any).dataGrid = dataGridMock;
 
     component.resetFilters();
 
-    expect(clearFilter).toHaveBeenCalled();
-    expect(clearSorting).toHaveBeenCalled();
+    expect(clearAllFiltersSpy).toHaveBeenCalledWith(dataGridMock);
+    expect(clearAllSortingSpy).toHaveBeenCalledWith(dataGridMock);
     expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 
   it('should set isFilterSortingApplied to true when a filter is active', () => {
-    const getCombinedFilter = jest.fn().mockReturnValue([['field', '=', 'value']]);
-    const getVisibleColumns = jest.fn().mockReturnValue([]);
-    (component as any).dataGrid = { instance: { getCombinedFilter, getVisibleColumns } };
+    const dataGridMock = { instance: {} };
+    (component as any).dataGrid = dataGridMock;
+    jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(true);
+    jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
     (component as any).updateFilterSortingAppliedState();
 
@@ -123,12 +131,77 @@ describe('SelectManufacturerComponent', () => {
   });
 
   it('should set isFilterSortingApplied to false when no filter is active', () => {
-    const getCombinedFilter = jest.fn().mockReturnValue(null);
-    const getVisibleColumns = jest.fn().mockReturnValue([]);
-    (component as any).dataGrid = { instance: { getCombinedFilter, getVisibleColumns } };
+    const dataGridMock = { instance: {} };
+    (component as any).dataGrid = dataGridMock;
+    jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(false);
+    jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
     (component as any).updateFilterSortingAppliedState();
 
     expect((component as any).isFilterSortingApplied()).toBe(false);
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should register a mouseover capture listener on document', () => {
+      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
+
+      component.ngAfterViewInit();
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('mouseover', expect.any(Function), true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should remove the mouseover capture listener from document', () => {
+      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
+
+      component.ngOnDestroy();
+
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('mouseover', expect.any(Function), true);
+    });
+  });
+
+  describe('onHeaderFilterItemHover', () => {
+    let item: HTMLElement;
+
+    beforeEach(() => {
+      item = document.createElement('div');
+      item.classList.add('dx-item-content', 'dx-list-item-content');
+      document.body.appendChild(item);
+    });
+
+    afterEach(() => {
+      document.body.removeChild(item);
+    });
+
+    it('should set title when item text is truncated (scrollWidth > offsetWidth)', () => {
+      Object.defineProperty(item, 'scrollWidth', { value: 300, configurable: true });
+      Object.defineProperty(item, 'offsetWidth', { value: 200, configurable: true });
+      item.innerText = 'Very long manufacturer name that overflows';
+
+      (component as any).onHeaderFilterItemHover({ target: item } as unknown as MouseEvent);
+
+      expect(item.title).toBe('Very long manufacturer name that overflows');
+    });
+
+    it('should clear title when item text is not truncated (scrollWidth <= offsetWidth)', () => {
+      item.title = 'old title';
+      Object.defineProperty(item, 'scrollWidth', { value: 100, configurable: true });
+      Object.defineProperty(item, 'offsetWidth', { value: 200, configurable: true });
+      item.innerText = 'Short';
+
+      (component as any).onHeaderFilterItemHover({ target: item } as unknown as MouseEvent);
+
+      expect(item.title).toBe('');
+    });
+
+    it('should do nothing when hovered element is not a filter list item', () => {
+      const other = document.createElement('div');
+      document.body.appendChild(other);
+
+      expect(() => (component as any).onHeaderFilterItemHover({ target: other } as unknown as MouseEvent)).not.toThrow();
+
+      document.body.removeChild(other);
+    });
   });
 });

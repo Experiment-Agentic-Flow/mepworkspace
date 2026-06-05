@@ -36,13 +36,15 @@ import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecu
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, AnnotationGroupType, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { takeUntil } from 'rxjs/operators';
-import { Pass, PassTable, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass-table';
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
 import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
 import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TakeoffCalculatorResult } from './takeoff-calculator-result';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -2119,95 +2121,3 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 }
 
-export class TakeoffCalculatorResult {
-  passNumber: number;
-  passRemark: string;
-  formulaId: string;
-  values: VariableValue[];
-  formulaResults: FormulaResult[]; // an array in case this is an assembly
-
-  constructor() {
-    this.values = [];
-    this.formulaResults = [];
-  }
-}
-
-export enum TakeoffCalculatorMessageKey {
-  Add = "takeoffCalculator.add",
-  Subtract = "takeoffCalculator.subtract",
-  Update = "takeoffCalculator.update",
-  MoveToNextItem = "takeoffCalculator.moveToNextItem",
-  ReplacePass = "takeoffCalculator.replacePass",
-  RemovePass = "takeoffCalculator.removePass",
-  AnnotationsChanged = "takeoffCalculator.annotationsChanged",
-  PassesChanged = "takeoffCalculator.passesChanged",
-  //PassReview = "takeoffCalculator.passReview"
-}
-
-// Need to find a better home for this
-export class PassesChange {
-  constructor (
-    public estimateItemId: string,
-    public passesByNumber: { [passNumberAsString: string]: Pass }) {
-  }
-}
-
-// Need to find a better home for this
-export class AnnotationsChange {
-  constructor (
-    public takeoffId: string,
-    public annotationsBefore: string[],
-    public annotationsAfter: string[]) {
-
-  }
-}
-
-export class AddEstimateItemFromTakeoffCalculator {
-  constructor (
-    public costLibraryId: string,
-    public costLibraryItemId: string,
-    public costCenterId: string) {
-  }
-}
-
-interface LinkUnlinkStateService {
-  linkAnnotationGroup: (groupId: string, takeoffId: string) => void;
-  unlinkTakeoffs: (unlinkTakeoffIds: UnlinkTakeoffId[]) => void;
-}
-
-// Need to find a better home for this
-export class GraphicalTakeoffUtils {
-
-  // figure out if one or more annotations were added or deleted and react appropriately
-  public static annotationsChanged(stateService: LinkUnlinkStateService, changes: AnnotationsChange[]) {
-    const unlinkTakeoffIds: UnlinkTakeoffId[] = [];
-    const linkTakeoffIds: {annotation: string, takeoffId: string}[] = [];
-
-    changes.forEach(change => {
-      if (change.annotationsBefore.length !== 0 || change.annotationsAfter.length !== 0) {
-        // find annotations that are in the before list but not in the after list
-        change.annotationsBefore.forEach(before => {
-          if (!change.annotationsAfter.includes(before)) {
-            unlinkTakeoffIds.push({ takeoffId: change.takeoffId, measurementId: before});
-          }
-        });
-
-        // find annotations that are in the after list but not in the before list
-        change.annotationsAfter.forEach(after => {
-          if (!change.annotationsBefore.includes(after)) {
-            linkTakeoffIds.push({annotation: after, takeoffId: change.takeoffId})
-          }
-        });
-      }
-    });
-
-    if (unlinkTakeoffIds.length) {
-      stateService.unlinkTakeoffs(unlinkTakeoffIds);
-    }
-
-    linkTakeoffIds.forEach(linkTakeoffId => {
-      stateService.linkAnnotationGroup(linkTakeoffId.annotation, linkTakeoffId.takeoffId);
-    });
-  }
-
-}

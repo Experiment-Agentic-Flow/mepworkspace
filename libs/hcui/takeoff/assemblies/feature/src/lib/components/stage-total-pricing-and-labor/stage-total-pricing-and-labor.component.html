@@ -1,0 +1,10 @@
+<div *transloco="let t; prefix: 'assembliesTakeoffFeature.assemblyTotalPricingAndLabor'">
+  <label class="theme-input-label">{{ t('title') }}</label>
+  <mep-grid
+    id="stageTotalPricingAndLaborGrid"
+    class="mep-grid mep-grid-compact"
+    [gridOptions]="gridOptions"
+    [dataSource]="dataSource()"
+    [isLoadPanelDisabled]="true"
+  ></mep-grid>
+</div>

@@ -1,6 +1,11 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem, AssemblyPriceLabor, SpecializedItemContentType } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  Assembly,
+  AssemblyItem,
+  AssemblyPriceLabor,
+  SpecializedItemContentType,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -29,6 +34,10 @@ import { signal } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { SpecializedStageService } from '../services/specialized-stage.service';
+import {
+  TrimbleLibraryContentProvider,
+  TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
@@ -36,6 +45,8 @@ describe('AssemblyTakeoffEffects', () => {
   let mockHcuiWbsApi: HcuiWbsApi;
   let mockEstimatesApi: EstimatesApi;
   let mockSpecializedStageService: SpecializedStageService;
+  let mockTrimbleLibraryContentProvider: TrimbleLibraryContentProvider;
+  let mockSeededWorkbenchAssembliesProvider: TrimbleLibrarySeededWorkbenchAssembliesContentProvider;
   let storeMock: MockStore;
   beforeEach(() => {
     actions$ = new Subject();
@@ -57,6 +68,12 @@ describe('AssemblyTakeoffEffects', () => {
     mockSpecializedStageService = MockService(SpecializedStageService, {
       getListItems: () => of([] as any),
       getSeededAssemblies: () => of({ totalItems: 0, items: [] } as any),
+    });
+    mockTrimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider, {
+      getContentDetails: () => of({} as any),
+    });
+    mockSeededWorkbenchAssembliesProvider = MockService(TrimbleLibrarySeededWorkbenchAssembliesContentProvider, {
+      getContentDetails: () => of({} as any),
     });
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
@@ -85,6 +102,11 @@ describe('AssemblyTakeoffEffects', () => {
         { provide: HcuiWbsApi, useFactory: () => mockHcuiWbsApi },
         { provide: EstimatesApi, useFactory: () => mockEstimatesApi },
         { provide: SpecializedStageService, useFactory: () => mockSpecializedStageService },
+        { provide: TrimbleLibraryContentProvider, useFactory: () => mockTrimbleLibraryContentProvider },
+        {
+          provide: TrimbleLibrarySeededWorkbenchAssembliesContentProvider,
+          useFactory: () => mockSeededWorkbenchAssembliesProvider,
+        },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
@@ -381,7 +403,12 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly', assemblyCategory: AssemblyCategory.Assembly };
+        const selectedContent = {
+          catalog: 'test-catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly',
+          assemblyCategory: AssemblyCategory.Assembly,
+        };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -622,6 +649,52 @@ describe('AssemblyTakeoffEffects', () => {
         CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
       );
     });
+
+    it('should dispatch addedStageItemDetailsLoaded when assemblyCategory is SpecializedAccessories', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedAccessories);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedStageItemDetailsLoaded({ items: [assemblyItem] }));
+    });
+
+    it('should dispatch addedStageItemDetailsLoaded when assemblyCategory is SpecializedWiring', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedWiring);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedStageItemDetailsLoaded({ items: [assemblyItem] }));
+    });
   });
 
   describe('loadAddedAssemblyComponents$', () => {
@@ -693,6 +766,32 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
       );
+    });
+
+    it('should dispatch addedStageItemDetailsLoaded when assemblyCategory is SpecializedAccessories', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest
+          .fn()
+          .mockName('getContentDetails')
+          .mockReturnValue(of({ children: [assemblyItem] as any })),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedAccessories);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedStageItemDetailsLoaded({ items: [assemblyItem] }));
     });
   });
 
@@ -1564,123 +1663,205 @@ describe('AssemblyTakeoffEffects', () => {
     });
   });
 
-  describe('calculatePreviewItemsPriceLabor$', () => {
-    function setupPreviewMockState(mockTestDataState?: Partial<AssemblyTakeoffState>) {
+  describe('loadSpecializedStageItemDetails$', () => {
+    it('should dispatch specializedStageItemDetailsLoaded when item contentType is Item', () => {
+      const assemblyItem = mockAssemblyItem();
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      jest.spyOn(mockTrimbleLibraryContentProvider, 'getContentDetails').mockReturnValue(of({} as any));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'stage-item-1',
+            itemId: 'library-item-id',
+            contentType: SpecializedItemContentType.Item,
+            description: 'Item',
+          } as any,
+        })
+      );
+
+      // Assert
+      expect(mockTrimbleLibraryContentProvider.getContentDetails).toHaveBeenCalledWith('library-item-id');
+      expect(emits[0]).toEqual(
+        AssemblyAction.specializedStageItemDetailsLoaded({
+          items: [assemblyItem],
+        })
+      );
+    });
+
+    it('should pass through mapped item values unchanged when contentType is Item', () => {
+      const assemblyItem: AssemblyItem = { ...mockAssemblyItem(), quantity: 5, frequency: 3 };
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+      jest.spyOn(mockTrimbleLibraryContentProvider, 'getContentDetails').mockReturnValue(of({} as any));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'stage-item-1',
+            itemId: 'library-item-id',
+            contentType: SpecializedItemContentType.Item,
+            calculationBase: 'Count',
+          } as any,
+        })
+      );
+
+      const loadedAction = emits[0] as ReturnType<typeof AssemblyAction.specializedStageItemDetailsLoaded>;
+      expect(loadedAction.items[0].quantity).toBe(5);
+      expect(loadedAction.items[0].frequency).toBe(3);
+    });
+
+    it('should dispatch specializedStageItemDetailsLoaded with children when contentType is Assembly', () => {
+      const childItem = mockAssemblyItem();
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(childItem);
+      jest
+        .spyOn(mockSeededWorkbenchAssembliesProvider, 'getContentDetails')
+        .mockReturnValue(of({ children: [{}, {}] } as any));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'assembly-stage-item-1',
+            contentType: SpecializedItemContentType.Assembly,
+            description: 'Assembly',
+          } as any,
+        })
+      );
+
+      // Assert
+      expect(mockSeededWorkbenchAssembliesProvider.getContentDetails).toHaveBeenCalledWith('assembly-stage-item-1');
+      const loadedAction = emits[0] as ReturnType<typeof AssemblyAction.specializedStageItemDetailsLoaded>;
+      expect(loadedAction.items).toHaveLength(2);
+    });
+
+    it('should dispatch specializedStageItemDetailsLoadFailure when getContentDetails fails', () => {
+      jest
+        .spyOn(mockTrimbleLibraryContentProvider, 'getContentDetails')
+        .mockReturnValue(throwError(() => new Error('load failed')));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits: any[] = [];
+      effect.loadSpecializedStageItemDetails$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.specializedStageItemSelected({
+          item: {
+            id: 'stage-item-1',
+            itemId: 'library-item-id',
+            contentType: SpecializedItemContentType.Item,
+          } as any,
+        })
+      );
+
+      expect(emits[0]).toEqual(AssemblyAction.specializedStageItemDetailsLoadFailure());
+    });
+  });
+
+  describe('calculateAssemblyPriceLabor$ stage context', () => {
+    function setupStageMockState(overrides?: Partial<AssemblyTakeoffState>) {
       const assemblyState = {
-        previewItems: [{}],
-        assemblyCategory: AssemblyCategory.Assembly,
-        ...(mockTestDataState || {}),
+        assemblyItems: [{}],
+        assemblyCategory: AssemblyCategory.SpecializedAccessories,
+        selectedStageItem: { id: 'stage-item-1' },
+        ...overrides,
       } as AssemblyTakeoffState;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
       return assemblyState;
     }
 
-    it('should calculate price and labor using the preview items in state', fakeAsync(() => {
-      setupPreviewMockState({
-        previewItems: <any>[{ assemblyItemId: 'preview-1' }],
-        assemblyCount: 3,
-        assemblyLength: 7.5,
-      });
+    it('should dispatch both priceAndLaborCalculated and stagePriceAndLaborCalculated when in stage context', fakeAsync(() => {
+      setupStageMockState();
       jest
         .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
-        .mockReturnValue(of({} as AssemblyPriceLabor));
+        .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
-      effect.calculatePreviewItemsPriceLabor$.subscribe();
+      const emits: any[] = [];
+      effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
 
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      actions$.next(AssemblyAction.stageCountChanged({ count: 3 }));
       tick(100);
 
-      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(7.5, 3, <any>[
-        { assemblyItemId: 'preview-1' },
-      ]);
-    }));
-
-    it('should dispatch previewPriceAndLaborCalculated with the calculated totals', fakeAsync(() => {
-      setupPreviewMockState();
-      jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
-        of(<AssemblyPriceLabor>{
-          unitPrice: 0,
-          totalPrice: 50,
-          unitLabor: 0,
-          totalLabor: 25,
+      expect(emits.length).toBe(2);
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.priceAndLaborCalculated({
+          price: 5,
+          priceQuantity: 1,
+          priceTotal: 50,
+          labor: 2,
+          laborQuantity: 1,
+          laborTotal: 20,
         })
       );
-
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.calculatePreviewItemsPriceLabor$.subscribe((action) => emits.push(action));
-
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
-      tick(100);
-
-      expect(emits[0]).toEqual(AssemblyAction.previewPriceAndLaborCalculated({ totalPrice: 50, totalLabor: 25 }));
+      expect(emits[1]).toEqual(AssemblyAction.stagePriceAndLaborCalculated({ totalPrice: 50, totalLabor: 20 }));
     }));
 
-    it('should dispatch previewPriceAndLaborCalculationFailure when an error occurs', fakeAsync(() => {
-      setupPreviewMockState();
+    it('should NOT dispatch calculateAssemblyPriceLabor$ when assemblyCountChanged fires in stage context', fakeAsync(() => {
+      setupStageMockState();
       jest
         .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
-        .mockReturnValue(throwError('calc error'));
+        .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.calculatePreviewItemsPriceLabor$.subscribe((action) => emits.push(action));
+      effect.calculateAssemblyPriceLabor$.subscribe();
 
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
-      tick(100);
-
-      expect(emits[0]).toEqual(AssemblyAction.previewPriceAndLaborCalculationFailure());
-    }));
-
-    it('should NOT calculate when there are no preview items', fakeAsync(() => {
-      setupPreviewMockState({ previewItems: [] });
-      jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
-        .mockReturnValue(of({} as AssemblyPriceLabor));
-
-      const effect = TestBed.inject(AssemblyTakeoffEffects);
-      effect.calculatePreviewItemsPriceLabor$.subscribe();
-
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      actions$.next(AssemblyAction.assemblyCountChanged({ count: 5 }));
       tick(100);
 
       expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
     }));
 
-    it('should NOT calculate when assembly category is Designation', fakeAsync(() => {
-      setupPreviewMockState({ assemblyCategory: AssemblyCategory.Designation });
+    it('should NOT dispatch calculateAssemblyPriceLabor$ when assemblyLengthChanged fires in stage context', fakeAsync(() => {
+      setupStageMockState();
       jest
         .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
-        .mockReturnValue(of({} as AssemblyPriceLabor));
+        .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
-      effect.calculatePreviewItemsPriceLabor$.subscribe();
+      effect.calculateAssemblyPriceLabor$.subscribe();
 
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      actions$.next(AssemblyAction.assemblyLengthChanged({ length: 10 }));
       tick(100);
 
       expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
     }));
 
-    it('should throttle when multiple assemblyItemsAddedToPreview actions are received in quick succession', fakeAsync(() => {
-      setupPreviewMockState();
+    it('should dispatch only priceAndLaborCalculated (not stagePriceAndLaborCalculated) outside stage context', fakeAsync(() => {
+      const assemblyState = {
+        assemblyItems: [{}],
+        assemblyCategory: AssemblyCategory.Assembly,
+        selectedStageItem: undefined,
+      } as AssemblyTakeoffState;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
       jest
         .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
-        .mockReturnValue(of({} as AssemblyPriceLabor));
+        .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const emits = [];
-      effect.calculatePreviewItemsPriceLabor$.subscribe((action) => emits.push(action));
+      const emits: any[] = [];
+      effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
 
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
-      tick(50);
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
-      tick(50);
-      actions$.next(AssemblyAction.assemblyItemsAddedToPreview());
+      actions$.next(AssemblyAction.assemblyCountChanged({ count: 3 }));
       tick(100);
 
-      expect(emits.length).toEqual(1);
+      expect(emits.length).toBe(1);
+      expect(emits[0].type).toBe(CoreTakeoffAction.priceAndLaborCalculated.type);
     }));
   });
 });

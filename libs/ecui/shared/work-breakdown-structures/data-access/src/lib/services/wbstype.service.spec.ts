@@ -54,25 +54,30 @@ describe('WbsTypeService', () => {
     clientId
   });
 
-  beforeEach(() =>
+  let service: WbsTypeService;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
       providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }]
-    })
-  );
+    });
+    service = TestBed.inject(WbsTypeService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
 
   describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      const service: WbsTypeService = TestBed.inject(WbsTypeService);
       expect(service).toBeTruthy();
     });
   });
 
   describe('getWbsTypes', () => {
-    it('should check getWbsTypes', () => {
-      const service: WbsTypeService = TestBed.inject(WbsTypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return all wbs types when called', () => {
       const results = [];
       const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
       service.getWbsTypes().subscribe(result => {
@@ -82,7 +87,6 @@ describe('WbsTypeService', () => {
       const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/`);
       testRequest.flush(wbses);
 
-      expect(results).toBeDefined();
       expect(results.length).toBe(1);
       expect(results[0].length).toBe(2);
       expect(results[0][0].id).toBe('1');
@@ -97,10 +101,7 @@ describe('WbsTypeService', () => {
   });
 
   describe('addHierarchy', () => {
-    it('should check addHierarchy', () => {
-      const service: WbsTypeService = TestBed.inject(WbsTypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should POST wbs types to the addhierarchy endpoint and return the saved types when called', () => {
       const results = [];
       const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
       service.addHierarchy(wbses).subscribe(result => {
@@ -110,7 +111,6 @@ describe('WbsTypeService', () => {
       const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/addhierarchy`);
       testRequest.flush(wbses);
 
-      expect(results).toBeDefined();
       expect(results.length).toBe(1);
       expect(results[0].length).toBe(2);
       expect(results[0][0].id).toBe('1');
@@ -121,14 +121,12 @@ describe('WbsTypeService', () => {
       expect(results[0][1].name).toBe('name');
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbstypes/addhierarchy`);
+      expect(testRequest.request.body).toEqual(wbses);
     });
   });
 
   describe('getWbsTypesByRootWorkBreakDownTypeId', () => {
-    it('should check getWbsTypesByRootWorkBreakDownTypeId', () => {
-      const service: WbsTypeService = TestBed.inject(WbsTypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return wbs types hierarchy when called with a root wbs type id', () => {
       const results = [];
       const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
       service.getWbsTypesByRootWorkBreakDownTypeId(wbses[0].id).subscribe(result => {
@@ -138,7 +136,6 @@ describe('WbsTypeService', () => {
       const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/${wbses[0].id}/hierarchy`);
       testRequest.flush(wbses);
 
-      expect(results).toBeDefined();
       expect(results.length).toBe(1);
       expect(results[0].length).toBe(2);
       expect(results[0][0].id).toBe('1');
@@ -153,21 +150,19 @@ describe('WbsTypeService', () => {
   });
 
   describe('importItems', () => {
-    it('importItems', () => {
-      const service = TestBed.inject(WbsTypeService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should POST form data to the import endpoint and return result when called with a root wbs type id', () => {
       const results = [];
-      const wbses = [wbsType('1'), wbsType('2', 'code', 'name')];
-      service.importItems(wbses[0].id,new FormData()).subscribe(result => results.push(result));
+      const wbsId = wbsType('1').id;
+      const formData = new FormData();
+      service.importItems(wbsId, formData).subscribe(result => results.push(result));
 
-      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/${wbses[0].id}/import`);
+      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/${wbsId}/import`);
       testRequest.flush({});
 
-      expect(results).toBeDefined();
       expect(results.length).toBe(1);
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbstypes/${wbses[0].id}/import`);
+      expect(testRequest.request.url).toEqual(`${config.wbsURI}/wbstypes/${wbsId}/import`);
+      expect(testRequest.request.body).toBeInstanceOf(FormData);
     });
   });
 });

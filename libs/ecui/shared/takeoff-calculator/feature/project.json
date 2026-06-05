@@ -16,11 +16,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/takeoff-calculator/feature/src/test.ts",
-        "tsConfig": "libs/ecui/shared/takeoff-calculator/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/takeoff-calculator/feature/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/takeoff-calculator/feature/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/takeoff-calculator/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-takeoff-calculator-feature"]
     }

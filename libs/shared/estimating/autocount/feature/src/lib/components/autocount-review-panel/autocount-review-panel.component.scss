@@ -1,0 +1,400 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+i[role='button'] {
+  cursor: pointer;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+ 
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_neutral_gray_1;
+    border-radius: 3px;
+  }
+
+  > #autoCountSidePanelName,
+  > mep-autocount-editable-category,
+  > hr,
+  > #autoCountSidePanelSelectionSection,
+  > #annotationOptions {
+    flex-shrink: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  > #autoCountSidePanelSelectionSection,
+  > #annotationOptions {
+    padding-top: 24px;
+  }
+
+
+  > #autoCountSidePanelName {
+    padding-top: $spacing-03;
+  }
+
+  > #annotationOptions {
+    padding-bottom: $spacing-03;
+  }
+}
+
+#autoCountSidePanelName {
+  display: flex;
+  align-items: center;
+
+  .back-btn {
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+}
+
+#autoCountSidePanelName 
+> ::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  margin-left: 8px;
+}
+
+#autocountSidePanelHeaderSection {
+  padding: 8px 16px 8px 8px;
+  border-bottom: 1px solid $col_neutral_gray_2;
+}
+
+#closeAutoCountSidePanelBtn{
+  margin-left: 8px;
+}
+
+.view-toggle {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--modus-border-color, #d0d0d0);
+  border-radius: 4px;
+  overflow: hidden;
+  align-self: center;
+  flex-shrink: 0;
+  background: #e0e1e9;
+
+  .view-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    & + .view-toggle-btn {
+      border-left: 1px solid var(--modus-border-color, #d0d0d0);
+    }
+
+    &.active {
+      background: #fff;
+    }
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+hr {
+  border: none;
+  border-top: 1px solid $col_neutral_gray_1;
+  margin: 16px 16px 0 16px;
+
+}
+
+.section-label {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  display: block;
+  margin-bottom: $spacing-01;
+}
+
+#autoCountSidePanelSelectionSection {
+  .selection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $spacing-01;
+
+    .section-label {
+      margin-bottom: 0;
+    }
+  }
+
+  .selection-row {
+    display: flex;
+    align-items: center;   
+    gap: 16px;
+
+    .theme-checkbox-input {
+      display: flex;
+      align-items: center;
+      gap: $spacing-02;
+
+      .theme-checkbox-label {
+        @include h6text;
+        margin: 0;
+      }
+    }
+  }
+}
+
+.action-icon {
+  @include trimble-toolbar-icon-wrapper;
+  cursor: pointer;
+  position: inherit;
+
+  &:disabled,
+  &:disabled:hover {
+    color: $col_neutral_gray_2;
+  }
+}
+
+// --- Draw options ---
+#annotationOptions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+
+  #confidenceLabel,
+  #layerLabel,
+  #styleLabel {
+    @include h6text;
+    margin: 0 0 2px 0;
+  }
+}
+
+#autoCountSearchResultDeleteSelectedResults{
+  font-size: $font-size-14;
+}
+
+// --- Footer buttons (pinned to bottom) ---
+#autoCountSearchResultButtons {
+  display: flex;
+  flex-direction: column;  
+  flex-shrink: 0;
+
+  .ai-library-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $spacing-02;
+    padding: 12px 16px;   
+    i {
+      font-size: $font-size-16;
+      margin: 0;
+    }
+  }
+
+  .footer-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 8px 16px;
+    border-top: 1px solid $col_neutral_gray_1;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
+}
+
+// DevExtreme slider overrides
+::ng-deep #searchConfidence {
+  .dx-field .dx-slider {
+    flex: 1;
+    margin-top: 18px;
+  }
+
+  .dx-field > .dx-rangeslider {
+    flex: 1;
+  }
+
+  .dx-slider-bar {
+    margin: 14px 0;
+  }
+
+  .dx-overlay-content.dx-popup-normal[role='tooltip'] {
+    background-color: transparent !important;
+    color: black !important;
+    transform: translate(-7px, -10px) !important;
+    box-shadow: none;
+
+    & .dx-popover-arrow {
+      display: none !important;
+    }
+    & .dx-popup-content {
+      font-size: $font-size-10 !important;
+      display: contents !important;
+    }
+  }
+
+  .dx-state-invisible {
+    display: unset !important;
+  }
+
+  .dx-slider-label {
+    top: -27px;
+  }
+
+  .confidence-slider-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .label-font {
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+      padding-left: $spacing-02;
+    }
+  }
+}
+
+.selected-count-label {
+  font-weight: $font-weight-bold;
+  margin-right: 8px;
+}
+
+.selected-count-value {
+  font-weight: $font-weight-regular;
+}
+
+
+#autoCountSidePanelCategorySection {
+  padding: 16px 16px 8px 16px;
+}
+
+.switch-container {
+    display: flex;
+    align-items: center; /* Vertically centers the text with the switch */
+    gap: 10px;           /* Adds the specific horizontal space between them */
+}
+
+.switch-label {
+    font-family: "Segoe UI", Roboto, sans-serif; 
+    font-size: $font-size-12; 
+    color: $col_neutral_gray_8;  
+    cursor: pointer;  
+}
+
+
+.dx-field-value {
+  display: flex;
+  float: left;
+}
+
+:host ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle:before {
+  background-color: $col_neutral_white;
+}
+
+:host ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle {
+  margin-top: 0;
+}
+
+:host ::ng-deep .dx-switch-handle:before {
+  background-color: $col_neutral_white;
+  border-radius: 100%;
+  width: 12px;
+  height: 12px;
+}
+
+:host ::ng-deep .dx-switch-handle {
+  background-color: $col_neutral_white;
+  border-radius: 100%;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+}
+
+:host ::ng-deep .dx-switch.dx-state-focused .dx-switch-handle:before {
+  background-color: $col_neutral_white;
+  margin-top: 0;
+}
+
+:host ::ng-deep .dx-switch.dx-state-focused .dx-switch-handle {
+  margin-top: 0;
+}
+
+:host ::ng-deep .dx-switch-on-value {
+  .dx-switch-handle:before {
+    background-color: $col_neutral_white;
+  }
+  .dx-switch-container {
+    background-color: $col_blue_light;
+  }
+}
+
+:host ::ng-deep .dx-switch-container {
+  width: 30px;
+  height: 16px;
+  border-radius: 12px;
+  background-color: $col_neutral_gray_5;
+  border: 0;
+
+  .dx-switch-off {
+    visibility: hidden;
+  }
+
+  .dx-switch-on {
+    visibility: hidden;
+  }
+
+  .dx-switch.dx-state-disabled {
+    background-color: #bfbfc6;
+  }
+}
+
+:host ::ng-deep .dx-switch.dx-state-hover .dx-switch-container {
+  border: 2px solid $col_blue_light;
+  background-color: $col_neutral_gray_5;
+  margin: 0;
+  padding: 0;
+}
+
+:host ::ng-deep .dx-switch-on-value.dx-state-hover .dx-switch-container {
+  background-color: $col_blue_light;
+}
+
+:host ::ng-deep .dx-switch.dx-state-focused .dx-switch-container {
+  border: 2px solid $col_blue_light;
+  margin: 0;
+  padding: 0;
+  box-shadow: 0 0 0 2px #dcedf9;
+}
+
+.dx-field-value:not(.dx-widget) > .dx-switch {
+  margin: 0;
+}
+
+#toggle {
+  margin-bottom: 15px;
+}
+
+.toggle-label {
+  color: $col_neutral_gray_8;
+}

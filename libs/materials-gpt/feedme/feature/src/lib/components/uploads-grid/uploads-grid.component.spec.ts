@@ -212,13 +212,6 @@ describe('UploadsGridComponent', () => {
     expect(component.previewFileName).toBe('test.pdf');
   });
 
-  it('should call uploadsFacade.downloadFile with correct arguments on download()', () => {
-    const event = { data: { id: 456, fileName: 'file.csv' } } as any;
-    const downloadFileSpy = jest.spyOn(uploadsFacade, 'downloadFile');
-    component.download(event);
-    expect(downloadFileSpy).toHaveBeenCalledWith(456, 'file.csv');
-  });
-
   it('should reset showPdfPreviewPopup, pdfBytes, and previewFileName on closePdfPreviewPopup()', () => {
     component.showPdfPreviewPopup = true;
     component.pdfBytes = new ArrayBuffer(8);

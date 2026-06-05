@@ -50,7 +50,7 @@ describe('TakeoffItemsComponent', () => {
     const dummyElement = document.createElement('card');
     dummyElement.id = 'estimate-Takeoff-items-card';
     dummyElement.scrollTop = 0;
-    spyOn(document, 'getElementById').and.returnValue({} as HTMLElement);
+    jest.spyOn(document, 'getElementById').mockReturnValue({} as HTMLElement);
 
     fixture.detectChanges();
   });
@@ -62,99 +62,157 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('onKeyupRemoveTakeoffItems', () => {
-    it('should check onkeypress expand or collapse', () => {
-      let event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
-      component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeoffItem());
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(event.stopPropagation).toHaveBeenCalled();
-      event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
-      component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeoffItem());
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(event.stopPropagation).toHaveBeenCalled();
+    it('should emit TakeoffItemRemoveEvent and prevent event when Space key is pressed', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+
+      component.onKeyupRemoveTakeoffItems(event, item);
+
+      expect(event.preventDefault).toHaveBeenCalledTimes(1);
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenCalledWith(item);
     });
 
-    it('should check onkeypress1 expand or collapse', () => {
+    it('should emit TakeoffItemRemoveEvent and prevent event when Enter key is pressed', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+
+      component.onKeyupRemoveTakeoffItems(event, item);
+
+      expect(event.preventDefault).toHaveBeenCalledTimes(1);
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenCalledWith(item);
+    });
+
+    it('should not emit TakeoffItemRemoveEvent or prevent event when Delete key is pressed', () => {
       const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+
       component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeoffItem());
+
       expect(event.preventDefault).not.toHaveBeenCalled();
       expect(event.stopPropagation).not.toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('onKeyupDeleteTakeoffItems', () => {
-    it('should check onkeypress2 expand or collapse', () => {
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
-      component.item.isRowSelected = false;
-      component.onKeyupDeleteTakeoffItems({ key: KeyboardEventKey.Escape } as KeyboardEvent, new AddEstimateTakeoffItem());
+    it('should not prevent event or emit when Escape key is pressed', () => {
+      const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+
+      component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
+
       expect(event.preventDefault).not.toHaveBeenCalled();
       expect(event.stopPropagation).not.toHaveBeenCalled();
-      fixture.detectChanges();
-
-      component.item.descriptionLogic.focused = true;
-      component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
-      expect(event.preventDefault).not.toHaveBeenCalled();
-      expect(event.stopPropagation).not.toHaveBeenCalled();
-
-      component.item.descriptionLogic = new TextInputLogic();
-      component.item.isRowSelected = true;
-      component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
     });
 
-    it('should check onkeypress3 expand or collapse', () => {
-      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+    it('should not emit TakeoffItemRemoveEvent when Delete key is pressed and description is focused', () => {
+      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+      component.item.descriptionLogic.focused = true;
+
       component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
+
       expect(event.preventDefault).not.toHaveBeenCalled();
       expect(event.stopPropagation).not.toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit TakeoffItemRemoveEvent and prevent event when Delete key is pressed and description is not focused', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+      component.item.descriptionLogic = new TextInputLogic(); // focused = false by default
+
+      component.onKeyupDeleteTakeoffItems(event, item);
+
+      expect(event.preventDefault).toHaveBeenCalledTimes(1);
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenCalledWith(item);
+    });
+
+    it('should not prevent event when ArrowUp key is pressed', () => {
+      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemRemoveEvent, 'emit');
+
+      component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
+
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(event.stopPropagation).not.toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('validateItemKey', () => {
-    it('should not update description with more than 300 chars', () => {
-      const description =
+    it('should set fieldMustBeFewerChars error when description exceeds 300 characters', () => {
+      const longDescription =
         'a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a12345678912';
-      component.item.descriptionLogic.value = description;
-
+      component.item.descriptionLogic.value = longDescription;
       component.item = component.items[component.items.length - 1];
-      component.item.descriptionLogic.value = description;
+      component.item.descriptionLogic.value = longDescription;
       document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
-      fixture.detectChanges();
 
-      component.validateItemKey();
-      expect(component.item.descriptionLogic.errorCode).toBeTruthy();
+      const result = component.validateItemKey();
+
+      expect(result).toBe(false);
       expect(component.item.descriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.item.descriptionLogic.errorArgs).toEqual({ maxLength: 300 });
+    });
 
-      const item = new AddEstimateTakeoffItem();
-      item.descriptionLogic = new TextInputLogic();
-      item.descriptionLogic.errorCode = '';
-      component.items = [item, item, item];
-      component.item = component.items[0];
+    it('should clear error code and return true when description is within 300 characters', () => {
+      component.item.descriptionLogic.value = 'short description';
 
-      component.item.descriptionLogic.value = description;
-      component.validateItemKey();
-      expect(component.item.descriptionLogic.errorCode).toBeTruthy();
-      expect(component.item.descriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
+      const result = component.validateItemKey();
 
-      fixture.detectChanges();
-
-      component.descriptionEditingComplete();
-      expect(component.item.descriptionLogic.hasError).toBeTruthy();
+      expect(result).toBe(true);
+      expect(component.item.descriptionLogic.errorCode).toBe('');
     });
   });
 
   describe('descriptionEditingComplete', () => {
-    it('descriptionEditingComplete', () => {
+    it('should clear onEditDesc and update description when item has no error and is an item', () => {
+      component.item.isRowSelected = true;
+      component.item.isItem = true;
+      component.item.onEditDesc = true;
+      component.item.descriptionLogic.value = 'updated description';
+      component.item.descriptionLogic.errorCode = ''; // hasError = false
+
+      component.descriptionEditingComplete();
+
+      expect(component.item.onEditDesc).toBe(false);
+      expect(component.item.description).toBe('updated description');
+    });
+
+    it('should not clear onEditDesc when description has validation error', () => {
+      component.item.isRowSelected = true;
+      component.item.descriptionLogic.value = 'test';
+      component.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars'; // hasError = true
+      component.item.onEditDesc = true;
+
+      component.descriptionEditingComplete();
+
+      expect(component.item.onEditDesc).toBe(true);
+    });
+
+    it('should clear errorCode after validateItemKey when description is valid', () => {
       component.item.isRowSelected = true;
       component.item.descriptionLogic.value = 'test';
       component.descriptionEditingComplete();
@@ -164,32 +222,57 @@ describe('TakeoffItemsComponent', () => {
   });
 
   describe('duplicateTakeoffItem', () => {
-    it('should emit duplicate takeoff item', () => {
-      const spy = spyOn(component.TakeoffItemDuplicateEvent, 'emit')
-      component.duplicateTakeoffItem(new AddEstimateTakeoffItem());
-      expect(spy).toHaveBeenCalled();
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
-      component.onKeyupDuplicateTakeoffItems(event, new AddEstimateTakeoffItem());
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(event.stopPropagation).toHaveBeenCalled();
+    it('should emit TakeoffItemDuplicateEvent with the provided item', () => {
+      const item = new AddEstimateTakeoffItem();
+      const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
 
-      const event1 = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      component.onKeyupDuplicateTakeoffItems(event1, new AddEstimateTakeoffItem());
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(event.stopPropagation).toHaveBeenCalled();
+      component.duplicateTakeoffItem(item);
+
+      expect(emitSpy).toHaveBeenCalledWith(item);
+      expect(emitSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('onKeyupDuplicateTakeoffItems', () => {
-    it('should check else part of onKeyupDuplicateTakeoffItems', () => {
+    it('should emit TakeoffItemDuplicateEvent and prevent event when Space key is pressed', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
+
+      component.onKeyupDuplicateTakeoffItems(event, item);
+
+      expect(event.preventDefault).toHaveBeenCalledTimes(1);
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenCalledWith(item);
+    });
+
+    it('should emit TakeoffItemDuplicateEvent and prevent event when Enter key is pressed', () => {
+      const item = new AddEstimateTakeoffItem();
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
+
+      component.onKeyupDuplicateTakeoffItems(event, item);
+
+      expect(event.preventDefault).toHaveBeenCalledTimes(1);
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(emitSpy).toHaveBeenCalledWith(item);
+    });
+
+    it('should not emit TakeoffItemDuplicateEvent or prevent event when ArrowUp key is pressed', () => {
       const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      const emitSpy = jest.spyOn(component.TakeoffItemDuplicateEvent, 'emit');
+
       component.onKeyupDuplicateTakeoffItems(event, new AddEstimateTakeoffItem());
+
       expect(event.preventDefault).not.toHaveBeenCalled();
       expect(event.stopPropagation).not.toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
