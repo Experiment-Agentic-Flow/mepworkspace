@@ -83,7 +83,8 @@ export class EstimatePage extends BasePage {
    * (HON-38428). User clicks here to take off an item from a
    * pre-curated favourites list (any catalog source — Trimble
    * Assemblies, Item Library, etc., flattened across the user's
-   * lists).
+   * lists). HON-38431 uses the same surface to drill into the
+   * platform-seeded `Trimble Recommendations - Electrical` list.
    *
    * Same toolbar-anchor mechanics as `assembliesTabLink` — id-by-locator
    * survives DevExtreme's overflow-wrapper transforms.

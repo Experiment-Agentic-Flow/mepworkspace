@@ -2,11 +2,12 @@ import { inject, Injectable } from '@angular/core';
 import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { from, of } from 'rxjs';
-import { catchError, exhaustMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { from, merge, of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class BulkEditEffects {
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
   private webViewService = inject(WebViewService);
+  private extraInfoProviderService = inject(BulkEditExtraInfoProviderService);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -36,9 +38,12 @@ export class BulkEditEffects {
        * Remark: switchMap is the opposite of exhaustMap
        */
       switchMap((action) =>
-        this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
-          map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
-          catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'cable' })),
+          this.bulkEditService.getBulkCables(action.projectId, action.cableIds).pipe(
+            map((cables) => BulkEditActions.getBulkCablesSuccess({ cables })),
+            catchError((error) => of(BulkEditActions.getBulkCablesFailure({ error })))
+          )
         )
       )
     )
@@ -135,9 +140,12 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkProtectiveDevices),
       switchMap((action) =>
-        this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
-          map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
-          catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'pd' })),
+          this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
+            map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+            catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+          )
         )
       )
     )
@@ -156,7 +164,7 @@ export class BulkEditEffects {
       exhaustMap((action) => {
         const request: BatchUpdateDeviceCombinationRequest = {
           devicesToUpdate: action.devices,
-          appliedState: action.toBeAppliedState
+          appliedStates: action.toBeAppliedStates
         };
 
         return this.bulkEditService.batchUpdateDeviceCombinations(action.projectId, request).pipe(
@@ -230,14 +238,26 @@ export class BulkEditEffects {
     )
   );
 
-  
+  waitForExtraInfo$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.waitForExtraInfo),
+      tap((action) => {
+        this.extraInfoProviderService.requestExtraInfo(action.discriminator);
+      })
+    ),
+    { dispatch: false }
+  );
+
   getBulkLoads$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.getBulkLoads),
       switchMap((action) =>
-        this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
-          map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
-          catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
+        merge(
+          of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+            map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
+            catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
+          )
         )
       )
     )
@@ -269,6 +289,34 @@ export class BulkEditEffects {
           catchError((error) =>
             of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
           )
+        );
+      })
+    )
+  );
+
+  /**
+   * Sends the BatchUpdateLoadsRequest to the backend.
+   * The pre-edit ViewLoad bodies are passed directly in the action.
+   */
+  batchUpdateLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchUpdateLoads),
+      /**
+       * exhaustMap: Ignore rapid-fire edits while a batch update is in-flight.
+       * The current request completes before accepting the next one.
+       * This prevents race conditions where overlapping PATCH requests
+       * could apply stale pre-edit states.
+       */
+      exhaustMap((action) => {
+        const request: BatchUpdateLoadsRequest = {
+          loads: action.loads,
+          activeLoadId: null,
+          patch: action.patch,
+        };
+
+        return this.bulkEditService.batchUpdateLoads(action.projectId, request).pipe(
+          map((response) => BulkEditActions.batchUpdateLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchUpdateLoadsFailure({ error })))
         );
       })
     )

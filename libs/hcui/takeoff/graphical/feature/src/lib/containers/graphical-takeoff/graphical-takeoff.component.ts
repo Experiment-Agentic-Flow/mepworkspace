@@ -371,7 +371,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       )
       .subscribe((isPrimaryDrawingDetached) => {
         if (this.sharedGraphicalTakeoffApi.isSearchTextVisible()) {
-          this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
+          this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
           this.sharedGraphicalTakeoffApi.toggleSearchText();
         }
 

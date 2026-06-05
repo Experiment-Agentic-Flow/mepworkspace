@@ -713,18 +713,19 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('cancelRunSuccess', () => {
-    it('should clear the takeoff in progress, dispatch action to cancel run success, clear the multi-page run and reset the current annotation group', () => {
+    it('should clear the takeoff in progress, dispatch action to cancel run success, discard pending groups and clear the multi-page run info', () => {
       const data = {} as CancelRunData;
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.multiPageRunInfo = signal({ isNew: false } as MultiPageRunInfo);
+      subject.multiPageRunInfo = signal({ isNew: false, multiPageId: 'multi-page-id' } as MultiPageRunInfo);
 
       subject.cancelRunSuccess(data);
 
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
+      expect(annotationsApi.discardPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledWith('multi-page-id');
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
     });
 
@@ -853,7 +854,59 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('closeSearchText', () => {
+    it('should clear highlights and hide search when search is visible', () => {
+      // Arrange
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.isSearchTextVisible.set(true);
+      jest.spyOn(subject, 'clearTextSearchHighlights');
+
+      // Act
+      subject.closeSearchText();
+
+      // Assert
+      expect(subject.clearTextSearchHighlights).toHaveBeenCalled();
+      expect(subject.isSearchTextVisible()).toBe(false);
+    });
+
+    it('should be a no-op when search is not visible', () => {
+      // Arrange
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.isSearchTextVisible.set(false);
+      jest.spyOn(subject, 'clearTextSearchHighlights');
+
+      // Act
+      subject.closeSearchText();
+
+      // Assert
+      expect(subject.clearTextSearchHighlights).not.toHaveBeenCalled();
+      expect(subject.isSearchTextVisible()).toBe(false);
+    });
+  });
+
   describe('startTakeoff', () => {
+    it('should close search text when starting takeoff and search is visible', () => {
+      // Arrange
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      jest.spyOn(subject, 'cancelRun').mockImplementation();
+      jest.spyOn(subject, 'closeSearchText');
+      subject.isSearchTextVisible.set(true);
+
+      const takeoff: TakeoffInProgress = {
+        takeoffId: 'test-takeoff-id',
+        itemDescription: 'Test Description',
+        annotationGroupType: AnnotationGroupType.lengthTakeoff,
+        isLinkToEstimatingStep: false,
+        presentation: 'primary',
+      };
+
+      // Act
+      subject.startTakeoff(takeoff);
+
+      // Assert
+      expect(subject.closeSearchText).toHaveBeenCalled();
+    });
+
     it('should set canvas tool if not in link step', async () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -2332,42 +2385,42 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('highlightOcrSearchResults()', () => {
-    it('should set ocrSearchHighlights and activeOcrHighlightIndex', () => {
+  describe('highlightTextSearchResults()', () => {
+    it('should set textSearchHighlights and activeTextHighlightIndex', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
 
-      facade.highlightOcrSearchResults(highlights, 0);
+      facade.highlightTextSearchResults(highlights, 0);
 
-      expect(facade.ocrSearchHighlights()).toEqual(highlights);
-      expect(facade.activeOcrHighlightIndex()).toBe(0);
+      expect(facade.textSearchHighlights()).toEqual(highlights);
+      expect(facade.activeTextHighlightIndex()).toBe(0);
     });
 
-    it('should update activeOcrHighlightIndex when called again', () => {
+    it('should update activeTextHighlightIndex when called again', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const highlights = [
         { boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 },
         { boundingBox: [70, 80, 100, 110] as [number, number, number, number], pageNumber: 1 },
       ];
 
-      facade.highlightOcrSearchResults(highlights, 0);
-      facade.highlightOcrSearchResults(highlights, 1);
+      facade.highlightTextSearchResults(highlights, 0);
+      facade.highlightTextSearchResults(highlights, 1);
 
-      expect(facade.ocrSearchHighlights()).toEqual(highlights);
-      expect(facade.activeOcrHighlightIndex()).toBe(1);
+      expect(facade.textSearchHighlights()).toEqual(highlights);
+      expect(facade.activeTextHighlightIndex()).toBe(1);
     });
   });
 
-  describe('clearOcrSearchHighlights()', () => {
-    it('should reset ocrSearchHighlights to empty array and activeOcrHighlightIndex to -1', () => {
+  describe('clearTextSearchHighlights()', () => {
+    it('should reset textSearchHighlights to empty array and activeTextHighlightIndex to -1', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
       const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
-      facade.highlightOcrSearchResults(highlights, 0);
+      facade.highlightTextSearchResults(highlights, 0);
 
-      facade.clearOcrSearchHighlights();
+      facade.clearTextSearchHighlights();
 
-      expect(facade.ocrSearchHighlights()).toEqual([]);
-      expect(facade.activeOcrHighlightIndex()).toBe(-1);
+      expect(facade.textSearchHighlights()).toEqual([]);
+      expect(facade.activeTextHighlightIndex()).toBe(-1);
     });
   });
 });

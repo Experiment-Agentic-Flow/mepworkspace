@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
@@ -13,13 +13,22 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
   name: string;
 }
+
+export type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
+
+export type EarthFaultSelectivityRowData = Pick<
+  DisplayableDeviceCombination,
+  'ownerId' | 'ocpd' | 'rcd' | 'ocpdOptions' | 'rcdOptions'
+>;
+
+export type RcdSelectionRowData = Pick<DisplayableDeviceCombination, 'hasRcd'>;
+
 
 export type BulkEditFilterOperation =
   | '='
@@ -59,7 +68,7 @@ export interface BulkEditColumnOptions {
   };
   headerFilter?: {
     dataSource?: any;
-    search?: { enabled?: boolean };
+    search?: { enabled?: boolean, searchExpr?: string | string[] };
   };
   validationRules?: any[];
   columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
@@ -373,7 +382,7 @@ export interface BatchUpdateCablesRequest {
 // Request body for PATCH batchupdate/{projectId}
 export interface BatchUpdateDeviceCombinationRequest {
   devicesToUpdate: DisplayableDeviceCombination[];
-  appliedState: DisplayableDeviceCombination;
+  appliedStates: DisplayableDeviceCombination[];
 }
 
 export interface BatchUpdateDeviceCombinationResult {
@@ -449,6 +458,9 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   protectedComponentName? : string;
   hasRcd? : boolean;
   hasAfdd? : boolean;
+  ocpdOptions?: DeviceOptions | null;
+  afddOptions?: DeviceOptions | null;
+  rcdOptions?: DeviceOptions | null;
 }
 
 export interface BulkEditProtectiveDeviceRowOptions {
@@ -538,3 +550,48 @@ export interface BulkEditExtraInfo {
   Columns?: BulkEditExtraColumnInfo[];
 }
 
+//
+// Batch Update Models for Loads
+//
+
+// Patch object for ViewLoad — all properties nullable for partial updates.
+export interface ViewLoadPatch {
+  connectionType?: number | null;
+  loadType?: {
+    id?: number | null;
+    isDomesticLighting?: boolean | null;
+    lengthToFirstFitting?: number | null;
+    installedInLocationWhichRequiresAfdd?: boolean | null;
+    socketIsForSpecificEquipment?: boolean | null;
+    socketUsedByInstructedOrSkilledPerson?: boolean | null;
+    socketUsedUnderSupervision?: boolean | null;
+    socketNotInDwelling?: boolean | null;
+  } | null;
+  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
+  cableSizing?: { maxCableSize?: number | null } | null;
+  voltageDrop?: { limitPercentage?: number | null; useGlobalLimit?: boolean | null } | null;
+}
+
+// Request body for PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsRequest {
+  loads: ViewLoad[];
+  activeLoadId: string | null;
+  patch: ViewLoadPatch;
+}
+
+// A single load result inside the batch response.
+export interface BatchUpdateLoadResult {
+  loadId: string;
+  currentState: DisplayableViewLoad | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[] | null;
+}
+
+// Response from PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsResponse {
+  results: BatchUpdateLoadResult[];
+  activeLoadOptions: LoadOptions | null;
+}

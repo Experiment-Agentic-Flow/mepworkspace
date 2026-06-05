@@ -201,10 +201,6 @@ export class BulkEditGridComponent implements OnDestroy {
     return items;
   }
 
-  private columnHasBlankValues(column: BulkEditColumnOptions): boolean {
-    return (this.dataSource() ?? []).some((row) => this.isBlankValue(this.resolveColumnDisplayValue(row, column)));
-  }
-
   private resolveColumnDisplayValue(rowData: any, column: BulkEditColumnOptions): any {
     if (!rowData || !column.dataField) return '';
 
