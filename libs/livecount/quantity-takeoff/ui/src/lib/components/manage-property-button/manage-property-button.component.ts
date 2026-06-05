@@ -1,11 +1,17 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
+import { DxPopupModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { ItemClickEvent } from 'devextreme/ui/drop_down_button';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ManagePropertyContainerComponent } from '../manage-property-container/manage-property-container.component';
 
 @Component({
   selector: 'mep-manage-property-button',
   templateUrl: './manage-property-button.component.html',
   styleUrls: ['./manage-property-button.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [TranslocoModule, DxPopupModule, DxDropDownButtonModule, ManagePropertyContainerComponent],
 })
 export class ManagePropertyButtonComponent {
   @Input() activeColumnsList: PropertyInfo[];
@@ -15,9 +21,16 @@ export class ManagePropertyButtonComponent {
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
 
-  showManagePropertyModal = false;
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
-  constructor() {}
+  readonly isMergePropertiesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeProperties');
+
+  readonly propertyDropdownItems = [
+    { key: 'manage', translationKey: 'quantityTakeoffUi.manageProperty.dropdownOptions.manageProperties' },
+    { key: 'merge', translationKey: 'quantityTakeoffUi.manageProperty.dropdownOptions.mergeProperties' },
+  ];
+
+  showManagePropertyModal = false;
 
   showManagePropertyPopup() {
     this.showManagePropertyModal = true;
@@ -27,9 +40,16 @@ export class ManagePropertyButtonComponent {
     this.showManagePropertyModal = false;
     this.managePropertyPopupClosed.emit();
   }
-  
+
   applyAndClosePropertyPopup(activeList: PropertyInfo[]) {
     this.showManagePropertyModal = false;
     this.columnConfigApplied.emit(activeList);
+  }
+
+  onPropertyDropdownItemClick(event: ItemClickEvent): void {
+    if (event.itemData?.key === 'manage') {
+      this.showManagePropertyPopup();
+    }
+    // 'merge' is no-op — follow-up story will add logic
   }
 }

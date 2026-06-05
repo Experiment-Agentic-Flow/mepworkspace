@@ -60,6 +60,18 @@
     "panelTitle": "Takeoff Specialized Assembly",
     "workBreakdownTitle": "Work Breakdowns"
   },
+  "stageItemDetailStage": {
+    "accessoriesTitle": "Accessories",
+    "wiringTitle": "Wiring",
+    "back": "Back",
+    "count": "Count",
+    "length": "Length",
+    "countPlaceholder": "Enter Count",
+    "lengthPlaceholder": "Enter Length",
+    "runsToFill": "Number of runs to fill",
+    "add": "Add",
+    "addFromLibrary": "Add from Library"
+  },
   "assemblyTotalPricingAndLabor": {
     "title": "Pricing and Labor",
     "totalPrice": "Total Price",

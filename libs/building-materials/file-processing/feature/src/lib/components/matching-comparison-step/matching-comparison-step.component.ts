@@ -8,13 +8,14 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
-import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
+import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import {
   ComparisonProductStatus,
   COMPARISON_PRODUCT_STATUS_LABEL,
@@ -56,14 +57,46 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly router = inject(Router);
   private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
-  private previousSelectedRowIndex: number | null = null;
+  private readonly previousSelectedRowIndex = signal<number | null>(null);
 
   readonly dataGrid = viewChild.required<DxDataGridComponent>('dataGrid');
 
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly pageSize = 20;
-  private readonly statusFilter = [ComparisonProductStatus.Updated, ComparisonProductStatus.New].join(',');
+
+  private readonly DEFAULT_COMPARISON_FILTER = new Set([ComparisonProductStatus.Updated, ComparisonProductStatus.New]);
+  private readonly ALL_COMPARISON_STATUSES = new Set([
+    ComparisonProductStatus.Updated,
+    ComparisonProductStatus.New,
+    ComparisonProductStatus.Unchanged,
+  ]);
+  private readonly _statusFilter = signal<Set<string>>(new Set());
+  readonly statusFilter = this._statusFilter.asReadonly();
+  readonly activeComparisonFilter = computed(() => {
+    const selected = this._statusFilter();
+    return selected.size > 0 ? selected : this.DEFAULT_COMPARISON_FILTER;
+  });
+
+  onFilterToggle(status: string): void {
+    this._statusFilter.set(this.toggled(this._statusFilter(), status));
+  }
+
+  onSelectAllFilters(): void {
+    const current = this._statusFilter();
+    const allActive =
+      current.size === this.ALL_COMPARISON_STATUSES.size &&
+      [...this.ALL_COMPARISON_STATUSES].every((s) => current.has(s));
+    this._statusFilter.set(allActive ? new Set() : new Set(this.ALL_COMPARISON_STATUSES));
+  }
+
+  private toggled<T>(current: Set<T>, status: T): Set<T> {
+    const next = new Set(current);
+    next.has(status) ? next.delete(status) : next.add(status);
+    return next;
+  }
+
+  private readonly filterParam = computed(() => [...this.activeComparisonFilter()].join(','));
 
   private readonly fileId = toSignal(this.route.parent!.paramMap.pipe(map((params) => params.get('fileId') ?? '')), {
     initialValue: '',
@@ -113,10 +146,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     this.currentPageRows().flatMap((row, index) => (row.status === ComparisonProductStatus.Updated ? [index] : []))
   );
 
-  readonly selectedRow = computed(() => {
-    const index = this.selectedRowIndex();
-    return index !== null ? this.currentPageRows()[index] : null;
-  });
+  readonly selectedRow = signal<ComparisonGridRow | null>(null);
   readonly panelChangeRows = computed(() =>
     (this.selectedRow()?.attributes ?? [])
       .filter((a) => a.changed)
@@ -145,7 +175,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
       const take = loadOptions.take ?? this.pageSize;
       const page = Math.floor(offset / take) + 1;
 
-      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter);
+      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.filterParam());
 
       return firstValueFrom(
         race(
@@ -188,16 +218,26 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   constructor() {
     effect(() => {
       const current = this.selectedRowIndex();
-      const indicesToRepaint = [current, this.previousSelectedRowIndex].filter((i) => i !== null);
+      const indicesToRepaint = [current, untracked(this.previousSelectedRowIndex)].filter((i) => i !== null);
       if (indicesToRepaint.length > 0) {
         this.dataGrid().instance.repaintRows(indicesToRepaint);
       }
-      this.previousSelectedRowIndex = current;
+      this.previousSelectedRowIndex.set(current);
     });
 
     effect(() => {
       this.showChangedOnly();
       this.dataGrid()?.instance?.repaint();
+    });
+
+    effect(() => {
+      this.statusFilter();
+      if (untracked(this.isFirstLoadDone)) {
+        this.selectedRowIndex.set(null);
+        this.selectedRow.set(null);
+        this.panelOpen.set(false);
+        this.dataGrid()?.instance?.refresh();
+      }
     });
   }
 
@@ -225,6 +265,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   onRowClick(event: RowClickEvent<ComparisonGridRow>): void {
     if (event.rowType === 'data' && event.data.status === ComparisonProductStatus.Updated) {
       this.selectedRowIndex.set(event.rowIndex);
+      this.selectedRow.set(event.data);
       this.panelOpen.set(true);
     }
   }
@@ -232,6 +273,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   onPanelClose(): void {
     this.panelOpen.set(false);
     this.selectedRowIndex.set(null);
+    this.selectedRow.set(null);
   }
 
   onPanelNavigate(isNext: boolean): void {
@@ -239,12 +281,21 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     const target = this.changedRowIndexes()[this.currentChangedPosition() + offset];
     if (target !== undefined) {
       this.selectedRowIndex.set(target);
+      this.selectedRow.set(this.currentPageRows()[target]);
     }
   }
 
   onRowPrepared(e: RowPreparedEvent<ComparisonGridRow>): void {
     if (e.rowType === 'data') {
       e.rowElement.classList.toggle('row-selected', e.rowIndex === this.selectedRowIndex());
+    }
+  }
+
+  onGridOptionChanged(e: OptionChangedEvent): void {
+    if (e.name === 'paging') {
+      this.selectedRowIndex.set(null);
+      this.selectedRow.set(null);
+      this.panelOpen.set(false);
     }
   }
 

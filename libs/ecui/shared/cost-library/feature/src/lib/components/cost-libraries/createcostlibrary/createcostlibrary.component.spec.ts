@@ -108,12 +108,13 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   describe('ngOnInit', () => {
-    it('should assign systemwbses observables.', () => {
+    it('should filter and sort online system WBS hierarchies when initialized', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-      spyOn(wbsLoadSaveStub, 'getWbsHierarchies').and.returnValue(
+      jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchies').mockReturnValue(
         of([
-          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' },
-          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' }
+          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' },
+          { isOnline: false, wbsTypeClient: WbsTypeClients.system, name: 'offline' },
+          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' }
         ]) as any
       );
 
@@ -122,30 +123,33 @@ describe(CreateCostlibraryComponent.name, () => {
       testFixture.detectChanges();
 
       expect(subject.wbsHierarchies).toBeTruthy();
+      expect(subject.wbsHierarchies.length).toBe(2);
+      expect(subject.wbsHierarchies.every(h => h.isOnline && h.wbsTypeClient === WbsTypeClients.system)).toBe(true);
+      expect(subject.wbsHierarchies[0].name).toBe('name1');
+      expect(subject.wbsHierarchies[1].name).toBe('name2');
     });
 
-    it('should assign costlibraries observables.', () => {
+    it('should assign cost libraries from facade when initialized', () => {
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costLibrariesFacadestub, 'allCostlibraries$').and.returnValue(of([]) as any);
+      const mockLibraries = [{ id: '1', name: 'My Library', isOnline: true }] as any[];
+      jest.spyOn(costLibrariesFacadestub, 'allCostlibraries$', 'get').mockReturnValue(of(mockLibraries) as any);
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      expect(subject.costLibraries).toBeTruthy();
-
-      spyOnProperty(costLibrariesFacadestub, 'loadError$').and.returnValue(of(undefined));
-      testFixture.detectChanges();
-      expect(subject.showSnackbar).toBeTruthy();
+      expect(subject.costLibraries).toEqual(mockLibraries);
+      expect(subject.costLibraries.length).toBe(1);
+      expect(subject.costLibraries[0].name).toBe('My Library');
     });
 
     it('should check loadError$ observables.', () => { // COVERAGE_ONLY
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costLibrariesFacadestub, 'loadError$').and.returnValue(of('error') as any);
+      jest.spyOn(costLibrariesFacadestub, 'loadError$', 'get').mockReturnValue(of('error') as any);
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
-      const spy = spyOn(costLibrariesFacadestub, 'clearCostLibraryError');
+      const spy = jest.spyOn(costLibrariesFacadestub, 'clearCostLibraryError');
       testFixture.detectChanges();
 
       expect(subject.showSnackbar).toBeTruthy();
@@ -209,21 +213,22 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   describe('validateNameBlur', () => {
-    it('should not create cost library w/o name', () => {
+    it('should set required error code when name is empty', () => {
       component.name.value = '';
       component.validateNameBlur();
-      expect(component.name.errorCode).toBeTruthy();
+      expect(component.name.errorCode).toBe('fieldIsRequired');
     });
 
-    it('should not create cost library with less than 3 char length', () => {
+    it('should set min-length error code when name is less than 3 characters', () => {
       component.name.value = 'AB';
       component.validateNameBlur();
-      expect(component.name.errorCode).toBeTruthy();
+      expect(component.name.errorCode).toBe('fieldMustBeMoreChars');
+      expect(component.name.errorArgs).toEqual({ minLength: 3 });
     });
   });
 
   describe('createCostLibrary', () => {
-    it('should create cost library', () => {
+    it('should call createCostLibrary service and navigate to library page when id is returned', () => {
       component.placeholder = 'cost center';
       component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
       component.name.value = 'test';
@@ -233,33 +238,37 @@ describe(CreateCostlibraryComponent.name, () => {
       component.enableOrDisableButtons = true;
 
       costLibraryService = TestBed.inject(CostLibraryService);
-      const newService = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const serviceSpy = jest.spyOn(costLibraryService, 'createCostLibrary').mockReturnValue(
         of({ id: '1', name: 'name', isOnline: true }) as any
       );
       component.createCostLibrary();
       fixture.detectChanges();
-      expect(newService).toHaveBeenCalled();
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['/libraries/costs/1']);
 
       component.costCenters = [];
       component.createCostLibrary();
       expect(component.costCenters).toEqual([]);
-
-      // newService.and.returnValue(throwError('error'));
-      // component.createCostLibrary();
-      // expect(component.showSnackbar).toBeTruthy();
     });
 
-    it('should not create cost library', () => {
+    it('should not navigate to library page when create returns no id', () => {
       component.name.value = 'test';
       component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
 
       costLibraryService = TestBed.inject(CostLibraryService);
-      const spy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const spy = jest.spyOn(costLibraryService, 'createCostLibrary').mockReturnValue(
         of({ id: undefined, name: 'name', isOnline: true }) as any
       );
       component.createCostLibrary();
       fixture.detectChanges();
+
       expect(spy).toHaveBeenCalled();
+      expect(routerSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -352,7 +361,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
   describe('onTabKeySwitchGroup', () => {
     it('should switch cost center toggle when Enter or Space is pressed', () => {
-      const spy = spyOn(component, 'setSwitchOnOrOff');
+      const spy = jest.spyOn(component, 'setSwitchOnOrOff');
       component.onTabKeySwitchGroup({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
 
@@ -371,35 +380,45 @@ describe(CreateCostlibraryComponent.name, () => {
       component.cancel();
 
       const router = TestBed.inject(Router);
-      const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/libraries/costs/create' as any);
-      const spy = spyOn(router, 'navigate');
+      const routeSpy = jest.spyOn(router, 'url', 'get').mockReturnValue('/libraries/costs/create' as any);
+      const spy = jest.spyOn(router, 'navigate');
 
       component.createCostLibraryURL = '/libraries/costs/create';
       component.cancel();
       expect(routeSpy).toHaveBeenCalled();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(['/libraries']);
     });
   });
 
-  describe('general', () => {
-    it('should call cancel when keyboard handlers receive Escape, Enter, or Space', () => {
+  describe('keyboard event handlers', () => {
+    it('should not call cancel when Tab key is pressed on onKeyUp', () => {
+      const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      expect(spy).not.toHaveBeenCalled();
+    });
 
-      const spy = spyOn(component, 'cancel');
+    it('should call cancel when Escape key is pressed on onKeyUp', () => {
+      const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
 
+    it('should not call cancel when Tab key is pressed on onTabKeyEscape', () => {
+      const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
+    });
 
+    it('should call cancel when Enter key is pressed on onTabKeyEscape', () => {
+      const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
 
-      component.cancel();
+    it('should call cancel when Space key is pressed on onTabKeyEscape', () => {
+      const spy = jest.spyOn(component, 'cancel');
       component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 });

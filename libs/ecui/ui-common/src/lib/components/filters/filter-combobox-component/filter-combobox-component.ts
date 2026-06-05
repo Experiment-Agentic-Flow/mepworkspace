@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { FilterItem, FilterSource } from "../filter-conditions/filter-source";
+import { FilterSource } from "../filter-conditions/filter-source";
+import { FilterItem } from "../filter-conditions/filter-item";
 import { TranslocoDirective } from "@jsverse/transloco";
 import { InnerFilterComponent } from "../inner-filter.component/inner-filter.component";
 import { SecondaryButtonComponent } from "../../buttons/secondary-button/secondary-button.component";

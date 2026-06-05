@@ -220,4 +220,14 @@ describe('FileProcessingDashboardComponent', () => {
       expect(statusPollingService.stopAll).toHaveBeenCalled();
     });
   });
+
+  describe('onMetadataChange()', () => {
+    it('should delegate to saveFileMetadata on the facade with fileId and changes', () => {
+      const event = { fileId: 'file-abc', changes: { priority: 'High' } as any };
+
+      component.onMetadataChange(event);
+
+      expect(facade.saveFileMetadata).toHaveBeenCalledWith('file-abc', { priority: 'High' });
+    });
+  });
 });

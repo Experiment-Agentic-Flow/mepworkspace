@@ -9,7 +9,7 @@ import { CreateCostlibraryComponent } from './components/cost-libraries/createco
 import { CostLibrariesComponent } from './components/cost-libraries/libraries/costlibraries.component';
 import { ViewCostLibrariesComponent } from './components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
 import { ItemRowContainerComponent } from './components/items/ItemRowContainer/ItemRowContainerComponent';
-import { ItemsContainerComponent } from './components/items/ItemsContainer/ItemsContainerComponent';
+import { ItemsContainerComponent } from './components/items/ItemsContainer/items-container.component';
 import { CostLibrarySettingsComponent } from './components/cost-libraries/cost-library-settings/cost-library-settings.component';
 import { EditAssembliesContainerComponent } from './components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 import { EditAssembliesHeaderComponent } from './components/assemblies/edit-assemblies-header/edit-assemblies-header.component';

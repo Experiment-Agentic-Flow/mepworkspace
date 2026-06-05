@@ -1,117 +1,118 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
 
 import { DatabaseService } from './databases.service';
 import { DatabaseServiceStub } from './databases.service.stub';
 
 describe('DatabaseService', () => {
-  const configStub = {
-    get laborEquipDatabasesURI() {
-      return '';
-    }
-  } as LaborEquipDatabasesConfig;
+  const BASE_URL = 'http://service/labor-rate-table';
+  let httpTestingController: HttpTestingController;
+  let subject: DatabaseService;
+  let config: LaborEquipDatabasesConfig;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         DatabaseService,
-        { provide: LaborEquipDatabasesConfig, useFactory: () => configStub },
+        {
+          provide: LaborEquipDatabasesConfig,
+          useFactory: () => ({ get laborEquipDatabasesURI() { return ''; } } as LaborEquipDatabasesConfig)
+        },
       ]
     });
+
+    config = TestBed.inject(LaborEquipDatabasesConfig);
+    jest.spyOn(config, 'laborEquipDatabasesURI', 'get').mockReturnValue(BASE_URL);
+    httpTestingController = TestBed.inject(HttpTestingController);
+    subject = TestBed.inject(DatabaseService);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
   });
 
   describe('service creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      const service = TestBed.inject(DatabaseService);
-      expect(service).toBeTruthy();
+      expect(subject).toBeTruthy();
     });
   });
 
   describe('getRateTableDbs', () => {
-    it('should make a request to get all databases', () => {
-      const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
+    it('should return all databases when the GET request succeeds', () => {
+      const mockDbs: LabEqDbDto[] = [
+        { id: 'db1', name: 'Labor Db 1' } as LabEqDbDto,
+        { id: 'db2', name: 'Labor Db 2' } as LabEqDbDto,
+      ];
+      let result: LabEqDbDto[] | undefined;
 
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DatabaseService = TestBed.inject(DatabaseService);
+      subject.getRateTableDbs().subscribe((dbs) => { result = dbs; });
 
-      subject.getRateTableDbs().subscribe((dbs) => { });
-
-      const req = httpTestingController.expectOne('http://service/labor-rate-table/db');
+      const req = httpTestingController.expectOne(`${BASE_URL}/db`);
       expect(req.request.method).toEqual('GET');
+      req.flush(mockDbs);
 
-      req.flush({ data: [] });
+      expect(result).toEqual(mockDbs);
     });
   });
 
   describe('createRateTableDb', () => {
-    it('should make a request to the database endpoint with the given db information', () => {
-      const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DatabaseService = TestBed.inject(DatabaseService);
-
+    it('should post the db data and return the created database when called with valid db information', () => {
       const db = new LabEqDbDto();
-      db.id = "test-id";
-      db.name = "test-db-name";
+      db.id = 'test-id';
+      db.name = 'test-db-name';
 
-      subject.createRateTableDb(db).subscribe((db) => {
-        expect(db).toEqual(<any>[{ id: "test-id", name: "test-db-name" }]);
-      });
+      const mockResponse = [{ id: 'test-id', name: 'test-db-name' }];
+      let result: unknown;
 
-      const req = httpTestingController.expectOne('http://service/labor-rate-table/db');
+      subject.createRateTableDb(db).subscribe((res) => { result = res; });
+
+      const req = httpTestingController.expectOne(`${BASE_URL}/db`);
       expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(db);
+      req.flush(mockResponse);
 
-      req.flush([{ id: "test-id", name: "test-db-name" }]);
-
+      expect(result).toEqual(mockResponse);
     });
   });
 
   describe('updateRateTableDb', () => {
-    it('should make a update request to the database endpoint with the given db information', () => {
-      const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DatabaseService = TestBed.inject(DatabaseService);
-
+    it('should put the db data and return the updated database when called with valid db information', () => {
       const db = new LabEqDbDto();
-      db.id = "test-id";
-      db.name = "test-db-name";
+      db.id = 'test-id';
+      db.name = 'test-db-name';
 
-      subject.updateRateTableDb(db).subscribe((db) => { });
+      const mockResponse = [{ id: 'test-id', name: 'test-db-name' }];
+      let result: unknown;
 
-      const req = httpTestingController.expectOne('http://service/labor-rate-table/db');
+      subject.updateRateTableDb(db).subscribe((res) => { result = res; });
+
+      const req = httpTestingController.expectOne(`${BASE_URL}/db`);
       expect(req.request.method).toEqual('PUT');
-      req.flush([{ id: "test-id", name: "test-db-name" }]);
+      expect(req.request.body).toEqual(db);
+      req.flush(mockResponse);
+
+      expect(result).toEqual(mockResponse);
     });
   });
 
   describe('deleteRateTableDb', () => {
-    it('should make a delete request to the database endpoint with the given db information', () => {
-      const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
+    it('should send a DELETE request to the db endpoint and return the response when called with a db id', () => {
+      const dbId = 'test-id';
+      let result: boolean | undefined;
 
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DatabaseService = TestBed.inject(DatabaseService);
+      subject.deleteRateTableDb(dbId).subscribe((response) => { result = response; });
 
-      const db = new LabEqDbDto();
-      db.id = "test-id";
-      db.name = "test-db-name";
-
-      subject.deleteRateTableDb(db.id).subscribe((response) => {
-        expect(response).toBeTruthy();
-      });
-
-      const req = httpTestingController.expectOne('http://service/labor-rate-table/db/test-id');
+      const req = httpTestingController.expectOne(`${BASE_URL}/db/${dbId}`);
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.url).toEqual("http://service/labor-rate-table/db/test-id")
+      expect(req.request.url).toEqual(`${BASE_URL}/db/${dbId}`);
+      req.flush(true);
 
-      req.flush([]);
+      expect(result).toBe(true);
     });
   });
 

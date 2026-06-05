@@ -29,16 +29,22 @@ describe('CompanySetupService', () => {
     const mockResponse = 'In progress';
     const expectedUrl = `${environment.costLibraryURI}/companysetup`;
 
-    it('should make a POST request to the correct endpoint', () => {
-      service.importCostLibraryCompanyDataAndCheckStatus().subscribe();
+    it('should POST to the cost library companysetup endpoint and return the status response when called', () => {
+      let emittedValue: string | undefined;
+
+      service.importCostLibraryCompanyDataAndCheckStatus().subscribe(value => {
+        emittedValue = value;
+      });
 
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({});
       req.flush(mockResponse);
+
+      expect(emittedValue).toBe(mockResponse);
     });
 
-    it('should handle HTTP errors', () => {
+    it('should propagate the HTTP error when the cost library companysetup endpoint returns a server error', (done: DoneFn) => {
       const errorMessage = 'Error importing company data';
       const errorStatus = 500;
 
@@ -48,6 +54,7 @@ describe('CompanySetupService', () => {
           expect(error.status).toBe(errorStatus);
           expect(error.statusText).toBe('Server Error');
           expect(error.error).toBe(errorMessage);
+          done();
         }
       });
 
@@ -63,16 +70,22 @@ describe('CompanySetupService', () => {
     const mockResponse = 'In progress';
     const expectedUrl = `${environment.unitURI}/companysetup`;
 
-    it('should make a POST request to the correct endpoint', () => {
-      service.importUnitsCompanyDataAndCheckStatus().subscribe();
+    it('should POST to the units companysetup endpoint and return the status response when called', () => {
+      let emittedValue: string | undefined;
+
+      service.importUnitsCompanyDataAndCheckStatus().subscribe(value => {
+        emittedValue = value;
+      });
 
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({});
       req.flush(mockResponse);
+
+      expect(emittedValue).toBe(mockResponse);
     });
 
-    it('should handle HTTP errors', () => {
+    it('should propagate the HTTP error when the units companysetup endpoint returns a server error', (done: DoneFn) => {
       const errorMessage = 'Error importing company data';
       const errorStatus = 500;
 
@@ -82,6 +95,7 @@ describe('CompanySetupService', () => {
           expect(error.status).toBe(errorStatus);
           expect(error.statusText).toBe('Server Error');
           expect(error.error).toBe(errorMessage);
+          done();
         }
       });
 

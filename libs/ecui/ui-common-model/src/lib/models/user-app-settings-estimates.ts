@@ -1,9 +1,5 @@
-import { UserAppSettingsSearch } from "./user-app-settings-search";
+import { UserAppSettingsEstimatesList } from "./user-app-settings-estimates-list.interface";
 
 export interface UserAppSettingsEstimates {
   estimatesList: UserAppSettingsEstimatesList;
-}
-
-export interface UserAppSettingsEstimatesList {
-  search: UserAppSettingsSearch;
 }

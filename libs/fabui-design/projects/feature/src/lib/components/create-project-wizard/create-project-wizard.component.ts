@@ -19,7 +19,6 @@ import {
 import {
   DataAccessFacade,
   Project,
-  ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
@@ -113,8 +112,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     country: '',
     description: '',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.Medium,
-    materialType: 'mixed' as const,
     teamSize: 1,
     budget: 0,
     spent: 0,
@@ -214,7 +211,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Expose enums to template
   ProjectStatus = ProjectStatus;
-  ProjectPriority = ProjectPriority;
 
   // Computed signal for project number
   projectNumber = computed(() => {
@@ -1085,8 +1081,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
         ? new Date(formData.estimatedCompletion).toISOString()
         : undefined,
       status: formData.status,
-      priority: formData.priority,
-      materialType: formData.materialType,
       trimbleConnectMode: formData.trimbleConnectMode,
       trimbleConnect: formData.trimbleConnect,
       autoSyncAccess: formData.autoSyncAccess,

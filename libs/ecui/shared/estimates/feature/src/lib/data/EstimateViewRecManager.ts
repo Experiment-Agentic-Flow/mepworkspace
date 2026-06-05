@@ -1,14 +1,12 @@
 import { Subject, Subscription } from 'rxjs';
-import { Estimate } from './Estimate';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
-import { EstimatingEntity } from './TwineRec';
-import { CostItem } from './CostItem';
+import { Estimate } from './estimate';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './estimate-item';
+import { EstimatingEntity } from './estimating-entity';
+import { CostItem } from './cost-item';
 import { TotalsPageEngine } from './TotalsPageEngine';
-import {
-  EstimateComponent,
-  EstimateDataAccess,
-  ManageTotalsPageItemComponent,
-} from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateComponent } from '../components/estimate/estimate.component';
+import { EstimateDataAccess } from '../services/estimate-data-access';
+import { ManageTotalsPageItemComponent } from '../components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   TrackableChangeUpdate,
@@ -29,7 +27,7 @@ import { DataType, ValueToText,
 } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath, FormatValue } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
-import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from './totals-page-row-item';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';

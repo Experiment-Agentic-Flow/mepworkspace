@@ -9,7 +9,7 @@ import {
   OnInit,
   viewChild,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -22,6 +22,8 @@ import {
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
   FILE_JOB_STEP_STATUS_ICON,
+  ComparisonProductStatus,
+  MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { filter, switchMap } from 'rxjs';
@@ -34,7 +36,7 @@ import { FileProcessingStepLoadingService } from '../../services/file-processing
 
 @Component({
   selector: 'mep-file-processing-step-header',
-  imports: [DatePipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
+  imports: [DatePipe, DecimalPipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -44,7 +46,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
-  private readonly registry = inject(StepStrategyRegistryService);
+  readonly registry = inject(StepStrategyRegistryService);
   readonly toastService = inject(FileProcessingToastService);
   private readonly navigationService = inject(FileProcessingNavigationService);
   readonly stepLoadingService = inject(FileProcessingStepLoadingService);
@@ -76,6 +78,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   );
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
+  readonly ComparisonProductStatus = ComparisonProductStatus;
+  readonly MappingStepStatus = MappingStepStatus;
   readonly currentStepStatus = computed(() => {
     const file = this.file();
     const currentStep = this.currentStep();
@@ -102,15 +106,23 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       (this.currentStep() === ProcessingStep.Mapping && !this.hasMappingChanged())
   );
 
-  readonly currentStepStatusClass = computed(() => {
-    const status = this.currentStepStatus();
-    return status ? status.toLowerCase() : '';
-  });
   readonly showSaveDraft = computed(() => {
     const step = this.currentStep();
     // TODO: also hide during Ingestion step when it's ready
     return step !== ProcessingStep.RawDataTransformation;
   });
+
+  readonly isNewFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.New) ?? false);
+  readonly isUpdatedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Updated) ?? false);
+  readonly isUnchangedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Unchanged) ?? false);
+  readonly isTotalFilterActive = computed(() => {
+    const f = this.registry.currentStrategy()?.statusFilter?.();
+    return !!f && f.has(ComparisonProductStatus.New) && f.has(ComparisonProductStatus.Updated) && f.has(ComparisonProductStatus.Unchanged);
+  });
+
+  readonly isMappedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Mapped) ?? false);
+  readonly isUnmappedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Unmapped) ?? false);
+  readonly isIgnoredFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Ignored) ?? false);
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -224,6 +236,18 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.currentStep.set(step);
     this.navigationService.setSkipGuard();
     this.router.navigate([step], { relativeTo: this.route });
+  }
+
+  onStatusFilterClick(status: ComparisonProductStatus): void {
+    this.registry.currentStrategy()?.onFilterToggle?.(status);
+  }
+
+  onTotalFilterClick(): void {
+    this.registry.currentStrategy()?.onSelectAllFilters?.();
+  }
+
+  onMappingFilterClick(status: MappingStepStatus): void {
+    this.registry.currentStrategy()?.onFilterToggle?.(status);
   }
 
   private refreshFile(): void {

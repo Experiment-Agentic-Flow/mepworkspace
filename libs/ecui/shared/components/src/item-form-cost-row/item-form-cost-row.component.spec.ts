@@ -1,7 +1,5 @@
 import { EventEmitter, SimpleChange, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-// Use this instead of HttpClientModule, or you may get Uncaught [object Object]
-// See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 // Router needs it
@@ -24,7 +22,8 @@ import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FormatParse, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
+import { DataEntryLogic } from '../data-entry/data-entry-logic';
+import { DataEntryInfo } from '../data-entry/data-entry-info';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { LaborEquipDatabasesConfig, LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -60,10 +59,8 @@ describe(ItemFormCostRowComponent.name, () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
-    spyOn(localStorage, 'setItem')
-      .and.callFake(mockLocalStorage.setItem);
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(mockLocalStorage.getItem);
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent],
@@ -160,7 +157,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     const elem = document.createElement('div');
     elem.className = "show";
-    spyOn(document, 'getElementById').and.returnValue(elem);
+    jest.spyOn(document, 'getElementById').mockReturnValue(elem);
   });
   describe('component creation', () => {
 
@@ -208,12 +205,13 @@ describe(ItemFormCostRowComponent.name, () => {
   describe('initFromInputs', () => {
 
 
-    it('should handle no costcenter in label', () => {
+    it('should exclude cost center from label when costCenter is undefined', () => {
       component.costItem.costCenter = undefined;
       component.costItem.unit = undefined;
       component.initFromInputs();
       const foundCC = component.label.indexOf(costCenterName) >= 0;
       expect(foundCC).toBeFalsy();
+      expect(component.label).toContain(component.costType.name);
 
       component.costItem = undefined;
       component.initFromInputs();
@@ -271,7 +269,7 @@ describe(ItemFormCostRowComponent.name, () => {
       component.itemRow = new ItemRow(item, collections, []);
 
       const snackbarService = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackbarService, 'show');
+      const spy = jest.spyOn(snackbarService, 'show');
 
       component.initFromInputs();
 
@@ -337,7 +335,7 @@ describe(ItemFormCostRowComponent.name, () => {
       component.itemRow = new ItemRow(item, collections, []);
 
       const snackbarService = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackbarService, 'show');
+      const spy = jest.spyOn(snackbarService, 'show');
 
       component.initFromInputs();
 
@@ -355,7 +353,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
 
 
-    it('should handle no costType and set up prod units', () => {
+    it('should handle null conversionFlags when calling initFromInputs', () => {
       component.costItem.costType.conversionFlags = null;
       fixture.detectChanges();
       component.initFromInputs();
@@ -408,7 +406,7 @@ describe(ItemFormCostRowComponent.name, () => {
   describe('ngOnChanges', () => {
 
 
-    it('Should init from updated', () => {
+    it('should update dataEntryLogics when updated$ emits a matching costItem', () => {
       const costItem = new CostItem();
       costItem.code = '1';
       component.costItem = costItem;
@@ -422,6 +420,7 @@ describe(ItemFormCostRowComponent.name, () => {
       component.updated$ = of(updatedItem);
       component.itemRow.costItemUpdated$ = of(updatedItem);
       component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+      expect(component.dataEntryLogics.length).toBeGreaterThan(0);
 
       updatedItem.fieldName = 'conversion';
       component.updated$ = of(updatedItem);
@@ -486,20 +485,23 @@ describe(ItemFormCostRowComponent.name, () => {
   describe('getProdUnitId', () => {
 
 
-    it("should return inverted prod unit id when conversionByUnitIsInverted is true",()=>{
+    it("should return inverted prod unit id when conversionByUnitIsInverted is true and regular id when false",()=>{
       component.itemRow.errorIds = [];
       component.dataEntryLogics[0].textInputLogic = new TextInputLogic();
-      component.dataEntryLogics[0].textInputLogic.errorCode === 'fieldMustBeNumeric';
+      component.dataEntryLogics[0].textInputLogic.errorCode = 'fieldMustBeNumeric';
 
       component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
+      expect(component.dataEntryLogics[0].textInputLogic.errorCode).toBeFalsy();
 
       component.fieldChanged = undefined;
-      component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','','',''), null);
+      component.itemServiceUpdateSuccess('', 1, new TrackableChangeUpdate('', '', '', ''), null);
 
       const costItem = new CostItem();
       costItem.conversionByUnitIsInverted = true;
       expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[1].id);
 
+      costItem.conversionByUnitIsInverted = false;
+      expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[0].id);
     });
   });
 
@@ -510,14 +512,18 @@ describe(ItemFormCostRowComponent.name, () => {
       component.setUpProdUnits(undefined);
       component.setupJobCostCategory(undefined);
       expect(component.prodUnits.length).toBe(2);
+      expect(component.prodUnits[0].id).toBeTruthy();
+      expect(component.prodUnits[1].id).toBeTruthy();
 
       const data = new DataEntryLogic('1','new',new DataEntryInfo(DataEntryMode.ComboBox,'',DataType.String, ''),undefined);
       component.setupJobCostCategory(data);
       expect(data.comboBoxSelectedId).toBeUndefined();
+      expect(data.comboBoxSource).toBe(component.jobCostCategoryWbsItems);
 
       component.costItem.jobCostCategory = undefined;
       component.setupJobCostCategory(data);
       expect(data.comboBoxSelectedId).toEqual('');
+      expect(data.comboBoxSource).toBe(component.jobCostCategoryWbsItems);
     });
   });
 
@@ -632,7 +638,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
       const databaseLogic = {
         dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
-        setUpLabEqDatabases: jasmine.createSpy('setUpLabEqDatabases'),
+        setUpLabEqDatabases: jest.fn(),
       } as unknown as DataEntryLogic;
 
       component.setUpLabEqRateTableAutoCompletes(databaseLogic);
@@ -662,10 +668,10 @@ describe(ItemFormCostRowComponent.name, () => {
       collections.labEqCrews = [laborCrew, otherCrew];
       collections.labEqLaborRateTables = [laborRateTable, otherRateTable];
 
-      const setUpLabEqDatabasesSpy = jasmine.createSpy('setUpLabEqDatabases');
-      const setUpCrewsSpy = jasmine.createSpy('setUpCrews');
-      const setUpLabEqRateTablesSpy = jasmine.createSpy('setUpLabEqRateTables');
-      const setUpLabEqRateTableColumnsSpy = jasmine.createSpy('setUpLabEqRateTableColumns');
+      const setUpLabEqDatabasesSpy = jest.fn();
+      const setUpCrewsSpy = jest.fn();
+      const setUpLabEqRateTablesSpy = jest.fn();
+      const setUpLabEqRateTableColumnsSpy = jest.fn();
 
       const databaseLogic = {
         dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
@@ -690,10 +696,10 @@ describe(ItemFormCostRowComponent.name, () => {
 
       expect(setUpLabEqDatabasesSpy).toHaveBeenCalledWith([laborDatabase]);
 
-      const crewArgs = setUpCrewsSpy.calls.mostRecent().args[0];
+      const crewArgs = setUpCrewsSpy.mock.calls[setUpCrewsSpy.mock.calls.length - 1][0];
       expect(crewArgs.length).toBe(2);
-      expect(crewArgs[0] instanceof LabEqCrewDto).toBeTrue();
-      expect(crewArgs[1]).toEqual(jasmine.objectContaining({ id: 'crew-1' }));
+      expect(crewArgs[0] instanceof LabEqCrewDto).toBe(true);
+      expect(crewArgs[1]).toEqual(expect.objectContaining({ id: 'crew-1' }));
 
       expect(setUpLabEqRateTablesSpy).toHaveBeenCalledWith([laborRateTable]);
       expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
@@ -860,11 +866,11 @@ describe(ItemFormCostRowComponent.name, () => {
       component.costItem = estimateCostItem as any;
       component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
 
-      const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
-      const emitSpy = spyOn(component.fieldChanged, 'emit');
-      spyOn(FieldUtils, 'getFieldValue').and.returnValue('old-value');
-      spyOn(FieldUtils, 'setFieldValue').and.stub();
-      spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+      const setupSpy = jest.spyOn(component, 'setUpLabEqRateTableAutoCompletes').mockImplementation(() => {});
+      const emitSpy = jest.spyOn(component.fieldChanged, 'emit');
+      jest.spyOn(FieldUtils, 'getFieldValue').mockReturnValue('old-value');
+      jest.spyOn(FieldUtils, 'setFieldValue').mockImplementation(() => {});
+      jest.spyOn(EstimateItem, 'recalcOnFieldChange').mockReturnValue({ toValues: {} } as TrackableChangeUpdate);
 
       const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
       (component as any).valueChanged('test-id', fieldName, DataType.String, 'new-value');
@@ -877,15 +883,26 @@ describe(ItemFormCostRowComponent.name, () => {
 
     it('should not refresh LabEq autocompletes when feature flag is disabled', () => {
       component.featureEnableRateTables = false;
-      const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
-      spyOn(FieldUtils, 'getFieldValue').and.returnValue('current');
-      spyOn(FieldUtils, 'setFieldValue').and.stub();
-      spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      const estimateItem = estimate.estimateItems.getAll()[0];
+      const estimateCostItem = estimateItem.costItemsByCode[Object.keys(estimateItem.costItemsByCode)[0]];
+
+      component.item = estimateItem as any;
+      component.costItem = estimateCostItem as any;
+      component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
+
+      const setupSpy = jest.spyOn(component, 'setUpLabEqRateTableAutoCompletes').mockImplementation(() => {});
+      const emitSpy = jest.spyOn(component.fieldChanged, 'emit');
+      jest.spyOn(FieldUtils, 'getFieldValue').mockReturnValue('current');
+      jest.spyOn(FieldUtils, 'setFieldValue').mockImplementation(() => {});
+      jest.spyOn(EstimateItem, 'recalcOnFieldChange').mockReturnValue({ toValues: {} } as TrackableChangeUpdate);
 
       const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
       (component as any).valueChanged('test-id', fieldName, DataType.String, 'updated');
 
       expect(setupSpy).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 

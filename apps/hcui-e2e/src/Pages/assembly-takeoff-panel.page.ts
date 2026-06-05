@@ -4,6 +4,7 @@
 
 import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
 
 /**
  * Page Object Model for the **Assembly Takeoff** side panel
@@ -68,6 +69,28 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    */
   readonly countInput: Locator;
 
+  /**
+   * Description input (assembly category only — `mep-item-description`
+   * with `[isEditable]="true"` and `[isMultiLine]="true"`, which renders
+   * as `<textarea data-test-input="itemDescription">` inside
+   * `#itemDescriptionTextArea`).
+   *
+   * Why scope to the panel container
+   *   The same `[data-test-input="itemDescription"]` attribute is reused
+   *   for the single-line and read-only variants elsewhere in the app;
+   *   anchoring to `#assemblyTakeoffPanel` keeps the locator unambiguous
+   *   even when a sibling description input exists in the background
+   *   (e.g. the Estimate Items grid editor).
+   *
+   * Designation caveat
+   *   For `assemblyCategory === 'Designation'` the template renders the
+   *   `mep-item-description` with `[isEditable]="false"` (a read-only
+   *   `<div>`, no `<textarea>`). Calling `fillDescription` on a
+   *   Designation will fail the input visibility wait — that's by
+   *   design; Designations don't expose an editable description.
+   */
+  readonly descriptionInput: Locator;
+
   /** Primary "Commit" action — submits the assembly takeoff. */
   readonly commitButton: Locator;
 
@@ -75,38 +98,28 @@ export class AssemblyTakeoffPanelPage extends BasePage {
     super(page);
     this.panel = page.locator("#assemblyTakeoffPanel");
 
-    // TODO(HON-XXXXX): Replace `.dx-texteditor-input-container input`
-    // with a stable `data-test-*` attribute on the inner `<input>` via
-    // the DevExtreme `[inputAttr]` binding in
-    // `libs/hcui/takeoff/core/feature/src/lib/components/`
-    // `takeoff-measure/takeoff-measure.component.html`. Once the app
-    // template binding lands the locator collapses to
-    // `this.panel.locator('[data-test-input="length"] input[data-test-field]')`
-    // (same shape for count). Same TODO is duplicated in
-    // `create-takeoff-item-panel.page.ts` and `takeoff-panel.page.ts`
-    // so a single follow-up can sweep all three POMs together.
-    //
-    // Why we cannot drop the inner `.locator(...)` today: the outer
-    // `[data-test-input]` attribute is on the `<dx-number-box>` wrapper
-    // element, not the actual `<input>`. Playwright's typing actions
-    // (`pressSequentially`, `press`) target the real `<input>` — without
-    // the inner navigation the locator resolves to a non-fillable
-    // wrapper and the test fails with "Element is not an <input>".
-    //
-    // Until the follow-up lands the inner chain is the only stable
-    // path. The outer `[data-test-input]` anchor is under test-author
-    // control, but the inner `.dx-texteditor-input-container` is
-    // DevExtreme-internal CSS and will break silently on a DevExtreme
-    // major upgrade.
-    //
-    // Verified against DevExtreme 25.2.6 (see workspace package.json) —
-    // re-check this selector chain after any DevExtreme major bump.
+    // Outer `[data-test-input]` lives on the `<dx-number-box>` wrapper,
+    // not the inner `<input>`; chain the shared
+    // `DX_NUMBER_BOX_INPUT_SELECTOR` constant so typing actions hit the
+    // real input. See the constant's JSDoc for the upgrade path
+    // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
+    // and the centralised DevExtreme-version stamp.
     this.lengthInput = this.panel
       .locator('[data-test-input="length"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
     this.countInput = this.panel
       .locator('[data-test-input="count"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+
+    // The multi-line textarea variant of `mep-item-description`. We
+    // anchor on the wrapping panel + `data-test-input` because the
+    // `#itemDescriptionTextArea` id, while unique within the component,
+    // is a leaky abstraction (could change with the description
+    // component's internal refactor). The `data-test-input` attribute
+    // is the documented test-hook contract.
+    this.descriptionInput = this.panel.locator(
+      '[data-test-input="itemDescription"]'
+    );
 
     // The Commit button is `#submitButton` inside the panel. The same id
     // appears on every takeoff side panel in the app — scoping to
@@ -147,9 +160,35 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   this `expectVisible` probe is NOT generic to those surfaces.
    *   This POM is intentionally scoped to assemblies; the custom-item
    *   panels use `CreateTakeoffItemPanelPage` instead.
+   *
+   * Why we ALSO wait for the panel-level `mepSpinner` overlay to retract
+   *   The panel template renders its chrome (length / count inputs,
+   *   Commit button) synchronously the moment `assemblySelectedForTakeoff`
+   *   fires, but the assembly's content details (pricing, labour,
+   *   component list) load asynchronously via
+   *   `getContentDetails(itemId)`. While that round-trip is in flight,
+   *   the panel overlays a `mepSpinner` (`[data-test="mep-spinner-`
+   *   `background"]`) that BLOCKS pointer events on the inputs even
+   *   though they are technically visible. Without waiting for this
+   *   overlay to retract, a fast caller (e.g. HON-38420's drilldown
+   *   path that hits the panel earlier in the assembly's load
+   *   lifecycle than HON-38340's free-text-search path) will see
+   *   `fillLength` time out with "intercepts pointer events" against
+   *   the overlay.
+   *
+   *   The overlay is scoped inside `this.panel` so the wait does not
+   *   see the assemblies tab's `#searchSpinner` overlay (a separate
+   *   `mepSpinner` instance) — that one was already required to be
+   *   hidden by `selectFirstResult` upstream, but the panel's own
+   *   overlay reflects a DIFFERENT load (content details, not the
+   *   filter search).
    */
   async expectVisible(): Promise<void> {
     await this.lengthInput.waitFor({ state: "visible" });
+    await this.panel
+      .locator('[data-test="mep-spinner-background"]')
+      .first()
+      .waitFor({ state: "hidden", timeout: 30_000 });
   }
 
   /**
@@ -189,6 +228,84 @@ export class AssemblyTakeoffPanelPage extends BasePage {
   /** Type a numeric count value into the count input. */
   async fillCount(value: string): Promise<void> {
     await this.fillDxNumberBox(this.countInput, value);
+  }
+
+  /**
+   * Is the length input currently editable?
+   *
+   * Why a separate helper rather than callers using
+   * `lengthInput.isEnabled()`
+   *   Playwright's `isEnabled()` walks up the DOM looking for the
+   *   `disabled` attribute / `aria-disabled="true"`. DevExtreme's
+   *   `dx-number-box` propagates the form-control disabled state by
+   *   adding `disabled` to the inner `<input>` (verified in
+   *   `takeoff-measure.component.ts:86-97` → form-control
+   *   `.disable()` flips through to the DX wrapper which forwards
+   *   to the input). So `this.lengthInput.isEnabled()` IS the right
+   *   check; this wrapper is here to give the spec a domain-named
+   *   call site (`isLengthEnabled()` reads as intent; the raw
+   *   Playwright call would force the reader to remember the
+   *   length input alias points to the inner `<input>`).
+   *
+   * Why callers should branch on this rather than only on the grid's
+   * "Takeoff Type" column
+   *   The grid column and the panel's enabled state are BOTH derived
+   *   from the assembly's `assemblyType` field, but the panel is the
+   *   ultimate source of truth — additionally, a measure-linked
+   *   takeoff can disable BOTH inputs via `isMeasureDisabled()`
+   *   independent of `assemblyType` (`takeoff-measure.component.ts:`
+   *   `125-147`). Reading directly from the panel covers that
+   *   edge case automatically.
+   *
+   *   For tests that want to log / document the takeoff type they
+   *   discovered, `AssembliesTabPage.getFirstResultTakeoffType()`
+   *   exposes the grid column value alongside this panel-level
+   *   check.
+   */
+  async isLengthEnabled(): Promise<boolean> {
+    return this.lengthInput.isEnabled();
+  }
+
+  /**
+   * Is the count input currently editable?
+   *
+   * Same rationale as {@link isLengthEnabled} — DevExtreme propagates
+   * the form-control disabled state to the inner `<input>`, so
+   * Playwright's `isEnabled()` returns the right answer; this
+   * wrapper exists to give callers a domain-named helper.
+   */
+  async isCountEnabled(): Promise<boolean> {
+    return this.countInput.isEnabled();
+  }
+
+  /**
+   * Replace the description with `value`.
+   *
+   * Why this matters for the Estimate Assemblies tab
+   *   The `<mep-estimate-assemblies-grid>` filter (`catalog === EstimateAssembly`)
+   *   only surfaces assemblies that have diverged from the underlying library
+   *   template — `updateAssemblyTakeoff` flips `catalog` to
+   *   `Catalog.EstimateAssembly` when (and only when) the user makes a
+   *   "material" edit such as the description. Editing JUST the count keeps
+   *   the assembly on its original library catalog and the row never appears
+   *   in the Estimate Assemblies tab, so any test that drives the re-takeoff
+   *   path MUST also edit the description.
+   *
+   * Why we use the native textarea fill semantics here (not `pressSequentially`)
+   *   The description field is a plain `<textarea>` (not a `dx-number-box`),
+   *   so its model binding fires on the synchronous `input` event. A single
+   *   `fill()` is both faster and more deterministic than per-key typing.
+   *   The leading focus / Control+A selects any pre-populated value (assembly
+   *   templates seed the description) so the new value REPLACES rather than
+   *   appends.
+   */
+  async fillDescription(value: string): Promise<void> {
+    await this.descriptionInput.click();
+    await this.descriptionInput.press("Control+a");
+    await this.descriptionInput.fill(value);
+    // Blur so the form control commits the value before commit-button
+    // click triggers form validation.
+    await this.descriptionInput.press("Tab");
   }
 
   /**
