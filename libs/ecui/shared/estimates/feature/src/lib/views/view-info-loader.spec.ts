@@ -62,7 +62,7 @@ describe('ViewInfoLoader', () => {
   describe('userAppDataLoaded', () => {
     it('should set defaultViewId to Takeoff and save settings when defaultViewId is missing', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      spyOn(userAppSettingManager, 'setSettingByKeys');
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
 
       const data = {} as UserAppSettingsViews;
       subject.userAppDataLoaded(data);
@@ -74,7 +74,7 @@ describe('ViewInfoLoader', () => {
 
     it('should use default settings and save when views data is null', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      spyOn(userAppSettingManager, 'setSettingByKeys');
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
 
       subject.userAppDataLoaded(null);
 
@@ -84,7 +84,7 @@ describe('ViewInfoLoader', () => {
 
     it('should filter out non-user views and duplicate user views when loading userViews', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      spyOn(userAppSettingManager, 'setSettingByKeys');
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
 
       const data: UserAppSettingsViews = {
         defaultViewId: ViewInfoKeys.Takeoff,
@@ -120,10 +120,10 @@ describe('ViewInfoLoader', () => {
     it('should return pinned views when the setting exists', () => {
       let result: {id: string, name: string, type: string}[] = [{id: '1', name: 'name', type: 'type'}];
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(result));
+      jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(result));
 
       subject.getPinnedViews().subscribe((views) => {
-        expect(Array.isArray(views)).toBeTrue();
+        expect(Array.isArray(views)).toBe(true);
         expect(views.length).toBe(1);
         expect(views[0].id).toBe('1');
         expect(views[0].name).toBe('name');
@@ -134,11 +134,11 @@ describe('ViewInfoLoader', () => {
     it('should return an empty array when pinned views are undefined', () => {
       let result: {id: string, name: string, type: string}[]; // undefined
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      spyOn(userAppSettingManager, 'getSettingByKeys').and.returnValue(of(result));
+      jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of(result));
 
       subject.getPinnedViews().subscribe((views) => {
         // expect the undefined to be returned as an empty array
-        expect(Array.isArray(views)).toBeTrue();
+        expect(Array.isArray(views)).toBe(true);
         expect(views.length).toBe(0);
       });
     });
@@ -174,7 +174,7 @@ describe('ViewInfoLoader', () => {
   describe('general', () => {
     it('should manage user views through CRUD operations', () => {
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-      spyOn(userAppSettingManager, 'setSettingByKeys');
+      jest.spyOn(userAppSettingManager, 'setSettingByKeys');
 
       const views = subject.getViewInfoList(undefined);
       expect(views).toBeDefined();
@@ -211,7 +211,7 @@ describe('ViewInfoLoader', () => {
       tv.type = ViewInfoType.Project;
 
       const stub = TestBed.inject(ProjectViewService);
-      spyOn(stub, 'add').and.callThrough();
+      jest.spyOn(stub, 'add');
 
       subject.addViewInfo(tv);
       expect(subject.getById(tv.id, tv.type)).toBeDefined();
@@ -221,12 +221,12 @@ describe('ViewInfoLoader', () => {
       subject.addViewInfo(tv);
       expect(stub.add).toHaveBeenCalledTimes(1);
 
-      spyOn(stub, 'update').and.callThrough();
+      jest.spyOn(stub, 'update');
       tv.name = "PV1";
       subject.updateViewInfo(tv);
       expect(stub.update).toHaveBeenCalledTimes(1);
 
-      spyOn(stub, 'delete').and.callThrough();
+      jest.spyOn(stub, 'delete');
       subject.deleteViewInfo(tv);
       expect(subject.getById(tv.id, tv.type)).toBeUndefined();
       expect(stub.delete).toHaveBeenCalledTimes(1);
@@ -248,7 +248,7 @@ describe('ViewInfoLoader', () => {
       tv.name = 'Error View';
       tv.type = ViewInfoType.Project;
 
-      spyOn(stub, 'add').and.returnValue(throwError('error') as any);
+      jest.spyOn(stub, 'add').mockReturnValue(throwError('error') as any);
       expect(() => subject.addViewInfo(tv)).not.toThrow();
 
       // Add via the real stub, then test update error
@@ -257,10 +257,10 @@ describe('ViewInfoLoader', () => {
       existingTv.type = ViewInfoType.Project;
       subject.addViewInfo(existingTv);
 
-      spyOn(stub, 'update').and.returnValue(throwError('error') as any);
+      jest.spyOn(stub, 'update').mockReturnValue(throwError('error') as any);
       expect(() => subject.updateViewInfo(existingTv)).not.toThrow();
 
-      spyOn(stub, 'delete').and.returnValue(throwError('error') as any);
+      jest.spyOn(stub, 'delete').mockReturnValue(throwError('error') as any);
       subject.deleteViewInfo(existingTv);
       expect(() => subject.deleteViewInfo(existingTv)).not.toThrow();
     });

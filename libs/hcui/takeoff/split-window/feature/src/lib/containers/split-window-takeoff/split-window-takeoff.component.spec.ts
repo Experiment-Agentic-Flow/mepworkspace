@@ -13,6 +13,7 @@ import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/cor
 import { SplitWindowDrawingFacade, SplitWindowTakeoffFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import {
@@ -23,7 +24,6 @@ import {
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { EMPTY, of, Subject } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 
 describe('SplitWindowTakeoffComponent', () => {
@@ -36,7 +36,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let splitWindowTakeoffFacade: SplitWindowTakeoffFacade;
   let isScaleChangeInProgressSignal: WritableSignal<boolean>;
-  let stateService: PrimaryDrawingStateService;
+  let estimatesApi: EstimatesApi;
   let authenticateApi: AuthenticateApi;
   let customItemsTakeoffApi: CustomItemsTakeoffApi;
   const takeoffFinishedSubject = new Subject<void>();
@@ -56,9 +56,8 @@ describe('SplitWindowTakeoffComponent', () => {
       isScaleChangeInProgress: isScaleChangeInProgressSignal,
     });
 
-    stateService = MockService(PrimaryDrawingStateService);
-    spyOnAllFunctions(stateService);
-    stateService.selectedEstimateId$ = EMPTY;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimateId$ = EMPTY;
 
     authenticateApi = MockService(AuthenticateApi);
     spyOnAllFunctions(authenticateApi);
@@ -101,7 +100,7 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: SplitWindowTakeoffFacade, useValue: splitWindowTakeoffFacade },
         { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
-        { provide: PrimaryDrawingStateService, useValue: stateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
@@ -129,7 +128,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
   describe('ngOnInit', () => {
     it('should call createTakeoffHubConnection estimate id and user id', () => {
-      stateService.selectedEstimateId$ = of('selectEstimateId');
+      estimatesApi.selectedEstimateId$ = of('selectEstimateId');
       authenticateApi.userId$ = of('userId');
 
       const fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -191,7 +190,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should disconnect takeoff hub', () => {
-      stateService.selectedEstimateId$ = of('selectEstimateId');
+      estimatesApi.selectedEstimateId$ = of('selectEstimateId');
       authenticateApi.userId$ = of('userId');
 
       const fixture = TestBed.createComponent(SplitWindowTakeoffComponent);

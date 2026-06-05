@@ -200,7 +200,7 @@ describe('EditFormulaDefinitionComponent', () => {
 
   describe('onDefinitionFocusOut', () => {
     it('should not emit changes when the definition is unchanged', () => {
-      spyOn(component.onChanges, 'emit');
+      jest.spyOn(component.onChanges, 'emit');
 
       component.formulaDefinition = '';
       component.formulaDefinitionLogic.setInitialValue('');
@@ -210,13 +210,13 @@ describe('EditFormulaDefinitionComponent', () => {
     });
 
     it('should emit changes with updated definition when the definition changes', () => {
-      spyOn(component.onChanges, 'emit');
+      jest.spyOn(component.onChanges, 'emit');
 
       component.formulaDefinition = 'hello';
       component.formulaDefinitionLogic.setInitialValue('hello violet');
       component.onDefinitionFocusOut();
 
-      expect(component.onChanges.emit).toHaveBeenCalledWith(jasmine.objectContaining({ formulaDefinition: 'hello violet' }));
+      expect(component.onChanges.emit).toHaveBeenCalledWith(expect.objectContaining({ formulaDefinition: 'hello violet' }));
     });
   });
 
@@ -299,8 +299,8 @@ describe('EditFormulaDefinitionComponent', () => {
 
   describe('onFocusDefinition', () => {
     it('should emit and reload suggestions when the definition gains focus', () => {
-      const spy = spyOn(component.onSelect, 'emit');
-      const reloadSuggestionsSpy = spyOn(component.unitSearchProvider, 'reloadSuggestions');
+      const spy = jest.spyOn(component.onSelect, 'emit');
+      const reloadSuggestionsSpy = jest.spyOn(component.unitSearchProvider, 'reloadSuggestions');
       component.onFocusDefinition();
       expect(spy).toHaveBeenCalled();
       expect(reloadSuggestionsSpy).toHaveBeenCalled();
@@ -319,14 +319,14 @@ describe('EditFormulaDefinitionComponent', () => {
   describe('unitChanged', () => {
     it('should not emit changes when the unit value has not changed', () => {
       component.unit = 'unit';
-      const spy = spyOn(component.onChanges, 'emit');
+      const spy = jest.spyOn(component.onChanges, 'emit');
       component.unitChanged('unit');
       expect(spy).not.toHaveBeenCalled();
     });
 
     it('should emit changes when the unit value changes', () => {
       component.unit = '';
-      const spy = spyOn(component.onChanges, 'emit');
+      const spy = jest.spyOn(component.onChanges, 'emit');
       component.unitChanged('test');
       expect(spy).toHaveBeenCalled();
     });

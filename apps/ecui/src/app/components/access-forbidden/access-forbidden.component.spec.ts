@@ -1,5 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UtilityService } from '../../services/Utility.Service';
 import { AccessForbiddenComponent } from './access-forbidden.component';
@@ -21,13 +20,11 @@ describe('AccessForbiddenComponent', () => {
         }),
       ],
       declarations: [AccessForbiddenComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: []
     }).compileComponents();
 
     utilityService = TestBed.inject(UtilityService);
-    spyOn(utilityService, 'setSignOut');
+    jest.spyOn(utilityService, 'setSignOut');
 
     fixture = TestBed.createComponent(AccessForbiddenComponent);
     component = fixture.componentInstance;
@@ -41,18 +38,25 @@ describe('AccessForbiddenComponent', () => {
   });
 
   describe('automatic sign-out', () => {
-    it('should call setSignOut with true after 3 seconds when initialized', fakeAsync(() => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should call setSignOut with true after 3 seconds when initialized', () => {
       fixture.detectChanges();
-      tick(3000);
+      jest.advanceTimersByTime(3000);
       expect(utilityService.setSignOut).toHaveBeenCalledWith(true);
       expect(utilityService.setSignOut).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('should not call setSignOut before 3 seconds have elapsed when initialized', fakeAsync(() => {
+    it('should not call setSignOut before 3 seconds have elapsed when initialized', () => {
       fixture.detectChanges();
-      tick(2999);
+      jest.advanceTimersByTime(2999);
       expect(utilityService.setSignOut).not.toHaveBeenCalled();
-      tick(1);
-    }));
+    });
   });
 });

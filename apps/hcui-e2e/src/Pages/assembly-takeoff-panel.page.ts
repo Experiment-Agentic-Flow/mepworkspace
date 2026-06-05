@@ -69,6 +69,28 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    */
   readonly countInput: Locator;
 
+  /**
+   * Description input (assembly category only — `mep-item-description`
+   * with `[isEditable]="true"` and `[isMultiLine]="true"`, which renders
+   * as `<textarea data-test-input="itemDescription">` inside
+   * `#itemDescriptionTextArea`).
+   *
+   * Why scope to the panel container
+   *   The same `[data-test-input="itemDescription"]` attribute is reused
+   *   for the single-line and read-only variants elsewhere in the app;
+   *   anchoring to `#assemblyTakeoffPanel` keeps the locator unambiguous
+   *   even when a sibling description input exists in the background
+   *   (e.g. the Estimate Items grid editor).
+   *
+   * Designation caveat
+   *   For `assemblyCategory === 'Designation'` the template renders the
+   *   `mep-item-description` with `[isEditable]="false"` (a read-only
+   *   `<div>`, no `<textarea>`). Calling `fillDescription` on a
+   *   Designation will fail the input visibility wait — that's by
+   *   design; Designations don't expose an editable description.
+   */
+  readonly descriptionInput: Locator;
+
   /** Primary "Commit" action — submits the assembly takeoff. */
   readonly commitButton: Locator;
 
@@ -88,6 +110,16 @@ export class AssemblyTakeoffPanelPage extends BasePage {
     this.countInput = this.panel
       .locator('[data-test-input="count"]')
       .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+
+    // The multi-line textarea variant of `mep-item-description`. We
+    // anchor on the wrapping panel + `data-test-input` because the
+    // `#itemDescriptionTextArea` id, while unique within the component,
+    // is a leaky abstraction (could change with the description
+    // component's internal refactor). The `data-test-input` attribute
+    // is the documented test-hook contract.
+    this.descriptionInput = this.panel.locator(
+      '[data-test-input="itemDescription"]'
+    );
 
     // The Commit button is `#submitButton` inside the panel. The same id
     // appears on every takeoff side panel in the app — scoping to
@@ -244,6 +276,36 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    */
   async isCountEnabled(): Promise<boolean> {
     return this.countInput.isEnabled();
+  }
+
+  /**
+   * Replace the description with `value`.
+   *
+   * Why this matters for the Estimate Assemblies tab
+   *   The `<mep-estimate-assemblies-grid>` filter (`catalog === EstimateAssembly`)
+   *   only surfaces assemblies that have diverged from the underlying library
+   *   template — `updateAssemblyTakeoff` flips `catalog` to
+   *   `Catalog.EstimateAssembly` when (and only when) the user makes a
+   *   "material" edit such as the description. Editing JUST the count keeps
+   *   the assembly on its original library catalog and the row never appears
+   *   in the Estimate Assemblies tab, so any test that drives the re-takeoff
+   *   path MUST also edit the description.
+   *
+   * Why we use the native textarea fill semantics here (not `pressSequentially`)
+   *   The description field is a plain `<textarea>` (not a `dx-number-box`),
+   *   so its model binding fires on the synchronous `input` event. A single
+   *   `fill()` is both faster and more deterministic than per-key typing.
+   *   The leading focus / Control+A selects any pre-populated value (assembly
+   *   templates seed the description) so the new value REPLACES rather than
+   *   appends.
+   */
+  async fillDescription(value: string): Promise<void> {
+    await this.descriptionInput.click();
+    await this.descriptionInput.press("Control+a");
+    await this.descriptionInput.fill(value);
+    // Blur so the form control commits the value before commit-button
+    // click triggers form validation.
+    await this.descriptionInput.press("Tab");
   }
 
   /**

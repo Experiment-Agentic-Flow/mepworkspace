@@ -120,7 +120,7 @@ describe('FormulaRowComponent', () => {
   describe('onKeyUp', () => {
     it('should navigate to edit formula when Space key is pressed and formula id is valid', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.formula = { ...component.formula, id: 'abc' };
 
       component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
@@ -131,7 +131,7 @@ describe('FormulaRowComponent', () => {
 
     it('should navigate to edit formula when Enter key is pressed and formula id is valid', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.formula = { ...component.formula, id: 'abc' };
 
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
@@ -142,7 +142,7 @@ describe('FormulaRowComponent', () => {
 
     it('should not navigate when a non-navigation key is pressed', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.formula = { ...component.formula, id: 'abc' };
 
       component.onKeyUp({ key: 'A' } as KeyboardEvent);
@@ -152,7 +152,7 @@ describe('FormulaRowComponent', () => {
 
     it('should not navigate when Space key is pressed and formula id is too short', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.debugtest = 0;
       // component.formula.id is '1' (length 1, not > 1) — else branch increments debugtest
 

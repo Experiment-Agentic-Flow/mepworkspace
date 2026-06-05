@@ -59,7 +59,7 @@ describe('TakeoffCalculatorState', () => {
     it('should return a status-based error message when HTTP status code is present', () => {
       const error = { status: 401, message: "service error message" } as HttpErrorResponse;
       const result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
-      expect(result.includes(error.message)).toBeFalse();
+      expect(result.includes(error.message)).toBe(false);
       expect(result.length).toBeGreaterThan(0);
     });
 
@@ -196,13 +196,13 @@ describe('TakeoffCalculatorState', () => {
     it('should set unitMismatch to true when canConvertUnits returns false', () => {
       const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.itemUnitChanged('ft');
-      expect(state.unitMismatch).toBeTrue();
+      expect(state.unitMismatch).toBe(true);
     });
 
     it('should set unitMismatch to false when canConvertUnits returns true', () => {
       const state = new TakeoffCalculatorState(mockTrans, undefined, () => true);
       state.itemUnitChanged('m');
-      expect(state.unitMismatch).toBeFalse();
+      expect(state.unitMismatch).toBe(false);
     });
   });
 

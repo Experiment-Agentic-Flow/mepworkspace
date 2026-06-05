@@ -1,11 +1,10 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, Signal } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { View, ViewGroup, VIEW_GROUP_HEADERS } from '@hcworkspace/shared/estimating/grid-views/model';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
-import { Signal } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -26,18 +25,18 @@ import { featureScopeFactory } from '../../transloco.scope';
   ],
 })
 export class ViewSelectorComponent implements OnInit, OnDestroy {
+  @Input() gridId?: string;
   viewGroups: ViewGroup[] = [];
   selectedView: View | undefined = undefined;
   isGridEdited!: Signal<boolean>;
   private unsubscribe$ = new Subject<void>();
   @Input() disabled = false;
 
-  constructor(
-    private gridViewsFacade: GridViewsFacade
-  ) {}
+  private readonly gridViewsFacade = inject(GridViewsFacade);
 
   ngOnInit(): void {
-    this.gridViewsFacade.views$
+    this.gridViewsFacade
+      .views$(this.gridId)
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((views) => views.length > 0)
@@ -57,7 +56,8 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
         ];
       });
 
-    this.gridViewsFacade.selectedView$
+    this.gridViewsFacade
+      .selectedView$(this.gridId)
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((selectedView) => !!selectedView)
@@ -70,11 +70,11 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();   
+    this.unsubscribe$.next();
   }
 
   viewSelectionChange(event: View) {
-    this.gridViewsFacade.setSelectedView(event);
+    this.gridViewsFacade.setSelectedView(event, this.gridId);
     this.gridViewsFacade.setGridEdited(false);
   }
 

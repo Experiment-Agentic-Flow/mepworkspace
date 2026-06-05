@@ -28,6 +28,24 @@
     "repeatSearch": "Suche wiederholen",
     "automateTakeoffCannotBeDeleted": "[Searches found using the Automate Takeoff process cannot be deleted]"
   },
+   "reviewPanel": {
+    "autoCountReviewLabel": "[Auto count review]",    
+    "styleLabel": "[Style]",
+    "layerLabel": "[Layer]",
+    "selectionLabel": "[Selection]",
+    "selectedCountLabel": "[Selected:]",
+    "selectedCount": "[{{ selected }} / {{ total }}]",
+    "annotationOptionsLabel": "[Annotation options]",
+    "confidenceLabel": "[Confidence]",
+    "drawAndContinue": "[Draw & Continue]",
+    "drawAndCloseResults": "[Draw & Close]",
+    "addMissedSymbols": "[Add Missed Symbols]",
+    "addClassToAILibrary": "[Add class to AI symbol library]",
+    "addClassToAILibraryTooltip": "[Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.]",
+    "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",
+    "reviewInGridButtonTootltip": "[Review in grid]",
+    "reviewOnDrawingButtonTooltip": "[Review on drawing]"
+  },
   "search": {
     "cancelButton": "Abbrechen",
     "searchButton": "Suchen",
@@ -67,7 +85,6 @@
     "reviewInGrid": "[Review in Grid]",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",
-    "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",
     "editSearchButton": "Suche bearbeiten",
     "addClassToAILibrary": "[Add class to AI symbol library]",
     "addClassToAILibraryTooltip": "[Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.]",
