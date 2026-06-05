@@ -7,7 +7,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LoadOptions } from 'devextreme/data';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { firstValueFrom, map, Subject, takeUntil } from 'rxjs';
+import { firstValueFrom, forkJoin, map, Observable, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 interface PartSearchResponse {
   data?: any[];
@@ -22,18 +22,21 @@ export class BomPartsDataSourceBuilderService {
   private readonly corsaApiBaseURI = inject(API_SERVICE_BASE_URI);
   private readonly toastService = inject(MepToastService);
   /**
-   * Tracks BOM item IDs seen across virtual-scroll pages to suppress cross-page duplicates
-   * that Corsa's paginated grouped-search occasionally returns at page boundaries.
-   * Reset whenever a fresh load begins (skip === 0) or a new data source is created.
+   * Client-side cache of all flat BOM items fetched from Corsa for the current load.
+   * Populated on the first DX page request (skip absent or 0) by fetching the full
+   * dataset at once (pageSize=500 per Corsa page, additional pages when total > 500)
+   * and deduplicating across all pages. Subsequent virtual-scroll pages are served as
+   * exact slices of the cache, guaranteeing full-length pages and preventing E1040
+   * duplicate-key errors. Reset to null when a new data source is created.
    */
-  private seenBomIds = new Set<string>();
+  private flatBomCache: any[] | null = null;
 
   /**
    * Builds a DevExtreme `DataSource` for BOM parts.
    * @returns A new `DataSource` instance. Call this once per grid initialization.
    */
   getDataSource(projectId: string | undefined, modelId: string | undefined): DataSource {
-    this.seenBomIds = new Set<string>();
+    this.flatBomCache = null;
     const customStore = new CustomStore({
       key: 'id',
       load: (dxLoadOptions: LoadOptions) => {
@@ -68,16 +71,14 @@ export class BomPartsDataSourceBuilderService {
       ...(modelId && { modelid: modelId }),
     };
     const url = `${this.corsaApiBaseURI}/part/search`;
-    const isGroupedRequest = this.isGroupedLoadRequest(dxLoadOptions);
 
-    return firstValueFrom(
-      this.httpClient.get<PartSearchResponse>(url, { params }).pipe(
-        takeUntil(this.activeLoadCancellation$),
-        map((response) => {
-          if (isGroupedRequest) {
+    if (this.isGroupedLoadRequest(dxLoadOptions)) {
+      return firstValueFrom(
+        this.httpClient.get<PartSearchResponse>(url, { params }).pipe(
+          takeUntil(this.activeLoadCancellation$),
+          map((response) => {
             const groups = Array.isArray(response?.data) ? response.data : [];
             const totalCount = response?.totalCount ?? 0;
-
             return {
               data: groups.map((group: any) => ({
                 ...group,
@@ -86,28 +87,96 @@ export class BomPartsDataSourceBuilderService {
               totalCount,
               groupCount: totalCount,
             };
-          }
+          })
+        ),
+        { defaultValue: this.createCanceledLoadResult(dxLoadOptions) }
+      );
+    }
 
-          const parts = Array.isArray(response?.data) ? response.data : [];
-          // Reset the cross-page dedup set on the first page of every load
-          // (new filter/sort/refresh triggers skip=0 or undefined).
-          if (!dxLoadOptions.skip) {
-            this.seenBomIds = new Set<string>();
-          }
-          // Corsa's paginated grouped-search can return the same group at page boundaries.
-          // Filter those out here to prevent DevExtreme E1040 duplicate-key errors.
-          const uniqueParts = parts.filter((part: any) => {
-            if (this.seenBomIds.has(part.id)) return false;
-            this.seenBomIds.add(part.id);
-            return true;
-          });
-          return {
-            data: uniqueParts.map((part: any) => this.mapPartToBOMItem(part)),
-            totalCount: response?.totalCount ?? 0,
-          };
-        })
-      ),
-      { defaultValue: this.createCanceledLoadResult(dxLoadOptions) }
+    // Flat (non-grouped) load.
+    // On the first page of every flat load (skip absent or 0), fetch the entire BOM
+    // dataset from Corsa at once (pageSize=500, extra requests when total > 500),
+    // deduplicate, and cache. Subsequent virtual-scroll pages are served as exact slices
+    // of the cache so every DX page is exactly the right length. This eliminates the
+    // skeleton-row problem that arose from short pages caused by cross-page duplicate
+    // filtering: Corsa occasionally returns the same item at page boundaries, and
+    // filtering those duplicates mid-stream shortened the page DX received.
+    const skip = dxLoadOptions.skip ?? 0;
+    const take = typeof dxLoadOptions.take === 'number' ? dxLoadOptions.take : 20;
+
+    if (!dxLoadOptions.skip) {
+      return firstValueFrom(
+        this.fetchAllFlatBomItems(url, params, this.activeLoadCancellation$).pipe(
+          map((allParts) => {
+            this.flatBomCache = allParts;
+            return {
+              data: allParts.slice(0, take).map((part: any) => this.mapPartToBOMItem(part)),
+              totalCount: allParts.length,
+            };
+          })
+        ),
+        { defaultValue: this.createCanceledLoadResult(dxLoadOptions) }
+      );
+    }
+
+    // Subsequent pages: serve exact slices from cache — no network request needed.
+    const cache = this.flatBomCache ?? [];
+    return Promise.resolve({
+      data: cache.slice(skip, skip + take).map((part: any) => this.mapPartToBOMItem(part)),
+      totalCount: cache.length,
+    });
+  }
+
+  /**
+   * Fetches the full flat BOM item list from Corsa in one or more requests of up to
+   * 500 items each, merges all pages, and deduplicates by composite `part.id`.
+   *
+   * Using a full-dataset fetch ensures every DX virtual-scroll page receives exactly
+   * the right number of items, preventing skeleton rows from short pages.
+   */
+  private fetchAllFlatBomItems(
+    url: string,
+    baseParams: Record<string, any>,
+    cancellation$: Subject<void>
+  ): Observable<any[]> {
+    const firstPageParams = { ...baseParams, skip: 0, take: 500 };
+
+    return this.httpClient.get<PartSearchResponse>(url, { params: firstPageParams }).pipe(
+      takeUntil(cancellation$),
+      switchMap((firstResponse) => {
+        const firstPage: any[] = Array.isArray(firstResponse?.data) ? firstResponse.data : [];
+        const totalCount = firstResponse?.totalCount ?? 0;
+
+        if (totalCount <= 500) {
+          return of(firstPage);
+        }
+
+        // Total exceeds one Corsa page: fetch the remaining pages in parallel.
+        const additionalPageCount = Math.ceil((totalCount - 500) / 500);
+        const additionalRequests = Array.from({ length: additionalPageCount }, (_, i) => {
+          const pageParams = { ...baseParams, skip: (i + 1) * 500, take: 500 };
+          return this.httpClient.get<PartSearchResponse>(url, { params: pageParams }).pipe(takeUntil(cancellation$));
+        });
+
+        return forkJoin(additionalRequests).pipe(
+          map((responses) => {
+            const allItems = [...firstPage];
+            for (const response of responses) {
+              allItems.push(...(Array.isArray(response?.data) ? response.data : []));
+            }
+            return allItems;
+          })
+        );
+      }),
+      map((allItems) => {
+        // Deduplicate by composite id across all fetched pages.
+        const seen = new Set<string>();
+        return allItems.filter((part: any) => {
+          if (seen.has(part.id)) return false;
+          seen.add(part.id);
+          return true;
+        });
+      })
     );
   }
 
