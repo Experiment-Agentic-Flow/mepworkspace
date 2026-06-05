@@ -4,10 +4,11 @@ import { ActivatedRoute } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { map } from 'rxjs/operators';
+import { WorkPackagesGridComponent } from '../work-packages-grid/work-packages-grid.component';
 
 @Component({
   selector: 'fabui-work-packages-by-project',
-  imports: [TranslocoModule],
+  imports: [TranslocoModule, WorkPackagesGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
