@@ -114,13 +114,9 @@ body {
     width: 16px !important;
     margin: 0 !important;
     padding: 0 !important;
+    color: #333 !important;
 }
 
 .dx-datagrid-filter-row .dx-searchbox .dx-icon-search::before {
-    color: red !important;
     margin-top: 2px !important;
   }
-
-.dx-menu-item-has-icon .dx-icon-filter-operation-default::before  {
-    color: blue !important;
-}
