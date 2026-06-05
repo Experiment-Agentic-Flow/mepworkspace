@@ -6,6 +6,7 @@
     [activeFilterCount]="activeFilterCount()"
     [projectId]="projectId()"
     [trimbleConnectProjectId]="trimbleConnectProjectId()"
+    [defaultProjectId]="createDefaultProjectId()"
     [createMode]="editingWorkPackage() ? 'edit' : 'create'"
     [editWorkPackage]="editingWorkPackage()"
     (opened)="onToolbarPanelOpened()"
@@ -37,10 +38,10 @@
             <h1>Work Packages</h1>
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
-          <div class="header-actions">
+          <div class="header-actions" [class.create-panel-open]="createPanelOpen()">
             <modus-wc-button
+              class="new-wp-button"
               color="primary"
-              [pressed]="createPanelOpen()"
               (buttonClick)="onCreateWorkPackage()"
             >
               <modus-wc-icon name="add" decorative></modus-wc-icon>

@@ -21,7 +21,7 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackage, WorkPackageStatus, Material } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material, isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   NavigationOriginService,
@@ -89,6 +89,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
   readonly trimbleConnectProjectId = input<string | undefined>();
+
+  /** Pre-select project in create form when master list has a single project filter */
+  readonly createDefaultProjectId = computed(() => {
+    const ids = this.filter().projectIds;
+    return ids?.length === 1 ? ids[0] : undefined;
+  });
 
   /**
    * When embedded (e.g. project details), pass Corsa project trimble mapping so WP→viewer
@@ -611,10 +617,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
     if (panel.isOpen() && panel.activeView() === 'create' && !this.editingWorkPackage()) {
       panel.close();
+      this.createPanelOpen.set(false);
       return;
     }
 
     this.editingWorkPackage.set(null);
+    this.createPanelOpen.set(true);
     panel.reopenCreate();
   }
 
@@ -628,6 +636,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
     const panel = this.toolbarPanel();
     if (!panel) return;
+    this.createPanelOpen.set(true);
     panel.reopenCreate();
   }
 
@@ -851,8 +860,11 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     };
   }
 
-  /** Row primary action: open main viewer with WP focus when scope exists in the model. */
+  /** Row primary action: open Focus when the WP has model scope. */
   onWorkPackagePrimaryActivate(wp: WorkPackage): void {
+    if (isWorkPackagePendingModelDefinition(wp)) {
+      return;
+    }
     this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toastService);
   }
 }

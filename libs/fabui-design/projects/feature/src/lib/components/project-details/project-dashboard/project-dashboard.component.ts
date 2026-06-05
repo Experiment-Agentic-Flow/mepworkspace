@@ -15,7 +15,7 @@ import {
   Project,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { WorkPackage, STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 interface MetricTile {
   label: string;
@@ -202,7 +202,14 @@ export class ProjectDashboardComponent {
   }
 
   onOpenWorkPackageInViewer(wp: WorkPackage): void {
+    if (!this.canOpenFocusView(wp)) {
+      return;
+    }
     this.openWorkPackageInViewer.emit(wp);
+  }
+
+  canOpenFocusView(wp: WorkPackage): boolean {
+    return !isWorkPackagePendingModelDefinition(wp);
   }
 
   onFetchNewModels(): void {

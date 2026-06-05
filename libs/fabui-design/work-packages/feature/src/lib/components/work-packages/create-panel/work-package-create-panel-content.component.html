@@ -3,7 +3,7 @@
     <div class="panel-body">
       @if (showProjectSelector()) {
         <div class="form-field project-field">
-          @if (loadingProjects() && tcProjects().length === 0) {
+          @if (corsaProjects().length === 0) {
             <div class="loading-files">
               <modus-wc-icon name="sync" decorative size="sm" class="spinning"></modus-wc-icon>
               <span>Loading projects...</span>

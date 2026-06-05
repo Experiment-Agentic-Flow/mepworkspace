@@ -20,6 +20,7 @@ import {
   WorkPackageStatus,
   ShopStructureService,
   STATUS_CONFIG,
+  isWorkPackagePendingModelDefinition,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
@@ -229,6 +230,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     return this.workshops().find((w) => w.slug === slug);
   }
 
+  canOpenFocusView(wp: WorkPackage): boolean {
+    return !isWorkPackagePendingModelDefinition(wp);
+  }
+
   // DX event handlers
   onSelectionChanged(e: { selectedRowKeys: string[] }): void {
     this.selectionChange.emit(new Set(e.selectedRowKeys));
@@ -240,6 +245,9 @@ export class WorkPackagesTableComponent implements AfterViewInit {
       return;
     }
     if (e.data) {
+      if (!this.canOpenFocusView(e.data)) {
+        return;
+      }
       this.rowClick.emit(e.data);
     }
   }
@@ -274,6 +282,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
     if (e.data.id === this.highlightedWpId) {
       e.rowElement.classList.add('highlight-new');
+    }
+
+    if (!this.canOpenFocusView(e.data)) {
+      e.rowElement.classList.add('row-no-focus');
     }
 
     const wp = e.data;

@@ -32,6 +32,7 @@ import {
   STATUS_CONFIG,
   WorkPackagesService,
   Workshop,
+  Project,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -86,8 +87,11 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   private wpService = inject(WorkPackagesService);
   private elRef = inject(ElementRef);
 
-  /** Pre-set TC project ID (hides the project selector when embedded in project details) */
+  /** Pre-set Corsa project ID (hides the project selector when embedded in project details) */
   readonly projectId = input<string | undefined>();
+
+  /** Pre-select project on the master list when a single project filter is active */
+  readonly defaultProjectId = input<string | undefined>();
 
   /** Optional Trimble Connect project ID for the 3D flow when projectId is an internal ID */
   readonly trimbleConnectProjectId = input<string | undefined>();
@@ -108,9 +112,12 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   // Two-step view: form -> modelSelect
   readonly viewStep = signal<'form' | 'modelSelect'>('form');
 
-  // TC Projects loaded from Trimble Connect
+  // TC projects loaded from Trimble Connect (3D model file picker only)
   readonly tcProjects = signal<ProjectResponse[]>([]);
-  readonly loadingProjects = signal(false);
+  readonly loadingTcProjects = signal(false);
+
+  /** Open Corsa projects for the master-list project picker */
+  readonly corsaProjects = computed(() => this.wpService.projects());
 
   // Project selector
   readonly selectedProjectId = signal('');
@@ -118,17 +125,13 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   readonly showProjectDropdown = signal(false);
   readonly projectOptions = computed(() => [
     { label: 'Select a project', value: '', disabled: true },
-    ...this.tcProjects().map((p) => ({ label: p.name, value: p.id })),
+    ...this.corsaProjects().map((p) => ({ label: p.name, value: p.id })),
   ]);
   readonly filteredProjects = computed(() => {
     const term = this.projectSearchTerm().toLowerCase();
-    const projects = this.tcProjects();
-    const wpProjects = this.wpService.projects();
 
-    return projects.filter((p) => {
-      const wpProject = wpProjects.find((wp) => wp.id === p.id);
-      const isOpen = !wpProject?.status || wpProject.status === 'in-progress' || wpProject.status === 'pending';
-      if (!isOpen) return false;
+    return this.corsaProjects().filter((p) => {
+      if (!this.isOpenCorsaProject(p)) return false;
       if (!term) return true;
       return p.name.toLowerCase().includes(term);
     });
@@ -136,7 +139,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   readonly selectedProjectName = computed(() => {
     const pid = this.selectedProjectId();
     if (!pid) return '';
-    return this.tcProjects().find((p) => p.id === pid)?.name ?? '';
+    return this.corsaProjects().find((p) => p.id === pid)?.name ?? '';
   });
   readonly showProjectSelector = computed(() => !this.projectId() && !this.isEditMode());
 
@@ -170,26 +173,18 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   readonly loadingTcFiles = signal(false);
 
   readonly activeProject = computed(() => {
-    const projects = this.tcProjects();
-
-    const tcPid = this.trimbleConnectProjectId();
-    if (tcPid) {
-      const found = projects.find((p) => p.id === tcPid);
-      if (found) return found;
-      if (projects.length) return projects[0];
-      return null;
-    }
-    const pid = this.projectId() || this.selectedProjectId();
-    if (!pid) return null;
-    return projects.find((p) => p.id === pid) ?? null;
+    const tcProjects = this.tcProjects();
+    const tcPid = this.resolveTrimbleConnectProjectId();
+    if (!tcPid) return null;
+    return tcProjects.find((p) => p.id === tcPid) ?? null;
   });
 
   readonly hasTcLink = computed(() => {
-    if (this.trimbleConnectProjectId() && !this.loadingProjects()) {
+    if (this.trimbleConnectProjectId() && !this.loadingTcProjects()) {
       return !!this.activeProject();
     }
     if (this.trimbleConnectProjectId()) return true;
-    return !!this.activeProject();
+    return !!this.resolveTrimbleConnectProjectId();
   });
 
   private readonly MODEL_EXTENSIONS = ['ifc', 'trb', 'rvt', 'nwd', 'nwc', 'dwg', 'skp'];
@@ -294,8 +289,9 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.projectId()) {
-      this.selectedProjectId.set(this.projectId()!);
+    const presetProjectId = this.projectId() || this.defaultProjectId();
+    if (presetProjectId) {
+      this.selectedProjectId.set(presetProjectId);
     }
 
     if (this.isEditMode() && this.workPackage()) {
@@ -309,14 +305,10 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
       this.numberSuffix.set(String(next).padStart(padding, '0'));
     }
 
-    this.loadingProjects.set(true);
+    this.loadingTcProjects.set(true);
     this.projectsFacade.allUserProjects$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((projects) => {
       this.tcProjects.set(projects || []);
-      this.loadingProjects.set(false);
-
-      if (projects?.length && !this.projectId() && !this.selectedProjectId()) {
-        this.selectedProjectId.set(projects[0].id);
-      }
+      this.loadingTcProjects.set(false);
     });
     this.projectsFacade.loadCustomerProjects();
 
@@ -520,6 +512,22 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
     this.viewStep.set('modelSelect');
   }
 
+  private resolveTrimbleConnectProjectId(): string | undefined {
+    const explicitTcId = this.trimbleConnectProjectId();
+    if (explicitTcId) return explicitTcId;
+
+    const corsaId = this.projectId() || this.selectedProjectId();
+    if (!corsaId) return undefined;
+
+    return this.corsaProjects().find((p) => p.id === corsaId)?.trimbleConnectProjectId;
+  }
+
+  private isOpenCorsaProject(project: Project): boolean {
+    const status = project.status?.toLowerCase();
+    if (!status) return true;
+    return status !== 'completed' && status !== 'on-hold' && status !== 'on hold';
+  }
+
   private loadTcProjectFiles(): void {
     const project = this.activeProject();
     if (!project) return;
@@ -571,7 +579,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
       return;
     }
 
-    this.onCreateAdd3DClick();
+    this.created.emit(this.buildFormData());
   }
 
   onCreateIn3DViewer(): void {
