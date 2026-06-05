@@ -11,11 +11,9 @@
 <ng-template #noDataMessageTemplate>
   <span *transloco="let t; read: 'closeoutFeature.costAllocationGrid'">
     {{ t('noDataDescriptionPrefix') }}
-    <a class="link" role="link" tabindex="0" (click)="navigateTo('/estimate-closeout/labor')" (keydown.enter)="navigateTo('/estimate-closeout/labor')">{{ t('links.indirectLabor') }}</a>,
-    <a class="link" role="link" tabindex="0" (click)="navigateTo('/estimate-closeout/rental-equipment')" (keydown.enter)="navigateTo('/estimate-closeout/rental-equipment')">{{ t('links.rentalEquipment') }}</a>,
-    <a class="link" role="link" tabindex="0" (click)="navigateTo('/estimate-closeout/general-expenses')" (keydown.enter)="navigateTo('/estimate-closeout/general-expenses')">{{ t('links.generalExpenses') }}</a>,
-    <a class="link" role="link" tabindex="0" (click)="navigateTo('/estimate-closeout/sub-contractors')" (keydown.enter)="navigateTo('/estimate-closeout/sub-contractors')">{{ t('links.subContractors') }}</a>
-    {{ t('noDataDescriptionOr') }}
-    <a class="link" role="link" tabindex="0" (click)="navigateTo('/estimate-closeout/quotes')" (keydown.enter)="navigateTo('/estimate-closeout/quotes')">{{ t('links.quotes') }}</a>.
+    @for (link of noDataLinks; track link.route) {
+      <a class="link" role="link" tabindex="0" (click)="navigateTo(link.route)" (keydown.enter)="navigateTo(link.route)">{{ t(link.label) }}</a>
+      {{ link.separatorKey ? t(link.separatorKey) : link.separator }}
+    }
   </span>
 </ng-template>

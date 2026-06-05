@@ -35,6 +35,17 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CostAllocationGridComponent implements OnInit, AfterViewInit {
+  private static readonly CLOSEOUT_BASE = '/estimate-closeout';
+  readonly noDataLinks: { route: string; label: string; separator?: string; separatorKey?: string }[] = (
+    (base: string) => [
+      { route: `${base}/labor`, label: 'links.indirectLabor', separator: ',' },
+      { route: `${base}/rental-equipment`, label: 'links.rentalEquipment', separator: ',' },
+      { route: `${base}/general-expenses`, label: 'links.generalExpenses', separator: ',' },
+      { route: `${base}/sub-contractors`, label: 'links.subContractors', separatorKey: 'noDataDescriptionOr' },
+      { route: `${base}/quotes`, label: 'links.quotes', separator: '.' },
+    ]
+  )(CostAllocationGridComponent.CLOSEOUT_BASE);
+
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate!: TemplateRef<any>;
   itemCountChanged = output<number>();
