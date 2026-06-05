@@ -64,20 +64,6 @@ const multiWindowManagerStub = {
   unregister: jest.fn(),
 };
 
-@Component({
-  selector: 'mep-active-user', template: '',
-  standalone: false
-})
-class MepActiveUserStubComponent {}
-
-@Component({
-  selector: 'mep-parentnav', template: '',
-  standalone: false
-})
-class MepParentNavStubComponent {
-  @Input() menuData;
-}
-
 describe('AppComponent', () => {
   let routes: Routes;
   let component: AppComponent;
@@ -194,7 +180,7 @@ describe('AppComponent', () => {
     it('should call scheduleRegisterAsChild when navigating to drawings with an estimateId', async () => {
       // Arrange
       const router = TestBed.inject(Router);
-      multiWindowManagerStub.scheduleRegisterAsChild.calls.reset();
+      multiWindowManagerStub.scheduleRegisterAsChild.mockClear();
 
       // Act
       await fixture.ngZone!.run(() => router.navigate(['drawings'], { queryParams: { estimateId: '123' } }));
@@ -207,7 +193,7 @@ describe('AppComponent', () => {
     it('should not call scheduleRegisterAsChild when navigating to drawings without estimateId', async () => {
       // Arrange
       const router = TestBed.inject(Router);
-      multiWindowManagerStub.scheduleRegisterAsChild.calls.reset();
+      multiWindowManagerStub.scheduleRegisterAsChild.mockClear();
 
       // Act
       await fixture.ngZone!.run(() => router.navigate(['drawings']));
@@ -266,7 +252,7 @@ describe('AppComponent', () => {
   describe('multiWindow communication', () => {
     it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
+      const openingCanvasTabSpy = jest.spyOn(estimatesFacade, 'openingCanvasTab');
 
       // Simulate a connection established message
       multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
