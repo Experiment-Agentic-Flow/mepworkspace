@@ -23,10 +23,22 @@ export const AUTOMATION_ESTIMATE_NAME_RE = /^Estimate \d{13}$/;
 const DELETE_CONCURRENCY = 5;
 
 /**
+ * Three-part dot-separated JWT structural pattern (header.payload.signature).
+ * Each segment is Base64url: A-Z a-z 0-9 - _
+ * This guards against a non-JWT truthy string (e.g. a numeric ID) being
+ * silently passed as a Bearer token to API calls.
+ */
+const JWT_RE = /^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/;
+
+/**
  * Extracts the bearer access token from the browser's `mepauthenticate`
  * localStorage entry set after a successful Cognito login.
  *
- * @returns The raw JWT string, or `""` if not found.
+ * The returned value is validated against {@link JWT_RE} before being
+ * returned — an unexpected shape (e.g. written by a browser extension or a
+ * malformed test artifact) is rejected and treated as missing.
+ *
+ * @returns The raw JWT string, or `""` if not found or not a valid JWT shape.
  */
 export async function extractTokenFromPage(page: Page): Promise<string> {
   const storageState = await page.context().storageState();
@@ -36,11 +48,11 @@ export async function extractTokenFromPage(page: Page): Promise<string> {
       try {
         const parsed = JSON.parse(entry.value) as { token?: { accessToken?: string } };
         const accessToken = parsed?.token?.accessToken;
-        if (typeof accessToken === "string" && accessToken.length > 0) {
+        if (typeof accessToken === "string" && JWT_RE.test(accessToken)) {
           return accessToken;
         }
       } catch {
-        // malformed entry — try next origin
+        // malformed JSON entry — try next origin
       }
     }
   }
