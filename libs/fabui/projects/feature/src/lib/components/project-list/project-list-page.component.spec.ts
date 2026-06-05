@@ -277,6 +277,11 @@ describe('ProjectListPageComponent', () => {
 			expect(component.activeFilterCount()).toBe(1);
 		});
 
+		it('should count active tags filter', () => {
+			component.currentFilterState.set({ ...baseFilterState, selectedTags: ['urgent'] });
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
 		it('should count multiple active filters', () => {
 			component.currentFilterState.set({
 				...baseFilterState,

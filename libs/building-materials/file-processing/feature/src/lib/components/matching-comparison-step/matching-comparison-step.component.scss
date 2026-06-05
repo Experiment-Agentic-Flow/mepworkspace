@@ -1,6 +1,9 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 @use 'trimbleThemes/core/font.scss' as *;
 
+$main-grid-height-offset: 217px;
+$panel-grid-height-offset: 310px;
+
 %status-colors {
   &.new {
     color: $col_green_dark;
@@ -17,7 +20,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  gap: 16px;
+  margin-top: 16px;
   position: relative;
   overflow: hidden;
 }
@@ -84,6 +87,10 @@
     &.row-selected > td:not(.cell-changed) {
       background-color: #e8f4fd;
 
+      .changed-cell-template {
+        background-color: #e8f4fd;
+      }
+
       .status-cell {
         background-color: #e8f4fd;
       }
@@ -118,6 +125,10 @@
     display: flex;
     align-items: center;
     color: inherit;
+
+    ::ng-deep modus-wc-icon .close-icon {
+      font-size: $font-size-18;
+    }
   }
 }
 
@@ -125,6 +136,29 @@
   display: flex;
   gap: 16px;
   margin-bottom: 16px;
+
+  ::ng-deep modus-wc-button .modus-wc-btn {
+    font-size: $font-size-16;
+  }
+}
+
+.file-processing-step-grid {
+  height: calc(100vh - #{$main-grid-height-offset});
+}
+
+.panel-changes-grid {
+  height: calc(100vh - #{$panel-grid-height-offset});
+
+  ::ng-deep .dx-datagrid.dx-gridbase-container .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table {
+    .dx-row {
+      border-left: none;
+      border-right: none;
+    }
+
+    .dx-row.dx-freespace-row {
+      border-bottom: none;
+    }
+  }
 }
 
 modus-wc-utility-panel {
@@ -135,7 +169,7 @@ modus-wc-utility-panel {
 
     .modus-wc-utility-panel-content {
       background-color: $col_neutral_white;
-      margin: 24px;
+      padding: 24px 24px 0;
 
       hr {
         display: none;
@@ -150,7 +184,6 @@ modus-wc-utility-panel {
       .modus-wc-utility-panel-body {
         padding: 0;
         margin-top: 16px;
-        height: 90%;
       }
     }
   }
@@ -161,6 +194,10 @@ modus-wc-utility-panel {
   align-items: center;
   justify-content: space-between;
   height: 100%;
+
+  ::ng-deep modus-wc-icon .arrow-icon {
+    font-size: $font-size-18;
+  }
 }
 
 .value-tag {
@@ -170,8 +207,8 @@ modus-wc-utility-panel {
 
   padding: 0 8px;
   border-radius: 4px;
-  font-size: $font-size-small;
-  font-weight: $font-weight-semi-bold;
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
   overflow: hidden;
 
   .value-tag-text {

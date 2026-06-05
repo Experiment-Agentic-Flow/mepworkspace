@@ -51,7 +51,7 @@ describe('FormulasCalculatorState', () => {
   });
 
   describe('formulaLoaded', () => {
-    it('should set formulaResult with correct values from formula', () => {
+    it('should set formulaResult with correct values when formula is loaded', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -66,9 +66,12 @@ describe('FormulasCalculatorState', () => {
       expect(result.name).toBe('Test Formula');
       expect(result.value).toBe(0);
       expect(result.unit).toBe('FT');
+      expect(state.status()).toBe(FormulasCalculatorStatus.None);
+      expect(state.errorMessage()).toBe('');
+      expect(state.warningMessage()).toBe('');
     });
 
-    it('should reset status to None', () => {
+    it('should reset status to None when new formula is loaded', () => {
       const state = createState();
 
       state.setStatus(FormulasCalculatorStatus.Calculating);
@@ -83,11 +86,10 @@ describe('FormulasCalculatorState', () => {
       expect(state.status()).toBe(FormulasCalculatorStatus.None);
     });
 
-    it('should clear error and warning messages', () => {
+    it('should clear error and warning messages when formula is loaded', () => {
       const state = createState();
       state.setMessages('error', 'warning');
 
-      // Load a new formula
       const formula = new Formula();
       formula.id = 'test-id';
       formula.name = 'Test';
@@ -99,7 +101,7 @@ describe('FormulasCalculatorState', () => {
       expect(state.warningMessage()).toBe('');
     });
 
-    it('should handle formula with empty values', () => {
+    it('should set correct defaults when formula has empty values', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -117,7 +119,7 @@ describe('FormulasCalculatorState', () => {
       expect(state.status()).toBe(FormulasCalculatorStatus.None);
     });
 
-    it('should sort variables by order', () => {
+    it('should sort variables ascending by order when formula is loaded', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -152,7 +154,7 @@ describe('FormulasCalculatorState', () => {
   });
 
   describe('setStatus', () => {
-    it('should update status state', () => {
+    it('should update status when setStatus is called', () => {
       const state = createState();
 
       state.setStatus(FormulasCalculatorStatus.Calculating);
@@ -162,7 +164,7 @@ describe('FormulasCalculatorState', () => {
   });
 
   describe('setFormulaResult', () => {
-    it('should update formulaResult state', () => {
+    it('should update formulaResult when setFormulaResult is called', () => {
       const state = createState();
 
       const newResult = { id: 'new-id', name: 'New Name', value: 42, unit: 'IN' };
@@ -175,7 +177,7 @@ describe('FormulasCalculatorState', () => {
       expect(result.unit).toBe('IN');
     });
 
-    it('should replace previous formulaResult', () => {
+    it('should replace previous formulaResult when setFormulaResult is called again', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -196,7 +198,7 @@ describe('FormulasCalculatorState', () => {
       expect(result.unit).toBe('M');
     });
 
-    it('should handle result with zero value', () => {
+    it('should preserve zero value when setFormulaResult is called with zero', () => {
       const state = createState();
 
       const newResult = { id: 'zero-id', name: 'Zero', value: 0, unit: 'EA' };
@@ -207,7 +209,7 @@ describe('FormulasCalculatorState', () => {
   });
 
   describe('setFormulaResultValue', () => {
-    it('should update formulaResultValue state', () => {
+    it('should update only the value while preserving other fields when setFormulaResultValue is called', () => {
       const state = createState();
 
       const resultValue = { id: 'new-id', name: 'New Name', value: 42, unit: 'IN' };
@@ -224,14 +226,14 @@ describe('FormulasCalculatorState', () => {
   });
 
   describe('updateValueChange', () => {
-    it('should update value and valueName for the specified variable', () => {
+    it('should update value, valueName, and preserve other fields when updateValueChange is called', () => {
       const state = createState();
 
       const formula = new Formula();
       formula.id = 'test-formula';
       formula.name = 'Test Formula';
       formula.unit = 'FT';
-      const variableA = { name: 'A', order: 1, unit: 'IN', drawingId: 'drawing1', annotationId: 'annotation1' } as any;
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
       formula.variables = [variableA];
       formula.formulaMetaData = undefined as any;
 
@@ -244,9 +246,10 @@ describe('FormulasCalculatorState', () => {
       expect(values[0].name).toBe('A');
       expect(values[0].value).toBe(50);
       expect(values[0].valueName).toBe('Updated Value Name');
+      expect(values[0].unit).toBe('IN');
     });
 
-    it('should preserve unit from original value', () => {
+    it('should preserve unit and all original fields when updateValueChange is called', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -262,10 +265,13 @@ describe('FormulasCalculatorState', () => {
       state.updateValueChange('A', 75, 'New Name');
 
       const values = state.valuesList();
+      expect(values[0].name).toBe('A');
       expect(values[0].unit).toBe('IN');
+      expect(values[0].value).toBe(75);
+      expect(values[0].valueName).toBe('New Name');
     });
 
-    it('should not modify other values in the list', () => {
+    it('should not modify other values when only one variable is updated', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -296,7 +302,7 @@ describe('FormulasCalculatorState', () => {
       expect(valuesAfter[2].valueName).toBe(valueCBefore.valueName);
     });
 
-    it('should update the middle value in a list', () => {
+    it('should update value when target is the middle variable', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -319,7 +325,7 @@ describe('FormulasCalculatorState', () => {
       expect(values[1].valueName).toBe('Middle Value');
     });
 
-    it('should update the last value in a list', () => {
+    it('should update value when target is the last variable', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -342,7 +348,7 @@ describe('FormulasCalculatorState', () => {
       expect(values[2].valueName).toBe('Last Value');
     });
 
-    it('should handle updating with zero value', () => {
+    it('should update with zero value when updateValueChange is called with zero', () => {
       const state = createState();
 
       const formula = new Formula();
@@ -362,7 +368,7 @@ describe('FormulasCalculatorState', () => {
       expect(values[0].valueName).toBe('Zero Value');
     });
 
-    it('should handle updating with negative value', () => {
+    it('should update with negative value when updateValueChange is called with a negative number', () => {
       const state = createState();
 
       const formula = new Formula();
