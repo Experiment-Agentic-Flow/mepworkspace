@@ -13,7 +13,7 @@ import type { DrawingsViewPage } from "./drawings-view.page";
  * the canvas toolbar:
  *
  *   - "Count"  → `manualCountTakeoff` (`data-test-id="canvasToolManualCount"`)
- *   - "Length" → `lengthTakeoff`      (`data-test-id="canvasToolLength"`)
+ *   - "Length" → `lengthTakeoff`      (`data-test-id="canvasLengthTakeoff"`)
  *   - "Area"   → `areaTakeoff`        (`data-test-id="canvasToolArea"`)
  *
  * Test-id names captured from
@@ -79,7 +79,7 @@ export class CanvasAnnotationActions extends BasePage {
   constructor(page: Page, drawingsView: DrawingsViewPage) {
     super(page);
     this.drawingsView = drawingsView;
-    this.lengthToolButton = page.locator('[data-test-id="canvasToolLength"]');
+    this.lengthToolButton = page.locator('[data-test-id="canvasLengthTakeoff"]');
     this.countToolButton = page.locator(
       '[data-test-id="canvasToolManualCount"]'
     );
