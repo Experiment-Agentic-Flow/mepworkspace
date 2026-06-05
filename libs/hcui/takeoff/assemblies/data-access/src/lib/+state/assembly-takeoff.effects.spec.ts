@@ -4,6 +4,7 @@ import {
   Assembly,
   AssemblyItem,
   AssemblyPriceLabor,
+  AssemblyView,
   SpecializedItemContentType,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
@@ -16,7 +17,7 @@ import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
-import { Subject, of, throwError } from 'rxjs';
+import { EMPTY, Subject, of, throwError } from 'rxjs';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
@@ -78,9 +79,7 @@ describe('AssemblyTakeoffEffects', () => {
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
-      getAssemblyContents: (estimateId, assemblyLineItemId) => {
-        return of([{}] as EstimateLineItem[]);
-      },
+      getAssembly: (estimateId, lineId) => of({} as AssemblyView),
     });
 
     TestBed.configureTestingModule({
@@ -999,6 +998,38 @@ describe('AssemblyTakeoffEffects', () => {
 
   describe('loadAssemblyForEdit$', () => {
     it('should dispatch AssemblyAction.assemblyLoaded action', fakeAsync(() => {
+      const mockAssemblyView: AssemblyView = {
+        header: {
+          id: '123',
+          estimateId: 'abc',
+          itemId: 'assembly-id',
+          catalog: 'catalog',
+          description: 'description',
+          assemblyType: AssemblyType.Count,
+          measureType: ItemMeasureType.Count,
+          annotationGroupId: 'annotation-group-id',
+        },
+        components: [
+          {
+            id: 'component-id',
+            catalog: 'catalog',
+            itemDescription: 'component-description',
+            itemId: 'component-item-id',
+            itemType: 'component-item-type',
+            measureType: ItemMeasureType.Count,
+            quantity: 2,
+            unitPrice: 10,
+            netPrice: 20,
+            discountMultiplier: 1,
+            priceQuantity: 1,
+            labor: 3,
+            laborQuantity: 1,
+          },
+        ],
+      };
+
+      const getAssemblySpy = jest.spyOn(assemblyTakeoffService, 'getAssembly').mockReturnValue(of(mockAssemblyView));
+
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.loadAssemblyForEdit$.subscribe((action) => emits.push(action));
@@ -1009,61 +1040,37 @@ describe('AssemblyTakeoffEffects', () => {
       );
       tick(100);
 
-      const item = emits[0].assembly.items[0];
       // Assert
+      expect(getAssemblySpy).toHaveBeenCalledWith('abc', '123');
       expect(emits[0]).toEqual(
-        expect.objectContaining(
-          AssemblyAction.assemblyLoaded({
-            assembly: {
-              id: '123',
-              assemblyType: undefined,
-              catalog: undefined,
-              description: undefined,
-              itemId: undefined,
-              annotationGroupId: undefined,
-              items: [
-                {
-                  assemblyItemId: item.assemblyItemId,
-                  catalog: undefined,
-                  calculationBase: undefined,
-                  catalogNumber: undefined,
-                  componentProperties: undefined,
-                  frequency: undefined,
-                  frequencyManuallyChanged: false,
-                  itemDescription: undefined,
-                  itemId: undefined,
-                  itemType: undefined,
-                  laborHours: undefined,
-                  laborQuantity: undefined,
-                  manufacturer: undefined,
-                  material: undefined,
-                  measureType: undefined,
-                  priceQuantity: undefined,
-                  quantity: undefined,
-                  quantityManuallyChanged: false,
-                  size: undefined,
-                  totalQuantity: undefined,
-                  unitPrice: undefined,
-                  laborValues: undefined,
-                  discountMultiplier: item.discountMultiplier,
-                  netPrice: item.netPrice,
-                  priceOrigin: item.priceOrigin,
-                  laborOrigin: item.laborOrigin,
-                  laborType: item.laborType,
-                },
-              ],
-              measureType: undefined,
-              length: undefined,
-              count: undefined,
-              estimateLineItemId: '123',
-            },
-          } as any)
-        )
+        expect.objectContaining({
+          type: AssemblyAction.assemblyLoaded.type,
+          assembly: expect.objectContaining({
+            id: '123',
+            itemId: 'assembly-id',
+            catalog: 'catalog',
+            description: 'description',
+            annotationGroupId: 'annotation-group-id',
+            estimateLineItemId: '123',
+            items: expect.arrayContaining([
+              expect.objectContaining({
+                assemblyItemId: 'component-id',
+                catalog: 'catalog',
+                itemId: 'component-item-id',
+                itemType: 'component-item-type',
+                laborHours: 3,
+                priceQuantity: 1,
+                discountMultiplier: 1,
+                totalQuantity: 2,
+              }),
+            ]),
+          }),
+        })
       );
     }));
 
-    it('should return an error when getAssemblyContents fails', fakeAsync(() => {
-      jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(throwError('an error happened'));
+    it('should return an error when getAssembly fails', fakeAsync(() => {
+      jest.spyOn(assemblyTakeoffService, 'getAssembly').mockReturnValue(throwError('an error happened'));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
