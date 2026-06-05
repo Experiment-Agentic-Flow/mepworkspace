@@ -36,11 +36,8 @@ export class DistributorIntegrationsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.isLoading = true;
     this.loadIntegrations();
-    
-    this.stateService.showSpinner$.subscribe((showSpinner) => {
-      this.isLoading = !showSpinner;
-    });
   }
   
   onSelectionChange(event: any) {
@@ -219,11 +216,13 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.distributorOnboardingFacade.getIntegrations();
 
     this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
+      this.isLoading = false;
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
 
     this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
+      this.isLoading = false;
       this.stateService.hideSpinner();
 
       this.allIntegrations = integrations;
