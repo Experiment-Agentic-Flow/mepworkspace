@@ -8,6 +8,7 @@ import { WorkPackagesGridComponent } from '../work-packages-grid/work-packages-g
 
 @Component({
   selector: 'fabui-work-packages-by-project',
+  standalone: true,
   imports: [TranslocoModule, WorkPackagesGridComponent],
   providers: [
     {
