@@ -207,13 +207,12 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('loadSettings$', () => {
-    it('should dispatch RequestLoadUserSettings and loadUserProfile', () => {
+    it('should dispatch RequestLoadUserSettings', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
       expect(subject.loadSettings$).toBeObservable(
-        hot('(ab)', {
+        hot('a', {
           a: new RequestLoadUserSettings(),
-          b: UserProfileCommands.loadUserProfile(),
         })
       );
     });
