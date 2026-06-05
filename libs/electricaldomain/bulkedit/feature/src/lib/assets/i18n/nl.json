@@ -21,14 +21,12 @@
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
         "loadingState": "Beveiligingsapparaten laden...",
         "columns": {
-            "ownerName": "Naam eigenaar",
-            "protectedComponentName": "Naam beschermd onderdeel",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD",
-      "ocpdEarthFaultSelectivity": "OCPD aardlekselectiviteit",
-      "rcdEarthFaultSelectivity": "RCD aardlekselectiviteit",
-      "afddEarthFaultSelectivity": "AFDD aardlekselectiviteit"
+          "ownerName": "Naam eigenaar",
+          "protectedComponentName": "Naam beschermd onderdeel",
+          "ocpd": "OCPD",
+          "rcd": "RCD",
+          "afdd": "AFDD",
+          "earthFaultSelectivity": "Aardlekselectiviteit"
         }
     },
     "cable": {
@@ -126,6 +124,36 @@
             "compliant": "Conform",
             "nonCompliant": "Niet-conform",
             "compliantWithWarning": "Conform (Waarschuwing: 30 mA aardlekschakelaar is vereist)"
+        }
+    },
+    "load": {
+        "emptyState": "Geen lasten gevonden voor dit project.",
+        "loadingState": "Laden van lasten...",
+        "columns": {
+            "name": "Naam",
+            "description": "Beschrijving",
+            "loadType": "Lasttype",
+            "isDomesticLighting": "Huishoudelijke verlichting",
+            "socketUsedByInstructedOrSkilledPerson": "Stopcontact — Opgeleide/Bevoegde Persoon",
+            "socketNotInDwelling": "Stopcontact niet in woning",
+            "socketUsedUnderSupervision": "Stopcontact onder toezicht",
+            "socketIsForSpecificEquipment": "Stopcontact voor specifieke apparatuur",
+            "installedInLocationWhichRequiresAfdd": "Vereist AFDD-locatie",
+            "lengthToFirstFitting": "Lengte tot eerste armatuur (m)",
+            "designCurrent": "Ontwerpstroom (A)",
+            "powerFactor": "Vermogensfactor",
+            "thirdHarmonic": "Derde harmonische (%)",
+            "earthFaultValue": "Aardfoutonderbrekingslimiet",
+            "isDuty": "Dienst / Standby",
+            "diversityFactor": "Diversiteitsfactor",
+            "connectionType": "AansluitingsType",
+            "maxCableSize": "Maximale kabelmaat (mm²)",
+            "useGlobalVoltageDropLimit": "Gebruik globale spanningsvalgrens",
+            "voltageDropLimitPercentage": "Spanningsvalgrens (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Dienst",
+            "standby": "Standby"
         }
     }
 }

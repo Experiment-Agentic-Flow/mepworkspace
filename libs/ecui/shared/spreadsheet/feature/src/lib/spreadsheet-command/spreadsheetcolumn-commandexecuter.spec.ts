@@ -9,6 +9,7 @@ describe('SpreadsheetColumnCommandExecuter', () => {
   let commandState: CommandState;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     selectedColumnIndexes = [0];
     commandState = new CommandState(true, true, true);
 
@@ -55,9 +56,12 @@ describe('SpreadsheetColumnCommandExecuter', () => {
 
   describe('executeHideColumn', () => {
     it('should hide the selected column when allowed', () => {
+      const hideColumnSpy = jest.spyOn(viewState.viewStateColumns, 'hideColumn');
+
       expect(subject.queryHideColumn(commandState)).toBeTruthy();
       expect(commandState.isDisabled).toBeFalsy();
       expect(subject.executeHideColumn()).toBeTruthy();
+      expect(hideColumnSpy).toHaveBeenCalledWith(0);
     });
   });
 
@@ -69,34 +73,57 @@ describe('SpreadsheetColumnCommandExecuter', () => {
   });
 
   describe('queryUnhideColumnRight', () => {
-    it('should reflect hidden columns to the right when querying unhide column right', () => {
-      expect(subject.executeUnhideColumnRight()).toBeTruthy();
+    it('should call unhideColumnToTheRight with the selected column index when executing', () => {
+      const unhideRightSpy = jest.spyOn(viewState.viewStateColumns, 'unhideColumnToTheRight');
 
+      expect(subject.executeUnhideColumnRight()).toBeTruthy();
+      expect(unhideRightSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should return false and disable command state when no hidden column exists to the right', () => {
       expect(subject.queryUnhideColumnRight(commandState)).toBeFalsy();
       expect(commandState.isDisabled).toBeTruthy();
+    });
 
+    it('should return true when the column to the right is hidden', () => {
       viewState.columns[1].hidden = true;
-      expect(subject.queryUnhideColumnRight(undefined)).toBeTruthy();
 
+      expect(subject.queryUnhideColumnRight(undefined)).toBeTruthy();
+    });
+
+    it('should return false when the selected column is the last column', () => {
       selectedColumnIndexes.clear();
       selectedColumnIndexes.push(1);
+
       expect(subject.queryUnhideColumnRight(undefined)).toBeFalsy();
     });
   });
 
   describe('queryUnhideColumnLeft', () => {
-    it('should reflect hidden columns to the left when querying unhide column left', () => {
+    it('should call unhideColumnToTheLeft with the selected column index when executing', () => {
+      const unhideLeftSpy = jest.spyOn(viewState.viewStateColumns, 'unhideColumnToTheLeft');
+
       expect(subject.executeUnhideColumnLeft()).toBeTruthy();
+      expect(unhideLeftSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should return false and disable command state when no hidden column exists to the left', () => {
       selectedColumnIndexes.clear();
       selectedColumnIndexes.push(1);
+
       expect(subject.queryUnhideColumnLeft(commandState)).toBeFalsy();
       expect(commandState.isDisabled).toBeTruthy();
+    });
 
-      viewState.columns[0].hidden = true;
-      expect(subject.queryUnhideColumnLeft(undefined)).toBeTruthy();
-
+    it('should return true when the column to the left is hidden', () => {
       selectedColumnIndexes.clear();
-      selectedColumnIndexes.push(0);
+      selectedColumnIndexes.push(1);
+      viewState.columns[0].hidden = true;
+
+      expect(subject.queryUnhideColumnLeft(undefined)).toBeTruthy();
+    });
+
+    it('should return false when the selected column is the first column', () => {
       expect(subject.queryUnhideColumnLeft(undefined)).toBeFalsy();
     });
   });

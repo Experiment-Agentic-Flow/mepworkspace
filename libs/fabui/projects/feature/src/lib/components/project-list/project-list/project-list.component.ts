@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import {
+  isLightColor,
   FilterElement,
   FilterGroup,
   KeywordSearchField,
@@ -62,6 +64,7 @@ type ApiFilterField = 'status' | 'projecttype' | 'assignedshop' | 'generalcontra
 export class ProjectListComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
   public readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: unknown[]; totalCount: number }> | null = null;
   public readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
@@ -80,6 +83,10 @@ export class ProjectListComponent {
   public readonly searchTags: InputSignal<string[]> = input<string[]>([]);
   public readonly searchTagsChange = output<string[]>();
   public readonly filterState: InputSignal<ProjectsFilterState | null> = input<ProjectsFilterState | null>(null);
+  public readonly pickLists: InputSignal<PickList[]> = input<PickList[]>([]);
+  public readonly mappedPickLists: InputSignal<Record<string, PickListItem[]>> = input<Record<string, PickListItem[]>>(
+    {}
+  );
 
   public readonly paginationLoadedChange = output<number>();
   public readonly paginationTotalChange = output<number>();
@@ -89,6 +96,34 @@ export class ProjectListComponent {
     sorting: true,
     filtering: true,
   };
+
+  public readonly isLightColor = isLightColor;
+
+  private readonly statusMetaMap = computed(() => {
+    const statuses = this.mappedPickLists()['status'] ?? [];
+    const map: Record<string, { label: string; color: string }> = {};
+    statuses.forEach((entry) => {
+      const key = this.normalizeStatusKey(entry?.value);
+      if (!key) {
+        return;
+      }
+      const label = entry?.label ?? entry?.value ?? '';
+      map[key] = { label, color: this.resolveStatusColor(entry?.value) };
+    });
+    return map;
+  });
+  private readonly projectTypeLabelMap = computed(() => {
+    const types = this.mappedPickLists()['projecttype'] ?? [];
+    const map: Record<string, string> = {};
+    types.forEach((entry) => {
+      const key = this.normalizeProjectTypeKey(entry?.value);
+      if (!key) {
+        return;
+      }
+      map[key] = entry?.label ?? entry?.value ?? '';
+    });
+    return map;
+  });
 
   public readonly projectsDataSource = computed(() => {
     const searchTerm = this.searchTerm().trim();
@@ -353,6 +388,10 @@ export class ProjectListComponent {
     this.appendFilterCondition(conditions, 'projecttype', filterState.selectedProjectType);
     this.appendFilterCondition(conditions, 'assignedshop', filterState.selectedAssignedShop);
     this.appendFilterCondition(conditions, 'generalcontractor.name', filterState.selectedGeneralContractor);
+    const selectedTags = Array.isArray(filterState.selectedTags) ? filterState.selectedTags : [];
+    if (selectedTags.length > 0) {
+      this.appendFilterCondition(conditions, 'tags', selectedTags);
+    }
 
     const dueDate = filterState.selectedDueDate;
     if (Array.isArray(dueDate)) {
@@ -458,6 +497,63 @@ export class ProjectListComponent {
     };
   }
 
+  onProjectItemActivate(event: Event, projectId: string | number): void {
+    if (!projectId) {
+      return;
+    }
+
+    if (event instanceof KeyboardEvent) {
+      if (event.key !== 'Enter' && event.key !== ' ') {
+        return;
+      }
+      event.preventDefault();
+    }
+
+    if (!this.shouldNavigateFromEvent(event)) {
+      return;
+    }
+
+    this.navigateToProject(projectId);
+  }
+
+  onProjectRowClick(event: { data?: { id?: string | number }; event?: Event }): void {
+    const projectId = event?.data?.id;
+    if (!projectId) {
+      return;
+    }
+
+    if (event.event && !this.shouldNavigateFromEvent(event.event)) {
+      return;
+    }
+
+    this.navigateToProject(projectId);
+  }
+
+  private shouldNavigateFromEvent(event: Event): boolean {
+    if (event.defaultPrevented) {
+      return false;
+    }
+
+    return !this.isInteractiveTarget(event.target);
+  }
+
+  private isInteractiveTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) {
+      return false;
+    }
+
+    return !!target.closest(
+      'a, input, textarea, select, [contenteditable="true"], [data-project-nav-ignore="true"], modus-wc-chip'
+    );
+  }
+
+  private navigateToProject(projectId: string | number): void {
+    void this.router.navigate(['./', projectId], {
+      relativeTo: this.route,
+      queryParams: { returnUrl: this.router.url },
+    });
+  }
+
   setSearchTags(tag: string): void {
     const trimmed = tag.trim();
     if (!trimmed) {
@@ -482,22 +578,54 @@ export class ProjectListComponent {
     return Array.from(new Set(normalized));
   }
 
-  //--- ""'primary''secondary''tertiary''high-contrast''success''warning''danger'
-  getStatusColor(status: string): string {
-    const normalized = (status ?? '').toLowerCase();
-    switch (normalized) {
-      case 'pending':
-        return 'secondary';
-      case 'not-started':
+  private normalizeStatusKey(status: string | null | undefined): string {
+    return (status ?? '').trim().toLowerCase();
+  }
+
+  private normalizeProjectTypeKey(type: string | null | undefined): string {
+    return (type ?? '').trim().toLowerCase();
+  }
+
+  private resolveStatusColor(status: string | null | undefined): string {
+    switch (this.normalizeStatusKey(status)) {
+      case 'active':
         return 'primary';
-      case 'in-progress':
-        return 'warning';
-      case 'completed':
-        return 'success';
       case 'on-hold':
         return 'danger';
+      case 'completed':
+        return 'success';
       default:
         return '';
     }
+  }
+
+  //--- ""'primary''secondary''tertiary''high-contrast''success''warning''danger'
+  getStatusColor(status: string | null | undefined): string {
+    const key = this.normalizeStatusKey(status);
+    if (!key) {
+      return '';
+    }
+
+    return this.statusMetaMap()[key]?.color ?? this.resolveStatusColor(status);
+  }
+
+  getStatusLabel(status: string | null | undefined): string {
+    const rawValue = status ?? '';
+    if (!rawValue) {
+      return '';
+    }
+
+    const key = this.normalizeStatusKey(rawValue);
+    return this.statusMetaMap()[key]?.label ?? rawValue;
+  }
+
+  getProjectTypeLabel(projectType: string | null | undefined): string {
+    const rawValue = projectType ?? '';
+    if (!rawValue) {
+      return '';
+    }
+
+    const key = this.normalizeProjectTypeKey(rawValue);
+    return this.projectTypeLabelMap()[key] ?? rawValue;
   }
 }

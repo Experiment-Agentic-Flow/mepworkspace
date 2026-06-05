@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  inject,
+  input,
+  OnDestroy,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
@@ -7,7 +17,7 @@ import {
   ExportFileActions,
   ExportFileStatusLabel,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
@@ -29,7 +39,7 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class FilesGridComponent {
+export class FilesGridComponent implements AfterViewInit, OnDestroy {
   @ViewChild(DxDataGridComponent) private readonly dataGrid: DxDataGridComponent;
 
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
@@ -81,19 +91,45 @@ export class FilesGridComponent {
   }
 
   resetFilters(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) {
-      return;
-    }
-
-    grid.clearFilter();
-    grid.clearSorting();
+    DevextremeDatagridUtils.clearAllFilters(this.dataGrid);
+    DevextremeDatagridUtils.clearAllSorting(this.dataGrid);
     this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
+  protected updateFilterSortingAppliedState(): void {
     const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
-    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(this.dataGrid);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
+  }
+
+  ngAfterViewInit(): void {
+    document.addEventListener('mouseover', this.onHeaderFilterItemHover, true);
+  }
+
+  private readonly onHeaderFilterItemHover = (event: MouseEvent): void => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('.dx-item-content.dx-list-item-content');
+    if (!target) {
+      return;
+    }
+
+    target.title = target.scrollWidth > target.offsetWidth ? target.innerText.trim() : '';
+  };
+
+  protected sortByChanges(rowData: Export): number {
+    if (!rowData.changes) {
+      return 0;
+    }
+
+    return Object.values(rowData.changesDetails).reduce((acc, curr) => acc + curr, 0);
+  }
+
+  protected sortByPage(rowData: Export): number {
+    const pageValue = parseInt(rowData.page);
+
+    return isNaN(pageValue) ? Infinity : pageValue;
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('mouseover', this.onHeaderFilterItemHover, true);
   }
 }

@@ -16,7 +16,7 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
-  OcrSearchHighlight,
+  TextSearchHighlight,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -232,9 +232,9 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly isSearchTextVisible = signal<boolean>(false);
 
-  readonly ocrSearchHighlights = signal<OcrSearchHighlight[]>([]);
+  readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
 
-  readonly activeOcrHighlightIndex = signal<number>(-1);
+  readonly activeTextHighlightIndex = signal<number>(-1);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -303,7 +303,7 @@ export class SharedGraphicalTakeoffFacade {
 
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
 
-    if (runInfo?.isNew) {
+    if (runInfo) {
       this.annotationsApi.discardPendingAnnotationGroupsByMultiPageId(runInfo.multiPageId);
     }
     this.clearMultiPageRunInfo();
@@ -389,6 +389,8 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
+    this.closeSearchText();
+
     // TODO: startTakeoff is currently also used to clear the run (cancel then set the tool again). When we'll
     // have a dedicated clearRun method, clients should use that instead and here we can just call setCanvasTool
     // directly (which would not reset the run if it's the same tool)
@@ -770,13 +772,20 @@ export class SharedGraphicalTakeoffFacade {
     this.isSearchTextVisible.set(!this.isSearchTextVisible());
   }
 
-  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
-    this.ocrSearchHighlights.set(highlights);
-    this.activeOcrHighlightIndex.set(activeIndex);
+  closeSearchText(): void {
+    if (this.isSearchTextVisible()) {
+      this.clearTextSearchHighlights();
+      this.isSearchTextVisible.set(false);
+    }
   }
 
-  clearOcrSearchHighlights(): void {
-    this.ocrSearchHighlights.set([]);
-    this.activeOcrHighlightIndex.set(-1);
+  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
+    this.textSearchHighlights.set(highlights);
+    this.activeTextHighlightIndex.set(activeIndex);
+  }
+
+  clearTextSearchHighlights(): void {
+    this.textSearchHighlights.set([]);
+    this.activeTextHighlightIndex.set(-1);
   }
 }

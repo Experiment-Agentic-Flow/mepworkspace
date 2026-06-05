@@ -33,7 +33,7 @@ describe('ModelsService', () => {
   const mockAuthenticateApi = { userId: signal(mockUserId) };
   const mockCustomerApi = { selectedCustomerId: signal(mockCustomerId) };
   const mockEstimatesApi = { selectedEstimateId: signal(mockEstimateId) };
-  const models3DConfig: Models3DConfig = <any>{
+  const models3DConfig = <any>{
     psetsURI: 'https://pset-test.uri.comlibs/',
   };
 
@@ -259,8 +259,8 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('updateModelVersion', () => {
-    it('should call the update active version PATCH API with correct request body and URL', () => {
+  describe('updateModelVersionField', () => {
+    it('should call the update version PATCH API and return full ModelVersionConfig', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       const updateRequest = {
         modelId: 'model123',
@@ -268,8 +268,18 @@ describe('ModelsService', () => {
         updatedValue: 'Updated Model Name',
         versionNumber: 1,
       };
+      const mockVersionView = {
+        versionNumber: 1,
+        connectFileId: 'cf-1',
+        connectVersionId: 'cv-1',
+        name: 'Updated Model Name',
+        versionText: 'v1',
+        uploadedAt: '2024-01-01',
+      };
 
-      subject.updateModelVersion(updateRequest).subscribe();
+      subject.updateModelVersionField(updateRequest).subscribe((result) => {
+        expect(result).toEqual(mockVersionView);
+      });
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
@@ -283,6 +293,38 @@ describe('ModelsService', () => {
         updatedValue: updateRequest.updatedValue,
         versionNumber: updateRequest.versionNumber,
       });
+      request.flush(mockVersionView);
+    });
+
+    it('should return backend-generated versionText when user clears field', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'model123',
+        fieldName: 'versionText',
+        updatedValue: '',
+        versionNumber: 2,
+      };
+      // Backend applies VersionText ?? $"v{N}" default
+      const mockVersionView = {
+        versionNumber: 2,
+        connectFileId: 'cf-2',
+        connectVersionId: 'cv-2',
+        name: 'Model Name',
+        versionText: 'v2',
+        uploadedAt: '2024-01-01',
+      };
+
+      subject.updateModelVersionField(updateRequest).subscribe((result) => {
+        expect(result.versionText).toBe('v2');
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush(mockVersionView);
     });
 
     it('should propagate HTTP error when server returns 400 for invalid request', (done) => {
@@ -294,7 +336,7 @@ describe('ModelsService', () => {
         versionNumber: 1,
       };
 
-      subject.updateModelVersion(updateRequest).subscribe({
+      subject.updateModelVersionField(updateRequest).subscribe({
         next: () => fail('Should have failed with 400 error'),
         error: (error) => {
           expect(error.status).toBe(400);
@@ -309,6 +351,32 @@ describe('ModelsService', () => {
       );
 
       request.flush('Invalid field name', { status: 400, statusText: 'Bad Request' });
+    });
+
+    it('should propagate HTTP 404 when model or version is not found', (done) => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const updateRequest = {
+        modelId: 'non-existent-model',
+        fieldName: 'versionText',
+        updatedValue: 'v10',
+        versionNumber: 99,
+      };
+
+      subject.updateModelVersionField(updateRequest).subscribe({
+        next: () => fail('Should have failed with 404 error'),
+        error: (error) => {
+          expect(error.status).toBe(404);
+          done();
+        },
+      });
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${model3DQuantityTakeoffURI}/Connect3DModel/${updateRequest.modelId}/version`
+      );
+
+      request.flush('Model not found', { status: 404, statusText: 'Not Found' });
     });
   });
 

@@ -4,12 +4,13 @@ import { EstimatesConfig } from './config/estimate.config';
 import { EstimatesFacade } from './+state/estimates.facade';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { estimatesReducer, ESTIMATES_FEATURE_KEY, initialEstimatesState } from './+state/estimates.reducer';
+import { estimatesReducer } from './+state/estimates.reducer';
+import { ESTIMATES_FEATURE_KEY, initialEstimatesState } from './+state/estimates-state.interface';
 import { EstimatesEffects } from './+state/estimates.effects';
 import { EstimateItemsEffects } from './+state/estimate-items/estimate-items.effects';
 import { EstimateItemsFacade } from './+state/estimate-items/estimate-items.facade';
+import { ESTIMATEITEMS_FEATURE_KEY } from './+state/estimate-items/estimate-items-state.interface';
 import {
-  ESTIMATEITEMS_FEATURE_KEY,
   estimateItemsReducer,
   initialEstimateItemsState
 } from './+state/estimate-items/estimate-items.reducer';

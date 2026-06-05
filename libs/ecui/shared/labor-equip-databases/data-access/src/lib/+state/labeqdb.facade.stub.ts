@@ -1,11 +1,13 @@
 import { of } from "rxjs";
 import { LabEqDbsFacade } from './labeqdb.facade';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
-import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/lab-eq-blended-rate-table-dto';
+import { BaseRateColumn } from '../models/dto/base-rate-column';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { UserRateColumn } from '../models/dto/user-rate-column';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
 
 export class LabEqDbsFacadeStub {
   static provide() {

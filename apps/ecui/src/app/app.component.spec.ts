@@ -55,14 +55,28 @@ const aptrinsicServiceStub = {
 const multiWindowManagerStub = {
   multiWindowMessage$: new Subject<MultiWindowMessage>(),
   multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
-  scheduleRegisterAsChild: jasmine.createSpy('scheduleRegisterAsChild'),
-  sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
-  sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
-  isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
-  promoteToParent: jasmine.createSpy('promoteToParent').and.returnValue(true),
-  registerAsListener: jasmine.createSpy('registerAsListener').and.returnValue(true),
-  unregister: jasmine.createSpy('unregister'),
+  scheduleRegisterAsChild: jest.fn(),
+  sendMessageToChild: jest.fn(),
+  sendMessageToParent: jest.fn(),
+  isAnyChildRegistered: jest.fn(),
+  promoteToParent: jest.fn().mockReturnValue(true),
+  registerAsListener: jest.fn().mockReturnValue(true),
+  unregister: jest.fn(),
 };
+
+@Component({
+  selector: 'mep-active-user', template: '',
+  standalone: false
+})
+class MepActiveUserStubComponent {}
+
+@Component({
+  selector: 'mep-parentnav', template: '',
+  standalone: false
+})
+class MepParentNavStubComponent {
+  @Input() menuData;
+}
 
 describe('AppComponent', () => {
   let routes: Routes;
@@ -85,7 +99,7 @@ describe('AppComponent', () => {
       }
     } as unknown as Storage; // Avoid mocking unused methods
 
-    spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
+    jest.spyOn(window, 'localStorage', 'get').mockReturnValue(mockLocalStorage);
 
     const mepAuthenticateFacadeStub = {
       sessionToken$: of({}),
@@ -151,6 +165,14 @@ describe('AppComponent', () => {
   });
 
   beforeEach(() => {
+    multiWindowManagerStub.scheduleRegisterAsChild.mockClear();
+    multiWindowManagerStub.sendMessageToChild.mockClear();
+    multiWindowManagerStub.sendMessageToParent.mockClear();
+    multiWindowManagerStub.isAnyChildRegistered.mockClear();
+    multiWindowManagerStub.promoteToParent.mockClear();
+    multiWindowManagerStub.registerAsListener.mockClear();
+    multiWindowManagerStub.unregister.mockClear();
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -201,7 +223,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
       const logRocketService = TestBed.inject(LogRocketService);
-      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+      const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });
@@ -212,7 +234,7 @@ describe('AppComponent', () => {
       mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
@@ -230,7 +252,7 @@ describe('AppComponent', () => {
       });
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       const subject = fixture.componentInstance;
@@ -241,7 +263,7 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('multiWindow communication', () => {
     it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
@@ -297,7 +319,7 @@ describe('AppComponent', () => {
     it('should update estimates store and title bar item when estimate info name changes', () => {
       const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+      const updateEstimateSpy = jest.spyOn(estimatesFacade, 'updateEstimate');
 
       // Simulate a message received through the multiWindowManager
       const message = {
@@ -380,7 +402,7 @@ describe('AppComponent', () => {
       const navigationEndEvent = new NavigationEnd(1, `/${ROUTE_PATHS.CUSTOMERS}`, `/${ROUTE_PATHS.CUSTOMERS}`);
 
       // Act
-      const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
+      const eventsPipe = jest.spyOn(router.events, 'pipe').mockReturnValue(of(navigationEndEvent));
 
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;
@@ -397,7 +419,7 @@ describe('AppComponent', () => {
       const navigationEndEvent = new NavigationEnd(1, '/estimates', '/estimates');
 
       // Act
-      const eventsPipe = spyOn(router.events, 'pipe').and.returnValue(of(navigationEndEvent));
+      const eventsPipe = jest.spyOn(router.events, 'pipe').mockReturnValue(of(navigationEndEvent));
 
       fixture = TestBed.createComponent(AppComponent);
       component = fixture.componentInstance;

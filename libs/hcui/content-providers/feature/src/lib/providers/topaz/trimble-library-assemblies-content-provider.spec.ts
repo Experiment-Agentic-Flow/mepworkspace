@@ -67,7 +67,7 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
     await firstValueFrom(subject.getContentDetails(assemblyId));
 
@@ -80,7 +80,7 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
     featureFlagsApi.getFlagStatus = () => signal(true);
     
-    spyOn(assembliesContentProvider, 'getAssemblySeededDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getAssemblySeededDetails').mockReturnValue(of(contentItem));
 
     await firstValueFrom(subject.getContentDetails(assemblyId));
 
@@ -93,9 +93,9 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    const updateSpy = spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
+    const updateSpy = jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(
       Promise.resolve(children)
     );
 
@@ -112,9 +112,9 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+    jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
+    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(
       Promise.reject(new Error('update failed'))
     );
 
@@ -125,6 +125,6 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
       threw = true;
     }
 
-    expect(threw).toBeTrue();
+    expect(threw).toBe(true);
   });
 });
