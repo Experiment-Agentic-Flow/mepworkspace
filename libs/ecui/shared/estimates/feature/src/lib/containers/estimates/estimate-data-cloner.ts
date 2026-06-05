@@ -22,7 +22,7 @@ import { TotalsPageItemDto } from "../../data/totalspageitemdto";
 import { Estimate } from '../../data/estimate';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { concatMap, of, Subject, takeUntil } from 'rxjs';
+import { catchError, concatMap, forkJoin, Observable, of, skip, Subject, takeUntil, throwError } from 'rxjs';
 import { TypeId } from '../../data/TypeId';
 
 class WtInfo {
@@ -37,7 +37,7 @@ export class EstDataCloner {
   includeWbses = true;
 
   private cloneFailed = false;
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
 
   // Old type.code:wbs.id to new pair map
   // If needed, include parent type code in key
@@ -69,8 +69,6 @@ export class EstDataCloner {
     estimate.setMepEstimateDto(this.newMepEstimateDto);
     this.ecNotifier = new EstimateChangeNotifier();
     this.estimateDataAccess = new EstimateDataAccess(estimate, this.esSvc, this.eiSvc, this.estimateTotalsService, this.wbsLoadSave, this.ecNotifier);
-    this.setupWbsDtos();    
-    this.parsePayload();
   }
 
   private getWtInfoById(id: string) {
@@ -110,9 +108,11 @@ export class EstDataCloner {
   }
 
   duplicate() {
+    this.setupWbsDtos();
+    this.parsePayload();
     const wbsEstimateIntersectDtos = this.cloneIntersects(this.wbsEstimateIntersectDtos);
-    const estimateItems = this.cloneEstimateItems(this.estimateItemDtos);
-    const totalsPageItems = this.cloneTotalsPageItems(this.totalsPageItemDtos);
+    const estimateItems = this.includeItems ? this.cloneEstimateItems(this.estimateItemDtos) : [];
+    const totalsPageItems = this.includeTotalsPageItems ? this.cloneTotalsPageItems(this.totalsPageItemDtos) : [];
 
     this.ecNotifier.itemsAddFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
@@ -121,17 +121,20 @@ export class EstDataCloner {
       }
     });  
 
-    this.wbsLoadSave.wbsHierarchiesCreateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+    // wbsLoadSave is a root singleton and these are BehaviorSubjects, so a subscribe
+    // replays whatever failure value is currently held (e.g. from a prior failed clone).
+    // skip(1) drops that replayed seed so only failures from THIS clone's saves trigger us.
+    this.wbsLoadSave.wbsHierarchiesCreateFailed$.pipe(skip(1), takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.processError(error.error, TypeId.WbsHierarchy);
       }
     });
 
-    this.wbsLoadSave.wbsItemIntersectsUpdateFailed$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
+    this.wbsLoadSave.wbsItemIntersectsUpdateFailed$.pipe(skip(1), takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.processError(error.error, TypeId.WbsEstimateIntersect);
       }
-    });   
+    });
 
     this.saveToServices(this.clonedEstWbsHierarchyDtos, this.clonedEstWbsItemDtos, wbsEstimateIntersectDtos, totalsPageItems, estimateItems);
   }
@@ -189,8 +192,13 @@ export class EstDataCloner {
     return estimateItems;
   }
 
-  private updateEstimateItems(estimateItems: EstimateItem[]) {
-    if (estimateItems.length) {
+  // Emits once the async save completes successfully; completes without emitting on
+  // failure (the failure is surfaced through ecNotifier.itemsAddFailed$ -> processError).
+  private updateEstimateItems(estimateItems: EstimateItem[]): Observable<void> {
+    if (!estimateItems.length) {
+      return of(undefined);
+    }
+    return new Observable<void>((subscriber) => {
       this.estimateDataAccess.noUpdatesOnAdd = true;
       try {
         this.estimateDataAccess.batchAddBegin();
@@ -198,9 +206,14 @@ export class EstDataCloner {
           this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
         });
       } finally {
-        this.estimateDataAccess.batchAddEnd();
+        this.estimateDataAccess.batchAddEnd((count) => {
+          if (count !== -1) {
+            subscriber.next();
+          }
+          subscriber.complete();
+        });
       }
-    }
+    });
   }
 
   private cloneTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]): TotalsPageItem[] {
@@ -238,17 +251,27 @@ export class EstDataCloner {
     return totalsPageItems;
   }
   
-  private updateTotalsPageItems(totalsPageItems: TotalsPageItem[]) {
-    if (totalsPageItems.length) {
+  // Emits once the async save completes successfully; completes without emitting on
+  // failure (the failure is surfaced through ecNotifier.itemsAddFailed$ -> processError).
+  private updateTotalsPageItems(totalsPageItems: TotalsPageItem[]): Observable<void> {
+    if (!totalsPageItems.length) {
+      return of(undefined);
+    }
+    return new Observable<void>((subscriber) => {
       try {
         this.estimateDataAccess.batchAddBegin();
         totalsPageItems.forEach(totalsPageItem => {
           this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
         });
       } finally {
-        this.estimateDataAccess.batchAddEnd();
+        this.estimateDataAccess.batchAddEnd((count) => {
+          if (count !== -1) {
+            subscriber.next();
+          }
+          subscriber.complete();
+        });
       }
-    }
+    });
   }
 
   // these are already filtered down to the ones associated with the sourceEstimate
@@ -276,9 +299,9 @@ export class EstDataCloner {
   }
 
   private doneDuplicate() {
-    if ( ! this.cloneFailed) {
+    if (!this.cloneFailed) {
       let payloadUpdated = this.updateEstClones();
-      this.unsubscribe.complete();
+      this.teardown();
       this.doneHandler(true, payloadUpdated);
     }
   }
@@ -349,6 +372,10 @@ export class EstDataCloner {
               const newWbsItemId = Guid.create().toString();
               const oldWbsItemId = wi.id;
               this.wbsOldNewMap[oldWbsItemId] = newWbsItemId;
+              // Map "typeCode:oldItemId" -> "typeCode:newItemId" so cloneEstimateItems
+              // can remap estimate-type WBS assignments from the old item IDs to the
+              // newly-cloned ones (wtMap was declared but never populated before this fix).
+              this.wtMap[`${wt.code}:${oldWbsItemId}`] = `${wt.code}:${newWbsItemId}`;
               const wbsItemDto = WbsItem.toDto(wi);
               wbsItemDto.id = newWbsItemId;
               wbsItemDto.workBreakDownTypeId = this.wtOldNewMap[wi.wbsTypeId];
@@ -363,9 +390,22 @@ export class EstDataCloner {
   }
 
   private processError(error: HttpErrorResponse, typeId: TypeId) {
+    // The same backend failure can surface on more than one channel (the RxJS chain's
+    // catchError and a wbsLoadSave/ecNotifier failure subject). Only report it once.
+    if (this.cloneFailed) {
+      return;
+    }
     this.cloneFailed = true;
-    this.errorHandler(error, typeId);          
+    this.errorHandler(error, typeId);
     this.doneHandler(false, false);
+    this.teardown();
+  }
+
+  // takeUntil only tears down on a notifier *emission*; completing the Subject alone is a
+  // no-op in RxJS 7, so emit first to actually unsubscribe from the (root-singleton)
+  // wbsLoadSave failure channels and avoid a leaked clone reacting to later failures.
+  private teardown() {
+    this.unsubscribe.next();
     this.unsubscribe.complete();
   }
 
@@ -376,103 +416,59 @@ export class EstDataCloner {
     totalsPageItems: TotalsPageItem[],
     estimateItems: EstimateItem[]
   ) {
-    const observableHiers = wbsHierarchyDtos.length ? this.wbsLoadSave.batchAddWbsHierarchies(wbsHierarchyDtos) : of([] as WbsHierarchyDto[]);    
-    observableHiers.subscribe({
-      next: (resultWbsHierarchyDtos) => {
-        if (resultWbsHierarchyDtos.length !== wbsHierarchyDtos.length) {
-          this.processError(undefined, TypeId.WbsHierarchy);          
-        } else {
-          const observableItems = wbsItemDtos.length ? this.wbsLoadSave.batchAddWbsItems(wbsItemDtos) : of([] as WbsItemDto[]);
-          observableItems.subscribe({
-            next: (resultWbsItemDtos) => {
-              if (resultWbsItemDtos.length !== wbsItemDtos.length) {
-                this.processError(undefined, TypeId.WbsItem);          
-              } else {              
-                const observableIntersects = wbsEstimateIntersectDtos.length ? this.wbsLoadSave.addOrUpdateWbsEstimateIntersects(wbsEstimateIntersectDtos) : of([] as WbsEstimateIntersectDto[]);
-                observableIntersects.subscribe({
-                  next: (resultWbsEstimateIntersectDtos) =>  {
-                    if (resultWbsEstimateIntersectDtos.length !== wbsEstimateIntersectDtos.length) {
-                      this.processError(undefined, TypeId.WbsEstimateIntersect);          
-                    } else {                        
-                      if (totalsPageItems.length) {
-                        this.updateTotalsPageItems(totalsPageItems);
-                      }
-
-                      if (estimateItems.length) {
-                        this.updateEstimateItems(estimateItems);
-                      }
-
-                      this.doneDuplicate();
-                    }
-                  },
-                  error: (error: HttpErrorResponse) => {
-                    this.processError(error, TypeId.WbsEstimateIntersect);
-                  }
-                });
-              }
-            },
-            error: (error: HttpErrorResponse) => {
-              this.processError(error, TypeId.WbsItem);
-            }
-          });
-        }
-      },
-      error: (error: HttpErrorResponse) => {
-        this.processError(error, TypeId.WbsHierarchy);
-      }
-    });
-  }
-
-  // this Copilot-suggested-version does not produce the same error behavior as the less pretty nested version above
-  private saveToServices_copilot_suggestion_not_equivalent(
-    wbsHierarchyDtos: WbsHierarchyDto[],
-    wbsItemDtos: WbsItemDto[],
-    wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    totalsPageItems: TotalsPageItem[],
-    estimateItems: EstimateItem[]
-  ) {
-    // when there is no wbsHierarchyDtos, we skip making that request.  this is, however, highly unlikely
-    const observableHiers = wbsHierarchyDtos.length
+    const hierObs = (wbsHierarchyDtos.length
       ? this.wbsLoadSave.batchAddWbsHierarchies(wbsHierarchyDtos)
-      : of([] as WbsHierarchyDto[]);
-  
-    observableHiers
+      : of([] as WbsHierarchyDto[])
+    ).pipe(catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsHierarchy }))));
+
+    hierObs
       .pipe(
         concatMap((resultWbsHierarchyDtos) => {
           if (resultWbsHierarchyDtos.length !== wbsHierarchyDtos.length) {
-            throw { error: undefined, typeId: TypeId.WbsHierarchy };
+            return throwError(() => ({
+              error: new HttpErrorResponse({ status: 0, statusText: 'WBS hierarchy count mismatch' }),
+              typeId: TypeId.WbsHierarchy,
+            }));
           }
-          return wbsItemDtos.length
+          return (wbsItemDtos.length
             ? this.wbsLoadSave.batchAddWbsItems(wbsItemDtos)
-            : of([] as WbsItemDto[]);
+            : of([] as WbsItemDto[])
+          ).pipe(catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsItem }))));
         }),
         concatMap((resultWbsItemDtos) => {
           if (resultWbsItemDtos.length !== wbsItemDtos.length) {
-            throw { error: undefined, typeId: TypeId.WbsItem };
+            return throwError(() => ({
+              error: new HttpErrorResponse({ status: 0, statusText: 'WBS item count mismatch' }),
+              typeId: TypeId.WbsItem,
+            }));
           }
-          return wbsEstimateIntersectDtos.length
+          return (wbsEstimateIntersectDtos.length
             ? this.wbsLoadSave.addOrUpdateWbsEstimateIntersects(wbsEstimateIntersectDtos)
-            : of([] as WbsEstimateIntersectDto[]);
-        })
+            : of([] as WbsEstimateIntersectDto[])
+          ).pipe(catchError((err: HttpErrorResponse) => throwError(() => ({ error: err, typeId: TypeId.WbsEstimateIntersect }))));
+        }),
+        takeUntil(this.unsubscribe),
       )
       .subscribe({
         next: (resultWbsEstimateIntersectDtos) => {
           if (resultWbsEstimateIntersectDtos.length !== wbsEstimateIntersectDtos.length) {
-            this.processError(undefined, TypeId.WbsEstimateIntersect);
-          } else {
-            if (totalsPageItems.length) {
-              this.updateTotalsPageItems(totalsPageItems);
-            }
-  
-            if (estimateItems.length) {
-              this.updateEstimateItems(estimateItems);
-            }
-  
-            this.doneDuplicate();
+            this.processError(
+              new HttpErrorResponse({ status: 0, statusText: 'WBS intersect count mismatch' }),
+              TypeId.WbsEstimateIntersect,
+            );
+            return;
           }
+          // Wait for the estimate item/totals saves to actually complete before reporting
+          // success, so a failure during those saves is not masked by an early doneDuplicate().
+          forkJoin([
+            this.updateTotalsPageItems(totalsPageItems),
+            this.updateEstimateItems(estimateItems),
+          ])
+            .pipe(takeUntil(this.unsubscribe))
+            .subscribe(() => this.doneDuplicate());
         },
-        error: (error) => {
-          this.processError(error.error, error.typeId);
+        error: ({ error, typeId }: { error: HttpErrorResponse; typeId: TypeId }) => {
+          this.processError(error, typeId);
         },
       });
   }

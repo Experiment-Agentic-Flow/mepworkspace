@@ -114,6 +114,67 @@ describe('WbsItem', () => {
     });
   });
 
+  describe('toDto', () => {
+    it('should map all scalar fields from WbsItem to WbsItemDto', () => {
+      // Arrange: build a fully-connected hierarchy so wbsItem.wbsType.wbsHierarchy is valid
+      const hierarchy = WbsHierarchy.createSimpleHierarchy('h1', 1);
+      const wbsType = hierarchy.wbsTypes[0];
+      const wbsItem = wbsType.wbsItems[0];
+      wbsItem.id = 'item-id';
+      wbsItem.code = 'ITEM_CODE';
+      wbsItem.name = 'Item Name';
+      wbsItem.keyQuantityType = 'kqt';
+      wbsItem.unit = 'ea';
+
+      // Act
+      const dto = WbsItem.toDto(wbsItem);
+
+      // Assert
+      expect(dto.id).toBe('item-id');
+      expect(dto.code).toBe('ITEM_CODE');
+      expect(dto.name).toBe('Item Name');
+      expect(dto.keyQuantityType).toBe('kqt');
+      expect(dto.unit).toBe('ea');
+      expect(dto.workBreakDownTypeId).toBe(wbsType.id);
+      expect(dto.rootWorkBreakDownTypeId).toBe(hierarchy.id);
+    });
+
+    it('should set parentWorkBreakDownId from parentWbsItemId when a parent item exists', () => {
+      // Arrange: create a hierarchy with 2 levels so we can set up parent/child items
+      const hierarchy = WbsHierarchy.createSimpleHierarchy('h2', 2);
+      const leafType = hierarchy.wbsTypes[hierarchy.wbsTypes.length - 1];
+      const parentItem = leafType.wbsItems[0];
+      parentItem.id = 'parent-id';
+
+      const childItem = new WbsItem();
+      childItem.id = 'child-id';
+      childItem.name = 'child';
+      childItem.code = 'CHILD';
+      childItem.parentWbsItem = parentItem;
+      childItem.wbsType = leafType;
+
+      // Act
+      const dto = WbsItem.toDto(childItem);
+
+      // Assert
+      expect(dto.parentWorkBreakDownId).toBe('parent-id');
+      expect(dto.workBreakDownTypeId).toBe(leafType.id);
+      expect(dto.rootWorkBreakDownTypeId).toBe(hierarchy.id);
+    });
+
+    it('should leave parentWorkBreakDownId undefined when item has no parent', () => {
+      const hierarchy = WbsHierarchy.createSimpleHierarchy('h3', 1);
+      const wbsType = hierarchy.wbsTypes[0];
+      const wbsItem = wbsType.wbsItems[0];
+      wbsItem.id = 'root-item';
+      // no parentWbsItem set
+
+      const dto = WbsItem.toDto(wbsItem);
+
+      expect(dto.parentWorkBreakDownId).toBeUndefined();
+    });
+  });
+
   describe('buildHierarchy', () => {
     it('should link wbsItems to their matching wbsType and populate wbsType.wbsItems when buildHierarchy is called', () => {
       const wbsType = new WbsType();

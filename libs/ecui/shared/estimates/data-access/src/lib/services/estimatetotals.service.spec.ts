@@ -140,6 +140,102 @@ describe(EstimateTotalsService.name, () => {
       expect(results).toBeDefined();
     });
   });
+
+  describe('batchUpdateTotalsPageItems', () => {
+    it('should issue a PUT to the batchupdate endpoint and return the observable result', () => {
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const items = [estimateTotals('1'), estimateTotals('2')];
+      let result: number | undefined;
+      service.batchUpdateTotalsPageItems(items).subscribe(r => (result = r));
+
+      const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.includes('batchupdate'));
+      expect(req.request.body).toEqual(items);
+      req.flush(2);
+
+      expect(result).toBe(2);
+      httpMock.verify();
+    });
+
+    it('should return 0 when given an empty array', () => {
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let result: number | undefined;
+      service.batchUpdateTotalsPageItems([]).subscribe(r => (result = r));
+
+      const req = httpMock.expectOne(r => r.method === 'PUT' && r.url.includes('batchupdate'));
+      req.flush(0);
+
+      expect(result).toBe(0);
+      httpMock.verify();
+    });
+  });
+
+  describe('batchAddTotalsPageItems', () => {
+    it('should issue a POST to the batchadd endpoint and return the observable result', () => {
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const items = [estimateTotals('1'), estimateTotals('2')];
+      let result: number | undefined;
+      service.batchAddTotalsPageItems(items).subscribe(r => (result = r));
+
+      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchadd'));
+      expect(req.request.body).toEqual(items);
+      req.flush(2);
+
+      expect(result).toBe(2);
+      httpMock.verify();
+    });
+
+    it('should return 0 when given an empty array', () => {
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let result: number | undefined;
+      service.batchAddTotalsPageItems([]).subscribe(r => (result = r));
+
+      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchadd'));
+      req.flush(0);
+
+      expect(result).toBe(0);
+      httpMock.verify();
+    });
+  });
+
+  describe('batchDeleteTotalsPageItemsByIds', () => {
+    it('should issue a POST to the batchdelete endpoint and return the observable result', () => {
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const ids = ['id-1', 'id-2', 'id-3'];
+      let result: number | undefined;
+      service.batchDeleteTotalsPageItemsByIds(ids).subscribe(r => (result = r));
+
+      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchdelete'));
+      expect(req.request.body).toEqual(ids);
+      req.flush(3);
+
+      expect(result).toBe(3);
+      httpMock.verify();
+    });
+
+    it('should return 0 when given an empty array', () => {
+      const service: EstimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const httpMock: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let result: number | undefined;
+      service.batchDeleteTotalsPageItemsByIds([]).subscribe(r => (result = r));
+
+      const req = httpMock.expectOne(r => r.method === 'POST' && r.url.includes('batchdelete'));
+      req.flush(0);
+
+      expect(result).toBe(0);
+      httpMock.verify();
+    });
+  });
 });
 
 export class EstimateTotalsServiceStub extends CrudServiceStub {

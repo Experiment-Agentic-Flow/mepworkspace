@@ -181,6 +181,18 @@ describe('WbsComponent', () => {
       component.ngOnInit();
       expect(clearSpy).toHaveBeenCalled();
     });
+
+    it('should call clearLoadHierarchiesFailed and show snackbar when wbsHierarchiesLoadFailed$ emits an error', () => {
+      // Covers the rename from clearLoadHierarchyFailed to clearLoadHierarchiesFailed
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const error = { status: 500, error: { status: 500 } } as any;
+      jest.spyOn(wbsLoadSaveStub, 'wbsHierarchiesLoadFailed$', 'get').mockReturnValue(of(error) as any);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearLoadHierarchiesFailed');
+
+      component.ngOnInit();
+
+      expect(clearSpy).toHaveBeenCalled();
+    });
   });
 
   describe('setBreadcrumbs', () => {

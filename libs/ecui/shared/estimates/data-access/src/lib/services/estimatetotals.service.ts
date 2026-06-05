@@ -40,8 +40,8 @@ export class EstimateTotalsService extends CrudService {
     return this.postRequest<number>('batchadd', totalsPageItemDtos);
   }
 
-  // delete multiple TotalsPageItems
+  // Delete multiple TotalsPageItems
   batchDeleteTotalsPageItemsByIds(ids: string[]): Observable<number> {
     return this.postRequest<number>('batchdelete', ids);
-  }  
+  }
 }

@@ -144,6 +144,18 @@ describe('EstimateWbsComponent', () => {
       expect(snackbarSpy).not.toHaveBeenCalled();
     });
 
+    it('should not throw and not show snackbar when wbsHierarchyToDelete is undefined and a deletedId is emitted', () => {
+      // Covers the optional chaining fix: wbsHierarchyToDelete?.id
+      component.wbsHierarchyToDelete = undefined;
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleted$', 'get').mockReturnValue(of('some-deleted-id') as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+
+      expect(() => component.ngOnInit()).not.toThrow();
+      expect(snackbarSpy).not.toHaveBeenCalled();
+    });
+
     it('should show snackbar when wbsHierarchyDeleted$ emits the matching hierarchy id', () => {
       estimate = new Estimate('@test1', 'test estimate 1');
       component.estimate = estimate;
@@ -156,6 +168,63 @@ describe('EstimateWbsComponent', () => {
       const snackbarSpy = jest.spyOn(snackbarService, 'show');
       component.ngOnInit();
       expect(snackbarSpy).toHaveBeenCalled();
+    });
+
+    it('should not show snackbar when wbsHierarchyDeleted$ emits a non-matching hierarchy id', () => {
+      estimate = new Estimate('@test1', 'test estimate 1');
+      component.estimate = estimate;
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "hierarchy-1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleted$', 'get').mockReturnValue(of('different-id') as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+      component.ngOnInit();
+      expect(snackbarSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('wbsHierarchyDeleteFailed$ subscription', () => {
+    it('should not throw and not show snackbar when wbsHierarchyToDelete is undefined and a failure is emitted', () => {
+      // Covers the optional chaining fix: wbsHierarchyToDelete?.id in wbsHierarchyDeleteFailed$
+      component.wbsHierarchyToDelete = undefined;
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
+        .mockReturnValue(of({ id: 'some-id', error: {} }) as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+
+      expect(() => component.ngOnInit()).not.toThrow();
+      expect(snackbarSpy).not.toHaveBeenCalled();
+    });
+
+    it('should show snackbar and clear wbsHierarchyToDelete when wbsHierarchyDeleteFailed$ emits a matching id', () => {
+      estimate = new Estimate('@test2', 'test estimate 2');
+      component.estimate = estimate;
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "hier-fail-1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
+        .mockReturnValue(of({ id: 'hier-fail-1', error: {} }) as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+      component.ngOnInit();
+      expect(snackbarSpy).toHaveBeenCalled();
+      expect(component.wbsHierarchyToDelete).toBeUndefined();
+    });
+
+    it('should not show snackbar when wbsHierarchyDeleteFailed$ emits a non-matching id', () => {
+      estimate = new Estimate('@test3', 'test estimate 3');
+      component.estimate = estimate;
+      component.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+      component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "hier-1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+      const wbsLoadSaveInj = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveInj, 'wbsHierarchyDeleteFailed$', 'get')
+        .mockReturnValue(of({ id: 'different-id', error: {} }) as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+      component.ngOnInit();
+      expect(snackbarSpy).not.toHaveBeenCalled();
     });
   });
 
