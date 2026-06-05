@@ -224,7 +224,7 @@
 
   <!-- Package ID -->
   <div *dxTemplate="let data of 'nameTemplate'">
-    <span class="package-id-link">{{ data.data.packageId }}</span>
+    <span [class]="canOpenFocusView(data.data) ? 'package-id-link' : 'package-id-text'">{{ data.data.packageId }}</span>
   </div>
 
   <!-- Description -->
@@ -331,6 +331,7 @@
   <div
     class="floating-actions"
     [style.top.px]="hoveredRowTop()"
+    [style.right.px]="hoveredRowRight()"
     [style.height.px]="hoveredRowHeight()"
     (mouseleave)="onFloatingActionsLeave()"
     (mouseenter)="onFloatingActionsEnter()"
@@ -400,9 +401,12 @@
     <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
-    <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
-      <modus-wc-icon name="add" decorative></modus-wc-icon>
-      New Work Package
-    </modus-wc-button>
+      <modus-wc-button
+        color="primary"
+        (buttonClick)="onCreateClick()"
+      >
+        <modus-wc-icon name="add" decorative></modus-wc-icon>
+        New Work Package
+      </modus-wc-button>
   </div>
 }
