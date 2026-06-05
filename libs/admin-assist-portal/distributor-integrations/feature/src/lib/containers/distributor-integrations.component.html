@@ -60,11 +60,12 @@
               bordered="true"
               inputmode="text"
               size="md"
-              type="text">
+              type="text"
+              (inputChange)="onSearchChange($event)">
                 <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
             </modus-wc-text-input>
 
-            <span class="info-message">{{ totalOfIntegrations === 1 ? t('integrationMatching') : t('integrationsMatching', { count: totalOfIntegrations }) }}</span>
+            <span class="info-message">{{ integrations.length === 1 ? t('integrationMatching') : t('integrationsMatching', { count: integrations.length }) }}</span>
           </div>
 
           <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" type="button" variant="filled">

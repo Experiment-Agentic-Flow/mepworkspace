@@ -19,6 +19,7 @@ export class DistributorIntegrationsComponent implements OnInit {
   totalOfInactiveIntegrations = 0;
   selectedStatus: string = 'active';
   integrations: Array<Integration> = [];
+  allIntegrations: Array<Integration> = [];
 
   constructor(
     private stateService: StateService,
@@ -38,6 +39,20 @@ export class DistributorIntegrationsComponent implements OnInit {
     const buttonTexts = selectedButtons.map((btn) => btn.textContent.trim().split(':')[0].toLowerCase());
     
     this.selectedStatus = buttonTexts[0];
+
+    this.filterByStatus();
+  }
+
+  onSearchChange(event: any) {
+    this.filterByStatus();
+    const searchTerm = event.target.value.toLowerCase();
+
+    if(searchTerm) {
+      this.integrations = this.integrations.filter((integration) => 
+        integration.distributorName.toLowerCase().includes(searchTerm) ||
+        integration.tsDistributorId.toString().includes(searchTerm)
+      );
+    }
   }
 
   onExportClick() {
@@ -118,15 +133,27 @@ export class DistributorIntegrationsComponent implements OnInit {
     });
   }
 
+  private filterByStatus() {
+    switch (this.selectedStatus) {
+      case 'active':
+        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+        break;
+      
+      case 'inactive':
+        this.integrations = this.allIntegrations.filter(integration => integration.status === IntegrationStatusEnum.Completed);
+        break;
+      
+      default:
+        this.integrations = [...this.allIntegrations];
+        break;
+    }
+  }
+
   private loadIntegrations() {
     this.stateService.showSpinner();
     this.distributorOnboardingFacade.getIntegrations();
 
     this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
-      this.totalOfIntegrations = 0;
-      this.totalOfActiveIntegrations = 0;
-      this.totalOfInactiveIntegrations = 0;
-
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
@@ -134,7 +161,9 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
       this.stateService.hideSpinner();
 
-      this.integrations = integrations;
+      this.allIntegrations = integrations;
+      this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+
       this.totalOfIntegrations = integrations.length;
       this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
       this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
