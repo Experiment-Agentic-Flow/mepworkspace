@@ -22,6 +22,7 @@ import {
   ModusWcIconComponent,
   ModusWcAlertComponent,
   ModusWcLoaderComponent,
+  ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   IFabItem,
@@ -38,9 +39,15 @@ import {
   appendRuntimeFabricationForModel,
   exportSeedSnapshot,
   exportStoreSnapshotForModel,
+  corsaProjectIdForTrimble,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { Workshop, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  Workshop,
+  WorkPackagesService,
+  WorkPackage,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ViewerModelLoadingService } from '../../../services/viewer-model-loading.service';
 import { WorkPackageFormComponent } from './components/work-package-form/work-package-form.component';
 import {
   WorkPackageFormData,
@@ -49,6 +56,7 @@ import {
   WorkPackageLooseData,
 } from './components/work-package-form/work-package-form.models';
 import { WorkPackageListComponent } from './components/work-package-list/work-package-list.component';
+import { UnassignedWorkPackageListComponent } from './components/unassigned-wp-list/unassigned-wp-list.component';
 import { WorkPackageGroupFormComponent } from './components/work-package-group-form/work-package-group-form.component';
 import { WorkPackageGroupFormData } from './components/work-package-group-form/work-package-group-form.models';
 import { AssemblyFormData } from '../assemblies-tab/components/assembly-form/assembly-form.component';
@@ -59,7 +67,7 @@ import {
   type ViewerSortDirection,
   type ViewerWpSortDimension,
 } from '../shared/viewer-panel-sort';
-import { collectWorkPackageElementIds } from './work-package-utils';
+import { collectWorkPackageElementIds, countFabricationScopeElements, filterUnassignedWorkPackages, mapWorkPackageToFabItem } from './work-package-utils';
 
 /**
  * Work Packages Tab Component
@@ -89,8 +97,10 @@ import { collectWorkPackageElementIds } from './work-package-utils';
     ModusWcLoaderComponent,
     WorkPackageFormComponent,
     WorkPackageListComponent,
+    UnassignedWorkPackageListComponent,
     WorkPackageGroupFormComponent,
     ViewerSortDropdownComponent,
+    ModusWcModalComponent,
   ],
   templateUrl: './work-packages-tab.component.html',
   styleUrl: './work-packages-tab.component.scss',
@@ -102,6 +112,7 @@ export class WorkPackagesTabComponent {
   private viewerStateMachine = inject(ViewerStateMachineService);
   private wpService = inject(WorkPackagesService);
   private projectsFacade = inject(ProjectsFacade);
+  private viewerModelLoading = inject(ViewerModelLoadingService);
   private elRef = inject(ElementRef);
 
   @ViewChild(WorkPackageFormComponent) private wpForm?: WorkPackageFormComponent;
@@ -138,6 +149,13 @@ export class WorkPackagesTabComponent {
   /** When loose components are focused, highlights a group's loose row (WP-level uses null). */
   readonly looseActiveGroupId = signal<string | null>(null);
   readonly loosePartToWpMap = signal<Record<string, string>>({});
+  /** When set, edit save with model scope requires assign-to-model confirmation. */
+  readonly editingUnassignedWorkPackageId = signal<string | null>(null);
+
+  /** Corsa project id for the active Trimble Connect project in the viewer. */
+  readonly currentCorsaProjectId = signal<string | undefined>(undefined);
+
+  readonly assignConfirmModalId = 'assign-wp-to-model-modal';
   private handledEditId: string | undefined;
 
   // Inline assembly creation/edit state (within WP focus)
@@ -207,6 +225,27 @@ export class WorkPackagesTabComponent {
     )
   );
 
+  /** Placeholder WPs from the list page that are not linked to any model yet. */
+  readonly unassignedWorkPackages = computed(() =>
+    filterUnassignedWorkPackages(
+      this.wpService.workPackages(),
+      this.currentCorsaProjectId(),
+      new Set(this.workPackages().map((wp) => wp.id))
+    )
+  );
+
+  readonly assignConfirmWorkPackageName = computed(() => {
+    const wpId = this.editingUnassignedWorkPackageId();
+    if (!wpId) return '';
+    return (
+      this.editingWorkPackage()?.name ||
+      this.wpService.workPackages().find((wp) => wp.id === wpId)?.name ||
+      'Work package'
+    );
+  });
+
+  readonly assignConfirmModelName = computed(() => this.resolveCurrentModelName());
+
   onWpViewerDimensionChange(value: string): void {
     this.wpViewerSortDimension.set(value as ViewerWpSortDimension);
   }
@@ -261,6 +300,14 @@ export class WorkPackagesTabComponent {
   });
 
   constructor() {
+    this.projectsFacade.selectedProjectId$
+      .pipe(takeUntilDestroyed())
+      .subscribe((tcProjectId) => {
+        this.currentCorsaProjectId.set(
+          tcProjectId ? corsaProjectIdForTrimble(tcProjectId) : undefined
+        );
+      });
+
     // Create success — apply pending assignments, then exit form to return to overview
     this.assemblyFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       // Capture synchronously — pendingFormData is nulled below before the async callback runs.
@@ -589,6 +636,8 @@ export class WorkPackagesTabComponent {
       this.dismissSuccessToast();
     }
     this.dismissSavedToast();
+    this.editingUnassignedWorkPackageId.set(null);
+    this.closeAssignConfirmModal();
     this.editingWorkPackage.set(null);
     this.selectedWorkPackageId.set(null);
     this.showForm.set(false);
@@ -856,6 +905,7 @@ export class WorkPackagesTabComponent {
 
   onEditWorkPackage(wp: IFabItem): void {
     void this.collapseInlineWpExpansionIfNeeded();
+    this.editingUnassignedWorkPackageId.set(null);
     // Enrich the IFabItem with fields that only live in WorkPackagesService
     // (IFabItem carries no workshop or Corsa-level status).
     const wpRecord = this.wpService.workPackages().find((w) => w.id === wp.id);
@@ -879,6 +929,17 @@ export class WorkPackagesTabComponent {
     this.assemblyFacade.clearSelectedElements();
     this.showForm.set(true);
     this.enterWpFormMode();
+  }
+
+  onEditUnassignedWorkPackage(wp: WorkPackage): void {
+    if (!this.allowFabricationCreate()) return;
+
+    void this.collapseInlineWpExpansionIfNeeded();
+
+    const fabItem = mapWorkPackageToFabItem(wp, this.nextWpColor());
+    this.assemblyFacade.importExternalWorkPackage(fabItem);
+    this.onEditWorkPackage(fabItem);
+    this.editingUnassignedWorkPackageId.set(wp.id);
   }
 
   onDeleteWorkPackage(wp: IFabItem): void {
@@ -989,10 +1050,31 @@ export class WorkPackagesTabComponent {
     if (this.wpForm && this.showForm()) {
       if (this.wpForm.isCreateMode()) {
         this.wpForm.onCreate();
-      } else {
-        this.wpForm.onSaveAll();
+        return;
       }
+      this.onUnassignedSaveAllRequested();
     }
+  }
+
+  onUnassignedSaveAllRequested(): void {
+    if (this.editingUnassignedWorkPackageId() && this.hasPendingModelAssignments()) {
+      this.openAssignConfirmModal();
+      return;
+    }
+    this.wpForm?.onSaveAll();
+  }
+
+  onAssignConfirmCancel(): void {
+    this.closeAssignConfirmModal();
+  }
+
+  onAssignConfirmAccepted(): void {
+    this.closeAssignConfirmModal();
+    void this.completeUnassignedAssignmentSave();
+  }
+
+  onAssignConfirmModalClose(): void {
+    // No-op: user dismissed via ESC or backdrop.
   }
   onClearSelection(): void {
     this.assemblyFacade.clearSelectedElements();
@@ -1355,5 +1437,69 @@ export class WorkPackagesTabComponent {
     if (formData.looseElementIds.length > 0) {
       this.assemblyFacade.addLoosePartsToWorkPackage(wpId, formData.looseElementIds);
     }
+  }
+
+  private hasPendingModelAssignments(): boolean {
+    const form = this.wpForm;
+    if (!form) return false;
+    return form.selectedAssemblyIds().size > 0 || form.selectedElementIds().length > 0;
+  }
+
+  private resolveCurrentModelName(): string {
+    const panelId = this.viewerIntegration.getCurrentModelId();
+    if (!panelId) return 'this model';
+    const loaded = this.viewerModelLoading.getLoadedModels();
+    const match = loaded.find((model) => model.modelId === panelId);
+    return match?.modelName || panelId;
+  }
+
+  private getAssignConfirmDialogEl(): HTMLDialogElement | null {
+    return document.getElementById(this.assignConfirmModalId) as HTMLDialogElement | null;
+  }
+
+  private openAssignConfirmModal(): void {
+    this.getAssignConfirmDialogEl()?.showModal();
+  }
+
+  private closeAssignConfirmModal(): void {
+    this.getAssignConfirmDialogEl()?.close();
+  }
+
+  private async completeUnassignedAssignmentSave(): Promise<void> {
+    const wpId = this.editingUnassignedWorkPackageId();
+    const form = this.wpForm;
+    if (!wpId || !form) return;
+
+    const assemblyIds = [...form.selectedAssemblyIds()];
+    const looseElementIds = [...form.selectedElementIds()];
+
+    form.onSaveAll();
+
+    const tcId = await firstValueFrom(this.projectsFacade.selectedProjectId$.pipe(take(1)));
+    const panelId = this.viewerIntegration.getCurrentModelId();
+    if (!tcId || !panelId) return;
+
+    const [storeWps, storeAssemblies] = await Promise.all([
+      firstValueFrom(this.assemblyFacade.allWorkPackages$.pipe(take(1))),
+      firstValueFrom(this.assemblyFacade.allAssemblies$.pipe(take(1))),
+    ]);
+    const fabWp = storeWps.find((wp) => wp.id === wpId);
+    if (!fabWp) return;
+
+    this.wpService.syncViewerCreatedFabWorkPackage(fabWp, tcId, panelId);
+
+    const assignedAssemblies = storeAssemblies.filter((assembly) => assembly.workPackageId === wpId);
+    if (assignedAssemblies.length > 0) {
+      appendRuntimeFabricationForModel(panelId, fabWp, assignedAssemblies);
+    }
+
+    this.wpService
+      .syncWorkPackageFabricationScope(wpId, {
+        assemblyCount: assemblyIds.length,
+        totalItems: countFabricationScopeElements(assemblyIds, looseElementIds, storeAssemblies),
+      })
+      .subscribe();
+
+    this.editingUnassignedWorkPackageId.set(null);
   }
 }

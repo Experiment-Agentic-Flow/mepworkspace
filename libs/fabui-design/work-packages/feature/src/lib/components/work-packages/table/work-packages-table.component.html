@@ -224,7 +224,7 @@
 
   <!-- Package ID -->
   <div *dxTemplate="let data of 'nameTemplate'">
-    <span class="package-id-link">{{ data.data.packageId }}</span>
+    <span [class]="canOpenFocusView(data.data) ? 'package-id-link' : 'package-id-text'">{{ data.data.packageId }}</span>
   </div>
 
   <!-- Description -->

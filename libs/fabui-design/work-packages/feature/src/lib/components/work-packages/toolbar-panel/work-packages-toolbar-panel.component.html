@@ -3,6 +3,7 @@
   @if (activeView() === 'create') {
     <fabui-wp-create-panel-content
       [projectId]="projectId()"
+      [defaultProjectId]="defaultProjectId()"
       [trimbleConnectProjectId]="trimbleConnectProjectId()"
       [mode]="createMode()"
       [workPackage]="editWorkPackage()"

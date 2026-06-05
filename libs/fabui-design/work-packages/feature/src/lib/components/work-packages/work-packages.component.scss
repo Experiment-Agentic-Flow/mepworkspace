@@ -98,8 +98,22 @@
       gap: 0.5rem;
       flex-shrink: 0;
       position: relative;
+
+      &.create-panel-open .new-wp-button {
+        opacity: 0.5;
+        filter: saturate(0.85);
+        transition:
+          opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+          filter var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
+      }
     }
   }
+}
+
+.new-wp-button {
+  transition:
+    opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    filter var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 }
 
 // Embedded actions row (shown when WP is embedded in another page, e.g. project details)

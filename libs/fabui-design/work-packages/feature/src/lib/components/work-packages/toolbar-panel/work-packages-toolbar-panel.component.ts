@@ -108,6 +108,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   // Create/edit form inputs
   readonly projectId = input<string | undefined>();
   readonly trimbleConnectProjectId = input<string | undefined>();
+  readonly defaultProjectId = input<string | undefined>();
   readonly createMode = input<'create' | 'edit'>('create');
   readonly editWorkPackage = input<WorkPackage | null>(null);
 
