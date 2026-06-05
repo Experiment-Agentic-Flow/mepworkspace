@@ -29,4 +29,5 @@ export interface SearchResult {
   workspaceName: string;
   /** falsy if uncategorized or if sub-search */
   category?: PatternSymbolCategory;
+  linkedItemId?: string;  
 }

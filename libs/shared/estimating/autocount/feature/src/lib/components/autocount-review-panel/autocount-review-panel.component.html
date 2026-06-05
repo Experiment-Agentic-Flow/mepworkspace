@@ -128,7 +128,7 @@
         ></mep-style-selector>
       </div>
 
-      @if (designationLinkAutocount() && !designation()) {
+      @if (designationLinkAutocount() && isLinkedItem()) {
         <hr class="wbs-designation-separator" />
 
         <div id="autoCountWbsDesignation" class="wbs-designation-card" [class.wbs-designation-card--active]="useTakeoffDesignation()">
@@ -160,8 +160,8 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>{{ designation()?.key }}</td>
-                  <td>{{ designation()?.description }}</td>
+                  <td>{{ name() }}</td>
+                  <td></td>
                 </tr>
               </tbody>
             </table>

@@ -40,7 +40,8 @@ export class AutocountReviewPanelComponent {
 
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
-  readonly designation = input<{ key: string; description: string } | null>(null);
+  readonly isLinkedItem = computed(() => !!this.primarySearch()?.linkedItemId);
+  readonly name = computed(() => this.primarySearch()?.name);
 
   readonly close = output();
   readonly reviewInGrid = output<void>();
@@ -87,7 +88,7 @@ export class AutocountReviewPanelComponent {
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
   private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, { initialValue: [] as MatchSelection[] });
   addToAILibrary = true;
-  readonly useTakeoffDesignation = linkedSignal(() => this.designation() !== null);
+  readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
   constructor(
     private autocountFacade: AutocountFacade,
