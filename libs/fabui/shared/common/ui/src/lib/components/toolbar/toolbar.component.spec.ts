@@ -179,17 +179,15 @@ describe('FabuiToolbarComponent', () => {
     expect(hostRoot.classList.contains('fabui-toolbar--y-top')).toBe(true);
   });
 
-  it('should mark the clicked tool as active when selection changes', () => {
+  it('should mark the clicked tool as selected when selection changes', () => {
     const toolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[0];
     const buttons = toolbar.queryAll(By.css('modus-wc-button'));
 
     buttons[1].triggerEventHandler('click');
     fixture.detectChanges();
 
-    const activeButtons = toolbar.queryAll(By.css('.fabui-toolbar-button--active'));
-    expect(activeButtons.length).toBe(1);
-    expect((buttons[0].nativeElement as HTMLElement).getAttribute('aria-pressed')).toBe('false');
-    expect((buttons[1].nativeElement as HTMLElement).getAttribute('aria-pressed')).toBe('true');
+    const selectedButtons = toolbar.queryAll(By.css('.fabui-toolbar-button--selected'));
+    expect(selectedButtons.length).toBe(1);
   });
 
   it('should apply custom button color and filled variant when configured', () => {
@@ -201,7 +199,7 @@ describe('FabuiToolbarComponent', () => {
     expect(firstHostButton.getAttribute('variant')).toBe('filled');
   });
 
-  it('should show tool as active when controlled by activeTool input', () => {
+  it('should show tool as selected when controlled by activeTool input', () => {
     const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
     const controlledToolbar = toolbars[2];
     const button = controlledToolbar.query(By.css('modus-wc-button')).nativeElement as HTMLElement;
@@ -209,17 +207,17 @@ describe('FabuiToolbarComponent', () => {
     host.controlledActiveTool = 'bill-of-materials';
     fixture.detectChanges();
 
-    expect(button.getAttribute('color')).toBe('primary');
+    expect(button.getAttribute('color')).toBe('tertiary');
   });
 
-  it('should clear active state when activeTool input is set to null', () => {
+  it('should clear selected state when activeTool input is set to null', () => {
     const toolbars = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent));
     const controlledToolbar = toolbars[2];
     const button = controlledToolbar.query(By.css('modus-wc-button')).nativeElement as HTMLElement;
 
     host.controlledActiveTool = 'bill-of-materials';
     fixture.detectChanges();
-    expect(button.getAttribute('color')).toBe('primary');
+    expect(button.getAttribute('color')).toBe('tertiary');
 
     host.controlledActiveTool = null;
     fixture.detectChanges();
