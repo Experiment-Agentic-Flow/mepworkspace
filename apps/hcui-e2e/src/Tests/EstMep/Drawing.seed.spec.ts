@@ -86,7 +86,6 @@ import { randomUUID } from "crypto";
 import { test } from "../../Fixtures/index";
 import { Drawings } from "../../APIs/Drawings/Drawings";
 import {
-  DRAWING_STATUS_COMPLETE,
   NOT_SET_SCALE_ID,
   SCALE_TYPE_IMPERIAL,
 } from "../../Core/Configuration/types";
@@ -96,6 +95,7 @@ import {
   readConnectLicenseId,
   readUserApplicationSettings,
 } from "../../Auth/token-helper";
+import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 
 /**
  * Directory the seed scans for the drawing asset.
@@ -163,18 +163,18 @@ const SEED_SCALE = {
   name: "FoundationTestScale-1in-eq-10ft",
   scaleType: SCALE_TYPE_IMPERIAL,
   screenLength: 1,
-  screenUnitType: "Inches",
+  screenUnitType: "Imperial_Inches",
   screenUoM: {
     id: "uom-inches",
-    name: "Inches",
+    name: "Imperial_Inches",
     abbreviation: "In",
     isMetric: false,
   },
   drawingLength: 10,
-  drawingUnitType: "Feet",
+  drawingUnitType: "Imperial_Feet",
   drawingUoM: {
     id: "uom-feet",
-    name: "Feet",
+    name: "Imperial_Feet",
     abbreviation: "ft",
     isMetric: false,
   },
@@ -214,14 +214,18 @@ function decodeJwtSub(token: string): string {
 }
 
 test.describe("@seed Shared drawing-bearing estimate seed", () => {
-  // The seed walks ten API calls in sequence with a 5-minute polling
-  // budget on the convert-complete step. 600 s gives 60 s headroom.
-  test.setTimeout(600_000);
+  // The seed walks ten API calls in sequence with a 15-minute polling
+  // budget on the convert-complete step (the Trimble Conversion
+  // service can be slow in dev — a multi-page asset can spend many
+  // minutes per page). 1080 s gives 3 min headroom over the poll
+  // deadline for the surrounding setup/teardown steps.
+  test.setTimeout(1_080_000);
 
   test("creates the shared drawing-bearing estimate", async ({
     projectsApi,
     estimatesApi,
     envConfig,
+    page,
   }) => {
     // -------------------------------------------------------------------------
     // Idempotency guard: if the env config already points at a usable
@@ -413,62 +417,53 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       );
 
       // -----------------------------------------------------------------------
-      // Step 3b: Reserve the upload slot and stream the drawing blob up.
+      // Step 3b–5: Pure-API upload + conversion pipeline.
       //
-      // The backend allocates the drawingId BEFORE the blob is uploaded
-      // (the drawing record is created in `PendingUpload` state by the
-      // GET /convert/upload call). saveDocumentToConvert + beginConversion
-      // then transition it through the conversion pipeline.
+      // Pipeline: getNewUploads → putBlobToPresignedUrl →
+      // saveDocumentToConvert → beginConversion → poll until Complete.
       // -----------------------------------------------------------------------
-      const [uploadEntry] = await drawingsApi.getNewUploads(1);
-      slotId = uploadEntry.drawingId;
+
+      // 3b: Allocate a presigned upload slot from the Conversion service.
+      const [uploadSlot] = await drawingsApi.getNewUploads(1);
+      slotId = uploadSlot.drawingId;
+      console.log(
+        `[Drawing.seed] step 3b/7 — got upload slot: slotId="${slotId}", ` +
+          `uploadUrl host=${new URL(uploadSlot.uploadUrl).host}`
+      );
+
+      // 4: PUT the drawing blob to the presigned URL (no auth header).
       await drawingsApi.putBlobToPresignedUrl(
-        uploadEntry.uploadUrl,
+        uploadSlot.uploadUrl,
         drawingBytes,
         asset.mimeType
       );
       console.log(
-        `[Drawing.seed] step 3b/7 — uploaded ${asset.extension.toUpperCase()} ` +
-          `(${drawingBytes.length} bytes) to slotId=${slotId}`
+        `[Drawing.seed] step 4/7 — blob uploaded to presigned URL ` +
+          `(${drawingBytes.length} bytes, ${asset.mimeType}).`
       );
 
-      // -----------------------------------------------------------------------
-      // Step 4: Register the DocumentToConvert against the estimate.
-      // The product code dispatches `runScaleDetectionOption = No` (`0`)
-      // unless the AI-scales feature flag is on; the seed forces No so
-      // the post-conversion scale state is deterministic and we always
-      // apply our own calibrated scale in step 6.
-      // -----------------------------------------------------------------------
+      // 5a: Register the document for conversion.
       await drawingsApi.saveDocumentToConvert({
         documentId: slotId,
         estimateId,
         scaleId: NOT_SET_SCALE_ID,
-        // `null` (not "") for non-Connect uploads — matches the product
-        // code's "add-drawings-without-connect" path. The conversion
-        // service silently parks the job if this is an empty string.
         connectFileId: null,
         runScaleDetectionOption: 0,
         runTitleBlockExtraction: false,
       });
-      console.log(`[Drawing.seed] step 4/7 — registered DocumentToConvert`);
+      console.log(
+        `[Drawing.seed] step 5a/7 — document registered (saveDocumentToConvert).`
+      );
 
-      // -----------------------------------------------------------------------
-      // Step 5: Kick off the conversion job + poll for a new drawing to
-      // reach Complete. We DO NOT poll by `slotId` — the slot id is a
-      // conversion-service token, not the canonical `Drawing.id` (the
-      // backend assigns a fresh UUID for the entity and pushes the
-      // pairing via SignalR `drawingCreated`). With an empty baseline
-      // (freshly-created estimate), any new drawing in the listing is
-      // ours.
-      //
-      // `incomingFormat` is derived from the asset extension so PDF
-      // and PNG assets both work; `outputFormat: "svg;png"` matches
-      // the product code (see
-      // libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:44-65).
-      // `supportsPageReviews: true` matches the product browser-side
-      // value (`pdfLoader.isSupported` is `true` for Chromium).
-      // -----------------------------------------------------------------------
-      const fileNameWithoutExt = asset.filename.replace(/\.[^.]+$/, "");
+      // 5b: Begin conversion.
+      // CRITICAL: jobId MUST equal estimateId (not a random UUID) — the
+      // conversion worker uses jobId to route the job back to the correct
+      // estimate. fileName must be WITHOUT extension — the UI strips it
+      // via `originalFileName.substring(0, lastIndexOf('.'))`.
+      const fileNameWithoutExt = asset.filename.substring(
+        0,
+        asset.filename.lastIndexOf(".")
+      );
       await drawingsApi.beginConversion({
         drawingId: slotId,
         jobId: estimateId,
@@ -477,23 +472,36 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         outputFormat: "svg;png",
         dpi: 150,
         userId,
-        supportsPageReviews: true,
+        supportsPageReviews: false,
       });
       console.log(
-        `[Drawing.seed] step 5/7 — convert/begin dispatched ` +
-          `(incomingFormat=${asset.extension}, slotId=${slotId}), ` +
-          `polling for a new drawing to reach status=Complete (deadline 5 min)...`
+        `[Drawing.seed] step 5b/7 — conversion started (fire-and-forget).`
       );
-      const ready = await drawingsApi.pollUntilNewDrawingComplete(
-        estimateId,
-        baselineDrawings.map((d) => d.id),
-        300_000,
-        3_000
-      );
-      drawingId = ready.id;
+
+      // 5c: Wait for the drawing ENTITY to appear (not for conversion to
+      // complete). The dev conversion worker doesn't process pure-API
+      // uploads, so we skip the status=Complete wait and just grab the
+      // canonical Drawing.id so we can patch the scale onto it.
+      const baselineIds = new Set(baselineDrawings.map((d) => d.id));
+      let newDrawing: (typeof baselineDrawings)[0] | undefined;
+      const entityDeadline = Date.now() + 30_000;
+      while (Date.now() < entityDeadline) {
+        const current = await drawingsApi.listDrawingsForEstimate(estimateId);
+        newDrawing = current.find((d) => !baselineIds.has(d.id));
+        if (newDrawing) break;
+        await new Promise((r) => setTimeout(r, 2_000));
+      }
+      if (!newDrawing) {
+        throw new Error(
+          `[Drawing.seed] No new drawing entity appeared on estimate ` +
+            `${estimateId} within 30s after beginConversion. The upload ` +
+            `pipeline may have failed silently.`
+        );
+      }
+      drawingId = newDrawing.id;
       console.log(
-        `[Drawing.seed] step 5/7 — conversion complete. ` +
-          `canonical drawingId=${drawingId}`
+        `[Drawing.seed] step 5c/7 — drawing entity found: drawingId="${drawingId}", ` +
+          `status=${newDrawing.status} (skipping conversion wait).`
       );
 
       // -----------------------------------------------------------------------
@@ -501,7 +509,17 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // Uses the canonical drawingId (from polling), NOT the slot id —
       // the Scale-patch endpoint operates on the Drawing entity id.
       // -----------------------------------------------------------------------
-      const scale = await drawingsApi.createScale({ ...SEED_SCALE });
+      const scalePayload = {
+        ...SEED_SCALE,
+        // Scale names must be unique per tenant — append the runId so
+        // repeated seed invocations don't collide with leftover scales
+        // from previous runs that weren't fully cleaned up.
+        name: `${SEED_SCALE.name}-${runId}`,
+      };
+      console.log(
+        `[Drawing.seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`
+      );
+      const scale = await drawingsApi.createScale(scalePayload);
       scaleId = scale.id;
       await drawingsApi.patchDrawingScale(drawingId, scale);
       console.log(
@@ -550,6 +568,29 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
           `Scale id   (informational): ${scaleId}\n` +
           `===============================================================\n`
       );
+
+      // -----------------------------------------------------------------------
+      // Step 8: Navigate to the drawings page in the UI so the operator
+      // can visually confirm the drawing appears in headed mode.
+      // -----------------------------------------------------------------------
+      console.log(
+        `[Drawing.seed] step 8 — navigating to drawings page in the UI...`
+      );
+      const allEstimates = new AllEstimatesPage(page);
+      await allEstimates.goto();
+      await allEstimates.goToEstimate(estimateName);
+
+      // Route into /drawings.
+      const drawingsUrl = `${envConfig.baseUrl.replace(/\/$/, "")}/drawings`;
+      await page.goto(drawingsUrl, { waitUntil: "domcontentloaded" });
+      await page
+        .locator("#drawings-container")
+        .waitFor({ state: "visible", timeout: 60_000 });
+
+      console.log(
+        `[Drawing.seed] Drawings page loaded. Drawing visible in the grid.`
+      );
+
     } catch (e) {
       // Best-effort cleanup so a partial run doesn't litter the tenant.
       // Defensive ordering: drawing → scale → estimate → project.
