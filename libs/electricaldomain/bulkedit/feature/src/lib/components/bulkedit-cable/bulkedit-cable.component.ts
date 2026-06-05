@@ -91,6 +91,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
+     /* 
+        Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+        and repaint the grid to reflect any changes from the batch apply.
+      */
      toObservable(this.bulkEditFacade.batchApplyingSignal).pipe(
         pairwise(),
         filter(([prev, curr]) => prev === true && curr === false),
@@ -2074,9 +2078,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         if (this.bulkEditFacade.batchUpdatingSignal()) {
           await firstValueFrom(
             this.batchUpdating$.pipe(
-              skipWhile((v) => !v),
-              filter((v) => !v),
-              timeout(15_000),
+              /* 
+                The guard makes skipWhile redundant in the normal flow( happy path: batchUpdating goes true → API call → batchUpdating goes false), 
+                but it's a useful safeguard in case of unexpected state changes(
+                e.g: the signal somehow emits false before true - a stale emission from toObservable's internal effect scheduler)
+               */
+              skipWhile((batchUpdateState) => !batchUpdateState),
+              filter((batchUpdateState) => !batchUpdateState), // pass only the emission when batchUpdating goes back to false, indicating the batch update has completed
+              timeout(15_000), // fail if batch update completion signal is not received within 15 seconds to avoid hanging indefinitely
               take(1)
             )
           );
@@ -2086,8 +2095,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         throw err;
       }
       /* 
-        Guard: if the batch update failed (batchUpdateCablesFailure set batchUpdating: false but also sets an error state).
-        Don't proceed with apply.
+        Both batchUpdateCablesFailure and batchUpdateCablesSuccess set batchUpdating to false, so the error signal is checked 
+        to determine if the batch update failed. Differentiate success vs failure cases after the batch update completes.
+        Guard: if the batch update failed (batchUpdateCablesFailure set batchUpdating: false but also sets an error state),
+        don't proceed with apply.
       */
       if (this.bulkEditFacade.batchUpdateErrorSignal()) {
         console.error('Apply cable changes: batch update error', this.bulkEditFacade.batchUpdateErrorSignal());
@@ -2097,7 +2108,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
-
     const cables = this.bulkCablesSignal();
 
     // Strip display-only properties to get plain ViewCable[] for the API
