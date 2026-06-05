@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// spec: specs/create-estimate.md
+// spec: specs/estimates/create-estimate.md
 // seed: src/tests/estimates/create-estimate.seed.spec.ts
 
 import { test, expect } from "../../core/configuration/fixtures";
@@ -14,12 +14,23 @@ import {
   deleteLeftoverEstimates,
 } from "./estimates-cleanup.helper";
 
-/** Matches a standard UUID v4 in a URL path segment. */
-const UUID_RE = /[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/;
+/**
+ * Matches a UUID v4 (RFC-4122) in a URL path segment.
+ * - Position 13 is fixed to `4`  (version nibble).
+ * - Position 17 is one of `[89ab]` (variant bits).
+ */
+const UUID_RE = /[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}/;
 
 test.setTimeout(120_000);
 
 test.describe("Create Estimate", () => {
+  // serial mode makes the isolation contract explicit: shared describe-scope
+  // variables (estimateId, apiToken, …) are only safe because Playwright
+  // guarantees one test at a time within a serial describe block.
+  // Without this, enabling --fully-parallel at the project level could cause
+  // a concurrent afterEach to read a sibling test's estimateId.
+  test.describe.configure({ mode: "serial" });
+
   let estimateName: string;
   let estimateId: string | null = null;
   let ownerName: string;
@@ -151,7 +162,11 @@ test.describe("Create Estimate", () => {
     await expect(page.getByRole("textbox", { name: "Job Size" })).toHaveValue(/^1[,.]000$/);
 
     // 11. Assert: unit "ton" is shown in the Estimate Info panel
-    // The Job Unit autocomplete renders as an unlabeled input adjacent to a "Job Unit" label.
+    // TODO: request a data-testid="job-unit-input" attribute from the app team to
+    // replace this structural traversal. Until then: the DevExtreme autocomplete
+    // renders no accessible label on its <input>; the nearest stable anchor is the
+    // "Job Unit" text label two DOM levels up. Any wrapping div change in a
+    // DevExtreme upgrade will break this selector silently.
     const unitInput = page.getByText("Job Unit", { exact: true }).locator("../..").locator("input").first();
     await expect(unitInput).toHaveValue("ton");
 
@@ -160,12 +175,15 @@ test.describe("Create Estimate", () => {
     await page.locator("#content").waitFor({ state: "visible" });
 
     // 13-14. Assert: the estimate name is visible in the grid
-    // The estimates grid uses generic (div) elements per row — no role="row".
-    // Each row is: generic [icon | name | owner | date].
+    // The estimates grid renders rows as generic <div> elements with no ARIA
+    // role="row" — getByRole("row") returns nothing. Row scoping is achieved
+    // by locating the name cell then walking one level up to its parent div.
+    // TODO: request a data-testid="estimate-row" attribute on the row element
+    // to replace this positional traversal and make it resilient to layout changes.
     const estimateNameCell = page.getByText(estimateName, { exact: true });
     await expect(estimateNameCell).toBeVisible();
 
-    // Scope the remaining assertions to the row container (1 level up from name)
+    // One level up from the name cell is the row container div.
     const estimateRow = estimateNameCell.locator("..");
 
     // 15. Assert: Owner column shows the logged-in user's identity
