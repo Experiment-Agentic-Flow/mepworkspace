@@ -54,41 +54,46 @@
   }
 
   .dx-resize-handle .dx-icon {
-    width: 4px;
-    height: 4px;
+    width: 0.25rem;
+    height: 0.25rem;
     background-position: 0 0;
-    background-size: 4px 4px;
+    background-size: 0.25rem 0.25rem;
     padding: 0;
-    font-size: 4px;
+    font-size: 0.25rem;
     text-align: center;
-    line-height: 4px;
+    line-height: 0.25rem;
+    overflow: hidden;
   }
 
   .dx-widget.dx-resize-handle.dx-resize-handle-horizontal {
     background: var(--fab-color-surface-primary);
     box-shadow: -1px 0 3px rgba(0, 0, 0, 0.08);
-    width: 4px !important;
+    //width: auto !important;
+    // increase resize bar size using padding (if needed), this leaves handle icon size unchanged while making the resize area larger
+    //padding: 0 0.15rem !important;
     display: none;
     &.dx-state-hover {
       background: var(--fab-color-surface-secondary);
+      box-shadow: -1px 0 3px rgba(0, 0, 0, 0.08), 3px 0 inset var(--fab-color-surface-secondary);
     }
     &.dx-state-active {
-      background: var(--fab-color-interactive-primary);
+      background: var(--fab-color-surface-secondary);
+      box-shadow: -1px 0 3px rgba(0, 0, 0, 0.08), 3px 0 inset var(--fab-color-interactive-primary);
     }
     &.dx-resize-handle-resizable {
       display: flex;
     }
     & .dx-resize-handle-icon.dx-icon.dx-icon-handlevertical:before { content: ''; }
     & .dx-resize-handle-icon.dx-icon.dx-icon-handlevertical {
-      min-height: 4rem;
+      min-height: 3rem;
       background: var(--fab-color-border-default);
-      border-radius: 4px;
+      border-radius: 3px;
     }
     &.dx-state-hover .dx-resize-handle-icon.dx-icon.dx-icon-handlevertical {
-      background: var(--fab-color-interactive-primary);
+      background: var(--fab-color-border-strong);
     }
     &.dx-state-active .dx-resize-handle-icon.dx-icon.dx-icon-handlevertical {
-      background: var(--fab-color-interactive-primary);
+      background: transparent;
     }
     & .dx-resize-handle-collapse-prev-pane.dx-icon.dx-icon-triangleleft { display: none; }
     & .dx-resize-handle-collapse-next-pane.dx-icon.dx-icon-triangleright { display: none; }
@@ -97,28 +102,32 @@
   .dx-widget.dx-resize-handle.dx-resize-handle-vertical {
     background: var(--fab-color-surface-primary);
     box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08);
-    height: 4px !important;
+    //height: auto !important;
+    // increase resize bar size using padding (if needed), this leaves handle icon size unchanged while making the resize area larger
+    //padding: 0.15rem 0 !important;
     display: none;
     &.dx-state-hover {
       background: var(--fab-color-surface-secondary);
+      box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08), 0 3px 0 inset var(--fab-color-surface-secondary);
     }
     &.dx-state-active {
-      background: var(--fab-color-interactive-primary);
+      background: var(--fab-color-surface-secondary);
+      box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08), 0 3px 0 inset var(--fab-color-interactive-primary);
     }
     &.dx-resize-handle-resizable {
       display: flex;
     }
     & .dx-resize-handle-icon.dx-icon.dx-icon-handlehorizontal:before { content: ''; }
     & .dx-resize-handle-icon.dx-icon.dx-icon-handlehorizontal {
-      min-width: 4rem;
+      min-width: 3rem;
       background: var(--fab-color-border-default);
-      border-radius: 4px;
+      border-radius: 3px;
     }
     &.dx-state-hover .dx-resize-handle-icon.dx-icon.dx-icon-handlehorizontal {
-      background: var(--fab-color-interactive-primary);
+      background: var(--fab-color-border-strong);
     }
     &.dx-state-active .dx-resize-handle-icon.dx-icon.dx-icon-handlehorizontal {
-      background: var(--fab-color-interactive-primary);
+      background: transparent;
     }
     & .dx-resize-handle-collapse-prev-pane.dx-icon.dx-icon-triangleup { display: none; }
     & .dx-resize-handle-collapse-next-pane.dx-icon.dx-icon-triangledown { display: none; }
