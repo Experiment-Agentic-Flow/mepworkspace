@@ -53,8 +53,8 @@ describe('DrawingTextSearchService', () => {
     it('should return results from the HTTP response', () => {
       // Arrange
       const mockResponse: FileTextSearchResult[] = [
-        { fileKey, boundingBox: [10, 12, 110, 32] },
-        { fileKey, boundingBox: [100, 800, 160, 830] },
+        { fileKey, boundingBox: [10, 12, 110, 32, 10, 12, 110, 32] },
+        { fileKey, boundingBox: [100, 800, 160, 830, 100, 800, 160, 830] },
       ];
       let results: FileTextSearchResult[] | undefined;
 
@@ -69,8 +69,8 @@ describe('DrawingTextSearchService', () => {
     it('should include the provided fileKey in every result', () => {
       // Arrange
       const mockResponse: FileTextSearchResult[] = [
-        { fileKey, boundingBox: [100, 1400, 280, 1430] },
-        { fileKey, boundingBox: [100, 1800, 280, 1830] },
+        { fileKey, boundingBox: [100, 1400, 280, 1430, 100, 1400, 280, 1430] },
+        { fileKey, boundingBox: [100, 1800, 280, 1830, 100, 1800, 280, 1830] },
       ];
       let results: FileTextSearchResult[] | undefined;
 
@@ -98,8 +98,8 @@ describe('DrawingTextSearchService', () => {
     it('should return results with a valid boundingBox tuple for every match', () => {
       // Arrange
       const mockResponse: FileTextSearchResult[] = [
-        { fileKey, boundingBox: [100, 800, 160, 830] },
-        { fileKey, boundingBox: [400, 800, 530, 830] },
+        { fileKey, boundingBox: [100, 800, 160, 830, 100, 800, 160, 830] },
+        { fileKey, boundingBox: [400, 800, 530, 830, 400, 800, 530, 830] },
       ];
       let results: FileTextSearchResult[] | undefined;
 
@@ -110,7 +110,7 @@ describe('DrawingTextSearchService', () => {
       // Assert
       expect(results!.length).toBeGreaterThan(0);
       results!.forEach((r) => {
-        expect(r.boundingBox).toHaveLength(4);
+        expect(r.boundingBox).toHaveLength(8);
         r.boundingBox.forEach((v) => expect(typeof v).toBe('number'));
       });
     });
@@ -205,7 +205,7 @@ describe('DrawingTextSearchService', () => {
       // Assert
       expect(results!.length).toBeGreaterThan(0);
       results!.forEach((r) => {
-        expect(r.boundingBox).toHaveLength(4);
+        expect(r.boundingBox).toHaveLength(8);
         r.boundingBox.forEach((v) => expect(typeof v).toBe('number'));
       });
     });

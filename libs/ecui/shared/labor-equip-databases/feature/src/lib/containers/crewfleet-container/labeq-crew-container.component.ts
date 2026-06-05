@@ -137,7 +137,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   onUpdateCrew(crew: LabEqCrewDto) {
-    this.labEqDbsFacade.updateCrew(crew);
+    this.labEqDbsFacade.updateCrew(cloneDeep(crew));
   }
 
   rateTableSelected(selectedRateTableId) {
