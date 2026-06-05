@@ -2066,25 +2066,35 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private async applyCableChanges(): Promise<void> {
     const projectId = this.projectId;
     if (!projectId) return;
-    
-    try {
-      const grid = this.bulkEditGrid()?.gridInstance;
-      if (grid?.hasEditData()) {
+
+    const grid = this.bulkEditGrid()?.gridInstance;
+    if (grid?.hasEditData()) {
+      try {
         await grid.saveEditData();
-        await firstValueFrom(
-          this.batchUpdating$.pipe(
-            skipWhile(v => !v),
-            filter(v => !v),
-            timeout(15_000),
-            take(1)
-          ),
-          { defaultValue: false }
-        );
+        if (this.bulkEditFacade.batchUpdatingSignal()) {
+          await firstValueFrom(
+            this.batchUpdating$.pipe(
+              skipWhile((v) => !v),
+              filter((v) => !v),
+              timeout(15_000),
+              take(1)
+            )
+          );
+        }
+      } catch (err) {
+        console.error('Apply cable changes: save/sync failed', err);
+        throw err;
       }
-    } catch (err) {
-    console.error('applyCableChanges: save/sync failed', err);
-    return;
-  }
+      /* 
+        Guard: if the batch update failed (batchUpdateCablesFailure set batchUpdating: false but also sets an error state).
+        Don't proceed with apply.
+      */
+      if (this.bulkEditFacade.batchUpdateErrorSignal()) {
+        console.error('Apply cable changes: batch update error', this.bulkEditFacade.batchUpdateErrorSignal());
+        return;
+      }
+    }
+
     const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
 
