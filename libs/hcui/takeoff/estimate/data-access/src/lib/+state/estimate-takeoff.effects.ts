@@ -32,7 +32,7 @@ export class EstimateTakeoffEffects {
     private router: Router,
     private typicalsApi: TypicalsApi,
     private estimateLineItemMapper: EstimateLineItemMapper,
-    private assemblyMapperService: AssemblyMapperService,
+    private readonly assemblyMapperService: AssemblyMapperService,
     private annotationsApi: AnnotationsApi
   ) {}
 
