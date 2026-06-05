@@ -227,41 +227,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('publishTakeoffData', () => {
-    it('should dispatch publishTakeoffData action with takeoffDataPublishRequest', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const takeoffDataPublishRequest = { estimateId: 'est1', activeColumns: ['col1', 'col2'] };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.publishTakeoffData(takeoffDataPublishRequest);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.publishTakeoffData({ takeoffDataPublishRequest })
-      );
-    });
-
-    it('publishTakeoffDataResponse$ should emit isSuccess true on publishTakeoffDataSuccess', (done) => {
-      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result: true });
-      actions$.next(action);
-      facade.publishTakeoffDataResponse$.subscribe((result) => {
-        expect(result).toEqual({ isSuccess: true });
-        done();
-      });
-    });
-
-    it('publishTakeoffDataResponse$ should emit isSuccess false on publishTakeoffDataFailure', (done) => {
-      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error: new Error('fail') });
-      actions$.next(action);
-      facade.publishTakeoffDataResponse$.subscribe((result) => {
-        expect(result).toEqual({ isSuccess: false });
-        done();
-      });
-    });
-  });
-
   describe('FieldsToProject', () => {
     it('should dispatch setFieldsToProject action with the fields data', () => {
       const storeMock = TestBed.inject(MockStore);

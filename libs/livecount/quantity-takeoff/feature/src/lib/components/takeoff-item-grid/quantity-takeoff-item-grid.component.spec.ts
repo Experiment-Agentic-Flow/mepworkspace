@@ -80,6 +80,9 @@ let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
+    // Reset implementations AND call history to ensure full isolation between tests.
+    // All mock return values and implementations are re-armed below in this same beforeEach,
+    // so no mock will silently return undefined after the reset.
     jest.resetAllMocks();
 
     gridConfig = {

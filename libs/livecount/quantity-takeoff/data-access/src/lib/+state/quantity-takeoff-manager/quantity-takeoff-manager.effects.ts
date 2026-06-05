@@ -254,28 +254,6 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  publishTakeoffData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.publishTakeoffData),
-      exhaustMap(({ takeoffDataPublishRequest }) =>
-        this.quantityTakeoffOPFSService.loadEstimateItems(takeoffDataPublishRequest.activeColumns).pipe(
-          switchMap((connectFileItems) =>
-            this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
-              map((result) =>
-                result
-                  ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result })
-                  : QuantityTakeoffManagerAction.publishTakeoffDataFailure({
-                      error: new Error('Failed to publish takeoff data'),
-                    })
-              )
-            )
-          ),
-          catchError((error) => of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error })))
-        )
-      )
-    )
-  );
-
   addTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.addTakeoffEntry),
