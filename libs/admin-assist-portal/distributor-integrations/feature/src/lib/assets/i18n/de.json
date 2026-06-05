@@ -10,5 +10,9 @@
   "integrationMatching": "1 integration match filter/search criteria",
   "integrationsMatching": "{{count}} integrations match filter/search criteria",
   "export": "Export Report",
-  "infoMessage": "No integrations in progress. To start a new one, find your distributor on the <a href='/branch-search'>Search Distributors</a> page and select “Start Integration” from the Actions menu."
+  "infoMessage": "No integrations in progress. To start a new one, find your distributor on the <a href='/branch-search'>Search Distributors</a> page and select “Start Integration” from the Actions menu.",
+  "progressStarted": "Progress Started",
+  "integrationType": "Integration Type",
+  "onHold": "On Hold",
+  "clearAllBtn": "Clear All"
 }

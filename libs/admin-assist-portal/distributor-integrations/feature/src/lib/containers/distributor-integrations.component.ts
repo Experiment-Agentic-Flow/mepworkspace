@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { ToastMessageConfig } from 'apps/admin-assist-portal/src/app/models/shared/toast-message-config.model';
 import { filter, take } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
+import dayjs from "dayjs";
+import duration from "dayjs/plugin/duration";
+import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -14,12 +17,18 @@ import { formatDate } from '@angular/common';
 })
 export class DistributorIntegrationsComponent implements OnInit {
   isLoading = false;
+  showFilterMenu = false;
+  searchTerm = '';
   totalOfIntegrations = 0;
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
   selectedStatus: string = 'active';
   integrations: Array<Integration> = [];
   allIntegrations: Array<Integration> = [];
+  appliedFilters: string[] = [];
+  progressStages = Object.keys(TransitionStatusEnum);
+  integrationTypes = Object.keys(IntegrationTypeEnum);
+  onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
   constructor(
     private stateService: StateService,
@@ -40,19 +49,39 @@ export class DistributorIntegrationsComponent implements OnInit {
     
     this.selectedStatus = buttonTexts[0];
 
-    this.filterByStatus();
+    this.filterIntegrations();
   }
 
   onSearchChange(event: any) {
-    this.filterByStatus();
-    const searchTerm = event.target.value.toLowerCase();
+    this.searchTerm = event.target.value.toLowerCase().trim() ?? '';
 
-    if(searchTerm) {
-      this.integrations = this.integrations.filter((integration) => 
-        integration.distributorName.toLowerCase().includes(searchTerm) ||
-        integration.tsDistributorId.toString().includes(searchTerm)
-      );
+    this.filterIntegrations();
+  }
+
+  onFilterClick() {
+    this.showFilterMenu = !this.showFilterMenu;
+  }
+
+  onItemSelect(event: any) {
+    let detail = event.detail;
+
+    if(detail.selected) {
+      this.appliedFilters.push(detail.value);
+    } else {
+      this.appliedFilters = this.appliedFilters.filter((filter) => filter !== detail.value);
     }
+
+    this.filterIntegrations();
+  }
+
+  onRemoveFilterClick(removedFilter: string) {
+    this.appliedFilters = this.appliedFilters.filter((filter) => filter !== removedFilter);
+    this.filterIntegrations();
+  }
+
+  onClearAllFiltersClick() {
+    this.appliedFilters = [];
+    this.filterIntegrations();
   }
 
   onExportClick() {
@@ -96,21 +125,36 @@ export class DistributorIntegrationsComponent implements OnInit {
 
     worksheet.getRow(1).font = { bold: true };
 
-    reports.forEach(report => {
+    reports.forEach((report) => {
       worksheet.addRow({
         distributorName: report.distributorName,
         tsDistributorId: report.tsDistributorId,
         integrationType: report.integrationType,
         currentStage: report.currentStage,
-        totalActiveTime: report.totalActiveTime,
-        totalHoldTime: report.totalHoldTime,
-        totalElapsedTime: report.totalElapsedTime,
+        totalActiveTime: this.formatTime(report.totalActiveTime),
+        totalHoldTime: this.formatTime(report.totalHoldTime),
+        totalElapsedTime: this.formatTime(report.totalElapsedTime),
         lastUpdateBy: report.lastUpdateBy
       });
     });
 
     this.saveFile(workbook);
   }
+
+  private formatTime(seconds: number): string {
+    dayjs.extend(duration);
+    const time = dayjs.duration(seconds, "seconds");
+
+    const days = Math.floor(time.asDays());
+    const hours = time.hours();
+    const minutes = time.minutes();
+
+    return [
+      days > 0 ? `${days}d` : null,
+      hours > 0 ? `${hours}h` : null,
+      minutes > 0 ? `${minutes}m` : null,
+    ].filter(Boolean).join(" ");
+  };
 
   private saveFile(workbook: any) {
     const dateStr = formatDate(new Date(), 'MM-dd-yyyy', 'en');
@@ -133,7 +177,7 @@ export class DistributorIntegrationsComponent implements OnInit {
     });
   }
 
-  private filterByStatus() {
+  private filterIntegrations() {
     switch (this.selectedStatus) {
       case 'active':
         this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
@@ -146,6 +190,27 @@ export class DistributorIntegrationsComponent implements OnInit {
       default:
         this.integrations = [...this.allIntegrations];
         break;
+    }
+
+    if(this.searchTerm) {
+      this.integrations = this.integrations.filter((integration) => 
+        integration.distributorName.toLowerCase().includes(this.searchTerm) ||
+        integration.tsDistributorId.toString().includes(this.searchTerm)
+      );
+    }
+
+    if(this.appliedFilters.length > 0) {
+      const typeFilters = this.appliedFilters.filter((f) => this.integrationTypes.includes(f));
+      const statusFilters = this.appliedFilters.filter((f) => IntegrationStatusEnum.OnHold.includes(f));
+      const stageFilters = this.appliedFilters.filter((f) => this.progressStages.includes(f));
+
+      this.integrations = this.integrations.filter((integration) => {
+        const matchesType = typeFilters.length === 0 || typeFilters.includes(integration.type);
+        const matchesStatus = statusFilters.length === 0 || statusFilters.includes(integration.status);
+        const matchesStage =stageFilters.length === 0 || stageFilters.includes(integration.currentTransitionStatus);
+
+        return matchesType && matchesStatus && matchesStage;
+      });
     }
   }
 

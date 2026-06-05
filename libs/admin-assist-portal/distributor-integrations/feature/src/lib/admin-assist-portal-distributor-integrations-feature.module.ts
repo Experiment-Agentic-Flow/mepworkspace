@@ -8,7 +8,7 @@ import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-
 import { DistributorIntegrationsComponent } from './containers/distributor-integrations.component';
 import { AdminAssistPortalDistributorIntegrationsDataAccessModule } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { TransitionStatusPipe } from './assets/pipes/transition-status.pipe';
+import { WorkflowPipe } from './assets/pipes/workflow.pipe';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
   {
@@ -28,7 +28,7 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     RouterModule.forChild(distributorIntegrationsFeatureRoutes)
   ],
   declarations: [
-    TransitionStatusPipe,
+    WorkflowPipe,
     DistributorIntegrationsComponent
   ],
   providers: [
