@@ -42,7 +42,8 @@ import {
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
-import { isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload } from '@hcworkspace/fabui-design/work-packages/data-access';
 
@@ -619,7 +620,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onOpenWorkPackageFromDashboard(wp: WpWorkPackage): void {
-    if (isWorkPackagePendingModelDefinition(wp)) {
+    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
       return;
     }
     const proj = this.project();
