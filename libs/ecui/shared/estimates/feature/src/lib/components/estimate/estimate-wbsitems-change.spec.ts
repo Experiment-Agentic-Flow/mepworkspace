@@ -80,28 +80,61 @@ describe('EstimateWbsItemsChange', () => {
   });
 
   describe('deleteWbsItemFromEstimate', () => {
-    it('should deleteWbsItemFromEstimate', () => {
-      estimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(estimate, '123', 'hier', 'hier', [new WbsType(estimate, '345', 'abc', 'abc'), new WbsType(estimate, '456', 'def', 'def')]);
-      estimate.wbsHierarchies.add(wbsHierarchy);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
+    it('should return true and not modify wbsItems when called with undefined estimate or non-existent id', () => {
+      const localEstimate = new Estimate('@test1', 'test estimate 1');
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      localEstimate.wbsHierarchies.add(wbsHierarchy);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
 
-      const wbsItem = new WbsItem(estimate, '567', 'wbsitem', 'wbsitem', wbsHierarchy.wbsTypes.last());
-      estimate.wbsItems.add(wbsItem);
-      expect(estimate.wbsItems.length).toBe(1);
+      const wbsItem = new WbsItem(localEstimate, '567', 'wbsitem', 'wbsitem', wbsHierarchy.wbsTypes.last());
+      localEstimate.wbsItems.add(wbsItem);
 
-      const estimateItem = new EstimateItem(estimate, '890');
-      estimate.estimateItems.add(estimateItem);
+      const estimateItem = new EstimateItem(localEstimate, '890');
+      localEstimate.estimateItems.add(estimateItem);
       estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
 
       subject.estimateDataAccess = undefined;
 
-      // invalid data
-      subject.deleteWbsItemFromEstimate(undefined, '123');
-      expect(estimate.wbsItems.length).toBe(1);
-      subject.deleteWbsItemFromEstimate(estimate, '12345678');
-      expect(estimate.wbsItems.length).toBe(1);
+      const resultUndefined = subject.deleteWbsItemFromEstimate(undefined, '123');
+      expect(resultUndefined).toBe(true);
+      expect(localEstimate.wbsItems.length).toBe(1);
+
+      const resultNotFound = subject.deleteWbsItemFromEstimate(localEstimate, '12345678');
+      expect(resultNotFound).toBe(true);
+      expect(localEstimate.wbsItems.length).toBe(1);
+    });
+
+    it('should remove wbsItem from estimate, wbsType, and update assigned estimateItems when valid id is provided', () => {
+      const localEstimate = new Estimate('@test2', 'test estimate 2');
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      localEstimate.wbsHierarchies.add(wbsHierarchy);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
+
+      const wbsItem = new WbsItem(localEstimate, '567', 'wbsitem', 'wbsitem', wbsHierarchy.wbsTypes.last());
+      localEstimate.wbsItems.add(wbsItem);
+      expect(localEstimate.wbsItems.length).toBe(1);
+      expect(wbsHierarchy.wbsTypes.last().wbsItems.length).toBe(1);
+
+      const estimateItem = new EstimateItem(localEstimate, '890');
+      localEstimate.estimateItems.add(estimateItem);
+      estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
+      expect(estimateItem.wbsItemsByCode[wbsItem.wbsType.code]).toBe(wbsItem);
+
+      jest.spyOn(estimateDataAccess, 'batchUpdateBegin');
+      jest.spyOn(estimateDataAccess, 'batchUpdateEnd');
+      jest.spyOn(estimateDataAccess, 'updateItem');
+      subject.estimateDataAccess = estimateDataAccess;
+
+      const result = subject.deleteWbsItemFromEstimate(localEstimate, '567');
+
+      expect(result).toBe(true);
+      expect(localEstimate.wbsItems.length).toBe(0);
+      expect(wbsHierarchy.wbsTypes.last().wbsItems.length).toBe(0);
+      expect(estimateDataAccess.batchUpdateBegin).toHaveBeenCalledTimes(1);
+      expect(estimateDataAccess.batchUpdateEnd).toHaveBeenCalledTimes(1);
+      expect(estimateDataAccess.updateItem).toHaveBeenCalledTimes(1);
     });
 
     it('should deleteWbsItemFromEstimate not lowest laevl', () => { // COVERAGE_ONLY
@@ -129,63 +162,90 @@ describe('EstimateWbsItemsChange', () => {
   });
 
   describe('updateWbsItemInEstimate', () => {
-    it('should updateWbsItemInEstimate', () => {
-      estimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(estimate, '123', 'hier', 'hier', [new WbsType(estimate, '345', 'abc', 'abc'), new WbsType(estimate, '456', 'def', 'def')]);
-      estimate.wbsHierarchies.add(wbsHierarchy);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
+    it('should update wbsItem code and name when found in estimate by id', () => {
+      const localEstimate = new Estimate('@test1', 'test estimate 1');
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      localEstimate.wbsHierarchies.add(wbsHierarchy);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
 
-      const wbsItem = new WbsItem(estimate, '567', 'wbsitem', 'wbsitem', wbsHierarchy.wbsTypes.last());
-      estimate.wbsItems.add(wbsItem);
+      const wbsItem = new WbsItem(localEstimate, '567', 'wbsitem', 'wbsitem', wbsHierarchy.wbsTypes.last());
+      localEstimate.wbsItems.add(wbsItem);
 
       const wbsType = new SystemWbsType();
       wbsType.id = '456';
       wbsType.code = 'def';
       wbsType.name = 'def';
-      const wbs = new SystemWbsItem()
+      const wbs = new SystemWbsItem();
       wbs.id = '567';
       wbs.code = 'hello';
       wbs.name = 'Hello';
       wbs.wbsType = wbsType;
 
-      // invalid data
-      subject.updateWbsItemInEstimate(undefined, wbs);
-      expect(wbsItem.name).toBe('wbsitem');
-
-      subject.updateWbsItemInEstimate(estimate, wbs);
+      subject.updateWbsItemInEstimate(localEstimate, wbs);
+      expect(wbsItem.code).toBe('hello');
       expect(wbsItem.name).toBe('Hello');
+    });
 
+    it('should not modify wbsItem when estimate is undefined', () => {
+      const localEstimate = new Estimate('@test1', 'test estimate 1');
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      localEstimate.wbsHierarchies.add(wbsHierarchy);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
+
+      const wbsItem = new WbsItem(localEstimate, '567', 'wbsitem', 'wbsitem', wbsHierarchy.wbsTypes.last());
+      localEstimate.wbsItems.add(wbsItem);
+
+      const wbsType = new SystemWbsType();
+      wbsType.id = '456';
+      wbsType.code = 'def';
+      wbsType.name = 'def';
+      const wbs = new SystemWbsItem();
+      wbs.id = '567';
+      wbs.code = 'hello';
+      wbs.name = 'Hello';
+      wbs.wbsType = wbsType;
+
+      subject.updateWbsItemInEstimate(undefined, wbs);
+      expect(wbsItem.code).toBe('wbsitem');
+      expect(wbsItem.name).toBe('wbsitem');
     });
   });
 
   describe('addWbsItemToEstimate', () => {
-    it('should addWbsItemToEstimate', () => {
-      estimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchy(estimate, '123', 'hier', 'hier', [new WbsType(estimate, '345', 'abc', 'abc'), new WbsType(estimate, '456', 'def', 'def')]);
-      estimate.wbsHierarchies.add(wbsHierarchy);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
-      expect(estimate.wbsItems.length).toBe(0);
+    it('should add wbsItem with correct properties to estimate when valid item with matching wbsType is provided', () => {
+      const localEstimate = new Estimate('@test1', 'test estimate 1');
+      const wbsHierarchy = new WbsHierarchy(localEstimate, '123', 'hier', 'hier', [new WbsType(localEstimate, '345', 'abc', 'abc'), new WbsType(localEstimate, '456', 'def', 'def')]);
+      localEstimate.wbsHierarchies.add(wbsHierarchy);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
+      localEstimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
+      expect(localEstimate.wbsItems.length).toBe(0);
 
       const wbs = new SystemWbsItem();
 
-      // invalid item
       subject.addWbsItemToEstimate(undefined, wbs);
-      expect(estimate.wbsItems.length).toBe(0);
+      expect(localEstimate.wbsItems.length).toBe(0);
 
-      subject.addWbsItemToEstimate(estimate, wbs);
-      expect(estimate.wbsItems.length).toBe(0);
+      subject.addWbsItemToEstimate(localEstimate, wbs);
+      expect(localEstimate.wbsItems.length).toBe(0);
 
-      wbs.code = 'hello'
-      wbs.name = 'Hello'
+      wbs.id = 'newitem1';
+      wbs.code = 'hello';
+      wbs.name = 'Hello';
       wbs.wbsType = new SystemWbsType();
       wbs.wbsType.id = '456';
       wbs.wbsType.code = 'wbstype';
       wbs.wbsType.name = 'wbstype';
 
-      subject.addWbsItemToEstimate(estimate, wbs);
-      expect(estimate.wbsItems.length).toBe(1);
+      subject.addWbsItemToEstimate(localEstimate, wbs);
+
+      expect(localEstimate.wbsItems.length).toBe(1);
+      const addedItem = localEstimate.wbsItems.getById('newitem1');
+      expect(addedItem).toBeDefined();
+      expect(addedItem.code).toBe('hello');
+      expect(addedItem.name).toBe('Hello');
+      expect(addedItem.wbsType).toBe(wbsHierarchy.wbsTypes[1]);
     });
   });
 });

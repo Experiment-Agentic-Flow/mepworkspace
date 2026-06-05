@@ -85,18 +85,18 @@ body {
   white-space: pre-line;
 }
 
-*::-webkit-scrollbar {
-  display: flex;
-  padding: 20px 2px;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 8px;
-  align-self: stretch;
-  width: 8px;
-  height: 8px;
+.dx-scrollable-container::-webkit-scrollbar {
+  display: block !important;
+  height: 8px !important;
+  width: 8px !important;
 }
 
-*::-webkit-scrollbar-thumb {
+.dx-scrollable-container::-webkit-scrollbar-track {
+  background: #F1F5F9 !important;
+  border-radius: 3px !important;
+  }
+
+.dx-scrollable-container::-webkit-scrollbar-thumb {
   border-radius: 8px;
   background: var(--neutral-gray-2, #B7B9C3);
 }

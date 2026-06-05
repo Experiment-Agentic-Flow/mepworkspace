@@ -22,13 +22,15 @@ export class GridPagerComponent<T = unknown> {
   readonly pageSizeOptions = input<number[]>([10, 25, 50, 100]);
   readonly grid = input<DxDataGridComponent | null>(null);
 
-  private readonly filteredItems = signal<T[] | null>(null);
-  private readonly effectiveItems = computed(() => this.filteredItems() ?? this.items());
-  private lastFilterJson = '';
+  private readonly filteredCount = signal<number | null>(null);
 
-  readonly currentPage = linkedSignal(() => {
-    this.effectiveItems();
-    return 1;
+  readonly currentPage = linkedSignal<{ items: T[]; filteredCount: number | null }, number>({
+    source: () => ({ items: this.items(), filteredCount: this.filteredCount() }),
+    computation: ({ items, filteredCount }, previous) => {
+      const count = filteredCount ?? items.length;
+      const totalPages = Math.ceil(count / this.pageSize()) || 1;
+      return Math.min(previous?.value ?? 1, totalPages);
+    },
   });
 
   readonly pageSize = linkedSignal<number[], number>({
@@ -39,7 +41,7 @@ export class GridPagerComponent<T = unknown> {
     },
   });
 
-  protected readonly totalCount = computed(() => this.effectiveItems().length);
+  protected readonly totalCount = computed(() => this.filteredCount() ?? this.items().length);
   protected readonly totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()) || 1);
 
   protected readonly startRecord = computed(() =>
@@ -52,48 +54,36 @@ export class GridPagerComponent<T = unknown> {
     this.pageSizeOptions().map((size) => ({ label: String(size), value: String(size) }))
   );
 
-  readonly pagedItems = computed(() => {
-    const start = (this.currentPage() - 1) * this.pageSize();
-    return this.effectiveItems().slice(start, start + this.pageSize());
-  });
-
   constructor() {
-    effect(() => {
-      this.items();
-      this.lastFilterJson = '';
-      this.filteredItems.set(null);
-    });
-
     effect((onCleanup) => {
       const gridInstance = this.grid()?.instance;
-      this.filteredItems.set(null);
-      this.lastFilterJson = '';
       if (!gridInstance) {
+        this.filteredCount.set(null);
         return;
       }
 
-      const onContentReady = () => {
-        const combinedFilter = gridInstance.getCombinedFilter();
-        const filterJson = combinedFilter ? JSON.stringify(combinedFilter) : '';
+      const onOptionChanged = (e: { fullName: string }) => {
+        const isSort = e.fullName.includes('.sortOrder') || e.fullName.includes('.sortIndex');
+        const isPageIndex = e.fullName === 'paging.pageIndex';
 
-        if (filterJson === this.lastFilterJson) {
-          return;
-        }
-        this.lastFilterJson = filterJson;
-
-        if (combinedFilter) {
-          gridInstance
-            .getDataSource()
-            .store()
-            .load({ filter: combinedFilter })
-            .then((items) => this.filteredItems.set(items as T[]));
-        } else {
-          this.filteredItems.set(null);
+        if (isSort || isPageIndex) {
+          const expected = this.currentPage() - 1;
+          if (gridInstance.pageIndex() !== expected) {
+            gridInstance.pageIndex(expected);
+          }
         }
       };
 
+      const onContentReady = () => {
+        this.filteredCount.set(gridInstance.totalCount());
+      };
+
+      gridInstance.on('optionChanged', onOptionChanged);
       gridInstance.on('contentReady', onContentReady);
-      onCleanup(() => gridInstance.off('contentReady', onContentReady));
+      onCleanup(() => {
+        gridInstance.off('optionChanged', onOptionChanged);
+        gridInstance.off('contentReady', onContentReady);
+      });
     });
   }
 

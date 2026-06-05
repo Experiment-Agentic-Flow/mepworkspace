@@ -1,5 +1,8 @@
 {
   "effects": {
     "realignDrawingOverlaySuccess": "Drawings have been successfully realigned"
+  },
+  "restoreDrawingVersion": {
+    "restoreDrawingVersionFailedMessage": "[An error occurred during restoring the drawing]"
   }
 }

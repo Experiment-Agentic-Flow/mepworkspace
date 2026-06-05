@@ -15,7 +15,7 @@ describe('CreateViewComponent', () => {
   let fixture: ComponentFixture<CreateViewComponent>;
 
   const gridViewsFacadeStub = MockService(GridViewsFacade, {
-    views$: EMPTY,
+    views$: () => EMPTY,
     showCreateViewDialog: () => {},
     saveGridView: () => {},
     setGridEdited: () => {},
@@ -63,7 +63,7 @@ describe('CreateViewComponent', () => {
   it('should assign views from store', () => {
     const views: View[] = [{ id: 'test-id', name: 'test' }];
     const gridViewsFacadeStubInjected = TestBed.inject(GridViewsFacade);
-    gridViewsFacadeStubInjected.views$ = of(views);
+    gridViewsFacadeStubInjected.views$ = () => of(views);
 
     createComponent();
     fixture.detectChanges();
@@ -97,7 +97,7 @@ describe('CreateViewComponent', () => {
     const expectedView = { id: null, name: 'test', gridConfig: {}, inactiveColumnsInfo: undefined };
 
     component.onSaveView();
-    expect(saveGridViewSpy).toHaveBeenCalledWith(expectedView);
+    expect(saveGridViewSpy).toHaveBeenCalledWith(expectedView, undefined);
     expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });

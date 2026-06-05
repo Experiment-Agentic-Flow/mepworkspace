@@ -18,6 +18,7 @@ describe('ViewStateColumns', () => {
   let condQty10: ViewConditionInfo;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     condQty10 = new ViewConditionInfo("dummy", "quantity", "Quantity", DataType.Number, ConditionCriteria.EqualTo, 10);
     sortName = new ViewSortInfo("dummy", "name", "name", DataType.String, GroupMode.None);
     sortQuantity = new ViewSortInfo("dummy", "quantity", "Quantity", DataType.Number, GroupMode.None);
@@ -36,93 +37,145 @@ describe('ViewStateColumns', () => {
     });
   });
 
-  // tests that exercise multiple methods or combined behavior are placed under 'general'
-  describe('general', () => {
-    it('hideColumn/unhideColumn', () => {
-
+  describe('hideColumn', () => {
+    it('should mark the specified column as hidden when hideColumn is called with a valid index', () => {
       viewState.viewStateColumns.hideColumn(1);
-      expect(viewInfo.columns[0].hidden).toBeFalsy();
+
       expect(viewInfo.columns[1].hidden).toBeTruthy();
+      expect(viewInfo.columns[0].hidden).toBeFalsy();
+    });
+
+    it('should notify of column changes when hideColumn hides a valid column', () => {
+      const spy = jest.spyOn(viewState, 'columnsChanged');
 
       viewState.viewStateColumns.hideColumn(0);
-      expect(viewInfo.columns[0].hidden).toBeTruthy();
 
-      let test = viewState.viewStateColumns.columnToLeftIsHidden(1);
-      expect(test).toBeTruthy();
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+  });
 
-      // out of range test
-      test = viewState.viewStateColumns.columnToLeftIsHidden(0);
-      expect(test).toBeFalsy();
+  describe('columnToLeftIsHidden', () => {
+    it('should return true when the column to the left is hidden', () => {
+      viewState.viewStateColumns.hideColumn(0);
 
-      test = viewState.viewStateColumns.columnToRightIsHidden(0);
-      expect(test).toBeTruthy();
+      expect(viewState.viewStateColumns.columnToLeftIsHidden(1)).toBeTruthy();
+    });
 
-      // out of range test
-      test = viewState.viewStateColumns.columnToRightIsHidden(1);
-      expect(test).toBeFalsy();
+    it('should return false when the index is 0 and there is no column to the left', () => {
+      expect(viewState.viewStateColumns.columnToLeftIsHidden(0)).toBeFalsy();
+    });
 
-      // test with column rather than index
-      test = viewState.viewStateColumns.columnToLeftIsHidden(columnQuantity);
-      expect(test).toBeTruthy();
+    it('should return true when passed a column object and the column to its left is hidden', () => {
+      viewState.viewStateColumns.hideColumn(0);
 
-      // test with column rather than index
-      test = viewState.viewStateColumns.columnToRightIsHidden(columnName);
-      expect(test).toBeTruthy();
+      expect(viewState.viewStateColumns.columnToLeftIsHidden(columnQuantity)).toBeTruthy();
+    });
+  });
+
+  describe('columnToRightIsHidden', () => {
+    it('should return true when the column to the right is hidden', () => {
+      viewState.viewStateColumns.hideColumn(1);
+
+      expect(viewState.viewStateColumns.columnToRightIsHidden(0)).toBeTruthy();
+    });
+
+    it('should return false when at the last column and there is no column to the right', () => {
+      expect(viewState.viewStateColumns.columnToRightIsHidden(1)).toBeFalsy();
+    });
+
+    it('should return true when passed a column object and the column to its right is hidden', () => {
+      viewState.viewStateColumns.hideColumn(1);
+
+      expect(viewState.viewStateColumns.columnToRightIsHidden(columnName)).toBeTruthy();
+    });
+  });
+
+  describe('unhideColumnToTheLeft', () => {
+    it('should unhide the column to the left when unhideColumnToTheLeft is called with a valid index', () => {
+      viewState.viewStateColumns.hideColumn(0);
 
       viewState.viewStateColumns.unhideColumnToTheLeft(1);
+
       expect(viewInfo.columns[0].hidden).toBeFalsy();
+    });
+  });
+
+  describe('unhideColumnToTheRight', () => {
+    it('should unhide the column to the right when unhideColumnToTheRight is called with a valid index', () => {
+      viewState.viewStateColumns.hideColumn(1);
 
       viewState.viewStateColumns.unhideColumnToTheRight(0);
+
       expect(viewInfo.columns[1].hidden).toBeFalsy();
     });
   });
 
   describe('reorderColumns', () => {
-    it('reorderColumns', () => {
+    it('should reorder columns to match the provided field name order when reorderColumns is called', () => {
       const newOrder = [columnQuantity.fieldName, columnName.fieldName];
 
-      expect(viewInfo.columns[0].fieldName).toBe("name");
-      expect(viewInfo.columns[1].fieldName).toBe("quantity");
       viewState.viewStateColumns.reorderColumns(newOrder);
+
       expect(viewInfo.columns[0].fieldName).toBe("quantity");
       expect(viewInfo.columns[1].fieldName).toBe("name");
+    });
+
+    it('should notify of column changes when reorderColumns is called', () => {
+      const spy = jest.spyOn(viewState, 'columnsChanged');
+
+      viewState.viewStateColumns.reorderColumns([columnName.fieldName, columnQuantity.fieldName]);
+
+      expect(spy).toHaveBeenCalledWith(true);
     });
   });
 
   describe('resizedColumn', () => {
-    it('resizedColumn', () => {
+    it('should update column width and notify when resizedColumn is called with a valid index', () => {
       const spy = jest.spyOn(viewState, 'columnsChanged');
       viewInfo.columns[0].width = 200;
-      viewState.viewStateColumns.resizedColumn(0, 100);
-      expect(viewInfo.columns[0].width).toBe(100);
-      expect(spy).toHaveBeenCalledTimes(1);
 
-      // bad column index is ignored
+      viewState.viewStateColumns.resizedColumn(0, 100);
+
+      expect(viewInfo.columns[0].width).toBe(100);
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should not notify when resizedColumn is called with an out-of-range index', () => {
+      const spy = jest.spyOn(viewState, 'columnsChanged');
+
       viewState.viewStateColumns.resizedColumn(100, 200);
-      expect(spy).toHaveBeenCalledTimes(1);
+
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
   describe('removeColumn', () => {
-    it('removeColumn', () => {
-      expect(viewInfo.columns.length).toBe(2);
-
+    it('should return -1 when removeColumn is called with an out-of-range index', () => {
       const result = viewState.viewStateColumns.removeColumn(-1);
-      expect(result).toBe(-1);
 
+      expect(result).toBe(-1);
+    });
+
+    it('should remove the column and mark viewInfo as changed by user when removeColumn is called with a valid index', () => {
       viewInfo.changedByUser = false;
+
       viewState.viewStateColumns.removeColumn(0);
+
       expect(viewInfo.columns.length).toBe(1);
       expect(viewInfo.changedByUser).toBeTruthy();
     });
   });
 
   describe('insertedColumns', () => {
-    it('insertedColumns', () => {
+    it('should insert new columns at the specified position and notify when insertedColumns is called', () => {
+      const spy = jest.spyOn(viewState, 'columnsChanged');
       const ci = new ViewColumnInfo("desc", "Description", DataType.String);
+
       viewState.viewStateColumns.insertedColumns([ci], 0);
+
       expect(viewInfo.columns.length).toBe(3);
       expect(viewInfo.columns[0].fieldName).toBe("desc");
+      expect(spy).toHaveBeenCalledWith(true);
     });
   });
 });
