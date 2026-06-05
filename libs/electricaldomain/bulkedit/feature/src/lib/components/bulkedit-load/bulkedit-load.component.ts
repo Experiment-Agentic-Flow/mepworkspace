@@ -33,9 +33,17 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
+  private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
+  private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+
+  private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
+
+  // Track selected row keys for multi-edit propagation
+  selectedRowKeys = signal<string[]>([]);
+
   /**
-   * True while a batch update or batch apply is in progress.
-   * Used to lock the grid and prevent edits.
+   * True when any background operation (batch update or batch apply)
+   * is in progress. Used to lock the grid and prevent edits.
    */
   readonly gridLocked = computed(() =>
     this.bulkEditFacade.batchUpdatingLoadsSignal() || this.bulkEditFacade.batchApplyingLoadsSignal()
@@ -46,14 +54,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     if (this.bulkEditFacade.batchApplyingLoadsSignal()) return this.translocoService.translate('bulkedit.window.applyingState');
     return false as const;
   });
-
-  private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
-  private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
-
-  private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
-
-  // Track selected row keys for multi-edit propagation
-  selectedRowKeys = signal<string[]>([]);
 
   //Columns that support multi-edit propagation to other selected rows.
   private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue'] as const;
