@@ -52,9 +52,12 @@ export interface IEstimate {
 /**
  * API client for the Estimates resource.
  *
- * Base URLs:
- *   - Orchestrator: `{platformServicesApiBaseUrl}/estimatedata/estimateorchestrator/estimate`
- *   - List/Delete:  `{platformServicesApiBaseUrl}/estimatedata/estimates`
+ * Endpoint map (all relative to `platformServicesApiBaseUrl`):
+ *   - Create (orchestrator): POST `/estimatedata/estimateorchestrator/estimate`
+ *   - List all:              GET  `/estimatedata/estimate/list`
+ *   - List by project:       GET  `/estimatedata/estimates?projectId={id}`
+ *   - Delete one:            DELETE `/estimatedata/estimate/{id}`
+ *   - Delete by project:     DELETE `/estimatedata/estimate/project/{projectId}`
  *
  * Uses Playwright's `APIRequestContext` so every request is handled within
  * the test's network isolation boundary (retries, tracing, HAR capture, etc.).
@@ -65,7 +68,10 @@ export class Estimates {
   private readonly apiBaseUrl: string;
 
   private readonly orchestratorPath = "/estimatedata/estimateorchestrator/estimate";
+  /** Collection endpoint — requires `?projectId=` for filtered list queries. */
   private readonly estimatesPath = "/estimatedata/estimates";
+  /** Single-resource base — used for list-all, get-by-id, and delete-by-id. */
+  private readonly estimatePath = "/estimatedata/estimate";
 
   constructor(
     request: APIRequestContext,
@@ -101,6 +107,25 @@ export class Estimates {
   }
 
   /**
+   * Lists all estimates visible to the authenticated user.
+   *
+   * Uses `GET /estimatedata/estimate/list` — the same endpoint the Angular app
+   * calls. The collection resource at `/estimatedata/estimates` requires a
+   * `projectId` query parameter and returns 404 without one.
+   *
+   * @returns Array of estimate summaries (id, name, and any additional fields).
+   */
+  async listEstimates(): Promise<IEstimate[]> {
+    const path = `${this.estimatePath}/list`;
+    const response = await this.request.get(
+      `${this.apiBaseUrl}${path}`,
+      { headers: this.authHeaders }
+    );
+    await this.assertOk(response, `GET ${path}`);
+    return (await response.json()) as IEstimate[];
+  }
+
+  /**
    * Creates a new Estimate via the orchestrator endpoint.
    *
    * @param data - Orchestrator request payload.
@@ -118,7 +143,8 @@ export class Estimates {
   /**
    * Deletes all estimates associated with a given project.
    *
-   * Fetches the list of estimates for the project, then issues a DELETE for each.
+   * Fetches the project's estimate list via the collection endpoint, then
+   * issues a DELETE for each using the single-resource path.
    *
    * @param projectId - The project whose estimates should be removed.
    */
@@ -131,15 +157,26 @@ export class Estimates {
 
     const estimates = (await listResponse.json()) as Array<{ id: string }>;
     for (const estimate of estimates) {
-      const deleteUrl = `${this.apiBaseUrl}${this.estimatesPath}/${encodeURIComponent(estimate.id)}`;
-      const deleteResponse = await this.request.delete(deleteUrl, {
-        headers: this.authHeaders,
-      });
-      await this.assertOk(
-        deleteResponse,
-        `DELETE ${this.estimatesPath}/${estimate.id}`
-      );
+      await this.deleteEstimate(estimate.id);
     }
+  }
+
+  /**
+   * Deletes a single estimate by its id.
+   *
+   * Uses `DELETE /estimatedata/estimate/{id}` (singular) — the same path the
+   * Angular `EstimateService.delete()` uses. The plural collection path
+   * `/estimatedata/estimates/{id}` returns 404.
+   *
+   * @param estimateId - The server-assigned estimate identifier (UUID).
+   */
+  async deleteEstimate(estimateId: string): Promise<void> {
+    const path = `${this.estimatePath}/${encodeURIComponent(estimateId)}`;
+    const response = await this.request.delete(
+      `${this.apiBaseUrl}${path}`,
+      { headers: this.authHeaders }
+    );
+    await this.assertOk(response, `DELETE ${path}`);
   }
 
   /**
