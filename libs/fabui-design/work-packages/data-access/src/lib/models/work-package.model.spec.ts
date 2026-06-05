@@ -1,4 +1,4 @@
-import { isWorkPackagePendingModelDefinition, WorkPackage } from './work-package.model';
+import { isWorkPackagePendingModelDefinition, canOpenWorkPackageFocusView, WorkPackage } from './work-package.model';
 
 function baseWp(overrides: Partial<WorkPackage>): WorkPackage {
   return {
@@ -34,5 +34,29 @@ describe('isWorkPackagePendingModelDefinition', () => {
 
   it('is false when total items is non-zero', () => {
     expect(isWorkPackagePendingModelDefinition(baseWp({ assemblyCount: 0, totalItems: 5 }))).toBe(false);
+  });
+});
+
+describe('canOpenWorkPackageFocusView', () => {
+  it('should allow focus when runtime model key exists even if counts are zero', () => {
+    // Arrange
+    const wp = baseWp({ assemblyCount: 0, totalItems: 0 });
+
+    // Act
+    const result = canOpenWorkPackageFocusView(wp, 'model-file-id');
+
+    // Assert
+    expect(result).toBe(true);
+  });
+
+  it('should block focus when placeholder has no runtime model key', () => {
+    // Arrange
+    const wp = baseWp({ assemblyCount: 0, totalItems: 0 });
+
+    // Act
+    const result = canOpenWorkPackageFocusView(wp);
+
+    // Assert
+    expect(result).toBe(false);
   });
 });
