@@ -520,10 +520,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private canEditAssembly(estimateId: string, assemblyId: string) {
-    return this.assemblyTakeoffService.getAssemblyContents(estimateId, assemblyId).pipe(
+    return this.assemblyTakeoffService.getAssembly(estimateId, assemblyId).pipe(
       take(1),
       map((content) => {
-        return !!content[0]?.assemblyProperties?.itemFrequency;
+        return !!content.components[0]?.assemblyProperties?.itemFrequency;
       }),
       catchError((error) => {
         return of(false);

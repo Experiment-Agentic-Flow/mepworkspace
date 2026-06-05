@@ -6,6 +6,8 @@ import {
   NewAssemblyComponent,
   AssemblyDefinition,
   AssemblyComponentDefinition,
+  AssemblyView,
+  AssemblyViewComponent,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -231,23 +233,6 @@ export class AssemblyMapperService {
     return lineItem;
   }
 
-  mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
-    return {
-      id: item.id,
-      assemblyType: item.assemblyType,
-      assemblyCategory: item.assemblyCategory,
-      catalog: item.catalog,
-      description: item.itemDescription,
-      itemId: item.itemId,
-      items: this.mapEstimateLineItemsToAssemblyContentItems(content, item.assemblyCount, item.assemblyLength),
-      measureType: item.measureType,
-      length: item.assemblyLength,
-      count: item.assemblyCount,
-      annotationGroupId: item.annotationGroupId,
-      estimateLineItemId: item.id,
-    } as Assembly;
-  }
-
   mapAssemblyItemToNewAssemblyComponent(item: AssemblyItem): NewAssemblyComponent {
     return {
       calculationBaseType: item.calculationBase,
@@ -318,15 +303,102 @@ export class AssemblyMapperService {
     } as AssemblyItem;
   }
 
-  private mapEstimateLineItemsToAssemblyContentItems(
-    content: EstimateLineItem[],
-    assemblyCount: number,
-    assemblyLength: number
-  ): AssemblyItem[] {
-    const assemblyItems: AssemblyItem[] = content.map((item) => {
-      return this.mapEstimateLineItemToAssemblyItem(item, assemblyCount, assemblyLength);
-    });
+  mapAssemblyViewToAssembly(assemblyView: AssemblyView): Assembly {
+    return {
+      id: assemblyView.header.id,
+      assemblyType: assemblyView.header.assemblyType,
+      assemblyCategory: assemblyView.header.assemblyCategory,
+      catalog: assemblyView.header.catalog,
+      description: assemblyView.header.description,
+      itemId: assemblyView.header.itemId,
+      items: this.mapAssemblyViewToAssemblyItems(assemblyView.components),
+      measureType: assemblyView.header.measureType,
+      length: assemblyView.header.length,
+      count: assemblyView.header.count,
+      annotationGroupId: assemblyView.header.annotationGroupId,
+      estimateLineItemId: assemblyView.header.id,
+    } as Assembly;
+  }
 
-    return assemblyItems;
+  private mapAssemblyViewToAssemblyItems(components: AssemblyViewComponent[]): AssemblyItem[] {
+    return components.map((component) => this.mapAssemblyViewComponentToAssemblyItem(component));
+  }
+
+  private mapAssemblyViewComponentToAssemblyItem(component: AssemblyViewComponent): AssemblyItem {
+    return {
+      assemblyItemId: component.id,
+      catalog: component.catalog,
+      catalogNumber: component.catalogNumber,
+      calculationBase: component.assemblyProperties?.calculationBase,
+      componentProperties: component.componentProperties,
+      frequency: component.assemblyProperties?.itemFrequency,
+      itemDescription: component.itemDescription,
+      itemId: component.itemId,
+      itemType: component.itemType,
+      laborHours: component.labor,
+      laborQuantity: component.laborQuantity,
+      laborValues: component.laborValues,
+      manufacturer: component.manufacturer,
+      measureType: component.measureType,
+      priceQuantity: component.priceQuantity,
+      quantity: component.assemblyProperties?.itemQuantity,
+      size: component.sizeString,
+      totalQuantity: component.quantity,
+      unitPrice: component.unitPrice,
+      discountMultiplier: component.discountMultiplier,
+      netPrice: component.netPrice,
+      priceOrigin: component.priceOrigin,
+      laborOrigin: component.laborOrigin,
+      laborType: component.laborType,
+    } as AssemblyItem;
+  }
+
+  private mapAssemblyViewComponentToEstimateLineItem(
+    assemblyView: AssemblyView,
+    component: AssemblyViewComponent
+  ): EstimateLineItem {
+    return {
+      id: component.id,
+      estimateId: assemblyView.header.estimateId,
+      annotationGroupId: assemblyView.header.annotationGroupId,
+      assemblyProperties: component.assemblyProperties,
+      assemblyCount: assemblyView.header.count,
+      assemblyLength: assemblyView.header.length,
+      assemblyType: assemblyView.header.assemblyType,
+      assemblyCategory: assemblyView.header.assemblyCategory,
+      catalog: component.catalog as Catalog,
+      catalogNumber: component.catalogNumber,
+      componentProperties: component.componentProperties,
+      discountMultiplier: component.discountMultiplier,
+      isAssembly: false,
+      itemDescription: component.itemDescription,
+      itemId: component.itemId,
+      itemType: component.itemType,
+      labor: component.labor,
+      laborTotal: component.labor,
+      laborQuantity: component.laborQuantity,
+      laborValues: component.laborValues,
+      manufacturer: component.manufacturer,
+      material: component.componentProperties?.material,
+      measureType: component.measureType,
+      netPrice: component.netPrice,
+      origin: Origin.Manual,
+      priceOrigin: component.priceOrigin,
+      priceQuantity: component.priceQuantity,
+      priceTotal: component.netPrice,
+      quantity: component.quantity,
+      sizeString: component.sizeString,
+      sizes: [],
+      unitPrice: component.unitPrice,
+      wbsMetadata: {},
+      laborOrigin: component.laborOrigin,
+      laborType: component.laborType,
+    } as EstimateLineItem;
+  }
+
+  mapAssemblyViewToEstimateLineItem(assemblyView: AssemblyView): EstimateLineItem[] {
+    return assemblyView.components.map((component) =>
+      this.mapAssemblyViewComponentToEstimateLineItem(assemblyView, component)
+    );
   }
 }

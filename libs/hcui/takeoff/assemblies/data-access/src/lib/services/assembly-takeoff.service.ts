@@ -4,10 +4,10 @@ import {
   AssemblyItem,
   AssemblyPriceLabor,
   CalculateAssemblyPriceLaborRequest,
+  AssemblyView,
   UpdateAssemblyLineItemRequest,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 @Injectable({
@@ -15,7 +15,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 })
 export class AssemblyTakeoffService {
   constructor(
-    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI: string,
     private httpClient: HttpClient
   ) {}
 
@@ -24,12 +24,8 @@ export class AssemblyTakeoffService {
     return this.httpClient.post(url, updateRequest);
   }
 
-  getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
-    return this.httpClient.get<EstimateLineItem[]>(
-      `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/get-assembly-contents` +
-        `?estimateId=${estimateId}` +
-        `&assemblyLineItemId=${assemblyLineItemId}`
-    );
+  getAssembly(estimateId: string, lineId: string): Observable<AssemblyView> {
+    return this.httpClient.get<AssemblyView>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies/${lineId}`);
   }
 
   getAssemblyDefinition(estimateId: string, itemId: string) {
