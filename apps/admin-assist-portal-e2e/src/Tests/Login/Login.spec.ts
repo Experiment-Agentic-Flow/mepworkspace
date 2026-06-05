@@ -30,13 +30,17 @@ test.describe("Admin Assist Portal – Login", () => {
   test("should log in successfully and reach the app shell", async ({ page, getLogin, envConfig }) => {
     const login = getLogin("AdminUser");
 
-    await loginToSite(page, login, envConfig.baseUrl);
+    // Direct loginToSite call is intentional — this spec tests the login flow itself
+    // and must not reuse a pre-authenticated context from loggedInPage/loggedInContext.
+    // If future tests need authentication without validating the login flow, use the
+    // loggedInPage fixture instead.
+    await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin);
 
     // Confirm the OAuth redirect completed — user should no longer be on the
     // login or transition route.
     await expect(page).not.toHaveURL(/\/login|\/transition/i);
 
     // Post-login readiness is signalled by the app shell being visible.
-    // await expect(page.locator("#mainContent")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator("#mainContent")).toBeVisible({ timeout: 30000 });
   });
 });
