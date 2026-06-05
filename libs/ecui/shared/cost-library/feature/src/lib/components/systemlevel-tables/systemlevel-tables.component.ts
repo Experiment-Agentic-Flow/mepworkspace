@@ -97,7 +97,6 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
 
   featureFlagsApi = inject(FeatureFlagsApi);
   enableEquipmentRateTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_EquipmentRateTables);
-  enableLaborRateTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_LaborRateTables);
   
   constructor(
     public router: Router,
@@ -105,9 +104,6 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
   ) {
     this.systemTables = [...this.allSystemTables];
     effect(() => {
-      if ( ! this.enableLaborRateTables())
-        this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.laborRatesAndCrews);
-
       if ( ! this.enableEquipmentRateTables())
         this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.equipmentRatesAndFleets);
     });

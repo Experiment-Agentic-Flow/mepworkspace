@@ -110,7 +110,7 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
 
   const featureFlagsApiStub = {
     get featureFlagData$() {
-      return of({ Twine_LaborRateTables: true });
+      return of({});
     },
     get flagsLoaded$() {
       return of(true);

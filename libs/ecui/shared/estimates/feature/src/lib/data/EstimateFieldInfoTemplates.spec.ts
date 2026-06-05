@@ -73,38 +73,9 @@ describe('EstimateFieldInfoTemplates', () => {
   });
 
   describe('getTemplateFieldsEstimateItems', () => {
-    it('should exclude LabEq fields and change code field dataEntryMode to TextInput when labor rate tables are disabled', () => {
-      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
-
-      const fieldSuffixes = [
-        CostItem.nameof('nameFromCode'),
-        CostItem.nameof('rateTableDatabaseName'),
-        CostItem.nameof('rateTableName'),
-        CostItem.nameof('rateTableColumnName')
-      ];
-
-      const baseLabEqCount = baseTemplates.filter(template =>
-        fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
-      ).length;
-
-      expect(disabledTemplates.length).toBe(baseTemplates.length - baseLabEqCount);
-
-      // Verify LabEq fields are not present
-      const labEqField = disabledTemplates.find(template =>
-        fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
-      );
-      expect(labEqField).toBeUndefined();
-
-      // Verify code field gets TextInput mode (was AutoComplete)
-      const codeFieldPath = `${EstimateItem.nameof('costItemsByCode')}.{{code}}.${CostItem.nameof('code')}`;
-      const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
-      expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
-    });
-
     it('should exclude isActive field when Alternates are disabled', () => {
       const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false);
 
       expect(disabledTemplates.length).toBe(baseTemplates.length - 1);
 
@@ -114,9 +85,9 @@ describe('EstimateFieldInfoTemplates', () => {
       expect(isActiveField).toBeUndefined();
     });
 
-    it('should return all template fields when both laborRateTables and Alternates are enabled', () => {
+    it('should return all template fields when Alternates are enabled', () => {
       const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const allTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, true);
+      const allTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true);
 
       expect(allTemplates.length).toBe(baseTemplates.length);
       expect(allTemplates).toBe(baseTemplates);

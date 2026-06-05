@@ -179,7 +179,7 @@ let messageSubject : Subject<MultiWindowMessage>;
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
     get featureFlagData$() {
-      return of({ Twine_LaborRateTables: true });
+      return of({});
     },
     get flagsLoaded$() {
       return of(true);
@@ -1542,7 +1542,6 @@ describe('EstimateComponent', () => {
     });
 
     it('should return true for item with labor cost ', () => {
-      component.featureEnableRateTables = true;
       const estimate = new Estimate('labor-estimate');
       const costType = new CostType(estimate, 'labor-type', 'Labor Type', 'LAB');
       costType.costCategory = CostCategory.Labor;
@@ -1564,31 +1563,6 @@ describe('EstimateComponent', () => {
 
       expect(result.isChoosableColumn).toBe(true);
       expect(result.canOpenChooser).toBe(true);
-      expect(result.isReadOnly).toBe(false);
-    });
-
-    it('should return false for labor cost when rate tables disabled', () => {
-      component.featureEnableRateTables = false;
-      const estimate = new Estimate('labor-disabled-estimate');
-      const costType = new CostType(estimate, 'labor-type-disabled', 'Labor Type', 'LAB', CostCategory.Labor);
-      estimate.costTypes.add(costType);
-
-      const estimateItem = new EstimateItem(estimate, 'labor-disabled-item');
-      const costItem = new CostItem(estimate, 'labor-disabled-cost');
-      costItem.costType = costType;
-      costItem.costTypeId = costType.id;
-      costItem.costCategory = costType.costCategory;
-      costItem.code = 'LABOR-DISABLED-CODE';
-      costItem.estimateItem = estimateItem;
-      costItem.itemId = estimateItem.id;
-      costType.costItems.add(costItem);
-      estimateItem.costItemsByCode[costType.code] = costItem;
-
-      const fieldName = EstimateItem.composeCostItemFieldName(costType, CostItem.nameof('code'));
-      const result = component.isChoosable(estimateItem, fieldName);
-
-      expect(result.isChoosableColumn).toBe(false);
-      expect(result.canOpenChooser).toBe(false);
       expect(result.isReadOnly).toBe(false);
     });
   });
@@ -1998,7 +1972,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('gotEstimateData', () => {
-    it('should load labor equipment data only when rate tables are enabled', () => {
+    it('should always load labor equipment data', () => {
       component.estimateStatusBar = {} as any;
       (component as any).customAutoCompleteEditor = {
         setCostTypes: jest.fn(),
@@ -2018,32 +1992,17 @@ describe('EstimateComponent', () => {
       } as any;
       const loadLabEqSpy = jest.spyOn(component as any, 'loadLabEqIntoEstimate').mockImplementation(() => {});
 
-      component.featureEnableRateTables = true;
       (component as any).gotEstimateData([], [], [], [], undefined, [], [], labEqAllData);
       expect(loadLabEqSpy).toHaveBeenCalledTimes(1);
-
-      loadLabEqSpy.mockClear();
-      component.featureEnableRateTables = false;
-      (component as any).gotEstimateData([], [], [], [], undefined, [], [], labEqAllData);
-      expect(loadLabEqSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('ngAfterViewInit', () => {
-    it('should include chooseCrew modal when rate tables are enabled', () => {
+    it('should include chooseCrew modal', () => {
       component.modalAdapters = [];
-      component.featureEnableRateTables = true;
       component.ngAfterViewInit();
       const chooseCrewAdapter = component.modalAdapters.find((adapter) => adapter.id === 'chooseCrew');
       expect(chooseCrewAdapter).toBeDefined();
-    });
-
-    it('should skip chooseCrew modal when rate tables are disabled', () => {
-      component.modalAdapters = [];
-      component.featureEnableRateTables = false;
-      component.ngAfterViewInit();
-      const chooseCrewAdapter = component.modalAdapters.find((adapter) => adapter.id === 'chooseCrew');
-      expect(chooseCrewAdapter).toBeUndefined();
     });
   });
 
