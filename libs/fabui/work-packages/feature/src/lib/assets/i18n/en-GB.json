@@ -83,7 +83,7 @@
   "page": {
     "titleProject": "Work Packages by Project {{projectId}}",
     "titleMain": "Work Packages",
-    "subtitle": "Manage and prioritize fabrication work packages",
+    "subtitle": "Manage and prioritise fabrication work packages",
     "countSingular": "work package",
     "countPlural": "work packages",
     "newButton": "New Work Package",
