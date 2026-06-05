@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
@@ -31,6 +32,7 @@ export class EstimateTakeoffEffects {
     private router: Router,
     private typicalsApi: TypicalsApi,
     private estimateLineItemMapper: EstimateLineItemMapper,
+    private assemblyMapperService: AssemblyMapperService,
     private annotationsApi: AnnotationsApi
   ) {}
 
@@ -153,8 +155,9 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getAssemblyLineItemDetails),
       concatMap((action) =>
-        this.assembliesTakeoffApi.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
-          map((contents) => {
+        this.assembliesTakeoffApi.getAssembly(action.estimateId, action.assemblyLineItemId).pipe(
+          map((assemblyView) => {
+            const contents = this.assemblyMapperService.mapAssemblyViewToEstimateLineItem(assemblyView);
             return EstimateTakeoffActions.expandedRowItemDetailsLoaded({
               items: contents,
               rowId: action.assemblyLineItemId,
