@@ -1,5 +1,6 @@
 import { Component, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -41,7 +42,9 @@ export class AutocountReviewPanelComponent {
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
   readonly isLinkedItem = computed(() => !!this.primarySearch()?.linkedItemId);
-  readonly name = computed(() => this.primarySearch()?.name);
+  readonly linkedItemKey = computed(() => this.customAssembliesApi.linkedAssembly()?.key);
+  readonly linkedItemDescription = computed(() => this.customAssembliesApi.linkedAssembly()?.description);
+  readonly linkedItemLoading = computed(() => this.isLinkedItem() && this.customAssembliesApi.linkedAssemblyLoading());
 
   readonly close = output();
   readonly reviewInGrid = output<void>();
@@ -91,6 +94,7 @@ export class AutocountReviewPanelComponent {
   readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
   constructor(
+    private customAssembliesApi: CustomAssembliesApi,
     private autocountFacade: AutocountFacade,
     private drawingsApi: DrawingsApi,
     private layersFacade: LayersFacade,
@@ -99,6 +103,13 @@ export class AutocountReviewPanelComponent {
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade
   ) {
+    effect(() => {
+      const linkedItemId = this.primarySearch()?.linkedItemId;
+      if (linkedItemId) {
+        untracked(() => this.customAssembliesApi.loadAssemblyById(linkedItemId));
+      }
+    });
+
     effect(() => {
       // TODO: this effect is retrofitting the old "init" logic.
       // There's likely a better way to reason about this with signals.

@@ -572,4 +572,16 @@ export class AssembliesEffects {
       })
     )
   );
+
+  loadAssemblyById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblyById),
+      switchMap((action) =>
+        this.assembliesService.getAssembly(action.assemblyId).pipe(
+          map((assembly) => AssembliesActions.loadAssemblyByIdSuccess({ assembly })),
+          catchError((error) => of(AssembliesActions.loadAssemblyByIdFailure({ error })))
+        )
+      )
+    )
+  );
 }

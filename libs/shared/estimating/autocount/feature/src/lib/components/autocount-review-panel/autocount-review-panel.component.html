@@ -151,6 +151,9 @@
             </dx-tooltip>
           </div>
           @if (useTakeoffDesignation()) {
+            @if (linkedItemLoading()) {
+              <span [mepSpinner]="true" [mepSpinnerSize]="'small'"></span>
+            } @else {
             <table class="designation-info-table">
               <thead>
                 <tr>
@@ -160,12 +163,13 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>{{ name() }}</td>
-                  <td></td>
+                  <td>{{ linkedItemKey() }}</td>
+                  <td>{{ linkedItemDescription() }}</td>
                 </tr>
               </tbody>
             </table>
             <mep-wbs-select [isTitleVisible]="false"></mep-wbs-select>
+            }
           }
         </div>
       }

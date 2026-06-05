@@ -5,8 +5,10 @@ import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/asse
 import {
   ContentListManagerService,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { AssemblyResponse, ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { Observable, map, of } from 'rxjs';
+import { Signal } from '@angular/core';
+import { AssembliesFacade } from '../+state/assemblies.facade';
 
 @Injectable({ providedIn: 'root' })
 
@@ -19,9 +21,17 @@ import { Observable, map, of } from 'rxjs';
  */
 export class CustomAssembliesApiService implements CustomAssembliesApi {
   constructor(
+    private assembliesFacade: AssembliesFacade,
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagerService,
   ) {}
+
+  readonly linkedAssembly: Signal<AssemblyResponse | null | undefined> = this.assembliesFacade.linkedAssembly;
+  readonly linkedAssemblyLoading: Signal<boolean> = this.assembliesFacade.linkedAssemblyLoading;
+
+  loadAssemblyById(assemblyId: string): void {
+    this.assembliesFacade.loadAssemblyById(assemblyId);
+  }
 
   getTopazItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
     return this.discoverySearchService.getMultipleItemsDetails(itemIds);
