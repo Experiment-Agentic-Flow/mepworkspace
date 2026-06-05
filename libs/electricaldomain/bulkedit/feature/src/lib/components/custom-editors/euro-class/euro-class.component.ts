@@ -89,6 +89,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     let displayValue = getEuroClassificationDisplayValue(this.ec, this.opts);
     this.ec = getNormalizedEuroClassification(this.ec, this.opts);
     this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
+    this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
     this.value = displayValue; // Update the component's value property for immediate display
     const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
 
@@ -112,6 +113,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
 
   onCancel(): void {
     this.showPopup = false;
+    this.cellInfoIp().component?.cancelEditCell(); // Manually cancel the edit and close the popup
   }
 
   // This method is similar to `onUpdateEuroClass` in `CableEuroClassUi`, but simplified for the bulk edit.
