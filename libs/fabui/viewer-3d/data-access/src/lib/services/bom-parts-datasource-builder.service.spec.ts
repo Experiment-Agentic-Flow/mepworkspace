@@ -117,21 +117,21 @@ describe('BomPartsDataSourceBuilderService', () => {
       expect(dsOptions['reshapeOnPush']).toBe(true);
     });
 
-    it('should reset seenBomIds so a new data source does not carry over seen ids from the previous one', async () => {
-      // Arrange — first data source seeds 'p1' in seenBomIds via a skip > 0 page load
-      httpClientMock.get.mockReturnValue(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
+    it('should clear the flat BOM cache when getDataSource is called again', async () => {
+      // Arrange — first data source populates the cache
+      httpClientMock.get.mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
       subject.getDataSource(undefined, undefined);
-      await captureLoadFn()({ skip: 20 } as unknown as LoadOptions);
+      await captureLoadFn()({});
 
-      // Act — new call to getDataSource resets seenBomIds
-      httpClientMock.get.mockReturnValue(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
+      // Act — second getDataSource; fresh load should return new data, not cached p1
+      httpClientMock.get.mockReturnValueOnce(of({ data: [makePart({ id: 'p2' })], totalCount: 1 }));
       subject.getDataSource(undefined, undefined);
       const load2 = (MockCustomStoreCtor.mock.calls[1][0] as { load: (opts: LoadOptions) => Promise<unknown> }).load;
-      const result = (await load2({ skip: 20 } as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+      const result = (await load2({})) as { data: Array<{ id: string }> };
 
-      // Assert — p1 is not filtered because seenBomIds was cleared on getDataSource()
+      // Assert — cache was cleared, so p2 (not stale p1) is returned
       expect(result.data).toHaveLength(1);
-      expect(result.data[0].id).toBe('p1');
+      expect(result.data[0].id).toBe('p2');
     });
   });
 
@@ -435,73 +435,92 @@ describe('BomPartsDataSourceBuilderService', () => {
     });
   });
 
-  // ─── load callback — cross-page deduplication ────────────────────────────────
+  // ─── load callback — flat cache ──────────────────────────────────────────────
 
-  describe('load callback — cross-page deduplication', () => {
-    it('should filter out flat items with ids already seen on a previous page', async () => {
-      // Arrange — page 1 (skip: 0) populates seenBomIds with 'p1'
-      httpClientMock.get
-        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 2 }))
-        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' }), makePart({ id: 'p2' })], totalCount: 2 }));
+  describe('load callback — flat cache', () => {
+    it('should request with skip 0 and take 500 for the initial flat fetch', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
       subject.getDataSource(undefined, undefined);
-      const load = captureLoadFn();
 
       // Act
-      await load({ skip: 0 } as unknown as LoadOptions);
-      const page2 = (await load({ skip: 1 } as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+      await captureLoadFn()({});
 
-      // Assert — p1 is filtered on page 2 since it was already seen on page 1
-      expect(page2.data.map((p) => p.id)).toEqual(['p2']);
+      // Assert
+      const params = httpClientMock.get.mock.calls[0][1].params;
+      expect(params.skip).toBe(0);
+      expect(params.take).toBe(500);
     });
 
-    it('should reset the seen-id set and include all items when skip is 0', async () => {
-      // Arrange — seed seenBomIds with 'p1' via a skip > 0 load, then reload from skip 0
-      httpClientMock.get
-        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 2 }))
-        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' }), makePart({ id: 'p2' })], totalCount: 2 }));
+    it('should serve subsequent pages from cache without making additional HTTP requests', async () => {
+      // Arrange — skip-absent load populates cache with p1 and p2
+      httpClientMock.get.mockReturnValue(of({ data: [makePart({ id: 'p1' }), makePart({ id: 'p2' })], totalCount: 2 }));
       subject.getDataSource(undefined, undefined);
       const load = captureLoadFn();
 
       // Act
-      await load({ skip: 1 } as unknown as LoadOptions);
-      const freshLoad = (await load({ skip: 0 } as unknown as LoadOptions)) as {
+      await load({}); // populates cache
+      const page2 = (await load({ skip: 1, take: 1 } as unknown as LoadOptions)) as {
         data: Array<{ id: string }>;
+        totalCount: number;
       };
 
-      // Assert — both items present because seenBomIds was reset on skip: 0
-      expect(freshLoad.data.map((p) => p.id)).toEqual(['p1', 'p2']);
+      // Assert — only one HTTP call; page 2 is sliced from cache
+      expect(httpClientMock.get).toHaveBeenCalledTimes(1);
+      expect(page2.data.map((p) => p.id)).toEqual(['p2']);
+      expect(page2.totalCount).toBe(2);
     });
 
-    it('should reset the seen-id set when skip is undefined', async () => {
+    it('should rebuild the cache and make a new HTTP request when skip is 0', async () => {
       // Arrange
       httpClientMock.get
         .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }))
-        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }));
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p2' })], totalCount: 1 }));
       subject.getDataSource(undefined, undefined);
       const load = captureLoadFn();
 
-      // Act — seed with skip: 1, then load without skip (undefined = falsy)
-      await load({ skip: 1 } as unknown as LoadOptions);
-      const freshLoad = (await load({} as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+      // Act — first load then a fresh skip:0 load (simulates filter/sort change)
+      await load({});
+      const refreshed = (await load({ skip: 0 } as unknown as LoadOptions)) as {
+        data: Array<{ id: string }>;
+      };
 
-      // Assert — p1 not filtered because seenBomIds was reset
-      expect(freshLoad.data.map((p) => p.id)).toEqual(['p1']);
+      // Assert — two HTTP calls; refreshed load returns new data
+      expect(httpClientMock.get).toHaveBeenCalledTimes(2);
+      expect(refreshed.data.map((p) => p.id)).toEqual(['p2']);
     });
 
-    it('should not apply cross-page deduplication to grouped response items', async () => {
-      // Arrange
-      const grouped = [{ key: 'Mechanical', items: null }];
-      httpClientMock.get.mockReturnValue(of({ data: grouped, totalCount: 1 }));
+    it('should fetch additional Corsa pages when totalItems exceeds 500', async () => {
+      // Arrange — first page: 500 items, totalCount 501 → one extra page required
+      const page1Items = Array.from({ length: 500 }, (_, i) => makePart({ id: `p${i}` }));
+      const page2Items = [makePart({ id: 'p500' })];
+      httpClientMock.get
+        .mockReturnValueOnce(of({ data: page1Items, totalCount: 501 }))
+        .mockReturnValueOnce(of({ data: page2Items, totalCount: 501 }));
       subject.getDataSource(undefined, undefined);
-      const load = captureLoadFn();
-      const groupedLoadOptions = { group: [{ selector: 'domain' }] } as unknown as LoadOptions;
 
-      // Act — two consecutive grouped loads; dedup must not filter group rows
-      await load(groupedLoadOptions);
-      const result = (await load(groupedLoadOptions)) as { data: unknown[] };
+      // Act
+      const result = (await captureLoadFn()({})) as { data: unknown[]; totalCount: number };
 
-      // Assert
-      expect(result.data).toHaveLength(1);
+      // Assert — two HTTP calls; totalCount reflects all 501 unique items
+      expect(httpClientMock.get).toHaveBeenCalledTimes(2);
+      expect(result.totalCount).toBe(501);
+    });
+
+    it('should deduplicate items with the same id across multiple fetched pages', async () => {
+      // Arrange — page 2 contains p0 again (boundary duplicate from Corsa pagination)
+      const page1Items = Array.from({ length: 500 }, (_, i) => makePart({ id: `p${i}` }));
+      const page2Items = [makePart({ id: 'p0' }), makePart({ id: 'p500' })];
+      httpClientMock.get
+        .mockReturnValueOnce(of({ data: page1Items, totalCount: 502 }))
+        .mockReturnValueOnce(of({ data: page2Items, totalCount: 502 }));
+      subject.getDataSource(undefined, undefined);
+
+      // Act
+      const result = (await captureLoadFn()({})) as { data: unknown[]; totalCount: number };
+
+      // Assert — p0 appears only once; 501 unique items total
+      expect(result.totalCount).toBe(501);
     });
   });
 });
