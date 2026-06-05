@@ -1759,46 +1759,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('searchAllDrawings', () => {
-    it('should dispatch searchAllDrawings with estimateId and return results when status is success', (done) => {
-      // Arrange
-      const store = TestBed.inject(MockStore);
-      const results = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
-      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchStatus, 'success' as any);
-      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchResults, results);
-      const mockStore = TestBed.inject(MockStore);
-      mockStore.dispatch = jest.fn();
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      // Act & Assert
-      subject.searchAllDrawings('duct').subscribe((result) => {
-        expect(mockStore.dispatch).toHaveBeenCalledWith(
-          expect.objectContaining({ type: '[allDrawingsTextSearch] Search All Drawings', estimateId: 'estimate-id-1', query: 'duct' })
-        );
-        expect(result).toEqual(results);
-        done();
-      });
-    });
-
-    it('should throw when search all drawings status is failure', (done) => {
-      // Arrange
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchStatus, 'failure' as any);
-      store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchResults, []);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      // Act & Assert
-      subject.searchAllDrawings('duct').subscribe({
-        error: (err) => {
-          expect(err.message).toBe('OCR all-drawings bounding box search failed');
-          done();
-        },
-      });
-    });
-  });
-
   describe('clearAllDrawingsTextSearch', () => {
     it('should dispatch clearAllDrawingsTextSearch action', () => {
       // Arrange
