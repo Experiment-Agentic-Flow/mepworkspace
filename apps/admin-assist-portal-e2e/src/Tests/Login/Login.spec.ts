@@ -40,7 +40,9 @@ test.describe("Admin Assist Portal – Login", () => {
     // login or transition route.
     await expect(page).not.toHaveURL(/\/login|\/transition/i);
 
-    // Post-login readiness is signalled by the app shell being visible.
-    await expect(page.locator("#mainContent")).toBeVisible({ timeout: 30000 });
+    // Post-login readiness is signalled by the user profile element being visible.
+    // #userProfile is rendered inside @if (showLayout) — only present when Angular
+    // has bootstrapped and the authenticated layout is active.
+    await expect(page.locator("#userProfile")).toBeVisible({ timeout: 30000 });
   });
 });

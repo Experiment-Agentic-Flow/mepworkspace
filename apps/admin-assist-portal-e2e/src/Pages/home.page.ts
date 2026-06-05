@@ -25,7 +25,7 @@ export class HomePage extends BasePage {
   ) {
     super(page);
     this.pageTitle = page.getByRole('heading', { level: 1 });
-    this.mainContent = page.locator('#mainContent');
+    this.mainContent = page.locator('#userProfile');
   }
 
   // ── Actions ──────────────────────────────────────────────────────────────────
