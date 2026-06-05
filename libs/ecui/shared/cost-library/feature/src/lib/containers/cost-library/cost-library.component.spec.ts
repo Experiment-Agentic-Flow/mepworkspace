@@ -1,6 +1,4 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-// Use this instead of HttpClientModule, or you may get Uncaught [object Object]
-// See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed} from '@angular/core/testing';
 // ActivatedRoute needs it
@@ -476,8 +474,8 @@ describe(CostLibraryComponent.name, () => {
       component.library = new LibraryDataVM();
       component.library.items = [];
       component.library.costCenters = [];
-      const itemsContainerComponent = spyOn(component.itemsContainerComponent, 'costCenterAdded');
-      itemsContainerComponent.and.returnValue();
+      const itemsContainerComponent = jest.spyOn(component.itemsContainerComponent, 'costCenterAdded');
+      itemsContainerComponent.mockReturnValue();
       component.costCenterAdded(dto);
 
       fixture.detectChanges();
@@ -491,25 +489,25 @@ describe(CostLibraryComponent.name, () => {
 
   describe('ngOnInit', () => {
     // Auto test will cover user interactions
-    it('Should check ngOnInit calls', () => {
+    it('should call all data loading services when initialized', () => {
       component.itemSelected = true;
       fixture.detectChanges();
 
       libraryDto.items = [];
-      libraryDto.items.push(itemDto); const spy = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+      libraryDto.items.push(itemDto); const spy = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(
         of(libraryDto) as any
       );
-      const itemsSpy = spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').and.returnValue(
+      const itemsSpy = jest.spyOn(TestBed.inject(CostLibraryItemService), 'getItemsByLibraryId').mockReturnValue(
         of([]) as any
       );
-      const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      const ctSvcSpy = jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(
         of(systemCostTypes) as any
       );
-      const asmSpy = spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([]) as any);
-      const urSpy = spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
-      const frSpy = spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
-      const spyOnUnitsReset = spyOn(component.unitRepository, 'reset');
-      const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
+      const asmSpy = jest.spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').mockReturnValue(of([]) as any);
+      const urSpy = jest.spyOn(component.unitRepository, 'getUnits').mockReturnValue(of([]) as any);
+      const frSpy = jest.spyOn(component.formulaRepository, 'getFormulas').mockReturnValue(of([]) as any);
+      const spyOnUnitsReset = jest.spyOn(component.unitRepository, 'reset');
+      const spyOnFormulasReset = jest.spyOn(component.formulaRepository, 'reset');
 
       component.ngOnInit();
       expect(spyOnUnitsReset).toHaveBeenCalled();
@@ -521,41 +519,42 @@ describe(CostLibraryComponent.name, () => {
       expect(itemsSpy).toHaveBeenCalled();
       expect(spy).toHaveBeenCalled();
       expect(component.selectedChipWbsHierarchies).toBeDefined();
-      // This will cause: Statements   : Unknown% ( 0/0 )
-      //spy.and.returnValue(throwError('error'));
-      //component.ngOnInit();
+      expect(Array.isArray(component.selectedChipWbsHierarchies)).toBe(true);
+      expect(component.costLibraryId).toBe('1');
     });
 
-    it('should not load from userAppSettingManager', () => {
+    it('should not update itemSelected when userAppSettings returns undefined', () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const spy = spyOn(service, 'getSettingByKeys');
+      const spy = jest.spyOn(service, 'getSettingByKeys');
       const userDataModelValue = undefined;
-      spy.and.returnValue(of(userDataModelValue));
+      spy.mockReturnValue(of(userDataModelValue));
       component.itemSelected = undefined;
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
       expect(component.itemSelected).toBeUndefined();
     });
 
-    it('should load from userAppSettingManager', () => {
+    it('should restore itemSelected from user settings when matching library is found', () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const serviceSpyOn = spyOn(service, 'getSettingByKeys');
+      const serviceSpyOn = jest.spyOn(service, 'getSettingByKeys');
       const userDataModelValue = {} as UserDataModelValue;
       userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true,
         selectedItemsWbsItemId: "", selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "",
         search: {matchCase: false, matchWholeWord: false, recentTexts:[]} }];
-      serviceSpyOn.and.returnValue(of(userDataModelValue));
+      serviceSpyOn.mockReturnValue(of(userDataModelValue));
 
       component.ngOnInit();
       expect(serviceSpyOn).toHaveBeenCalled();
-      expect(component.itemSelected).toBeTrue();
+      expect(component.itemSelected).toBe(true);
+      expect(component.searchState.matchCase).toBe(false);
+      expect(component.searchState.matchWholeWord).toBe(false);
     });
   });
 
 
 
   describe('filterByItemCode', () => {
-    it('can filter by item code with condition', () => {
+    it('should return true when item code matches filter value and false when condition is not satisfied', () => {
       const filterColumnValues = ['1'];
       let condition = new NoneCondition();
       let result = CostLibraryComponent.filterByItemCode(item, 'library', filterColumnValues, condition);
@@ -579,7 +578,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('filterByCostType', () => {
-    it('can filter by cost category', () => {
+    it('should return true when item has no costs and noneCtId is in filter values', () => {
       const itemVM = new ItemVM();
       itemVM.id = '1';
       itemVM.costs = {};
@@ -593,7 +592,7 @@ describe(CostLibraryComponent.name, () => {
       expect(result).toBeTruthy();
     });
 
-    it('else part - can filter by cost category', () => {
+    it('should return false when no cost type ids match filter values', () => {
       const itemVM = new ItemVM();
       itemVM.id = '1';
       itemVM.costs = {};
@@ -670,13 +669,14 @@ describe(CostLibraryComponent.name, () => {
       });
     });
 
-    it('should Add Item', () => {
-      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
-      addItemSpy.and.returnValue(true as any);
+    it('should add item to library items and set creatingItem flag when items view is selected', () => {
+      const addItemSpy = jest.spyOn(component.itemsContainerComponent, 'addItemRow');
+      addItemSpy.mockReturnValue(true as any);
       component.itemSelected = true;
       component.showFilter = true;
       component.createItemOrAssembly();
       expect(component.library.items.length).toBe(1);
+      expect(component.creatingItem).toBe(true);
 
       component.showFilter = false;
       component.createItemOrAssembly();
@@ -684,13 +684,13 @@ describe(CostLibraryComponent.name, () => {
 
       // Else part
       component.itemSelected = false;
-      addItemSpy.and.returnValue(false as any);
+      addItemSpy.mockReturnValue(false as any);
       component.createItemOrAssembly();
       expect(component.library.items.length).toBe(2);
     });
 
     it('should create Item with wbs initialized from selected wbsItem', () => {
-      const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow').and.returnValue(true);
+      const addItemSpy = jest.spyOn(component.itemsContainerComponent, 'addItemRow').mockReturnValue(true);
 
       component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('TestAddItem', 2)]; // two level hierarchy
       const wbsItemInitializeTo = component.library.wbsHierarchies.last().wbsTypes.last().wbsItems[0];
@@ -723,7 +723,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('getAddWbsHierarchySuggestions', () => {
-    it('it should return wbs type suggestion on add', () => {
+    it('should return matching online wbs hierarchies not already added when searching by name', () => {
       component.library.wbsTypes = new Array<WbsType>();
       component.library.wbsHierarchies = new Array<WbsHierarchy>();
 
@@ -770,10 +770,8 @@ describe(CostLibraryComponent.name, () => {
       result = component.getAddWbsHierarchySuggestions(value);
       expect(result.length).toBe(0);
     });
-  });
-
-  describe('getChipWbsHierarchies', () => {
-    it('should be able to get wbs chip details', () => {
+  });  describe('getChipWbsHierarchies', () => {
+    it('should return all library wbs hierarchies as chip data', () => {
       component.library = new LibraryDataVM();
       component.library.wbsTypes = [];
       component.library.systemCostTypes = [];
@@ -799,7 +797,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onWbsHierarchyAdd', () => {
-    it('Should Add WBS Type', (done) => {
+    it('should add wbs hierarchy and update selectedChipWbsHierarchies when service call succeeds', (done) => {
       let wbsHierarchy: WbsHierarchy;
       component.selectedChipWbsHierarchies = [];
       component.onWbsHierarchyAdd(wbsHierarchy);
@@ -816,14 +814,14 @@ describe(CostLibraryComponent.name, () => {
       component.library.wbsHierarchies = [];
 
       const Service = TestBed.inject(CostLibraryService);
-      const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(Service, 'update').mockReturnValue(of(libraryDto) as any);
       //component.library.wbsHierarchies = [];
 
       component.onWbsHierarchyAdd(wbsHierarchy);
       fixture.detectChanges();
       expect(component.selectedChipWbsHierarchies.length).toBe(1);
 
-      svc.and.returnValue(throwError('error'));
+      svc.mockReturnValue(throwError('error'));
       //component.library.wbsHierarchies = [];
 
       component.onWbsHierarchyAdd(wbsHierarchy);
@@ -831,12 +829,12 @@ describe(CostLibraryComponent.name, () => {
       done();
     });
 
-    it('Should not Add WBS Type if pending wbs type is exist', () => {
+    it('should not call service when wbs hierarchy add is already pending', () => {
       component.pendingAddWbsHierarchyIds = ['1', '2'];
       const wbsHierarchy = new WbsHierarchy();
       wbsHierarchy.id = '1';
       const Service = TestBed.inject(CostLibraryService);
-      const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(Service, 'update').mockReturnValue(of(libraryDto) as any);
       component.onWbsHierarchyAdd(wbsHierarchy);
       expect(svc).not.toHaveBeenCalled();
     });
@@ -845,7 +843,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('onRemoveWbsHierarchy', () => {
-    it('Should be able to remove WBS Type', () => {
+    it('should remove wbs hierarchy from library when called', () => {
       component.library = new LibraryDataVM();
       component.library.wbsHierarchies = [];
       // component.library.items = [new Item()];
@@ -874,7 +872,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onSelectWbsHierarchy', () => {
-    it('Should be able to select WBS Type', () => {
+    it('should update selectedChipWbsHierarchies based on chip panel selection', () => {
       const selection: ChipSelection = new ChipSelection();
       const wbsHierarchyIdsSelected = ['panelWbsTypes-3', 'panelWbsTypes-4'];
       selection.selected = wbsHierarchyIdsSelected;
@@ -921,7 +919,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('wbsTypeToStringFormatter', () => {
-    it('Should be able to format WBS type to string', () => {
+    it('should return wbs hierarchy name when provided and empty string when undefined', () => {
       const wbs = new WbsType();
       wbs.id = '1';
       wbs.name = 'panelWbsHierarchies 1';
@@ -936,17 +934,19 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('onRadioButtonSelected', () => {
-    it('Should select Radio button', () => {
+    it('should update itemSelected and clear cost center errors when radio button changes', () => {
       component.itemsOrAssembliesSelections = [];
       component.library.items.push(new ItemVM());
       component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
       component.onRadioButtonSelected(ItemsOrAssembliesRadio.items);
+      expect(component.itemSelected).toBe(true);
       expect(component.costCenterInput.value).toBe('');
       expect(component.costCenterInput.errorCode).toBe('');
       expect(component.costCenterInput.errorArgs).toBeUndefined();
 
       component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
       component.onRadioButtonSelected(ItemsOrAssembliesRadio.assemblies);
+      expect(component.itemSelected).toBe(false);
       expect(component.costCenterInput.value).toBe('');
       expect(component.costCenterInput.errorCode).toBe('');
       expect(component.costCenterInput.errorArgs).toBeUndefined();
@@ -960,7 +960,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('onSelectCostCenter', () => {
-    it('On Adding Cost Center', () => {
+    it('should filter cost centers and call filterCostCenters when selection changes', () => {
       component.library.costCenters = new Array();
       const selectedChip = new ChipSelection();
       selectedChip.selected = [];
@@ -968,7 +968,7 @@ describe(CostLibraryComponent.name, () => {
       selectedChip.selected.push('1');
 
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
-      const spy = spyOn(component.itemsContainerComponent, 'filterCostCenters');
+      const spy = jest.spyOn(component.itemsContainerComponent, 'filterCostCenters');
       component.onSelectCostCenter(selectedChip);
       expect(spy).toHaveBeenCalled();
 
@@ -997,7 +997,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('removeCostCenter', () => {
-    it('Should be able to Delete Cost Center', () => {
+    it('should delete cost center from library when removed', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       component.library.costCenters = [];
       component.library.costCenters = [...costCenters];
@@ -1013,7 +1013,7 @@ describe(CostLibraryComponent.name, () => {
       });
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'delete').and.returnValue(of(true) as any);
+      const svc = jest.spyOn(costCenterService, 'delete').mockReturnValue(of(true) as any);
       component.removeCostCenter('1');
       fixture.detectChanges();
       expect(component.library.costCenters.length).toBe(0);
@@ -1025,8 +1025,8 @@ describe(CostLibraryComponent.name, () => {
       component.library.costCenters = costCenters;
       const costCenterService = TestBed.inject(CostCenterService);
       const response = cold('#', null, { error: 'Error' });
-      const spy = spyOn(costCenterService, 'delete').and.returnValue(response as any);
-      spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+      const spy = jest.spyOn(costCenterService, 'delete').mockReturnValue(response as any);
+      jest.spyOn(window.console, 'log').mockReturnValue((<any>{ log: error }) as any);
 
       component.removeCostCenter('1');
 
@@ -1044,7 +1044,7 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onLibraryUpdated', () => {
 
-    it('On Updating Library', () => {
+    it('should update library name, isOnline, and cost centers when corresponding fields change', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       const library = new LibraryDataDto();
       library.id = '1';
@@ -1071,20 +1071,20 @@ describe(CostLibraryComponent.name, () => {
       component.setBreadcrumbs(library.name);
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'add').and.returnValue(of(library) as any);
+      const svc = jest.spyOn(costCenterService, 'add').mockReturnValue(of(library) as any);
 
       const value = { library, fieldName: 'name', extra: '' };
       component.onLibraryUpdated(value);
-      expect(component.library.name === library.name).toBeTruthy();
+      expect(component.library.name).toBe(library.name);
 
       const value1 = { library, fieldName: 'isOnline', extra: '' };
       component.onLibraryUpdated(value1);
-      expect(component.library.isOnline === library.isOnline).toBeTruthy();
+      expect(component.library.isOnline).toBe(library.isOnline);
 
       const value2 = { library, fieldName: 'costCenters', extra: 'new' };
       component.library.costCenters = [];
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.chipAdded, 'emit');
+      const spy = jest.spyOn(service.chipAdded, 'emit');
       component.onLibraryUpdated(value2);
       expect(svc).toHaveBeenCalled();
       expect(spy).toHaveBeenCalled();
@@ -1115,8 +1115,8 @@ describe(CostLibraryComponent.name, () => {
 
       const costCenterService = TestBed.inject(CostCenterService);
       const response = cold('#', null, { error: 'Error' });
-      const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
-      spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+      const spy = jest.spyOn(costCenterService, 'add').mockReturnValue(response as any);
+      jest.spyOn(window.console, 'log').mockReturnValue((<any>{ log: error }) as any);
       component.library = new LibraryDataVM();
       component.library.items = [];
       component.library.costCenters = [];
@@ -1129,44 +1129,44 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onCostCenterEditorFocusOut', () => {
-    it('On Cost Center Editor Focus Out', () => {
+    it('should emit doneAdding when cost center input has no error and no value', () => {
       component.costCenterInput.errorCode = '';
       component.costCenterInput.value = '';
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.doneAdding, 'emit');
+      const spy = jest.spyOn(service.doneAdding, 'emit');
       component.onCostCenterEditorFocusOut();
       expect(spy).toHaveBeenCalled();
     });
 
 
 
-    it('On Cost Center Editor should get Focus Out if cost center input has error', () => {
+    it('should not emit doneAdding when cost center input has an error', () => {
       component.costCenterInput.errorCode = 'something went wrong';
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.doneAdding, 'emit');
+      const spy = jest.spyOn(service.doneAdding, 'emit');
       component.onCostCenterEditorFocusOut();
       expect(spy).not.toHaveBeenCalled();
     });
   });
 
   describe('onKeyUpBreadcrumb', () => {
-    it('Should navigate to the URL on enter', () => {
+    it('should navigate to url when space key is pressed', () => {
       const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
       const url = '/libraries';
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.onKeyUpBreadcrumb(event, url);
 
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith([url]);
     });
 
 
 
-    it('else part - Should navigate to the URL on enter', () => {
+    it('should not navigate when non-navigation key is pressed', () => {
       const event = { key: KeyboardEventKey.ArrowUp } as KeyboardEvent;
       const url = '/libraries';
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.onKeyUpBreadcrumb(event, url);
 
       expect(routerSpy).not.toHaveBeenCalled();
@@ -1174,7 +1174,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onItemFieldChanged', () => {
-    it('Should trigger on Field change', () => {
+    it('should call getLastModified and update filter when item field changes', () => {
       component.library.items = [];
       component.library.items.push(item);
       component.library.systemCostTypes = [];
@@ -1201,12 +1201,12 @@ describe(CostLibraryComponent.name, () => {
       let event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
 
       const costCenterService = TestBed.inject(CostLibraryService);
-      const svc = spyOn(costCenterService, 'getById').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(costCenterService, 'getById').mockReturnValue(of(libraryDto) as any);
       component.setBreadcrumbs('');
       component.onItemFieldChanged(event);
       expect(svc).toHaveBeenCalled();
 
-      svc.and.returnValue(throwError('error'));
+      svc.mockReturnValue(throwError('error'));
       component.dataItemCode = new FilterSource('code', 'code');
       let fitem = new FilterItem();
       fitem.value = item1.id;
@@ -1255,7 +1255,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('addCostCenter', () => {
-    it('Should add cost center', () => {
+    it('should call costCenterService add and return undefined when empty name is entered', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       component.library = new LibraryDataVM();
       component.library.items = [];
@@ -1267,7 +1267,7 @@ describe(CostLibraryComponent.name, () => {
 
       component.costCenterInput.value = 'New cost center';
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(costCenterService, 'add').mockReturnValue(of(libraryDto) as any);
       component.addCostCenter();
       expect(svc).toHaveBeenCalled();
     });
@@ -1278,8 +1278,8 @@ describe(CostLibraryComponent.name, () => {
       component.costCenterInput.value = 'New cost center';
       const costCenterService = TestBed.inject(CostCenterService);
       const response = cold('#', null, { error: 'Error' });
-      const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
-      spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+      const spy = jest.spyOn(costCenterService, 'add').mockReturnValue(response as any);
+      jest.spyOn(window.console, 'log').mockReturnValue((<any>{ log: error }) as any);
 
       component.addCostCenter();
       expect(spy).toHaveBeenCalled();
@@ -1287,7 +1287,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('validateCostCenterInputKey', () => {
-    it('Should validate CostCenter InputKey', () => {
+    it('should return false and set error code when name exceeds max length and return true when within limit', () => {
       component.costCenterInput.value = 'Big name for cost center Input validation';
       expect(component.validateCostCenterInputKey()).toBeFalsy();
       expect(component.costCenterInput.errorCode).toBe('chipNameMaxLength');
@@ -1301,7 +1301,7 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('validateCostCenterInputBlur', () => {
-    it('Should validate CostCenter InputBlur', () => {
+    it('should set duplicate name error when cost center name already exists in library', () => {
       component.library.costCenters = [];
       component.library.costCenters = [...costCenters];
 
@@ -1321,14 +1321,14 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('toggleFilter', () => {
-    it('Should toggle Filter', () => {
+    it('should toggle showFilter state and reset filterSourceComp when filter is disabled', () => {
       const showFilter = component.showFilter;
       component.toggleFilter();
-      expect(showFilter === component.showFilter).toBeFalsy();
+      expect(component.showFilter).toBe(!showFilter);
       expect(component.filterSourceComp).toEqual([]);
 
       component.toggleFilter();
-      expect(showFilter === component.showFilter).toBeTruthy();
+      expect(component.showFilter).toBe(showFilter);
       expect(component.filterSourceComp).toEqual([]);
     });
   });
@@ -1336,16 +1336,17 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('updateContainerComponentSearchState', () => {
-    it('Should update Search Result', () => {
+    it('should call setSearchState on items container when search state is updated', () => {
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
-      const spy = spyOn(component.itemsContainerComponent, "setSearchState");
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component.itemsContainerComponent, "setSearchState").mockImplementation(() => {});
       component.updateContainerComponentSearchState();
       expect(spy).toHaveBeenCalled();
     });
   });
 
   describe('ngOnDestroy', () => {
-    it('else part for subject in ngOnDestroy()', () => {
+    it('should unsubscribe and set sub to undefined when destroyed', () => {
       component.ngOnDestroy();
       expect(component.sub).toBeUndefined();
     });
@@ -1373,7 +1374,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onKeyUpRadioButtonSelection', () => {
-    it('should pass value to Radio Button to Select item or assemblies', () => {
+    it('should select items view when items radio is activated with enter or space key', () => {
       component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Tab } as KeyboardEvent, ItemsOrAssembliesRadio.items);
       component.itemsOrAssembliesSelections = [
         { selectedCostLibraryId: '1', itemsSelected: true,
@@ -1403,7 +1404,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('selectedWbsItemId', () => {
-    it('should selectedWbsItemId setter/getter', () => {
+    it('should set items or assemblies wbs item id based on current view selection', () => {
       component.selectedWbsItemId = "1";
       component.itemSelected = true;
       expect(component.selectedItemsWbsItemId).toBe("1");
@@ -1419,19 +1420,21 @@ describe(CostLibraryComponent.name, () => {
 
 
   describe('assemblyBreadcrumbClicked', () => {
-    it('should breadcrumb navigation to assemblies', () => {
+    it('should reset assembly state when assembly breadcrumb is clicked', () => {
       component.assemblyBreadcrumbClicked(undefined);
-      expect(component.addAssembly).toBeFalsy();
+      expect(component.addAssembly).toBe(false);
       expect(component.assemblyToEdit).toBeUndefined();
-      expect(component.assemblyNameHasError).toBeFalsy();
+      expect(component.assemblyNameHasError).toBe(false);
+      expect(component.isEditAssembly).toBe(false);
     });
   });
 
   describe('itemBreadcrumbClicked', () => {
-    it('should breadcrumb navigation to items', () => {
+    it('should set creatingItem to false and clear expanded row when library breadcrumb is clicked', () => {
       component.creatingItem = true;
       component.itemBreadcrumbClicked("library");
-      expect(component.creatingItem).toBeFalsy();
+      expect(component.creatingItem).toBe(false);
+      expect(component.expandedRow.itemRow).toBeUndefined();
     });
   });
 
@@ -1445,7 +1448,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onBrowserWbsItemClicked', () => {
-    it('should onBrowserWbsItemClicked', () => {
+    it('should update selectedWbsItemId when wbs browser item is clicked', () => {
       component.selectedWbsItemId = "2";
       component.onBrowserWbsItemClicked("1");
       expect(component.selectedWbsItemId).toBe("1");
@@ -1453,7 +1456,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onBrowseByWbsHierarchyChanged', () => {
-    it('should onBrowseByWbsHierarchyChanged', () => {
+    it('should update browseByWbsHierarchyId when browse hierarchy changes', () => {
       component.browseByWbsHierarchyId = "2";
       component.onBrowseByWbsHierarchyChanged("1");
       expect(component.browseByWbsHierarchyId ).toBe("1");
@@ -1461,7 +1464,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('closeCostLibraryItemsImportModal', () => {
-    it('should closeCostLibraryItemsImportModal', () => {
+    it('should update import options when import modal is closed', () => {
       let options = new ImportOptions();
       component.costLibraryItemsImportOptions = undefined;
       component.closeCostLibraryItemsImportModal(options);
@@ -1470,7 +1473,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('findTextIn', () => {
-    it('should findTextIn', () => {
+    it('should respect case sensitivity and whole word matching when searching text', () => {
       expect(component.findTextIn("testing", "test", false, false)).toBe(true);
       expect(component.findTextIn("testing", "Test", true, false)).toBe(false);
       expect(component.findTextIn("testing", "test", false, true)).toBe(false);
@@ -1478,16 +1481,16 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('editAssembly', () => {
-    it('edit assembly', () => {
+    it('should set assembly to edit and enable edit mode when assembly is edited', () => {
       const assembly = new Assembly();
       assembly.id = '1';
       assembly.code = '1';
       assembly.note = 'test';
 
       component.editAssembly(assembly);
-      expect(component.addAssembly).toBeTruthy();
+      expect(component.addAssembly).toBe(true);
       expect(component.assemblyToEdit).toBeDefined();
-      expect(component.isEditAssembly).toBeTruthy();
+      expect(component.isEditAssembly).toBe(true);
     });
   });
 
@@ -1509,7 +1512,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('wbsLoaded', () => {
-    it('wbs Loaded', () => {
+    it('should clear removeWbsHierarchyIds when wbs is loaded successfully', () => {
       component.removeWbsHierarchyIds = ['1'];
       component.wbsLoaded(false);
       expect(component.removeWbsHierarchyIds.length).toEqual(1);
@@ -1520,7 +1523,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('importItems', () => {
-    it('should import items', () => {
+    it('should not be busy after import completes when valid file is provided', () => {
       const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
       const file: File = filelist[0];
       component.costLibraryItemsImportOptions.file = file;
@@ -1530,17 +1533,9 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('onSearchClear', () => {
-    it('should onSearchClear', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
-
-      component.searchState.searchInputText = "hello";
-      component.onSearchClear();
-      expect(component.searchState.searchInputText).toBe("");
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should onSearchClear 2', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
+    it('should clear searchInputText and update search state when search is cleared', () => {
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.searchState.searchInputText = "hello";
       component.onSearchClear();
@@ -1551,8 +1546,9 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onSearchGo', () => {
 
-    it('should onSearchGo 1', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
+    it('should update container search state when searching in assemblies view', () => {
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.itemSelected = false;
       component.searchState.searchInputText = "hello";
@@ -1560,8 +1556,9 @@ describe(CostLibraryComponent.name, () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should onSearchGo 2', () => {
-      const spy = spyOn(component, 'updateContainerComponentSearchState');
+    it('should update container search state when searching in items view', () => {
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component, 'updateContainerComponentSearchState').mockImplementation(() => {});
 
       component.itemSelected = true;
       component.searchState.searchInputText = "hello";
@@ -1572,16 +1569,16 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onMerge', () => {
     it('should display the merge dialog popup while click on merge', () => {
-      const spy = spyOn(component.mergeModal, 'show');
+      const spy = jest.spyOn(component.mergeModal, 'show');
       component.onMerge();
       expect(spy).toHaveBeenCalled();
     });
   });
 
   describe('onMergeConfirm', () => {
-    it('on merge Confirm Clicked', () => {
-      const spy = spyOn(component.mergeModal, 'hide');
-      const reloadItemsSpy = spyOn(component, 'reloadItems');
+    it('should hide modal and reload items when merge is confirmed', () => {
+      const spy = jest.spyOn(component.mergeModal, 'hide');
+      const reloadItemsSpy = jest.spyOn(component, 'reloadItems');
       component.onMergeConfirm();
       expect(spy).toHaveBeenCalled();
       expect(reloadItemsSpy).toHaveBeenCalled();
@@ -1591,13 +1588,7 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onMergeCancel', () => {
     it('should close the merge dialog popup while clicking on Cancel button', () => {
-      const spy = spyOn(component.mergeModal, 'hide');
-      component.onMergeCancel();
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('on disable the Merge button', () => {
-      const spy = spyOn(component.mergeModal, 'hide');
+      const spy = jest.spyOn(component.mergeModal, 'hide');
       component.onMergeCancel();
       expect(spy).toHaveBeenCalled();
     });
@@ -1605,7 +1596,7 @@ describe(CostLibraryComponent.name, () => {
 
   describe('onKeyUpCostLibraryItemsImport', () => {
     it('should close the cost library import dialog popup while clicking on escape', () => {
-      const spy = spyOn(component.costLibraryItemsImportModal, 'hide');
+      const spy = jest.spyOn(component.costLibraryItemsImportModal, 'hide');
       component.onKeyUpCostLibraryItemsImport({ key: 'Escape' } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
     });
@@ -1619,27 +1610,27 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('itemsImportOk', () => {
-    it('on items Import Ok clicked ', () => {
+    it('should call reloadItems when items import is confirmed', () => {
       let assembliesFacade = TestBed.inject(AssembliesFacade);
       component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, translocoService, null, null);
 
-      const spy = spyOn(component, 'reloadItems');
+      const spy = jest.spyOn(component, 'reloadItems');
       libraryDto.items = [];
       libraryDto.items.push(itemDto);
 
       const assembly = new AssemblyDto();
       assembly.id = '1';
 
-      const spy1 = spyOn(TestBed.inject(CostLibraryService), 'getById').and.returnValue(
+      const spy1 = jest.spyOn(TestBed.inject(CostLibraryService), 'getById').mockReturnValue(
         of(libraryDto) as any
       );
 
-      spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      jest.spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').mockReturnValue(
         of(systemCostTypes) as any
       );
-      spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([assembly]) as any);
-      spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
-      spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
+      jest.spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').mockReturnValue(of([assembly]) as any);
+      jest.spyOn(component.unitRepository, 'getUnits').mockReturnValue(of([]) as any);
+      jest.spyOn(component.formulaRepository, 'getFormulas').mockReturnValue(of([]) as any);
 
       expect(component.assembliesContainerComponent).toBeDefined();
       component.itemsImportOk();
@@ -1648,9 +1639,10 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('showCostLibraryItemsImportModal', () => {
-    it('on showing import modal', () => {
-      const spy = spyOn(component.costLibraryItemsImportModal, 'show');
-      const loadImportFieldsSpy = spyOn(component, 'loadImportFields');
+    it('should show import modal and load import fields when import button is clicked', () => {
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      const spy = jest.spyOn(component.costLibraryItemsImportModal, 'show').mockImplementation(() => {});
+      const loadImportFieldsSpy = jest.spyOn(component, 'loadImportFields').mockImplementation(() => {});
       component.showCostLibraryItemsImportModal();
       expect(spy).toHaveBeenCalled();
       expect(loadImportFieldsSpy).toHaveBeenCalled();
@@ -1738,7 +1730,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('textInputPositionLeft', () => {
-    it('should get textInput Position Top and left', () => {
+    it('should return pixel position strings for the cost center editor input position', () => {
       component.panelCostCentersEditor = new TextInputComponent(null);
       component.panelCostCentersEditor.input = { nativeElement: document.createElement('input') } as ElementRef;
       expect(component.textInputPositionLeft.length).toBeGreaterThan(0);
@@ -1747,7 +1739,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   describe('general', () => {
-    it('should be able to get cost centers chip details', () => {
+    it('should return chip cost centers and emit events when cost centers are managed', () => {
       const costCenters = new Array();
       const names = [
         { id: '1', name: 'East' },
@@ -1772,11 +1764,11 @@ describe(CostLibraryComponent.name, () => {
       expect(result.length).toBe(2);
 
       const service = TestBed.inject(ChipPanelService);
-      const spy = spyOn(service.chipRenamed, 'emit');
+      const spy = jest.spyOn(service.chipRenamed, 'emit');
       component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, translocoService);
       component.costCenterInput.value = 'New cost center';
       const costCenterService = TestBed.inject(CostCenterService);
-      const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
+      const svc = jest.spyOn(costCenterService, 'add').mockReturnValue(of(libraryDto) as any);
       component.addCostCenter();
       expect(svc).toHaveBeenCalled();
 
@@ -1801,7 +1793,7 @@ describe(CostLibraryComponent.name, () => {
       costCenters[0].name = 'b';
 
       const CLservice = TestBed.inject(CostLibraryService);
-      spyOn(CLservice, 'getById').and.returnValue(throwError('error'));
+      jest.spyOn(CLservice, 'getById').mockReturnValue(throwError('error'));
 
       item = new ItemVM();
       item.code = 'code';
@@ -1809,7 +1801,7 @@ describe(CostLibraryComponent.name, () => {
       item.costs = { '1': { costType: new CostType() } as CostVM };
       component.library.items = [item];
       component.onCostCenterRenamed(costCenters[0]);
-      expect(component.costCenterInput.errorCode).toBeDefined;
+      expect(component.costCenterInput.errorCode).toBeDefined();
       expect(spy).toHaveBeenCalled();
     });
 
@@ -1864,14 +1856,14 @@ describe(CostLibraryComponent.name, () => {
       // CostVM.isCostItemEmpty(cost6);
     });
 
-    it('On assembly header', () => {
+    it('should update assembly state when assembly events are triggered', () => {
       let assemblyNameError = false;
       component.assemblyNameError(assemblyNameError);
-      expect(component.assemblyNameHasError).toBeFalsy();
+      expect(component.assemblyNameHasError).toBe(false);
 
       assemblyNameError = true;
       component.assemblyNameError(assemblyNameError);
-      expect(component.assemblyNameHasError).toBeTruthy();
+      expect(component.assemblyNameHasError).toBe(true);
 
       let assembly = new Assembly();
       assembly.id = '1';

@@ -37,17 +37,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       selectedDrawing$: EMPTY,
       currentActiveDrawings$: EMPTY,
     });
-    spyOnAllFunctions(drawingsFacade);
+    jest.spyOn(drawingsFacade, 'setDrawingsListFilterText');
+    jest.spyOn(drawingsFacade, 'getDrawingOverlays');
+    jest.spyOn(drawingsFacade, 'deleteDrawingOverlay');
 
     estimatesFacade = MockService(EstimatesFacade);
 
     layersFacade = MockService(LayersFacade, {
       setActiveLayer: () => {},
     });
-    spyOnAllFunctions(layersFacade);
+    jest.spyOn(layersFacade, 'setActiveLayer');
 
     stylesFacade = MockService(StylesFacade);
-    spyOnAllFunctions(stylesFacade);
+    jest.spyOn(stylesFacade, 'setActiveStyle');
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
@@ -61,7 +63,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         return signal({});
       },
     });
-    spyOnAllFunctions(sharedUserCompanySettingsApi);
+
     drawingsService = MockService(DrawingsService);
 
     TestBed.configureTestingModule({
@@ -120,7 +122,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should always be false', (done) => {
       const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
       service.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBeFalse();
+        expect(value).toBe(false);
         done();
       });
     });
@@ -128,7 +130,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
-      spyOnProperty(sharedUserCompanySettingsApi, 'userCompanySettings$').and.returnValue(
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
         of({
           keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
           canvasSettings: {} as CanvasSettings,
@@ -145,7 +147,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if user settings are not defined', (done) => {
-      spyOnProperty(sharedUserCompanySettingsApi, 'userCompanySettings$').and.returnValue(of(undefined));
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(of(undefined));
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .keyboardShortcuts$.pipe(take(1))
@@ -158,7 +160,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('polarSettings$', () => {
     it('should emit polar settings from canvas user settings', (done) => {
-      spyOnProperty(sharedUserCompanySettingsApi, 'userCompanySettings$').and.returnValue(
+      jest.spyOn(sharedUserCompanySettingsApi, 'userCompanySettings$', 'get').mockReturnValue(
         of({
           canvasSettings: {
             polarSettings: { polarCountEnabled: true } as PolarSettings,
@@ -217,7 +219,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('getDrawingOverlays', () => {
-    it('should call getDrawingOverlays from DrawingsFacade', () => {
+    it('should call getDrawingOverlays on DrawingsFacade with the provided estimateId', () => {
       const estimateId = 'estimateId';
       const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
 
@@ -227,31 +229,30 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.getDrawingOverlays(estimateId);
 
-      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalled();
+      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalledWith(estimateId);
     });
   });
 
   describe('deleteDrawingOverlay', () => {
-    it('should call deleteDrawingOverlay from DrawingsFacade', () => {
-      const estimateId = 'estimateId';
+    it('should call deleteDrawingOverlay on DrawingsFacade with the provided drawingOverlayId', () => {
+      const drawingOverlayId = 'overlayId';
       const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.drawingOverlays$ = of([overlayMock]);
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-      subject.deleteDrawingOverlay(estimateId);
+      subject.deleteDrawingOverlay(drawingOverlayId);
 
-      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalled();
+      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalledWith(drawingOverlayId);
     });
   });
 
   describe('linkAnnotationGroup', () => {
-    it('should throw a not implemented error', () => {
+    it('should throw a not implemented error when called', () => {
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-      spyOn(subject, 'linkAnnotationGroup').and.callThrough();
 
-      expect(subject.linkAnnotationGroup).toThrowError('linkAnnotationGroup is not implemented');
+      expect(() => subject.linkAnnotationGroup()).toThrow('linkAnnotationGroup is not implemented');
     });
   });
 });

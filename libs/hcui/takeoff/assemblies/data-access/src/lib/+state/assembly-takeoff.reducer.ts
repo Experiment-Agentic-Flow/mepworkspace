@@ -145,7 +145,7 @@ export const assemblyTakeoffReducer = createReducer(
     // Guard: In stage context the core measure component re-emits stale base assembly values.
     // This cannot be solved at effect level alone because reducers run synchronously before effects,
     // so the state would be corrupted before any effect can react.
-    if (state.selectedStageItem) return state;
+    if (state.selectedStageItem || state.selectedStageHeaderKey) return state;
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
 
     return {
@@ -173,7 +173,7 @@ export const assemblyTakeoffReducer = createReducer(
     // Guard: In stage context the core measure component re-emits stale base assembly values.
     // This cannot be solved at effect level alone because reducers run synchronously before effects,
     // so the state would be corrupted before any effect can react.
-    if (state.selectedStageItem) return state;
+    if (state.selectedStageItem || state.selectedStageHeaderKey) return state;
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
 
     return {
@@ -339,6 +339,59 @@ export const assemblyTakeoffReducer = createReducer(
       isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
     };
   }),
+  on(AssemblyItemsAction.addedStageItemDetailsLoaded, (state, action) => {
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
+    let addedItems: AssemblyItem[] = cloneDeep(action.items);
+    addedItems.forEach((item) => {
+      item.calculationBase = getCalculationBase(item);
+
+      const assemblyItem: AssemblyItem = {
+        ...item,
+        totalQuantity: 0,
+        priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+        laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+        frequency: 1,
+        quantity: item.quantity ?? 1,
+      };
+      items.unshift(assemblyItem);
+    });
+
+    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
+    const description = addedItems[0]?.itemDescription;
+
+    if (state.selectedStageHeaderKey) {
+      return {
+        ...state,
+        assemblyItems: items,
+        assemblyType: newAssemblyType,
+        isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+        stageHeaders: updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, {
+          assemblyType: newAssemblyType,
+        }),
+      };
+    }
+
+    const header = createStageHeader(
+      { ...state, assemblyType: newAssemblyType, assemblyCount: undefined, assemblyLength: undefined },
+      state.assemblyCategory,
+      Guid.create().toString(),
+      description,
+      true
+    );
+    return {
+      ...state,
+      assemblyItems: items,
+      assemblyType: newAssemblyType,
+      assemblyCount: undefined,
+      assemblyLength: undefined,
+      isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+      selectedStageHeaderKey: header.headerKey,
+      stageHeaders: {
+        ...state.stageHeaders,
+        [state.assemblyCategory]: [...(state.stageHeaders[state.assemblyCategory] ?? []), header],
+      },
+    };
+  }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
@@ -357,15 +410,60 @@ export const assemblyTakeoffReducer = createReducer(
     );
     items.unshift(assemblyItem);
 
-    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+    const assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
+    const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
+    const isAllAbsoluteAssembly = AssemblyCalc.isAllAbsoluteAssembly(items);
+    const isSpecializedCategory =
+      state.assemblyCategory === AssemblyCategory.SpecializedAccessories ||
+      state.assemblyCategory === AssemblyCategory.SpecializedWiring;
+
+    if (state.selectedStageHeaderKey) {
+      return {
+        ...state,
+        assemblyItems: items,
+        assemblyType: newAssemblyType,
+        isAllAbsoluteAssembly,
+        stageHeaders: updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, {
+          assemblyType: newAssemblyType,
+        }),
+      };
+    }
+
+    if (isSpecializedCategory) {
+      const description = assemblyItem.itemDescription;
+
+      const header = createStageHeader(
+        { ...state, assemblyType: newAssemblyType, assemblyCount: undefined, assemblyLength: undefined },
+        state.assemblyCategory,
+        Guid.create().toString(),
+        description,
+        true
+      );
+
+      return {
+        ...state,
+        assemblyChanges,
+        contentCatalog: Catalog.EstimateAssembly,
+        assemblyItems: items,
+        assemblyType: newAssemblyType,
+        assemblyCount: undefined,
+        assemblyLength: undefined,
+        isAllAbsoluteAssembly,
+        selectedStageHeaderKey: header.headerKey,
+        stageHeaders: {
+          ...state.stageHeaders,
+          [state.assemblyCategory]: [...(state.stageHeaders[state.assemblyCategory] ?? []), header],
+        },
+      };
+    }
 
     return {
       ...state,
       assemblyChanges,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
-      assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
-      isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
+      assemblyType: newAssemblyType,
+      isAllAbsoluteAssembly,
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
@@ -395,12 +493,19 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyAction.specializedStageItemDetailsLoaded, (state, action) => {
     if (!state.selectedStageItem) return state;
-    const items = action.items.map((item) => ({
-      ...item,
-      totalQuantity: calculateAssemblyItemTotalQuantity(item, 0, 0, state.assemblyParallelRuns),
-      priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
-      laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
-    }));
+    const items: AssemblyItem[] = action.items.map((item) => {
+      const calculationBase = getCalculationBase(item);
+      const assemblyItem: AssemblyItem = {
+        ...item,
+        calculationBase,
+        totalQuantity: 0,
+        priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+        laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+        frequency: 1,
+        quantity: item.quantity ?? 1,
+      };
+      return assemblyItem;
+    });
     const newAssemblyType = AssemblyCalc.recalculateAssemblyTypeCalculationBase(items);
     const selectedStageItem = state.selectedStageItem;
     const header = createStageHeader(
@@ -435,7 +540,7 @@ export const assemblyTakeoffReducer = createReducer(
   })),
   // Stage-specific (for accessories/wiring stage detail)
   on(AssemblyAction.stageCountChanged, (state, { count }) => {
-    if (!state.selectedStageItem) return state;
+    if (!state.selectedStageItem && !state.selectedStageHeaderKey) return state;
     const header = findSelectedStageHeader(state);
     return {
       ...state,
@@ -455,6 +560,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyAction.stageLengthChanged, (state, { length }) => {
+    if (!state.selectedStageItem && !state.selectedStageHeaderKey) return state;
     const header = findSelectedStageHeader(state);
     return {
       ...state,

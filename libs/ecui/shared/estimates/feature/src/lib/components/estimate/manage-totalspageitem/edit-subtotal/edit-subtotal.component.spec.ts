@@ -81,14 +81,20 @@ describe('EditSubtotalComponent', () => {
   });
 
   describe('onNameChange', () => {
-    it('On subtotal name change', () => {
+    it('should emit fieldChanged with correct id, fieldName, oldValue, and newValue when name has no error', () => {
       component.subtotalNameLogic = new TextInputLogic();
       component.subtotalNameLogic.value = 'Subtotal 1';
       component.subtotal = new TotalsPageEditItem();
+      component.subtotal.totalsPageItem.id = 'test-id';
       component.subtotal.totalsPageItem.name = 'old name';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
+        id: 'test-id',
+        fieldName: 'name',
+        oldValue: 'old name',
+        newValue: 'Subtotal 1'
+      }));
     });
 
     it('Else part for Changes on name', () => { // COVERAGE_ONLY
@@ -97,27 +103,34 @@ describe('EditSubtotalComponent', () => {
       component.subtotalNameLogic.errorCode = 'error';
       component.subtotalNameLogic.value = 'test';
       component.onNameChange();
-      const onChangeSpy = spyOn(component, 'onChange');
+      const onChangeSpy = jest.spyOn(component, 'onChange');
       expect(onChangeSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('onSubtotalApplyToSelected', () => {
-    it('on Suggestion Selected', () => {
+    it('should set apply-to value, clear error, and emit fieldChanged when suggestion is selected', () => {
       const dummyItems: TotalsPageItem[] = [
         new TotalsPageItem('estimate', 'subtotal3', 'Total', TotalsPageItemType.Subtotal, 0, 0, ['subtotal'])
       ];
       const selection = new SuggestionSelection();
       selection.suggestion = new NameSearchType<TotalsPageItem>(dummyItems[0]);
       component.subtotalSearchProvider.setItems(dummyItems);
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.onSubtotalApplyToSelected(selection);
+
       expect(component.subtotalApplyToLogic.hasError).toBeFalsy();
+      expect(component.subtotalApplyToLogic.value).toBe('Total');
+      expect(fieldChangedSpy).toHaveBeenCalledWith(expect.objectContaining({
+        fieldName: 'applyToMarkupsAndTotals',
+        newValue: ['subtotal3']
+      }));
     });
   });
 
   describe('onKeyUpRadioButtonSelection', () => {
-    it('should pass value to Radio Button to Select compounding or simple', () => {
+    it('should update compoundingSelected when Enter or Space key is pressed', () => {
       component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Tab } as KeyboardEvent, true);
 
       component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Enter } as KeyboardEvent, true);
@@ -170,7 +183,7 @@ describe('EditSubtotalComponent', () => {
   });
 
   describe('validateSubtotalNameKey', () => {
-    it('validate subtotal name on key', () => {
+    it('should set error when name exceeds max length and clear error when name is valid', () => {
       component.subtotalNameLogic.value = null;
       component.validateSubtotalNameKey();
 
@@ -182,11 +195,12 @@ describe('EditSubtotalComponent', () => {
         'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
       component.validateSubtotalNameKey();
       expect(component.subtotalNameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.subtotalNameLogic.errorArgs).toEqual(expect.objectContaining({ maxLength: component.subtotalNameMax }));
     });
   });
 
   describe('setFieldValues', () => {
-    it('should set field values', () => {
+    it('should set name, compoundingSelected, and focus when field values are initialized', () => {
       const subtotal = new TotalsPageEditItem();
       subtotal.totalsPageItem.name = 'subtotal 1';
       subtotal.totalsPageItem.applyToMarkupsAndTotals[0] = 'subtotal';
@@ -194,53 +208,67 @@ describe('EditSubtotalComponent', () => {
       component.focusByFieldName = 'name';
       component.setFieldValues(subtotal);
 
-      // For else part
+      expect(component.subtotalNameLogic.value).toBe('subtotal 1');
+      expect(component.compoundingSelected).toBe(true);
+
+      // For else part — focusByFieldName is empty, still sets values
       component.focusByFieldName = '';
       component.setFieldValues(subtotal);
 
       expect(component.subtotalNameLogic.value).toBe(subtotal.totalsPageItem.name);
-      // TODO: Fix it
-      //expect(component.subtotalApplyToLogic.value).toBe(subtotal.totalsPageItem.applyToMarkupsAndTotals[0]);
       expect(component.compoundingSelected).toBe(true);
     });
   });
 
   describe('subtotal', () => {
-    it('should apply the details for the selected row', () => {
+    it('should apply the details for the selected row when subtotal is set', () => {
       const item = new TotalsPageEditItem();
       item.totalsPageItem.name = 'subtotal';
       item.totalsPageItem.compoundingSubtotal = true;
       item.totalsPageItem.applyToMarkupsAndTotals = [];
       component.subtotal = item;
       expect(component.subtotal.totalsPageItem.name).toBe('subtotal');
+      expect(component.subtotal.totalsPageItem.compoundingSubtotal).toBe(true);
+      expect(component.subtotal.totalsPageItem.applyToMarkupsAndTotals).toEqual([]);
     });
   });
 
   describe('undoRedoStack', () => {
-    it('handle undo', () => {
+    it('should restore field values when undo event is emitted', () => {
       const undoRedoStack = new UndoRedoStack();
       component.undoRedoStack = undoRedoStack;
       const item = new TotalsPageEditItem();
       item.totalsPageItem.id = '1';
       item.totalsPageItem.name = 'subtotal';
+      item.totalsPageItem.compoundingSubtotal = true;
       component.subtotal = item;
       component.setFieldValues(item);
+
+      expect(component.subtotalNameLogic.value).toBe('subtotal');
+      expect(component.compoundingSelected).toBe(true);
 
       undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'name', method: ChangeMethod.Undo });
       expect(component.subtotalNameLogic.value).toBe('subtotal');
 
+      item.totalsPageItem.compoundingSubtotal = false;
       undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'compoundingSubtotal', method: ChangeMethod.Undo });
       expect(component.compoundingSelected).toBe(false);
     });
   });
 
   describe('general', () => {
-    it('get tooltip', () => {
+    it('should return tooltip text when value is set and empty string when no value', () => {
       component.subtotalApplyToLogic.value = 'subtotal';
       component.subtotalNameLogic.value = 'subtotalName';
 
       expect(component.toolTipSubtotalName).toEqual('subtotalName');
       expect(component.toolTipApplySubtotalLogic).toEqual('subtotal');
+
+      component.subtotalNameLogic.value = null;
+      component.subtotalApplyToLogic.value = null;
+
+      expect(component.toolTipSubtotalName).toEqual('');
+      expect(component.toolTipApplySubtotalLogic).toEqual('');
     });
   });
 });

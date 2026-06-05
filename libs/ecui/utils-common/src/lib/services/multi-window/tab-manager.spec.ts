@@ -31,6 +31,7 @@ describe('TabManager', () => {
   let originalPerformanceEntries: typeof performance.getEntriesByType | undefined;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     jest.useFakeTimers();
     jest.spyOn(console, 'log').mockImplementation(() => {});
     sessionStorage.clear();
@@ -69,7 +70,7 @@ describe('TabManager', () => {
   }
 
   describe('constructor', () => {
-    it('should initialize with stored id, estimateId, and role on reload', () => {
+    it('should initialize with stored id, estimateId, and role when tab is reloaded', () => {
       sessionStorage.setItem('ecui-tab-id', 'stored-id');
       sessionStorage.setItem('ecui-tab-estimate-id', 'stored-estimate');
       sessionStorage.setItem('ecui-tab-role', 'parent');
@@ -125,9 +126,25 @@ describe('TabManager', () => {
 
       const tabInfo = manager.getTabInfo();
       expect(tabInfo).toEqual({ id: generatedId as string, estimateId: null, role: null });
+
+      expect(channel.posted).toContainEqual({
+        type: 'ANNOUNCE_PRESENCE',
+        from: generatedId as string,
+        estimateId: null,
+        role: null
+      });
+
+      jest.runOnlyPendingTimers();
+
+      expect(channel.posted).toContainEqual({
+        type: 'DETECT_PRESENCE',
+        from: generatedId as string,
+        estimateId: null,
+        role: null
+      });
     });
 
-    it('should broadcast END_PRESENCE on beforeunload', () => {
+    it('should broadcast END_PRESENCE when window unloads', () => {
       let beforeUnloadHandler: (() => void) | undefined;
       const addEventListenerSpy = jest
         .spyOn(window, 'addEventListener')
@@ -164,6 +181,8 @@ describe('TabManager', () => {
       expect(sessionStorage.getItem('ecui-tab-role')).toBe('null');
       expect(sessionStorage.getItem('ecui-tab-session-key')).toContain('TAB_SESSION_');
 
+      expect(manager.getTabInfo()).toEqual({ id: generatedId as string, estimateId: null, role: null });
+
       expect(channel.posted).toContainEqual({
         type: 'ANNOUNCE_PRESENCE',
         from: generatedId as string,
@@ -196,11 +215,21 @@ describe('TabManager', () => {
       expect(sessionStorage.getItem('ecui-tab-estimate-id')).toBe('stored-estimate');
       expect(sessionStorage.getItem('ecui-tab-role')).toBe('child');
       expect(sessionStorage.getItem('ecui-tab-session-key')).toContain('TAB_SESSION_');
+
+      const tabInfo = manager.getTabInfo();
+      expect(tabInfo).toEqual({ id: 'stored-id', estimateId: 'stored-estimate', role: TabRole.Child });
+
+      expect(channel.posted).toContainEqual({
+        type: 'ANNOUNCE_PRESENCE',
+        from: 'stored-id',
+        estimateId: 'stored-estimate',
+        role: TabRole.Child
+      });
     });
   });
 
   describe('setTabProperties', () => {
-    it('should set tab properties and broadcast the update', () => {
+    it('should set tab properties and broadcast the update when setTabProperties is called', () => {
       createManager();
 
       channel.posted.length = 0;
@@ -209,6 +238,8 @@ describe('TabManager', () => {
 
       expect(sessionStorage.getItem('ecui-tab-estimate-id')).toBe('estimate-1');
       expect(sessionStorage.getItem('ecui-tab-role')).toBe('parent');
+      expect(manager.getTabInfo().estimateId).toBe('estimate-1');
+      expect(manager.getTabInfo().role).toBe(TabRole.Parent);
       expect(channel.posted).toContainEqual({
         type: 'SET_PROPERTIES',
         from: manager.getTabInfo().id,
@@ -219,7 +250,7 @@ describe('TabManager', () => {
   });
 
   describe('handleMessage', () => {
-    it('should respond to DETECT_PRESENCE by announcing presence', () => {
+    it('should announce own presence when receiving DETECT_PRESENCE from another tab', () => {
       createManager();
       channel.posted.length = 0;
 
@@ -235,15 +266,20 @@ describe('TabManager', () => {
       ]);
     });
 
-    it('should add, update, and remove other tabs based on messages', () => {
+    it('should add, update, and remove other tabs when receiving lifecycle broadcast messages', () => {
       createManager();
       channel.posted.length = 0;
 
-      channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: TabRole.Child });
-      expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: TabRole.Child }]);
+      expect(manager.otherTabs()).toEqual([]);
 
       channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: TabRole.Child });
       expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: TabRole.Child }]);
+
+      // Duplicate ANNOUNCE_PRESENCE should not add the tab again
+      channel.emit({ type: 'ANNOUNCE_PRESENCE', from: 'other-id', estimateId: 'estimate-2', role: TabRole.Child });
+      expect(manager.otherTabs()).toHaveLength(1);
+      expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-2', role: TabRole.Child }]);
+
       channel.emit({ type: 'SET_PROPERTIES', from: 'other-id', estimateId: 'estimate-3', role: TabRole.Listener });
       expect(manager.otherTabs()).toEqual([{ id: 'other-id', estimateId: 'estimate-3', role: TabRole.Listener }]);
 
@@ -251,7 +287,7 @@ describe('TabManager', () => {
       expect(manager.otherTabs()).toEqual([]);
     });
 
-    it('should ignore messages from the same tab', () => {
+    it('should ignore messages and not update otherTabs when message is from the same tab', () => {
       createManager();
       channel.posted.length = 0;
 
@@ -265,7 +301,7 @@ describe('TabManager', () => {
       expect(channel.posted).toEqual([]);
     });
 
-    it('should ignore SET_PROPERTIES for an unknown tab', () => {
+    it('should ignore SET_PROPERTIES and not add tab when tab is not in the known list', () => {
       createManager();
       channel.posted.length = 0;
 
@@ -290,9 +326,10 @@ describe('TabManager', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should close the broadcast channel on destroy', () => {
+  describe('cleanup', () => {
+    it('should close the broadcast channel when destroyed', () => {
       createManager();
+      expect(channel.isClosed).toBe(false);
       manager.ngOnDestroy();
       expect(channel.isClosed).toBe(true);
     });

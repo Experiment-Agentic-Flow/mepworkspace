@@ -40,7 +40,6 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
 @Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
@@ -65,7 +64,6 @@ describe('SplitWindowDrawingComponent', () => {
   let drawingsApi: DrawingsApi;
   let featureFlagsApi: FeatureFlagsApi;
   let mepDialogService: MepDialogService;
-  let primaryDrawingStateService: PrimaryDrawingStateService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
@@ -124,11 +122,6 @@ describe('SplitWindowDrawingComponent', () => {
     });
     spyOnAllFunctions(featureFlagsApi);
 
-    primaryDrawingStateService = MockService(PrimaryDrawingStateService);
-    spyOnAllFunctions(primaryDrawingStateService);
-    primaryDrawingStateService.selectedEstimateId$ = new Subject<string>();
-    primaryDrawingStateService.selectedDrawing$ = new Subject<Drawing>();
-
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -166,12 +159,15 @@ describe('SplitWindowDrawingComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       selectDrawing: jest.fn(),
+      selectedDrawing$: new Subject<Drawing>(),
     });
 
     annotationPersistencePreparationService = MockService(AnnotationPersistencePreparationService);
     spyOnAllFunctions(annotationPersistencePreparationService);
 
-    estimatesApi = MockService(EstimatesApi);
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: new Subject<string>(),
+    });
 
     authenticateApi = MockService(AuthenticateApi, {
       userId$: new Subject<string>(),
@@ -196,7 +192,6 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepDialogService, useValue: mepDialogService },
-        { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -389,7 +384,7 @@ describe('SplitWindowDrawingComponent', () => {
       } as TakeoffInProgress);
     });
 
-    describe('stateService.selectedDrawing$ subscription', () => {
+    describe('drawingsApi.selectedDrawing$ subscription', () => {
       it('should call splitWindowDrawingFacade.selectDrawing with drawing id when a drawing is selected', () => {
         const mockDrawing = {
           id: 'test-drawing-id',
@@ -401,7 +396,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         (sharedGraphicalTakeoffApi.multiPageRunInfo$ as BehaviorSubject<MultiPageRunInfo>).next(null);
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next(mockDrawing);
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next(mockDrawing);
 
         expect(splitWindowDrawingFacade.selectDrawing).toHaveBeenCalledWith(mockDrawing.id);
       });
@@ -421,7 +416,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -458,7 +453,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -495,7 +490,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: false,
         } as Drawing);
@@ -527,7 +522,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Edit,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -560,7 +555,7 @@ describe('SplitWindowDrawingComponent', () => {
             mode: TakeoffMode.Add,
           };
 
-          (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
             id: '1',
             isDigitalDrawing: false,
           } as Drawing);
@@ -594,7 +589,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -627,7 +622,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Edit,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -673,7 +668,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -710,7 +705,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -747,7 +742,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -783,7 +778,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: true,
         } as Drawing);
@@ -813,7 +808,7 @@ describe('SplitWindowDrawingComponent', () => {
           mode: TakeoffMode.Add,
         };
 
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
           id: '1',
           isDigitalDrawing: false,
         } as Drawing);
@@ -1619,7 +1614,7 @@ describe('SplitWindowDrawingComponent', () => {
     it('should call cancelTakeoff from windowDrawingFacade when change drawing and no multi-page run is active', () => {
       initComponent();
 
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
         id: '2',
         isDigitalDrawing: true,
       } as Drawing);
@@ -1635,7 +1630,7 @@ describe('SplitWindowDrawingComponent', () => {
         multiPageId: 'multi-page-id',
       });
 
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
         id: '2',
         isDigitalDrawing: true,
       } as Drawing);
@@ -1679,7 +1674,7 @@ describe('SplitWindowDrawingComponent', () => {
         initComponent();
         const transactionId = component['transactionId'];
 
-        (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+        (estimatesApi.selectedEstimateId$ as Subject<string>).next('estimate-id');
         (authenticateApi.userId$ as Subject<string>).next('user-id');
 
         expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
@@ -1695,7 +1690,7 @@ describe('SplitWindowDrawingComponent', () => {
         initComponent();
         const transactionId = component['transactionId'];
 
-        (primaryDrawingStateService.selectedEstimateId$ as Subject<string>).next('estimate-id');
+        (estimatesApi.selectedEstimateId$ as Subject<string>).next('estimate-id');
         (authenticateApi.userId$ as Subject<string>).next('user-id');
 
         component.ngOnDestroy();

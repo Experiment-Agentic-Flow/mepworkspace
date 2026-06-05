@@ -150,8 +150,8 @@ describe('TakeoffCalculatorComponent', () => {
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       canvasTool$: EMPTY,
       cancelRunSuccess$: EMPTY,
-      setCanvasTool: jasmine.createSpy('setCanvasTool'),
-      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+      setCanvasTool: jest.fn(),
+      selectAnnotationsByTakeoffIds: jest.fn(),
     });
 
     stateService = MockService(StateService);
@@ -170,8 +170,8 @@ describe('TakeoffCalculatorComponent', () => {
     stateService.annotationGroups$ = EMPTY;
     stateService.currentAnnotation$ = EMPTY;
 
-    stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
-    stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
+    stateService.linkAnnotationGroup = jest.fn();
+    stateService.unlinkTakeoffs = jest.fn();
 
     stateService.getDrawingAreaUnit = () => {
       return "sqft";
@@ -186,7 +186,7 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
 
-    spyOnAllFunctions(takeoffCalculatorService);
+    
 
     await TestBed.configureTestingModule({
       imports: [
@@ -258,32 +258,32 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should onNextItemClicked', () => {
-    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+  it('should emit moveToNextPrevItem with previous false and moveToZero false when onNextItemClicked is called without shift key', () => {
+    const emit = jest.spyOn(component.moveToNextPrevItem, 'emit');
     component.onNextItemClicked(new MouseEvent('click'));
     expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
   });
 
-  it('should onPreviousItemClicked', () => {
-    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+  it('should emit moveToNextPrevItem with previous true and moveToZero false when onPreviousItemClicked is called without shift key', () => {
+    const emit = jest.spyOn(component.moveToNextPrevItem, 'emit');
     component.onPreviousItemClicked(new MouseEvent('click'));
     expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
   });
 
-  it('should onNextItemClicked with shift key', () => {
-    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+  it('should emit moveToNextPrevItem with moveToZero true when onNextItemClicked is called with shift key', () => {
+    const emit = jest.spyOn(component.moveToNextPrevItem, 'emit');
     component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
     expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
   });
 
-  it('should onPreviousItemClicked with shift key', () => {
-    const emit = spyOn(component.moveToNextPrevItem, 'emit');
+  it('should emit moveToNextPrevItem with previous true and moveToZero true when onPreviousItemClicked is called with shift key', () => {
+    const emit = jest.spyOn(component.moveToNextPrevItem, 'emit');
     component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
     expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
   });
 
   it('should clear the new pass when is called onAddOrSubtractOrUpdateClicked', () => {
-    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+    const onUpdateSpy = jest.spyOn(component.updateQuantity, 'emit');
 
     component.passTable = new PassTable();
     component.passTable.createNewPass(PassType.New, 'remark', [new PassValue('test', 'ft', 5)], new PassValue('', 'ft', 10));
@@ -302,30 +302,44 @@ describe('TakeoffCalculatorComponent', () => {
     expect(onUpdateSpy).toHaveBeenCalled();
   });
 
-  it('should emit onAddResult and onSubtractResult', () => {
+  it('should emit addToQuantity with result value when onAddClicked is called with non-zero result', () => {
     component.calculationResultLogic.setValueDirect(12);
-    const onAddSpy = spyOn(component.addToQuantity, 'emit');
+    const onAddSpy = jest.spyOn(component.addToQuantity, 'emit');
     component.onAddClicked();
-    expect(onAddSpy).toHaveBeenCalled();
+    expect(onAddSpy).toHaveBeenCalledWith(expect.objectContaining({
+      formulaResults: expect.arrayContaining([expect.objectContaining({ value: 12 })]),
+      passRemark: '',
+    }));
+  });
 
+  it('should emit subtractFromQuantity with result value when onSubtractClicked is called with non-zero result', () => {
     component.calculationResultLogic.setValueDirect(12);
-    const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
+    const onSubSpy = jest.spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
-    expect(onSubSpy).toHaveBeenCalled();
+    expect(onSubSpy).toHaveBeenCalledWith(expect.objectContaining({
+      formulaResults: expect.arrayContaining([expect.objectContaining({ value: 12 })]),
+      passRemark: '',
+    }));
+  });
 
-    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+  it('should emit updateQuantity when onUpdateClicked is called', () => {
+    const onUpdateSpy = jest.spyOn(component.updateQuantity, 'emit');
     component.onUpdateClicked();
-    expect(onUpdateSpy).toHaveBeenCalled();
+    expect(onUpdateSpy).toHaveBeenCalledWith(expect.objectContaining({
+      passRemark: '',
+      values: expect.any(Array),
+      formulaResults: expect.any(Array),
+    }));
   });
 
   it('should not emit onAddResult and onSubtractResult if the result is 0' , () => {
     component.calculationResultLogic.setValueDirect(0);
-    const onAddSpy = spyOn(component.addToQuantity, 'emit');
+    const onAddSpy = jest.spyOn(component.addToQuantity, 'emit');
     component.onAddClicked();
     expect(onAddSpy).not.toHaveBeenCalled();
 
     component.calculationResultLogic.setValueDirect(0);
-    const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
+    const onSubSpy = jest.spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
     expect(onSubSpy).not.toHaveBeenCalled();
 
@@ -362,7 +376,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorState.variablesList = [variable];
     component.setVariablesList([variable]);
 
-    const spy = spyOn(component, 'onValueChange');
+    const spy = jest.spyOn(component, 'onValueChange');
     component.onChangeVariableValue(takeoffVariable);
 
     component.variablesList[0].textInputLogic = new TextInputLogic();
@@ -449,7 +463,7 @@ describe('TakeoffCalculatorComponent', () => {
     formula1.id = "1";
     formula2.id = Formula.composeAutoFormulaId("sqft");
 
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
+    jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(formula1) as any);
 
     component.getFormulaById(formula1.id).subscribe(formula => {
       expect(formula.id).toEqual("1");
@@ -494,7 +508,7 @@ describe('TakeoffCalculatorComponent', () => {
       formula.name = 'Test Formula';
       formula.unit = 'ft';
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(formula));
 
       const estimateItem = new EstimateItem('estimate-id', 'item-id');
       estimateItem.formulaId = 'formula-123';
@@ -533,8 +547,8 @@ describe('TakeoffCalculatorComponent', () => {
       memberFormula.name = 'Member Formula';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
-      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').mockReturnValue(of(headerFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').mockReturnValue(of(memberFormula));
 
       const estimateItem = new EstimateItem('estimate-id', 'header-id');
       estimateItem.isAssemblyHeader = true;
@@ -563,7 +577,7 @@ describe('TakeoffCalculatorComponent', () => {
       memberFormula.name = 'Member Formula';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').mockReturnValue(of(memberFormula));
 
       const estimateItem = new EstimateItem('estimate-id', 'member-id');
       estimateItem.isAssemblyMember = true;
@@ -604,7 +618,7 @@ describe('TakeoffCalculatorComponent', () => {
       formula.id = 'existing-formula-id';
       formula.name = 'Existing Formula';
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(formula));
 
       const existingPass = new Pass(PassType.Add, 1);
       existingPass.formulaId = 'existing-formula-id';
@@ -658,7 +672,7 @@ describe('TakeoffCalculatorComponent', () => {
       memberFormula.name = 'Member Formula';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').mockReturnValue(of(memberFormula));
 
       const existingPass = new Pass(PassType.Add, 1);
       existingPass.formulaId = '';
@@ -690,7 +704,7 @@ describe('TakeoffCalculatorComponent', () => {
       headerFormula.name = 'Header Formula';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').mockReturnValue(of(headerFormula));
 
       const existingPass = new Pass(PassType.Add, 1);
       existingPass.formulaId = '';
@@ -727,11 +741,10 @@ describe('TakeoffCalculatorComponent', () => {
       member2Formula.id = 'member2-formula-id';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
-      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValues(
-        of(member1Formula),
-        of(member2Formula)
-      );
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').mockReturnValue(of(headerFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById')
+        .mockReturnValueOnce(of(member1Formula))
+        .mockReturnValueOnce(of(member2Formula));
 
       const estimateItem = new EstimateItem('estimate-id', 'header-id');
       estimateItem.isAssemblyHeader = true;
@@ -766,7 +779,7 @@ describe('TakeoffCalculatorComponent', () => {
       memberFormula.name = 'Member Formula';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').mockReturnValue(of(memberFormula));
 
       const existingPass = new Pass(PassType.Add, 1);
       existingPass.formulaId = ''; // No formula ID
@@ -799,7 +812,7 @@ describe('TakeoffCalculatorComponent', () => {
       headerFormula.name = 'Header Formula';
 
       const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
-      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+      jest.spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').mockReturnValue(of(headerFormula));
 
       const existingPass = new Pass(PassType.Add, 1);
       existingPass.formulaId = ''; // No formula ID
@@ -963,11 +976,15 @@ describe('TakeoffCalculatorComponent', () => {
     expect(values.length).toBe(2);
     expect(values[1].value).toBe(10);
 
-    spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
+    // Test onValueChange using the real updateCalculatorValueChange with proper state
+    component.takeoffCalculatorState.variablesList = [new Variable('id2', 'Wall height', 'ft')];
+    component.takeoffCalculatorValues = [];
 
-    component.onValueChange('Wall height', 10, '', '', '', false);
+    component.onValueChange('Wall height', 99, '', '', '', false);
 
     expect(component.isTakeoffCalcValueChanged).toBeTruthy();
+    expect(component.takeoffCalculatorValues.some(v => v.name === 'Wall height' && v.value === 99)).toBe(true);
+    expect(component.calculationResultLogic.floatingPointValue).toBe(0);
   });
 
   it('calculateQuantityResult', () => {
@@ -1011,12 +1028,12 @@ describe('TakeoffCalculatorComponent', () => {
       [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
     );
 
-    spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error') as any);
+    jest.spyOn(component.formulaEngineManager, 'evaluateFormula').mockReturnValue(throwError('error') as any);
     component.doCalculateQuantityResult(
       [formula],
       [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
     );
-    spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error') as any);
+    jest.spyOn(component.formulaEngineManager, 'evaluateFormulas').mockReturnValue(throwError('error') as any);
     component.doCalculateQuantityResult(
       [formula, perimeter],
       [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]
@@ -1031,7 +1048,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
     component.takeoffCalculatorEstimateItem.formulaId = '1';
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
+    jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(throwError('error') as any);
     component.calculateQuantityResult([]);
   });
 
@@ -1101,7 +1118,7 @@ describe('TakeoffCalculatorComponent', () => {
 
   });
 
-  it('ngOnChanges- On Error message change', () => {
+  it('should update state error message when ngOnChanges receives errorMessage change', () => {
     component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculatorState.setErrorMessage('');
     component.ngOnChanges({ errorMessage: new SimpleChange('', 'error', true) });
@@ -1112,10 +1129,10 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffCalculatorState.errorMessage).toEqual('');
   });
 
-  it('on 2D Takeoff Click', () => {
-    const spy = spyOn(component.takeoff2DButtonClicked, 'emit');
+  it('should emit takeoff2DButtonClicked when onTakeoff2DClicked is called', () => {
+    const spy = jest.spyOn(component.takeoff2DButtonClicked, 'emit');
     component.onTakeoff2DClicked();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   xit('should link with selected annotation length value when variable unit type is Length using variable unit code', () => {
@@ -1144,8 +1161,8 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationLength = 10;
     //component.annotationLength = annotationLength;
 
-    //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
+    //let onLinkingVariableEmitSpy = jest.spyOn(component.onLinkingVariable,'emit');
+    let doUnitConversionSpy = jest.spyOn(component.unitRepository, 'doUnitConversion').mockReturnValue(annotationLength);
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(onLinkingVariableEmitSpy).toHaveBeenCalled();
@@ -1179,8 +1196,8 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationLength = 10;
     //component.annotationLength = annotationLength;
 
-    //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
+    //let onLinkingVariableEmitSpy = jest.spyOn(component.onLinkingVariable,'emit');
+    let doUnitConversionSpy = jest.spyOn(component.unitRepository, 'doUnitConversion').mockReturnValue(annotationLength);
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(onLinkingVariableEmitSpy).toHaveBeenCalled();
@@ -1221,8 +1238,8 @@ describe('TakeoffCalculatorComponent', () => {
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
 
-    //let spy = spyOn(component.onLinkingVariable,'emit');
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
+    //let spy = jest.spyOn(component.onLinkingVariable,'emit');
+    let doUnitConversionSpy = jest.spyOn(component.unitRepository, 'doUnitConversion').mockReturnValue(annotationLength);
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(spy).toHaveBeenCalled();
@@ -1257,8 +1274,8 @@ describe('TakeoffCalculatorComponent', () => {
     //component.annotationLength = undefined;
     //component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
 
-    //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion');
+    //let onLinkingVariableEmitSpy = jest.spyOn(component.onLinkingVariable,'emit');
+    let doUnitConversionSpy = jest.spyOn(component.unitRepository, 'doUnitConversion');
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(onLinkingVariableEmitSpy).toHaveBeenCalled();
@@ -1294,8 +1311,8 @@ describe('TakeoffCalculatorComponent', () => {
     //component.annotationCount = undefined;
     //component.annotationLength = undefined;
 
-    //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationArea);
+    //let onLinkingVariableEmitSpy = jest.spyOn(component.onLinkingVariable,'emit');
+    let doUnitConversionSpy = jest.spyOn(component.unitRepository, 'doUnitConversion').mockReturnValue(annotationArea);
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(onLinkingVariableEmitSpy).toHaveBeenCalled();
@@ -1329,7 +1346,7 @@ describe('TakeoffCalculatorComponent', () => {
     //component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
     //component.annotationLength = undefined;
 
-    //const emitSpy = spyOn(component.isInvalidLink, 'emit');
+    //const emitSpy = jest.spyOn(component.isInvalidLink, 'emit');
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(emitSpy).toHaveBeenCalledWith(true);
@@ -1360,14 +1377,14 @@ describe('TakeoffCalculatorComponent', () => {
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
 
-    //const emitSpy = spyOn(component.isInvalidLink, 'emit');
+    //const emitSpy = jest.spyOn(component.isInvalidLink, 'emit');
     component.onLinkButtonClick(takeoffVariable);
 
     //expect(emitSpy).toHaveBeenCalledWith(true);
     expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
-  it('should not link when variable text input has error', () => {
+  it('should not link when variable text input has error when onLinkButtonClick is called', () => {
     const variable = new Variable();
     variable.id = '1';
     variable.unit = 'floor';
@@ -1378,7 +1395,6 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.textInputLogic.setInitialValue(2);
     takeoffVariable.textInputLogic.errorCode = 'error';
     takeoffVariable.variable = variable;
-    //takeoffVariable.linked = false;
     component.canLinkVariables = true;
     const annotationLength = 10.34;
     component.selectedAnnotationGroup = {
@@ -1388,16 +1404,10 @@ describe('TakeoffCalculatorComponent', () => {
     } as LengthTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
-    //component.annotationLength = undefined;
-    //component.annotationCount = undefined;
-
-    //let emitSpy = spyOn(component.onLinkingVariable, 'emit');
-    //let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
     component.onLinkButtonClick(takeoffVariable);
 
-    //expect(doUnitConversionSpy).toHaveBeenCalledWith(annotationLength, 'ft', variable.unit);
-    //expect(emitSpy).not.toHaveBeenCalled();
-    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalled();
+    expect(takeoffVariable.textInputLogic.errorCode).toBe('error');
   });
 
   xit('should unlink and set quantity result as 0 and check for unlinked variables in the list', () => {
@@ -1424,7 +1434,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem.id = 'est-id';
     component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
 
-    //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable, 'emit');
+    //let onLinkingVariableEmitSpy = jest.spyOn(component.onLinkingVariable, 'emit');
     component.onLinkButtonClick(takeoffVariable);
 
     expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
@@ -1556,7 +1566,8 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculatorState.autoFormulaLoaded = false;
 
-    const itemUnitChangedSpy = spyOn(component.takeoffCalculatorState, 'itemUnitChanged');
+    // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+    const itemUnitChangedSpy = jest.spyOn(component.takeoffCalculatorState, 'itemUnitChanged').mockImplementation(() => {});
 
     expect(component.isAutoFormulaLoaded()).toBeFalsy();
     expect(itemUnitChangedSpy).toHaveBeenCalledWith('sqft');
@@ -1603,7 +1614,7 @@ describe('TakeoffCalculatorComponent', () => {
       component.takeoffCalculatorValues = [new VariableValue('Width', 20, 'ft')];
 
       getByIdFormula = formula1;
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(getByIdFormula) as any);
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(getByIdFormula) as any);
 
       component.passTable = new PassTable();
       component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
@@ -1645,7 +1656,7 @@ describe('TakeoffCalculatorComponent', () => {
       component.passTable.passes[1].formulaId = formula2.id;
       component.passTable.currentPassIndex = 0;
 
-      const getFormulaByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById').and.callFake((formulaId: string) => of(formulaId === formula2.id ? formula2 : formula1));
+      const getFormulaByIdSpy = jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockImplementation((formulaId: string) => of(formulaId === formula2.id ? formula2 : formula1));
 
       component.passNextPrev(true);
 
@@ -1674,7 +1685,7 @@ describe('TakeoffCalculatorComponent', () => {
       component.passTable.passes = [pass1, pass2, newPass];
       component.passTable.currentPassIndex = 0;
 
-      const getFormulaByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById');
+      const getFormulaByIdSpy = jest.spyOn(TestBed.inject(FormulaRepository), 'getById');
 
       component.passNextPrev(true);
 
@@ -1714,7 +1725,7 @@ describe('TakeoffCalculatorComponent', () => {
       component.passTable.currentPassIndex = 0;
       component.takeoffQuantityLogic.setValueDirect(999);
 
-      const getByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+      const getByIdSpy = jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(formula));
 
       component.passNextPrev(true);
 
@@ -1734,10 +1745,10 @@ describe('TakeoffCalculatorComponent', () => {
     formula1.variables = [ new Variable("v1", "variableName", "ft")];
     component.initializeFromFormula(formula1);
     expect(component.formulaId).toBe(formula1.id);
+    expect(component.formulaName).toBe(formula1.name);
     expect(component.formulaSelectLogic.value).toBe(formula1.name);
     expect(component.takeoffCalculatorValues.length).toBe(formula1.variables.length);
     expect(component.takeoffCalculatorState.autoFormulaLoaded).toBe(false);
-
   });
 
 
@@ -1758,57 +1769,92 @@ describe('TakeoffCalculatorComponent', () => {
     expect(tv1.textInputLogic.floatingPointValue).toBe(10);
   });
 
-  it('should LinkUnlink', () => {
+  it('should unlink variable and emit annotationGroupSelected when onUnlinkButtonClick and onShowLinkButtonClick are called', () => {
     const v = new Variable('1', 'Wall Length', 'ft');
+    const tv = new TakeoffVariable(v);
+    tv.annotationId = 'annotation-abc';
+    const annotationGroupSelectedSpy = jest.spyOn(component.annotationGroupSelected, 'emit');
     component.canLinkVariables = true;
-    component.onUnlinkButtonClick(new TakeoffVariable(v));
-    component.onShowLinkButtonClick(new TakeoffVariable(v));
+
+    component.onUnlinkButtonClick(tv);
+    expect(tv.annotationId).toBeUndefined();
+    expect(tv.drawingId).toBeUndefined();
+
+    tv.annotationId = 'annotation-xyz';
+    component.onShowLinkButtonClick(tv);
+    expect(annotationGroupSelectedSpy).toHaveBeenCalledWith('annotation-xyz');
   });
 
-  it('should set selected annotation group', () => {
+  it('should set selected annotation group and update dimension flags when setSelectedAnnotationGroup is called', () => {
     const annotationGroup = { id: 'b-123', drawingId: 'd-123' } as AnnotationGroup;
     component.setSelectedAnnotationGroup(annotationGroup);
     expect(component.selectedAnnotationGroup).toBe(annotationGroup);
+    expect(component.selectedAnnotationGroupHasLength).toBe(true);
+    expect(component.selectedAnnotationGroupHasArea).toBe(true);
+    expect(component.selectedAnnotationGroupHasCount).toBe(true);
+
+    component.setSelectedAnnotationGroup(undefined);
+    expect(component.selectedAnnotationGroup).toBeUndefined();
+    expect(component.selectedAnnotationGroupHasLength).toBe(false);
+    expect(component.selectedAnnotationGroupHasArea).toBe(false);
+    expect(component.selectedAnnotationGroupHasCount).toBe(false);
   });
 
-  it('should set passes', () => {
+  it('should set passes and append a New pass when setPasses is called with a pass object', () => {
     const passKey = Pass.passNumberFieldNamePrefix + '1';
     const passes = {};
     passes[passKey] = new Pass(PassType.Add, 1);
 
     component.setPasses(passes);
     expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2
+    expect(component.passTable.passes[0].type).toBe(PassType.Add);
+    expect(component.passTable.passes.last().type).toBe(PassType.New);
   });
 
-  it('should onRemovePassClicked', () => {
-    const spy = spyOn(component, 'showSnackBar');
+  it('should emit removePass and show snackbar when onRemovePassClicked is called and calculation is complete', () => {
+    const showSnackBarSpy = jest.spyOn(component, 'showSnackBar');
+    const removePassSpy = jest.spyOn(component.removePass, 'emit');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
     component.onRemovePassClicked();
-    expect(spy).toHaveBeenCalled();
+    expect(removePassSpy).toHaveBeenCalledWith(expect.objectContaining({ formulaResults: [] }));
+    expect(showSnackBarSpy).toHaveBeenCalled();
+  });
 
-    const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
+  it('should show busy snackbar and not emit removePass when onRemovePassClicked is called while calculating', () => {
+    const removePassSpy = jest.spyOn(component.removePass, 'emit');
+    const spyBusy = jest.spyOn(component, 'showBusyCalculatingSnackBar');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
     component.onRemovePassClicked();
     expect(spyBusy).toHaveBeenCalled();
+    expect(removePassSpy).not.toHaveBeenCalled();
   });
 
-  it('should onReplacePassClicked', () => {
-    const spy = spyOn(component, 'showSnackBar');
+  it('should emit replacePass and show snackbar when onReplacePassClicked is called and calculation is complete', () => {
+    const showSnackBarSpy = jest.spyOn(component, 'showSnackBar');
+    const replacePassSpy = jest.spyOn(component.replacePass, 'emit');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
     component.onReplacePassClicked();
-    expect(spy).toHaveBeenCalled();
+    expect(replacePassSpy).toHaveBeenCalledWith(expect.objectContaining({
+      passNumber: expect.any(Number),
+      formulaResults: expect.any(Array),
+    }));
+    expect(showSnackBarSpy).toHaveBeenCalled();
+  });
 
-    const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
+  it('should show busy snackbar and not emit replacePass when onReplacePassClicked is called while calculating', () => {
+    const replacePassSpy = jest.spyOn(component.replacePass, 'emit');
+    const spyBusy = jest.spyOn(component, 'showBusyCalculatingSnackBar');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
     component.onReplacePassClicked();
     expect(spyBusy).toHaveBeenCalled();
+    expect(replacePassSpy).not.toHaveBeenCalled();
   });
 
-  it('should showBusyCalculatingSnackBar', () => {
-    const spy = spyOn(component.snackbarService, 'show');
+  it('should show a warning snackbar when showBusyCalculatingSnackBar is called', () => {
+    const spy = jest.spyOn(component.snackbarService, 'show');
 
     component.showBusyCalculatingSnackBar();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith('takeoffCalc', SnackbarEntryMessageType.Warning, expect.any(String), expect.anything());
   });
 
   it('should set takeoffQuantityLogic when passesLoaded is called', () => {
@@ -1878,7 +1924,7 @@ describe('TakeoffCalculatorComponent', () => {
       pass.formulaId = formula.id;
       component.initialPassIndex = 0;
 
-      const getFormulaSpy = spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+      const getFormulaSpy = jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(formula));
 
       component.passesLoaded([pass], null, false);
 
@@ -1906,8 +1952,8 @@ describe('TakeoffCalculatorComponent', () => {
       component.takeoffCalculatorEstimateItem = new EstimateItem('estimate-id', '1');
       component.takeoffCalculatorEstimateItem.takeoffUnit = 'ft';
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
-      spyOn(component.takeoffCalculatorState, 'formulaLoaded').and.callFake(() => {
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(formula));
+      jest.spyOn(component.takeoffCalculatorState, 'formulaLoaded').mockImplementation(() => {
         component.takeoffCalculatorState.variablesList = [new Variable('v1', 'Length', 'ft')];
       });
 
@@ -1936,7 +1982,7 @@ describe('TakeoffCalculatorComponent', () => {
       takeoffVariable.textInputLogic = new TextInputLogic();
       component.variablesList = [takeoffVariable];
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined));
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(undefined));
 
       component.passesLoaded([pass], null, false);
 
@@ -1950,7 +1996,7 @@ describe('TakeoffCalculatorComponent', () => {
       component.takeoffCalculatorEstimateItem = new EstimateItem('estimate-id', '1');
       component.takeoffCalculatorEstimateItem.takeoffUnit = 'sqft';
 
-      const getFormulaByIdSpy = spyOn(TestBed.inject(FormulaRepository), 'getById');
+      const getFormulaByIdSpy = jest.spyOn(TestBed.inject(FormulaRepository), 'getById');
 
       component.passesLoaded([], null, false);
 
@@ -1990,7 +2036,7 @@ describe('TakeoffCalculatorComponent', () => {
       takeoffVariable.textInputLogic = new TextInputLogic();
       component.variablesList = [takeoffVariable];
 
-      const getFormulaSpy = spyOn(TestBed.inject(FormulaRepository), 'getById');
+      const getFormulaSpy = jest.spyOn(TestBed.inject(FormulaRepository), 'getById');
 
       component.passesLoaded([pass], null, false);
 
@@ -2019,7 +2065,8 @@ describe('TakeoffCalculatorComponent', () => {
       component.passTable.currentPassIndex = 0;
       component.resultUnit = 'sqft';
       component.takeoffCalculatorValues = [new VariableValue('Length', 12, 'ft')];
-      spyOn(component.takeoffCalculatorState, 'calculateQuantityResult');
+      // mockImplementation prevents call-through (Jest calls through by default, Jasmine did not)
+      jest.spyOn(component.takeoffCalculatorState, 'calculateQuantityResult').mockImplementation(() => {});
     });
 
     it('should onFormulaSelectSelected', () => {
@@ -2104,45 +2151,45 @@ describe('TakeoffCalculatorComponent', () => {
 
       takeoffVariableArea.isCurrentAutoLink = true;
       component.onFocusVariable(tvArea2);
-      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-      expect(tvArea2.isCurrentAutoLink).toBeTrue();
+      expect(takeoffVariableArea.isCurrentAutoLink).toBe(false);
+      expect(tvArea2.isCurrentAutoLink).toBe(true);
 
       takeoffVariableArea.isCurrentAutoLink = true;
       component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
       component.onFocusVariable(takeoffVariableTime);
-      expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
-      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-      expect(tvArea2.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableTime.isCurrentAutoLink).toBe(false);
+      expect(takeoffVariableArea.isCurrentAutoLink).toBe(false);
+      expect(tvArea2.isCurrentAutoLink).toBe(false);
     });
 
     it('should manage the case where the user switches variables in middle of creating an annotation', () => {
-      const spySnack = spyOn(component, "showSnackBar");
+      const spySnack = jest.spyOn(component, "showSnackBar");
       component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
       takeoffVariableArea.isCurrentAutoLink = true;
       takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
       component.onFocusVariable(tvArea2);
-      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.isCurrentAutoLink).toBe(false);
       expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy();
-      expect(tvArea2.isCurrentAutoLink).toBeTrue();
+      expect(tvArea2.isCurrentAutoLink).toBe(true);
       expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123');
       expect(spySnack).toHaveBeenCalledWith('takeoffCalculator.autoLinkAnnotationInProgressSwitched', 'Area', SnackbarEntryMessageType.Warning);
     });
 
     it('should manage the case where the user switches variables to a different typed variable in middle of creating an annotation', () => {
-      const spySnack = spyOn(component, "showSnackBar");
+      const spySnack = jest.spyOn(component, "showSnackBar");
       component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
       takeoffVariableArea.isCurrentAutoLink = true;
       takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
       component.onFocusVariable(takeoffVariableLength);
-      expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+      expect(takeoffVariableArea.isCurrentAutoLink).toBe(false);
       expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy();
-      expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue();
+      expect(takeoffVariableLength.isCurrentAutoLink).toBe(true);
       expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
       expect(spySnack).toHaveBeenCalledWith('takeoffCalculator.autoLinkAnnotationInProgressCancelled', 'Area', SnackbarEntryMessageType.Warning);
     });
 
     it('should manage the case where the user sets focus to the same variable they are working on', () => {
-      const spySnack = spyOn(component, "showSnackBar");
+      const spySnack = jest.spyOn(component, "showSnackBar");
 
       component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
       takeoffVariableArea.isCurrentAutoLink = true;
@@ -2160,11 +2207,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
     takeoffVariableLength.isCurrentAutoLink = false;
     component.onUnlinkButtonClick(takeoffVariableLength);
-    expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBe(true);
 
     takeoffVariableTime.isCurrentAutoLink = false;
     component.onUnlinkButtonClick(takeoffVariableTime);
-    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableTime.isCurrentAutoLink).toBe(false);
   });
 
   it('should clear autolink settings on variables stuff when initializeTakeoffVariables called when autoLinkEnabled is true', () => {
@@ -2176,7 +2223,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.clearAutoLinkFromAllVariables();
 
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined();
-    expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBe(false);
   });
 
   it('should process ngOnChanges for autoLinkEnabled', () => {
@@ -2272,7 +2319,7 @@ describe('TakeoffCalculatorComponent', () => {
 
   it('should update current variable when annotationWasCommitted or annotationWasUpdated', () => {
     const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length };
-    spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
+    jest.spyOn(component, "getAnnotationValueByUnit").mockReturnValue(annotationValue);
 
     component.variablesList = [takeoffVariableLength];
     component.initializeTakeoffVariables(component.variablesList);
@@ -2314,7 +2361,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     const result: { value: number, unit: string, annotationUnitTypeName: string } = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length };
     const currentAnnotation = { id: 'group-id-123' } as AnnotationGroup;
-    let spy = spyOn(component, "getAnnotationValueByUnit").and.returnValue(result);
+    let spy = jest.spyOn(component, "getAnnotationValueByUnit").mockReturnValue(result);
 
     // no autolink variables
     component.currentAnnotationGroupChanging(currentAnnotation);
@@ -2383,46 +2430,46 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should set boolean and emit when onAutoUpdateClicked', () => {
-    const spy = spyOn(component.autoUpdateEnabledChanged, "emit");
+    const spy = jest.spyOn(component.autoUpdateEnabledChanged, "emit");
 
     component.autoUpdateEnabled = false;
     component.onAutoUpdateClicked();
-    expect(component.autoUpdateEnabled).toBeTrue();
+    expect(component.autoUpdateEnabled).toBe(true);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
-    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
+    const spy = jest.spyOn(component.autoLinkEnabledChanged, "emit");
 
     component.variablesList = [takeoffVariableTime, takeoffVariableLength];
 
     component.autoLinkEnabled = false;
     component.onAutoLinkClicked();
-    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
-    expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue();
-    expect(component.autoLinkEnabled).toBeTrue();
+    expect(takeoffVariableTime.isCurrentAutoLink).toBe(false);
+    expect(takeoffVariableLength.isCurrentAutoLink).toBe(true);
+    expect(component.autoLinkEnabled).toBe(true);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should make the current autolink variable not current when onAutoLinkClicked to turn off autolink', () => {
-    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
+    const spy = jest.spyOn(component.autoLinkEnabledChanged, "emit");
 
     component.variablesList = [takeoffVariableTime, takeoffVariableLength];
     component.autoLinkEnabled = true;
     takeoffVariableLength.isCurrentAutoLink = true;
 
     component.onAutoLinkClicked();
-    expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse();
-    expect(component.autoLinkEnabled).toBeFalse();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBe(false);
+    expect(component.autoLinkEnabled).toBe(false);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should return true from getVariableIsReadonly when the autolink variable is in progress ', () => {
     takeoffVariableLength.isCurrentAutoLink = true;
     takeoffVariableLength.autoLinkInProgressAnnotationId = "abc";
-    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeTrue();
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBe(true);
     takeoffVariableLength.autoLinkInProgressAnnotationId = "";
-    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeFalse();
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBe(false);
   });
 
   it('should return blank or a placeholder from getVariablePlaceholder depending on if the variable is the current autolink variable or not', () => {
@@ -2549,7 +2596,7 @@ describe('TakeoffCalculatorComponent', () => {
 
       // Even though focusHelper is private, we can access it using reflection and spy on its methods
       const focusHelper = (component as any).focusHelper;
-      spyOn(focusHelper, 'requestFocusOnElement');
+      jest.spyOn(focusHelper, 'requestFocusOnElement');
 
       // Act
       component.ngAfterViewChecked();
@@ -2579,7 +2626,7 @@ describe('TakeoffCalculatorComponent', () => {
 
       // Access the focusHelper via reflection and spy on it
       const focusHelper = (component as any).focusHelper;
-      spyOn(focusHelper, 'requestFocusOnElement');
+      jest.spyOn(focusHelper, 'requestFocusOnElement');
 
       // Act
       component.ngAfterViewChecked();
@@ -2610,7 +2657,7 @@ describe('TakeoffCalculatorComponent', () => {
 
       // Access the focusHelper via reflection and spy on it
       const focusHelper = (component as any).focusHelper;
-      spyOn(focusHelper, 'requestFocusOnElement');
+      jest.spyOn(focusHelper, 'requestFocusOnElement');
 
       // Act
       component.ngAfterViewChecked();
@@ -2696,7 +2743,7 @@ describe('TakeoffCalculatorComponent', () => {
       } as QueryList<TextInputComponent>;
 
       const focusHelper = (component as any).focusHelper;
-      spyOn(focusHelper, 'requestFocusOnElement');
+      jest.spyOn(focusHelper, 'requestFocusOnElement');
 
       // Act
       component.ngAfterViewChecked();
@@ -2719,7 +2766,7 @@ describe('TakeoffCalculatorComponent', () => {
       } as QueryList<TextInputComponent>;
 
       const focusHelper = (component as any).focusHelper;
-      spyOn(focusHelper, 'requestFocusOnElement');
+      jest.spyOn(focusHelper, 'requestFocusOnElement');
 
       // Act
       component.ngAfterViewChecked();
@@ -2749,7 +2796,7 @@ describe('TakeoffCalculatorComponent', () => {
       } as QueryList<TextInputComponent>;
 
       // Create a spy to verify the method was called but no focus was requested
-      const focusFirstVariableFieldIfNeededSpy = spyOn<any>(component, 'focusFirstVariableFieldIfNeeded').and.callThrough();
+      const focusFirstVariableFieldIfNeededSpy = jest.spyOn<any>(component, 'focusFirstVariableFieldIfNeeded');
 
       // Act
       component.ngAfterViewChecked();
@@ -2777,8 +2824,8 @@ describe('TakeoffCalculatorComponent', () => {
     it('catch error from getAssemblyFormulaById', () => {
       const estItem = new EstimateItem('1', '0');
       estItem.formulaId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
-      spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(undefined) as any);
+      jest.spyOn(component, 'createAutoFormulaFromEstItem').mockImplementation(() => { throw new Error('error'); });
       component.setupTakeoffCalculatorOnEstimateItem(estItem);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     });
@@ -2794,7 +2841,7 @@ describe('TakeoffCalculatorComponent', () => {
       mockFormula.unit = 'ft';
       mockFormula.variables = [];
 
-      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(mockFormula));
+      jest.spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').mockReturnValue(of(mockFormula));
 
       // Act
       component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
@@ -2816,7 +2863,7 @@ describe('TakeoffCalculatorComponent', () => {
       mockFormula.unit = 'ft';
       mockFormula.variables = [];
 
-      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').and.returnValue(of(mockFormula));
+      jest.spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').mockReturnValue(of(mockFormula));
 
       // Act
       component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
@@ -2838,7 +2885,7 @@ describe('TakeoffCalculatorComponent', () => {
       mockFormula.unit = 'ft';
       mockFormula.variables = [];
 
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(mockFormula));
+      jest.spyOn(TestBed.inject(FormulaRepository), 'getById').mockReturnValue(of(mockFormula));
 
       // Act
       component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
@@ -2861,7 +2908,7 @@ describe('TakeoffCalculatorComponent', () => {
       mockFormula.unit = 'ft';
       mockFormula.variables = [];
 
-      spyOn<any>(component, 'createAutoFormulaFromEstItem').and.returnValue(mockFormula);
+      jest.spyOn<any>(component, 'createAutoFormulaFromEstItem').mockReturnValue(mockFormula);
 
       // Act
       component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
