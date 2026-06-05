@@ -1025,60 +1025,15 @@ describe('Drawings Selectors', () => {
         ...storeState[DRAWINGS_FEATURE_KEY],
         allDrawingsTextSearch: {
           countStatus: 'success',
-          searchStatus: 'idle',
           query: 'pipe',
           estimateId: 'E1',
           counts,
-          results: [],
           error: null,
         },
       } as DrawingsState;
 
       // Act & Assert
       expect(drawingsQuery.getAllDrawingsTextSearchCounts(storeState)).toEqual(counts);
-    });
-  });
-
-  describe('getAllDrawingsTextSearchStatus()', () => {
-    it('should return the searchStatus from allDrawingsTextSearch state', () => {
-      // Arrange
-      storeState[DRAWINGS_FEATURE_KEY] = {
-        ...storeState[DRAWINGS_FEATURE_KEY],
-        allDrawingsTextSearch: {
-          countStatus: 'idle',
-          searchStatus: 'failure',
-          query: 'duct',
-          estimateId: 'E1',
-          counts: [],
-          results: [],
-          error: new Error('fail'),
-        },
-      } as DrawingsState;
-
-      // Act & Assert
-      expect(drawingsQuery.getAllDrawingsTextSearchStatus(storeState)).toBe('failure');
-    });
-  });
-
-  describe('getAllDrawingsTextSearchResults()', () => {
-    it('should return the results from allDrawingsTextSearch state', () => {
-      // Arrange
-      const results = [{ fileId: 'D1', boundingBoxes: [{ x: 1, y: 2, w: 10, h: 5 }] }] as any[];
-      storeState[DRAWINGS_FEATURE_KEY] = {
-        ...storeState[DRAWINGS_FEATURE_KEY],
-        allDrawingsTextSearch: {
-          countStatus: 'success',
-          searchStatus: 'success',
-          query: 'valve',
-          estimateId: 'E2',
-          counts: [],
-          results,
-          error: null,
-        },
-      } as DrawingsState;
-
-      // Act & Assert
-      expect(drawingsQuery.getAllDrawingsTextSearchResults(storeState)).toEqual(results);
     });
   });
 });
