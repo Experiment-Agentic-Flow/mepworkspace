@@ -8,6 +8,7 @@ import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnT
 import { filter, takeUntil } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { NgClass } from "@angular/common";
+import { cloneDeep } from "lodash";
 
 @Component({
   selector: "twineworkspace-labeq-user-rate-column-row",
@@ -37,7 +38,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
-      allBaseRateAndCustomRateColumns.remove(value.userRateColumn);
+      allBaseRateAndCustomRateColumns.remove(value.userRateColumn); // why???
       this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
@@ -66,7 +67,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   readonly bodyDivIdPrefix = "user-rate-column-row-body-";
   readonly percentRateInputPrefix = "user-rate-column-percent-rate-";
 
-  constructor(public transloco: TranslocoService, public labEqDbsFacade: LabEqDbsFacade,) {
+  constructor(public transloco: TranslocoService, public labEqDbsFacade: LabEqDbsFacade) {
     if (transloco) {
       this.translationLanguageChanged = new TranslationLanguageChanged(transloco, () => this.languageChanged());
     }
@@ -83,9 +84,27 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       )
       .subscribe((updatedRateTable) => {
         if (updatedRateTable) {
-          updatedRateTable.userRateColumns.forEach( ur=> {
-            this.updateFieldValues(updatedRateTable);
-          })
+          updatedRateTable = cloneDeep(updatedRateTable);
+          this.allBaseRateColumns = updatedRateTable.baseRateColumns;
+          this.allUserRateColumns = updatedRateTable.userRateColumns;
+          this.allBaseRateAndCustomRateColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
+          this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
+
+          this.allBaseRateColumnRows = this.allBaseRateColumns.map(brc => new BaseRateColumnRow(brc));
+          this.allUserRateColumnRows = this.allUserRateColumns.map(urc => new UserRateColumnRow(urc));
+          
+          if (this.userRateColumnRow?.userRateColumn) {
+            const ucr = this.userRateColumnRow.userRateColumn;
+            const col = this.allUserRateColumnRows.find(i => i.userRateColumn.id === ucr.id);
+            if (col) {
+              this.setUserRateColumnRow = col;
+            }
+          }
+
+          this.updateSumToColumnName(this.userRateColumnRow.userRateColumn.sumTo);
+          // updatedRateTable.userRateColumns.forEach( ur=> {  // TODO: ur is not used
+             this.updateFieldValues(updatedRateTable);
+          // })
         }
       });
 
@@ -96,7 +115,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       )
       .subscribe((updatedRateTable) => {
         if (updatedRateTable) {
-          console.log('updatedRateTable2', updatedRateTable);
+          updatedRateTable = cloneDeep(updatedRateTable);
           this.updateFieldValues(updatedRateTable);
         }
       });

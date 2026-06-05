@@ -1,5 +1,16 @@
 <div class="stage-items-container" *transloco="let t; prefix: 'assembliesTakeoffFeature.stageItemDetailStage'">
-  @if (!selectedStageItem()) {
+  @if (!selectedStageHeader()) {
+    <div class="stage-header-row">
+      <span class="stage-title">{{ t(stageTitleKey()) }}</span>
+      <button
+        class="theme-button-ghost add-from-library-button"
+        type="button"
+        data-test-button="addFromLibrary"
+        (click)="onAddFromLibraryClicked()"
+      >
+        <i class="ticons ticons-add"></i> {{ t('addFromLibrary') }}
+      </button>
+    </div>
     <dx-tree-list
       #stageTreeList
       id="specializedTakeoffStageItemsTree"
@@ -7,7 +18,7 @@
       [dataSource]="stageItems()"
       keyExpr="id"
       [showColumnHeaders]="false"
-      [height]="'100%'"
+      [height]="'auto'"
       (onSelectionChanged)="onItemSelected($event)"
     >
       <dxi-tree-list-column dataField="description" [visible]="true"></dxi-tree-list-column>
@@ -16,16 +27,11 @@
     </dx-tree-list>
   } @else {
     <form autocomplete="off" (submit)="$event.preventDefault()" class="selected-item-section">
-      <button
-        class="theme-button-ghost"
-        type="button"
-        data-test-button="backStageItem"
-        (click)="onBackClicked()"
-      >
+      <button class="theme-button-ghost" type="button" data-test-button="backStageItem" (click)="onBackClicked()">
         <i class="ticons ticons-chevron_left"></i> {{ t('back') }}
       </button>
 
-      <span class="selected-item-description">{{ selectedStageItem().description }}</span>
+      <span class="selected-item-description">{{ selectedStageHeader().description }}</span>
 
       <mep-assembly-editor-shell [assemblyCategory]="assemblyCategory()">
         <div assembly-header class="header-details-container" [formGroup]="measureForm">
@@ -107,3 +113,9 @@
     </form>
   }
 </div>
+@if (isLibrarySearchVisible()) {
+  <!-- Prevent Enter from triggering implicit form submission in the parent takeoff-panel form -->
+  <div (keydown.enter)="$event.preventDefault()">
+    <mep-assembly-item-search (closeAssemblyItemSearch)="onLibrarySearchClosed()"></mep-assembly-item-search>
+  </div>
+}
