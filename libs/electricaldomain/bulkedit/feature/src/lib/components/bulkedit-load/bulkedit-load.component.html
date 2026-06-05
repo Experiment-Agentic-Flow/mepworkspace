@@ -6,11 +6,11 @@
         @if (bulkLoadsSignal().length === 0) {
         <p>{{ t('bulkedit.load.emptyState') }}</p>
       } @else {
-        <!-- TODO: add [loading]="gridLoadingMessage()" -->
         <!-- TODO: add (onValidationErrorsChanged)="onValidationErrorsChanged($event)" -->
         <bulkedit-grid
           [dataSource]="gridDataSource()"
-          [gridOptions]="gridOptions"
+          [gridOptions]="gridOptions()"
+          [loading]="gridLoadingMessage()"
         >
         </bulkedit-grid>
       }

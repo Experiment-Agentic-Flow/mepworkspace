@@ -6,6 +6,7 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { AllDrawingsTextSearchState, TextSearchState } from './drawings.reducer';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -237,6 +238,19 @@ const getCurrentActiveAndInactiveDrawings = createSelector(
   }
 );
 
+const getTextSearchState = createSelector(getDrawingsState, (state): TextSearchState => state.textSearch);
+const getTextSearchMatches = createSelector(getTextSearchState, (s) => s.matches);
+const getTextSearchStatus = createSelector(getTextSearchState, (s) => s.status);
+
+const getAllDrawingsTextSearchState = createSelector(
+  getDrawingsState,
+  (state): AllDrawingsTextSearchState => state.allDrawingsTextSearch
+);
+const getAllDrawingsTextSearchCountStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.countStatus);
+const getAllDrawingsTextSearchCounts = createSelector(getAllDrawingsTextSearchState, (s) => s.counts);
+const getAllDrawingsTextSearchStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.searchStatus);
+const getAllDrawingsTextSearchResults = createSelector(getAllDrawingsTextSearchState, (s) => s.results);
+
 export const drawingsQuery = {
   getError,
   getAllActiveDrawings,
@@ -265,4 +279,12 @@ export const drawingsQuery = {
   getTotalDrawingsToConvert,
   getDrawingsConverted,
   getIsAutoRenameEnabled,
+  getTextSearchState,
+  getTextSearchMatches,
+  getTextSearchStatus,
+  getAllDrawingsTextSearchState,
+  getAllDrawingsTextSearchCountStatus,
+  getAllDrawingsTextSearchCounts,
+  getAllDrawingsTextSearchStatus,
+  getAllDrawingsTextSearchResults,
 };

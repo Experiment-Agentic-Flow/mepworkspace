@@ -205,3 +205,13 @@
     </button>
   </footer>
 </ng-content>
+
+<div class="review-panel-overlay" [class.visible]="showReviewPanel()">
+  @if (reviewPrimarySearchId()) {
+    <mep-autocount-review-on-drawing
+      [primarySearchId]="reviewPrimarySearchId()"
+      [subSearchId]="reviewSubSearchId()"
+      (reviewInGridClicked)="onReviewInGrid($event)"
+    />
+  }
+</div>
