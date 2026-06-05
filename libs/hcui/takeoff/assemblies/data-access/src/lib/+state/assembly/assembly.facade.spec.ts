@@ -31,7 +31,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       let actualAssemblyType;
       subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
-      const actualAssemblyTypeFromSignal = subject.assemblyType()
+      const actualAssemblyTypeFromSignal = subject.assemblyType();
 
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
       expect(actualAssemblyTypeFromSignal).toEqual(expectedAssemblyType);
@@ -87,7 +87,13 @@ describe('AssemblyFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.SpecializedBase, 'list-1');
+      subject.assemblySelectedForTakeoff(
+        'catalog',
+        'item-id',
+        'assembly-name',
+        AssemblyCategory.SpecializedBase,
+        'list-1'
+      );
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         AssemblyAction.assemblySelected({
@@ -186,15 +192,104 @@ describe('AssemblyFacade', () => {
     });
   });
 
-  describe('assemblyItemsAddedToPreview', () => {
-    it('should dispatch the assemblyItemsAddedToPreview action', () => {
+  describe('specializedStageItemSelected', () => {
+    it('should dispatch the specializedStageItemSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+      const item = { id: 'stage-1', description: 'Stage item' } as any;
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.specializedStageItemSelected(item);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.specializedStageItemSelected({ item }));
+    });
+  });
+
+  describe('specializedStageItemDeselected', () => {
+    it('should dispatch the specializedStageItemDeselected action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.assemblyItemsAddedToPreview();
+      subject.specializedStageItemDeselected();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyItemsAddedToPreview());
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.specializedStageItemDeselected());
+    });
+  });
+
+  describe('assemblyCategoryChanged', () => {
+    it('should dispatch the assemblyCategoryChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblyCategoryChanged(AssemblyCategory.SpecializedAccessories);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.assemblyCategoryChanged({ category: AssemblyCategory.SpecializedAccessories })
+      );
+    });
+  });
+
+  describe('stageCountChanged', () => {
+    it('should dispatch the stageCountChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.stageCountChanged(5);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.stageCountChanged({ count: 5 }));
+    });
+  });
+
+  describe('stageLengthChanged', () => {
+    it('should dispatch the stageLengthChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.stageLengthChanged(10.5);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.stageLengthChanged({ length: 10.5 }));
+    });
+  });
+
+  describe('stageRunsToFillChanged', () => {
+    it('should dispatch the stageRunsToFillChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.stageRunsToFillChanged(3);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.stageRunsToFillChanged({ runsToFill: 3 }));
+    });
+  });
+
+  describe('stageItemAddedToPreview', () => {
+    it('should dispatch the stageItemAddedToPreview action with itemId, totalPrice and totalLabor', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.stageItemAddedToPreview('item-1', 100, 50);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.stageItemAddedToPreview({ itemId: 'item-1', totalPrice: 100, totalLabor: 50 })
+      );
+    });
+
+    it('should dispatch the stageItemAddedToPreview action with undefined totals when omitted', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.stageItemAddedToPreview('item-1');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.stageItemAddedToPreview({ itemId: 'item-1', totalPrice: undefined, totalLabor: undefined })
+      );
     });
   });
 
@@ -265,6 +360,38 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
 
       expect(subject.specializedWiringItems()).toEqual(wiring);
+    });
+  });
+
+  describe('assemblyCategory signal', () => {
+    it('should provide the assembly category signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedAccessories);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.assemblyCategory()).toEqual(AssemblyCategory.SpecializedAccessories);
+    });
+  });
+
+  describe('selectedStageHeader', () => {
+    it('should provide the selected stage header signal from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const header = { headerKey: 'key-1', totalPrice: 100 } as any;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageHeader, header);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageHeader()).toEqual(header);
+    });
+
+    it('should return undefined when no stage header is selected', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageHeader, undefined);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.selectedStageHeader()).toBeUndefined();
     });
   });
 });

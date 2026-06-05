@@ -14,6 +14,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
   closeContext,
+  resetContext,
   commitPendingMissedSymbols,
   createPatternSearch,
   definePrimarySearch,
@@ -82,7 +83,7 @@ export interface AutocountPartialState {
 
 export const initialState: AutocountState = {
   activeContext: { type: AutocountContextType.None },
-  lastReviewContextType: AutocountContextType.ReviewingInGrid,
+  lastReviewContextType: AutocountContextType.ReviewingOnDrawing,
 
   activeDrawingUrl: null,
   activeDrawingSearches: [],
@@ -109,11 +110,14 @@ const reducer = createReducer(
     state = {
       ...state,
       activeContext:
-        state.activeContext.type === AutocountContextType.ListingResults
+        state.activeContext.type === AutocountContextType.ListingResults || state.activeContext.type === AutocountContextType.ReviewingOnDrawing
           ? { type: AutocountContextType.None }
           : { type: AutocountContextType.ListingResults },
     };
     return state;
+  }),
+  on(resetContext, (state) => {
+    return { ...state, activeContext: { type: AutocountContextType.None } };
   }),
   on(closeContext, (state) => {
     switch (state.activeContext.type) {

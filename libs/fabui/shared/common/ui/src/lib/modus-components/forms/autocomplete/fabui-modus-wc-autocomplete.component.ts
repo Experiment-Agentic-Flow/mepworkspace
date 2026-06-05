@@ -11,10 +11,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import type { IAutocompleteItem } from '@trimble-oss/moduswebcomponents';
+import type { IAutocompleteItem, IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, take } from 'rxjs/operators';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 export interface AutocompleteAssociation {
   id: string;
@@ -29,7 +31,7 @@ const CREATE_PREFIX = '__create__::';
 @Component({
   selector: 'fabui-modus-wc-autocomplete',
   standalone: true,
-  imports: [],
+  imports: [FabuiModusWcLabel, FabuiModusWcFeedback],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -40,11 +42,20 @@ const CREATE_PREFIX = '__create__::';
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-autocomplete
       #autocomplete
-      [label]="label().length > 0 ? label() : ''"
-      bordered
-      [size]="'md'"
+      [inputId]="inputId()"
+      [label]="label()"
+      [bordered]="true"
+      [size]="size() ?? 'md'"
       [customClass]="'fabui-modus-wc-autocomplete'"
       [items]="items()"
       [value]="inputValue()"
@@ -55,19 +66,39 @@ const CREATE_PREFIX = '__create__::';
       [debounceMs]="0"
       [showSpinner]="isCreating()"
       [disabled]="isDisabled()"
+      [required]="required()"
+      [feedback]="feedback()"
       (inputFocus)="handleInputFocus()"
       (inputChange)="handleInputChange($event)"
       (itemSelect)="handleItemSelect($event)"
       (clearClick)="handleClear()"
     ></modus-wc-autocomplete>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `
 })
 export class FabuiModusWCAutocomplete implements ControlValueAccessor {
+  // ---- modus-wc-autocomplete input mirrors ----
   readonly label = input<string>('');
   readonly searchFn = input.required<SearchAutocompleteItemsFn>();
   readonly createFn = input<CreateAutocompleteItemFn | null>(null);
   readonly includeClear = input<boolean>(true);
   readonly includeSearch = input<boolean>(true);
+  readonly inputId = input<string | undefined>(undefined);
+  readonly size = input<ModusSize | undefined>(undefined);
+  readonly required = input(false);
+  readonly feedback = input<IInputFeedbackProp | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the autocomplete. Takes precedence over `label` for Angular-controlled styling. */
+  readonly customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the autocomplete. Takes precedence over `feedback` for Angular-controlled styling. */
+  readonly customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   protected readonly inputValue = signal('');
   protected readonly isCreating = signal(false);

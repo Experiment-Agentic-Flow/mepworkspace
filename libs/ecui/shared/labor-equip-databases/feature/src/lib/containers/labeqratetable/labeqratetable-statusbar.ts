@@ -1,7 +1,7 @@
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
-import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
+import { LabEqRateTable, LabEqRateTableMemberRow } from "./lab-eq-rate-table";
 
 
 export class LabEqRateTableStatusBar {
