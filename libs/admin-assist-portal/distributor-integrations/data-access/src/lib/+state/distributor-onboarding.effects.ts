@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DistributorOnboardingService } from '../services/distributor-onboarding.service';
 import { 
   DistributorOnboardingActionTypes, 
+  GenerateIntegrationsReport, 
   GenerateIntegrationsReportFailure, 
   GenerateIntegrationsReportSuccess, 
   LoadIntegrationsFailure, 
@@ -42,8 +43,8 @@ export class DistributorOnboardingEffects {
   generateIntegrationsReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorOnboardingActionTypes.GenerateIntegrationsReport),
-      switchMap((request: GenerateReport) => {
-        return this.distributorOnboardingService.generateIntegrationsReport(request).pipe(
+      switchMap((action: GenerateIntegrationsReport) => {
+        return this.distributorOnboardingService.generateIntegrationsReport(action.request).pipe(
           map((report) => {
             if(report) {
               return new GenerateIntegrationsReportSuccess(report);
