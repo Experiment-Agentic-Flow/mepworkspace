@@ -117,7 +117,7 @@ export class LoginOrchestrationEffects {
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
-      mergeMap(() => [new RequestLoadUserSettings()])
+      map(() => new RequestLoadUserSettings())
     )
   );
 
