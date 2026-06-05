@@ -200,7 +200,7 @@ export class AutomateSearchCategoryComponent {
     for (const schedule of loadedSchedules) {
       if (schedule.listCategories?.includes('Estimating:Designations')) {
         for (const d of schedule.designations) {
-          if (!designationIds.has(d.key)) {
+          if (!designationIds.has(d.key) && d.id !== d.key) {
             designationIds.set(d.key, d.id);
           }
         }
@@ -210,7 +210,7 @@ export class AutomateSearchCategoryComponent {
     const deduplicatedByKey = new Map<string, AiScheduleItem>();
     for (const item of this.selectedScheduleItems) {
       if (!deduplicatedByKey.has(item.key)) {
-        deduplicatedByKey.set(item.key, { ...item, linkedItemId: designationIds.get(item.key) });
+        deduplicatedByKey.set(item.key, { ...item, linkedItemId: designationIds.get(item.key) ?? null });
       }
     }
     const selectedScheduleItems = [...deduplicatedByKey.values()];
