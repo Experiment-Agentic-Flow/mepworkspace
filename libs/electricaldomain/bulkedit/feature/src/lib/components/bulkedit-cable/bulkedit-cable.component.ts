@@ -29,7 +29,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly translocoService = inject(TranslocoService);
-  private readonly batchUpdating$ = toObservable(this.bulkEditFacade.batchUpdatingSignal);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
@@ -72,6 +71,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Signals can't be awaited, so we convert once here.
    */
   private rowOptions$ = toObservable(this.bulkEditFacade.rowOptionsSignal);
+  private readonly batchUpdating$ = toObservable(this.bulkEditFacade.batchUpdatingSignal);
+  private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingSignal);
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -94,14 +95,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
      /* 
         Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
         and repaint the grid to reflect any changes from the batch apply.
-      */
-     toObservable(this.bulkEditFacade.batchApplyingSignal).pipe(
-        pairwise(),
-        filter(([prev, curr]) => prev === true && curr === false),
-        takeUntilDestroyed()
-      ).subscribe(() => {
-        this.bulkEditGrid()?.repaint();
-      });
+      */this.batchApplying$.pipe(pairwise(), filter(([prev, curr]) => prev === true && curr === false), takeUntilDestroyed()).subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   /**
