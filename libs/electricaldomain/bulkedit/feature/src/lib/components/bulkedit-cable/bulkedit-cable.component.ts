@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -38,6 +38,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
+  bulkEditGrid = viewChild(BulkEditGridComponent);
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
 
