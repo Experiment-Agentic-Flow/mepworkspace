@@ -52,7 +52,7 @@ const schedulesReducer = createReducer(
   on(SchedulesActions.getAiDesignationsReturned, (state, action) => {
     return {
       ...state,
-      currentSchedule: { ...action.aiSchedule },
+      currentSchedule: { ...action.aiSchedule, listCategories: action.listCategories },
     };
   }),
   on(SchedulesActions.getAiDesignations, (state, action) => {
