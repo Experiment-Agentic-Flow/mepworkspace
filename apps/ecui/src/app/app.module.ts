@@ -94,6 +94,7 @@ import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/da
 import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
@@ -331,6 +332,7 @@ const env = browserWindow['__environment'] || {};
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
+    SharedUserCompanySettingsDataAccessModule,
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
