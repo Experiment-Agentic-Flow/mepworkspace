@@ -21,7 +21,8 @@ import {
   PaginationOptions,
   CreateWorkPackagePayload,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { WorkPackage, WorkPackageStatus, Material, isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageStatus, Material, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   NavigationOriginService,
@@ -862,7 +863,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   /** Row primary action: open Focus when the WP has model scope. */
   onWorkPackagePrimaryActivate(wp: WorkPackage): void {
-    if (isWorkPackagePendingModelDefinition(wp)) {
+    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
       return;
     }
     this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toastService);

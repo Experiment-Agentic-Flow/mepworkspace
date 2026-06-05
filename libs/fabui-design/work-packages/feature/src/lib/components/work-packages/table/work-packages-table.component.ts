@@ -20,9 +20,10 @@ import {
   WorkPackageStatus,
   ShopStructureService,
   STATUS_CONFIG,
-  isWorkPackagePendingModelDefinition,
+  canOpenWorkPackageFocusView,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcIconComponent,
   ModusWcButtonComponent,
@@ -231,7 +232,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return !isWorkPackagePendingModelDefinition(wp);
+    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
   }
 
   // DX event handlers

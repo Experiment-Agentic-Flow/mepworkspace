@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ModusWcIcon, ModusWcButton, ModusWcTooltip } from '@hcworkspace/fabui-design/ui-components';
 import { isPastDue } from '@hcworkspace/fabui-design/shared/util';
-import { STATUS_CONFIG, isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { STATUS_CONFIG, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
 
 @Component({
@@ -34,7 +35,7 @@ export class ActiveWorkPackagesSectionComponent {
   }
 
   canOpenFocusView(wp: DashboardWorkPackage): boolean {
-    return !isWorkPackagePendingModelDefinition(wp);
+    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
   }
 
   isOverdue(wp: DashboardWorkPackage): boolean {

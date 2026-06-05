@@ -1,9 +1,12 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  findRuntimeModelKeyForWorkPackageId,
+  WpFocusContextService,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { DashboardService, DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
-import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardMetricsComponent } from '../dashboard-metrics/dashboard-metrics.component';
 import { ActiveProjectsSectionComponent } from '../active-projects-section/active-projects-section.component';
@@ -51,7 +54,7 @@ export class HomeDashboardComponent implements OnInit {
   }
 
   onActiveWorkPackageClick(wp: DashboardWorkPackage): void {
-    if (isWorkPackagePendingModelDefinition(wp)) {
+    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
       return;
     }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);

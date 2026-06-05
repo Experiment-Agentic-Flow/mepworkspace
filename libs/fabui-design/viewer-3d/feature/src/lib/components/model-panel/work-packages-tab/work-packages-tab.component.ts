@@ -40,6 +40,7 @@ import {
   exportSeedSnapshot,
   exportStoreSnapshotForModel,
   corsaProjectIdForTrimble,
+  findRuntimeModelKeyForWorkPackageId,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   Workshop,
@@ -1039,6 +1040,11 @@ export class WorkPackagesTabComponent {
     if (toAdd.length > 0) this.assemblyFacade.addLoosePartsToWorkPackage(wp.id, toAdd);
     const toRemove = [...currentIds].filter((id) => !newIds.has(id));
     if (toRemove.length > 0) this.assemblyFacade.removeLoosePartsFromWorkPackage(wp.id, toRemove);
+
+    const assemblyIds = this.wpForm ? [...this.wpForm.selectedAssemblyIds()] : [];
+    if (assemblyIds.length > 0 || data.looseElementIds.length > 0) {
+      void this.persistModelAssignmentToListAndRuntime(wp.id, assemblyIds, data.looseElementIds);
+    }
   }
 
   onCancelForm(): void {
@@ -1474,24 +1480,24 @@ export class WorkPackagesTabComponent {
     const looseElementIds = [...form.selectedElementIds()];
 
     form.onSaveAll();
+    await this.persistModelAssignmentToListAndRuntime(wpId, assemblyIds, looseElementIds);
+    this.editingUnassignedWorkPackageId.set(null);
+  }
+
+  private async persistModelAssignmentToListAndRuntime(
+    wpId: string,
+    assemblyIds: string[],
+    looseElementIds: string[]
+  ): Promise<void> {
+    if (assemblyIds.length === 0 && looseElementIds.length === 0) return;
 
     const tcId = await firstValueFrom(this.projectsFacade.selectedProjectId$.pipe(take(1)));
     const panelId = this.viewerIntegration.getCurrentModelId();
-    if (!tcId || !panelId) return;
 
     const [storeWps, storeAssemblies] = await Promise.all([
       firstValueFrom(this.assemblyFacade.allWorkPackages$.pipe(take(1))),
       firstValueFrom(this.assemblyFacade.allAssemblies$.pipe(take(1))),
     ]);
-    const fabWp = storeWps.find((wp) => wp.id === wpId);
-    if (!fabWp) return;
-
-    this.wpService.syncViewerCreatedFabWorkPackage(fabWp, tcId, panelId);
-
-    const assignedAssemblies = storeAssemblies.filter((assembly) => assembly.workPackageId === wpId);
-    if (assignedAssemblies.length > 0) {
-      appendRuntimeFabricationForModel(panelId, fabWp, assignedAssemblies);
-    }
 
     this.wpService
       .syncWorkPackageFabricationScope(wpId, {
@@ -1500,6 +1506,20 @@ export class WorkPackagesTabComponent {
       })
       .subscribe();
 
-    this.editingUnassignedWorkPackageId.set(null);
+    if (!tcId || !panelId) return;
+
+    const fabWp = storeWps.find((wp) => wp.id === wpId);
+    if (!fabWp) return;
+
+    if (!findRuntimeModelKeyForWorkPackageId(wpId)) {
+      this.wpService.syncViewerCreatedFabWorkPackage(fabWp, tcId, panelId);
+    }
+
+    const assignedAssemblies = storeAssemblies.filter((assembly) => assembly.workPackageId === wpId);
+    if (assignedAssemblies.length > 0) {
+      appendRuntimeFabricationForModel(panelId, fabWp, assignedAssemblies);
+    } else if (assemblyIds.length > 0) {
+      appendRuntimeFabricationForModel(panelId, fabWp, []);
+    }
   }
 }

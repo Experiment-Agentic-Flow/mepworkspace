@@ -15,7 +15,8 @@ import {
   Project,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, isWorkPackagePendingModelDefinition } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 
 interface MetricTile {
   label: string;
@@ -209,7 +210,7 @@ export class ProjectDashboardComponent {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return !isWorkPackagePendingModelDefinition(wp);
+    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
   }
 
   onFetchNewModels(): void {
