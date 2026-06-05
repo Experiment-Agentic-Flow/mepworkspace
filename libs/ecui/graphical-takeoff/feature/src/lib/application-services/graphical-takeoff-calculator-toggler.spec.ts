@@ -29,7 +29,7 @@ describe('GraphicalTakeoffCalculatorToggler', () => {
   describe('openTakeoffCalculatorPanel', () => {
     it('should set panel state to open', () => {
       service.openTakeoffCalculatorPanel();
-      expect(service.isTakeoffCalculatorPanelOpen()).toBeTrue();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBe(true);
     });
   });
 
