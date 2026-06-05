@@ -1,5 +1,5 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { computed, inject, NgModule, signal } from '@angular/core';
+import { inject, NgModule, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BrowserModule } from '@angular/platform-browser';
 import {
@@ -91,8 +91,7 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
-import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -314,8 +313,7 @@ const env = browserWindow['__environment'] || {};
     SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule,
-    SharedEstimatesIndustriesDataAccessModule,
-    SharedUserCompanySettingsDataAccessModule,
+    SharedUserProfileDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),

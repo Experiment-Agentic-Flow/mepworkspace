@@ -1,11 +1,11 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, Renderer2 } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { of, BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { provideHttpClient } from '@angular/common/http';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NavigationEnd, Router, RouterModule, Routes } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -21,9 +21,38 @@ import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-ac
 import { ROUTE_PATHS } from './app.constants';
 import { environment } from '../environments/environment';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
-import { CommunicationStatusChangedPayload, ConnectionStatus, MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import {
+  CommunicationStatusChangedPayload,
+  ConnectionStatus,
+  FormatParse,
+  MultiWindowMessage,
+  MultiWindowManager,
+  TranslationUtils,
+} from '@hcworkspace/ecui/utils-common';
+import * as wijmoInput from '@mescius/wijmo.input';
 
-const spinnerStateSubject = new BehaviorSubject<boolean>(false);
+let spinnerStateSubject: BehaviorSubject<boolean>;
+let customerLoadedSubject: BehaviorSubject<boolean>;
+let sessionTokenSubject: BehaviorSubject<SessionToken | null>;
+let isLogRocketEnabledSubject: BehaviorSubject<boolean>;
+let sessionAcquiredSubject: BehaviorSubject<boolean>;
+let mepAuthenticateFacadeStub: {
+  sessionToken$: BehaviorSubject<SessionToken | null>;
+  isLogRocketEnabled$: BehaviorSubject<boolean>;
+  readonly sessionAcquired$: BehaviorSubject<boolean>;
+  logout: () => void;
+};
+let multiWindowManagerStub: {
+  multiWindowMessage$: Subject<MultiWindowMessage>;
+  multiWindowRelationStatusChanged$: Subject<CommunicationStatusChangedPayload>;
+  scheduleRegisterAsChild: jest.Mock;
+  sendMessageToChild: jest.Mock;
+  sendMessageToParent: jest.Mock;
+  isAnyChildRegistered: jest.Mock;
+  promoteToParent: jest.Mock;
+  registerAsListener: jest.Mock;
+  unregister: jest.Mock;
+};
 
 const companySetupFacadeStub = <any>{
   get selectShowSpinner$() {
@@ -33,7 +62,7 @@ const companySetupFacadeStub = <any>{
 
 const customerFacadeStub = {
   get loaded$() {
-    return of();
+    return customerLoadedSubject.asObservable();
   },
   get error$() {
     return of();
@@ -52,49 +81,70 @@ const aptrinsicServiceStub = {
   initializeGainsight() {},
 };
 
-const multiWindowManagerStub = {
-  multiWindowMessage$: new Subject<MultiWindowMessage>(),
-  multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
-  scheduleRegisterAsChild: jest.fn(),
-  sendMessageToChild: jest.fn(),
-  sendMessageToParent: jest.fn(),
-  isAnyChildRegistered: jest.fn(),
-  promoteToParent: jest.fn().mockReturnValue(true),
-  registerAsListener: jest.fn().mockReturnValue(true),
-  unregister: jest.fn(),
-};
+@Component({
+  selector: 'mep-layout',
+  template: '',
+  standalone: false,
+})
+class MockLayoutComponent {}
 
 describe('AppComponent', () => {
   let routes: Routes;
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
 
+  const createStorageEvent = (key: string): StorageEvent => ({ key } as StorageEvent);
+  const getRenderer = (subject: AppComponent): Renderer2 => (subject as unknown as { renderer: Renderer2 }).renderer;
+  const getTranslocoState = (service: TranslocoService) => service as unknown as {
+    getAvailableLangs: () => Array<string | { id: string; label?: string }>;
+    translations: Map<string, object>;
+  };
+
   beforeEach(async () => {
-    let store = {};
+    jest.resetAllMocks();
+    let localStorageState: Record<string, string> = {};
+
+    spinnerStateSubject = new BehaviorSubject<boolean>(false);
+    customerLoadedSubject = new BehaviorSubject<boolean>(true);
+    sessionTokenSubject = new BehaviorSubject<SessionToken | null>(null);
+    isLogRocketEnabledSubject = new BehaviorSubject<boolean>(false);
+    sessionAcquiredSubject = new BehaviorSubject<boolean>(true);
+
+    multiWindowManagerStub = {
+      multiWindowMessage$: new Subject<MultiWindowMessage>(),
+      multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
+      scheduleRegisterAsChild: jest.fn(),
+      sendMessageToChild: jest.fn(),
+      sendMessageToParent: jest.fn(),
+      isAnyChildRegistered: jest.fn(),
+      promoteToParent: jest.fn().mockReturnValue(true),
+      registerAsListener: jest.fn().mockReturnValue(true),
+      unregister: jest.fn(),
+    };
+
+    mepAuthenticateFacadeStub = {
+      sessionToken$: sessionTokenSubject,
+      isLogRocketEnabled$: isLogRocketEnabledSubject,
+      get sessionAcquired$() {
+        return sessionAcquiredSubject;
+      },
+      logout() {},
+    };
 
     const mockLocalStorage = {
-      getItem: (key: string): string => {
-        return key in store ? store[key] : null;
+      getItem: (key: string): string | null => {
+        return key in localStorageState ? localStorageState[key] : null;
       },
       setItem: (key: string, value: string) => {
-        store[key] = `${value}`;
+        localStorageState[key] = `${value}`;
       },
-      removeItem: (key: string) => delete store[key],
+      removeItem: (key: string) => delete localStorageState[key],
       clear: () => {
-        store = {};
+        localStorageState = {};
       }
     } as unknown as Storage; // Avoid mocking unused methods
 
     jest.spyOn(window, 'localStorage', 'get').mockReturnValue(mockLocalStorage);
-
-    const mepAuthenticateFacadeStub = {
-      sessionToken$: of({}),
-      isLogRocketEnabled$: of(false),
-      get sessionAcquired$() {
-        return of(true);
-      },
-      logout() {},
-    };
 
     routes = [
       { path: 'libraries', component: AppComponent },
@@ -124,6 +174,7 @@ describe('AppComponent', () => {
       ],
       declarations: [
         AppComponent,
+        MockLayoutComponent,
       ],
       providers: [
         Store,
@@ -147,7 +198,7 @@ describe('AppComponent', () => {
         provideZoneChangeDetection()
       ],
     }).compileComponents();
-    store = TestBed.inject(Store);
+    TestBed.inject(Store);
   });
 
   beforeEach(() => {
@@ -217,7 +268,8 @@ describe('AppComponent', () => {
 
     it('should disable gainsight tracking when logging is disabled', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+      mepAuthenticateFacade.isLogRocketEnabled$ = isLogRocketEnabledSubject;
+      isLogRocketEnabledSubject.next(false);
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
       const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
@@ -230,11 +282,14 @@ describe('AppComponent', () => {
 
     it('should enable gainsight tracking when logging is enabled', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      mepAuthenticateFacade.isLogRocketEnabled$ = isLogRocketEnabledSubject;
+      mepAuthenticateFacade.sessionToken$ = sessionTokenSubject;
+      isLogRocketEnabledSubject.next(true);
+      sessionTokenSubject.next(<SessionToken>{
         name: 'Test-Name',
         email: 'Test-Email',
         accessToken: 'Test-Token',
+        uuid: 'user-123',
       });
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
@@ -246,6 +301,85 @@ describe('AppComponent', () => {
       subject.ngOnInit();
 
       expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey);
+      expect(localStorage.getItem('userName')).toBe('Test-Name');
+      expect(localStorage.getItem('userEmail')).toBe('Test-Email');
+      expect(localStorage.getItem('userId')).toBe('user-123');
+    });
+
+    it('should dispatch storage sync actions for non-multi-window storage events', () => {
+      const subject = TestBed.createComponent(AppComponent).componentInstance;
+      const dispatchSpy = jest.spyOn(TestBed.inject(Store), 'dispatch');
+      const rendererListenSpy = jest.spyOn(getRenderer(subject), 'listen').mockImplementation((_, __, callback) => {
+        callback(createStorageEvent('selectedEstimate'));
+        return () => {};
+      });
+
+      subject.ngOnInit();
+
+      expect(rendererListenSpy).toHaveBeenCalledWith('window', 'storage', expect.any(Function));
+      expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: '@ngrx/store/storage', payload: 'selectedEstimate' }));
+    });
+
+    it('should ignore multi-window storage events when syncing ngrx store', () => {
+      const subject = TestBed.createComponent(AppComponent).componentInstance;
+      const dispatchSpy = jest.spyOn(TestBed.inject(Store), 'dispatch');
+      jest.spyOn(getRenderer(subject), 'listen').mockImplementation((_, __, callback) => {
+        callback(createStorageEvent('ngxmw_window_state'));
+        return () => {};
+      });
+
+      subject.ngOnInit();
+
+      expect(dispatchSpy).not.toHaveBeenCalledWith(expect.objectContaining({ type: '[Storage] Event' }));
+    });
+
+    it('should update the document language when langChanges emits after translations load', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const langChangesSubject = new Subject<string>();
+      const subject = TestBed.createComponent(AppComponent).componentInstance;
+      const languageChangedSpy = jest.spyOn(subject, 'languageChanged').mockImplementation(() => {});
+
+      Object.defineProperty(translocoService, 'langChanges$', {
+        configurable: true,
+        value: langChangesSubject.asObservable(),
+      });
+
+      subject.isTranslationLoaded = true;
+      subject.ngOnInit();
+      langChangesSubject.next('fr');
+
+      expect(localStorage.getItem('languageId')).toBe('fr');
+      expect(languageChangedSpy).toHaveBeenCalled();
+    });
+
+    it('should react to translation load success events', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const eventsSubject = new Subject<TranslocoEvents>();
+      const subject = TestBed.createComponent(AppComponent).componentInstance;
+      const languageChangedSpy = jest.spyOn(subject, 'languageChanged').mockImplementation(() => {});
+      const dumpDifferencesSpy = jest.spyOn(subject, 'dumpTranslocoDifferences').mockImplementation(() => {});
+      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Translated alert');
+
+      Object.defineProperty(translocoService, 'events$', {
+        configurable: true,
+        value: eventsSubject.asObservable(),
+      });
+
+      subject.disableApplication = true;
+      subject.ngOnInit();
+
+      const event = {
+        type: 'translationLoadSuccess',
+        payload: { scope: null, langName: 'fr' },
+      } as TranslocoEvents;
+
+      eventsSubject.next(event);
+
+      expect(subject.isTranslationLoaded).toBe(true);
+      expect(alertSpy).toHaveBeenCalledWith('Translated alert');
+      expect(languageChangedSpy).toHaveBeenCalled();
+      expect(dumpDifferencesSpy).toHaveBeenCalledWith(event);
     });
   });
 
@@ -300,6 +434,23 @@ describe('AppComponent', () => {
 
       // Verify the application is disabled
       expect(component.disableApplication).toBeTruthy();
+    });
+
+    it('should show an alert when the parent window disconnects after translations load', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('Translated alert');
+      const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+
+      component.isTranslationLoaded = true;
+
+      multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+        estimateId: '123',
+        connectionStatus: ConnectionStatus.Disconnected,
+        selfWasChild: true,
+      });
+
+      expect(translateSpy).toHaveBeenCalledWith('app.alertMessage');
+      expect(alertSpy).toHaveBeenCalledWith('Translated alert');
     });
 
     it('should update estimates store and title bar item when estimate info name changes', () => {
@@ -369,6 +520,44 @@ describe('AppComponent', () => {
       });
       expect(updatedValue).toBe(true);
     });
+
+    it('should set startupLoading$ to false when startup dependencies are ready', () => {
+      // Arrange
+      spinnerStateSubject.next(false);
+      customerLoadedSubject.next(true);
+      sessionAcquiredSubject.next(true);
+
+      // Act
+      const localFixture = TestBed.createComponent(AppComponent);
+      const subject = localFixture.componentInstance;
+      localFixture.detectChanges();
+
+      // Assert
+      let actualValue: boolean | undefined;
+      subject.startupLoading$.pipe(take(1)).subscribe((value) => {
+        actualValue = value;
+      });
+      expect(actualValue).toBe(false);
+    });
+
+    it('should set startupLoading$ to true when customer data is not loaded', () => {
+      // Arrange
+      spinnerStateSubject.next(false);
+      customerLoadedSubject.next(false);
+      sessionAcquiredSubject.next(true);
+
+      // Act
+      const localFixture = TestBed.createComponent(AppComponent);
+      const subject = localFixture.componentInstance;
+      localFixture.detectChanges();
+
+      // Assert
+      let actualValue: boolean | undefined;
+      subject.startupLoading$.pipe(take(1)).subscribe((value) => {
+        actualValue = value;
+      });
+      expect(actualValue).toBe(true);
+    });
   });
 
   describe('isCustomersPage', () => {
@@ -414,6 +603,107 @@ describe('AppComponent', () => {
       // Assert
       expect(eventsPipe).toHaveBeenCalled();
       expect(component.isCustomersPage).toBe(false);
+    });
+  });
+
+  describe('helper methods', () => {
+    it('should update Wijmo input date template during setup', () => {
+      expect(wijmoInput.InputDate.controlTemplate).toContain('wj-glyph-calendar');
+    });
+
+    it('should update translation formatting and document title when language changes', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translationLoadedSpy = jest.spyOn(FormatParse, 'translationLoaded').mockImplementation(() => {});
+      jest.spyOn(translocoService, 'translate').mockReturnValue('ECUI');
+
+      component.languageChanged();
+
+      expect(translationLoadedSpy).toHaveBeenCalledWith(translocoService);
+      expect(document.title).toBe('ECUI');
+    });
+
+    it('should compare translation maps when the loaded language differs from the base language', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoState = getTranslocoState(translocoService);
+      const compareLanguagesSpy = jest.spyOn(TranslationUtils, 'compareLanguages').mockImplementation(() => {});
+      jest.spyOn(translocoState, 'getAvailableLangs').mockReturnValue(['en', 'fr']);
+      translocoState.translations = new Map<string, object>([
+        ['en', { appName: 'App' }],
+        ['fr', { appName: 'Application' }],
+      ]);
+
+      component.dumpTranslocoDifferences({
+        type: 'translationLoadSuccess',
+        payload: { scope: null, langName: 'fr' },
+      } as TranslocoEvents);
+
+      expect(compareLanguagesSpy).toHaveBeenCalledWith(
+        { key: 'en', value: { appName: 'App' } },
+        { key: 'fr', value: { appName: 'Application' } }
+      );
+    });
+
+    it('should support base language descriptors with object ids in transloco differences', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoState = getTranslocoState(translocoService);
+      const compareLanguagesSpy = jest.spyOn(TranslationUtils, 'compareLanguages').mockImplementation(() => {});
+      jest.spyOn(translocoState, 'getAvailableLangs').mockReturnValue([{ id: 'en', label: 'English' }]);
+      translocoState.translations = new Map<string, object>([
+        ['en', { appName: 'App' }],
+        ['fr', { appName: 'Application' }],
+      ]);
+
+      component.dumpTranslocoDifferences({
+        type: 'translationLoadSuccess',
+        payload: { scope: null, langName: 'fr' },
+      } as TranslocoEvents);
+
+      expect(compareLanguagesSpy).toHaveBeenCalledWith(
+        { key: 'en', value: { appName: 'App' } },
+        { key: 'fr', value: { appName: 'Application' } }
+      );
+    });
+
+    it('should swallow translation comparison errors for qa-only diffs', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoState = getTranslocoState(translocoService);
+      jest.spyOn(translocoState, 'getAvailableLangs').mockReturnValue(['en']);
+      translocoState.translations = new Map<string, object>([
+        ['en', { appName: 'App' }],
+        ['fr', { appName: 'Application' }],
+      ]);
+      jest.spyOn(TranslationUtils, 'compareLanguages').mockImplementation(() => {
+        throw new Error('qa diff failure');
+      });
+
+      expect(() => {
+        component.dumpTranslocoDifferences({
+          type: 'translationLoadSuccess',
+          payload: { scope: null, langName: 'fr' },
+        } as TranslocoEvents);
+      }).not.toThrow();
+    });
+
+    it('should skip translation diff comparisons when no root payload is available', () => {
+      const compareLanguagesSpy = jest.spyOn(TranslationUtils, 'compareLanguages').mockImplementation(() => {});
+
+      component.dumpTranslocoDifferences({
+        type: 'translationLoadSuccess',
+        payload: undefined,
+      } as unknown as TranslocoEvents);
+
+      expect(compareLanguagesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should complete teardown subscriptions on destroy', () => {
+      const unsubscribeNextSpy = jest.spyOn((component as never)['unsubscribe'], 'next');
+      const unsubscribeCompleteSpy = jest.spyOn((component as never)['unsubscribe'], 'complete');
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toBe(false);
+      expect(unsubscribeNextSpy).toHaveBeenCalled();
+      expect(unsubscribeCompleteSpy).toHaveBeenCalled();
     });
   });
 });
