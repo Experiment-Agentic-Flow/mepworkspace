@@ -14,14 +14,13 @@
  */
 import { AppConfigurationClient } from "@azure/app-configuration";
 
-const BASE_KEY = "E2E:TestUserUserName";
+const BASE_KEY = "SupplyChain:UserAccounts:AutomationTestUserInternal:Username";
 
 const KEY_PATTERNS = [
   BASE_KEY,
-  `EstimationMEP:${BASE_KEY}`,
+  `SupplyChain:${BASE_KEY}`,
   `MepAuthentication:${BASE_KEY}`,
   `MepAuthorization:${BASE_KEY}`,
-  `Estimating:EstimationMEP:${BASE_KEY}`,
 ];
 
 const LABELS_TO_TRY: Array<string | undefined> = ["dev", "localhost", undefined];
@@ -72,10 +71,10 @@ async function main(): Promise<void> {
     }
   }
 
-  console.log("\n=== Prefix search: EstimationMEP* (label=dev) ===\n");
+  console.log("\n=== Prefix search: SupplyChain* (label=dev) ===\n");
   try {
     let count = 0;
-    for await (const s of client.listConfigurationSettings({ keyFilter: "EstimationMEP*", labelFilter: "dev" })) {
+    for await (const s of client.listConfigurationSettings({ keyFilter: "SupplyChain*", labelFilter: "dev" })) {
       console.log(`  ${JSON.stringify(s.key)} = ${safeValue(s.key ?? "", s.value)}`);
       count++;
     }
@@ -84,16 +83,16 @@ async function main(): Promise<void> {
     console.log(`  Error: ${(err as Error).message}`);
   }
 
-  console.log("\n=== Prefix search: E2E* (all labels, looking for TestUser) ===\n");
+  console.log("\n=== Prefix search: SupplyChain:UserAccounts* (all labels, looking for TestUser) ===\n");
   try {
     let count = 0;
-    for await (const s of client.listConfigurationSettings({ keyFilter: "E2E*" })) {
-      if (s.key?.includes("TestUser")) {
+    for await (const s of client.listConfigurationSettings({ keyFilter: "SupplyChain:UserAccounts*" })) {
+      if (s.key?.includes("TestUser") || s.key?.includes("Automation")) {
         console.log(`  ${JSON.stringify(s.key)} [${s.label ?? "no-label"}] = ${safeValue(s.key, s.value)}`);
         count++;
       }
     }
-    if (count === 0) console.log("  (none found in E2E* prefix)");
+    if (count === 0) console.log("  (none found in SupplyChain:UserAccounts* prefix)");
   } catch (err: unknown) {
     console.log(`  Error: ${(err as Error).message}`);
   }
