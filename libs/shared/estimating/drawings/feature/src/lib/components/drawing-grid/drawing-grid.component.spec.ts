@@ -12,7 +12,6 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
@@ -77,7 +76,6 @@ describe('DrawingGridComponent', () => {
   let scalesService: ScalesService;
   let projectsApi: ProjectsApi;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let toastService: ToastService;
 
@@ -171,10 +169,6 @@ describe('DrawingGridComponent', () => {
       scales$: of([]),
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-
     projectsApi = MockService(ProjectsApi, {
       selectedProject$: EMPTY,
     });
@@ -226,7 +220,6 @@ describe('DrawingGridComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
@@ -614,59 +607,6 @@ describe('DrawingGridComponent', () => {
       expect(component.cancellingInProgress).toBeFalse();
     });
 
-    it('should use the feature flag for useServiceEndpoint when feature flag is enabled', () => {
-      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-      createComponent();
-      component.drawingVersioningResults = <any>{
-        failures: [
-          {
-            originalDrawingId: 'orig_123',
-            originalDrawingName: 'orig_name',
-            revisedDrawingId: 'rev_123',
-            estimateId: 'est_123',
-          },
-        ],
-      };
-
-      component.onRetryFailedVersions();
-
-      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
-        expect.objectContaining({
-          useServiceEndpoint: true,
-        }),
-      ]);
-    });
-
-    it('should use the feature flag for useServiceEndpoint when feature flag is disabled', () => {
-      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      createComponent();
-      component.drawingVersioningResults = <any>{
-        failures: [
-          {
-            originalDrawingId: 'orig_123',
-            originalDrawingName: 'orig_name',
-            revisedDrawingId: 'rev_123',
-            estimateId: 'est_123',
-          },
-        ],
-      };
-
-      component.onRetryFailedVersions();
-
-      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
-        expect.objectContaining({
-          useServiceEndpoint: false,
-        }),
-      ]);
-    });
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
