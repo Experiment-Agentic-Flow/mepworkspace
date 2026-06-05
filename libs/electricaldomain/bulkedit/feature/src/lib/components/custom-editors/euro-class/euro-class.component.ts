@@ -89,7 +89,6 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     let displayValue = getEuroClassificationDisplayValue(this.ec, this.opts);
     this.ec = getNormalizedEuroClassification(this.ec, this.opts);
     this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
-    this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
     this.value = displayValue; // Update the component's value property for immediate display
     const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
 
@@ -109,6 +108,8 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
 
     this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
+
+    this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
   onCancel(): void {
@@ -122,7 +123,6 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     euroClass: CableEuroClassification,
     options: CableEuroClassificationOptions | undefined
   ): void {
-    console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;
 
