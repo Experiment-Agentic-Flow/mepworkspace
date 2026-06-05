@@ -6,7 +6,6 @@ import {
   BulkEditApplyService,
   BulkEditColumnOptions,
   BulkEditDeviceQpProviderService,
-  BulkEditExtraInfoProviderService,
   BulkEditFacade,
   BulkEditFilterProviderService,
   BulkEditGridOptions,
@@ -18,7 +17,7 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
-  DefaultRegulation, 
+  DefaultRegulation,
   DeviceCombinationOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
@@ -56,7 +55,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'earthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
-  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   private regulation: Regulation = DefaultRegulation;
 
