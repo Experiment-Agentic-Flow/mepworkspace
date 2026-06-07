@@ -54,7 +54,11 @@ describe(EditAssembliesContainerComponent.name, () => {
     get updatedAssembly$() {
       return of(undefined);
     },
-
+    
+    get updatedAssemblyError$() {
+      return of(undefined);
+    },
+    
     get createdAssembly$() {
       return of({});
     },
@@ -834,6 +838,8 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyMember.unit).toBe('sqft');
 
       component.assemblyVariable = new Variable();
+      component.assemblyVariables = [component.assemblyVariable];
+      component.assembly.variables = [component.assemblyVariable];
       component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
 
       component.units = [new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1))]
@@ -995,6 +1001,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assembly.wbsItemsByCode = {};
 
       component.assemblyMember = new AssemblyMember();
+      component.assemblyMembers = [component.assemblyMember];
 
       component.onSetMemberItem(assemblyMemberData);
       expect(component.assemblyMember.description).toBe('desc');
@@ -1023,7 +1030,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
 	    component.assemblyVariables = [variable];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchUpdateVariable(variable.id); 
       const items = [{ op: 'replace', path: '/variables/0', value: variable }];
@@ -1033,7 +1040,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('patchAddVariable', () => {
-    it('should patch update variable', () => {
+    it('should patch add variable', () => {
 	    let variable = new Variable();
 	    variable.id = '1';
       variable.name = "variable1";
@@ -1044,7 +1051,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.assemblyVariables = [variable];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchAddVariable(variableAdd); 
       const items = [{ op: 'add', path: '/variables/-', value: variableAdd }];
@@ -1054,7 +1061,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('patchDeleteVariable', () => {
-    it('should patch update variable', () => {
+    it('should patch delete variable', () => {
 	    let variable = new Variable();
 	    variable.id = '1';
       variable.name = "variable1";
@@ -1065,7 +1072,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.assemblyVariables = [variableDelete, variable];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchDeleteVariable(0); 
       const items = [{ op: 'remove', path: '/variables/0' }];
@@ -1075,7 +1082,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('patchReorderVariable', () => {
-    it('should patch update variable', () => {
+    it('should patch reorder variable', () => {
 	    let variable = new Variable();
 	    variable.id = '1';
       variable.order = 2;
@@ -1089,7 +1096,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       // these are already in the new order
       component.assemblyVariables = [variable, variableMove];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchReorderVariable(0, 1); 
       const items = [
@@ -1104,14 +1111,14 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   
   describe('patchUpdateMember', () => {
-    it('should patch update variable', () => {
+    it('should patch update member', () => {
 	    let member = new AssemblyMember();
 	    member.id = '1';
       member.description = "member1";
 
 	    component.assemblyMembers = [member];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchUpdateMember(member.id); 
       const items = [{ op: 'replace', path: '/members/0', value: member }];
@@ -1121,7 +1128,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('patchAddMember', () => {
-    it('should patch update variable', () => {
+    it('should patch add member', () => {
 	    let member = new AssemblyMember();
 	    member.id = '1';
       member.description = "member1";
@@ -1132,7 +1139,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.assemblyMembers = [member];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchAddMember(memberAdd); 
       const items = [{ op: 'add', path: '/members/-', value: memberAdd }];
@@ -1142,7 +1149,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('patchDeleteMember', () => {
-    it('should patch update member', () => {
+    it('should patch delete member', () => {
 	    let member = new AssemblyMember();
 	    member.id = '1';
       member.description = "member1";
@@ -1153,7 +1160,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.assemblyMembers = [memberDelete, member];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchDeleteMember(0); 
       const items = [{ op: 'remove', path: '/members/0' }];
@@ -1177,7 +1184,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       // these are already in the new order
       component.assemblyMembers = [member, memberMove];
 
-      const spy = jest.spyOn(assembliesFacadeStub, 'updateAssembly');
+      const spy = jest.spyOn(component, 'patchUpdateToAssembly');
 
       component.patchReorderMember(0, 1); 
       const items = [

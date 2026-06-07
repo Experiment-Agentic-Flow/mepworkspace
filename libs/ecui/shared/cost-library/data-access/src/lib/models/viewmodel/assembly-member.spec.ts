@@ -75,6 +75,8 @@ describe('AssemblyMember', () => {
 	    member.code = 'code1';
 	    member.description = 'description1';
 	    member.lookupVariables = ['v1', 'v2'];
+      member.formulaMetaData = new FormulaMetaData();
+      member.formulaDefinition = "v1 + v2";
 	    member.items = [new AssemblyMemberItem()];
 	    member.items[0].id = '1';
 	    member.items[0].itemId = 'id1';
@@ -88,6 +90,8 @@ describe('AssemblyMember', () => {
 	    expect(cloned.id).toBe(member.id);
 	    expect(cloned.description).toBe(member.description);
 	    expect(cloned.code).toBe(member.code);
+      expect(cloned.formulaMetaData).toEqual(expect.objectContaining(member.formulaMetaData));
+      expect(cloned.formulaDefinition).toBe(member.formulaDefinition);
 	    expect(cloned.lookupVariables?.length).toBe(member.lookupVariables?.length);
 	    expect(cloned.lookupVariables[0]).toBe(member.lookupVariables[0]);
 	    expect(cloned.lookupVariables[1]).toBe(member.lookupVariables[1]);
@@ -99,6 +103,23 @@ describe('AssemblyMember', () => {
 	    expect(cloned.items[0].costLibraryItemDescription).toBe(member.items[0].costLibraryItemDescription);
 	    expect(cloned.items[0].costLibraryItemUnit).toBe(member.items[0].costLibraryItemUnit);
 	  });  
+
+	  it('should clone sparse - do not create data that is not there', () => {
+	    let member = new AssemblyMember();
+	    
+	    member.id = 'id1';
+	    member.code = 'code1';
+	
+	    let cloned = member.clone();
+	    
+	    expect(cloned.id).toBe(member.id);
+	    expect(cloned.description).toBeUndefined();
+      expect(cloned.formulaDefinition).toBeUndefined();
+      expect(cloned.formulaMetaData).toBeUndefined();
+	    expect(cloned.code).toBe(member.code);
+	    expect(cloned.lookupVariables).toBeUndefined();
+	    expect(cloned.items).toBeUndefined();
+	  });     
    });  
 
   describe('loadFromDto', () => {

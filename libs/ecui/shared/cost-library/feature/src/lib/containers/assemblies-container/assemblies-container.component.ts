@@ -106,7 +106,6 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   idRemoving: string;
   deleteAssemblyhasDetails: boolean;
   unsubscribe = new Subject<void>();
-  assembly: AssemblyDto;
   private translationLanguageChanged: TranslationLanguageChanged;
 
   @Output() browseByWbsHierarchyChanged = new EventEmitter<string>();
@@ -140,7 +139,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.assembliesFacade.loadAssembliesByLibraryId(this.costLibraryId);
     this.assembliesFacade.assembliesByLibraryId$.subscribe(allAssemblies => {
       if (allAssemblies) {
-        this.init(allAssemblies);
+        this.initFromAssemblies(allAssemblies);
         setTimeout(() => {
           this.isLoading = false;
           this.initializeEmptyState();
@@ -171,10 +170,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.deletedAssemblyId$.pipe(takeUntil(this.unsubscribe)).subscribe(deletedAssemblyId => {
       if (deletedAssemblyId) {
-        const assembly = this.assemblies.find(assembly => assembly.id === this.idRemoving);
-        if (assembly) {
-          this.assemblies.remove(assembly);
-        }
+        this.initFromAssemblies(this.assemblies.filter((a) => a.id != deletedAssemblyId));
 
         this.showSnackbar(
           this.translation.translate('costLibrary.assembliesContainer.deleteSuccess'),
@@ -196,8 +192,16 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.unsubscribe)).subscribe(createdAssembly => {
       if (createdAssembly) {
-        this.assembly = createdAssembly;
-        this.assemblies.push(this.assembly);
+        const assemblies = [...this.assemblies]; // work on a copy
+        const updated = assemblies.find((a) => a.id == createdAssembly.id);
+        if (updated) {
+          assemblies.replace(updated, createdAssembly);
+        } else {
+          assemblies.push(createdAssembly);
+        }
+        
+        this.initFromAssemblies(assemblies);
+
         this.showSnackbar(
           this.translation.translate('costLibrary.assembliesContainer.duplicateSuccess'),
           SnackbarEntryActionType.None,
@@ -235,7 +239,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
   }
 
-  init(assembliesData: AssemblyDto[]) {
+  initFromAssemblies(assembliesData: AssemblyDto[]) {
     this.assemblies = assembliesData;
     this.buildAssemblyRows(this.assemblies);
 
@@ -292,8 +296,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     if (assembly.variables) {
       newAssembly.variables = assembly.variables.map((v) => {
-        const newAssemblyVariable = new Variable();
-        Object.assign(newAssemblyVariable, v);
+        const newAssemblyVariable = Variable.clone(v);
         newAssemblyVariable.id = Guid.create().toString();
         return newAssemblyVariable;
       });
@@ -301,7 +304,6 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     return newAssembly;
   }
-
 
   moreClicked(key: string, assemblyId: string) {
     if (key === MoreKeys.Delete) {
@@ -319,8 +321,6 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
       const duplicateAssembly = this.cloneAssembly(assembly);
       duplicateAssembly.description = FieldUtils.getCopyOfName(duplicateAssembly.description, this.assemblies.map(e => e.description),
         AssemblyDto.constraints.description.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
-      this.assembly = new AssemblyDto();
-      this.assembly = duplicateAssembly;
 
       this.assembliesFacade.addAssembly(duplicateAssembly);
     }
