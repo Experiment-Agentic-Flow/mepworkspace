@@ -77,13 +77,13 @@ export class FabuiPanelToolbarLayoutComponent {
 
   // --- Inputs ---
   readonly tools = input<readonly ToolbarToolId[]>([]);
-  readonly activeTool = input<ToolbarToolId | null | undefined>(undefined);
+  readonly activeTool = input<ToolbarToolId | null>(null);
 
   /** Two-way bindable panel open state. Bind with `[(isPanelOpen)]="mySignal"`. */
   readonly isPanelOpen = model<boolean>(false);
 
   // --- Outputs ---
-  readonly toolSelected = output<{ id: ToolbarToolId }>();
+  readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
   // --- Breakpoint signals ---
   private readonly isSmallHorizontal = toSignal(
@@ -145,7 +145,7 @@ export class FabuiPanelToolbarLayoutComponent {
     return '50%'; // lg, xl
   });
 
-  onToolSelected(event: { id: ToolbarToolId }): void {
+  onToolSelected(event: { id: ToolbarToolId } | null): void {
     this.toolSelected.emit(event);
   }
 }

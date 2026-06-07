@@ -70,9 +70,9 @@ export class FabuiToolbarComponent {
   readonly buttonColor = input<ToolbarButtonColor>('default');
   readonly buttonHasBackground = input<boolean>(false);
   readonly showActiveState = input<boolean>(false);
-  readonly activeTool = input<ToolbarToolId | null | undefined>(undefined);
+  readonly activeTool = input<ToolbarToolId | null>(null);
 
-  readonly toolSelected = output<{ id: ToolbarToolId }>();
+  readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
   readonly activeToolIdInternal = signal<ToolbarToolId | null>(null);
   readonly activeToolId = computed(() => {
@@ -108,7 +108,12 @@ export class FabuiToolbarComponent {
   });
 
   onToolClick(id: ToolbarToolId): void {
-    this.activeToolIdInternal.set(id);
-    this.toolSelected.emit({ id });
+    if (this.activeToolId() === id) {
+      this.activeToolIdInternal.set(null);
+      this.toolSelected.emit(null);
+    } else {
+      this.activeToolIdInternal.set(id);
+      this.toolSelected.emit({ id });
+    }
   }
 }
