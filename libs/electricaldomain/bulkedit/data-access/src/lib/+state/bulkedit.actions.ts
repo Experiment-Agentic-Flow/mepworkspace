@@ -1,8 +1,8 @@
-import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, DisplayableViewLoad, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationResponse, BulkEditExtraInfo, CustomColumn, ViewLoadPatch, BatchUpdateLoadsResponse } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { createAction, props } from '@ngrx/store';
+import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleProtectiveDevices, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -104,6 +104,12 @@ export const getRowLoadOptionsWithCurrentStateSuccess = createAction(
 export const getRowLoadOptionsWithCurrentStateFailure = createAction(
   '[BulkEdit] Get Row Load Options With Current State Failure',
   props<{ loadId: string; error: any }>()
+);
+
+// Update a single load row in the bulk loads list after cell edit
+export const updateBulkLoadRow = createAction(
+  '[BulkEdit] Update Bulk Load Row',
+  props<{ loadId: string; changes: Partial<DisplayableViewLoad> }>()
 );
 
 // Batch update actions for loads
