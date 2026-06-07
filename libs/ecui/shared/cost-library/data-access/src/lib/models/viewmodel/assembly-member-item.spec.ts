@@ -73,9 +73,8 @@ describe('AssemblyMemberItem', () => {
 
   describe('title', () => {
     it('should return a title', () => {
-      const item = new AssemblyMemberItem();
-      item.costLibraryItemCode = "code";
-      item.costLibraryItemDescription = "desc";
+      subject.costLibraryItemCode = "code";
+      subject.costLibraryItemDescription = "desc";
       expect(subject.title).toBe("code desc");
     });
   });
