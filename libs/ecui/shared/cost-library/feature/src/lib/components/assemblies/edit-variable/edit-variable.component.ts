@@ -17,7 +17,6 @@ import { cloneDeep } from 'lodash';
   standalone: false
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
-  @Input() id: string;
   @Input() variableToEdit: Variable;
   @Input() autoSelectNameOnLoad = false;
   @Input() allVariables: Variable[];
@@ -49,7 +48,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   choicesColumnInfos: SimpleColumnInfo[] = [];
   buttonTypePrimary = ButtonTypes.Primary;
 
-  @Output() fieldChanged = new EventEmitter<{ fieldName: string, oldValue: string | number, newValue: string | number }>();
+  @Output() fieldChanged = new EventEmitter<{ id: string, fieldName: string, oldValue: string | number, newValue: string | number }>();
   @Output() disableButtonOnError = new EventEmitter();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   @Output() choiceAdded = new EventEmitter<VariableChoice>();
@@ -103,6 +102,10 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.minimumLogic.localeChanged();
     this.maximumLogic.localeChanged();
     this.initialValueLogic.localeChanged();
+  }
+
+  get id(): string {
+    return this.variable?.id ?? "";
   }
 
   ngOnDestroy() {
@@ -173,7 +176,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   private applyFieldChange(fieldName: string, newValue: string | number) {
     const oldValue = this.variable[fieldName];
     if (oldValue !== newValue) {
-      this.fieldChanged.emit({ fieldName: fieldName, oldValue: oldValue, newValue: newValue });
+      this.fieldChanged.emit({ id: this.variable.id, fieldName: fieldName, oldValue: oldValue, newValue: newValue });
     }
   }
 
@@ -265,7 +268,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     const changed = oldValue !== newValue;
     if (changed) {
-      this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
+      this.fieldChanged.emit({ id: this.variable.id, fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
     }
   }
 
