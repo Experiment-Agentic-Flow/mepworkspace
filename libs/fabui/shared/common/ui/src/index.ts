@@ -10,6 +10,7 @@ export { FabuiModalComponent } from './lib/components/fabui-modal/fabui-modal.co
 // ----- Components -----
 export { FabuiPanelComponent } from './lib/components/panel/panel.component';
 export { FabDatePickerComponent } from './lib/components/fab-date-picker/fab-date-picker.component';
+export { FabuiDxDataGridWrapperComponent } from './lib/components/dx-data-grid-wrapper/dx-data-grid-wrapper.component';
 
 // ----- Type Exports -----
 export type { FabuiPanelPosition, FabuiPanelDock } from './lib/components/panel/panel.component';
