@@ -150,12 +150,18 @@ export class ProjectDetailsPageComponent {
     this.isPanelOpen.set(false);
   }
 
-  onToolbarToolSelected(tool: { id: ToolbarToolId }): void {
-    if (tool.id === 'info') {
-      this.togglePanel();
-      this.activeTool.set(this.isPanelOpen() ? 'info' : null);
+  onToolbarToolSelected(tool: { id: ToolbarToolId } | null): void {
+    switch (tool?.id) {
+      case 'info':
+        this.activeTool.set('info');
+        this.openPanel();
+        break;
+      //--- handle other tools as needed ---
+      //--- ...
+      default:
+        this.activeTool.set(null);
+        this.closePanel();
     }
-    // Handle other tools as needed...
   }
 
   onTabChange(tabIndex: number): void {
