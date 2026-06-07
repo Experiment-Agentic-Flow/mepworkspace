@@ -107,12 +107,12 @@ class ToolbarHostComponent {
   viewportSelection: ToolbarToolId | null = null;
   hostSelection: ToolbarToolId | null = null;
 
-  onViewportTool(event: { id: ToolbarToolId }): void {
-    this.viewportSelection = event.id;
+  onViewportTool(event: { id: ToolbarToolId } | null): void {
+    this.viewportSelection = event?.id ?? null;
   }
 
-  onHostTool(event: { id: ToolbarToolId }): void {
-    this.hostSelection = event.id;
+  onHostTool(event: { id: ToolbarToolId } | null): void {
+    this.hostSelection = event?.id ?? null;
   }
 }
 
@@ -179,15 +179,19 @@ describe('FabuiToolbarComponent', () => {
     expect(hostRoot.classList.contains('fabui-toolbar--y-top')).toBe(true);
   });
 
-  it('should mark the clicked tool as selected when selection changes', () => {
+  it('should select a tool on first click and deselect it on second click when toggle is active', () => {
     const toolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[0];
     const buttons = toolbar.queryAll(By.css('modus-wc-button'));
 
+    // First click — selects the tool
     buttons[1].triggerEventHandler('click');
     fixture.detectChanges();
+    expect(toolbar.queryAll(By.css('.fabui-toolbar-button--selected')).length).toBe(1);
 
-    const selectedButtons = toolbar.queryAll(By.css('.fabui-toolbar-button--selected'));
-    expect(selectedButtons.length).toBe(1);
+    // Second click — toggles off (deselects)
+    buttons[1].triggerEventHandler('click');
+    fixture.detectChanges();
+    expect(toolbar.queryAll(By.css('.fabui-toolbar-button--selected')).length).toBe(0);
   });
 
   it('should apply custom button color and filled variant when configured', () => {

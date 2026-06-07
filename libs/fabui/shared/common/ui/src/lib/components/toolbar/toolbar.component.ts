@@ -75,10 +75,7 @@ export class FabuiToolbarComponent {
   readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
   readonly activeToolIdInternal = signal<ToolbarToolId | null>(null);
-  readonly activeToolId = computed(() => {
-    const controlledActiveId = this.activeTool();
-    return controlledActiveId !== undefined ? controlledActiveId : this.activeToolIdInternal();
-  });
+  readonly activeToolId = computed(() => this.activeTool() ?? this.activeToolIdInternal());
 
   readonly renderedTools = computed(() => {
     const uniqueIds = Array.from(new Set(this.tools()));

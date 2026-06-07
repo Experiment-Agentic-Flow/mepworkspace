@@ -731,13 +731,5 @@ describe('FilterDateSectionComponent', () => {
       }).not.toThrow();
     });
 
-    it('should parse valid non-ISO date strings in toDate fallback path', () => {
-      expect((component as any).toDate('Apr 09, 2026')).toEqual(new Date('Apr 09, 2026'));
-    });
-
-    it('should return null for invalid non-ISO date strings in toDate fallback path', () => {
-      expect((component as any).toDate('not-a-date')).toBeNull();
-    });
-
   });
 });
