@@ -90,7 +90,7 @@ describe('AssembliesContainerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AssembliesContainerComponent);
     component = fixture.componentInstance;
-    component.assembly = new AssemblyDto();
+    component.assemblies = [];
     fixture.detectChanges();
   });
 
@@ -146,8 +146,8 @@ describe('AssembliesContainerComponent', () => {
       const fixture = TestBed.createComponent(AssembliesContainerComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
-      expect(component.assembly).toEqual(assembly);
+      const assemblyInList = component.assemblies.find((a) => a.id === assembly.id);
+      expect(assemblyInList).toBeDefined();
     });
   });
 

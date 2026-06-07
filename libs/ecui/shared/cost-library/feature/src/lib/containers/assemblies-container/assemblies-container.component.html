@@ -112,63 +112,63 @@
           </div>
           <div class="container items-container-height">
             @if (assemblyRows?.length > 0) {
-              @for (assembly of assemblyRows; track assembly.id) {
+              @for (assemblyRow of assemblyRows; track assemblyRow.id) {
                 <div
-                  id="assembly-row"
+                  [id]="'assembly-row:' + assemblyRow.id"
                   class="row assembly-row centerVertical pl-5"
-                  [ngClass]="{ focused: assembly.focused }"
+                  [ngClass]="{ focused: assemblyRow.focused }"
                   >
                   <div
                     class="col w-100"
                     style="height: 56px;"
-                    (click)="navigateToAssembly(assembly.id)"
-                    (focus)="assembly.focused = true"
-                    (focusout)="assembly.focused = false"
+                    (click)="navigateToAssembly(assemblyRow.id)"
+                    (focus)="assemblyRow.focused = true"
+                    (focusout)="assemblyRow.focused = false"
                     click-on-enter-or-space
                     (keypress)="onKeyPress($event)"
                     tabindex="0"
                     >
                     <div class="row">
                       <div
-                        id="assembly-code"
+                        [id]="'assembly-code:' + assemblyRow.id"
                         style="width: 10px;"
                         class="col-2 useEllipses assembly-cell "
-                        [title]="assembly.code"
-                        (click)="navigateToAssembly(assembly.id)"
+                        [title]="assemblyRow.code"
+                        (click)="navigateToAssembly(assemblyRow.id)"
                         >
-                        {{ assembly.code }}
+                        {{ assemblyRow.code }}
                       </div>
                       <div
-                        id="assembly-description"
+                        [id]="'assembly-description:' + assemblyRow.id"
                         style="width: 10px;"
                         class="col-5 useEllipses assembly-cell"
-                        [title]="assembly.description"
-                        (click)="navigateToAssembly(assembly.id)"
+                        [title]="assemblyRow.description"
+                        (click)="navigateToAssembly(assemblyRow.id)"
                         >
-                        {{ assembly.description }}
+                        {{ assemblyRow.description }}
                       </div>
                       <div
-                        id="assembly-formulaDefinition"
+                        [id]="'assembly-formulaDefinition:' + assemblyRow.id"
                         style="width: 10px;"
                         class="col-3 useEllipses assembly-cell"
-                        [title]="assembly.formulaDefinition"
-                        (click)="navigateToAssembly(assembly.id)"
+                        [title]="assemblyRow.formulaDefinition"
+                        (click)="navigateToAssembly(assemblyRow.id)"
                         >
-                        {{ assembly.formulaDefinition }}
+                        {{ assemblyRow.formulaDefinition }}
                       </div>
                       <div
-                        id="assembly-unit"
+                        [id]="'assembly-unit:' + assemblyRow.id"
                         style="width: 10px;"
                         class="col-2 useEllipses assembly-cell"
-                        [title]="assembly.unit"
-                        (click)="navigateToAssembly(assembly.id)"
+                        [title]="assemblyRow.unit"
+                        (click)="navigateToAssembly(assemblyRow.id)"
                         >
-                        {{ assembly.unit }}
+                        {{ assemblyRow.unit }}
                       </div>
                     </div>
                   </div>
                   <div class="col-auto more-menu" style="width: 40px;">
-                    <more-menu [items]="menuItems" (onItem)="moreClicked($event, assembly.id)"></more-menu>
+                    <more-menu [items]="menuItems" (onItem)="moreClicked($event, assemblyRow.id)"></more-menu>
                   </div>
                 </div>
               }

@@ -10,6 +10,11 @@ import { Subject } from 'rxjs';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 
+// This is a poorly named component.  It should (at minumum) be EditAssemblyHeaderComponent and 
+// <edit-assembly-header>, that is to say, not use the plural.  It should be renamed at some point.
+//
+// But I also don't understand why the edit-assemblies-header is not a child of the EditAssembliesContainerComponent
+//
 @Component({
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
@@ -53,7 +58,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   assemblyNameMax = AssemblyDto.constraints.description.maxLength;
   assemblyCodeMax = AssemblyDto.constraints.code.maxLength;
   memoMax: number = AssemblyDto.constraints.note.maxLength;
-  assemblies: AssemblyDto[];
+  assemblyKeys: {code: string; description: string}[];
   imageId: string;
 
   @Output() assemblyNameError = new EventEmitter<boolean>();
@@ -97,11 +102,15 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(createdAssembly => {
       if (createdAssembly) {
-        this.assembly.id = createdAssembly.id;
-        this.assemblyChanged.emit(this.assembly.clone());
+        const systemWbsItems = [];
+        this.library.wbsHierarchies.forEach(wh => wh.wbsTypes.forEach(wt => wt.wbsItems.forEach(wi => systemWbsItems.push(wi))));        
+        this.assembly = new Assembly();
+        this.assembly.loadFromDto(createdAssembly, systemWbsItems, this.library.items);
+        this.assemblyChanged.emit(this.assembly);        
       }
     });
 
+    /* we handle this.assembliesFacade?.createAssemblyError$ in the EditAssembliesContainerComponent
     this.assembliesFacade?.createAssemblyError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       if (error) {
         this.showSnackbar(
@@ -111,11 +120,13 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
         );
       }
     });
+    */
 
     this.assembliesFacade.loadAssembliesByLibraryId(this.library.id);
     this.assembliesFacade.assembliesByLibraryId$.subscribe(assemblies => {
       if (assemblies) {
-        this.init(assemblies);
+        // we only use the list of assemblies to check for key collision 
+        this.assemblyKeys = assemblies.map((a) => { return { code: a.code, description: a.description}; });
       }
     });
 
@@ -221,10 +232,6 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.assembliesFacade.clearAssembly();
-  }
-
-  init(assembliesData: AssemblyDto[]) {
-    this.assemblies = assembliesData;
   }
 
   public translate(key: string): string {
@@ -451,7 +458,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      if (this.assemblies && this.assemblyNameLogic.dirty) {
+      if (this.assemblyKeys && this.assemblyNameLogic.dirty) {
         const name = this.assemblyNameLogic.value.trim();
         const lower = FieldUtils.toLocaleLowerCase(name);
         let newName = true;
@@ -459,7 +466,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
           newName = false;
         }
         if (
-          this.assemblies.some(p => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)
+          this.assemblyKeys.some(p => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)
         ) {
           this.assemblyNameLogic.errorCode = "assemblyAlreadyExists";
           this.assemblyNameError.emit(true);

@@ -73,13 +73,14 @@ export class AssemblyMember {
   clone(): AssemblyMember {
     const cloned = new AssemblyMember();
     Object.assign(cloned, this);
-    cloned.formulaMetaData = new FormulaMetaData(this.formulaMetaData);
-    cloned.lookupVariables = [];
+    if (this.formulaMetaData) {
+      cloned.formulaMetaData = new FormulaMetaData(this.formulaMetaData);
+    }
+
     if (this.lookupVariables) {
       cloned.lookupVariables = [...this.lookupVariables];
-  }   
+    }   
 
-    cloned.items = [];
     if (this.items) {
       cloned.items = this.items.map((item) => item.clone());
     }
