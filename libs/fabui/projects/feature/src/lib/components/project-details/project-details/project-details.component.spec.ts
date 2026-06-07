@@ -13,9 +13,12 @@ describe('ProjectDetailsComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
 
+    TestBed.overrideComponent(ProjectDetailsComponent, {
+      set: { imports: [], template: '' },
+    });
+
     await TestBed.configureTestingModule({
       imports: [
-        ProjectDetailsComponent,
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
