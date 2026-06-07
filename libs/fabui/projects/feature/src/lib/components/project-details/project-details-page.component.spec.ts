@@ -1,14 +1,14 @@
 import { Component, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project } from '@hcworkspace/fabui/projects/model';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ProjectDetailsPageComponent } from './project-details-page.component';
-import { ProjectDetailsComponent } from './project-details/project-details.component';
 
 @Component({
   selector: 'fabui-project-details',
@@ -16,6 +16,20 @@ import { ProjectDetailsComponent } from './project-details/project-details.compo
   template: '',
 })
 class MockProjectDetailsComponent {}
+
+@Component({
+  selector: 'fabui-project-summary',
+  standalone: true,
+  template: '',
+})
+class MockProjectSummaryComponent {}
+
+@Component({
+  selector: 'fabui-panel-toolbar-layout',
+  standalone: true,
+  template: '<ng-content />',
+})
+class MockFabuiPanelToolbarLayoutComponent {}
 
 describe('ProjectDetailsPageComponent', () => {
   let component: ProjectDetailsPageComponent;
@@ -32,6 +46,7 @@ describe('ProjectDetailsPageComponent', () => {
     selectCompletedWorkPackagesForProject: jest.Mock;
     selectInProgressWorkPackagesForProject: jest.Mock;
   };
+  let pickListFacade: { getPickList: jest.Mock; picklist$: typeof EMPTY };
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -49,13 +64,19 @@ describe('ProjectDetailsPageComponent', () => {
       selectInProgressWorkPackagesForProject: jest.fn().mockReturnValue(EMPTY),
     };
 
+    pickListFacade = {
+      getPickList: jest.fn(),
+      picklist$: EMPTY,
+    };
+
     TestBed.overrideComponent(ProjectDetailsPageComponent, {
-      remove: { imports: [ProjectDetailsComponent] },
-      add: { imports: [MockProjectDetailsComponent] },
+      set: {
+        imports: [MockProjectDetailsComponent, MockProjectSummaryComponent, MockFabuiPanelToolbarLayoutComponent],
+      },
     });
 
     await TestBed.configureTestingModule({
-      imports: [ProjectDetailsPageComponent, RouterTestingModule],
+      imports: [RouterTestingModule],
       providers: [
         provideZoneChangeDetection(),
         {
@@ -79,6 +100,7 @@ describe('ProjectDetailsPageComponent', () => {
           },
         },
         { provide: WorkPackagesFacade, useValue: workPackagesFacade },
+        { provide: PickListFacade, useValue: pickListFacade },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -94,7 +116,7 @@ describe('ProjectDetailsPageComponent', () => {
   });
 
   it('should render the page layout container', () => {
-    const layout = fixture.debugElement.query(By.css('.project-details__layout-container'));
+    const layout = fixture.debugElement.query(By.css('fabui-panel-toolbar-layout'));
 
     expect(layout).toBeTruthy();
   });
@@ -164,19 +186,21 @@ describe('ProjectDetailsPageComponent', () => {
     expect(component.isPanelOpen()).toBe(false);
   });
 
-  it('should set activeTool to info when info tool is selected and panel opens', () => {
+  it('should set activeTool to info and open panel when info tool is selected', () => {
     component.onToolbarToolSelected({ id: 'info' });
 
     expect(component.activeTool()).toBe('info');
+    expect(component.isPanelOpen()).toBe(true);
   });
 
-  it('should set activeTool to null when info tool is selected and panel closes', () => {
+  it('should clear activeTool and close panel when null tool is selected', () => {
     component.isPanelOpen.set(true);
     component.activeTool.set('info');
 
-    component.onToolbarToolSelected({ id: 'info' });
+    component.onToolbarToolSelected(null);
 
     expect(component.activeTool()).toBeNull();
+    expect(component.isPanelOpen()).toBe(false);
   });
 
   it('should fetch work packages when project is set', () => {
@@ -213,5 +237,84 @@ describe('ProjectDetailsPageComponent', () => {
     fixture.detectChanges();
 
     expect(component.activeWorkPackages()).toBe(5);
+  });
+
+  it('should call pickListFacade.getPickList with Status on init', () => {
+    expect(pickListFacade.getPickList).toHaveBeenCalledWith(['Status']);
+  });
+
+  it('should return empty mappedPickLists when no picklists are loaded', () => {
+    expect(component.mappedPickLists()).toEqual({});
+  });
+
+  it('should have toolbarTools containing info', () => {
+    expect(component.toolbarTools()).toEqual(['info']);
+  });
+
+  it('should set activeTabIndex to 0 when tab is dashboard', () => {
+    queryParamMap$.next(convertToParamMap({ tab: 'dashboard' }));
+
+    expect(component.activeTabIndex()).toBe(0);
+  });
+
+  it('should set activeTabIndex to 1 when tab is work-packages', () => {
+    queryParamMap$.next(convertToParamMap({ tab: 'work-packages' }));
+
+    expect(component.activeTabIndex()).toBe(1);
+  });
+
+  it('should default activeTabIndex to 0 for unknown tab values', () => {
+    queryParamMap$.next(convertToParamMap({ tab: 'unknown' }));
+
+    expect(component.activeTabIndex()).toBe(0);
+  });
+
+  it('should navigate with tab=dashboard when onTabChange is called with 0', () => {
+    const router = TestBed.inject(Router);
+    jest.spyOn(router, 'navigate');
+    component.onTabChange(0);
+
+    expect(router.navigate).toHaveBeenCalledWith([], {
+      relativeTo: expect.anything(),
+      queryParams: { tab: 'dashboard' },
+      queryParamsHandling: 'merge',
+    });
+  });
+
+  it('should navigate with tab=work-packages when onTabChange is called with 1', () => {
+    const router = TestBed.inject(Router);
+    jest.spyOn(router, 'navigate');
+    component.onTabChange(1);
+
+    expect(router.navigate).toHaveBeenCalledWith([], {
+      relativeTo: expect.anything(),
+      queryParams: { tab: 'work-packages' },
+      queryParamsHandling: 'merge',
+    });
+  });
+
+  it('should navigate with tab=dashboard when onTabChange is called with unknown index', () => {
+    const router = TestBed.inject(Router);
+    jest.spyOn(router, 'navigate');
+    component.onTabChange(99);
+
+    expect(router.navigate).toHaveBeenCalledWith([], {
+      relativeTo: expect.anything(),
+      queryParams: { tab: 'dashboard' },
+      queryParamsHandling: 'merge',
+    });
+  });
+
+  it('should open panel when openPanel is called', () => {
+    component.openPanel();
+
+    expect(component.isPanelOpen()).toBe(true);
+  });
+
+  it('should close panel when closePanel is called', () => {
+    component.isPanelOpen.set(true);
+    component.closePanel();
+
+    expect(component.isPanelOpen()).toBe(false);
   });
 });
