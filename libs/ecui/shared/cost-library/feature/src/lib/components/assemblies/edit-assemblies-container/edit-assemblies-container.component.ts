@@ -774,7 +774,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     });
 
     this.patchUpdateToAssembly(this.assembly.id, patch);
-    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
   collapseWbsLists() {
