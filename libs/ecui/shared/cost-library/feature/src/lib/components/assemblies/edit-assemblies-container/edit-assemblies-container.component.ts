@@ -227,7 +227,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             variable.choices = [];
         });
 
-        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
         this.assemblyVariables = [...this.assembly.variables].sort(item => item.order);
 
         if (currentVariableId) {
@@ -478,29 +477,31 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }) {
-    // we will just replace the whole variable for now
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
     this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onReorderedVariableChoice(event: VariableChoice[]) {
-    // we will just replace the whole variable for now
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
     this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onAddedVariableChoice(event: VariableChoice ) {
-    // we will just replace the whole variable for now
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
     this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onDeletedVariableChoice(event: number ) {
-    // we will just replace the whole variable for now
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
     this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
-  onChangedVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
+  onChangedVariable(event: { id: string, fieldName: string; oldValue: string | number, newValue: string | number }) {
     let validate = false;
     let assemblyChanged = false;
     let assemblyMembersChanged = false;
+    let patch = new JsonPatch();
+    let patchVariableIndex = this.assemblyVariables.findIndex(v => v.id === event.id);
 
     if (event.fieldName === FieldPath.nameof<Variable>("name")) {
       const formulaNames = []; // TODO
@@ -508,6 +509,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       const newName = this.toStringSafe(event.newValue);
       let formulaDefinition = "";
       let formulaMetaData: FormulaMetaData;
+      let patchAssembly = false;
 
       this.updateVariable = true;
 
@@ -524,19 +526,29 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         oldName,
         newName
       );
+
       let variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
       if (variableIndex > -1) {
         formulaMetaData.variablesUsed[variableIndex] = newName;
+        patchAssembly = true;
       }
 
       if (this.assembly.formulaDefinition !== formulaDefinition) {
+        patchAssembly = true;
+      }
+
+      if (patchAssembly) {
         assemblyChanged = true;
         this.assembly.formulaDefinition = formulaDefinition;
         this.assembly.formulaMetaData = new FormulaMetaData(formulaMetaData);
+        patch.replace(FieldPath.nameof<Assembly>("formulaDefinition"), this.assembly.formulaDefinition);            
+        patch.replace(FieldPath.nameof<Assembly>("formulaMetaData"), this.assembly.formulaMetaData);            
       }
 
       if (this.assemblyMembers) {
         this.assemblyMembers.forEach(member => {
+          let patchMember = false;
+
           formulaMetaData = new FormulaMetaData(member.formulaMetaData);
           if (formulaMetaData.hasDefinitionError) {
             validate = true;
@@ -550,15 +562,26 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             oldName,
             newName
           );
+
           variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
           if (variableIndex > -1) {
             formulaMetaData.variablesUsed[variableIndex] = newName;
+            patchMember = true;
           }
 
           if (member.formulaDefinition !== formulaDefinition) {
+            patchMember = true;
+          }
+
+          if (patchMember) {
             assemblyMembersChanged = true;
             member.formulaDefinition = formulaDefinition;
             member.formulaMetaData = new FormulaMetaData(formulaMetaData);
+
+            const index = this.assemblyMembers.indexOf(member);
+            const path = FieldPath.nameof<Assembly>("members") + "/";
+            patch.replace(path + index + FieldPath.nameof<AssemblyMember>("formulaDefinition"), member.formulaDefinition);            
+            patch.replace(path + index + FieldPath.nameof<AssemblyMember>("formulaMetaData"), member.formulaMetaData);            
           }
         });
       }
@@ -581,18 +604,15 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.updateVariable = true;
     }
 
-    this.assemblyVariable[event.fieldName] = event.newValue;
+    if (this.assemblyVariable[event.fieldName] != event.newValue) {
+      this.assemblyVariable[event.fieldName] = event.newValue;
+      patch.replace(FieldPath.nameof<Assembly>("variables") + "/" + patchVariableIndex, this.assemblyVariable);
+    }
 
     if (!validate) {
       this.assembly.variables = this.assemblyVariables;
       if (assemblyMembersChanged && this.assembly) {
         this.assembly.members = this.assemblyMembers;
-      }
-
-      if (assemblyChanged || assemblyMembersChanged) {
-        this.saveAssembly();  // we should do add code to do JSON Patching
-      } else {
-        this.patchUpdateVariable(this.assemblyVariable.id);
       }
     } else {
       this.doAssemblyValidate(this.assembly);
@@ -600,12 +620,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       if (assemblyMembersChanged && this.assembly) {
         this.assembly.members = this.assemblyMembers;
       }
+    }
 
-      if (assemblyChanged || assemblyMembersChanged) {
-        this.saveAssembly(); // we should do add code to do JSON Patching
-      } else {
-        this.patchUpdateVariable(this.assemblyVariable.id);
-      }
+    if (patch.items.length > 0) {
+      this.patchUpdateToAssembly(this.assembly.id, patch);
     }
   }
 
