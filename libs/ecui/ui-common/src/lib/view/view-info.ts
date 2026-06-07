@@ -49,12 +49,6 @@ export class ViewOperationData {
   clone: ViewInfo;
 }
 
-export interface ViewInfoRowFormattingRule {
-  conditions: ViewConditionInfo[];
-  matchColumnFieldNames: string[];
-  format: string;
-}
-
 // something like a WinEst filter
 export class ViewInfo {
   static constraints = {
