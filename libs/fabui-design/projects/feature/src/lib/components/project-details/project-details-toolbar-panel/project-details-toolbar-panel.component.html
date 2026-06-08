@@ -1,3 +1,35 @@
+<!-- Shared panel content template -->
+<ng-template #panelContent>
+  @if (activeView() === 'create-wp') {
+    <fabui-wp-create-panel-content
+      [projectId]="wpProjectId()"
+      [trimbleConnectProjectId]="wpTrimbleConnectProjectId()"
+      [mode]="wpCreateMode()"
+      [workPackage]="wpEditWorkPackage()"
+      (created)="wpCreated.emit($event)"
+      (updated)="wpUpdated.emit($event)"
+      (createdFor3D)="wpCreatedFor3D.emit($event)"
+      (cancelled)="onWpCreateCancelled()"
+    />
+  } @else if (activeView() === 'info') {
+    <fabui-project-details-sidebar
+      [project]="project()"
+      [totalModels]="totalModels()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [progressPercentage]="progressPercentage()"
+      [teamMembers]="teamMembers()"
+      [projectManager]="projectManager()"
+      [foreman]="foreman()"
+      [priority]="priority()"
+      [projectTags]="projectTags()"
+      [createdDate]="createdDate()"
+      [lastModifiedDate]="lastModifiedDate()"
+    />
+  }
+</ng-template>
+
 <!-- Mobile: Floating FAB toolbar (separate from panel) -->
 @if (isMobileViewport()) {
   <fabui-floating-toolbar
@@ -23,30 +55,13 @@
       [draggable]="false"
       [collapsible]="false"
       [enableMobileSheet]="true"
-      [sheetMaxHeightPercent]="0.85"
-      [showSheetBackdrop]="false"
+      [sheetMaxHeightPercent]="activeView() === 'create-wp' ? 0.9 : 0.85"
+      [showSheetBackdrop]="activeView() === 'create-wp'"
       [panelId]="'project-details-toolbar-panel-mobile'"
       (panelClose)="onPanelClosed()"
       (resizeChanged)="onResizeChanged($event)"
     >
-      @if (activeView() === 'info') {
-        <fabui-project-details-sidebar
-          [project]="project()"
-          [totalModels]="totalModels()"
-          [totalWorkPackages]="totalWorkPackages()"
-          [completedWorkPackages]="completedWorkPackages()"
-          [activeWorkPackages]="activeWorkPackages()"
-          [progressPercentage]="progressPercentage()"
-          [teamMembers]="teamMembers()"
-          [projectManager]="projectManager()"
-          [foreman]="foreman()"
-          [priority]="priority()"
-          [projectTags]="projectTags()"
-          [createdDate]="createdDate()"
-          [lastModifiedDate]="lastModifiedDate()"
-        >
-        </fabui-project-details-sidebar>
-      }
+      <ng-container *ngTemplateOutlet="panelContent" />
     </fabui-side-panel>
   }
 } @else {
@@ -84,8 +99,8 @@
             [draggable]="mode() === 'floating'"
             [collapsible]="false"
             [minWidth]="280"
-            [maxWidth]="450"
-            [defaultWidth]="320"
+            [maxWidth]="600"
+            [defaultWidth]="activeView() === 'create-wp' ? 420 : 320"
             [floatingOffsetX]="0"
             [floatingOffsetY]="0"
             [enableMobileSheet]="false"
@@ -93,24 +108,7 @@
             (panelClose)="onPanelClosed()"
             (resizeChanged)="onResizeChanged($event)"
           >
-            @if (activeView() === 'info') {
-              <fabui-project-details-sidebar
-                [project]="project()"
-                [totalModels]="totalModels()"
-                [totalWorkPackages]="totalWorkPackages()"
-                [completedWorkPackages]="completedWorkPackages()"
-                [activeWorkPackages]="activeWorkPackages()"
-                [progressPercentage]="progressPercentage()"
-                [teamMembers]="teamMembers()"
-                [projectManager]="projectManager()"
-                [foreman]="foreman()"
-                [priority]="priority()"
-                [projectTags]="projectTags()"
-                [createdDate]="createdDate()"
-                [lastModifiedDate]="lastModifiedDate()"
-              >
-              </fabui-project-details-sidebar>
-            }
+            <ng-container *ngTemplateOutlet="panelContent" />
           </fabui-side-panel>
         }
       </div>
