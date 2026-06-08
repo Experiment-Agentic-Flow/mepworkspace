@@ -97,5 +97,47 @@
       }
     }
   }
-}
 
+  .pk-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    height: 100%;
+
+    .pk-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background-color: transparent;
+      transition: background-color 0.15s ease;
+
+      .pk-icon {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        color: $col_neutral_gray_6;
+      }
+    }
+
+    &:hover .pk-icon-wrapper {
+      background-color: #f1f1f6;
+
+      .pk-icon {
+        opacity: 1;
+        color: #6a6e79;
+      }
+    }
+
+    &.pk-assigned .pk-icon-wrapper {
+      background-color: $col_blue;
+
+      .pk-icon {
+        opacity: 1;
+        color: #ffffff;
+      }
+    }
+  }
+}

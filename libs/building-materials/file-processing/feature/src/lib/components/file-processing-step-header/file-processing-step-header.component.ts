@@ -58,6 +58,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
   readonly isContinueDisabled = computed(() => this.registry.currentStrategy()?.isContinueDisabled() ?? false);
   readonly isSaving = computed(() => this.registry.currentStrategy()?.isSaving() ?? false);
+  private readonly primaryKeyTargetFields = toSignal(this.fileProcessingFacade.primaryKeyTargetFields$, {
+    initialValue: [],
+  });
+  readonly isPrimaryKeyMissing = computed(() => this.primaryKeyTargetFields().length === 0);
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
@@ -70,6 +74,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly isComparisonStep = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
+  readonly isBusinessRulesStep = computed(() => this.currentStep() === ProcessingStep.BusinessRules);
   readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
   readonly continueButton = computed(() =>
     this.isComparisonStep()
@@ -112,17 +117,34 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     return step !== ProcessingStep.RawDataTransformation;
   });
 
-  readonly isNewFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.New) ?? false);
-  readonly isUpdatedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Updated) ?? false);
-  readonly isUnchangedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Unchanged) ?? false);
+  readonly isNewFilterActive = computed(
+    () => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.New) ?? false
+  );
+  readonly isUpdatedFilterActive = computed(
+    () => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Updated) ?? false
+  );
+  readonly isUnchangedFilterActive = computed(
+    () => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Unchanged) ?? false
+  );
   readonly isTotalFilterActive = computed(() => {
     const f = this.registry.currentStrategy()?.statusFilter?.();
-    return !!f && f.has(ComparisonProductStatus.New) && f.has(ComparisonProductStatus.Updated) && f.has(ComparisonProductStatus.Unchanged);
+    return (
+      !!f &&
+      f.has(ComparisonProductStatus.New) &&
+      f.has(ComparisonProductStatus.Updated) &&
+      f.has(ComparisonProductStatus.Unchanged)
+    );
   });
 
-  readonly isMappedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Mapped) ?? false);
-  readonly isUnmappedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Unmapped) ?? false);
-  readonly isIgnoredFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Ignored) ?? false);
+  readonly isMappedFilterActive = computed(
+    () => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Mapped) ?? false
+  );
+  readonly isUnmappedFilterActive = computed(
+    () => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Unmapped) ?? false
+  );
+  readonly isIgnoredFilterActive = computed(
+    () => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Ignored) ?? false
+  );
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -172,7 +194,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
     if (
       this.currentStepStatus() === FileJobStepStatus.InProgress ||
-      this.currentStepStatus() === FileJobStepStatus.Warning
+      this.currentStepStatus() === FileJobStepStatus.Warning ||
+      this.currentStep() === ProcessingStep.BusinessRules
     ) {
       strategy?.onContinue();
     } else {
