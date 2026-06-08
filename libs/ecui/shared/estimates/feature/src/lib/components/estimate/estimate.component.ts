@@ -283,6 +283,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableAlternates: boolean = false;
+  protected readonly featureEnableEquipmentFleetTables = this.featureFlagsApi.getFlagStatus('Twine_EquipmentFleetTables');
   protected readonly featureTakeoffCalculatorRefactoring = this.featureFlagsApi.getFlagStatus('Twine_TakeoffCalculatorRefactoring');
 
   includeWbsTableInViewManager: boolean = false;
@@ -1562,6 +1563,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = true;
+    this.estimate.enableEquipmentFleetTables = this.featureEnableEquipmentFleetTables();
     this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;

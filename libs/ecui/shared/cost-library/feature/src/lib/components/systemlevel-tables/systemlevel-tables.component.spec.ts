@@ -27,7 +27,7 @@ const costLibraryServiceStub = <any>{
 }
 
 const featureFlagsApiStub = {
-  getFlagStatus (flagName: string) { const flag: Signal<boolean> = signal(true); return flag; }
+  getFlagStatus: jest.fn()
 };
 
 //TODO: Random build failure issue
@@ -57,6 +57,8 @@ describe('SystemlevelTablesComponent', () => {
 
 
   beforeEach(async() => {
+    featureFlagsApiStub.getFlagStatus.mockReturnValue(signal(true));
+
     await TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
@@ -102,6 +104,32 @@ describe('SystemlevelTablesComponent', () => {
   describe('component creation', () => {
     it('should create', () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
+    });
+
+    it('should hide the equipment and fleet system table when the feature flag is disabled', () => {
+      // Arrange
+      featureFlagsApiStub.getFlagStatus.mockReturnValue(signal(false));
+
+      // Act
+      fixture = TestBed.createComponent(SystemlevelTablesComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.systemTables.some(table => table.route === '/equipment/databases/list')).toBe(false);
+    });
+
+    it('should show the equipment and fleet system table when the feature flag is enabled', () => {
+      // Arrange
+      featureFlagsApiStub.getFlagStatus.mockReturnValue(signal(true));
+
+      // Act
+      fixture = TestBed.createComponent(SystemlevelTablesComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.systemTables.some(table => table.route === '/equipment/databases/list')).toBe(true);
     });
   });
 

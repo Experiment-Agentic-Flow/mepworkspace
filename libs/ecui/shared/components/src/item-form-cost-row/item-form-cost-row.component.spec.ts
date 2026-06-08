@@ -28,6 +28,7 @@ import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acce
 import { LaborEquipDatabasesConfig, LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Item as CLItem, Cost as CLCostItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
@@ -41,8 +42,11 @@ describe(ItemFormCostRowComponent.name, () => {
   const costCenterName = 'Central';
   const mockService = new MockCostLibraryItemService();
   const crewUpdated$ = undefined;
+  let equipmentFleetTablesFlag = signal(false);
 
   beforeEach(async () => {
+    equipmentFleetTablesFlag = signal(false);
+
     const createComponentStub = <any>{};
     let store = {};
     const mockLocalStorage = {
@@ -75,6 +79,7 @@ describe(ItemFormCostRowComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
+        { provide: FeatureFlagsApi, useValue: { getFlagStatus: jest.fn().mockImplementation(() => equipmentFleetTablesFlag) } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
         provideZoneChangeDetection()
@@ -748,6 +753,46 @@ describe(ItemFormCostRowComponent.name, () => {
 
       const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
       expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.AutoComplete);
+
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    });
+
+    it('should hide equipment fleet table columns when the feature flag is disabled', () => {
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+      const transloco = TestBed.inject(TranslocoService);
+      const equipmentCostType = CostTypeTemplates.getMockCostTypes()[2];
+      equipmentCostType.costCategory = CostCategory.Equipment;
+      equipmentCostType.displayNameRateTableDatabaseName = 'Rate Table Database';
+      equipmentCostType.displayNameRateTableName = 'Rate Table Name';
+      equipmentCostType.displayNameRateTableColumnName = 'Rate Column Name';
+      const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
+
+      const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, equipmentCostType, estimateItemRow, false);
+
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableDatabaseName'))).toBeUndefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableName'))).toBeUndefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableColumnName'))).toBeUndefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'))?.dataEntryMode).toBe(DataEntryMode.TextInput);
+
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    });
+
+    it('should include equipment fleet table columns when the feature flag is enabled', () => {
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+      const transloco = TestBed.inject(TranslocoService);
+      const equipmentCostType = CostTypeTemplates.getMockCostTypes()[2];
+      equipmentCostType.costCategory = CostCategory.Equipment;
+      equipmentCostType.displayNameRateTableDatabaseName = 'Rate Table Database';
+      equipmentCostType.displayNameRateTableName = 'Rate Table Name';
+      equipmentCostType.displayNameRateTableColumnName = 'Rate Column Name';
+      const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
+
+      const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, equipmentCostType, estimateItemRow, true);
+
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableDatabaseName'))).toBeDefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableName'))).toBeDefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableColumnName'))).toBeDefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'))?.dataEntryMode).toBe(DataEntryMode.AutoComplete);
 
       ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
     });
