@@ -28,7 +28,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { cloneDeep } from 'lodash';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
@@ -60,8 +59,7 @@ export class TakeoffItemGridConfig {
     private translocoService: TranslocoService,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
-    private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private estimatesApi: EstimatesApi
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -75,10 +73,8 @@ export class TakeoffItemGridConfig {
     };
 
     this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
-      const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-
       // Initialize item types with translated display names for dropdown
-      this.itemTypes = getItemTypesByIndustry(hasExtendedItemTypesEnabled ? estimate.industry : undefined, true).map(
+      this.itemTypes = getItemTypesByIndustry(estimate.industry, true).map(
         (itemType) => ({
           id: itemType,
           name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
