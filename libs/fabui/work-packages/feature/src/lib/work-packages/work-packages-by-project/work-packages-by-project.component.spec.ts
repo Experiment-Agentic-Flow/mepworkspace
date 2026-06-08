@@ -1,16 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { describe, expect, it, beforeEach } from '@jest/globals';
+import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { WorkPackagesByProjectComponent } from './work-packages-by-project.component';
 
 describe('WorkPackagesByProjectComponent', () => {
   let fixture: ComponentFixture<WorkPackagesByProjectComponent>;
   let component: WorkPackagesByProjectComponent;
   let paramMapSubject: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let facadeMock: WorkPackagesFacade;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
+    facadeMock = MockService(WorkPackagesFacade, {
+      loading$: EMPTY,
+      workPackages$: EMPTY,
+      pagination$: EMPTY,
+      error$: EMPTY,
+    });
+
     paramMapSubject = new BehaviorSubject(convertToParamMap({ projectId: 'project-123' }));
 
     await TestBed.configureTestingModule({
@@ -26,6 +38,7 @@ describe('WorkPackagesByProjectComponent', () => {
         }),
       ],
       providers: [
+        { provide: WorkPackagesFacade, useValue: facadeMock },
         {
           provide: ActivatedRoute,
           useValue: {
