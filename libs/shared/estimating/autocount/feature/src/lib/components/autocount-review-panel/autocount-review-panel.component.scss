@@ -232,7 +232,7 @@ hr {
 }
 
 .wbs-designation-card {
-  border: 2px solid #6941c6;
+  border: 2px solid #7C3AED;
   border-radius: 4px;
   padding: 12px;  
 
@@ -249,7 +249,7 @@ hr {
       width: 16px;
       height: 16px;
       min-width: 16px;
-      border: 2px solid #6941c6;
+      border: 2px solid #7C3AED;
       border-radius: 3px;
       background-color: transparent;
       cursor: pointer;
@@ -257,8 +257,8 @@ hr {
       flex-shrink: 0;
 
       &:checked {
-        background-color: #6941c6;
-        border-color: #6941c6;
+        background-color: #7C3AED;
+        border-color: #7C3AED;
 
         &::after {
           content: '';
