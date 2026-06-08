@@ -1,3 +1,35 @@
-<div class="project-details__layout-container">
-  <fabui-project-details></fabui-project-details>
-</div>
+<fabui-panel-toolbar-layout
+  [tools]="toolbarTools()"
+  [activeTool]="activeTool()"
+  [(isPanelOpen)]="isPanelOpen"
+  (toolSelected)="onToolbarToolSelected($event)"
+>
+  <ng-container fabuiPageSplitContent>
+    <fabui-project-details
+      [projectId]="projectId()"
+      [project]="project()"
+      [loading]="loading()"
+      [error]="error()"
+      [returnUrl]="returnUrl()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [activeTabIndex]="activeTabIndex()"
+      (tabIndexChange)="onTabChange($event)"
+    ></fabui-project-details>
+  </ng-container>
+
+  <ng-container fabuiPageSplitPanel>
+    @if (activeTool() === 'info') {
+      <fabui-project-summary
+        [project]="project()"
+        [loading]="loading()"
+        [error]="error()"
+        [totalWorkPackages]="totalWorkPackages()"
+        [completedWorkPackages]="completedWorkPackages()"
+        [activeWorkPackages]="activeWorkPackages()"
+        [mappedPickLists]="mappedPickLists()"
+      ></fabui-project-summary>
+    }
+  </ng-container>
+</fabui-panel-toolbar-layout>
