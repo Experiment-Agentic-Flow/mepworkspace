@@ -2079,13 +2079,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                */
               skipWhile((batchUpdateState) => !batchUpdateState),
               filter((batchUpdateState) => !batchUpdateState), // pass only the emission when batchUpdating goes back to false, indicating the batch update has completed
-              timeout(15_000), // fail if batch update completion signal is not received within 15 seconds to avoid hanging indefinitely
               take(1)
             )
           );
         }
       } catch (err) {
-        console.error('Apply cable changes: save/sync failed', err);
         throw err;
       }
       /* 
