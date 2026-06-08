@@ -226,7 +226,7 @@ export const assemblyTakeoffReducer = createReducer(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      header ? header.runsToFill : state.numberOfRuns
+      header ? header.numberOfRuns : state.numberOfRuns
     );
     item.quantityManuallyChanged = true;
 
@@ -254,7 +254,7 @@ export const assemblyTakeoffReducer = createReducer(
         item,
         state.assemblyCount,
         state.assemblyLength,
-        header ? header.runsToFill : state.numberOfRuns
+        header ? header.numberOfRuns : state.numberOfRuns
       );
     }
 
@@ -286,7 +286,7 @@ export const assemblyTakeoffReducer = createReducer(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      header ? header.runsToFill : state.numberOfRuns
+      header ? header.numberOfRuns : state.numberOfRuns
     );
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
@@ -327,7 +327,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItem,
         state.assemblyCount,
         state.assemblyLength,
-        header ? header.runsToFill : state.numberOfRuns
+        header ? header.numberOfRuns : state.numberOfRuns
       );
 
       items.unshift(assemblyItem);
@@ -410,7 +410,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItem,
       state.assemblyCount,
       state.assemblyLength,
-      header ? header.runsToFill : state.numberOfRuns
+      header ? header.numberOfRuns : state.numberOfRuns
     );
     items.unshift(assemblyItem);
 
@@ -558,7 +558,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
         return {
           ...item,
-          totalQuantity: calculateAssemblyItemTotalQuantity(item, count, header.length ?? 0, header.runsToFill),
+          totalQuantity: calculateAssemblyItemTotalQuantity(item, count, header.length ?? 0, header.numberOfRuns),
         };
       }),
     };
@@ -578,7 +578,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
         return {
           ...item,
-          totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count ?? 0, length, header.runsToFill),
+          totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count ?? 0, length, header.numberOfRuns),
         };
       }),
     };
@@ -586,9 +586,9 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.numberOfRunsChanged, (state, { numberOfRuns }) => {
     const header = findSelectedStageHeader(state);
     const updatedHeaders = state.selectedStageHeaderKey
-      ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { runsToFill: numberOfRuns })
+      ? updateStageHeader(state.stageHeaders, state.selectedStageHeaderKey, { numberOfRuns: numberOfRuns })
       : state.stageHeaders;
-      
+
     return {
       ...state,
       // Keep canonical runs value in sync with latest user intent.
@@ -753,7 +753,7 @@ const createStageHeader = (
   description,
   count: state.assemblyCount ?? 0,
   length: state.assemblyLength ?? 0,
-  runsToFill: state.numberOfRuns,
+  numberOfRuns: state.numberOfRuns,
   category,
   assemblyType: state.assemblyType,
   totalPrice,
@@ -799,5 +799,5 @@ const findSelectedStageHeader = (state: AssemblyTakeoffState): StageHeader | und
 const getLatestHeaderRunsToFill = (state: AssemblyTakeoffState, category: AssemblyCategory): number | undefined => {
   const headers = state.stageHeaders[category] ?? [];
   if (headers.length === 0) return undefined;
-  return headers[headers.length - 1]?.runsToFill;
+  return headers[headers.length - 1]?.numberOfRuns;
 };

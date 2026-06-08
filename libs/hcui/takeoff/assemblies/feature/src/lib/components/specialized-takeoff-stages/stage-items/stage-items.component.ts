@@ -38,9 +38,7 @@ export class StageItemsComponent {
     },
     { validators: [this.countLengthValidator.bind(this)] } as AbstractControlOptions
   );
-  readonly numberOfRunsControl = new FormControl<number>(
-    this.assemblyFacade.selectedStageHeader()?.runsToFill ?? this.assemblyFacade.assemblyNumberOfRuns()
-  );
+  readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.assemblyNumberOfRuns());
 
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Length);
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
@@ -202,7 +200,7 @@ export class StageItemsComponent {
       )
       .subscribe(() => {
         this.measureForm.reset(undefined, { emitEvent: false });
-        const runsToApply = this.assemblyFacade.selectedStageHeader()?.runsToFill ?? this.defaultRunsToFill();
+        const runsToApply = this.assemblyFacade.selectedStageHeader()?.numberOfRuns ?? this.defaultRunsToFill();
         this.numberOfRunsControl.setValue(runsToApply, { emitEvent: false });
         this.assemblyFacade.numberOfRunsChanged(runsToApply);
       });

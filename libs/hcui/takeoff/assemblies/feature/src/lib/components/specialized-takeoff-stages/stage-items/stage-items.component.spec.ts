@@ -199,7 +199,7 @@ describe('StageItemsComponent', () => {
   });
 
   describe('onBackClicked', () => {
-    it('should reset form, keep current runs-to-fill, and deselect stage item', () => {
+    it('should reset form, keep current number-of-runs, and deselect stage item', () => {
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(3);
 
       setup();
@@ -225,7 +225,7 @@ describe('StageItemsComponent', () => {
         description: 'Test',
         count: 0,
         length: 0,
-        runsToFill: 1,
+        numberOfRuns: 1,
         category: AssemblyCategory.SpecializedAccessories,
         assemblyType: AssemblyType.Count,
         totalPrice: 0,
@@ -292,7 +292,7 @@ describe('StageItemsComponent', () => {
       expect(assemblyFacadeMock.stageLengthChanged).toHaveBeenCalledWith(15);
     });
 
-    it('should dispatch stageRunsToFillChanged when numberOfRuns value changes', () => {
+    it('should dispatch numberOfRunsChanged when numberOfRuns value changes', () => {
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
       fixture.detectChanges();
@@ -358,16 +358,16 @@ describe('StageItemsComponent', () => {
       expect(component.measureForm.controls.length.value).not.toBe(99);
     });
 
-    it('should initialize runs-to-fill control from selectedStageHeader when header is already available', () => {
+    it('should initialize number-of-runs control from selectedStageHeader when header is already available', () => {
       const selectedStageHeaderSignal = assemblyFacadeMock.selectedStageHeader as WritableSignal<any>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(2);
-      selectedStageHeaderSignal.set({ runsToFill: 7 });
+      selectedStageHeaderSignal.set({ numberOfRuns: 7 });
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
       fixture.detectChanges();
 
-      expect(component.numberOfRunsControl.value).toBe(7);
+      expect(component.numberOfRunsControl.value).toBe(2);
     });
   });
 
@@ -457,10 +457,10 @@ describe('StageItemsComponent', () => {
   });
 
   describe('resetOnStageHeaderChange', () => {
-    it('should reset form and use runs-to-fill from selected stage header when header key changes', () => {
+    it('should reset form and use number-of-runs from selected stage header when header key changes', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
-      (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({ runsToFill: 9 });
+      (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({ numberOfRuns: 9 });
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
@@ -478,7 +478,7 @@ describe('StageItemsComponent', () => {
       expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(9);
     });
 
-    it('should reset form and fallback to parallel runs when selectedStageHeader has no runsToFill', () => {
+    it('should reset form and fallback to parallel runs when selectedStageHeader has no numberOfRuns', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
@@ -518,7 +518,7 @@ describe('StageItemsComponent', () => {
     });
   });
 
-  describe('defaultRunsToFill', () => {
+  describe('defaultNumberOfRuns', () => {
     it('should initialize numberOfRunsControl with assemblyParallelRuns value', () => {
       (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(6);
 
@@ -583,7 +583,7 @@ describe('StageItemsComponent', () => {
         description: 'Test',
         count: 0,
         length: 0,
-        runsToFill: 1,
+        numberOfRuns: 1,
         category: AssemblyCategory.SpecializedAccessories,
         assemblyType: AssemblyType.Count,
         totalPrice: 0,
@@ -642,3 +642,4 @@ describe('StageItemsComponent', () => {
     });
   });
 });
+
