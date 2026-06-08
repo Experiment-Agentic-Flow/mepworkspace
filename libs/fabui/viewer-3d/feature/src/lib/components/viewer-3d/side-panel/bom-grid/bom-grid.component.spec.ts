@@ -197,14 +197,14 @@ describe('BomGridComponent', () => {
   });
 
   describe('applyGridState', () => {
-    it('should call instance.state with the provided state', () => {
-      const state = { columns: [] };
+    it('should call instance.state with selection keys stripped from the provided state', () => {
+      const state = { columns: [], selectedRowKeys: ['key1'], selectionFilter: ['id', '=', '1'] };
       const gridInstance = createGridInstance();
       component.dataGrid = { instance: gridInstance } as any;
 
       component.applyGridState(state);
 
-      expect(gridInstance.state).toHaveBeenCalledWith(state);
+      expect(gridInstance.state).toHaveBeenCalledWith({ columns: [] });
     });
 
     it('should do nothing when dataGrid is not available', () => {
@@ -227,6 +227,69 @@ describe('BomGridComponent', () => {
       component.applyGridState(undefined);
 
       expect(gridInstance.state).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('stateStoring', () => {
+    describe('customSave', () => {
+      it('should write state to localStorage under the grid state key, stripping selectedRowKeys and selectionFilter', () => {
+        // Arrange
+        const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+        const state = { columns: [{ dataField: 'name' }], selectedRowKeys: ['k1'], selectionFilter: ['id', '=', '1'] };
+
+        // Act
+        component.stateStoring.customSave!(state as object);
+
+        // Assert
+        expect(setItemSpy).toHaveBeenCalledWith(
+          'dataGridStorage',
+          JSON.stringify({ columns: [{ dataField: 'name' }] })
+        );
+      });
+
+      it('should not throw when localStorage.setItem throws', () => {
+        // Arrange
+        jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+
+        // Act & Assert
+        expect(() => component.stateStoring.customSave!({ columns: [] })).not.toThrow();
+      });
+    });
+
+    describe('customLoad', () => {
+      it('should resolve with parsed state when localStorage contains a value for the grid state key', async () => {
+        // Arrange
+        const stored = { columns: [{ dataField: 'name', visible: true }] };
+        jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(JSON.stringify(stored));
+
+        // Act
+        const result = await component.stateStoring.customLoad!();
+
+        // Assert
+        expect(result).toEqual(stored);
+      });
+
+      it('should resolve with null when localStorage has no entry for the grid state key', async () => {
+        // Arrange
+        jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+
+        // Act
+        const result = await component.stateStoring.customLoad!();
+
+        // Assert
+        expect(result).toBeNull();
+      });
+
+      it('should resolve with null when stored JSON is malformed', async () => {
+        // Arrange
+        jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('{invalid json');
+
+        // Act
+        const result = await component.stateStoring.customLoad!();
+
+        // Assert
+        expect(result).toBeNull();
+      });
     });
   });
 

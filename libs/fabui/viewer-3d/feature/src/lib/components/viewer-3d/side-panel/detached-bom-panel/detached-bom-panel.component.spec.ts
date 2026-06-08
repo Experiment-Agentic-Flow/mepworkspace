@@ -282,7 +282,7 @@ describe('DetachedBOMPanelComponent', () => {
     );
   }));
 
-  it('should not apply remote grid state from GRID_STATE_CHANGE message while handler is disabled', fakeAsync(() => {
+  it('should apply remote grid state when GRID_STATE_CHANGE message is received with payload', fakeAsync(() => {
     fixture.detectChanges();
     const channel = BroadcastChannelMock.instances[0];
 
@@ -300,7 +300,7 @@ describe('DetachedBOMPanelComponent', () => {
     });
     tick();
 
-    expect(bomGridMock.applyGridState).not.toHaveBeenCalled();
+    expect(bomGridMock.applyGridState).toHaveBeenCalledWith(remoteState);
   }));
 
   it('should not apply remote state when GRID_STATE_CHANGE payload is empty', fakeAsync(() => {
