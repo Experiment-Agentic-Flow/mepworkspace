@@ -1,0 +1,44 @@
+@@@Twine                  gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
+@@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
+@@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
+@@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
+@@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
+@@@BlackPanthers          gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
+@@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com emanuela_suciu@trimble.com teodora_anton@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
+@@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
+@@@SoftServe              anastasiia_derkach@trimble.com
+@@@CoreDependenciesGroup  matthew_dexter@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com cosmin_rotariu@trimble.com radu_andrei@trimble.com marian_stefan@trimble.com alexandru_basangeac@trimble.com william_peck@trimble.com raluca_lapusneanu@trimble.com sergiu_solomon@trimble.com ioana_chiriacescu@trimble.com
+@@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ilia_iliev@trimble.com iordan_iordanov@trimble.com steve_harding@trimble.com
+@@@Archers                florin_minecuta@trimble.com ana_pantelemon@trimble.com daniel_stutz@trimble.com nolan_brown@trimble.com
+
+CODEOWNERS               @@OwnersGroup
+*                        @@OwnersGroup
+
+apps/analytics-portal/                              @@Analytics
+apps/csui/                                          @@Atom
+apps/ctui/                                          @@Beethoven
+apps/ecui/                                          @@Atom
+apps/electricaldomain-e2e/                          @@Rocket
+apps/electricaldomain/                              @@Rocket
+apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
+apps/livecount/                                     @@PinkPanther
+apps/livecount-studio/                              @@PinkPanther
+apps/spdui/                                         @@Atom
+apps/sxui/                                          @@Blaze
+apps/sxmobile/                                      @@Fireflies
+apps/vendorweb3d/                                   @@Fireflies
+apps/quick-adds-assistant/                          @@SoftServe
+apps/sysque-electrical-e2e/                         @@SysQue
+apps/sysque-electrical/                             @@SysQue
+apps/admin-assist/                                  @@ConArtist
+apps//                                  @@ConArtist
+
+automation/                                         @@EstimationQAGroup
+automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
+automation/shared/MEP.automation.drawingUpload/     @@EstimationQAGroup @@PinkPanther
+automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPanther
+
+assets/estimation/                                  @@EstimationMepGroup
+
+libs/analytics-portal/data-sharing/                 @@Analytics
+libs/ctui/                                          @@Beethoven
