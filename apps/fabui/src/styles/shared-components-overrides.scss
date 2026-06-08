@@ -8,6 +8,7 @@
 // styling. Matches the fabui-design pattern with hover state showing primary color.
 
 .fabui-panel-resizable {
+
   .dx-resizable-handle-left,
   .dx-resizable-handle-right,
   .dx-resizable-handle-top,
@@ -54,9 +55,346 @@
   }
 
   .modus-wc-menu-item:hover {
-    background-color: var(--fab-color-interactive-hover)!important;
+    background-color: var(--fab-color-interactive-hover) !important;
+
     .modus-wc-menu-item-labels {
       color: var(--fab-color-text-inverted) !important;
+    }
+  }
+}
+
+
+// ─── DX DataGrid Overrides (Wrapper Host Scoped) ───────────────────
+.fabui-dx-data-grid-wrapper {
+  $selection-col-width: 50px;
+  $selection-cell-padding: 4px;
+  $selection-cell-padding-header: 6px;
+
+  .dx-datagrid {
+    background-color: var(--fab-color-surface-primary, #ffffff) !important;
+    border: none !important;
+  }
+
+  .dx-datagrid-borders>.dx-datagrid-headers,
+  .dx-datagrid-borders>.dx-datagrid-rowsview,
+  .dx-datagrid-borders>.dx-datagrid-total-footer {
+    border: none;
+  }
+
+  .dx-datagrid-header-panel {
+    display: none !important;
+  }
+
+  .dx-datagrid-headers {
+    background-color: var(--fab-color-surface-secondary, #f1f1f6) !important;
+    border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+
+    .dx-row>td {
+      padding: 0.5rem 0.75rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--fab-color-text-secondary, #6a6e79);
+      background-color: var(--fab-color-surface-secondary, #f1f1f6) !important;
+      border: none !important;
+      white-space: nowrap;
+    }
+
+    .dx-datagrid-text-content {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+      background-color: transparent !important;
+    }
+
+    .dx-column-indicators {
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+      margin-left: 0.125rem;
+      background-color: transparent !important;
+    }
+
+    .dx-sort-up,
+    .dx-sort-down {
+      display: inline-flex;
+      align-items: center;
+      color: var(--modus-wc-color-primary, #0063a3) !important;
+      background-color: transparent !important;
+
+      &::before {
+        background-color: transparent !important;
+      }
+    }
+  }
+
+  .dx-datagrid-rowsview {
+    background-color: var(--fab-color-surface-primary, #ffffff) !important;
+
+    .dx-row {
+      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+      transition: background-color 0.15s ease;
+
+      >td {
+        padding: 0.875rem 1rem;
+        font-size: 0.875rem;
+        color: var(--fab-color-text-primary, #252a2e);
+        border: none !important;
+        vertical-align: middle;
+      }
+
+      &.dx-state-hover,
+      &:hover {
+        >td {
+          background-color: var(--fab-color-selection-subtle, #f3f7fb) !important;
+        }
+      }
+
+      &.dx-row-alt {
+        >td {
+          background-color: var(--fab-color-row-alt, #f9fafb80) !important;
+        }
+      }
+
+      &:hover:not(.dx-selection) {
+        background-color: var(--fab-color-selection-subtle, #0063a30a) !important;
+
+        td {
+          background-color: inherit !important;
+          color: inherit !important;
+        }
+      }
+
+      &.dx-selection {
+        >td {
+          background-color: var(--fab-color-selection, #0063a314) !important;
+        }
+
+        &.dx-row-alt {
+          >td {
+            background-color: var(--fab-color-selection-strong, #0063a31f) !important;
+          }
+        }
+      }
+    }
+
+  }
+
+  .dx-datagrid-column-chooser-button {
+    display: none !important;
+  }
+
+  .table-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    align-items: center;
+    align-content: flex-start;
+    width: 100%;
+  }
+
+  .table-tags>modus-wc-chip {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+
+  .table-tags modus-wc-chip {
+    .modus-wc-chip.modus-wc-btn.modus-wc-btn-xs {
+      max-width: 16rem;
+      padding: 0;
+      border-radius: 1rem;
+      background-color: var(--fab-color-surface-secondary);
+      color: var(--fab-color-text-primary);
+      border: 1px solid var(--fab-color-border-default);
+      transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
+
+      .modus-wc-chip-label {
+        padding: 0.25rem 0.625rem;
+        font-size: var(--fab-font-size-sm);
+        font-weight: 500;
+        line-height: 1rem;
+        max-width: 9rem;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  .dx-command-select,
+  td.dx-command-select,
+  th.dx-command-select {
+    width: $selection-col-width;
+    min-width: $selection-col-width;
+    max-width: $selection-col-width;
+    box-sizing: border-box;
+  }
+
+  .dx-checkbox,
+  .dx-select-checkbox.dx-checkbox {
+    .dx-checkbox-icon {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--fab-color-border-default, #c7c9d1);
+      border-radius: 4px;
+      background-color: var(--fab-color-surface-primary, #ffffff);
+      transition: all 0.2s ease;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      font-size: 0;
+      line-height: 0;
+      color: transparent;
+      box-shadow: inset 0 0 0 0.5px var(--fab-color-border-default, #c7c9d1);
+    }
+
+    .dx-checkbox-icon::before {
+      content: '';
+      display: none;
+    }
+
+    &.dx-checkbox-checked .dx-checkbox-icon::before,
+    .dx-select-checkbox.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon::before {
+      content: 'check';
+      font-family: 'modus-icons';
+      color: var(--modus-wc-color-white, #ffffff);
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    &.dx-checkbox-checked .dx-checkbox-icon,
+    .dx-select-checkbox.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+      background-color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
+    }
+
+    &.dx-state-hover:not(.dx-checkbox-checked) {
+      .dx-checkbox-icon {
+        border-color: var(--modus-wc-color-primary, #0063a3);
+        box-shadow: inset 0 0 0 0.5px var(--modus-wc-color-primary, #0063a3);
+      }
+    }
+
+    &.dx-checkbox-indeterminate .dx-checkbox-icon::before,
+    .dx-select-checkbox.dx-checkbox.dx-checkbox-indeterminate .dx-checkbox-icon::before {
+      content: 'remove';
+      font-family: 'modus-icons';
+      color: var(--modus-wc-color-white, #ffffff);
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    &.dx-checkbox-indeterminate .dx-checkbox-icon,
+    .dx-select-checkbox.dx-checkbox.dx-checkbox-indeterminate .dx-checkbox-icon {
+      background-color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary, #0063a3);
+    }
+  }
+
+  .dx-datagrid-headers {
+
+    td.dx-command-select,
+    td[data-field='_selection'] {
+      padding: 6px;
+      text-align: center;
+      vertical-align: middle;
+      width: $selection-col-width;
+      min-width: $selection-col-width;
+      max-width: $selection-col-width;
+
+      .dx-checkbox-icon {
+        transition: none;
+      }
+
+      >div,
+      .dx-template-wrapper,
+      .dx-checkbox-container,
+      .dx-datagrid-checkbox-size,
+      .dx-checkbox,
+      .dx-select-checkbox {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        margin: 0 auto;
+      }
+
+      .dx-select-checkbox.dx-checkbox.dx-checkbox-indeterminate .dx-checkbox-icon,
+      .dx-checkbox.dx-checkbox-indeterminate.dx-select-checkbox .dx-checkbox-icon,
+      .dx-select-checkbox.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon,
+      .dx-checkbox.dx-checkbox-checked.dx-select-checkbox .dx-checkbox-icon {
+        background: var(--modus-wc-color-primary, #0063a3);
+        background-color: var(--modus-wc-color-primary, #0063a3);
+        border-color: var(--modus-wc-color-primary, #0063a3);
+      }
+    }
+  }
+}
+
+
+// ─── Column Chooser Checkbox Visuals ───────────────────────────────────────
+.dx-overlay-wrapper.dx-popup-wrapper.dx-datagrid-column-chooser-mode-select,
+.dx-popup-wrapper.dx-datagrid-column-chooser-mode-select {
+  position: fixed !important;
+
+
+  .dx-checkbox-icon {
+    font-size: 18px;
+  }
+
+  .dx-checkbox-checked .dx-checkbox-icon,
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon,
+  .dx-list-item.dx-list-item-selected .dx-list-select-checkbox .dx-checkbox-icon,
+  .dx-list-item.dx-list-item-selected .dx-checkbox.dx-select-checkbox .dx-checkbox-icon {
+    font-size: 18px;
+
+    &::before {
+      content: "check";
+      font-family: "modus-icons";
+      color: var(--modus-wc-color-white, #ffffff);
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
   }
 }
