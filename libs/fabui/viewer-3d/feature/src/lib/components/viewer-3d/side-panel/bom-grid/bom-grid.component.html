@@ -50,11 +50,14 @@
       <dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
 
       <!-- Selection -->
+      <!-- deferred=true is required for "Select All" to work correctly with remoteOperations.paging.
+           Without it, the header checkbox only selects the currently loaded page (default 20 rows). -->
       <dxo-data-grid-selection
         mode="multiple"
         selectAllMode="allPages"
         showCheckBoxesMode="always"
         [allowSelectAll]="true"
+        [deferred]="true"
       ></dxo-data-grid-selection>
 
       <!-- Sorting -->

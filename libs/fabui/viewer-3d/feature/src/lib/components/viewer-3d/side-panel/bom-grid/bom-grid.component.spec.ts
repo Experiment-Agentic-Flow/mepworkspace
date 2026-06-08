@@ -49,6 +49,13 @@ describe('BomGridComponent', () => {
     hideColumnChooser: jest.fn(),
     state: jest.fn(),
     getSelectedRowsData: jest.fn(),
+    isRowSelected: jest.fn(),
+    selectRows: jest.fn(),
+    deselectRows: jest.fn(),
+    clearSelection: jest.fn(),
+    repaint: jest.fn(),
+    option: jest.fn(),
+    getVisibleRows: jest.fn().mockReturnValue([]),
     columnCount: jest.fn().mockReturnValue(0),
     columnOption: jest.fn(),
   });
@@ -308,6 +315,50 @@ describe('BomGridComponent', () => {
     });
   });
 
+  describe('applyExternalSelection', () => {
+    it('should do nothing when dataGrid instance is not available', () => {
+      expect(() => component.applyExternalSelection(sampleItems)).not.toThrow();
+    });
+
+    it('should call clearSelection when items array is empty', () => {
+      const gridInstance = createGridInstance();
+      component.dataGrid = { instance: gridInstance } as any;
+
+      component.applyExternalSelection([]);
+
+      expect(gridInstance.clearSelection).toHaveBeenCalledTimes(1);
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+    });
+
+    it('should call selectRows with the item ids when items are provided', () => {
+      const gridInstance = createGridInstance();
+      component.dataGrid = { instance: gridInstance } as any;
+
+      component.applyExternalSelection(sampleItems);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith([sampleItems[0].id], false);
+      expect(gridInstance.clearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should populate selectedRowsMap before calling selectRows so onSelectionChanged emits correctly', () => {
+      const gridInstance = createGridInstance();
+      // Simulate individual-row path in onSelectionChanged being triggered after selectRows
+      gridInstance.option.mockReturnValue(['id', '=', sampleItems[0].id]);
+      gridInstance.getVisibleRows.mockReturnValue([
+        { rowType: 'data', key: sampleItems[0].id, data: sampleItems[0] },
+      ]);
+      gridInstance.isRowSelected.mockReturnValue(true);
+      component.dataGrid = { instance: gridInstance } as any;
+      const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
+
+      component.applyExternalSelection(sampleItems);
+      // Manually trigger what selectRows would fire
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
+
+      expect(emitSpy).toHaveBeenCalledWith(sampleItems);
+    });
+  });
+
   describe('onExportGrid', () => {
     it('should do nothing when dataGrid instance is not available', () => {
       component.onExportGrid();
@@ -375,6 +426,44 @@ describe('BomGridComponent', () => {
       expect(() => component.onRowClick(event)).not.toThrow();
     });
 
+    it('should call selectRows and update map when clicking an unselected data row', () => {
+      const gridInstance = createGridInstance();
+      gridInstance.isRowSelected.mockReturnValue(false);
+      component.dataGrid = { instance: gridInstance } as any;
+      const div = document.createElement('div');
+      const rowData = sampleItems[0];
+      const event = {
+        rowType: 'data',
+        event: { target: div },
+        key: rowData.id,
+        data: rowData,
+      } as unknown as DxDataGridTypes.RowClickEvent;
+
+      component.onRowClick(event);
+
+      expect(gridInstance.selectRows).toHaveBeenCalledWith([rowData.id], true);
+      expect(gridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should call deselectRows and remove from map when clicking an already-selected data row', () => {
+      const gridInstance = createGridInstance();
+      gridInstance.isRowSelected.mockReturnValue(true);
+      component.dataGrid = { instance: gridInstance } as any;
+      const div = document.createElement('div');
+      const rowData = sampleItems[0];
+      const event = {
+        rowType: 'data',
+        event: { target: div },
+        key: rowData.id,
+        data: rowData,
+      } as unknown as DxDataGridTypes.RowClickEvent;
+
+      component.onRowClick(event);
+
+      expect(gridInstance.deselectRows).toHaveBeenCalledWith([rowData.id]);
+      expect(gridInstance.selectRows).not.toHaveBeenCalled();
+    });
+
     it('should handle null event gracefully', () => {
       const event = { event: null } as unknown as DxDataGridTypes.RowClickEvent;
 
@@ -386,52 +475,93 @@ describe('BomGridComponent', () => {
     it('should return early and not emit when dataGrid instance is not available', () => {
       const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
 
-      component.onSelectionChanged({
-        selectedRowsData: sampleItems,
-      } as unknown as DxDataGridTypes.SelectionChangedEvent);
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
 
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
-    it('should emit items returned by getSelectedRowsData', () => {
+    it('should call getSelectedRowsData and emit all rows when selectionFilter is null (Select All)', async () => {
       const gridInstance = createGridInstance();
-      gridInstance.getSelectedRowsData.mockReturnValue(sampleItems);
+      gridInstance.option.mockReturnValue(null); // selectionFilter = null = Select All
+      gridInstance.getSelectedRowsData.mockResolvedValue(sampleItems);
       component.dataGrid = { instance: gridInstance } as any;
       const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
 
-      component.onSelectionChanged({
-        selectedRowsData: [],
-      } as unknown as DxDataGridTypes.SelectionChangedEvent);
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
+      await Promise.resolve(); // flush microtask
 
+      expect(gridInstance.getSelectedRowsData).toHaveBeenCalled();
       expect(emitSpy).toHaveBeenCalledWith(sampleItems);
       expect(component.selectedItemsCount).toBe(sampleItems.length);
     });
 
-    it('should fall back to event.selectedRowsData when getSelectedRowsData returns null', () => {
+    it('should clear map and emit empty array when selectionFilter is empty (Deselect All)', () => {
       const gridInstance = createGridInstance();
-      gridInstance.getSelectedRowsData.mockReturnValue(null);
+      gridInstance.option.mockReturnValue([]); // selectionFilter = [] = none selected
       component.dataGrid = { instance: gridInstance } as any;
       const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
 
-      component.onSelectionChanged({
-        selectedRowsData: sampleItems,
-      } as unknown as DxDataGridTypes.SelectionChangedEvent);
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
 
-      expect(emitSpy).toHaveBeenCalledWith(sampleItems);
-    });
-
-    it('should emit an empty array and set selectedItemsCount to 0 when no rows are selected', () => {
-      const gridInstance = createGridInstance();
-      gridInstance.getSelectedRowsData.mockReturnValue([]);
-      component.dataGrid = { instance: gridInstance } as any;
-      const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
-
-      component.onSelectionChanged({
-        selectedRowsData: [],
-      } as unknown as DxDataGridTypes.SelectionChangedEvent);
-
+      expect(gridInstance.getSelectedRowsData).not.toHaveBeenCalled();
       expect(emitSpy).toHaveBeenCalledWith([]);
       expect(component.selectedItemsCount).toBe(0);
+    });
+
+    it('should use visible rows and isRowSelected to build emit list without calling getSelectedRowsData (individual row)', () => {
+      // Arrange
+      const gridInstance = createGridInstance();
+      const rowData = sampleItems[0];
+      gridInstance.option.mockReturnValue(['id', '=', rowData.id]); // non-empty filter = individual row
+      gridInstance.getVisibleRows.mockReturnValue([{ rowType: 'data', key: rowData.id, data: rowData }]);
+      gridInstance.isRowSelected.mockReturnValue(true);
+      component.dataGrid = { instance: gridInstance } as any;
+      const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
+
+      // Act
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
+
+      // Assert
+      expect(gridInstance.getSelectedRowsData).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith([rowData]);
+      expect(component.selectedItemsCount).toBe(1);
+    });
+
+    it('should remove deselected visible rows from the emit list without calling getSelectedRowsData', () => {
+      // Arrange
+      const gridInstance = createGridInstance();
+      const rowData = sampleItems[0];
+      gridInstance.option.mockReturnValue(['id', '=', rowData.id]);
+      gridInstance.getVisibleRows.mockReturnValue([{ rowType: 'data', key: rowData.id, data: rowData }]);
+      gridInstance.isRowSelected.mockReturnValue(false); // row was deselected
+      component.dataGrid = { instance: gridInstance } as any;
+      const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
+
+      // Act
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
+
+      // Assert
+      expect(gridInstance.getSelectedRowsData).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith([]);
+    });
+
+    it('should skip non-data rows returned by getVisibleRows', () => {
+      // Arrange
+      const gridInstance = createGridInstance();
+      gridInstance.option.mockReturnValue(['id', '=', 'some-id']);
+      gridInstance.getVisibleRows.mockReturnValue([
+        { rowType: 'group', key: 'group-1', data: {} },
+        { rowType: 'groupFooter', key: 'gf-1', data: {} },
+      ]);
+      component.dataGrid = { instance: gridInstance } as any;
+      const emitSpy = jest.spyOn(component.itemsSelected, 'emit');
+
+      // Act
+      component.onSelectionChanged({} as DxDataGridTypes.SelectionChangedEvent);
+
+      // Assert
+      expect(gridInstance.isRowSelected).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
   });
 
