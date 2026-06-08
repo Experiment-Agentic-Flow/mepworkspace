@@ -1873,7 +1873,7 @@ describe('Drawings Reducer', () => {
       it('should set countStatus to success and store counts', () => {
         // Arrange
         const { AllDrawingsTextSearchActions } = require('./text-search.actions');
-        const counts = [{ drawingId: 'drawing-1', count: 5 }];
+        const counts = [{ fileKey: 'path/to/drawing-1.png', count: 5 }];
         const state = { ...initialState, allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, countStatus: 'loading' as const } };
 
         // Act
@@ -1913,7 +1913,7 @@ describe('Drawings Reducer', () => {
             countStatus: 'success' as const,
             query: 'valve',
             estimateId: 'estimate-1',
-            counts: [{ drawingId: 'drawing-1', count: 3 }],
+            counts: [{ fileKey: 'path/to/drawing-1.png', count: 3 }],
             error: null,
           },
         };

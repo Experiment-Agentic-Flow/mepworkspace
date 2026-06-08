@@ -32,7 +32,7 @@ describe('DrawingsAllTextSearchEffects', () => {
   describe('countAllDrawings$', () => {
     it('should dispatch countAllDrawingsSuccess when service call succeeds', (done) => {
       // Arrange
-      const counts: FileCountResult[] = [{ drawingId: 'drawing-1', count: 3 }];
+      const counts: FileCountResult[] = [{ fileKey: 'path/to/drawing-1.png', count: 3 }];
       (drawingTextSearchService.countAllDrawings as jest.Mock).mockReturnValue(of(counts));
       actions$ = of(AllDrawingsTextSearchActions.countAllDrawings({ estimateId: 'estimate-1', query: 'pipe' }));
       const effects = TestBed.inject(DrawingsAllTextSearchEffects);

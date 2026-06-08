@@ -43,6 +43,6 @@ export interface FileBoundingBoxResult {
  * @property count      Number of text matches found in that drawing.
  */
 export interface FileCountResult {
-  drawingId: string;
+  fileKey: string;
   count: number;
 }
