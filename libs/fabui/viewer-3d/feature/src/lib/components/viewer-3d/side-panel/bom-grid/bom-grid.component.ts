@@ -71,6 +71,13 @@ export class BomGridComponent implements OnInit {
   private closeButtonUnlistenFn: (() => void) | null = null;
   private readonly bomGroupFieldsUpdate$ = new Subject<void>();
   selectedItemsCount = 0;
+  /**
+   * Client-side map of selected BOMItem data keyed by row key.
+   * Used to avoid calling getSelectedRowsData() for individual row selections, which
+   * would send an id-based filter to the Corsa API and cause a 400 error.
+   * Populated eagerly in onRowClick; rebuilt from the server only on Select All.
+   */
+  private readonly selectedRowsMap = new Map<unknown, BOMItem>();
 
   dataSource!: DataSource;
 
@@ -254,6 +261,27 @@ export class BomGridComponent implements OnInit {
     }
   }
 
+  /**
+   * Apply a selection received from an external source (e.g. detached BOM window)
+   * without triggering a server-side filter call.
+   * Pre-populates selectedRowsMap, then calls the DX API to update visual state.
+   * onSelectionChanged fires synchronously for the individual-row path, reading from the map.
+   */
+  applyExternalSelection(items: BOMItem[]): void {
+    if (!this.dataGrid?.instance) return;
+
+    this.selectedRowsMap.clear();
+    items.forEach((item) => this.selectedRowsMap.set(item.id, item));
+
+    const grid = this.dataGrid.instance;
+    if (items.length === 0) {
+      grid.clearSelection();
+    } else {
+      const keys = items.map((item) => item.id);
+      grid.selectRows(keys, false);
+    }
+  }
+
   hideColumnChooser(): void {
     this.dataGrid?.instance?.hideColumnChooser();
   }
@@ -268,26 +296,61 @@ export class BomGridComponent implements OnInit {
       return;
     }
 
-    // Clicking row selects part
+    // Clicking row toggles selection.
+    // In deferred mode, isRowSelected() requires the data object (not just the key).
+    // Update selectedRowsMap BEFORE calling selectRows/deselectRows because those fire
+    // onSelectionChanged synchronously and the map must already reflect the new state.
     if (event.rowType === 'data' && this.dataGrid?.instance) {
-      const rowKey = event.key;
-      if (this.dataGrid.instance.isRowSelected(rowKey)) {
-        this.dataGrid.instance.deselectRows([rowKey]);
+      const grid = this.dataGrid.instance;
+      if (grid.isRowSelected(event.data)) {
+        this.selectedRowsMap.delete(event.key);
+        grid.deselectRows([event.key]);
       } else {
-        this.dataGrid.instance.selectRows([rowKey], true);
+        this.selectedRowsMap.set(event.key, event.data as BOMItem);
+        grid.selectRows([event.key], true);
       }
     }
   }
 
-  onSelectionChanged(event: DxDataGridTypes.SelectionChangedEvent): void {
+  onSelectionChanged(_event: DxDataGridTypes.SelectionChangedEvent): void {
     if (!this.dataGrid?.instance) {
       return;
     }
 
     const grid = this.dataGrid.instance;
+    // selectionFilter: null = Select All, [] / non-array = none, array = specific rows.
+    const selectionFilter = grid.option('selectionFilter') as unknown[] | null;
 
-    const emittedSelectedItems = (grid.getSelectedRowsData() || event.selectedRowsData || []) as BOMItem[];
-    this.emitSelectedItems(emittedSelectedItems);
+    if (selectionFilter === null) {
+      // Select All path: getSelectedRowsData() sends no id filter to Corsa — safe to call.
+      const result = grid.getSelectedRowsData() as Promise<BOMItem[]>;
+      result.then((items) => {
+        const selected = items ?? [];
+        this.selectedRowsMap.clear();
+        selected.forEach((item) => this.selectedRowsMap.set(item.id, item));
+        this.emitSelectedItems(selected);
+      });
+    } else if (!Array.isArray(selectionFilter) || selectionFilter.length === 0) {
+      // Deselect All path.
+      this.selectedRowsMap.clear();
+      this.emitSelectedItems([]);
+    } else {
+      // Individual row selection/deselection path.
+      // Sync currently visible rows into the map using in-memory isRowSelected(data) —
+      // this avoids calling getSelectedRowsData() which would send an id-based filter
+      // to the Corsa API and cause a 400 error.
+      // Rows pre-populated via onRowClick (row-click path) are already in the map.
+      const visibleRows = grid.getVisibleRows();
+      for (const row of visibleRows) {
+        if (row.rowType !== 'data') continue;
+        if (grid.isRowSelected(row.data)) {
+          this.selectedRowsMap.set(row.key, row.data as BOMItem);
+        } else {
+          this.selectedRowsMap.delete(row.key);
+        }
+      }
+      this.emitSelectedItems(Array.from(this.selectedRowsMap.values()));
+    }
   }
 
   private emitSelectedItems(items: BOMItem[]): void {
