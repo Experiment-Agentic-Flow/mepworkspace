@@ -1,38 +1,53 @@
 <ng-container>
   <div id="polar-settings" *transloco="let t; read: 'settings'">
     @if (polarSettingsForm) {
-      <form [formGroup]="polarSettingsForm" novalidate>
-        <div>
-          <h3>
-            {{ t('polarSettings.polarSettings') }}
-            <hr class="margin-top" />
-          </h3>
-        </div>
-        <div class="polar-heading">
-          <input type="checkbox" class="polar-count-enabled" formControlName="polarCountEnabled" />
-          <span class="label-text">{{ t('polarSettings.polarCountEnabled') }} </span>
-        </div>
-        <div>
-          <h3>
-            {{ t('polarSettings.polarAngles') }}
-            <hr class="margin-top" />
-          </h3>
-        </div>
-        <div class="polar-values">
-          @for (polarOption of polarOptions; track polarOption) {
-            <div class="radio">
-              <div class="margin-top">
-                <input
-                  type="radio"
-                  class="angle-interval"
-                  [value]="polarOption.value"
-                  formControlName="angleInterval"
-                />
-                <span class="label-text"> {{ polarOption.label }}</span>
+      <form class="polar-card" [formGroup]="polarSettingsForm" novalidate>
+        <h3 class="polar-card__title">
+          {{ t('polarSettings.polarSettings') }}
+        </h3>
+
+        <div class="polar-card__field">
+          <div class="polar-dropdown">
+            <button
+              id="angle-interval"
+              type="button"
+              class="polar-dropdown__trigger"
+              [attr.aria-expanded]="isPolarMenuOpen()"
+              aria-haspopup="listbox"
+              aria-controls="angle-interval-menu"
+              (click)="togglePolarMenu($event)"
+            >
+              <span class="polar-dropdown__degree">{{ selectedPolarOption.degreeLabel }}</span>
+            </button>
+
+            @if (isPolarMenuOpen()) {
+              <div id="angle-interval-menu" class="polar-dropdown__menu" role="listbox">
+                @for (polarOption of polarOptions; track polarOption.value) {
+                  <button
+                    type="button"
+                    class="polar-dropdown__option"
+                    role="option"
+                    [attr.aria-selected]="polarOption.value === polarSettingsForm.controls.angleInterval.value"
+                    (click)="selectPolarOption(polarOption)"
+                  >
+                    <span class="polar-dropdown__option-degree">{{ polarOption.degreeLabel }}</span>
+                    <span class="polar-dropdown__option-breakdown">{{ polarOption.breakdownLabel }}</span>
+                  </button>
+                }
               </div>
-            </div>
-          }
+            }
+          </div>
         </div>
+
+        <label class="polar-card__switch-row" for="polar-count-enabled">
+          <input
+            id="polar-count-enabled"
+            type="checkbox"
+            class="polar-card__switch"
+            formControlName="polarCountEnabled"
+          />
+          <span class="polar-card__switch-label">{{ t('polarSettings.polarCountEnabled') }}</span>
+        </label>
       </form>
     }
   </div>

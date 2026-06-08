@@ -5,12 +5,25 @@
   height: 100%;
   flex: 1 1 auto;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
   margin: 0;
-  gap: 328px;
+  gap: 16px;
+
+  #canvas-settings-left-side,
+  .settings-form {
+    width: 100%;
+  }
+
+  .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
   form label {
-    color: #000000;
-    font-size: 12px;
+    color: #464B52;
+    font-size: 11px;
   }
   label {
     font-weight: 700;
@@ -21,11 +34,12 @@
   }
   .settings-radio-btn {
     vertical-align: middle;
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
   .label-text {
-    margin-left: 10px;
+    margin-left: 8px;
+    font-size: 11px;
   }
   .margin-top {
     margin-top: 5px;
@@ -52,6 +66,233 @@
       font-weight: $font-weight-regular;
     }
   }
+
+
+  .adders-elevation-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    max-width: 336px;
+    padding: 8px 16px 12px 16px;
+    border-radius: 8px;
+    background: #F1F1F6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+    .adder-value-section {
+      margin-left: 24px;
+    }
+
+    .adder-value-section__label {
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .adder-value-input {
+      width: 64px;
+      max-width: 64px;
+      height: 32px;
+    }
+  }
+
+
+  .show-labels-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    max-width: 336px;
+    padding: 8px 16px 16px 16px;
+    border-radius: 8px;
+    background: #F1F1F6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+    .show-labels-card-header {
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      color: #464B52;
+    }
+
+    .radio-grid-shell {
+      background: #ffffff;
+      border: 1px solid #90939F;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .radio-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .radio-grid__header,
+    .radio-grid__row {
+      display: grid;
+      grid-template-columns: minmax(92px, 1.4fr) repeat(3, minmax(0, 1fr));
+      align-items: center;
+      column-gap: 0;
+    }
+
+    .radio-grid__header {
+      margin-bottom: 8px;
+      padding-left: 8px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: #464B52;
+      font-weight: 400;
+    }
+
+    .radio-grid__label-spacer {
+      min-height: 1px;
+    }
+
+    .radio-grid__column-label {
+      text-align: center;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .radio-grid__row {
+      min-height: 38px;
+      padding: 6px 0;
+    }
+
+    .radio-grid__row-label {
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-left: 8px;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: #464B52;
+      font-weight: 400;
+      min-width: 0;
+      padding: 0 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .radio-grid__cell {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 24px;
+      margin: 0;
+    }
+
+    hr {
+      margin: 0;
+      border: 0;
+      border-top: 1px solid #90939f;
+    }
+  }
+
+  .selection-outline-card {
+    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    max-width: 336px;
+    padding: 8px 16px 16px 16px;
+    border-radius: 8px;
+    background: #F1F1F6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+    .selection-outline-card-header {
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      color: #464B52;
+    }
+
+    .selection-outline-card__grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .selection-outline-card__toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .selection-outline-card__toggle-label,
+    .selection-outline-card__field-label {
+      margin: 0;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: #464B52;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .selection-outline-card__labels-row,
+    .selection-outline-card__controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: start;
+    }
+
+    .selection-outline-card__controls-row {
+      align-items: start;
+    }
+
+    .selection-outline-card__color-column{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-radius: 4px;
+    }
+    .selection-outline-card__stroke-column {
+      min-width: 0;
+    }
+
+    .selection-outline-card__color-input {
+      display: block;
+    }
+
+    .selection-outline-card__stroke-input {
+      width: 100%;
+      height: 32px;
+      max-width: 100%;
+    }
+
+    .selection-outline-card__stroke-column .invalid-feedback {
+      margin-top: 2px;
+    }
+  }
+
+  .unlinked-takeoff-opacity-card {
+    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 66px;
+    max-width: 336px;
+    padding: 8px 16px 16px 16px;
+    border-radius: 8px;
+    background: #F1F1F6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  } 
 }
 
 .label-weight {
@@ -68,12 +309,21 @@
 }
 
 :host .canvas-settings ::ng-deep .adderValue {
+  width: 64px;
+  max-width: 64px;
+
   & div.dx-texteditor-input-container {
+    display: flex;
+    align-items: center;
     width: 100%;
+    height: 32px;
+
     & input {
-      padding: 0px 0px 5px;
+      height: 32px;
+      line-height: 32px;
+      padding: 0 6px;
       font-weight: $font-weight-regular;
-      font-size: 12px;
+      font-size: 11px;
       color: $col_trimble_brand_neutral_gray;
     }
   }
@@ -86,8 +336,8 @@
 }
 
 .color-picker-box {
-  width: 35px;
-  height: 35px;
+  width: 30px;
+  height: 30px;
   border: 1px solid $col_neutral_gray_2;
   color: transparent;
   cursor: pointer;
@@ -112,5 +362,6 @@ input::-webkit-inner-spin-button {
 
 /* Firefox */
 input[type='number'] {
+  appearance: textfield;
   -moz-appearance: textfield;
 }

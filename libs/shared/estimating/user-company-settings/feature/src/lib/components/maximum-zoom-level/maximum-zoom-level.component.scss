@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 #maximumZoomLevelContainer {
-  margin-bottom: $spacing-03;
+  margin-bottom: 0;
 
   hr {
     margin-top: $spacing-01;
@@ -9,23 +9,49 @@
 
   & .warning {
     font-size: $font-size-12;
-    margin-top: $spacing-02;
+    margin-top: $spacing-01;
+  }
+}
+
+.maximum-zoom-level-card {
+    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 112px;
+    max-width: 336px;
+    padding: 8px 16px 16px 16px;
+    border-radius: 8px;
+    background: #F1F1F6;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+  .max-zoom-level-card-header{
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    white-space: nowrap;
+    color: #464B52;
   }
 }
 
 .maximum-zoom-slider-container {
   display: flex;
-  justify-content: space-between;
+  gap: 12px;
   align-items: center;
-  max-width: 240px;
+  width: 100%;
 
-  input#maximumZoomLevelSlider {
+  input[type='range'] {
+    flex: 1 1 auto;
+    min-width: 0;
     width: 100%;
   }
 
   .label-font {
+    flex: 0 0 auto;
     font-size: $font-size-12;
     font-weight: $font-weight-regular;
-    padding-left: $spacing-02;
+    white-space: nowrap;
   }
 }

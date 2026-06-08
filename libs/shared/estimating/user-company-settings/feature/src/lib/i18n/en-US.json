@@ -20,14 +20,15 @@
   "canvasSettings": {
     "userSettings": "User Settings",
     "companySettings": "Company Settings",
-    "verticalLength": "Vertical Length",
+    "verticalLengthType": "Vertical length type (z-axis)",
+    "verticalLength": "Vertical length",
     "elevation": "Elevation",
     "adder": "Adder",
     "adderValue": "Adder Value",
-    "showOnCanvas": "Show On Drawing",
-    "verticalLengthRequired": "Vertical Length is required",
+    "showOnCanvas": "Show labels",
+    "verticalLengthRequired": "Vertical length is required",
     "adderValueRequired": "Adder Value is required",
-    "showOnCanvasRequired": "Show On Drawing is required",
+    "showOnCanvasRequired": "Show labels is required",
     "adderValueValidation": "Adder value must be a number greater than or equal to 0",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
@@ -36,22 +37,22 @@
     "stylesSettings": "Styles",
     "layerTemplatesSettings": "Layer Templates",
     "symbolPointsSettings": "Symbol Points",
-    "segmentLength": "Segment Length",
-    "pointText": "Point Text",
-    "showWhenSelected": "Show when selected",
-    "showNever": "Show never",
-    "showAlways": "Show always",
+    "segmentLength": "Segment length",
+    "pointText": "Point text",
+    "showWhenSelected": "When selected",
+    "showNever": "Never",
+    "showAlways": "Always",
     "annotationDisplay": "Annotation Display",
-    "unlinkedTakeoffOpacity": "Unlinked takeoff opacity"
+    "unlinkedTakeoffOpacity": "Unlinked annotation opacity"
   },
   "canvasMaximumZoomSettings": {
-    "maximumZoomLevel": "Maximum Zoom Level",
+    "maximumZoomLevel": "Maximum zoom level",
     "maximumZoomLevelWarning": "Increasing zoom levels may increase load times & reduce performance."
   },
   "polarSettings": {
-    "polarSettings": "Polar Settings",
+    "polarSettings": "Polar mode angle increments",
     "polarAngles": "Polar Angles",
-    "polarCountEnabled": "Turn Polar Mode off while counting",
+    "polarCountEnabled": "Use polar mode when counting",
     "only": "{{value}} only"
   },
   "symbolPoints": {
@@ -129,12 +130,12 @@
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",
-    "showOutline": "Show Outline",
-    "outlineColor": "Outline Color",
-    "strokeWidth": "Stroke Width",
-    "strokeWidthPlaceholderText": "Enter Stroke Width",
-    "strokeWidthRequired": "Stroke Width is required",
-    "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
+    "showOutline": "Show selection outline",
+    "outlineColor": "Color",
+    "strokeWidth": "Stroke width",
+    "strokeWidthPlaceholderText": "Enter Stroke width",
+    "strokeWidthRequired": "Stroke width is required",
+    "strokeWidthValidation": "Stroke width must be a number between 1 and 50"
   },
   "keyboardOptions": {
     "holdKeys": "Hold Keys",
