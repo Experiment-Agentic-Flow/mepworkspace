@@ -1723,7 +1723,7 @@ describe('DrawingsFacade', () => {
     it('should dispatch countAllDrawings with estimateId and return counts when status is success', (done) => {
       // Arrange
       const store = TestBed.inject(MockStore);
-      const counts = [{ drawingId: 'drawing-1', count: 3 }];
+      const counts = [{ fileKey: 'path/to/drawing-1.png', count: 3 }];
       store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'success' as any);
       store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCounts, counts);
       const mockStore = TestBed.inject(MockStore);

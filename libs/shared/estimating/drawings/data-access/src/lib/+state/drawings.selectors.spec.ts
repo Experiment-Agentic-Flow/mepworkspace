@@ -1020,7 +1020,7 @@ describe('Drawings Selectors', () => {
   describe('getAllDrawingsTextSearchCounts()', () => {
     it('should return the counts from allDrawingsTextSearch state', () => {
       // Arrange
-      const counts = [{ fileId: 'D1', count: 3 }] as any[];
+      const counts = [{ fileKey: 'path/to/D1.png', count: 3 }] as any[];
       storeState[DRAWINGS_FEATURE_KEY] = {
         ...storeState[DRAWINGS_FEATURE_KEY],
         allDrawingsTextSearch: {
