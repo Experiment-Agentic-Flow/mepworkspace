@@ -12,6 +12,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
 import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../common/helper';
+import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -55,7 +56,7 @@ export class BulkEditLoadComponent implements OnInit {
   });
 
   //Columns that support multi-edit propagation to other selected rows.
-  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue'] as const;
+  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'isDuty', 'diversityFactor'] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -322,23 +323,9 @@ export class BulkEditLoadComponent implements OnInit {
       { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       // ── Earth Fault Disconnection
       getEarthFaultColumn(this.columnStrings.earthFaultValue),
-      {
-        dataField: 'isDuty',
-        caption: this.columnStrings.isDuty,
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.duty },
-            { value: false, text: this.columnStrings.standby },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      { dataField: 'diversityFactor', caption: this.columnStrings.diversityFactor, dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
+      // ── Diversity
+      getIsDutyColumn(this.columnStrings.isDuty, this.columnStrings.duty, this.columnStrings.standby),
+      getDiversityFactorColumn(this.columnStrings.diversityFactor),
       // ── Connection type
       {
         dataField: 'connectionType',
@@ -587,6 +574,14 @@ export class BulkEditLoadComponent implements OnInit {
         maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
         disconnectionTime: decoded.disconnectionTime,
       };
+    }
+
+    // Diversity
+    if ('isDuty' in newData) {
+      patch.diversity = { ...patch.diversity, isDuty: newData.isDuty };
+    }
+    if ('diversityFactor' in newData) {
+      patch.diversity = { ...patch.diversity, diversityFactor: newData.diversityFactor };
     }
 
     // Step 2. Determine which multi-edit column was changed
