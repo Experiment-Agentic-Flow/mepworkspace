@@ -119,7 +119,6 @@ export class AutocountReviewPanelComponent {
   ) {
     this.loadSchedules();    
 
-
     effect(() => {
       // TODO: this effect is retrofitting the old "init" logic.
       // There's likely a better way to reason about this with signals.
