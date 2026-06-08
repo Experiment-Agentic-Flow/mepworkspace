@@ -5,7 +5,7 @@ import { Actions, ofType } from "@ngrx/effects";
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { DistributorOnboardingActionTypes, GenerateIntegrationsReport, GenerateIntegrationsReportSuccess, LoadIntegrations } from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
-import { map } from "rxjs";
+import { map, Observable } from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -17,8 +17,8 @@ export class DistributorOnboardingFacade {
     map((action: GenerateIntegrationsReportSuccess) => action.report)
   );
   
-  isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure));
-  isGenerateIntegrationsReportFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.GenerateIntegrationsReportFailure));
+  isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
+  isGenerateIntegrationsReportFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.GenerateIntegrationsReportFailure)) as Observable<void>;
 
   constructor(private store: Store<{ state: DistributorOnboardingState }>, private actions$: Actions) {}
 

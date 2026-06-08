@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
-import { ToastMessageConfig } from 'apps/admin-assist-portal/src/app/models/shared/toast-message-config.model';
 import { filter, take } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
-import dayjs from "dayjs";
-import duration from "dayjs/plugin/duration";
-import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import * as dayjs from 'dayjs';
+import * as duration from 'dayjs/plugin/duration';
+
+dayjs.extend(duration as any);
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -50,7 +51,7 @@ export class DistributorIntegrationsComponent implements OnInit {
   }
 
   onSearchChange(event: any) {
-    this.searchTerm = event.target.value.toLowerCase().trim() ?? '';
+    this.searchTerm = event.target.value?.toLowerCase().trim() ?? '';
 
     this.filterIntegrations();
   }
@@ -139,7 +140,6 @@ export class DistributorIntegrationsComponent implements OnInit {
   }
 
   private formatTime(seconds: number): string {
-    dayjs.extend(duration);
     const time = dayjs.duration(seconds, "seconds");
 
     const days = Math.floor(time.asDays());
