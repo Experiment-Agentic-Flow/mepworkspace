@@ -1,5 +1,5 @@
 import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-
+import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 /**
  * Returns the BulkEditColumnOptions for the isDuty column in the Bulk Edit Load grid.
  * @param caption The translated caption for the column header.
@@ -8,7 +8,7 @@ import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/da
  */
 export function getIsDutyColumn(caption: string, dutyText: string, standbyText: string): BulkEditColumnOptions {
   return {
-    dataField: 'isDuty',
+    dataField: LOAD_COLUMNS.isDuty,
     caption,
     cssClass: 'narrow-column-header',
     allowEditing: true,
@@ -31,7 +31,7 @@ export function getIsDutyColumn(caption: string, dutyText: string, standbyText: 
  */
 export function getDiversityFactorColumn(caption: string): BulkEditColumnOptions {
   return {
-    dataField: 'diversityFactor',
+    dataField: LOAD_COLUMNS.diversityFactor,
     caption,
     dataType: 'number',
     allowEditing: true,
