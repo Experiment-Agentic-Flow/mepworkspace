@@ -8,7 +8,6 @@ import {
   ItemTypeCategory,
   getItemTypesByIndustry,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MockService } from 'ng-mocks';
@@ -16,7 +15,6 @@ import { MockService } from 'ng-mocks';
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
   let fixture: ComponentFixture<SelectModelItemTypesComponent>;
-  let featureFlagsApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
 
   const createMockEvent = (checked: boolean): Event => {
@@ -36,10 +34,6 @@ describe('SelectModelItemTypesComponent', () => {
   });
 
   beforeEach(waitForAsync(() => {
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
-    });
-
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateIndustry: signal<Industry | undefined>(undefined),
     });
@@ -54,7 +48,6 @@ describe('SelectModelItemTypesComponent', () => {
       ],
       providers: [
         provideZoneChangeDetection({ eventCoalescing: true }),
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
@@ -69,15 +62,14 @@ describe('SelectModelItemTypesComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should initialize with all applicable item types selected when feature flag is disabled', () => {
+    it('should initialize with all applicable item types selected', () => {
       const allApplicableTypes = getItemTypesByIndustry(undefined, true);
       expect(component.allApplicableItemTypes).toEqual(allApplicableTypes);
       expect(component.selectedItemTypes().length).toEqual(allApplicableTypes.length);
       expect(component.allItemTypesSelected).toBeTruthy();
     });
 
-    it('should use industry-specific item types when feature flag is enabled', () => {
-      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+    it('should use industry-specific item types for the selected industry', () => {
       estimatesApi.selectedEstimateIndustry = signal<Industry | undefined>(Industry.Mechanical);
 
       fixture = TestBed.createComponent(SelectModelItemTypesComponent);

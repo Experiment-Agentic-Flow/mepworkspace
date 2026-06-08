@@ -879,8 +879,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable<boolean> indicating success or failure
    */
   private processDataWithWorker(jobModelsList: Model3D[], isMetricJob: boolean): Observable<boolean> {
-    const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-    const estimateIndustry = hasExtendedItemTypesEnabled ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+    const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
 
     // Create request with minimal required information
     const request: ProcessConnectFileDataRequest = {

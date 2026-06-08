@@ -6,7 +6,6 @@ import {
   ItemType,
   ItemTypeGroup,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -29,7 +28,6 @@ export class SelectModelItemTypesComponent implements OnInit {
   allItemTypeGroups: Array<ItemType | ItemTypeGroup> = [];
 
   constructor(
-    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly estimatesApi: EstimatesApi
   ) {
     effect(() => {
@@ -40,8 +38,7 @@ export class SelectModelItemTypesComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const hasMEPItemTypesFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-    const industry = hasMEPItemTypesFlag ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+    const industry = this.estimatesApi.selectedEstimateIndustry();
     this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
     this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
     this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
