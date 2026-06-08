@@ -16,7 +16,6 @@ export class ContextFiltersComponent {
     { label: 'Invoices', value: DocumentType.Invoice },
     { label: 'POs', value: DocumentType.PurchaseOrder },
     { label: 'Quotes', value: DocumentType.Quote },
-    { label: 'Catalogs', value: DocumentType.Catalog },
     { label: 'All Data', value: DocumentType.AllData },
   ];
 

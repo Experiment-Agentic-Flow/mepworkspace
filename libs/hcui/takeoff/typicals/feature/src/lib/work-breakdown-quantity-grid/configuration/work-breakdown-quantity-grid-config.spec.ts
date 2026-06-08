@@ -47,4 +47,12 @@ describe('TypicalItemsGridConfig', () => {
       expect(config.options.columns[index].name).toEqual(name);
     });
   });
+
+  it('should configure editing mode as cell so the grid is editable when first rendered in edit mode', () => {
+    // Arrange & Act
+    const config = TestBed.inject(TypicalWbsGridConfig);
+
+    // Assert
+    expect(config.options.editing.mode).toBe('cell');
+  });
 });

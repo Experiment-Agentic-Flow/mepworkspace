@@ -121,6 +121,27 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     expect(component.gridOptions.noDataText).toBe('');
   });
 
+  it('should register onSaved on gridOptions during ngOnInit so it is available before the grid renders in edit mode', () => {
+    // Arrange & Act
+    initComponent();
+
+    // Assert
+    expect(component.gridOptions.onSaved).toBeDefined();
+  });
+
+  it('should emit onWbsTagListUpdated via the onSaved handler registered in ngOnInit', () => {
+    // Arrange
+    initComponent();
+    jest.spyOn(component.onWbsTagListUpdated, 'emit');
+    const event = <any>{ changes: [{ data: { id: '1', name: 'tag1', quantity: 5 } }] };
+
+    // Act
+    component.gridOptions.onSaved(event);
+
+    // Assert
+    expect(component.onWbsTagListUpdated.emit).toHaveBeenCalledWith({ id: '1', name: 'tag1', quantity: 5 });
+  });
+
   it('should display the WBS categories', () => {
     initComponent();
     const region = 'UK';

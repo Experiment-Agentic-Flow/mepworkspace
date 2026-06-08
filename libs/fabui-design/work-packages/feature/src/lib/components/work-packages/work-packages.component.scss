@@ -29,7 +29,6 @@
 
   &.embedded {
     background-color: transparent;
-    margin-right: 0 !important;
     transition: none;
     display: flex;
     flex-direction: column;
@@ -50,6 +49,7 @@
     position: relative;
     padding: 0 0 0.75rem 0;
     background-color: transparent;
+    min-width: 0;
   }
 }
 
@@ -59,11 +59,13 @@
   position: relative;
   z-index: 1;
 
-  .embedded & {
+  .page-container.embedded & {
     padding: 0;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    min-width: 0;
   }
 }
 
@@ -96,8 +98,22 @@
       gap: 0.5rem;
       flex-shrink: 0;
       position: relative;
+
+      &.create-panel-open .new-wp-button {
+        opacity: 0.5;
+        filter: saturate(0.85);
+        transition:
+          opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+          filter var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
+      }
     }
   }
+}
+
+.new-wp-button {
+  transition:
+    opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    filter var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 }
 
 // Embedded actions row (shown when WP is embedded in another page, e.g. project details)
@@ -117,6 +133,10 @@
   .scrollable-content {
     padding: 0 1rem 3rem 1rem;
   }
+
+  .main-content {
+    min-width: 0;
+  }
 }
 
 .main-content-wrapper {
@@ -130,10 +150,28 @@
   // This ensures the table can scroll internally for lazy loading
   height: calc(100vh - 220px);
   min-height: 400px;
+  min-width: 0;
+  width: 100%;
   background-color: var(--fab-color-surface-primary);
   border-radius: var(--fab-radius-lg);
   border: 1px solid var(--fab-color-border-default);
   overflow: hidden;
+
+  .page-container.embedded & {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+// Horizontal scroll lives here; DX grid enforces min-width (see projects table-view-container pattern)
+.table-scroll-container {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .table-loading-skeleton {
