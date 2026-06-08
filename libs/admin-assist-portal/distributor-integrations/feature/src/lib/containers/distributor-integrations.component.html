@@ -184,7 +184,7 @@
 
     <ng-template #noIntegrations>
       <div class="d-flex justify-content-center margin-top-25">
-        <span class="info-message" [innerHTML]="t('infoMessage')"></span>
+         <span class="info-message" [innerHTML]="searchTerm || appliedFilters.length ? t('noIntegrations') : t('infoMessage')"></span>
       </div>
     </ng-template>
   </div>
