@@ -1,0 +1,98 @@
+import { CommonModule } from '@angular/common';
+import { Component, effect, inject, input, output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AutocompleteAssociation,
+  FabuiModusWCAutocomplete,
+  SearchAutocompleteItemsFn,
+} from '@hcworkspace/fabui/shared/common/ui';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { map } from 'rxjs';
+import { IProjectAssociation } from '@hcworkspace/fabui/work-packages/model';
+import { featureScopeFactory } from '../../transloco.scope';
+
+export interface ProjectFormValue {
+  projectId: string | null;
+  project: IProjectAssociation | null;
+}
+
+type ProjectFormGroup = FormGroup<{
+  project: FormControl<AutocompleteAssociation | null>;
+}>;
+
+@Component({
+  selector: 'fabui-wp-form-project',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWCAutocomplete],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  templateUrl: './form-project.component.html',
+  styleUrls: ['./form-project.component.scss'],
+})
+export class WpFormProjectComponent {
+  /** Pre-selected project ID (creation context — pass when the editor is opened from a project). */
+  readonly projectId = input<string | null>(null);
+  /** Pre-selected project name (displayed as the initial autocomplete value). */
+  readonly projectName = input<string | null>(null);
+
+  readonly valueChange = output<ProjectFormValue>();
+  readonly validityChange = output<boolean>();
+
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly projectsService = inject(ProjectsService);
+
+  readonly form: ProjectFormGroup = this.formBuilder.group({
+    project: this.formBuilder.control<AutocompleteAssociation | null>(null, [Validators.required]),
+  });
+
+  readonly searchProjects: SearchAutocompleteItemsFn = (nameFilter?: string) =>
+    this.projectsService
+      .searchProjects({
+        search: nameFilter
+          ? { keyword: { value: nameFilter } }
+          : undefined,
+        pagination: { type: 'page', pageIndex: 0, pageSize: 20 },
+      })
+      .pipe(
+        map((response) =>
+          (response.data ?? [])
+            .filter((p): p is { id: string; name: string } => !!p.id && !!p.name)
+            .map((p) => ({ id: p.id, name: p.name }))
+        )
+      );
+
+  constructor() {
+    // Pre-populate when a projectId + projectName are provided (e.g., from route context)
+    effect(() => {
+      const id = this.projectId();
+      const name = this.projectName();
+      if (id && name) {
+        this.form.patchValue({ project: { id, name } }, { emitEvent: false });
+        this.validityChange.emit(this.form.valid);
+      }
+    });
+
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      const assoc = value.project ?? null;
+      this.valueChange.emit({
+        projectId: assoc?.id ?? null,
+        project: assoc
+          ? { id: assoc.id, name: assoc.name, color: '' }
+          : null,
+      });
+      this.validityChange.emit(this.form.valid);
+    });
+  }
+
+  markAllAsTouched(): void {
+    this.form.markAllAsTouched();
+    this.validityChange.emit(this.form.valid);
+  }
+}

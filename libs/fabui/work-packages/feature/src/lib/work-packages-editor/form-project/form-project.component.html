@@ -1,0 +1,9 @@
+<form [formGroup]="form" class="wp-form-project" *transloco="let t; prefix: 'workPackages'">
+  <fabui-modus-wc-autocomplete
+    formControlName="project"
+    [customLabel]="t('editor.project.label')"
+    [searchFn]="searchProjects"
+    [required]="true"
+    [includeClear]="false"
+  ></fabui-modus-wc-autocomplete>
+</form>

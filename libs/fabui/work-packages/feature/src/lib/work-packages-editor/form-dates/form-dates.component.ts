@@ -1,0 +1,74 @@
+import { CommonModule } from '@angular/common';
+import { Component, effect, inject, input, output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
+
+export interface DatesFormValue {
+  dueDate: string | null;
+  vdcDueDate: string | null;
+  fabricationStartDate: string | null;
+}
+
+type DatesFormGroup = FormGroup<{
+  dueDate: FormControl<string | null>;
+  vdcDueDate: FormControl<string | null>;
+  fabricationStartDate: FormControl<string | null>;
+}>;
+
+@Component({
+  selector: 'fabui-wp-form-dates',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWcDate],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  templateUrl: './form-dates.component.html',
+  styleUrls: ['./form-dates.component.scss'],
+})
+export class WpFormDatesComponent {
+  readonly workPackage = input<IWorkPackage | null>(null);
+
+  readonly valueChange = output<DatesFormValue>();
+  readonly validityChange = output<boolean>();
+
+  private readonly formBuilder = inject(FormBuilder);
+
+  readonly form: DatesFormGroup = this.formBuilder.group({
+    dueDate: this.formBuilder.control<string | null>(null),
+    vdcDueDate: this.formBuilder.control<string | null>(null),
+    fabricationStartDate: this.formBuilder.control<string | null>(null),
+  });
+
+  constructor() {
+    effect(() => {
+      const wp = this.workPackage();
+      if (!wp) return;
+      this.form.patchValue(
+        {
+          dueDate: wp.dueDate ?? null,
+          vdcDueDate: wp.vdcDueDate ?? null,
+          fabricationStartDate: wp.fabricationStartDate ?? null,
+        },
+        { emitEvent: false }
+      );
+      this.validityChange.emit(this.form.valid);
+    });
+
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.valueChange.emit({
+        dueDate: value.dueDate ?? null,
+        vdcDueDate: value.vdcDueDate ?? null,
+        fabricationStartDate: value.fabricationStartDate ?? null,
+      });
+      this.validityChange.emit(this.form.valid);
+    });
+  }
+}
