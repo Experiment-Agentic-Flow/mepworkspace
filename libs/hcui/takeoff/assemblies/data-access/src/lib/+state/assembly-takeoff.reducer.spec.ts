@@ -551,8 +551,8 @@ describe('AssemblyTakeoffReducer ', () => {
     });
   });
 
-  describe('assemblyParallelRunsChanged', () => {
-    it('should set assembly items totalQuantity based on parallel runs', () => {
+  describe('numberOfRunsChanged', () => {
+    it('should set assembly items totalQuantity based on number of runs', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 2,
@@ -565,7 +565,7 @@ describe('AssemblyTakeoffReducer ', () => {
         ],
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 4 }));
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 4 }));
 
       expect(result.numberOfRuns).toEqual(4);
       expect(result.assemblyItems).toEqual([
@@ -781,7 +781,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header runsToFill instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1035,7 +1035,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header runsToFill instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1487,7 +1487,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header runsToFill instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1919,7 +1919,7 @@ describe('AssemblyTakeoffReducer ', () => {
       });
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header runsToFill instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -2739,7 +2739,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header runsToFill instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,

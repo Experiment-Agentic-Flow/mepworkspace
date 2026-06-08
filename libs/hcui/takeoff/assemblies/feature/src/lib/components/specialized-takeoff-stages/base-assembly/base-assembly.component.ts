@@ -31,7 +31,7 @@ export class BaseAssemblyComponent {
 
   constructor() {
     this.handleParallelRunsInputChanges();
-    this.syncParallelRunsToFormControl();
+    this.syncNumberOfRunsToFormControl();
   }
 
   ngOnInit() {
@@ -50,7 +50,7 @@ export class BaseAssemblyComponent {
       });
   }
 
-  private syncParallelRunsToFormControl() {
+  private syncNumberOfRunsToFormControl() {
     toObservable(this.assemblyFacade.assemblyNumberOfRuns)
       .pipe(
         filter((parallelRuns) => parallelRuns >= 1 && parallelRuns != this.parallelRunsControl.value),
