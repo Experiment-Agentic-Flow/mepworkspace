@@ -143,19 +143,17 @@
       {
         <div class="row mt-2">
           <div class="col">
-              <div class="container">
-                <!-- 
-                <twineworkspace-item-spec-table
-                  [costLibraryId]="library.id"
-                  [costLibraryItems]="costLibraryItems"
-                  [variables]="variables"
-                  [assemblyMember]="assemblyMember"
-                  (assemblyMemberChanged)="onAssemblyMemberSpecTableChanged()"
-                ></twineworkspace-item-spec-table> 
-                -->
+            <div class="container">
+              <twineworkspace-item-lookup-table
+                [costLibraryId]="library.id"
+                [costLibraryItems]="costLibraryItems"
+                [variables]="variables"
+                [assemblyMember]="assemblyMember"
+                (assemblyMemberChanged)="onAssemblyMemberSpecTableChanged()"
+              ></twineworkspace-item-lookup-table> 
+            </div>
           </div>
         </div>
-      </div>
       }
     </twn-tab>
     <twn-tab [id]="id + '-tab2'" tabTitle="{{ tl('formulaTab') }}">

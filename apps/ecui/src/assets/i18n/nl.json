@@ -697,7 +697,7 @@
         "definitionErrorLabel": "nl - Error in Formula",
         "formula": "nl - Formula"
       },
-      "itemSpecTable": {
+      "itemLookupTable": {
         "variablesLabel" : "nl - Variables to use as Specifications:",
         "variablesPlaceholder" : "nl - Choose from the Variables with Choices",
         "chooseItemButtonLabel": "nl - Choose Item...",
