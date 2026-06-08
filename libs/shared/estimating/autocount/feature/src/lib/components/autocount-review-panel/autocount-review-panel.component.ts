@@ -106,8 +106,6 @@ export class AutocountReviewPanelComponent {
   readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
   readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
-  loadSchedulesInProgress: boolean = false;
-
   constructor(
     private autocountFacade: AutocountFacade,
     private drawingsApi: DrawingsApi,
@@ -157,12 +155,10 @@ export class AutocountReviewPanelComponent {
   }
 
    private loadSchedules() {
-    if (!this.schedulesApi.schedulesLoaded()) {
-      this.loadSchedulesInProgress = true;
+    if (!this.schedulesApi.schedulesLoaded() && this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()) {
       const estimateId = this.estimatesApi.selectedEstimateId();
-      const listCategories = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()
-        ? [['Estimating:Schedules'], ['Estimating:Designations']]
-        : [['Estimating:Schedules']];
+      const listCategories = [['Estimating:Schedules'], ['Estimating:Designations']];
+       
       this.schedulesApi.loadSchedules(estimateId, listCategories);
     }
   }
