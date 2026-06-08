@@ -91,7 +91,19 @@ describe('Assemblies Reducer', () => {
 
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123', listCategories: ['Estimating:Schedules'] });
+    });
+
+    it('should merge listCategories from the action onto currentSchedule', () => {
+      initialState.currentSchedule = null;
+      const action = SchedulesActions.getAiDesignationsReturned({
+        aiSchedule: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        listCategories: ['Estimating:Designations'],
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.currentSchedule.listCategories).toEqual(['Estimating:Designations']);
     });
   });
 

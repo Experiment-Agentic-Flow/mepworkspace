@@ -19,7 +19,10 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import {
   DxSliderTestDoubleComponent,
   DxTooltipTestDoubleComponent,
@@ -42,6 +45,8 @@ describe('AutocountReviewPanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
   let logger: Logger;
+  let schedulesApi: SchedulesApi;
+  let estimatesApi: EstimatesApi;
   let searchResultService: SearchResultService;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
@@ -89,6 +94,18 @@ describe('AutocountReviewPanelComponent', () => {
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiSymbolLibrary: signal(false),
+      aiTakeoffDesignations: signal(false),
+    });
+
+    schedulesApi = MockService(SchedulesApi, {
+      schedulesLoaded: signal(false),
+      loadedSchedules: signal([]),
+      loadSchedules: jest.fn(),
+    });
+    spyOnAllFunctions(schedulesApi);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimate-id'),
     });
 
     await TestBed.configureTestingModule({
@@ -120,6 +137,8 @@ describe('AutocountReviewPanelComponent', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: SchedulesApi, useValue: schedulesApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -1652,6 +1671,168 @@ describe('AutocountReviewPanelComponent', () => {
       // Assert
       expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadSchedules', () => {
+    it('should call loadSchedules when aiTakeoffDesignations is enabled and schedules are not loaded', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(false));
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('est-123'));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(schedulesApi.loadSchedules).toHaveBeenCalledWith('est-123', [['Estimating:Schedules'], ['Estimating:Designations']]);
+    });
+
+    it('should not call loadSchedules when schedules are already loaded', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+    });
+
+    it('should not call loadSchedules when aiTakeoffDesignations is disabled', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(false));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(false));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(schedulesApi.loadSchedules).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('linked designation', () => {
+    const designationSchedule: AISchedule = {
+      id: 'sched-1',
+      drawingId: 'drawing-1',
+      name: 'Schedule A',
+      listCategories: ['Estimating:Designations'],
+      designations: [
+        { id: 'des-1', key: 'PANEL-A', description: 'Main Panel A', scheduleCategory: 'Electrical' },
+      ],
+    };
+
+    it('should set isLinkedItem to true when search isAutoScheduleDetection and a designation key matches the search name', () => {
+      // Arrange
+      const search = { searchId: 'search-id', name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isLinkedItem()).toBe(true);
+    });
+
+    it('should expose the matched designation key and description', () => {
+      // Arrange
+      const search = { searchId: 'search-id', name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.linkedItemKey()).toBe('PANEL-A');
+      expect(component.linkedItemDescription()).toBe('Main Panel A');
+    });
+
+    it('should set isLinkedItem to false when search is not isAutoScheduleDetection', () => {
+      // Arrange
+      const search = { searchId: 'search-id', name: 'PANEL-A', isAutoScheduleDetection: false } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isLinkedItem()).toBe(false);
+    });
+
+    it('should set isLinkedItem to false when no designation key matches the search name', () => {
+      // Arrange
+      const search = { searchId: 'search-id', name: 'NO-MATCH', isAutoScheduleDetection: true } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isLinkedItem()).toBe(false);
+    });
+
+    it('should set isLinkedItem to false when schedule is not a Designations list category', () => {
+      // Arrange
+      const schedulesOnlySchedule: AISchedule = {
+        ...designationSchedule,
+        listCategories: ['Estimating:Schedules'],
+      };
+      const search = { searchId: 'search-id', name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([schedulesOnlySchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isLinkedItem()).toBe(false);
+    });
+
+    it('should set linkedItemLoading to true when designationLinkAutocount is enabled and schedules are not loaded', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(false));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.linkedItemLoading()).toBe(true);
+    });
+
+    it('should set linkedItemLoading to false when schedules are loaded', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.linkedItemLoading()).toBe(false);
+    });
+
+    it('should set linkedItemLoading to false when designationLinkAutocount is disabled', () => {
+      // Arrange
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffDesignations').mockImplementation(signal(false));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(false));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.linkedItemLoading()).toBe(false);
     });
   });
 });
