@@ -1,0 +1,51 @@
+<div class="merge-properties-modal-container" *transloco="let t; read: 'quantityTakeoffUi.mergeProperty'">
+  <div class="description">{{ t('description') }}</div>
+
+  <div class="property-list-container">
+    <dx-scroll-view [showScrollbar]="'onScroll'" height="100%">
+      @for (property of mergeableProperties; track property.id) {
+        <div class="property-row">
+          <div class="checkbox-section">
+            <input
+              type="checkbox"
+              [id]="'merge-checkbox-' + property.id"
+              [checked]="property.selected"
+              (change)="onPropertySelectionChange(property)"
+            />
+          </div>
+          <div class="property-details">
+            <div class="property-name-row">
+              <span class="property-name">{{ property.name }}</span>
+              @if (property.setName) {
+                <span class="set-chip">{{ property.setName }}</span>
+              }
+            </div>
+            @if (property.modelName) {
+              <span class="model-name">{{ property.modelName }}</span>
+            }
+          </div>
+          <div class="property-type-chip">
+            <span class="type-chip" [ngClass]="'type-' + getPropertyTypeLabel(property.type)">
+              {{ t('propertyTypeLabels.' + getPropertyTypeLabel(property.type)) }}
+            </span>
+          </div>
+        </div>
+      }
+    </dx-scroll-view>
+  </div>
+
+  <div class="modal-bottom">
+    <div class="merged-name-row">
+      <label class="merged-name-label">{{ t('mergedName') }}</label>
+      <dx-text-box class="merged-name-input"></dx-text-box>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="theme-button-outline" (click)="onCancel()">
+        {{ t('cancel') }}
+      </button>
+      <button type="button" class="theme-button-primary" [disabled]="isMergeButtonDisabled" (click)="onMerge()">
+        {{ t('merge') }}
+      </button>
+    </div>
+  </div>
+</div>

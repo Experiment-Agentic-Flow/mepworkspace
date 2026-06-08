@@ -943,7 +943,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       // Skip 3D properties as they will be handled separately
       if (!is3DProperty(column.dataField)) {
         if (column.name === 'count') {
-          activeColumns.push(this.createPropertyInfo(column.caption, column.name, PropertyType.Number));
+          activeColumns.push(this.createPropertyInfo(column.caption, column.name, PropertyType.Count));
         } else {
           activeColumns.push(this.createPropertyInfo(column.caption, column.name));
         }

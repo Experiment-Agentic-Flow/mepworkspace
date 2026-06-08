@@ -153,16 +153,35 @@ describe('ManagePropertyButtonComponent', () => {
       expect(component.showManagePropertyPopup).toHaveBeenCalled();
     });
 
-    it('should not call showManagePropertyPopup when merge option is clicked', () => {
+    it('should call showMergePropertiesPopup when merge option is clicked', () => {
       // Arrange
-      jest.spyOn(component, 'showManagePropertyPopup');
+      jest.spyOn(component, 'showMergePropertiesPopup');
       const event = { itemData: { key: 'merge' } } as ItemClickEvent;
 
       // Act
       component.onPropertyDropdownItemClick(event);
 
       // Assert
-      expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
+      expect(component.showMergePropertiesPopup).toHaveBeenCalled();
+    });
+
+    it('should set showMergePropertiesModal to true when showMergePropertiesPopup is called', () => {
+      // Act
+      component.showMergePropertiesPopup();
+
+      // Assert
+      expect(component.showMergePropertiesModal).toBe(true);
+    });
+
+    it('should set showMergePropertiesModal to false when hideMergePropertiesPopup is called', () => {
+      // Arrange
+      component.showMergePropertiesModal = true;
+
+      // Act
+      component.hideMergePropertiesPopup();
+
+      // Assert
+      expect(component.showMergePropertiesModal).toBe(false);
     });
 
     it('should disable the dropdown button when disabled input is true', () => {
