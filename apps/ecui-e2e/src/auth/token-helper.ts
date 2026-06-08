@@ -1,4 +1,5 @@
 import * as fs from "fs";
+import type { Page } from "@playwright/test";
 
 /**
  * Shape of a single localStorage entry in a Playwright storageState JSON.
@@ -45,6 +46,35 @@ function readStorageState(storageStatePath: string): StorageState {
  * the app's `mepauthenticate` library.
  */
 const AUTH_STATE_KEY = "mepauthenticate";
+
+/**
+ * Extracts the Bearer token from a live Playwright page's localStorage.
+ *
+ * Reads the `mepauthenticate` key from the current browser context's
+ * storageState, which avoids duplicating the same extraction block across
+ * every test and `afterEach` hook.
+ *
+ * @param page - The Playwright `Page` whose context holds the auth state.
+ * @returns The raw access token string, or an empty string if not found
+ *   (e.g. when the session was not established).
+ */
+export async function extractBearerTokenFromPage(page: Page): Promise<string> {
+  const storageState = await page.context().storageState();
+  for (const origin of storageState.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === AUTH_STATE_KEY
+    );
+    if (!entry?.value) continue;
+    try {
+      const parsed = JSON.parse(entry.value) as { token?: { accessToken?: string } };
+      const token = parsed?.token?.accessToken;
+      if (token) return token;
+    } catch {
+      // malformed entry — try next origin
+    }
+  }
+  return "";
+}
 
 /**
  * Reads a Playwright storageState JSON file and extracts the Bearer token
