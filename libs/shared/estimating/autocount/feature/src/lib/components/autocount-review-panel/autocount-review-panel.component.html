@@ -140,15 +140,6 @@
               (ngModelChange)="useTakeoffDesignation.set($event)"
             />
             <label for="useTakeoffDesignationCheckbox" class="wbs-designation-toggle__label">{{ t('takeoffDesignationLabel') }}</label>
-            <i #takeoffDesignationTooltipIcon class="modus-icons wbs-designation-toggle__help">help_outlined</i>
-            <dx-tooltip
-              [target]="takeoffDesignationTooltipIcon"
-              position="top"
-              showEvent="dxhoverstart"
-              hideEvent="dxhoverend"
-            >
-              <div>{{ t('takeoffDesignationTooltip') }}</div>
-            </dx-tooltip>
           </div>
           @if (useTakeoffDesignation()) {
             @if (linkedItemLoading()) {
@@ -168,7 +159,10 @@
                 </tr>
               </tbody>
             </table>
-            <mep-wbs-select [isTitleVisible]="false"></mep-wbs-select>
+            <mep-wbs-select 
+              [isTitleVisible]="false" 
+              [useSuggestedTags]="true">
+            </mep-wbs-select>
             }
           }
         </div>
