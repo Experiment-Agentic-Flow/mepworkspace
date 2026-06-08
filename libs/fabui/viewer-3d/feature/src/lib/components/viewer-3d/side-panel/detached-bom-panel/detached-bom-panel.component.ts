@@ -191,32 +191,24 @@ export class DetachedBOMPanelComponent implements OnInit {
   }
 
   private handleBroadcastMessage(message: BOMSyncMessage): void {
-    // TODO: Re-implement state storage (poss. w/o item selection persistence)
-    //
-    // switch (message.type) {
-    //   case 'DATA_UPDATE':
-    //     // Receive BOM data update from main window
-    //     if (this.isBomItemsPayload(message.payload)) {
-    //       this.items.set(message.payload);
-    //     }
-    //     break;
-    //   case 'GRID_STATE_CHANGE':
-    //     if (message.payload && this.bomGrid) {
-    //       this.isApplyingRemoteState = true;
-    //       try {
-    //         this.bomGrid.applyGridState(message.payload);
-    //       } finally {
-    //         this.resetApplyingRemoteStateId = this.clearPendingTimeout(this.resetApplyingRemoteStateId);
-    //         this.resetApplyingRemoteStateId = window.setTimeout(() => {
-    //           this.resetApplyingRemoteStateId = null;
-    //           this.isApplyingRemoteState = false;
-    //         }, 0);
-    //       }
-    //     }
-    //     break;
-    //   default:
-    //     break;
-    // }
+    switch (message.type) {
+      case 'GRID_STATE_CHANGE':
+        if (message.payload && this.bomGrid) {
+          this.isApplyingRemoteState = true;
+          try {
+            this.bomGrid.applyGridState(message.payload);
+          } finally {
+            this.resetApplyingRemoteStateId = this.clearPendingTimeout(this.resetApplyingRemoteStateId);
+            this.resetApplyingRemoteStateId = window.setTimeout(() => {
+              this.resetApplyingRemoteStateId = null;
+              this.isApplyingRemoteState = false;
+            }, 0);
+          }
+        }
+        break;
+      default:
+        break;
+    }
   }
 
   onGridOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
@@ -248,10 +240,6 @@ export class DetachedBOMPanelComponent implements OnInit {
     } catch {
       return String(error);
     }
-  }
-
-  private isBomItemsPayload(payload: unknown): payload is BOMItem[] {
-    return Array.isArray(payload);
   }
 
   private isSessionTokenMessage(payload: unknown): payload is SessionTokenMessage {

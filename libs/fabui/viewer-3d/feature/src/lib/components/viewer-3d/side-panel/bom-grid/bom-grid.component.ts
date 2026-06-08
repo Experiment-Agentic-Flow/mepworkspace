@@ -20,7 +20,10 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 // @ts-ignore - exceljs doesn't provide type definitions
-import { formatLength as formatLengthUtil, formatWeight as formatWeightUtil } from '@hcworkspace/fabui/shared/common/util';
+import {
+  formatLength as formatLengthUtil,
+  formatWeight as formatWeightUtil,
+} from '@hcworkspace/fabui/shared/common/util';
 import { BomPartsDataSourceBuilderService } from '@hcworkspace/fabui/viewer3D/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { Workbook } from 'exceljs';
@@ -87,12 +90,28 @@ export class BomGridComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
   @ViewChild('gridContainer', { static: false }) gridContainer?: ElementRef<HTMLElement>;
 
-  // TODO: Re-implement state storage (poss. w/o item selection persistence)
-  // readonly stateStoring: StateStoring = {
-  //   type: 'localStorage',
-  //   enabled: true,
-  //   storageKey: STORAGE_KEYS.GRID_STATE,
-  // };
+  readonly stateStoring: StateStoring = {
+    type: 'custom',
+    enabled: true,
+    customSave: (state: object): void => {
+      const stateToSave = { ...(state as Record<string, unknown>) };
+      delete stateToSave['selectedRowKeys'];
+      delete stateToSave['selectionFilter'];
+      try {
+        localStorage.setItem(STORAGE_KEYS.GRID_STATE, JSON.stringify(stateToSave));
+      } catch {
+        // Quota exceeded or private-browsing restriction — silently ignore
+      }
+    },
+    customLoad: (): Promise<object | null> => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.GRID_STATE);
+        return Promise.resolve(raw ? (JSON.parse(raw) as object) : null);
+      } catch {
+        return Promise.resolve(null);
+      }
+    },
+  };
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -228,7 +247,10 @@ export class BomGridComponent implements OnInit {
 
   applyGridState(state: unknown): void {
     if (this.dataGrid?.instance && state) {
-      this.dataGrid.instance.state(state as object);
+      const sanitized = { ...(state as Record<string, unknown>) };
+      delete sanitized['selectedRowKeys'];
+      delete sanitized['selectionFilter'];
+      this.dataGrid.instance.state(sanitized as object);
     }
   }
 
@@ -246,15 +268,15 @@ export class BomGridComponent implements OnInit {
       return;
     }
 
-    // TODO: Reinstate row click selecting (disabled for Remote Ops change)
-    // if (event.rowType === 'data') {
-    //   const rowKey = event.key;
-    //   if (this.dataGrid.instance.isRowSelected(rowKey)) {
-    //     this.dataGrid.instance.deselectRows([rowKey]);
-    //   } else {
-    //     this.dataGrid.instance.selectRows([rowKey], true);
-    //   }
-    // }
+    // Clicking row selects part
+    if (event.rowType === 'data' && this.dataGrid?.instance) {
+      const rowKey = event.key;
+      if (this.dataGrid.instance.isRowSelected(rowKey)) {
+        this.dataGrid.instance.deselectRows([rowKey]);
+      } else {
+        this.dataGrid.instance.selectRows([rowKey], true);
+      }
+    }
   }
 
   onSelectionChanged(event: DxDataGridTypes.SelectionChangedEvent): void {
