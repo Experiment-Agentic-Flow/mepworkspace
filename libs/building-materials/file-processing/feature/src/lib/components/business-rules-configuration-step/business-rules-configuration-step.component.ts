@@ -13,6 +13,7 @@ import {
   CalculationSourceField,
   DATA_TYPE_LABELS,
   FileProcessingStepStrategy,
+  ToastNotificationType,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
@@ -22,6 +23,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { race, take } from 'rxjs';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
@@ -36,24 +38,35 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   private readonly registry = inject(StepStrategyRegistryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
+  private readonly toastService = inject(FileProcessingToastService);
 
   private fileId: string | null = null;
 
   readonly isSaving = signal(false);
-  readonly isContinueDisabled = signal(false);
+  private readonly primaryKeyTargetFields = toSignal(this.fileProcessingFacade.primaryKeyTargetFields$, {
+    initialValue: [],
+  });
+  readonly isContinueDisabled = computed(() => this.primaryKeyTargetFields().length === 0);
   readonly hasDraftSave = signal(false);
+
+  readonly collapsedSampleValues = signal<Record<string, boolean>>({});
+  readonly visibleValuesCount = signal<Record<string, number>>({});
 
   onContinue(): void {
     if (this.fileId) {
       this.isSaving.set(true);
-      this.fileProcessingFacade.confirmCalculations(this.fileId);
+      this.fileProcessingFacade.saveAndConfirmCalculations(this.fileId);
     }
   }
 
+  togglePk(targetField: string): void {
+    this.fileProcessingFacade.togglePrimaryKey(targetField);
+  }
+
   readonly dataTypeLabels = DATA_TYPE_LABELS;
-  private readonly calculations = toSignal(this.fileProcessingFacade.calculations$);
+  private readonly calculations = toSignal(this.fileProcessingFacade.calculations$, { initialValue: [] });
   readonly calculationRows = computed(() => {
-    return (this.calculations() ?? []).map((calculation) => ({
+    const rows = (this.calculations() ?? []).map((calculation) => ({
       ...calculation,
       extraFieldsTooltip: calculation.sourceFields
         .slice(1)
@@ -62,6 +75,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
       hiddenSamplesTooltip: (visibleCount: number) =>
         calculation.sourceFields[0]?.sampleValues.slice(visibleCount).join('\n') ?? '',
     }));
+    return rows.sort((a, b) => Number(b.isPrimaryKey) - Number(a.isPrimaryKey));
   });
 
   ngOnInit(): void {
@@ -70,21 +84,23 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
     this.fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? null;
     this.fileProcessingFacade.getCalculations(this.fileId);
 
-    race(
-      this.fileProcessingFacade.getCalculationsSuccess$,
-      this.fileProcessingFacade.getCalculationsFailure$
-    )
+    race(this.fileProcessingFacade.getCalculationsSuccess$, this.fileProcessingFacade.getCalculationsFailure$)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.stepLoadingService.markLoaded());
 
-    this.fileProcessingFacade.confirmCalculationsSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.isSaving.set(false);
-      this.registry.notifySuccess();
-    });
+    this.fileProcessingFacade.saveAndConfirmCalculationsSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.isSaving.set(false);
+        this.registry.notifySuccess();
+      });
 
-    this.fileProcessingFacade.confirmCalculationsFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.isSaving.set(false);
-    });
+    this.fileProcessingFacade.saveAndConfirmCalculationsFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
   }
 
   ngOnDestroy(): void {

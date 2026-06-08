@@ -215,7 +215,12 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.getCalculations),
       switchMap(({ fileId }) =>
         this.calculationsService.getCalculations(fileId).pipe(
-          map((response) => FileProcessingActions.getCalculationsSuccess({ calculations: response.calculations })),
+          map((response) =>
+            FileProcessingActions.getCalculationsSuccess({
+              calculations: response.calculations,
+              primaryKeyTargetFields: response.primaryKeyTargetFields,
+            })
+          ),
           catchError((error) =>
             of(
               FileProcessingActions.getCalculationsFailure({
@@ -228,16 +233,27 @@ export class FileProcessingEffects {
     )
   );
 
-  confirmCalculations$ = createEffect(() =>
+  saveAndConfirmCalculations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.confirmCalculations),
-      exhaustMap(({ fileId }) =>
-        this.calculationsService.confirmCalculations(fileId).pipe(
-          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+      ofType(FileProcessingActions.saveAndConfirmCalculations),
+      exhaustMap(({ fileId, calculations, primaryKeyTargetFields }) =>
+        this.calculationsService.saveCalculations({ fileId, calculations, primaryKeyTargetFields }).pipe(
+          concatMap(() =>
+            this.calculationsService.confirmCalculations(fileId).pipe(
+              map(() => FileProcessingActions.saveAndConfirmCalculationsSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.saveAndConfirmCalculationsFailure({
+                    error: error?.message ?? 'Failed to confirm calculations',
+                  })
+                )
+              )
+            )
+          ),
           catchError((error) =>
             of(
-              FileProcessingActions.confirmCalculationsFailure({
-                error: error?.message ?? 'Failed to confirm calculations',
+              FileProcessingActions.saveAndConfirmCalculationsFailure({
+                error: error?.message ?? 'Failed to save calculations',
               })
             )
           )

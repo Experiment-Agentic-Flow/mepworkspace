@@ -1,11 +1,16 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SampleValuesOverflowDirective } from './sample-values-overflow.directive';
 
 @Component({
   template: `
-    <div mepSampleValuesOverflow #overflow="sampleValuesOverflow">
+    <div
+      mepSampleValuesOverflow
+      #overflow="sampleValuesOverflow"
+      [collapsedSampleValues]="collapsedSampleValues"
+      [visibleValuesCount]="visibleValuesCount"
+    >
       <div [attr.data-row-id]="'row1'">
         <span class="sample-chip">Value1</span>
         <span>, </span>
@@ -18,7 +23,10 @@ import { SampleValuesOverflowDirective } from './sample-values-overflow.directiv
   imports: [SampleValuesOverflowDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-class TestHostComponent {}
+class TestHostComponent {
+  readonly collapsedSampleValues = signal<Record<string, boolean>>({});
+  readonly visibleValuesCount = signal<Record<string, number>>({});
+}
 
 describe('SampleValuesOverflowDirective', () => {
   let fixture: ComponentFixture<TestHostComponent>;
@@ -197,9 +205,32 @@ describe('SampleValuesOverflowDirective', () => {
       expect(directive.visibleValuesCount()['row1']).toBe(1);
     });
 
+    it('should skip re-measurement when rowId already exists in collapsedSampleValues', () => {
+      directive.collapsedSampleValues.update((prev) => ({ ...prev, row1: true }));
+      directive.visibleValuesCount.update((prev) => ({ ...prev, row1: 2 }));
+
+      const nativeElement = (directive as any).host.nativeElement;
+      const container = document.createElement('div');
+      container.setAttribute('data-row-id', 'row1');
+      const chip1 = document.createElement('span');
+      chip1.className = 'sample-chip';
+      const chip2 = document.createElement('span');
+      chip2.className = 'sample-chip';
+      container.appendChild(chip1);
+      container.appendChild(chip2);
+      Object.defineProperty(container, 'scrollWidth', { configurable: true, value: 300 });
+      Object.defineProperty(container, 'clientWidth', { configurable: true, value: 100 });
+      jest.spyOn(nativeElement, 'querySelector').mockReturnValue(container);
+
+      (directive as any).initializeDisplayState();
+
+      expect(directive.collapsedSampleValues()).toEqual({ row1: true });
+      expect(directive.visibleValuesCount()).toEqual({ row1: 2 });
+    });
+
     it('should handle multiple rows independently', () => {
       const nativeElement = (directive as any).host.nativeElement;
-      
+
       const container1 = document.createElement('div');
       container1.setAttribute('data-row-id', 'row1');
       const chip1 = document.createElement('span');

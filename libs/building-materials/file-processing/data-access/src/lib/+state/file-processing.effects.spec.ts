@@ -66,6 +66,7 @@ describe('FileProcessingEffects', () => {
     const calculationsServiceStub = {
       getCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
+      saveCalculations: jest.fn(),
     };
 
     const transformationServiceStub = {
@@ -655,14 +656,16 @@ describe('FileProcessingEffects', () => {
           ],
         },
       ];
-      const response: FileCalculationResponse = { fileId, calculations };
+      const response: FileCalculationResponse = { fileId, calculations, primaryKeyTargetFields: ['UPC'] };
       calculationsService.getCalculations.mockReturnValue(of(response));
 
       const resultPromise = firstValueFrom(effects.getCalculations$);
       actions$.next(FileProcessingActions.getCalculations({ fileId }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.getCalculationsSuccess({ calculations }));
+      expect(result).toEqual(
+        FileProcessingActions.getCalculationsSuccess({ calculations, primaryKeyTargetFields: ['UPC'] })
+      );
       expect(calculationsService.getCalculations).toHaveBeenCalledWith(fileId);
     });
 
@@ -700,43 +703,86 @@ describe('FileProcessingEffects', () => {
     });
   });
 
-  describe('confirmCalculations$', () => {
-    it('should dispatch confirmCalculationsSuccess when confirm succeeds', async () => {
+  describe('saveAndConfirmCalculations$', () => {
+    it('should dispatch saveAndConfirmCalculationsSuccess when update and confirm both succeed', async () => {
       const fileId = 'test-file-123';
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC', 'GTIN'];
+      const expectedRequest: FileCalculationResponse = { fileId, calculations, primaryKeyTargetFields };
+
+      calculationsService.saveCalculations.mockReturnValue(of(undefined));
       calculationsService.confirmCalculations.mockReturnValue(of(undefined));
 
-      const resultPromise = firstValueFrom(effects.confirmCalculations$);
-      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.confirmCalculationsSuccess());
+      expect(result).toEqual(FileProcessingActions.saveAndConfirmCalculationsSuccess());
+      expect(calculationsService.saveCalculations).toHaveBeenCalledWith(expectedRequest);
       expect(calculationsService.confirmCalculations).toHaveBeenCalledWith(fileId);
     });
 
-    it('should dispatch confirmCalculationsFailure when confirm fails', async () => {
+    it('should dispatch saveAndConfirmCalculationsFailure when save fails', async () => {
       const fileId = 'test-file-123';
-      calculationsService.confirmCalculations.mockReturnValue(throwError(() => new Error('Confirmation failed')));
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC'];
 
-      const resultPromise = firstValueFrom(effects.confirmCalculations$);
-      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      calculationsService.saveCalculations.mockReturnValue(throwError(() => new Error('Update failed')));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' }));
-      expect(router.navigate).not.toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Update failed' }));
+      expect(calculationsService.confirmCalculations).not.toHaveBeenCalled();
     });
 
-    it('should dispatch confirmCalculationsFailure with fallback message when error has no message', async () => {
+    it('should dispatch saveAndConfirmCalculationsFailure with fallback when save error has no message', async () => {
       const fileId = 'test-file-123';
-      calculationsService.confirmCalculations.mockReturnValue(throwError(() => ({ code: 400 })));
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields: string[] = [];
 
-      const resultPromise = firstValueFrom(effects.confirmCalculations$);
-      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      calculationsService.saveCalculations.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
       expect(result).toEqual(
-        FileProcessingActions.confirmCalculationsFailure({ error: 'Failed to confirm calculations' })
+        FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Failed to save calculations' })
       );
-      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch saveAndConfirmCalculationsFailure when confirm fails after successful update', async () => {
+      const fileId = 'test-file-123';
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC'];
+
+      calculationsService.saveCalculations.mockReturnValue(of(undefined));
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => new Error('Confirm failed')));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Confirm failed' }));
+    });
+
+    it('should dispatch saveAndConfirmCalculationsFailure with fallback when confirm error has no message after update', async () => {
+      const fileId = 'test-file-123';
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC'];
+
+      calculationsService.saveCalculations.mockReturnValue(of(undefined));
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Failed to confirm calculations' })
+      );
     });
   });
 

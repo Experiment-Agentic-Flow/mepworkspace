@@ -328,6 +328,52 @@ describe('FileProcessing Selectors', () => {
       expect(result).toEqual([]);
     });
 
+    it('selectPrimaryKeyTargetFields() should return empty array initially', () => {
+      const result = FileProcessingSelectors.selectPrimaryKeyTargetFields(state);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectPrimaryKeyTargetFields() should return the stored pk fields', () => {
+      const stateWithPk: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, primaryKeyTargetFields: ['UPC', 'GTIN'] },
+      };
+
+      const result = FileProcessingSelectors.selectPrimaryKeyTargetFields(stateWithPk);
+
+      expect(result).toEqual(['UPC', 'GTIN']);
+    });
+
+    it('selectCalculationsWithPk() should annotate calculations with isPrimaryKey flag', () => {
+      const calculations = [
+        { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'Price', dataType: 'Number', formula: null, sourceFields: [] },
+      ];
+      const stateWithPk: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          calculations,
+          primaryKeyTargetFields: ['UPC'],
+        },
+      };
+
+      const result = FileProcessingSelectors.selectCalculationsWithPk(stateWithPk);
+
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({ targetField: 'UPC', isPrimaryKey: true });
+      expect(result[1]).toMatchObject({ targetField: 'Price', isPrimaryKey: false });
+    });
+
+    it('selectCalculationsWithPk() should return empty array when calculations is null', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations: null, primaryKeyTargetFields: [] },
+      };
+
+      const result = FileProcessingSelectors.selectCalculationsWithPk(stateWithNull);
+
+      expect(result).toEqual([]);
+    });
+
     it('selectFileProcessingJob() should return null initially', () => {
       const stateWithNoJob: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, fileProcessingJob: null },
