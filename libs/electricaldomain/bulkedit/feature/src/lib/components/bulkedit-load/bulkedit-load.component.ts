@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
-import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
@@ -12,6 +11,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
 import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../common/helper';
+import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -19,11 +19,12 @@ import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOpti
   templateUrl: './bulkedit-load.component.html',
   styleUrls: ['./bulkedit-load.component.scss'],
 })
-export class BulkEditLoadComponent implements OnInit {
+export class BulkEditLoadComponent implements OnInit, OnDestroy {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
+  private readonly applyService = inject(BulkEditApplyService);
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
@@ -402,11 +403,17 @@ export class BulkEditLoadComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    
     const projectId = this.projectId;
     if (projectId && !this.filterProvider.shouldWaitForFilter) {
       this.loadBulkLoads();
     }
+
+    // Register load-specific apply handler
+    this.applyService.register(() => this.applyLoadChanges());
+  }
+
+  ngOnDestroy(): void {
+    this.applyService.unregister();
   }
 
   private loadBulkLoads(): void {
@@ -807,5 +814,39 @@ export class BulkEditLoadComponent implements OnInit {
       this.loadRowOptions$,
       (rowOpt) => rowOpt?.options?.disconnection
     )
+  }
+
+
+  /**
+   * Collects all current states of the loads that were modified (as ViewLoad[])
+   * and dispatches the batch-apply action to persist changes to the backend.
+   */
+  private applyLoadChanges(): void {
+    const projectId = this.projectId;
+    if (!projectId) return;
+
+    const modifiedIds = this.bulkEditFacade.modifiedLoadIdsSignal();
+    if (modifiedIds.length === 0) return; // nothing to apply
+
+    const loads = this.bulkLoadsSignal();
+
+    // Strip display-only properties to get plain ViewLoad[] for the API.
+    // Only send loads that were actually modified since the last apply.
+    const modifiedIdSet = new Set(modifiedIds);
+    const proposedStates = loads
+      .filter((load) => load.id != null && modifiedIdSet.has(String(load.id)))
+      .map((load) => this.stripDisplayProperties(load))
+      .filter((vl): vl is ViewLoad => vl !== null);
+
+    if (proposedStates.length === 0) return;
+
+    this.bulkEditFacade.batchApplyLoads(projectId, proposedStates);
+  }
+
+  /**
+   * Callback function that is called whenever validation errors change in the grid.
+   */
+  onValidationErrorsChanged(hasErrors: boolean): void {
+    this.bulkEditFacade.setValidationErrors(hasErrors);
   }
 }
