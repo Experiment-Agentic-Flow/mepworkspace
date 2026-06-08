@@ -155,26 +155,11 @@ describe('DrawingTextSearchService', () => {
       expect(results).toEqual([]);
     });
 
-    it('should return results with a positive count for every entry', () => {
-      // Arrange
-      const mockResponse: FileCountResult[] = [
-        { drawingId: 'drawing-a', count: 2 },
-        { drawingId: 'drawing-b', count: 5 },
-      ];
-      let results: FileCountResult[] | undefined;
-
-      // Act
-      subject.countAllDrawings(estimateId, 'panel').subscribe((r) => (results = r));
-      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/count`).flush(mockResponse);
-
-      // Assert
-      results!.forEach((r) => expect(r.count).toBeGreaterThan(0));
-    });
-
-    it('should return results with a fileKey for every entry', () => {
+    it('should return results with a positive count and a fileKey for every entry', () => {
       // Arrange
       const mockResponse: FileCountResult[] = [
         { fileKey: 'path/to/drawing-a.png', count: 2 },
+        { fileKey: 'path/to/drawing-b.png', count: 5 },
       ];
       let results: FileCountResult[] | undefined;
 
@@ -183,7 +168,10 @@ describe('DrawingTextSearchService', () => {
       httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/count`).flush(mockResponse);
 
       // Assert
-      results!.forEach((r) => expect(typeof r.fileKey).toBe('string'));
+      results!.forEach((r) => {
+        expect(r.count).toBeGreaterThan(0);
+        expect(typeof r.fileKey).toBe('string');
+      });
     });
   });
 });
