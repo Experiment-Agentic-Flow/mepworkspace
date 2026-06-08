@@ -2,7 +2,6 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
   AssemblyItemUi,
-  AssemblyResponse,
   ContentList,
   SplitterConfig,
   ListCategories,
@@ -169,19 +168,4 @@ export const showOrderedContent = createAction('[Assemblies] Show ordered conten
 export const isDesignationInUseSuccess = createAction(
   '[Assemblies] Is Designation In Use Success',
   props<{ inUse: boolean }>()
-);
-
-export const loadAssemblyById = createAction(
-  '[Assemblies] Load Assembly By Id',
-  props<{ assemblyId: string }>()
-);
-
-export const loadAssemblyByIdSuccess = createAction(
-  '[Assemblies] Load Assembly By Id Success',
-  props<{ assembly: AssemblyResponse }>()
-);
-
-export const loadAssemblyByIdFailure = createAction(
-  '[Assemblies] Load Assembly By Id Failure',
-  props<{ error: any }>()
 );

@@ -33,9 +33,6 @@ const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterCon
 
 const getIsOrderedContentShown = createSelector(getAssembliesState, (state) => state.showOrderedContent);
 
-const getLinkedAssembly = createSelector(getAssembliesState, (state) => state.linkedAssembly);
-const getLinkedAssemblyLoading = createSelector(getAssembliesState, (state) => state.linkedAssemblyLoading ?? false);
-
 export const assembliesQuery = {
   getSelectedCategories,
   getSelectedList,
@@ -54,6 +51,4 @@ export const assembliesQuery = {
   getIsOrderedContentShown,
   getAssemblyOrchestrationRequest,
   getIsDesignationInUse,
-  getLinkedAssembly,
-  getLinkedAssemblyLoading,
 };

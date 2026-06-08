@@ -195,25 +195,9 @@ export class AutomateSearchCategoryComponent {
       return;
     }
 
-    const loadedSchedules = this.loadedSchedules();
-    const designationIds = new Map<string, string>();
-    for (const schedule of loadedSchedules) {
-      if (schedule.listCategories?.includes('Estimating:Designations')) {
-        for (const d of schedule.designations) {
-          if (!designationIds.has(d.key) && d.id !== d.key) {
-            designationIds.set(d.key, d.id);
-          }
-        }
-      }
-    }
-
-    const deduplicatedByKey = new Map<string, AiScheduleItem>();
-    for (const item of this.selectedScheduleItems) {
-      if (!deduplicatedByKey.has(item.key)) {
-        deduplicatedByKey.set(item.key, { ...item, linkedItemId: designationIds.get(item.key) ?? null });
-      }
-    }
-    const selectedScheduleItems = [...deduplicatedByKey.values()];
+    const selectedScheduleItems = this.selectedScheduleItems.map((item) => {
+      return { key: item.key, category: item.category };
+    });
 
     this.autocountApi.runAIForSelectedDrawingsV2(
       selectedDrawings[0].estimateId,
