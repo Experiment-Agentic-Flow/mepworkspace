@@ -1,0 +1,44 @@
+<form [formGroup]="form" class="wp-form-details" *transloco="let t; prefix: 'workPackages'">
+  @if (isCreating()) {
+    <fabui-modus-wc-text
+      formControlName="prefix"
+      [label]="t('editor.details.prefix')"
+      [required]="true"
+      [maxlength]="10"
+    ></fabui-modus-wc-text>
+    <fabui-modus-wc-text
+      formControlName="number"
+      [label]="t('editor.details.number')"
+      type="number"
+    ></fabui-modus-wc-text>
+  } @else {
+    <div class="wp-form-details__readonly-field">
+      <span class="wp-form-details__readonly-label">{{ t('editor.details.prefix') }}</span>
+      <span class="wp-form-details__readonly-value">{{ form.controls.prefix.value }}</span>
+    </div>
+    <div class="wp-form-details__readonly-field">
+      <span class="wp-form-details__readonly-label">{{ t('editor.details.number') }}</span>
+      <span class="wp-form-details__readonly-value">{{ form.controls.number.value }}</span>
+    </div>
+  }
+
+  <fabui-modus-wc-select
+    formControlName="status"
+    [label]="t('editor.details.status')"
+    [required]="true"
+    [options]="statusOptions()"
+  ></fabui-modus-wc-select>
+
+  <fabui-modus-wc-autocomplete
+    formControlName="workshopId"
+    [customLabel]="t('editor.details.workshop')"
+    [searchFn]="searchWorkshops"
+    [includeClear]="true"
+  ></fabui-modus-wc-autocomplete>
+
+  <fabui-modus-wc-textarea
+    formControlName="description"
+    [label]="t('editor.details.description')"
+    [maxlength]="2000"
+  ></fabui-modus-wc-textarea>
+</form>

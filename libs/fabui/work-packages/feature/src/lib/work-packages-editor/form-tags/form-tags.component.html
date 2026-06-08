@@ -1,0 +1,95 @@
+<form [formGroup]="form" class="wp-form-tags" novalidate *transloco="let t; prefix: 'workPackages'">
+  <div class="wp-form-tags__input-stack">
+    <fabui-modus-wc-text
+      [formControlName]="'tag'"
+      [customLabel]="t('editor.tags.addTag')"
+      [includeSearch]="true"
+      [size]="'md'"
+      [bordered]="true"
+      [placeholder]="
+        isTagLimitReached()
+          ? t('editor.tags.maxTagsPlaceholder', { max: maxTags })
+          : t('editor.tags.addTagPlaceholder')
+      "
+      [maxLength]="maxTagLength"
+      (inputFocus)="onTagInputFocusChange(true)"
+      (inputBlur)="onTagInputFocusChange(false)"
+      (keydown)="onTagInputKeydown($event)"
+    />
+
+    @if (!isTagLimitReached() && (suggestions().length > 0 || tagQuery())) {
+      <div class="wp-form-tags__suggestions-container">
+        <ul class="wp-form-tags__suggestions suggestions-title">
+          <li class="wp-form-tags__suggestion" role="presentation">
+            @if (tagsLoading()) {
+              <i>{{ t('editor.tags.loadingTags').toUpperCase() }}</i>
+            } @else {
+              {{
+                suggestions().length > 0
+                  ? t('editor.tags.availableTags').toUpperCase()
+                  : t('editor.tags.noAvailableTags').toUpperCase()
+              }}
+            }
+          </li>
+        </ul>
+        <ul class="wp-form-tags__suggestions suggestions-list" role="listbox">
+          @for (suggestion of suggestions(); track suggestion) {
+            <li class="wp-form-tags__suggestion" role="option">
+              <button
+                type="button"
+                class="wp-form-tags__suggestion-button"
+                (click)="selectSuggestion(suggestion)"
+              >
+                <span class="wp-form-tags__suggestion-icon modus-icons">tag</span>
+                <span class="wp-form-tags__suggestion-text">{{ suggestion }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        @if (tagQuery() && !tags().includes(tagQuery()) && !suggestions().includes(tagQuery())) {
+          <ul class="wp-form-tags__suggestions suggestions-controls" role="listbox">
+            <li class="wp-form-tags__suggestion" role="option">
+              <button type="button" class="wp-form-tags__suggestion-button add-new" (click)="addTag()">
+                <span class="wp-form-tags__suggestion-icon add modus-icons">add</span>
+                <span class="wp-form-tags__suggestion-text add">{{ t('editor.tags.create') }}</span>
+                <span class="wp-form-tags__tag-query">&quot;{{ tagQuery() }}&quot;</span>
+              </button>
+            </li>
+          </ul>
+        }
+      </div>
+    }
+
+    @if (isTagInputFocused() && !isTagLimitReached()) {
+      <div class="wp-form-tags__input-counter">{{ tagInputLength() }}/{{ maxTagLength }}</div>
+    } @else {
+      <div class="wp-form-tags__input-counter">&nbsp;</div>
+    }
+  </div>
+
+  <div class="wp-form-tags__chip-area">
+    @if (tags().length === 0) {
+      <span class="wp-form-tags__no-tags">{{ t('editor.tags.noTagsYet') }}</span>
+    }
+    @if (tags().length > 0) {
+      <ul class="wp-form-tags__chip-list">
+        @for (tag of tags(); track tag) {
+          <li class="wp-form-tags__chip">
+            <span class="wp-form-tags__chip-tag" title="{{ tag }}">{{ tag }}</span>
+            <button
+              type="button"
+              class="modus-wc-btn modus-wc-btn-primary modus-wc-btn-circle modus-wc-btn-xs modus-wc-btn-filled"
+              [attr.aria-label]="t('editor.tags.removeTagAriaLabel', { tag: tag })"
+              (click)="removeTag(tag)"
+            >
+              <i class="modus-icons">close</i>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    <div class="wp-form-tags__counter" [ngClass]="{ 'tag-limit-reached': isTagLimitReached() }">
+      {{ tags().length }} {{ t('editor.tags.of') }} {{ maxTags }} {{ t('editor.tags.tags') }}
+    </div>
+  </div>
+</form>

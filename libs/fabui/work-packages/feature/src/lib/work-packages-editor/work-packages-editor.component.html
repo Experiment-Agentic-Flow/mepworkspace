@@ -1,0 +1,76 @@
+@if (editorStyle() === 'accordion') {
+  <div class="wp-form-group--style-accordion">
+
+    @if (isCreating()) {
+      <div class="project-container">
+        <fabui-wp-form-project
+          [projectId]="projectId()"
+          [projectName]="projectName()"
+          (valueChange)="onProjectChange($event)"
+          (validityChange)="onProjectValidityChange($event)"
+        ></fabui-wp-form-project>
+      </div>
+    }
+
+    <div class="accordion-container">
+      <modus-wc-accordion [customClass]="'wp-form-group--accordion'">
+        @for (group of formGroups; track group.id) {
+          <modus-wc-collapse
+            [options]="{ title: group.label, description: '', icon: group.icon }"
+            [expanded]="group.id === activeFormGroup()"
+            (expandedChange)="expandCollapseChange(group.id, $event)"
+          >
+            <div slot="content">
+              @switch (group.id) {
+                @case ('details') {
+                  <fabui-wp-form-details
+                    [isCreating]="isCreating()"
+                    [workPackage]="workPackage()"
+                    (valueChange)="onDetailsChange($event)"
+                    (validityChange)="onDetailsValidityChange($event)"
+                  ></fabui-wp-form-details>
+                }
+                @case ('dates') {
+                  <fabui-wp-form-dates
+                    [workPackage]="workPackage()"
+                    (valueChange)="onDatesChange($event)"
+                    (validityChange)="onDatesValidityChange($event)"
+                  ></fabui-wp-form-dates>
+                }
+                @case ('tags') {
+                  <fabui-wp-form-tags
+                    [workPackage]="workPackage()"
+                    (valueChange)="onTagsChange($event)"
+                    (validityChange)="onTagsValidityChange($event)"
+                  ></fabui-wp-form-tags>
+                }
+              }
+            </div>
+          </modus-wc-collapse>
+        }
+      </modus-wc-accordion>
+    </div>
+
+    <div class="controls-container">
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'outlined'"
+        [color]="'secondary'"
+        (buttonClick)="onCancel()"
+      >
+        <span>Cancel</span>
+      </modus-wc-button>
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'filled'"
+        [color]="'primary'"
+        [disabled]="!canSave()"
+        (buttonClick)="onSave()"
+      >
+        <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
+        <span>Save</span>
+      </modus-wc-button>
+    </div>
+
+  </div>
+}

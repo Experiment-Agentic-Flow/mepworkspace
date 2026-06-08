@@ -1,0 +1,16 @@
+<form [formGroup]="form" class="wp-form-dates" *transloco="let t; prefix: 'workPackages'">
+  <fabui-modus-wc-date
+    formControlName="dueDate"
+    [label]="t('editor.dates.dueDate')"
+  ></fabui-modus-wc-date>
+
+  <fabui-modus-wc-date
+    formControlName="fabricationStartDate"
+    [label]="t('editor.dates.fabricationStartDate')"
+  ></fabui-modus-wc-date>
+
+  <fabui-modus-wc-date
+    formControlName="vdcDueDate"
+    [label]="t('editor.dates.vdcDueDate')"
+  ></fabui-modus-wc-date>
+</form>
