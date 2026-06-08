@@ -9,7 +9,7 @@ import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
   selector: 'fabui-work-packages-grid',

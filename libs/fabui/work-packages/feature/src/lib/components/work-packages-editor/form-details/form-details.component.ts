@@ -26,7 +26,7 @@ import {
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { map } from 'rxjs';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 export interface DetailsFormValue {
   prefix: string | null;
