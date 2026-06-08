@@ -90,6 +90,11 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
     const dxGroup: Array<{ selector: string }> | undefined = p.has('group') ? JSON.parse(p.get('group')!) : undefined;
     const projectId: string | undefined = p.has('projectid') ? p.get('projectid')! : undefined;
     const modelId: string | undefined = p.has('modelid') ? p.get('modelid')! : undefined;
+    // bomgroupfields is provided by BomPartsDataSourceBuilderService to dynamically scope
+    // the Corsa groupBy to whichever BOM columns are currently visible or grouped in the grid.
+    const bomGroupFields: readonly string[] = p.has('bomgroupfields')
+      ? p.get('bomgroupfields')!.split(',').filter(Boolean)
+      : BOM_PART_GROUP_FIELDS;
 
     const groupDepth = dxGroup?.length ?? 0;
     const isGrouped = groupDepth > 0;
@@ -164,18 +169,19 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
     const corsaOuterField = isGrouped
       ? (DX_SELECTOR_TO_CORSA_FIELD[dxGroup![0].selector] ?? dxGroup![0].selector.toLowerCase())
       : undefined;
+
     const grouping = isGrouped
       ? {
           groupBy: [
             { field: corsaOuterField! },
-            ...BOM_PART_GROUP_FIELDS.filter((f) => f !== corsaOuterField).map((f) => ({ field: f })),
+            ...bomGroupFields.filter((f) => f !== corsaOuterField).map((f) => ({ field: f })),
           ],
           aggregations: PART_AGGREGATIONS,
           includeItems: false,
         }
       : isBomGrouped
         ? {
-            groupBy: BOM_PART_GROUP_FIELDS.map((f) => ({ field: f })),
+            groupBy: bomGroupFields.map((f) => ({ field: f })),
             aggregations: BOM_PART_AGGREGATIONS,
             includeItems: false,
           }
@@ -204,7 +210,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
 
     return next
       .handle(postRequest)
-      .pipe(map((event) => this.transformResponse(event, isGrouped, isBomGrouped, dxGroupSkip, dxGroupTake)));
+      .pipe(map((event) => this.transformResponse(event, isGrouped, isBomGrouped, dxGroupSkip, dxGroupTake, bomGroupFields)));
   }
 
   private transformResponse(
@@ -212,7 +218,8 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
     isGrouped: boolean,
     isBomGrouped: boolean,
     dxGroupSkip = 0,
-    dxGroupTake = 20
+    dxGroupTake = 20,
+    bomGroupFields: readonly string[] = BOM_PART_GROUP_FIELDS
   ): HttpEvent<unknown> {
     if (!(event instanceof HttpResponse)) return event;
 
@@ -226,7 +233,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       // resulting BOM item has correct quantity and per-unit averages.
       const dedupedMap = new Map<string, any>();
       for (const group of rawGroups) {
-        const id = BOM_PART_GROUP_FIELDS.map((f) =>
+        const id = bomGroupFields.map((f) =>
           JSON.stringify((group.groupKey as any[] | undefined)?.find((k: any) => k.field === f)?.value ?? null)
         ).join('\0');
         if (!dedupedMap.has(id)) {
@@ -256,7 +263,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
           // Stable unique key. JSON.stringify each segment so null and '' produce distinct
           // tokens ('null' vs '""'), preventing DevExtreme E1040 when Corsa returns separate
           // groups for null vs empty-string values of the same field.
-          id: BOM_PART_GROUP_FIELDS.map((f) => JSON.stringify(getKey(f))).join('\0'),
+          id: bomGroupFields.map((f) => JSON.stringify(getKey(f))).join('\0'),
           partId: null,
           data: {
             productName: getKey('productname'),

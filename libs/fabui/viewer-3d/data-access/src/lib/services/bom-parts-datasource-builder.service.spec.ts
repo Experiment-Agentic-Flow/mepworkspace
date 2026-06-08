@@ -75,7 +75,7 @@ describe('BomPartsDataSourceBuilderService', () => {
     jest.resetAllMocks();
 
     MockCustomStoreCtor.mockImplementation((opts: unknown) => opts);
-    MockDataSourceCtor.mockImplementation((opts: unknown) => opts);
+    MockDataSourceCtor.mockImplementation((opts: unknown) => ({ ...(opts as object), reload: jest.fn() }));
     mockBuildDxQueryParams.mockReturnValue({});
 
     httpClientMock = { get: jest.fn() };
@@ -521,6 +521,99 @@ describe('BomPartsDataSourceBuilderService', () => {
 
       // Assert — p0 appears only once; 501 unique items total
       expect(result.totalCount).toBe(501);
+    });
+  });
+
+  // ─── setBomGroupColumns ────────────────────────────────────────────────────────
+
+  describe('setBomGroupColumns', () => {
+    it('should include bomgroupfields in subsequent HTTP params after setBomGroupColumns is called', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
+      subject.getDataSource(undefined, undefined);
+      subject.setBomGroupColumns(['productName', 'domain', 'size']);
+
+      // Act — capture the load fn from the initial getDataSource call
+      const load = captureLoadFn();
+      await load({});
+
+      // Assert — last HTTP call includes the mapped Corsa field names
+      const params = httpClientMock.get.mock.calls[httpClientMock.get.mock.calls.length - 1][1].params;
+      expect(params.bomgroupfields).toBe('productname,domain,size');
+    });
+
+    it('should map camelCase DX field names to lowercase Corsa field names', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
+      subject.getDataSource(undefined, undefined);
+      subject.setBomGroupColumns(['productName', 'partType']);
+
+      // Act
+      await captureLoadFn()({});
+
+      // Assert
+      const params = httpClientMock.get.mock.calls[httpClientMock.get.mock.calls.length - 1][1].params;
+      expect(params.bomgroupfields).toBe('productname,parttype');
+    });
+
+    it('should silently ignore unknown DX field names', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
+      subject.getDataSource(undefined, undefined);
+      subject.setBomGroupColumns(['productName', 'unknownField']);
+
+      // Act
+      await captureLoadFn()({});
+
+      // Assert — only the known field is included
+      const params = httpClientMock.get.mock.calls[httpClientMock.get.mock.calls.length - 1][1].params;
+      expect(params.bomgroupfields).toBe('productname');
+    });
+
+    it('should not include bomgroupfields when all provided fields are unknown', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
+      subject.getDataSource(undefined, undefined);
+      subject.setBomGroupColumns(['unknownField']);
+
+      // Act
+      await captureLoadFn()({});
+
+      // Assert — activeBomGroupFields reset to null; param omitted
+      const params = httpClientMock.get.mock.calls[httpClientMock.get.mock.calls.length - 1][1].params;
+      expect(params).not.toHaveProperty('bomgroupfields');
+    });
+
+    it('should not include bomgroupfields when called with an empty array', async () => {
+      // Arrange
+      httpClientMock.get.mockReturnValue(of({ data: [], totalCount: 0 }));
+      subject.getDataSource(undefined, undefined);
+      subject.setBomGroupColumns([]);
+
+      // Act
+      await captureLoadFn()({});
+
+      // Assert
+      const params = httpClientMock.get.mock.calls[httpClientMock.get.mock.calls.length - 1][1].params;
+      expect(params).not.toHaveProperty('bomgroupfields');
+    });
+
+    it('should invalidate the flat BOM cache when called', async () => {
+      // Arrange — populate cache on first load
+      httpClientMock.get
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p1' })], totalCount: 1 }))
+        .mockReturnValueOnce(of({ data: [makePart({ id: 'p2' })], totalCount: 1 }));
+      subject.getDataSource(undefined, undefined);
+      const load = captureLoadFn();
+      await load({}); // populates cache with p1
+
+      // Act — change group columns; next skip:0 load must hit the network (cache cleared)
+      subject.setBomGroupColumns(['productName']);
+      const result = (await load({ skip: 0 } as unknown as LoadOptions)) as { data: Array<{ id: string }> };
+
+      // Assert — network was called again; fresh data returned
+      expect(httpClientMock.get).toHaveBeenCalledTimes(2);
+      expect(result.data[0].id).toBe('p2');
     });
   });
 });

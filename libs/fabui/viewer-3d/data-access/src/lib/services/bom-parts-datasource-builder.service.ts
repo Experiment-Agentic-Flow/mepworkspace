@@ -14,6 +14,18 @@ interface PartSearchResponse {
   totalCount?: number;
 }
 
+/**
+ * Maps DevExtreme column `dataField` names (camelCase, as used in the template) to the
+ * lowercase Corsa field names accepted by the grouped-search endpoint.
+ */
+const DX_TO_CORSA: Readonly<Record<string, string>> = {
+  productName: 'productname',
+  domain: 'domain',
+  category: 'category',
+  partType: 'parttype',
+  size: 'size',
+};
+
 @Injectable()
 export class BomPartsDataSourceBuilderService {
   private dataSource!: DataSource;
@@ -30,6 +42,31 @@ export class BomPartsDataSourceBuilderService {
    * duplicate-key errors. Reset to null when a new data source is created.
    */
   private flatBomCache: any[] | null = null;
+
+  /**
+   * The Corsa field names to pass to the grouped-search `groupBy` for BOM quantity
+   * computation. Derived from whichever BOM columns are currently visible or grouped
+   * in the DevExtreme grid. `null` means "use the interceptor's built-in default list".
+   */
+  private activeBomGroupFields: string[] | null = null;
+
+  /**
+   * Updates the set of Corsa fields used to group parts for BOM quantity computation,
+   * derived from the DevExtreme grid's currently visible and/or DX-grouped columns.
+   *
+   * Call this whenever column visibility or grouping changes. Pass DX `dataField` names
+   * (camelCase); they will be mapped to the lowercase Corsa field names. Unknown DX
+   * fields are silently ignored. If the mapped list is empty, the field is reset to
+   * `null` so the interceptor falls back to its own default.
+   *
+   * Calling this method invalidates the flat BOM cache and triggers a datasource reload.
+   */
+  setBomGroupColumns(dxFields: string[]): void {
+    const corsaFields = dxFields.map((f) => DX_TO_CORSA[f]).filter(Boolean);
+    this.activeBomGroupFields = corsaFields.length > 0 ? corsaFields : null;
+    this.flatBomCache = null;
+    this.dataSource?.reload();
+  }
 
   /**
    * Builds a DevExtreme `DataSource` for BOM parts.
@@ -67,6 +104,7 @@ export class BomPartsDataSourceBuilderService {
     const params = {
       ...dxParams,
       bomgrouped: true,
+      ...(this.activeBomGroupFields && { bomgroupfields: this.activeBomGroupFields.join(',') }),
       ...(projectId && { projectid: projectId }),
       ...(modelId && { modelid: modelId }),
     };

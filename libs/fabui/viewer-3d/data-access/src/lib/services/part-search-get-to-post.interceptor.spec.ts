@@ -697,4 +697,77 @@ describe('PartSearchGetToPostInterceptor', () => {
       });
     });
   });
+
+  // ─── Dynamic BOM group fields (bomgroupfields param) ─────────────────────────
+
+  describe('dynamic BOM group fields (bomgroupfields)', () => {
+    it('should use bomgroupfields param as BOM groupBy when present in isBomGrouped mode', (done) => {
+      http
+        .get(SEARCH_URL, { params: { bomgrouped: 'true', bomgroupfields: 'productname,domain,size' } })
+        .subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      expect(req.request.body.grouping.groupBy).toEqual([
+        { field: 'productname' },
+        { field: 'domain' },
+        { field: 'size' },
+      ]);
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should fall back to default BOM_PART_GROUP_FIELDS when bomgroupfields is absent', (done) => {
+      http.get(SEARCH_URL, { params: { bomgrouped: 'true' } }).subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      const groupByFields = req.request.body.grouping.groupBy.map((g: { field: string }) => g.field);
+      expect(groupByFields).toEqual(['productname', 'domain', 'category', 'familyname', 'parttype', 'size']);
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should use bomgroupfields for DX grouped sub-levels when present', (done) => {
+      const group = JSON.stringify([{ selector: 'domain' }]);
+      http
+        .get(SEARCH_URL, { params: { group, bomgroupfields: 'productname,domain,size' } })
+        .subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      // domain is the outer field; remaining bomgroupfields minus domain = productname, size
+      expect(req.request.body.grouping.groupBy).toEqual([
+        { field: 'domain' },
+        { field: 'productname' },
+        { field: 'size' },
+      ]);
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+
+    it('should build BOM item id using dynamic bomgroupfields subset', (done) => {
+      http
+        .get(SEARCH_URL, { params: { bomgrouped: 'true', bomgroupfields: 'productname,domain' } })
+        .subscribe((res: any) => {
+          // Only productname and domain segments in id, not the full 6-field default
+          expect(res.data[0].id).toBe('"Steel Pipe"\0"Mechanical"');
+          done();
+        });
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      req.flush({
+        data: [
+          {
+            groupKey: [
+              { field: 'productname', value: 'Steel Pipe' },
+              { field: 'domain', value: 'Mechanical' },
+            ],
+            itemCount: 2,
+            aggregations: [],
+          },
+        ],
+        pagination: { totalItems: 1 },
+      });
+    });
+
+    it('should strip bomgroupfields from the POST request params', (done) => {
+      http
+        .get(SEARCH_URL, { params: { bomgrouped: 'true', bomgroupfields: 'productname,domain' } })
+        .subscribe(() => done());
+      const req = httpMock.expectOne((r) => r.url === `${SEARCH_URL}/grouped`);
+      expect(req.request.params.has('bomgroupfields')).toBe(false);
+      req.flush({ data: [], pagination: { totalItems: 0 } });
+    });
+  });
 });

@@ -11,6 +11,7 @@ import {
   Renderer2,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
@@ -24,6 +25,7 @@ import { BomPartsDataSourceBuilderService } from '@hcworkspace/fabui/viewer3D/da
 import DataSource from 'devextreme/data/data_source';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import { debounceTime, Subject } from 'rxjs';
 
 import StateStoring = DevExpress.common.grids.StateStoring;
 
@@ -31,6 +33,19 @@ import StateStoring = DevExpress.common.grids.StateStoring;
 const STORAGE_KEYS = {
   GRID_STATE: 'dataGridStorage',
 } as const;
+
+/**
+ * The DX `dataField` names that map to Corsa groupBy fields. Only columns with these
+ * dataFields will be considered when computing the dynamic BOM group field list.
+ */
+const BOM_GROUPABLE_DX_FIELDS = new Set(['productName', 'domain', 'category', 'partType', 'size']);
+
+/**
+ * Default BOM group columns (DX camelCase names) matching the template's initial
+ * visible state: productName always shown, domain/category/size visible, partType hidden.
+ * familyName has no grid column and is therefore never included.
+ */
+const DEFAULT_BOM_GROUP_DX_FIELDS = ['productName', 'domain', 'category', 'size'];
 
 type GroupSummaryEvent = { value: string | number | Date; valueText: string };
 
@@ -51,6 +66,7 @@ export class BomGridComponent implements OnInit {
 
   private closeButtonWiringTimeoutId: number | null = null;
   private closeButtonUnlistenFn: (() => void) | null = null;
+  private readonly bomGroupFieldsUpdate$ = new Subject<void>();
   selectedItemsCount = 0;
 
   dataSource!: DataSource;
@@ -85,14 +101,48 @@ export class BomGridComponent implements OnInit {
       }
       this.closeButtonUnlistenFn?.();
     });
+
+    // Debounce column visibility/grouping changes and re-sync BOM group fields.
+    this.bomGroupFieldsUpdate$
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncBomGroupFieldsWithGrid());
   }
 
   ngOnInit(): void {
+    // Set initial BOM group fields based on template defaults before building the datasource,
+    // so the first Corsa request uses the correct fields.
+    this.bomPartsDataSourceBuilderService.setBomGroupColumns(DEFAULT_BOM_GROUP_DX_FIELDS);
     this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined); // No particular projectId or modelId for now
   }
 
   refreshData(): void {
     this.dataSource.reload();
+  }
+
+  onOptionChanged(event: DxDataGridTypes.OptionChangedEvent): void {
+    this.gridOptionChanged.emit(event);
+    // Trigger BOM group field re-sync when column visibility or grouping changes.
+    if (event.fullName.includes('.visible') || event.fullName.includes('.groupIndex')) {
+      this.bomGroupFieldsUpdate$.next();
+    }
+  }
+
+  private syncBomGroupFieldsWithGrid(): void {
+    const instance = this.dataGrid?.instance;
+    if (!instance) return;
+
+    const count = instance.columnCount();
+    const activeDxFields: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const dataField = instance.columnOption(i, 'dataField') as string | undefined;
+      if (!dataField || !BOM_GROUPABLE_DX_FIELDS.has(dataField)) continue;
+      const visible = instance.columnOption(i, 'visible') as boolean | undefined;
+      const groupIndex = instance.columnOption(i, 'groupIndex') as number | undefined;
+      if (visible === true || (typeof groupIndex === 'number' && groupIndex >= 0)) {
+        activeDxFields.push(dataField);
+      }
+    }
+    this.bomPartsDataSourceBuilderService.setBomGroupColumns(activeDxFields);
   }
 
   /**

@@ -26,7 +26,7 @@ const mockExportDataGrid = exportDataGrid as jest.Mock;
 describe('BomGridComponent', () => {
   let fixture: ComponentFixture<BomGridComponent>;
   let component: BomGridComponent;
-  let bomDataSourceServiceMock: { getDataSource: jest.Mock };
+  let bomDataSourceServiceMock: { getDataSource: jest.Mock; setBomGroupColumns: jest.Mock };
   let translocoServiceMock: { translate: jest.Mock };
 
   const mockDataSource = {} as DataSource;
@@ -49,12 +49,17 @@ describe('BomGridComponent', () => {
     hideColumnChooser: jest.fn(),
     state: jest.fn(),
     getSelectedRowsData: jest.fn(),
+    columnCount: jest.fn().mockReturnValue(0),
+    columnOption: jest.fn(),
   });
 
   beforeEach(async () => {
     jest.resetAllMocks();
 
-    bomDataSourceServiceMock = { getDataSource: jest.fn().mockReturnValue(mockDataSource) };
+    bomDataSourceServiceMock = {
+      getDataSource: jest.fn().mockReturnValue(mockDataSource),
+      setBomGroupColumns: jest.fn(),
+    };
     translocoServiceMock = { translate: jest.fn() };
 
     mockExportDataGrid.mockResolvedValue(undefined);
@@ -88,6 +93,18 @@ describe('BomGridComponent', () => {
     it('should call getDataSource and assign dataSource', () => {
       expect(bomDataSourceServiceMock.getDataSource).toHaveBeenCalledWith(undefined, undefined);
       expect(component.dataSource).toBe(mockDataSource);
+    });
+
+    it('should call setBomGroupColumns with default visible fields before getDataSource', () => {
+      const setBomOrder = bomDataSourceServiceMock.setBomGroupColumns.mock.invocationCallOrder[0];
+      const getDataSourceOrder = bomDataSourceServiceMock.getDataSource.mock.invocationCallOrder[0];
+      expect(setBomOrder).toBeLessThan(getDataSourceOrder);
+    });
+
+    it('should call setBomGroupColumns with default visible DX fields on init', () => {
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith(
+        ['productName', 'domain', 'category', 'size']
+      );
     });
   });
 
@@ -421,6 +438,160 @@ describe('BomGridComponent', () => {
 
       expect(component.formatSelectedItemsCount()).toBe('7 selected');
     });
+  });
+
+  describe('onOptionChanged', () => {
+    it('should always emit gridOptionChanged', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.gridOptionChanged, 'emit');
+      const event = { fullName: 'columns[0].sortOrder' } as DxDataGridTypes.OptionChangedEvent;
+
+      // Act
+      component.onOptionChanged(event);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith(event);
+    });
+
+    it('should schedule a BOM group field sync when a .visible option changes', fakeAsync(() => {
+      // Arrange
+      const gridInstance = createGridInstance();
+      gridInstance.columnCount.mockReturnValue(1);
+      gridInstance.columnOption.mockImplementation((i: number, prop: string) => {
+        if (prop === 'dataField') return 'domain';
+        if (prop === 'visible') return true;
+        if (prop === 'groupIndex') return -1;
+        return undefined;
+      });
+      component.dataGrid = { instance: gridInstance } as any;
+
+      // Act
+      component.onOptionChanged({ fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — syncBomGroupFieldsWithGrid fired and called the service
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith(expect.arrayContaining(['domain']));
+    }));
+
+    it('should schedule a BOM group field sync when a .groupIndex option changes', fakeAsync(() => {
+      // Arrange
+      const gridInstance = createGridInstance();
+      gridInstance.columnCount.mockReturnValue(1);
+      gridInstance.columnOption.mockImplementation((i: number, prop: string) => {
+        if (prop === 'dataField') return 'size';
+        if (prop === 'visible') return false;
+        if (prop === 'groupIndex') return 0; // column is grouped
+        return undefined;
+      });
+      component.dataGrid = { instance: gridInstance } as any;
+
+      // Act
+      component.onOptionChanged({ fullName: 'columns[0].groupIndex' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — size is included because groupIndex >= 0
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith(expect.arrayContaining(['size']));
+    }));
+
+    it('should not schedule a BOM group field sync for unrelated option changes', fakeAsync(() => {
+      // Arrange
+      jest.clearAllMocks(); // clear the ngOnInit call to setBomGroupColumns
+      const emitSpy = jest.spyOn(component.gridOptionChanged, 'emit');
+
+      // Act
+      component.onOptionChanged({ fullName: 'columns[0].width' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — emit was called but setBomGroupColumns was not triggered again
+      expect(emitSpy).toHaveBeenCalled();
+      expect(bomDataSourceServiceMock.setBomGroupColumns).not.toHaveBeenCalled();
+    }));
+
+    it('should debounce rapid column visibility changes into a single sync call', fakeAsync(() => {
+      // Arrange
+      const gridInstance = createGridInstance();
+      gridInstance.columnCount.mockReturnValue(0);
+      component.dataGrid = { instance: gridInstance } as any;
+      jest.clearAllMocks();
+
+      // Act — fire 3 changes in quick succession
+      component.onOptionChanged({ fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent);
+      component.onOptionChanged({ fullName: 'columns[1].visible' } as DxDataGridTypes.OptionChangedEvent);
+      component.onOptionChanged({ fullName: 'columns[2].visible' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — only one sync fired
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('syncBomGroupFieldsWithGrid (via onOptionChanged)', () => {
+    it('should pass only visible BOM-groupable fields to setBomGroupColumns', fakeAsync(() => {
+      // Arrange — domain visible, category hidden, size grouped, partType hidden
+      const gridInstance = createGridInstance();
+      gridInstance.columnCount.mockReturnValue(5);
+      gridInstance.columnOption.mockImplementation((i: number, prop: string) => {
+        const cols = [
+          { dataField: 'productName', visible: true, groupIndex: -1 },
+          { dataField: 'domain', visible: true, groupIndex: -1 },
+          { dataField: 'category', visible: false, groupIndex: -1 },
+          { dataField: 'size', visible: false, groupIndex: 0 },
+          { dataField: 'partType', visible: false, groupIndex: -1 },
+        ];
+        const col = cols[i];
+        if (prop === 'dataField') return col?.dataField;
+        if (prop === 'visible') return col?.visible;
+        if (prop === 'groupIndex') return col?.groupIndex;
+        return undefined;
+      });
+      component.dataGrid = { instance: gridInstance } as any;
+      jest.clearAllMocks();
+
+      // Act
+      component.onOptionChanged({ fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — productName, domain (visible), size (grouped); category and partType excluded
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith(['productName', 'domain', 'size']);
+    }));
+
+    it('should skip columns with dataFields not in BOM_GROUPABLE_DX_FIELDS', fakeAsync(() => {
+      // Arrange — a non-BOM column (e.g. length) is visible
+      const gridInstance = createGridInstance();
+      gridInstance.columnCount.mockReturnValue(2);
+      gridInstance.columnOption.mockImplementation((i: number, prop: string) => {
+        const cols = [
+          { dataField: 'length', visible: true, groupIndex: -1 },
+          { dataField: 'domain', visible: true, groupIndex: -1 },
+        ];
+        const col = cols[i];
+        if (prop === 'dataField') return col?.dataField;
+        if (prop === 'visible') return col?.visible;
+        if (prop === 'groupIndex') return col?.groupIndex;
+        return undefined;
+      });
+      component.dataGrid = { instance: gridInstance } as any;
+      jest.clearAllMocks();
+
+      // Act
+      component.onOptionChanged({ fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — only domain (BOM-groupable); length is filtered out
+      expect(bomDataSourceServiceMock.setBomGroupColumns).toHaveBeenCalledWith(['domain']);
+    }));
+
+    it('should do nothing when dataGrid instance is not available', fakeAsync(() => {
+      // Arrange — no dataGrid
+      jest.clearAllMocks();
+
+      // Act
+      component.onOptionChanged({ fullName: 'columns[0].visible' } as DxDataGridTypes.OptionChangedEvent);
+      tick(300);
+
+      // Assert — service not called (guard in syncBomGroupFieldsWithGrid)
+      expect(bomDataSourceServiceMock.setBomGroupColumns).not.toHaveBeenCalled();
+    }));
   });
 
   describe('destroy cleanup', () => {
