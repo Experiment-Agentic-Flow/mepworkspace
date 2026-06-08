@@ -18,7 +18,7 @@ After building your library with `ng build shared-legacy-utils-common`, go to th
 
 ## Running unit tests
 
-Run `ng test shared-legacy-utils-common` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npx nx test shared-legacy-utils-common` to execute the unit tests.
 
 ## Further help
 

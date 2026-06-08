@@ -7,8 +7,9 @@ import { SpecializedStageItem, SpecializedTakeoffStages } from '@hcworkspace/hcu
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxNumberBoxModule, DxTreeListModule } from 'devextreme-angular';
-import { distinctUntilChanged, filter, map, skip, startWith } from 'rxjs';
+import { combineLatest, distinctUntilChanged, filter, map, skip, startWith } from 'rxjs';
 import { AssemblyEditorShellComponent } from '../../assembly-editor-shell/assembly-editor-shell.component';
+import { AssemblyItemSearchComponent } from '../../assembly-item-search/assembly-item-search.component';
 
 @Component({
   selector: 'mep-specialized-stage-items',
@@ -19,6 +20,7 @@ import { AssemblyEditorShellComponent } from '../../assembly-editor-shell/assemb
     TranslocoModule,
     SharedLegacyUiModule,
     AssemblyEditorShellComponent,
+    AssemblyItemSearchComponent,
   ],
   templateUrl: './stage-items.component.html',
   styleUrl: './stage-items.component.scss',
@@ -40,7 +42,7 @@ export class StageItemsComponent {
 
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Length);
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
-  readonly selectedStageItem = this.assemblyFacade.selectedStageItem;
+  readonly selectedStageHeader = this.assemblyFacade.selectedStageHeader;
   readonly defaultRunsToFill = this.assemblyFacade.assemblyParallelRuns;
 
   readonly assemblyCategory = computed<AssemblyCategory>(() => {
@@ -52,7 +54,17 @@ export class StageItemsComponent {
     }
   });
 
+  readonly stageTitleKey = computed(() => {
+    switch (this.stageType()) {
+      case SpecializedTakeoffStages.Accessories:
+        return 'accessoriesTitle';
+      case SpecializedTakeoffStages.Wiring:
+        return 'wiringTitle';
+    }
+  });
+
   readonly isAddDisabled = signal(true);
+  readonly isLibrarySearchVisible = signal(false);
 
   readonly stageItems = computed(() => {
     switch (this.stageType()) {
@@ -84,16 +96,21 @@ export class StageItemsComponent {
   }
 
   onAddClicked() {
-    const selectedItem = this.selectedStageItem();
-    if (selectedItem) {
-      this.assemblyFacade.stageItemAddedToPreview(selectedItem.id);
-    }
+    this.assemblyFacade.stageItemAddedToPreview(this.selectedStageHeader().headerKey);
   }
 
   onBackClicked() {
     this.measureForm.reset();
     this.numberOfRunsControl.setValue(this.defaultRunsToFill());
     this.assemblyFacade.specializedStageItemDeselected();
+  }
+
+  onAddFromLibraryClicked() {
+    this.isLibrarySearchVisible.set(true);
+  }
+
+  onLibrarySearchClosed() {
+    this.isLibrarySearchVisible.set(false);
   }
 
   onCountCleared() {
@@ -156,20 +173,30 @@ export class StageItemsComponent {
   }
 
   private handleStateValueChanges() {
-    this.assemblyFacade.assemblyCount$.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe((count) => {
-      this.measureForm.controls.count.setValue(count, { emitEvent: false });
-    });
+    combineLatest([this.assemblyFacade.assemblyCount$, toObservable(this.assemblyFacade.selectedStageHeaderKey)])
+      .pipe(
+        filter(([_, key]) => !!key),
+        map(([count]) => count),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe((count) => this.measureForm.controls.count.setValue(count, { emitEvent: false }));
 
-    this.assemblyFacade.assemblyLength$.pipe(distinctUntilChanged(), takeUntilDestroyed()).subscribe((length) => {
-      this.measureForm.controls.length.setValue(length, { emitEvent: false });
-    });
+    combineLatest([this.assemblyFacade.assemblyLength$, toObservable(this.assemblyFacade.selectedStageHeaderKey)])
+      .pipe(
+        filter(([_, key]) => !!key),
+        map(([length]) => length),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe((length) => this.measureForm.controls.length.setValue(length, { emitEvent: false }));
   }
 
   private resetOnStageItemChange() {
-    toObservable(this.selectedStageItem)
+    toObservable(this.assemblyFacade.selectedStageHeaderKey)
       .pipe(
         skip(1),
-        filter((item) => !!item),
+        filter((header) => !!header),
         takeUntilDestroyed()
       )
       .subscribe(() => {
