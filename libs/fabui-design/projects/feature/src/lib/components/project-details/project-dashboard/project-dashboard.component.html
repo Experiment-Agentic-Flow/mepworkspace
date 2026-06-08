@@ -49,23 +49,43 @@
       <div class="wp-list">
         @for (wp of recentWorkPackages(); track wp.id) {
           <div class="wp-block">
-            <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
-              <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-              <div class="wp-id-group">
-                <div class="wp-package-id">{{ wp.packageId }}</div>
-                <div class="wp-name">{{ wp.name }}</div>
+            @if (canOpenFocusView(wp)) {
+              <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
+                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                <div class="wp-id-group">
+                  <div class="wp-package-id">{{ wp.packageId }}</div>
+                  <div class="wp-name">{{ wp.name }}</div>
+                </div>
+                <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                  </modus-wc-icon>
+                  {{ wp.needByDate | date: 'MMM d' }}
+                </div>
+                <span
+                  class="wp-status-badge"
+                  [style.background-color]="statusConfig[wp.status].bgColor"
+                  [style.color]="statusConfig[wp.status].textColor"
+                >{{ statusConfig[wp.status].label }}</span>
+              </button>
+            } @else {
+              <div class="wp-row wp-row--static">
+                <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+                <div class="wp-id-group">
+                  <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
+                  <div class="wp-name">{{ wp.name }}</div>
+                </div>
+                <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                  <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                  </modus-wc-icon>
+                  {{ wp.needByDate | date: 'MMM d' }}
+                </div>
+                <span
+                  class="wp-status-badge"
+                  [style.background-color]="statusConfig[wp.status].bgColor"
+                  [style.color]="statusConfig[wp.status].textColor"
+                >{{ statusConfig[wp.status].label }}</span>
               </div>
-              <div class="wp-date" [class.overdue]="isOverdue(wp)">
-                <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-                </modus-wc-icon>
-                {{ wp.needByDate | date: 'MMM d' }}
-              </div>
-              <span
-                class="wp-status-badge"
-                [style.background-color]="statusConfig[wp.status].bgColor"
-                [style.color]="statusConfig[wp.status].textColor"
-              >{{ statusConfig[wp.status].label }}</span>
-            </button>
+            }
             @if ((wp.groups?.length ?? 0) > 0) {
               <div class="wp-groups-nested">
                 @for (g of wp.groups!; track g.id) {
