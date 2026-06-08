@@ -13,35 +13,7 @@ import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultVal
 import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../common/helper';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
-
-export const LOAD_COLUMNS = {
-  id: 'id',
-  name: 'name',
-  description: 'description',
-  loadTypeId: 'loadTypeId',
-  loadTypeDisplayName: 'loadTypeDisplayName',
-  isDomesticLighting: 'isDomesticLighting',
-  lengthToFirstFitting: 'lengthToFirstFitting',
-  socketIsForSpecificEquipment: 'socketIsForSpecificEquipment',
-  socketUsedByInstructedOrSkilledPerson: 'socketUsedByInstructedOrSkilledPerson',
-  socketUsedUnderSupervision: 'socketUsedUnderSupervision',
-  socketNotInDwelling: 'socketNotInDwelling',
-  connectionType: 'connectionType',
-  connectionTypeDisplay: 'connectionTypeDisplay',
-  designCurrent: 'designCurrent',
-  powerFactor: 'powerFactor',
-  thirdHarmonic: 'thirdHarmonic',
-  disconnectionTimeMode: 'disconnectionTimeMode',
-  disconnectionTime: 'disconnectionTime',
-  earthFaultValue: 'earthFaultValue',
-  earthFaultDisplay: 'earthFaultDisplay',
-  diversityFactor: 'diversityFactor',
-  isDuty: 'isDuty',
-  maxCableSize: 'maxCableSize',
-  useGlobalVoltageDropLimit: 'useGlobalVoltageDropLimit',
-  voltageDropLimitPercentage: 'voltageDropLimitPercentage',
-  installedInLocationWhichRequiresAfdd: 'installedInLocationWhichRequiresAfdd',
-} as const;
+import { LOAD_COLUMNS } from './bulkedit-load.constants';
 
 @Component({
   selector: 'ed-bulkedit-load',
