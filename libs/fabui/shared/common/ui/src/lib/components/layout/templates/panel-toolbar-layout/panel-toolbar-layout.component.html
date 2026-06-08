@@ -1,0 +1,54 @@
+<fabui-layout
+  [direction]="'row'"
+  [fill]="'content'"
+  [responsive]="{ sm: { direction: 'column', layout: 'header-content-footer' } }"
+>
+  <div fabuiContent class="fabui-panel-toolbar-layout__content-container">
+    <dx-splitter
+      [width]="'100%'"
+      [height]="'100%'"
+      [separatorSize]="4"
+      [orientation]="panelOrientation()"
+    >
+      <dxi-splitter-item [collapsible]="false">
+        <div class="fabui-panel-toolbar-layout__main">
+          <ng-content select="[fabuiPageSplitContent]" />
+        </div>
+      </dxi-splitter-item>
+
+      <dxi-splitter-item
+        [collapsible]="true"
+        [collapsed]="!isPanelOpen()"
+        [collapsedSize]="'0%'"
+        [size]="panelSize()"
+        [minSize]="panelMinSize()"
+        [maxSize]="panelMaxSize()"
+      >
+        <div class="fabui-panel-toolbar-layout__panel">
+          <div class="fabui-panel-toolbar-layout__panel-content">
+            <ng-content select="[fabuiPageSplitPanel]" />
+          </div>
+        </div>
+      </dxi-splitter-item>
+    </dx-splitter>
+  </div>
+
+  <div fabuiRight class="fabui-panel-toolbar-layout__toolbar-container">
+    <fabui-toolbar
+      [orientation]="toolbarOrientation()"
+      [dock]="toolbarOrientation() === 'horizontal' ? 'viewport' : 'host'"
+      [fullWidth]="true"
+      [fullHeight]="true"
+      [positionX]="toolbarOrientation() === 'horizontal' ? 'end' : 'center'"
+      [positionY]="toolbarOrientation() === 'horizontal' ? 'bottom' : 'top'"
+      [tools]="tools()"
+      [buttonSize]="'md'"
+      [buttonShape]="toolbarOrientation() === 'horizontal' ? 'circle' : 'square'"
+      [buttonHasBackground]="false"
+      [showActiveState]="true"
+      [buttonColor]="'default'"
+      [activeTool]="activeTool()"
+      (toolSelected)="onToolSelected($event)"
+    ></fabui-toolbar>
+  </div>
+</fabui-layout>

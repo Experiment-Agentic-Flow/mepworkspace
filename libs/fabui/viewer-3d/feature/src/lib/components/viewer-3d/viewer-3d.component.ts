@@ -55,9 +55,7 @@ export class Viewer3DComponent implements OnInit {
       : `calc(100% - ${this.toolbarRailWidth}px)`;
   });
   readonly panelTools: readonly ToolbarToolId[] = ['bill-of-materials'];
-  readonly activeToolId = computed<ToolbarToolId | null>(() => {
-    return this.panelOpen() ? 'bill-of-materials' : null;
-  });
+  readonly activeTool = signal<ToolbarToolId | null>('bill-of-materials');
 
   ngOnInit(): void {
     this.panelOpen.set(this.getStorageValue(PANEL_STORAGE_KEYS.COLLAPSED) !== 'true');
@@ -87,9 +85,17 @@ export class Viewer3DComponent implements OnInit {
     this.setStoredPanelSize(clampedSize);
   }
 
-  onToolbarToolSelected(event: { id: ToolbarToolId }): void {
-    if (event.id === 'bill-of-materials') {
-      this.togglePanel();
+  onToolbarToolSelected(tool: { id: ToolbarToolId } | null): void {
+    switch (tool?.id) {
+      case 'bill-of-materials':
+        this.activeTool.set('bill-of-materials');
+        this.panelOpen.set(true);
+        break;
+      //--- handle other tools as needed ---
+      //--- ...
+      default:
+        this.activeTool.set(null);
+        this.panelOpen.set(false);
     }
   }
 

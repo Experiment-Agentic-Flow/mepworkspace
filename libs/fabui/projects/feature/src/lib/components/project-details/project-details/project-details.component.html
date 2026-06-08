@@ -50,7 +50,62 @@
     </fabui-layout>
 
     <div fabuiContent class="project-details__body">
-      <!-- project details content here -->
+      <modus-wc-tabs
+        [style.width.%]="100"
+        [tabs]="[{ label: t('tabs.dashboard') }, { label: t('tabs.workPackages') }]"
+        [tabStyle]="'bordered'"
+        [size]="'md'"
+        [activeTabIndex]="activeTabIndex()"
+        (tabChange)="onTabChange($event)"
+      >
+        <!--/ dashboard tab panel /-->
+        <div slot="tab-0" class="project-details__body--tab-panel">
+          <!-- Dashboard widgets -->
+          <div class="project-details__layout--widget-stats-container">
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c1">
+                <modus-wc-icon [name]="'bar_graph_line'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">{{ progressPercentage() }}%</div>
+                <div class="project-details__layout--widget-content-label">Progress</div>
+              </div>
+            </div>
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c1">
+                <modus-wc-icon [name]="'clipboard_actions'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">{{ totalWorkPackages() }}</div>
+                <div class="project-details__layout--widget-content-label">Work Packages</div>
+              </div>
+            </div>
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c3">
+                <modus-wc-icon [name]="'check_circle'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">{{ completedWorkPackages() }}</div>
+                <div class="project-details__layout--widget-content-label">Completed</div>
+              </div>
+            </div>
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c2">
+                <modus-wc-icon [name]="'people_group'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">1</div>
+                <div class="project-details__layout--widget-content-label">Members</div>
+              </div>
+            </div>
+          </div>
+          <!-- Add additional dashboard content here -->
+        </div>
+        <!--/ work packages tab panel /-->
+        <div slot="tab-1" class="project-details__body--tab-panel">
+          <p>work packages list here...</p>
+        </div>
+      </modus-wc-tabs>
     </div>
   </fabui-layout>
 
