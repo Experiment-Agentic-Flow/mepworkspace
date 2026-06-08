@@ -112,7 +112,7 @@ export class ProjectDetailsPageComponent {
     effect(() => {
       const project = this.project();
       if (project?.id) {
-        this.workPackagesFacade.getWorkPackagesByProject(project.id, { pagination: { pageNumber: 1, pageSize: 500 } });
+        this.workPackagesFacade.getWorkPackagesByProject(project.id, { pagination: { pageIndex: 1, pageSize: 500 } });
       }
     });
 
