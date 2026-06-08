@@ -151,6 +151,6 @@ describe('PolarSettingsComponent', () => {
     createComponent();
 
     expect(component.polarOptions).toHaveLength(6);
-    expect(component.polarOptions.some((option) => option.value === 90 && option.label.startsWith('90°'))).toBe(true);
+    expect(component.polarOptions.some((option) => option.value === 90 && option.degreeLabel === '90°')).toBe(true);
   });
 });

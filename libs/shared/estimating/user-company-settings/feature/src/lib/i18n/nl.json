@@ -19,11 +19,12 @@
   "canvasSettings": {
     "userSettings": "Gebruikersinstellingen",
     "companySettings": "Bedrijfsinstellingen",
+    "verticalLengthType": "Verticale lengtetype (z-as)",
     "verticalLength": "Verticale lengte",
     "elevation": "Hoogte",
-    "adder": "Verhoging",
+    "adder": "Extra verhoging",
     "adderValue": "Verhogingswaarde",
-    "showOnCanvas": "Op tekening tonen",
+    "showOnCanvas": "Labels weergeven",
     "verticalLengthRequired": "Verticale lengte is vereist",
     "adderValueRequired": "Verhogingswaarde is vereist",
     "showOnCanvasRequired": "Op tekening tonen is vereist",
@@ -35,11 +36,11 @@
     "stylesSettings": "Stijlen",
     "layerTemplatesSettings": "Lagen templates",
     "symbolPointsSettings": "Symbolen",
-    "segmentLength": "Segmentlengte",
+    "segmentLength": "Segment lengte",
     "pointText": "Punttekst",
-    "showWhenSelected": "Laten zien wanneer geselecteerd",
-    "showNever": "Nooit tonen",
-    "showAlways": "Altijd tonen",
+    "showWhenSelected": "Wanneer geselecteerd",
+    "showNever": "Nooit",
+    "showAlways": "Altijd",
     "annotationDisplay": "Affichage des annotations",
     "unlinkedTakeoffOpacity": "Niet-gelinkte annotatie ondoorzichtigheid"
   },
@@ -48,9 +49,9 @@
     "maximumZoomLevelWarning": "Het verhogen van zoomniveaus kan de laadtijden verhogen en de prestaties verminderen."
   },
   "polarSettings": {
-    "polarSettings": "Polaire instellingen",
+    "polarSettings": "Polaire modus hoekopties",
     "polarAngles": "Polaire hoeken",
-    "polarCountEnabled": "Schakel de polaire modus uit tijdens het tellen",
+    "polarCountEnabled": "Gebruik polaire modus bij het tellen",
     "only": "{{vallue}} alleen"
   },
   "symbolPoints": {
@@ -127,9 +128,9 @@
     "actualSize": "Daadwerkelijke grootte"
   },
   "selectionOutlineSettings": {
-    "selectionOutline": "Select omlijning",
-    "showOutline": "Omlijning tonen",
-    "outlineColor": "Omtrek kleur",
+    "selectionOutline": "Selectie omlijning",
+    "showOutline": "Selectie omlijning tonen",
+    "outlineColor": "kleur",
     "strokeWidth": "Lijndikte",
     "strokeWidthPlaceholderText": "Lijndikte invoeren",
     "strokeWidthRequired": "Lijndikte is vereist",
