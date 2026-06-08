@@ -29,6 +29,7 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
 import { EditFormulaDefinitionComponent } from './components/assemblies/edit-formula-definition/edit-formula-definition.component';
+import { ItemLookupTableComponent } from './components/assemblies/item-lookup-table/item-lookup-table.component';
 
 const authGuards: any[] = [canActivateWithValidAuthentication];
 
@@ -72,6 +73,7 @@ export const librariesRoutes: Route[] = [
     EditAssembliesContainerComponent,
     EditAssemblyMemberComponent,
     EditVariableComponent,
+    ItemLookupTableComponent,
     EditFormulaDefinitionComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,

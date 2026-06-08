@@ -664,7 +664,7 @@
       "formulaTab": "Formula",
       "formulaEditTab": "Edit",
       "formulaTestTab": "Test Calculation",
-      "itemSpecTableTab": "Lookup",
+      "itemLookupTableTab": "Lookup",
       "emptyCard": {
         "noWbs1": "No WBS Assigned",
         "noWbs2": "WBS assigned to this cost library will appear here. Return to the Cost Library to assign WBS.",
@@ -715,7 +715,7 @@
         "definitionErrorLabel": "Error in Formula",
         "formula": "Formula"
       },
-      "itemSpecTable": {
+      "itemLookupTable": {
         "variablesLabel" : "Variables to use for Lookup",
         "variablesPlaceholder" : "Choose from the Variables with Choices",
         "chooseItemButtonLabel": "Choose Item...",
