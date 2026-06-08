@@ -63,7 +63,7 @@ export const createAiDesignationsAndContentListStarted = createAction(
 
 export const createAiDesignationsSuccess = createAction(
   '[AI Designations] Create AI Designations Success',
-  props<{ drawingId: string, description: string }>()
+  props<{ drawingId: string, description: string, listId: string }>()
 );
 
 export const createAiDesignationsFailed = createAction(
@@ -85,7 +85,7 @@ export const updateScheduleCategory = createAction(
 
 export const loadSchedules = createAction(
   '[AI Designations] Load Schedules',
-  props<{ estimateId: string; listCategories: string[] }>()
+  props<{ estimateId: string; listCategories: string[][] }>()
 );
 
 export const loadSchedulesSuccess = createAction(
@@ -103,4 +103,14 @@ export const createSchedulesComplete = createAction(
 
 export const cancelAllScannedSchedules = createAction(
   '[AI Designations] Cancel All Scanned Schedules',
+);
+
+export const deleteLoadedScheduleSuccess = createAction(
+  '[AI Designations] Delete Loaded Schedule Success',
+  props<{ listId: string }>()
+);
+
+export const deleteDesignationFromLoadedSchedule = createAction(
+  '[AI Designations] Delete Designation From Loaded Schedule',
+  props<{ assemblyId: string }>()
 );
