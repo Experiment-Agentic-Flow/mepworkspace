@@ -92,6 +92,7 @@ import {
 import { AUTH_FILE } from "../../Auth/constants";
 import {
   extractBearerToken,
+  extractUserId,
   readConnectLicenseId,
   readUserApplicationSettings,
 } from "../../Auth/token-helper";
@@ -181,38 +182,6 @@ const SEED_SCALE = {
   category: "Imperial",
 } as const;
 
-/**
- * Best-effort JWT payload decoder. The conversion service writes the
- * `userId` field into its job-tracking row; we extract the Cognito
- * `sub` claim from the access token because the product code does the
- * same thing (`AuthenticateApi.userId$` resolves to the `sub` claim).
- *
- * NOT a security boundary — we never verify the signature here, this
- * is purely a one-way read of a token we already trust the auth fixture
- * to have validated.
- */
-function decodeJwtSub(token: string): string {
-  const parts = token.split(".");
-  if (parts.length !== 3) {
-    throw new Error(
-      `[Drawing.seed] Expected a 3-part JWT, got ${parts.length} parts. ` +
-        `The seed needs to extract the "sub" claim for the conversion ` +
-        `service's userId field. Inspect the storageState if this trips.`
-    );
-  }
-  const payloadBase64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-  const padded = payloadBase64 + "=".repeat((4 - (payloadBase64.length % 4)) % 4);
-  const json = Buffer.from(padded, "base64").toString("utf-8");
-  const parsed = JSON.parse(json) as { sub?: unknown };
-  if (typeof parsed.sub !== "string" || parsed.sub.length === 0) {
-    throw new Error(
-      `[Drawing.seed] JWT payload had no "sub" claim. The conversion ` +
-        `service requires a non-empty userId.`
-    );
-  }
-  return parsed.sub;
-}
-
 test.describe("@seed Shared drawing-bearing estimate seed", () => {
   // The seed walks ten API calls in sequence with a 15-minute polling
   // budget on the convert-complete step (the Trimble Conversion
@@ -279,9 +248,9 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     );
 
     const token = extractBearerToken(AUTH_FILE);
+    const userId = extractUserId(AUTH_FILE);
     const licenseId = readConnectLicenseId(AUTH_FILE);
     const userSettings = readUserApplicationSettings(AUTH_FILE);
-    const userId = decodeJwtSub(token);
 
     // Reuse the same platform-services host the estimatesApi fixture
     // resolved against. The Drawings client lives on the same host.
@@ -311,7 +280,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     // before workers exit, so a per-test context is correct lifetime.
     const { request: apiRequest } = await import("@playwright/test");
     const ctx = await apiRequest.newContext();
-    const drawingsApi = new Drawings(ctx, token, apiBaseUrl);
+    const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
 
     const runId = `${Date.now().toString(36)}-${Math.random()
       .toString(36)
@@ -326,13 +295,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     let projectId: string | undefined;
     let estimateId: string | undefined;
     // The conversion-service slot id (format: `mep-{tenant}-{guid}`).
-    // Sent as `documentToConvert.documentId` and `beginConversion.drawingId`.
-    // NOT the canonical Drawing.id — see Drawings.pollUntilNewDrawingComplete
-    // for the slot-id vs drawing-id distinction.
-    let slotId: string | undefined;
-    // The canonical Drawing.id assigned by the backend; learnt from the
-    // drawings-list endpoint via baseline-diff. Used for patchDrawingScale
-    // and cleanup deleteDrawing — those operate on the entity id.
+    // The canonical Drawing.id assigned by the backend; learnt via waitForDrawing.
     let drawingId: string | undefined;
     let scaleId: string | undefined;
 
@@ -400,108 +363,31 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(`[Drawing.seed] step 2/7 — created estimate ${estimateId}`);
 
       // -----------------------------------------------------------------------
-      // Step 3a: Baseline list snapshot — captures what (if anything) is
-      // already attached to this freshly-created estimate BEFORE we
-      // upload. If the listing reports any pre-existing drawings here,
-      // that's important diagnostic info for the polling step below
-      // (any drawing id we DIDN'T see in the baseline must be ours).
-      // -----------------------------------------------------------------------
-      const baselineDrawings = await drawingsApi.listDrawingsForEstimate(
-        estimateId
-      );
-      console.log(
-        `[Drawing.seed] step 3a/7 — baseline drawings on estimate ` +
-          `${estimateId}: count=${baselineDrawings.length} ids=[` +
-          baselineDrawings.map((d) => d.id).join(", ") +
-          `]`
-      );
-
-      // -----------------------------------------------------------------------
-      // Step 3b–5: Pure-API upload + conversion pipeline.
+      // Steps 3–5: Pure-API upload + conversion pipeline.
       //
-      // Pipeline: getNewUploads → putBlobToPresignedUrl →
-      // saveDocumentToConvert → beginConversion → poll until Complete.
+      // Pipeline: uploadDrawing (4-step) → waitForDrawing (polls pngPath)
       // -----------------------------------------------------------------------
-
-      // 3b: Allocate a presigned upload slot from the Conversion service.
-      const [uploadSlot] = await drawingsApi.getNewUploads(1);
-      slotId = uploadSlot.drawingId;
       console.log(
-        `[Drawing.seed] step 3b/7 — got upload slot: slotId="${slotId}", ` +
-          `uploadUrl host=${new URL(uploadSlot.uploadUrl).host}`
+        `[Drawing.seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
       );
-
-      // 4: PUT the drawing blob to the presigned URL (no auth header).
-      await drawingsApi.putBlobToPresignedUrl(
-        uploadSlot.uploadUrl,
-        drawingBytes,
-        asset.mimeType
-      );
+      const slotId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
-        `[Drawing.seed] step 4/7 — blob uploaded to presigned URL ` +
-          `(${drawingBytes.length} bytes, ${asset.mimeType}).`
+        `[Drawing.seed] step 4/7 — upload complete, slotId="${slotId}". ` +
+          `Waiting for conversion (polls pngPath, up to 5 min)...`
       );
 
-      // 5a: Register the document for conversion.
-      await drawingsApi.saveDocumentToConvert({
-        documentId: slotId,
-        estimateId,
-        scaleId: NOT_SET_SCALE_ID,
-        connectFileId: null,
-        runScaleDetectionOption: 0,
-        runTitleBlockExtraction: false,
-      });
-      console.log(
-        `[Drawing.seed] step 5a/7 — document registered (saveDocumentToConvert).`
-      );
-
-      // 5b: Begin conversion.
-      // CRITICAL: jobId MUST equal estimateId (not a random UUID) — the
-      // conversion worker uses jobId to route the job back to the correct
-      // estimate. fileName must be WITHOUT extension — the UI strips it
-      // via `originalFileName.substring(0, lastIndexOf('.'))`.
-      const fileNameWithoutExt = asset.filename.substring(
+      const nameFragment = asset.filename.substring(
         0,
         asset.filename.lastIndexOf(".")
       );
-      await drawingsApi.beginConversion({
-        drawingId: slotId,
-        jobId: estimateId,
-        incomingFormat: asset.extension,
-        fileName: fileNameWithoutExt,
-        outputFormat: "svg;png",
-        dpi: 150,
-        userId,
-        supportsPageReviews: false,
-      });
-      console.log(
-        `[Drawing.seed] step 5b/7 — conversion started (fire-and-forget).`
+      const convertedDrawing = await drawingsApi.waitForDrawing(
+        estimateId,
+        nameFragment,
+        300_000
       );
-
-      // 5c: Wait for the drawing ENTITY to appear (not for conversion to
-      // complete). The dev conversion worker doesn't process pure-API
-      // uploads, so we skip the status=Complete wait and just grab the
-      // canonical Drawing.id so we can patch the scale onto it.
-      const baselineIds = new Set(baselineDrawings.map((d) => d.id));
-      let newDrawing: (typeof baselineDrawings)[0] | undefined;
-      const entityDeadline = Date.now() + 30_000;
-      while (Date.now() < entityDeadline) {
-        const current = await drawingsApi.listDrawingsForEstimate(estimateId);
-        newDrawing = current.find((d) => !baselineIds.has(d.id));
-        if (newDrawing) break;
-        await new Promise((r) => setTimeout(r, 2_000));
-      }
-      if (!newDrawing) {
-        throw new Error(
-          `[Drawing.seed] No new drawing entity appeared on estimate ` +
-            `${estimateId} within 30s after beginConversion. The upload ` +
-            `pipeline may have failed silently.`
-        );
-      }
-      drawingId = newDrawing.id;
+      drawingId = convertedDrawing.id;
       console.log(
-        `[Drawing.seed] step 5c/7 — drawing entity found: drawingId="${drawingId}", ` +
-          `status=${newDrawing.status} (skipping conversion wait).`
+        `[Drawing.seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`
       );
 
       // -----------------------------------------------------------------------

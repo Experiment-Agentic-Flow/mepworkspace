@@ -37,10 +37,10 @@ import type { IDrawing, IScale } from "../Core/Configuration/types";
 import { AUTH_FILE } from "../Auth/constants";
 import {
   extractBearerToken,
+  extractUserId,
   readConnectLicenseId,
   readUserApplicationSettings,
 } from "../Auth/token-helper";
-import { AllEstimatesPage } from "../Pages/all-estimates.page";
 
 // ─── Drawing Asset Resolution ────────────────────────────────────────────────
 
@@ -125,10 +125,11 @@ export const test = base.extend<
 >({
   graphicalEstimate: [
     async (
-      { loggedInContext: _loggedInContext, loggedInPage, envConfig },
+      { loggedInContext: _loggedInContext, loggedInPage: _loggedInPage, envConfig },
       use
     ) => {
       const token = extractBearerToken(AUTH_FILE);
+      const userId = extractUserId(AUTH_FILE);
       const licenseId = readConnectLicenseId(AUTH_FILE);
       const userSettings = readUserApplicationSettings(AUTH_FILE);
 
@@ -146,7 +147,7 @@ export const test = base.extend<
       const ctx = await apiRequest.newContext();
       const projectsApi = new Projects(ctx, token, projectsApiBaseUrl);
       const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
-      const drawingsApi = new Drawings(ctx, token, apiBaseUrl);
+      const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
 
       const runId = `${Date.now().toString(36)}-${Math.random()
         .toString(36)
@@ -247,67 +248,31 @@ export const test = base.extend<
           );
         }
 
-        // Step 4: Upload drawing via UI.
-        // NOTE: The dev conversion worker is non-functional — drawings
-        // stay at status=0 regardless of upload method. The raw PNG/PDF
-        // blob IS served and the canvas renders it, so annotations work.
-        // We skip the conversion-complete wait and just grab the entity.
+        // Step 4: Upload drawing via pure-API 4-step pipeline + wait for conversion.
         const asset = resolveDrawingAsset();
         console.log(
-          `[graphicalEstimate] Uploading "${asset.filename}" via UI...`
+          `[graphicalEstimate] Uploading "${asset.filename}" via API...`
         );
 
-        // 4a: Baseline snapshot (should be empty for fresh estimate)
-        const baselineDrawings =
-          await drawingsApi.listDrawingsForEstimate(estimateId);
-
-        // 4b: Navigate into the estimate via all-estimates dblclick
-        const allEstimates = new AllEstimatesPage(loggedInPage);
-        await allEstimates.goto();
-        await allEstimates.goToEstimate(estimateName);
-
-        // 4c: Navigate to /drawings page
-        const drawingsUrl = `${envConfig.baseUrl.replace(/\/$/, "")}/drawings`;
-        await loggedInPage.goto(drawingsUrl, { waitUntil: "domcontentloaded" });
-        await loggedInPage
-          .locator("#drawings-container")
-          .waitFor({ state: "visible", timeout: 30_000 });
-
-        // 4d: Click "Add Drawings" and upload via the hidden file input
-        const addDrawingsBtn = loggedInPage
-          .locator("#add-drawings-button")
-          .first();
-        await addDrawingsBtn.waitFor({ state: "visible", timeout: 15_000 });
-        await addDrawingsBtn.click();
-
-        const fileInput = loggedInPage
-          .locator("input.dx-fileuploader-input")
-          .last();
-        await fileInput.waitFor({ state: "attached", timeout: 15_000 });
-        await fileInput.setInputFiles(asset.absolutePath);
-
-        // 4e: Wait for drawing entity to appear (30s budget).
-        // Dev worker doesn't convert, but the entity appears quickly.
-        const baselineIds = new Set(baselineDrawings.map((d) => d.id));
-        let newDrawing: IDrawing | undefined;
-        const entityDeadline = Date.now() + 30_000;
-        while (Date.now() < entityDeadline) {
-          const current =
-            await drawingsApi.listDrawingsForEstimate(estimateId);
-          newDrawing = current.find(
-            (d) => !baselineIds.has(d.id)
-          ) as IDrawing | undefined;
-          if (newDrawing) break;
-          await new Promise((r) => setTimeout(r, 2_000));
-        }
-        if (!newDrawing) {
-          throw new Error(
-            `[graphicalEstimate] No drawing entity appeared within 30s.`
-          );
-        }
-        drawingId = newDrawing.id;
+        // 4a: Upload via 4-step pipeline (getSlot → PUT blob → saveDoc → beginConversion)
+        const slotId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
         console.log(
-          `[graphicalEstimate] Drawing entity found: ${drawingId}, status=${newDrawing.status}`
+          `[graphicalEstimate] Upload complete, slotId="${slotId}". Waiting for conversion...`
+        );
+
+        // 4b: Wait for conversion to complete (polls pngPath !== null)
+        const nameFragment = asset.filename.substring(
+          0,
+          asset.filename.lastIndexOf(".")
+        );
+        const convertedDrawing = await drawingsApi.waitForDrawing(
+          estimateId,
+          nameFragment,
+          300_000
+        );
+        drawingId = convertedDrawing.id;
+        console.log(
+          `[graphicalEstimate] Drawing converted: ${drawingId}, pngPath=<set>`
         );
 
         // Step 5: Create scale and apply to drawing

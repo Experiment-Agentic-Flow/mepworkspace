@@ -27,6 +27,7 @@ import { SCALE_TYPE_IMPERIAL } from "../Core/Configuration/types";
 import { AllEstimatesPage } from "../Pages/all-estimates.page";
 import {
   extractBearerToken,
+  extractUserId,
   readConnectLicenseId,
   readUserApplicationSettings,
 } from "../Auth/token-helper";
@@ -633,6 +634,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
   drawingsApi: async ({ request, envConfig }, use) => {
     const token = extractBearerToken(AUTH_FILE);
+    const userId = extractUserId(AUTH_FILE);
     // Drawings + Conversion + Scales all live on the same Platform
     // Services host as Estimates. Same fallback chain so any env where
     // estimates run, drawings run too.
@@ -641,7 +643,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       envConfig.projectsApiBaseUrl ??
       envConfig.baseUrl;
     assertNonProdHost(apiBaseUrl, "drawingsApi");
-    const api = new Drawings(request, token, apiBaseUrl);
+    const api = new Drawings(request, token, apiBaseUrl, userId);
     await use(api);
   },
 
@@ -655,6 +657,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // dependency is fully expressed by its presence in the parameter list.
     async ({ envConfig, loggedInContext: _loggedInContext, loggedInPage }, use) => {
       const token = extractBearerToken(AUTH_FILE);
+      const userId = extractUserId(AUTH_FILE);
       const licenseId = readConnectLicenseId(AUTH_FILE);
 
       const projectsApiBaseUrl =
@@ -913,7 +916,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               `Uploading via UI...`
           );
 
-          const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl);
+          const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
 
           // 4a. Capture baseline drawings (should be empty for a fresh estimate).
           const baselineDrawings = await drawingsApi.listDrawingsForEstimate(
@@ -1031,7 +1034,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // Teardown order: drawing → scale → estimates → project.
         // Each step is wrapped independently so a failure in one does not
         // skip the next.
-        const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl);
+        const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
         if (drawingId) {
           try {
             await drawingsApi.deleteDrawing(drawingId);
@@ -1126,6 +1129,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       }
 
       const token = extractBearerToken(AUTH_FILE);
+      const userId = extractUserId(AUTH_FILE);
       const apiBaseUrl =
         envConfig.estimatesApiBaseUrl ??
         envConfig.projectsApiBaseUrl ??
@@ -1137,7 +1141,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       const ctx = await apiRequest.newContext();
       const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
-      const drawingsApi = new Drawings(ctx, token, apiBaseUrl);
+      const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
 
       try {
         // Step 1: confirm the shared estimate is reachable.

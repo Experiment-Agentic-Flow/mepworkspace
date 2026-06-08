@@ -1,92 +1,109 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
+import * as fs from "fs";
+import * as nodePath from "path";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import type {
-  IBeginConversionRequest,
   ICreateScaleRequest,
-  IDocumentToConvert,
   IDrawing,
-  INewUploadEntry,
   IScale,
 } from "../../Core/Configuration/types";
-import { DRAWING_STATUS_COMPLETE } from "../../Core/Configuration/types";
 
 /**
- * API client for the Drawings + Conversion + Scales surfaces hosted on
- * the MEP Platform Services host (`https://<env>-services.trimbleplatform.ninja`).
+ * Minimal shape of the upload slot returned by
+ * GET /conversion/convert/upload?count=N.
+ */
+interface UploadSlot {
+  uploadUrl: string;
+  drawingId: string;
+}
+
+/**
+ * Minimal shape of a drawing record returned by
+ * GET /drawings/drawing/list/{estimateId}.
  *
- * Why this client exists
- * ----------------------
- * The Graphical Takeoff feature requires test estimates to carry a
- * **converted, scale-calibrated** drawing before any canvas-side
- * annotation work is possible. Replicating the front-end flow from
- * `libs/shared/estimating/drawings/data-access/...` over HTTP gives us
- * an API-driven path that runs once per environment in
- * `Drawing.seed.spec.ts`, producing the single shared drawing-bearing
- * estimate that every graphical takeoff test reuses via the
- * `sharedDrawingTakeoffEstimate` fixture. The fixture itself only
- * READS via this client (drawing-list + scale verification); the
- * heavy upload + convert + calibrate pipeline lives in the seed.
+ * Key fields used for conversion-complete detection:
+ * - `isConverting` — true while the conversion pipeline is processing
+ * - `pngPath`      — non-null once PNG tiles are written (THE reliable signal)
+ * - `status`       — unreliable; stays at 0 even after conversion completes
+ */
+interface DrawingRecord {
+  id: string;
+  name: string;
+  originalFileName: string;
+  isConverting: boolean;
+  status?: number;
+  pngPath?: string;
+  scaleId?: string;
+}
+
+/**
+ * Minimal shape of a scale record returned by GET /drawings/scales.
+ */
+export interface ScaleRecord {
+  id: string;
+  name: string;
+  screenLength: number;
+  drawingLength: number;
+  scaleType?: number;
+}
+
+/**
+ * Sentinel scaleId sent in DocumentToConvert when no scale has been selected.
+ */
+const NOT_SET_SCALE_ID = "Not Set";
+
+/** PNG conversion DPI used by TrimbleConversionService. */
+const PNG_CONVERSION_DPI = 150;
+
+/**
+ * API client for Drawings and Conversion resources hosted on the MEP Platform
+ * Services host (`https://<env>-services.trimbleplatform.ninja`).
  *
- * Three product-side services share the same host (matching the
- * Estimates client's `/estimatedata` + `/estimatelineitem` +
- * `/takeofforchestrators` consolidation):
+ * Implements the four-step drawing upload flow matching the Angular app:
+ *   1. GET  /conversion/convert/upload?count=1  — acquire pre-signed upload slot
+ *   2. PUT  {uploadUrl}                          — stream raw bytes to storage
+ *   3. PUT  /drawings/document                   — register drawing record
+ *   4. POST /conversion/convert/begin            — trigger conversion pipeline
  *
- *   - `/drawings`              — Drawings CRUD + scale patch + document
- *                                registration (`saveDocumentToConvert`).
- *   - `/conversion`            — Trimble Conversion service: presigned
- *                                upload URLs + convert-begin.
- *   - `/drawings/scales`       — Scales CRUD (the Scales API is mounted
- *                                under `/drawings` on the host but uses
- *                                a distinct HTTP contract).
- *
- * Endpoint paths verified against:
- *   - `libs/shared/estimating/drawings/data-access/src/lib/services/drawings.service.ts`
- *   - `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts`
- *   - `libs/shared/estimating/drawing-scales/data-access/src/lib/services/scales.service.ts`
- *   - `libs/shared/estimating/drawings/tokens.ts` (DRAWINGS_BASE_URI / CONVERSION_BASE_URI)
- *
- * Authentication
- * --------------
- * All requests use the same Bearer token saved into `.auth/ProjectOwner.json`
- * by `global-setup.ts`, EXCEPT the presigned PUT to the upload URL
- * returned by `/conversion/convert/upload`. That URL is single-use and
- * carries its own signature on the query string — the backend rejects
- * requests with both a signed URL and an `Authorization` header.
- * `putBlobToPresignedUrl` strips the auth header for that one call.
+ * Supplemental operations:
+ *   - waitForDrawing  — poll until conversion complete (pngPath set)
+ *   - findScale       — fetch /drawings/scales and locate by name
+ *   - setDrawingScale — apply a scale to one or more drawingIds (batch)
+ *   - patchDrawingScale — apply scale via JSON-Patch (single drawing)
+ *   - listDrawingsForEstimate, deleteDrawing, createScale, deleteScale
  */
 export class Drawings {
   private readonly request: APIRequestContext;
   private readonly bearerToken: string;
   private readonly apiBaseUrl: string;
+  private readonly userId: string;
 
-  /** Path prefix for the drawings microservice. */
-  private readonly drawingsPath = "/drawings";
-  /** Path prefix for the Trimble Conversion service. */
   private readonly conversionPath = "/conversion";
-  /** Path for the Scales sub-resource (mounted under /drawings on the host). */
+  private readonly drawingsPath = "/drawings";
   private readonly scalesPath = "/drawings/scales";
 
+  /**
+   * @param request      - Playwright API request context for tracing/HAR.
+   * @param bearerToken  - OAuth access token (used for Authorization header).
+   * @param apiBaseUrl   - MEP Platform Services base URL.
+   * @param userId       - MEP platform user UUID (`token.uuid` from the
+   *   `mepauthenticate` localStorage entry). Use `extractUserId(AUTH_FILE)`
+   *   from token-helper. Do NOT use the OAuth token's `sub` — different JWT.
+   */
   constructor(
     request: APIRequestContext,
     bearerToken: string,
-    apiBaseUrl: string
+    apiBaseUrl: string,
+    userId: string
   ) {
     this.request = request;
     this.bearerToken = bearerToken;
     this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.userId = userId;
   }
 
-  /**
-   * Common headers added to every authenticated POST/GET/PUT/PATCH.
-   *
-   * `x-application: mep` is required by the API gateway for the platform
-   * services endpoints — without it some routes 404 because the gateway
-   * can't dispatch to the correct backend. Same rationale as
-   * `Estimates.authHeaders`.
-   */
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
@@ -95,7 +112,6 @@ export class Drawings {
     };
   }
 
-  /** DELETE-shaped headers: no Content-Type, mirrors Estimates.deleteHeaders. */
   private get deleteHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
@@ -104,12 +120,6 @@ export class Drawings {
     };
   }
 
-  /**
-   * Asserts that the response has a 2xx status and returns it. Mirrors
-   * `Estimates.assertOk` — keeps the failure log format consistent across
-   * API clients so log greps for `[Drawings API]` find every Drawings
-   * failure regardless of which endpoint produced it.
-   */
   private async assertOk(
     response: APIResponse,
     context: string
@@ -118,385 +128,235 @@ export class Drawings {
       const body = await response.text().catch(() => "<unreadable body>");
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
+          ? "\n[Hint] Bearer token expired. Delete .auth/ProjectOwner.json and re-run."
           : "";
       throw new Error(
-        `[Drawings API] ${context} failed with status ${response.status()}: ${body}${hint}`
+        `[Drawings API] ${context} failed (status ${response.status()}): ${body}${hint}`
       );
     }
     return response;
   }
 
   // ---------------------------------------------------------------------------
-  // /conversion — presigned upload + convert-begin
+  // Four-step upload pipeline
   // ---------------------------------------------------------------------------
 
   /**
-   * Allocates `count` presigned upload slots on the Trimble Conversion
-   * service. Each entry carries a `uploadUrl` (single-use, signed
-   * directly by S3/blob-storage) and a `drawingId` (the backend has
-   * already reserved this id and will associate the uploaded blob with
-   * it on the `saveDocumentToConvert` + `beginConversion` calls).
+   * Uploads a drawing file to the estimate via the four-step conversion
+   * pipeline matching `DrawingsFacade.uploadDrawings`:
    *
-   * Mirrors `TrimbleConversionService.getNewUploads` in
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:38-42`.
+   *   Step 1 — GET /conversion/convert/upload?count=1   — acquire upload slot
+   *   Step 2 — PUT raw bytes to the pre-signed storage URL
+   *   Step 3 — PUT /drawings/document                   — create drawing record
+   *   Step 4 — POST /conversion/convert/begin           — trigger conversion
+   *
+   * Step 3 MUST precede Step 4.
+   *
+   * @param estimateId - Target estimate identifier (jobId in the begin body).
+   * @param filePath   - Absolute path to the drawing file on disk.
+   * @returns The `drawingId` assigned by the conversion service.
    */
-  async getNewUploads(count: number): Promise<INewUploadEntry[]> {
-    if (count < 1) {
-      throw new Error(
-        `[Drawings API] getNewUploads requires count >= 1; got ${count}.`
-      );
-    }
-    const url = `${this.apiBaseUrl}${this.conversionPath}/convert/upload?count=${count}`;
-    const response = await this.request.get(url, {
+  async uploadDrawing(estimateId: string, filePath: string): Promise<string> {
+    const originalFileName = nodePath.basename(filePath);
+    const dotIndex = originalFileName.lastIndexOf(".");
+    const incomingFormat =
+      dotIndex !== -1 ? originalFileName.substring(dotIndex + 1) : "pdf";
+    const fileName =
+      dotIndex !== -1
+        ? originalFileName.substring(0, dotIndex)
+        : originalFileName;
+
+    // Step 1: Acquire pre-signed upload slot
+    const slotsUrl = `${this.apiBaseUrl}${this.conversionPath}/convert/upload?count=1`;
+    const slotsResponse = await this.request.get(slotsUrl, {
       headers: this.authHeaders,
+      timeout: 30_000,
+    });
+    await this.assertOk(slotsResponse, "GET /conversion/convert/upload");
+    const [{ uploadUrl, drawingId }] =
+      (await slotsResponse.json()) as UploadSlot[];
+
+    console.log(
+      `[Drawings API] Upload slot acquired: drawingId="${drawingId}", estimateId="${estimateId}".`
+    );
+
+    // Step 2: PUT raw bytes (NO Authorization header — URL is pre-signed)
+    const fileBuffer = fs.readFileSync(filePath);
+    const putResponse = await this.request.put(uploadUrl, {
+      data: fileBuffer,
+      headers: { "Content-Type": "application/octet-stream" },
       timeout: 60_000,
     });
-    await this.assertOk(response, `GET ${this.conversionPath}/convert/upload`);
-    const parsed = (await response.json()) as unknown;
-    if (!Array.isArray(parsed) || parsed.length !== count) {
-      throw new Error(
-        `[Drawings API] getNewUploads expected an array of ${count} entries; ` +
-          `got: ${JSON.stringify(parsed).substring(0, 500)}.`
-      );
-    }
-    return parsed as INewUploadEntry[];
-  }
+    await this.assertOk(putResponse, "PUT presigned upload URL");
 
-  /**
-   * PUTs `blob` to the presigned `uploadUrl` returned by
-   * {@link getNewUploads}. This call MUST NOT include an
-   * Authorization header — the upload URL is already signed and the
-   * backend rejects mixed-auth requests.
-   *
-   * Mirrors `TrimbleConversionService.uploadFile` in
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:67-71`.
-   *
-   * @param uploadUrl - Single-use presigned URL.
-   * @param blob - Raw file bytes (typically a PDF).
-   * @param contentType - MIME type for the blob; "application/pdf" by
-   *   default. The frontend leaves this as the browser-inferred default,
-   *   so we keep the e2e client conservative and send the explicit type.
-   */
-  async putBlobToPresignedUrl(
-    uploadUrl: string,
-    blob: Buffer,
-    contentType: string = "application/pdf"
-  ): Promise<void> {
-    const response = await this.request.put(uploadUrl, {
-      data: blob,
-      headers: {
-        "Content-Type": contentType,
+    console.log(
+      `[Drawings API] File "${originalFileName}" uploaded (${fileBuffer.length} bytes).`
+    );
+
+    // Step 3: Register drawing record (MUST be before beginConversion)
+    const documentUrl = `${this.apiBaseUrl}${this.drawingsPath}/document`;
+    const documentResponse = await this.request.put(documentUrl, {
+      headers: this.authHeaders,
+      data: {
+        documentId: drawingId,
+        estimateId,
+        scaleId: NOT_SET_SCALE_ID,
+        connectFileId: "",
+        runScaleDetectionOption: 0,
+        runTitleBlockExtraction: false,
       },
-      // The presigned PUT to blob storage can be slow on first
-      // request — the conversion service spins up cold storage
-      // accounts on demand. 90s mirrors the createEstimate
-      // saga-deadline budget.
-      timeout: 90_000,
-    });
-    if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
-      throw new Error(
-        `[Drawings API] PUT to presigned upload URL failed with status ` +
-          `${response.status()}: ${body.substring(0, 500)}. ` +
-          `uploadUrl host=${new URL(uploadUrl).host}.`
-      );
-    }
-  }
-
-  /**
-   * Registers the uploaded blob as a `DocumentToConvert` against the
-   * estimate. Mirrors `DrawingsService.saveDocumentToConvert` in
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/drawings.service.ts:33-35`.
-   *
-   * Must be called AFTER {@link putBlobToPresignedUrl} but BEFORE
-   * {@link beginConversion}. The product code dispatches this as the
-   * callback fired per-file from `TrimbleConversionService.uploadFiles`
-   * (see `drawings.facade.ts:208-235`).
-   */
-  async saveDocumentToConvert(doc: IDocumentToConvert): Promise<void> {
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/document`;
-    const response = await this.request.put(url, {
-      headers: this.authHeaders,
-      data: doc,
-      timeout: 60_000,
-    });
-    await this.assertOk(response, `PUT ${this.drawingsPath}/document`);
-    const responseBody = await response.text().catch(() => "<unreadable>");
-    console.log(
-      `[Drawings API] PUT ${this.drawingsPath}/document → ${response.status()}, ` +
-        `body=${responseBody.substring(0, 500) || "<empty>"}`
-    );
-  }
-
-  /**
-   * Begins the conversion job on the Trimble Conversion service. The
-   * call returns synchronously (the platform queues the job); the
-   * actual conversion completes asynchronously and is observable via
-   * {@link listDrawingsForEstimate} / {@link pollUntilNewDrawingComplete}.
-   *
-   * Mirrors `TrimbleConversionService.begin` in
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/trimble-conversion.service.ts:44-65`.
-   */
-  async beginConversion(req: IBeginConversionRequest): Promise<void> {
-    const url = `${this.apiBaseUrl}${this.conversionPath}/convert/begin`;
-    const response = await this.request.post(url, {
-      headers: this.authHeaders,
-      data: req,
-      timeout: 60_000,
-    });
-    await this.assertOk(response, `POST ${this.conversionPath}/convert/begin`);
-    const responseBody = await response.text().catch(() => "<unreadable>");
-    console.log(
-      `[Drawings API] POST ${this.conversionPath}/convert/begin → ${response.status()}, ` +
-        `body=${responseBody.substring(0, 500) || "<empty>"}`
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // /drawings — list, scale patch, delete
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Lists drawings attached to `estimateId`. Used both by the seed (to
-   * poll for conversion completion) and by the smoke test's fixture
-   * (to verify the COPY operation actually carried the drawing across).
-   *
-   * `includePreviousVersions=false` mirrors the front-end's default for
-   * the takeoff route — versioning is tracked separately by the
-   * Version Drawings hub and is not relevant to the graphical takeoff
-   * smoke path.
-   */
-  async listDrawingsForEstimate(estimateId: string): Promise<IDrawing[]> {
-    const url =
-      `${this.apiBaseUrl}${this.drawingsPath}/drawing/list/` +
-      `${encodeURIComponent(estimateId)}?includePreviousVersions=false`;
-    const response = await this.request.get(url, {
-      headers: this.authHeaders,
-      timeout: 60_000,
+      timeout: 30_000,
     });
     await this.assertOk(
-      response,
-      `GET ${this.drawingsPath}/drawing/list/${estimateId}`
+      documentResponse,
+      "PUT /drawings/document (saveDocumentToConvert)"
     );
-    const parsed = (await response.json()) as unknown;
-    if (!Array.isArray(parsed)) {
-      throw new Error(
-        `[Drawings API] listDrawingsForEstimate expected an array; got ` +
-          `${typeof parsed}. The endpoint may have switched to a paginated ` +
-          `envelope.`
-      );
-    }
-    return parsed as IDrawing[];
+
+    console.log(`[Drawings API] Drawing record saved: drawingId="${drawingId}".`);
+
+    // Step 4: Begin conversion
+    const beginUrl = `${this.apiBaseUrl}${this.conversionPath}/convert/begin`;
+    const beginResponse = await this.request.post(beginUrl, {
+      headers: this.authHeaders,
+      data: {
+        drawingId,
+        jobId: estimateId,
+        incomingFormat,
+        fileName,
+        outputFormat: "svg;png",
+        dpi: PNG_CONVERSION_DPI,
+        userId: this.userId,
+        supportsPageReviews: false,
+      },
+      timeout: 30_000,
+    });
+    await this.assertOk(beginResponse, "POST /conversion/convert/begin");
+
+    console.log(
+      `[Drawings API] Conversion started: drawingId="${drawingId}", fileName="${fileName}".`
+    );
+    return drawingId;
   }
 
-  /**
-   * Polls {@link listDrawingsForEstimate} every ~2 s until the drawing
-   * matching `drawingId` reaches `status === Complete` (`2` from
-   * `StatusType`), or `deadlineMs` elapses.
-   *
-   * Cold-conversion of even a minimal placeholder PDF on Stage takes
-   * ~30-90 s; the seed should pass `deadlineMs >= 300_000` (5 min) to
-   * leave headroom for slow days.
-   *
-   * @returns the {@link IDrawing} once it's ready.
-   * @throws if the deadline elapses or the drawing never appears in
-   *   the list (the saga may have failed silently — the error message
-   *   includes the last-seen list snapshot to aid diagnosis).
-   */
-  /**
-   * Polls the drawing list for a drawing **not present in the
-   * baseline** to reach `status === Complete`. Returns that drawing.
-   *
-   * Why this signature and not `pollUntilDrawingReady(estimateId, drawingId, ...)`
-   * ----------------------------------------------------------------------------
-   * The `drawingId` returned by `getNewUploads()` is a **conversion
-   * slot token** (format: `mep-{tenant}-{guid}`), not the canonical
-   * `Drawing.id` that ends up attached to the estimate after the
-   * saga runs. The backend allocates a separate UUID for the
-   * `Drawing` entity and notifies the front-end of the pairing via a
-   * SignalR `drawingCreated` event (see
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/notifications-dotnet-core.service.ts:38-50`).
-   * Without a SignalR subscription, an e2e seed has no direct way to
-   * map slot-id → drawing-id, so we instead use a baseline-diff
-   * strategy: capture the list before upload (typically empty for a
-   * freshly-created estimate), then poll for the FIRST new drawing
-   * whose status reaches Complete.
-   *
-   * @param estimateId - The estimate the new drawing should land on.
-   * @param baselineIds - Drawing ids that existed BEFORE the upload.
-   *   Anything outside this set is considered "ours". Pass `[]` if
-   *   the estimate was freshly created and you know it had no
-   *   prior drawings.
-   * @param deadlineMs - Total polling budget; defaults to 5 minutes.
-   * @param pollIntervalMs - Delay between polls; defaults to 2 s.
-   * @returns the new {@link IDrawing} once it's ready.
-   * @throws if no new drawing appears, OR a new drawing appears but
-   *   never reaches Complete, before the deadline elapses. Error
-   *   carries the last list snapshot for diagnosis.
-   */
-  async pollUntilNewDrawingComplete(
-    estimateId: string,
-    baselineIds: readonly string[],
-    deadlineMs: number = 300_000,
-    pollIntervalMs: number = 2_000
-  ): Promise<IDrawing> {
-    const start = Date.now();
-    const deadline = start + deadlineMs;
-    let pollCount = 0;
-    let lastSnapshot = "<no list returned yet>";
-    let lastProgressLogMs = 0;
-    const baselineSet = new Set(baselineIds);
-    // Status enum mirror: 0=None, 1=InProgress, 2=Complete, 3=NewVersion.
-    const statusName = (s: number | undefined): string =>
-      s === 0 ? "None" :
-      s === 1 ? "InProgress" :
-      s === 2 ? "Complete" :
-      s === 3 ? "NewVersion" :
-      `Unknown(${s})`;
+  // ---------------------------------------------------------------------------
+  // Conversion polling
+  // ---------------------------------------------------------------------------
 
-    let firstSightingLogged = false;
+  /**
+   * Polls until a drawing matching `nameFragment` is fully converted.
+   *
+   * Complete when: name matches + isConverting===false + pngPath is set.
+   * The `status` field stays at 0 even after conversion, so pngPath is
+   * the only reliable completion signal.
+   *
+   * @param estimateId   - Estimate to poll.
+   * @param nameFragment - Substring to match in drawing name/originalFileName.
+   * @param timeoutMs    - Maximum wait (default 300s).
+   */
+  async waitForDrawing(
+    estimateId: string,
+    nameFragment: string,
+    timeoutMs = 300_000
+  ): Promise<DrawingRecord> {
+    const url =
+      `${this.apiBaseUrl}${this.drawingsPath}/drawing/list/` +
+      `${encodeURIComponent(estimateId)}?includePreviousVersions=true`;
+    const start = Date.now();
+    const deadline = start + timeoutMs;
+    let pollCount = 0;
+
     while (Date.now() < deadline) {
       pollCount++;
       try {
-        const drawings = await this.listDrawingsForEstimate(estimateId);
-        const newDrawings = drawings.filter((d) => !baselineSet.has(d.id));
-        // First time we see a new drawing, dump EVERY field the API
-        // returned for it. The interface we type against only models the
-        // fields we currently use, so an unmodelled `conversionError`,
-        // `errorMessage`, `processingState`, etc. would be invisible
-        // otherwise. Server-side stalls almost always leave a clue in
-        // one of those unmodelled fields.
-        if (!firstSightingLogged && newDrawings.length > 0) {
-          firstSightingLogged = true;
-          console.log(
-            `[Drawings API] First sighting of new drawing(s) on poll ` +
-              `${pollCount} @ ${Math.round((Date.now() - start) / 1000)}s. ` +
-              `RAW PAYLOAD(S) — all fields the list endpoint returned:\n` +
-              newDrawings
-                .map((d) => `  ${JSON.stringify(d, null, 2)}`)
-                .join("\n")
-          );
-        }
-        lastSnapshot = newDrawings
-          .map(
+        const response = await this.request.get(url, {
+          headers: this.authHeaders,
+          timeout: 30_000,
+        });
+        if (response.ok()) {
+          const drawings = (await response.json()) as DrawingRecord[];
+          if (pollCount === 1 || pollCount % 6 === 0) {
+            const summary = drawings
+              .map(
+                (d) =>
+                  `"${d.name ?? d.originalFileName}" isConverting=${d.isConverting} status=${d.status} pngPath=${d.pngPath ? "<set>" : "null"}`
+              )
+              .join(", ");
+            console.log(
+              `[Drawings API] Poll ${pollCount} (${Math.round((Date.now() - start) / 1000)}s): ` +
+                `${drawings.length} drawing(s): [${summary || "<none>"}]`
+            );
+          }
+          const match = drawings.find(
             (d) =>
-              `{id=${d.id}, status=${statusName(d.status)}, ` +
-              `isConverting=${d.isConverting ?? "<absent>"}, ` +
-              `originalFileName=${d.originalFileName ?? "<absent>"}}`
-          )
-          .join("; ");
-        const ready = newDrawings.find(
-          (d) => d.status === DRAWING_STATUS_COMPLETE
-        );
-        if (ready) {
-          console.log(
-            `[Drawings API] New drawing ready after ${pollCount} polls ` +
-              `(${Math.round((Date.now() - start) / 1000)}s). ` +
-              `drawingId="${ready.id}", estimateId="${estimateId}".`
+              (d.name?.includes(nameFragment) ||
+                d.originalFileName?.includes(nameFragment)) &&
+              !d.isConverting &&
+              !!d.pngPath
           );
-          return ready;
+          if (match) {
+            console.log(
+              `[Drawings API] Drawing "${nameFragment}" ready after ${pollCount} polls ` +
+                `(${Math.round((Date.now() - start) / 1000)}s): id="${match.id}".`
+            );
+            return match;
+          }
         }
-        // Periodic progress log every 15 s so a slow conversion shows
-        // up in the terminal output rather than appearing as a silent
-        // 5-minute hang.
-        const elapsed = Date.now() - start;
-        if (elapsed - lastProgressLogMs >= 15_000) {
-          lastProgressLogMs = elapsed;
-          console.log(
-            `[Drawings API] poll ${pollCount} @ ${Math.round(elapsed / 1000)}s ` +
-              `— ${newDrawings.length} new drawing(s), none Complete yet. ` +
-              `Snapshot: [${lastSnapshot || "<empty>"}].`
-          );
-        }
-      } catch (e) {
-        lastSnapshot = `<list call threw: ${e instanceof Error ? e.message : String(e)}>`;
+      } catch {
+        // Network blip — retry on next poll.
       }
-      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+      await new Promise<void>((resolve) => setTimeout(resolve, 5_000));
     }
 
     throw new Error(
-      `[Drawings API] pollUntilNewDrawingComplete timed out after ` +
-        `${Math.round(deadlineMs / 1000)} s (${pollCount} polls). ` +
-        `estimateId="${estimateId}", baselineIds=${JSON.stringify(baselineIds)}. ` +
-        `Last new-drawings snapshot: [${lastSnapshot}].`
+      `[Drawings API] Drawing "${nameFragment}" did not finish converting in ` +
+        `estimate "${estimateId}" within ${Math.round(timeoutMs / 1000)}s ` +
+        `(${pollCount} polls). Check the conversion pipeline logs.`
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // Scale operations
+  // ---------------------------------------------------------------------------
+
   /**
-   * Applies a saved {@link IScale} to the given drawing via JSON-Patch.
-   * Mirrors `DrawingsService.updateDrawingFullScale` in
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/drawings.service.ts:73-78`.
-   *
-   * The PATCH replaces both `/scale` (the embedded Scale object) and
-   * `/scaleId` (the FK to the Scales row) so the backend's projection
-   * stays consistent.
+   * Fetches all available scales and returns the one matching `scaleName`.
    */
-  async patchDrawingScale(drawingId: string, scale: IScale): Promise<void> {
-    if (!scale.id) {
-      throw new Error(
-        `[Drawings API] patchDrawingScale requires a persisted scale with a ` +
-          `non-empty id (got "${scale.id}"). Did you forget to call createScale first?`
-      );
-    }
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/scale/${encodeURIComponent(drawingId)}`;
-    const patchBody = [
-      { op: "replace", path: "/scale", value: scale },
-      { op: "replace", path: "/scaleId", value: scale.id },
-    ];
-    const response = await this.request.patch(url, {
+  async findScale(scaleName: string): Promise<ScaleRecord> {
+    const url = `${this.apiBaseUrl}${this.scalesPath}`;
+    const response = await this.request.get(url, {
       headers: this.authHeaders,
-      data: patchBody,
-      timeout: 60_000,
+      timeout: 30_000,
     });
-    await this.assertOk(
-      response,
-      `PATCH ${this.drawingsPath}/drawing/scale/${drawingId}`
+    await this.assertOk(response, "GET /drawings/scales");
+    const scales = (await response.json()) as ScaleRecord[];
+    const match = scales.find((s) => s.name === scaleName);
+    if (!match) {
+      const names = scales.slice(0, 20).map((s) => s.name).join(", ");
+      throw new Error(
+        `[Drawings API] Scale "${scaleName}" not found. First 20: [${names}]`
+      );
+    }
+    return match;
+  }
+
+  /**
+   * Applies a scale to one or more drawings via POST /drawings/drawing/scale.
+   * Batch endpoint — mirrors `DrawingsService.updateMultipleDrawingsFullScale`.
+   */
+  async setDrawingScale(scale: ScaleRecord, drawingIds: string[]): Promise<void> {
+    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/scale`;
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: { scale, drawingIds },
+      timeout: 30_000,
+    });
+    await this.assertOk(response, "POST /drawings/drawing/scale");
+    console.log(
+      `[Drawings API] Scale "${scale.name}" applied to drawingIds=[${drawingIds.join(", ")}].`
     );
   }
 
-  /**
-   * Deletes a drawing by id. Used defensively by the seed spec when a
-   * previous run left a half-converted drawing behind, and by future
-   * tests that explicitly add and remove drawings.
-   *
-   * Mirrors `DrawingsService.deleteDrawing` in
-   * `libs/shared/estimating/drawings/data-access/src/lib/services/drawings.service.ts:37-39`.
-   *
-   * Idempotent — a 404 from a non-existent drawing is treated as
-   * success so the caller doesn't need to track which drawings still
-   * exist on teardown.
-   */
-  async deleteDrawing(drawingId: string): Promise<void> {
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/${encodeURIComponent(drawingId)}`;
-    const response = await this.request.delete(url, {
-      headers: this.deleteHeaders,
-      timeout: 60_000,
-    });
-    if (response.status() === 404) {
-      console.log(
-        `[Drawings API] DELETE drawing/${drawingId} returned 404 — ` +
-          `already deleted, treating as success.`
-      );
-      return;
-    }
-    await this.assertOk(response, `DELETE ${this.drawingsPath}/drawing/${drawingId}`);
-  }
-
-  // ---------------------------------------------------------------------------
-  // /drawings/scales — scale CRUD
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Creates a Scale row. Mirrors `ScalesService.createScale` in
-   * `libs/shared/estimating/drawing-scales/data-access/src/lib/services/scales.service.ts:15-17`.
-   *
-   * The product code POSTs `scale.payload` (an unwrapped Scale object);
-   * the wire shape is the same as {@link ICreateScaleRequest}. The
-   * server allocates `id` + `createdOn` + `createdBy` and returns the
-   * full `IScale`.
-   */
+  /** Creates a Scale row. Returns the full IScale with server-allocated id. */
   async createScale(req: ICreateScaleRequest): Promise<IScale> {
     const url = `${this.apiBaseUrl}${this.scalesPath}`;
     const response = await this.request.post(url, {
@@ -515,12 +375,70 @@ export class Drawings {
     return parsed;
   }
 
-  /**
-   * Deletes a Scale row. Used by the seed cleanup path when a previous
-   * partial run left a scale behind.
-   *
-   * Mirrors `ScalesService.deleteScale`. Idempotent — 404 is success.
-   */
+  // ---------------------------------------------------------------------------
+  // Drawing list + CRUD
+  // ---------------------------------------------------------------------------
+
+  /** Lists drawings attached to `estimateId`. */
+  async listDrawingsForEstimate(estimateId: string): Promise<IDrawing[]> {
+    const url =
+      `${this.apiBaseUrl}${this.drawingsPath}/drawing/list/` +
+      `${encodeURIComponent(estimateId)}?includePreviousVersions=true`;
+    const response = await this.request.get(url, {
+      headers: this.authHeaders,
+      timeout: 60_000,
+    });
+    await this.assertOk(
+      response,
+      `GET ${this.drawingsPath}/drawing/list/${estimateId}`
+    );
+    const parsed = (await response.json()) as unknown;
+    if (!Array.isArray(parsed)) {
+      throw new Error(
+        `[Drawings API] listDrawingsForEstimate expected an array; got ${typeof parsed}.`
+      );
+    }
+    return parsed as IDrawing[];
+  }
+
+  /** Applies a saved IScale to a drawing via JSON-Patch (single drawing). */
+  async patchDrawingScale(drawingId: string, scale: IScale): Promise<void> {
+    if (!scale.id) {
+      throw new Error(
+        `[Drawings API] patchDrawingScale requires a persisted scale with a non-empty id.`
+      );
+    }
+    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/scale/${encodeURIComponent(drawingId)}`;
+    const patchBody = [
+      { op: "replace", path: "/scale", value: scale },
+      { op: "replace", path: "/scaleId", value: scale.id },
+    ];
+    const response = await this.request.patch(url, {
+      headers: this.authHeaders,
+      data: patchBody,
+      timeout: 60_000,
+    });
+    await this.assertOk(
+      response,
+      `PATCH ${this.drawingsPath}/drawing/scale/${drawingId}`
+    );
+  }
+
+  /** Deletes a drawing by id. Idempotent — 404 is success. */
+  async deleteDrawing(drawingId: string): Promise<void> {
+    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/${encodeURIComponent(drawingId)}`;
+    const response = await this.request.delete(url, {
+      headers: this.deleteHeaders,
+      timeout: 60_000,
+    });
+    if (response.status() === 404) {
+      console.log(`[Drawings API] DELETE drawing/${drawingId} → 404, already deleted.`);
+      return;
+    }
+    await this.assertOk(response, `DELETE ${this.drawingsPath}/drawing/${drawingId}`);
+  }
+
+  /** Deletes a Scale row. Idempotent — 404 is success. */
   async deleteScale(scaleId: string): Promise<void> {
     const url = `${this.apiBaseUrl}${this.scalesPath}/${encodeURIComponent(scaleId)}`;
     const response = await this.request.delete(url, {
@@ -528,10 +446,7 @@ export class Drawings {
       timeout: 60_000,
     });
     if (response.status() === 404) {
-      console.log(
-        `[Drawings API] DELETE scales/${scaleId} returned 404 — ` +
-          `already deleted, treating as success.`
-      );
+      console.log(`[Drawings API] DELETE scales/${scaleId} → 404, already deleted.`);
       return;
     }
     await this.assertOk(response, `DELETE ${this.scalesPath}/${scaleId}`);
