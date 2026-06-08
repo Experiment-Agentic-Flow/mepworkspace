@@ -96,16 +96,16 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
   private unsubscribe = new Subject<void>();
 
   featureFlagsApi = inject(FeatureFlagsApi);
-  enableEquipmentRateTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_EquipmentRateTables);
+  enableEquipmentFleetTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_EquipmentFleetTables);
   
   constructor(
     public router: Router,
     private costLibraryFacade: CostLibrariesFacade
   ) {
-    this.systemTables = [...this.allSystemTables];
     effect(() => {
-      if ( ! this.enableEquipmentRateTables())
-        this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.equipmentRatesAndFleets);
+      this.systemTables = this.allSystemTables.filter(stt =>
+        this.enableEquipmentFleetTables() || stt.type !== SystemTableType.equipmentRatesAndFleets
+      );
     });
   }
 

@@ -63,6 +63,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
   public enableKeyQuantityTypes = true;
   public enableRateTables = true;
+  public enableEquipmentFleetTables = false;
   public enableAlternates = true;
 
   public testAssembly123: boolean;

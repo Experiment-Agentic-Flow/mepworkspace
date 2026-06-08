@@ -255,6 +255,21 @@ describe('Transition', () => {
     return { estimate: localEstimate, laborCostType };
   };
 
+  const createEstimateWithEquipmentCostType = (enableEquipmentFleetTables: boolean) => {
+    const localEstimate = new Estimate("unit-test", "Unit Test Estimate");
+    localEstimate.enableEquipmentFleetTables = enableEquipmentFleetTables;
+
+    const equipmentCostType = new CostType(localEstimate, localEstimate.getNewRecordId(), "Equipment", "Equipment");
+    equipmentCostType.costCategory = CostCategory.Equipment;
+    equipmentCostType.displayNameCode = "Fleet";
+    equipmentCostType.displayNameRateTableDatabaseName = "Rate Table Database";
+    equipmentCostType.displayNameRateTableName = "Rate Table Name";
+    equipmentCostType.displayNameRateTableColumnName = "Rate Column Name";
+    localEstimate.costTypes.add(equipmentCostType);
+
+    return { estimate: localEstimate, equipmentCostType };
+  };
+
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule,
@@ -390,6 +405,36 @@ describe('Transition', () => {
       const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableName"));
       const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), laborCostType.code, CostItem.nameof("rateTableColumnName"));
 
+      expect(fieldNames).toContain(rateTableNameField);
+      expect(fieldNames).toContain(rateTableColumnField);
+    });
+
+    it('should exclude equipment fleet table fields when the feature flag is disabled', () => {
+      const { estimate: localEstimate, equipmentCostType } = createEstimateWithEquipmentCostType(false);
+
+      transition.setupFieldInfos(localEstimate);
+
+      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
+      const fleetNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("nameFromCode"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableName"));
+
+      expect(fieldNames).not.toContain(fleetNameField);
+      expect(fieldNames).not.toContain(rateTableNameField);
+    });
+
+    it('should include equipment fleet table fields when the feature flag is enabled', () => {
+      const { estimate: localEstimate, equipmentCostType } = createEstimateWithEquipmentCostType(true);
+
+      transition.setupFieldInfos(localEstimate);
+
+      const fieldNames = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId).map(field => field.fieldName);
+      const fleetNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("nameFromCode"));
+      const rateTableDatabaseField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableDatabaseName"));
+      const rateTableNameField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableName"));
+      const rateTableColumnField = FieldPath.makeObjectPath(EstimateItem.nameof("costItemsByCode"), equipmentCostType.code, CostItem.nameof("rateTableColumnName"));
+
+      expect(fieldNames).toContain(fleetNameField);
+      expect(fieldNames).toContain(rateTableDatabaseField);
       expect(fieldNames).toContain(rateTableNameField);
       expect(fieldNames).toContain(rateTableColumnField);
     });

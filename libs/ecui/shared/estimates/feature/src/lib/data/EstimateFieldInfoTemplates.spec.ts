@@ -74,8 +74,8 @@ describe('EstimateFieldInfoTemplates', () => {
 
   describe('getTemplateFieldsEstimateItems', () => {
     it('should exclude isActive field when Alternates are disabled', () => {
-      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false);
+      const baseTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, false);
 
       expect(disabledTemplates.length).toBe(baseTemplates.length - 1);
 
@@ -85,12 +85,23 @@ describe('EstimateFieldInfoTemplates', () => {
       expect(isActiveField).toBeUndefined();
     });
 
-    it('should return all template fields when Alternates are enabled', () => {
+    it('should return all template fields when Alternates and equipment fleet tables are enabled', () => {
       const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const allTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true);
+      const allTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, true);
 
       expect(allTemplates.length).toBe(baseTemplates.length);
       expect(allTemplates).toBe(baseTemplates);
+    });
+
+    it('should exclude equipment fleet table templates when the feature flag is disabled', () => {
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, false);
+      const enabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
+
+      expect(enabledTemplates.length).toBe(disabledTemplates.length + 4);
+      expect(disabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('nameFromCode')}`)).length).toBe(1);
+      expect(enabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('nameFromCode')}`)).length).toBe(2);
+      expect(disabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('rateTableName')}`)).length).toBe(1);
+      expect(enabledTemplates.filter(template => template.fieldInfo.fieldName.endsWith(`.${CostItem.nameof('rateTableName')}`)).length).toBe(2);
     });
   });
 });
