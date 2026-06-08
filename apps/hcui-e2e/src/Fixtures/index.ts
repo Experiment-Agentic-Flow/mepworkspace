@@ -22,6 +22,7 @@ import { Estimates } from "../APIs/Estimates/Estimates";
 import { Layers } from "../APIs/Layers/Layers";
 import { CustomLibraries } from "../APIs/CustomLibraries/CustomLibraries";
 import { Drawings } from "../APIs/Drawings/Drawings";
+import { Favorites } from "../APIs/Favorites/Favorites";
 import type { IDrawing, IScale } from "../Core/Configuration/types";
 import { SCALE_TYPE_IMPERIAL } from "../Core/Configuration/types";
 import { AllEstimatesPage } from "../Pages/all-estimates.page";
@@ -46,6 +47,23 @@ const DEFAULT_LAYERS_API_BASE_URL =
   "https://org-api.us-east-1.stage.connect.trimble.com";
 
 /**
+ * Default Topaz Trimble Assemblies catalog host used by the favourites
+ * fixture when the active environment JSON does not specify one.
+ *
+ * Verified against
+ * `libs/shared/estimating/content/topaz/tokens.ts:27-42` —
+ * `TOPAZ_ASSEMBLIES_URI` resolves to this exact value for both `dev`
+ * and `stg` environments (the dev tenant we currently run against
+ * shares the stage Topaz instance, per the product code's
+ * `case 'dev': case 'stg':` switch arm).
+ *
+ * Environments whose Topaz host differs should set
+ * `topazAssembliesApiBaseUrl` in their environment JSON to override.
+ */
+const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
+  "https://stg-topaz.mepdevelopment.net/assembly";
+
+/**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
  * Centralised here so the same guard protects both `projectsApi`,
  * `estimatesApi`, and `sharedTakeoffEstimate` — anything that creates,
@@ -67,7 +85,7 @@ const DEFAULT_LAYERS_API_BASE_URL =
  *                          passing the guard.
  */
 const ALLOWED_API_HOSTS =
-  /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
+  /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$|\b(dev|stg|staging|test)-[^.]+\.mepdevelopment\.net$/i;
 
 /**
  * Asserts that `apiBaseUrl` resolves to a non-production hostname before the
@@ -190,6 +208,24 @@ export type AppFixtures = {
    *     drawing-state assertions.
    */
   drawingsApi: Drawings;
+  /**
+   * Pre-configured Favourites API client (List Management +
+   * Topaz Assemblies catalog) authenticated with the current session's
+   * Bearer token.
+   *
+   * Hosts:
+   *   - List Management: `${platformServicesUrl}/contentlistmanager`
+   *     (shared with `estimatesApi` / `customLibrariesApi`).
+   *   - Topaz catalog search: `envConfig.topazAssembliesApiBaseUrl`
+   *     (default `https://stg-topaz.mepdevelopment.net/assembly`).
+   *
+   * Used by HON-38428 to seed a favourites list with a Trimble Assembly
+   * via API (Topaz search → resolve assemblyId → POST item) and to
+   * reset / clean up favourites at test boundaries. Both hosts pass
+   * through `assertNonProdHost` so the fixture cannot accidentally
+   * mutate production data.
+   */
+  favoritesApi: Favorites;
 };
 
 export type AppWorkerFixtures = {
@@ -644,6 +680,49 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       envConfig.baseUrl;
     assertNonProdHost(apiBaseUrl, "drawingsApi");
     const api = new Drawings(request, token, apiBaseUrl, userId);
+    await use(api);
+  },
+
+  favoritesApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    // Reuses the Platform Services origin (same host as Estimates) for
+    // the list-management surface; the `Favorites` client appends
+    // `/contentlistmanager` internally. Same fallback chain as
+    // `customLibrariesApi` — both clients share that backend.
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "favoritesApi (list-management)");
+
+    // Topaz Trimble Assemblies catalog host. This is a SEPARATE origin
+    // from Platform Services — the Topaz service hosts the assembly
+    // search the favourites resolver depends on to discover an
+    // assembly's `assemblyId` from its catalog name. The default value
+    // matches the dev/stg arm of the product code's `TOPAZ_ASSEMBLIES_URI`
+    // injection token; envs that point at a different Topaz instance
+    // must override via `topazAssembliesApiBaseUrl` in their env JSON.
+    const topazAssembliesBaseUrl =
+      envConfig.topazAssembliesApiBaseUrl ??
+      DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
+    assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
+
+    // Region is read from the same `applicationSettings` slice
+    // `sharedTakeoffEstimate` reads for the orchestrator payload — the
+    // favourites list MUST be tagged with the user's region category
+    // or it will not surface in the Estimate's Favourites tab (the
+    // search adapter filters by `[Estimating:Favorites, region]`).
+    // See `libs/shared/estimating/content-provider/favorite-lists/`
+    // `feature/src/lib/search-config/`
+    // `favorite-lists-search-config.factory.ts:23`.
+    const userSettings = readUserApplicationSettings(AUTH_FILE);
+    const api = new Favorites(
+      request,
+      token,
+      apiBaseUrl,
+      topazAssembliesBaseUrl,
+      userSettings.region
+    );
     await use(api);
   },
 

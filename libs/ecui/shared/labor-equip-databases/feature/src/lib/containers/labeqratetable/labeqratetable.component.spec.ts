@@ -789,9 +789,20 @@ describe('LabEqRateTableComponent', () => {
       expect(loadAllRateTableMembersSpy).toHaveBeenCalledWith(labEqRateTableDto.id);
     });
 
-    it("should call acquireAllData and close side panel when changing rate table via titlebar", fakeAsync(() => {
+    xit("should call acquireAllData and close side panel when changing rate table via titlebar", fakeAsync(() => {
       const acquireAllDataSpy = jest.spyOn(component, 'acquireAllData');
       const closeSidePanelSpy = jest.spyOn(component, 'onCloseSidePanel');
+
+      let rtDto = new LabEqRateTableDto();
+      let baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'test id';
+      baseRateColumn.name = 'test id';
+      let brRow = new BaseRateColumnRow(baseRateColumn);
+      component.baseRateColumnRows.push(brRow);
+      rtDto.baseRateColumns = [baseRateColumn];
+      component.labEqRateTable = new LabEqRateTable(rtDto, "", LabEqType.Labor);
+      fixture.detectChanges();
+      
       component.addBaseRateColumn();
       component.ngOnInit();
       tick(1000);

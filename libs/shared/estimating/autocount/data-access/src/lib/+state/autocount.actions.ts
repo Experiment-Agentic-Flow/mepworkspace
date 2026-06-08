@@ -25,6 +25,7 @@ import { AddMatchesRequest } from '../services/autocount.service';
 
 export const toggleListingResults = createAction('[Autocount] Toggle Auto Count Results List');
 export const closeContext = createAction('[Autocount] Close Context');
+export const resetContext = createAction('[Autocount] Reset Context');
 
 export const drawPrimarySearch = createAction('[Autocount] Draw Primary Search');
 export const definePrimarySearch = createAction('[Autocount] Define Primary Search', (area: PatternSearchArea) => ({

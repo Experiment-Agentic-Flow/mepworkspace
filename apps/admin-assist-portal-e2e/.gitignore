@@ -1,0 +1,20 @@
+
+# environment files
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.*.example
+
+# Local MCP configuration
+.mcp.json
+
+# VS Code personal/local settings — not repo-wide config
+.vscode/settings.json
+
+# Playwright auth state & resolved runtime config (contains resolved credentials)
+.auth/
+
+# Playwright output
+test-results/
+playwright-report/
