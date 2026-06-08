@@ -54,4 +54,28 @@
       </dx-popup>
     }
   </div>
+
+  <!-- Merge properties modal popup -->
+  <div #mergePropertiesPopupSection>
+    @if (showMergePropertiesModal) {
+      <dx-popup
+        id="mergePropertiesModalId"
+        title="{{ t('quantityTakeoffUi.mergeProperty.mergePropertiesHeader') }}"
+        [(visible)]="showMergePropertiesModal"
+        [width]="'800px'"
+        [height]="'90%'"
+        [dragEnabled]="false"
+        [showCloseButton]="true"
+        [hideOnOutsideClick]="false"
+        [showTitle]="true"
+        [wrapperAttr]="{ class: 'merge-properties-dialog' }"
+        (onHiding)="hideMergePropertiesPopup()"
+      >
+        <mep-merge-properties-modal
+          [activeColumnsList]="activeColumnsList"
+          (mergePropertiesModalClosed)="hideMergePropertiesPopup()"
+        ></mep-merge-properties-modal>
+      </dx-popup>
+    }
+  </div>
 </div>

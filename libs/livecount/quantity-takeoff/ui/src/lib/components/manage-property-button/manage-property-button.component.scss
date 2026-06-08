@@ -1,6 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-::ng-deep .manage-property-dialog {
+::ng-deep .manage-property-dialog,
+::ng-deep .merge-properties-dialog {
   .dx-overlay-content {
     padding: 16px;
   }
@@ -18,6 +19,16 @@
 
   .dx-popup-title.dx-toolbar .dx-closebutton {
     left: 0;
+  }
+}
+
+::ng-deep .merge-properties-dialog {
+  .dx-popup-title.dx-toolbar {
+    border-bottom: none;
+  }
+
+  .dx-popup-bottom {
+    border-top: none;
   }
 }
 

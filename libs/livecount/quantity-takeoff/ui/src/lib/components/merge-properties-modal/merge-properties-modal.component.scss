@@ -1,0 +1,152 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.merge-properties-modal-container {
+  --col-type-volume: #7c3aed;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+
+  .description {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    color: $col_neutral_gray_9;
+    margin: 0 0 4px;
+  }
+
+  .property-list-container {
+    flex: 1;
+    overflow: hidden;
+    background: $col_neutral_gray_light;
+    border-radius: 8px 0px;
+    padding: 16px;
+  }
+
+  .property-row {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 12px 8px 0;
+    background: $col_neutral_white;
+    border-left: 4px solid $col_light_blue_structural_2;
+    border-radius: 4px;
+    margin-bottom: 2px;
+
+    .checkbox-section {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+
+      input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+      }
+    }
+
+    .property-details {
+      flex: 1;
+      min-width: 0;
+
+      .property-name-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .property-name {
+          font-family: $primary-font;
+          font-size: 14px;
+          font-weight: 700;
+        }
+
+        .set-chip {
+          font-family: $primary-font;
+          font-size: 10px;
+          font-weight: 600;
+          color: $col_neutral_gray_10;
+          border: 1px solid $col_neutral_gray_1;
+          border-radius: 5px;
+          background: $col_neutral_gray_1;
+          padding: 0 2px;
+        }
+      }
+
+      .model-name {
+        font-family: $primary-font;
+        font-size: 13px;
+        font-weight: 500;
+        color: $col_neutral_gray_6;
+        margin-top: 2px;
+        display: block;
+      }
+    }
+
+    .property-type-chip {
+      flex-shrink: 0;
+      margin-left: auto;
+
+      .type-chip {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: $col_neutral_white;
+      }
+
+      .type-descriptive {
+        background-color: $col_neutral_gray_2;
+        color: $col_neutral_gray_10;
+      }
+
+      .type-count {
+        background-color: $col_neutral_gray_10;
+      }
+
+      .type-length {
+        background-color: $col_yellow;
+        color: $col_neutral_gray_10;
+      }
+
+      .type-area {
+        background-color: $col_green;
+      }
+
+      .type-volume {
+        background-color: var(--col-type-volume);
+      }
+    }
+  }
+
+  .modal-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: auto;
+
+    .merged-name-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .merged-name-label {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .merged-name-input {
+        width: 200px;
+      }
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+  }
+}
