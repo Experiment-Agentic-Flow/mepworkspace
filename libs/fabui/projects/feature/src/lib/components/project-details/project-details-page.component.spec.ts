@@ -211,7 +211,7 @@ describe('ProjectDetailsPageComponent', () => {
 
     expect(workPackagesFacade.getWorkPackagesByProject).toHaveBeenCalledWith(
       'project-1',
-      { pagination: { pageNumber: 1, pageSize: 500 } }
+      { pagination: { pageIndex: 1, pageSize: 500 } }
     );
   });
 
