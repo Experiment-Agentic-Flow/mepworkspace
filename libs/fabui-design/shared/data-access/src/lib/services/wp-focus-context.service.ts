@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Params, Router } from '@angular/router';
+import { NavigationOriginService } from './navigation-origin.service';
 import { Observable, of } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
@@ -115,6 +116,7 @@ export class WpFocusContextService {
   private readonly tcProjects = inject(ProjectsService);
   private readonly focusNav = inject(FocusNavigationContextService);
   private readonly dashboardModelCtx = inject(DashboardModelContextService);
+  private readonly navigationOrigin = inject(NavigationOriginService);
 
   private context: WpFocusNavigationContext | null = null;
 
@@ -222,8 +224,12 @@ export class WpFocusContextService {
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
     parentProject: WpFocusParentProjectRef | undefined,
     router: Router,
-    toast: MepToastService
+    toast: MepToastService,
+    returnTarget?: { commands: readonly string[]; queryParams?: Params }
   ): void {
+    if (returnTarget) {
+      this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
+    }
     const nestedPid = parentProject?.trimbleConnect?.projectId?.trim();
     const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
 
@@ -301,8 +307,12 @@ export class WpFocusContextService {
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
     parentProject: WpFocusParentProjectRef | undefined,
     router: Router,
-    toast: MepToastService
+    toast: MepToastService,
+    returnTarget?: { commands: readonly string[]; queryParams?: Params }
   ): void {
+    if (returnTarget) {
+      this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
+    }
     const nestedPid = parentProject?.trimbleConnect?.projectId?.trim();
     const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
 

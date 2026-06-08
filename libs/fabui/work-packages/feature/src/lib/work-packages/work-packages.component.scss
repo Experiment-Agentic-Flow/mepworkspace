@@ -1,8 +1,19 @@
 .work-packages-page {
-	padding: 24px;
+  padding: 24px;
+}
+
+.work-packages-page__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
 }
 
 .work-packages-page__title {
-	margin: 0;
-	text-align: center;
+  margin: 0;
+}
+.work-packages-page__subtitle {
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary, #6a6e79);
 }
