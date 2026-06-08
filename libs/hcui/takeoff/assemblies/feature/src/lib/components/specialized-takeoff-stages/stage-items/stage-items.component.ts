@@ -38,12 +38,14 @@ export class StageItemsComponent {
     },
     { validators: [this.countLengthValidator.bind(this)] } as AbstractControlOptions
   );
-  readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.assemblyParallelRuns());
+  readonly numberOfRunsControl = new FormControl<number>(
+    this.assemblyFacade.selectedStageHeader()?.runsToFill ?? this.assemblyFacade.assemblyNumberOfRuns()
+  );
 
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Length);
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
   readonly selectedStageHeader = this.assemblyFacade.selectedStageHeader;
-  readonly defaultRunsToFill = this.assemblyFacade.assemblyParallelRuns;
+  readonly defaultRunsToFill = this.assemblyFacade.assemblyNumberOfRuns;
 
   readonly assemblyCategory = computed<AssemblyCategory>(() => {
     switch (this.stageType()) {
@@ -168,7 +170,7 @@ export class StageItemsComponent {
 
     this.numberOfRunsControl.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((runsToFill) => this.assemblyFacade.stageRunsToFillChanged(runsToFill));
+      .subscribe((numberOfRuns) => this.assemblyFacade.numberOfRunsChanged(numberOfRuns));
   }
 
   private handleStateValueChanges() {
@@ -189,13 +191,6 @@ export class StageItemsComponent {
         takeUntilDestroyed()
       )
       .subscribe((length) => this.measureForm.controls.length.setValue(length, { emitEvent: false }));
-
-    toObservable(this.assemblyFacade.selectedStageHeader)
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((header) => {
-        const persistedRuns = header?.runsToFill ?? this.defaultRunsToFill();
-        this.numberOfRunsControl.setValue(persistedRuns, { emitEvent: false });
-      });
   }
 
   private resetOnStageItemChange() {
@@ -207,8 +202,9 @@ export class StageItemsComponent {
       )
       .subscribe(() => {
         this.measureForm.reset(undefined, { emitEvent: false });
-        const persistedRuns = this.assemblyFacade.selectedStageHeader()?.runsToFill ?? this.defaultRunsToFill();
-        this.numberOfRunsControl.setValue(persistedRuns, { emitEvent: false });
+        const runsToApply = this.assemblyFacade.selectedStageHeader()?.runsToFill ?? this.defaultRunsToFill();
+        this.numberOfRunsControl.setValue(runsToApply, { emitEvent: false });
+        this.assemblyFacade.numberOfRunsChanged(runsToApply);
       });
   }
 

@@ -34,14 +34,14 @@ describe('StageItemsComponent', () => {
       selectedStageHeader: signal(undefined),
       selectedStageHeaderKey: signal(undefined),
       assemblyType: signal(AssemblyType.LengthAndCount),
-      assemblyParallelRuns: signal(1),
+      assemblyNumberOfRuns: signal(1),
       assemblyCount$: EMPTY,
       assemblyLength$: EMPTY,
       specializedStageItemSelected: jest.fn(),
       specializedStageItemDeselected: jest.fn(),
       stageCountChanged: jest.fn(),
       stageLengthChanged: jest.fn(),
-      stageRunsToFillChanged: jest.fn(),
+      numberOfRunsChanged: jest.fn(),
       stageItemAddedToPreview: jest.fn(),
     });
 
@@ -200,7 +200,7 @@ describe('StageItemsComponent', () => {
 
   describe('onBackClicked', () => {
     it('should reset form, keep current runs-to-fill, and deselect stage item', () => {
-      (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(3);
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(3);
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
@@ -212,7 +212,7 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(6);
-      expect(assemblyFacadeMock.stageRunsToFillChanged).not.toHaveBeenCalled();
+      expect(assemblyFacadeMock.numberOfRunsChanged).not.toHaveBeenCalled();
       expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
     });
   });
@@ -299,7 +299,7 @@ describe('StageItemsComponent', () => {
 
       component.numberOfRunsControl.setValue(5);
 
-      expect(assemblyFacadeMock.stageRunsToFillChanged).toHaveBeenCalledWith(5);
+      expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(5);
     });
   });
 
@@ -358,17 +358,13 @@ describe('StageItemsComponent', () => {
       expect(component.measureForm.controls.length.value).not.toBe(99);
     });
 
-    it('should sync runs-to-fill control from selectedStageHeader when header becomes available', () => {
+    it('should initialize runs-to-fill control from selectedStageHeader when header is already available', () => {
       const selectedStageHeaderSignal = assemblyFacadeMock.selectedStageHeader as WritableSignal<any>;
-      (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(2);
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(2);
+      selectedStageHeaderSignal.set({ runsToFill: 7 });
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
-      fixture.detectChanges();
-
-      expect(component.numberOfRunsControl.value).toBe(2);
-
-      selectedStageHeaderSignal.set({ runsToFill: 7 });
       fixture.detectChanges();
 
       expect(component.numberOfRunsControl.value).toBe(7);
@@ -461,9 +457,9 @@ describe('StageItemsComponent', () => {
   });
 
   describe('resetOnStageHeaderChange', () => {
-    it('should reset form and keep runs-to-fill from current Step 2 header when header key changes', () => {
+    it('should reset form and use runs-to-fill from selected stage header when header key changes', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
-      (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set({ runsToFill: 9 });
 
       setup();
@@ -479,11 +475,12 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(9);
+      expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(9);
     });
 
     it('should reset form and fallback to parallel runs when selectedStageHeader has no runsToFill', () => {
       const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
-      (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
       (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
 
       setup();
@@ -499,12 +496,31 @@ describe('StageItemsComponent', () => {
 
       expect(component.measureForm.controls.count.value).toBeNull();
       expect(component.numberOfRunsControl.value).toBe(4);
+      expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(4);
+    });
+
+    it('should fallback to parallel runs when runs control has no previous value', () => {
+      const headerKeySignal = assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string | undefined>;
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(4);
+      (assemblyFacadeMock.selectedStageHeader as WritableSignal<any>).set(undefined);
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      component.numberOfRunsControl.reset(undefined, { emitEvent: false });
+      headerKeySignal.set('new-header-key');
+      TestBed.tick();
+      fixture.detectChanges();
+
+      expect(component.numberOfRunsControl.value).toBe(4);
+      expect(assemblyFacadeMock.numberOfRunsChanged).toHaveBeenCalledWith(4);
     });
   });
 
   describe('defaultRunsToFill', () => {
     it('should initialize numberOfRunsControl with assemblyParallelRuns value', () => {
-      (assemblyFacadeMock.assemblyParallelRuns as WritableSignal<number>).set(6);
+      (assemblyFacadeMock.assemblyNumberOfRuns as WritableSignal<number>).set(6);
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);

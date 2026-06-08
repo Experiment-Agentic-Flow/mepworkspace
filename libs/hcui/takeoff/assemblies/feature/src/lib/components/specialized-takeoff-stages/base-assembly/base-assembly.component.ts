@@ -51,7 +51,7 @@ export class BaseAssemblyComponent {
   }
 
   private syncParallelRunsToFormControl() {
-    toObservable(this.assemblyFacade.assemblyParallelRuns)
+    toObservable(this.assemblyFacade.assemblyNumberOfRuns)
       .pipe(
         filter((parallelRuns) => parallelRuns >= 1 && parallelRuns != this.parallelRunsControl.value),
         distinctUntilChanged(),
