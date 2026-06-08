@@ -39,10 +39,6 @@ export class AssembliesService {
     return this.httpClient.get<PageResponse<AssemblyResponse>>(uri);
   }
 
-  getAssembly(assemblyId: string): Observable<AssemblyResponse> {
-    return this.httpClient.get<AssemblyResponse>(`${this.assemblyBaseURI}/assemblies/${assemblyId}`);
-  }
-
   getAllAssemblies(listId: string, orderBy?: string): Observable<AssemblyResponse[]> {
     const pageNumber = 1;
     // call getassemblies for first page to get the total pages number
