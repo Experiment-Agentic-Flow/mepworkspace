@@ -815,8 +815,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const modelConfigMap: Record<string, unknown> = {};
     for (const model of jobModelsList) {
       // Include model configuration that affects processing
-      modelConfigMap[model.activeVersion.connectFileId] = {
+      modelConfigMap[model.id] = {
         connectFileId: model.activeVersion.connectFileId,
+        connectVersionId: model.activeVersion.connectVersionId,
         groupingDefinition: model.groupingDefinition,
         selectedItemTypes: model.selectedItemTypes,
         // Add other model properties that affect processing
