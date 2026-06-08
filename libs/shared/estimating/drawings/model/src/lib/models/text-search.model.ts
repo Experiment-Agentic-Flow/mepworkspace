@@ -24,23 +24,11 @@ export interface FileSearchMatch {
 }
 
 /**
- * Response item from GET /text-lines/bboxes?estimateId=...&query=...
- * Represents a single OCR text match across all drawings in an estimate.
- *
- * @property drawingId     The drawing the bounding box belongs to.
- * @property boundingBox   [x1, y1, x2, y2, x3, y3, x4, y4] bounding box of the matched text in drawing coordinates.
- */
-export interface FileBoundingBoxResult {
-  drawingId: string;
-  boundingBox: [number, number, number, number, number, number, number, number];
-}
-
-/**
  * Response item from GET /text-lines/count?estimateId=...&query=...
  * Represents the number of OCR text matches for a single drawing.
  *
- * @property drawingId  The drawing with matches.
- * @property count      Number of text matches found in that drawing.
+ * @property fileKey  The file key (Drawing.pngPath) identifying the drawing with matches.
+ * @property count    Number of text matches found in that drawing.
  */
 export interface FileCountResult {
   fileKey: string;

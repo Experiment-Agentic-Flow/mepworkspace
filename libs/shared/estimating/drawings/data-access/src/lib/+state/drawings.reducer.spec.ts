@@ -1922,11 +1922,13 @@ describe('Drawings Reducer', () => {
         const result = drawingsReducer(state, AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
 
         // Assert
-        expect(result.allDrawingsTextSearch.countStatus).toBe('idle');
-        expect(result.allDrawingsTextSearch.query).toBeNull();
-        expect(result.allDrawingsTextSearch.estimateId).toBeNull();
-        expect(result.allDrawingsTextSearch.counts).toEqual([]);
-        expect(result.allDrawingsTextSearch.error).toBeNull();
+        expect(result.allDrawingsTextSearch).toEqual({
+          countStatus: 'idle',
+          query: null,
+          estimateId: null,
+          counts: [],
+          error: null,
+        });
       });
     });
   });
