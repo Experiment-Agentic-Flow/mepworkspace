@@ -1,10 +1,10 @@
 <div class="override-button-container" [class.disabled]="!isInputEnabledValue">
-    <button class="override-button-icon" matTooltip="{{lockBtnToolTip}}" id="lockBtn" (click)="onUpdateOverride(false)"
+    <button class="override-button-icon" matTooltip="{{lockBtnToolTip}}" #lockTooltip="matTooltip" (mouseleave)="lockTooltip.hide()" id="lockBtn" (click)="onUpdateOverride(false)"
     [disabled]="!isInputEnabledValue" >
         <mat-icon class="modus-icons override-button-lock"
        [ngStyle]="!isInputEnabledValue ? {'background-color': '#f1f1f6'} : (!shouldOverride ? {'background-color': '#DCEDF9'} : {})"></mat-icon>
     </button>
-    <button class="override-button-icon" matTooltip="{{unlockBtnToolTip}}" id="unlockBtn" (click)="onUpdateOverride(true)" 
+    <button class="override-button-icon" matTooltip="{{unlockBtnToolTip}}" #unlockTooltip="matTooltip" (mouseleave)="unlockTooltip.hide()" id="unlockBtn" (click)="onUpdateOverride(true)" 
      [disabled]="!isInputEnabledValue" >
         <mat-icon class="modus-icons override-button-unlock" 
           [ngStyle]="!isInputEnabledValue ? {'background-color': '#f1f1f6'} : (shouldOverride ? {'background-color': '#DCEDF9'} : {})"></mat-icon>

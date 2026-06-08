@@ -461,7 +461,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     });
   });
 
-  describe('itemCalculatorHeader', () => {
+  describe('onShowPassReview', () => {
     it('should respond to changes to passes', () => {
       const estimateItemId = 'ei1';
       const changeValue = { estimateItemId: estimateItemId, passesByNumber: { passNumber_1: { type: 'add', passNumber: 1 } } };
@@ -482,9 +482,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       expect(component.passesByNumber).toBeTruthy();
 
       component.onShowPassReview(undefined);
-      expect(component.itemCalculatorHeader).toBe(component.itemCalculatorLabel);
+      expect(component.showingPassReview).toBe(false);
       component.onShowPassReview({ type: 'add', passNumber: 1 });
-      expect(component.itemCalculatorHeader.startsWith(component.itemCalculatorPassPrefix)).toBeTruthy();
+      expect(component.showingPassReview).toBe(true);
     });
   });
 

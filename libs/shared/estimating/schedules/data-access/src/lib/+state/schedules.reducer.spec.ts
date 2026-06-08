@@ -542,14 +542,14 @@ describe('Assemblies Reducer', () => {
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
 
-      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 9' });
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 9', listId: 'list-9' });
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedulesCreated.length).toBe(1);
-      expect(result.aiSchedulesCreated).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
+      expect(result.aiSchedulesCreated).toEqual([{ id: 'list-9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
       expect(result.loadedSchedules.length).toBe(1);
-      expect(result.loadedSchedules).toEqual([{ id: '9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
+      expect(result.loadedSchedules).toEqual([{ id: 'list-9', name: 'Schedule 9', drawingId: 'drawing-456', status: 'success' }]);
     });
 
     it('should NOT add schedule to aiSchedulesCreated or loadedSchedules with success status if schedule name not found', () => {
@@ -558,7 +558,7 @@ describe('Assemblies Reducer', () => {
         { id: '9', name: 'Schedule 9', drawingId: 'drawing-456' },
       ];
 
-      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 10' });
+      const action = SchedulesActions.createAiDesignationsSuccess({ drawingId: 'drawing-456', description: 'Schedule 10', listId: 'list-10' });
       const result: SchedulesState = reducer(initialState, action);
 
       expect(result.aiSchedulesCreated.length).toBe(0);
@@ -715,6 +715,152 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesPending.length).toBe(0);
       expect(result.aiSchedulesPending).toEqual([]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+    });
+  });
+
+  describe('deleteLoadedScheduleSuccess', () => {
+    it('should remove the schedule with the matching listId from loadedSchedules', () => {
+      initialState.loadedSchedules = <any>[
+        { id: 'list-1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: 'list-2', name: 'Schedule 2', drawingId: 'drawing-456' },
+        { id: 'list-3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ];
+
+      const action = SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'list-2' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.loadedSchedules.length).toBe(2);
+      expect(result.loadedSchedules).toEqual([
+        { id: 'list-1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: 'list-3', name: 'Schedule 3', drawingId: 'drawing-789' },
+      ]);
+    });
+
+    it('should not modify loadedSchedules when no schedule matches the listId', () => {
+      initialState.loadedSchedules = <any>[
+        { id: 'list-1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: 'list-2', name: 'Schedule 2', drawingId: 'drawing-456' },
+      ];
+
+      const action = SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'non-existent' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.loadedSchedules.length).toBe(2);
+      expect(result.loadedSchedules).toEqual([
+        { id: 'list-1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        { id: 'list-2', name: 'Schedule 2', drawingId: 'drawing-456' },
+      ]);
+    });
+
+    it('should return empty loadedSchedules when the only schedule matches the listId', () => {
+      initialState.loadedSchedules = <any>[
+        { id: 'list-1', name: 'Schedule 1', drawingId: 'drawing-123' },
+      ];
+
+      const action = SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'list-1' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.loadedSchedules).toEqual([]);
+    });
+
+    it('should not modify other state properties when removing a schedule', () => {
+      initialState.loadedSchedules = <any>[
+        { id: 'list-1', name: 'Schedule 1', drawingId: 'drawing-123' },
+      ];
+      initialState.schedulesLoaded = true;
+      initialState.aiSchedulesPending = <any>[{ id: 'pending-1', name: 'Pending', drawingId: 'drawing-999' }];
+
+      const action = SchedulesActions.deleteLoadedScheduleSuccess({ listId: 'list-1' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.schedulesLoaded).toBe(true);
+      expect(result.aiSchedulesPending).toEqual([{ id: 'pending-1', name: 'Pending', drawingId: 'drawing-999' }]);
+    });
+  });
+
+  describe('deleteDesignationFromLoadedSchedule', () => {
+    it('should remove the designation with the matching assemblyId from its schedule', () => {
+      initialState.loadedSchedules = <any>[
+        {
+          id: 'list-1',
+          name: 'Schedule 1',
+          drawingId: '',
+          designations: [
+            { id: 'a-1', key: 'A1', description: 'Designation A1' },
+            { id: 'a-2', key: 'A2', description: 'Designation A2' },
+          ],
+        },
+        {
+          id: 'list-2',
+          name: 'Schedule 2',
+          drawingId: '',
+          designations: [{ id: 'b-1', key: 'B1', description: 'Designation B1' }],
+        },
+      ];
+
+      const action = SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'a-1' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.loadedSchedules[0].designations).toEqual([{ id: 'a-2', key: 'A2', description: 'Designation A2' }]);
+      expect(result.loadedSchedules[1].designations).toEqual([{ id: 'b-1', key: 'B1', description: 'Designation B1' }]);
+    });
+
+    it('should not modify any designations when no designation matches the assemblyId', () => {
+      initialState.loadedSchedules = <any>[
+        {
+          id: 'list-1',
+          name: 'Schedule 1',
+          drawingId: '',
+          designations: [{ id: 'a-1', key: 'A1', description: 'Designation A1' }],
+        },
+      ];
+
+      const action = SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'non-existent' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.loadedSchedules[0].designations).toEqual([{ id: 'a-1', key: 'A1', description: 'Designation A1' }]);
+    });
+
+    it('should remove the designation from every schedule it appears in', () => {
+      initialState.loadedSchedules = <any>[
+        {
+          id: 'list-1',
+          name: 'Schedule 1',
+          drawingId: '',
+          designations: [{ id: 'shared-id', key: 'X1', description: 'Shared' }],
+        },
+        {
+          id: 'list-2',
+          name: 'Schedule 2',
+          drawingId: '',
+          designations: [{ id: 'shared-id', key: 'X1', description: 'Shared' }],
+        },
+      ];
+
+      const action = SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'shared-id' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.loadedSchedules[0].designations).toEqual([]);
+      expect(result.loadedSchedules[1].designations).toEqual([]);
+    });
+
+    it('should not modify other state properties', () => {
+      initialState.loadedSchedules = <any>[
+        {
+          id: 'list-1',
+          name: 'Schedule 1',
+          drawingId: '',
+          designations: [{ id: 'a-1', key: 'A1', description: 'Designation A1' }],
+        },
+      ];
+      initialState.schedulesLoaded = true;
+      initialState.aiSchedulesPending = <any>[{ id: 'pending-1', name: 'Pending', drawingId: 'drawing-999' }];
+
+      const action = SchedulesActions.deleteDesignationFromLoadedSchedule({ assemblyId: 'a-1' });
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.schedulesLoaded).toBe(true);
+      expect(result.aiSchedulesPending).toEqual([{ id: 'pending-1', name: 'Pending', drawingId: 'drawing-999' }]);
     });
   });
 });

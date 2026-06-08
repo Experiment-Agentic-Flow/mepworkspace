@@ -169,6 +169,7 @@
       [rowAlternationEnabled]="true"
       [columnAutoWidth]="false"
       [allowColumnResizing]="true"
+      columnResizingMode="widget"
       [allowColumnReordering]="true"
       [wordWrapEnabled]="false"
       width="100%"
@@ -208,6 +209,7 @@
       <dxo-data-grid-paging [pageSize]="pageSize"></dxo-data-grid-paging>
       <dxo-data-grid-pager
         [visible]="'auto'"
+        displayMode="compact"
         [showPageSizeSelector]="true"
         [allowedPageSizes]="allowedPageSizes"
         [showInfo]="true"
@@ -231,7 +233,45 @@
       <!-- Export - Disabled, using custom button -->
       <dxo-data-grid-export [enabled]="false"></dxo-data-grid-export>
 
-      <!-- Built-in grid summaries removed for large BOMs: DevExtreme scans all rows. Totals are in the summary bar above. -->
+      <!-- Summary -->
+      <dxo-data-grid-summary>
+        <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-data-grid-total-item>
+        <dxi-data-grid-total-item
+          column="totalWeight"
+          summaryType="sum"
+          displayFormat="Weight: {0} lb"
+          valueFormat="#,##0.00"
+        ></dxi-data-grid-total-item>
+
+        <dxi-data-grid-group-item
+          column="quantity"
+          summaryType="sum"
+          [showInGroupFooter]="false"
+          [alignByColumn]="true"
+          [showInColumn]="'quantity'"
+          [customizeText]="formatGroupQuantity"
+        >
+        </dxi-data-grid-group-item>
+
+        <dxi-data-grid-group-item
+          column="totalWeight"
+          summaryType="sum"
+          [showInGroupFooter]="false"
+          [alignByColumn]="true"
+          [showInColumn]="'totalWeight'"
+          [customizeText]="formatGroupWeight"
+        >
+        </dxi-data-grid-group-item>
+
+        <dxi-data-grid-group-item
+          summaryType="count"
+          [showInGroupFooter]="false"
+          [alignByColumn]="true"
+          [showInColumn]="'partNumber'"
+          [customizeText]="formatGroupCount"
+        >
+        </dxi-data-grid-group-item>
+      </dxo-data-grid-summary>
 
       <!-- Columns -->
       <dxi-data-grid-column

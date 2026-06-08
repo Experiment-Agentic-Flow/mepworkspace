@@ -1,7 +1,33 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 #graphicalTakeoffContainer {
   height: 100%;
 }
 
 :host ::ng-deep #additional-button-area {
   z-index: 1041;
+}
+
+// Styles for the auto-open takeoff calculator toggle in the annotation properties panel
+// Copied from the annotation details panel styles in annotation-properties.component.scss
+#autoOpenTakeoffCalculatorToggle {
+  ::ng-deep {
+    .toggle-container {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: $spacing-01;
+    }
+
+    .toggle-label {
+      margin: 0;
+      max-width: 72px;
+      line-height: 12px;
+      font-size: 12px;
+    }
+
+    #toggle {
+      margin: 0;
+    }
+  }
 }

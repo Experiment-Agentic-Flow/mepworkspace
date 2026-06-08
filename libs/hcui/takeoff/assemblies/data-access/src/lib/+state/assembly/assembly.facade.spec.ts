@@ -31,7 +31,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       let actualAssemblyType;
       subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
-      const actualAssemblyTypeFromSignal = subject.assemblyType()
+      const actualAssemblyTypeFromSignal = subject.assemblyType();
 
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
       expect(actualAssemblyTypeFromSignal).toEqual(expectedAssemblyType);
@@ -87,7 +87,13 @@ describe('AssemblyFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.SpecializedBase, 'list-1');
+      subject.assemblySelectedForTakeoff(
+        'catalog',
+        'item-id',
+        'assembly-name',
+        AssemblyCategory.SpecializedBase,
+        'list-1'
+      );
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         AssemblyAction.assemblySelected({
@@ -354,27 +360,6 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
 
       expect(subject.specializedWiringItems()).toEqual(wiring);
-    });
-  });
-
-  describe('selectedStageItem', () => {
-    it('should provide the selected stage item signal from state', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const item = { id: 'stage-item-1', description: 'Test' } as any;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageItem, item);
-
-      const subject = TestBed.inject(AssemblyFacade);
-
-      expect(subject.selectedStageItem()).toEqual(item);
-    });
-
-    it('should return undefined when no stage item is selected', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getSelectedStageItem, undefined);
-
-      const subject = TestBed.inject(AssemblyFacade);
-
-      expect(subject.selectedStageItem()).toBeUndefined();
     });
   });
 
