@@ -19,6 +19,8 @@ export type ToolbarToolId =
   | 'zoom-out'
   | 'pan'
   | 'select'
+  | 'add'
+  | 'edit'
   | 'delete'
   | 'refresh'
   | 'close'
@@ -41,6 +43,8 @@ const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
   'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
   pan: { id: 'pan', icon: 'open_with', label: 'Pan' },
   select: { id: 'select', icon: 'box_select', label: 'Select' },
+  add: { id: 'add', icon: 'add', label: 'Add' },
+  edit: { id: 'edit', icon: 'pencil', label: 'Edit' },
   delete: { id: 'delete', icon: 'delete', label: 'Delete' },
   refresh: { id: 'refresh', icon: 'refresh', label: 'Refresh' },
   close: { id: 'close', icon: 'close', label: 'Close' },

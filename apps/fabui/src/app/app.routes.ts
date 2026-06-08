@@ -147,7 +147,7 @@ export const appRoutes: Route[] = [
   {
     path: 'work-packages',
     loadComponent: () =>
-      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesComponent),
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesListPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     providers: [provideWorkPackagesState()],
     data: {

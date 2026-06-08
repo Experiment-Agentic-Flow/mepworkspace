@@ -18,7 +18,7 @@ import { TagType } from '@hcworkspace/fabui/shared/tags/model';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 type TagsFormGroup = FormGroup<{
   tag: FormControl<string>;

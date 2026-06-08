@@ -5,7 +5,7 @@ import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angul
 import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 export interface DatesFormValue {
   dueDate: string | null;
