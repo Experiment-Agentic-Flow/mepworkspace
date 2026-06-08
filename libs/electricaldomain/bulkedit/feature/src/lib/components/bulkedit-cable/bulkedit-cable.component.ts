@@ -1,17 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditColumnOptions, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
+import { getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
+import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
+import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
+import { createLookupFilterExpression } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -28,7 +31,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly translocoService = inject(TranslocoService);
-  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
@@ -36,8 +38,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
-
-  bulkEditGrid = viewChild(BulkEditGridComponent);
 
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
@@ -82,7 +82,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
      * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
      * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
      */
-    this.filterProvider.requestFilter("cable");
+    this.filterProvider.requestFilter("cable");    
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as string[] | undefined;
       // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit). 
@@ -91,8 +91,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
-
-    this.extraInfoProvider.requestExtraInfo("cable");
   }
 
   /**
@@ -211,7 +209,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       ciOverrideValidation: cable.displayableCableThermalInsulation?.overrideCiValidation ?? null,
 
       // Composite earth fault disconnection time value for the dropdown: "auto" or "fixed:{time}"
-      earthFaultValue: this.encodeEarthFaultValue(cable),
+      earthFaultValue: encodeEarthFaultValue(cable.earthFaultDisconnectionTime),
       earthFaultDisplay: cable.earthFaultDisconnectionTime?.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto
         ? (cable.earthFaultDisconnectionTimeDisplayName?.maxDisconnectionTimeModeDisplayName ?? '')
         : (cable.earthFaultDisconnectionTimeDisplayName?.disconnectionTimeDisplayNameValue ?? ''),
@@ -318,21 +316,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Converts extra columns from the store into grid column definitions.
    */
-  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => {
-    const extraCols = this.extraColumnsSignal();
-    if (!extraCols?.length) return [];
-    return extraCols.map(col => ({
-      dataField: col.dataField ?? col.colId ?? '',
-      caption: col.caption ?? col.dataField ?? '',
-      cssClass: 'column-header',
-      allowEditing: col.allowEditing ?? false,
-      allowFiltering: col.allowFiltering ?? true,
-      allowSorting: col.allowSorting ?? true,
-      width: col.width ?? 120,
-      minWidth: 80,
-      visibleIndex: col.visibleIndex ?? Number.MAX_SAFE_INTEGER, // Place at end by default
-    }));
-  });
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
 
   private baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
@@ -372,7 +356,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'description',
         },
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableTypeDisplayText(rowData)),
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableTypeDisplayText(rowData)),
         // Use calculateDisplayValue so the grid always shows readable text,
         // even when the lookup dataSource hasn't been populated yet for that row
         calculateDisplayValue: (rowData: any) => this.resolveCableTypeDisplayText(rowData)
@@ -391,7 +375,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'description',
         },
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveInstallationMethodDisplayText(rowData)),
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveInstallationMethodDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
       getCpcColumn(this.translocoService),
@@ -414,7 +398,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowHeaderFiltering: true,
         width: 160,
         minWidth: 100,
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableSizeDisplayText(rowData)),
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableSizeDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
           
@@ -525,23 +509,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       //   ]
       // },
 
-      {
-        dataField: 'earthFaultValue',
-        caption: this.columnStrings.earthFaultValue,
-        cssClass: 'column-header',
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        width: 180,
-        minWidth: 130,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveEarthFaultDisplayText(rowData)),
-        calculateDisplayValue: (rowData: any) => this.resolveEarthFaultDisplayText(rowData),
-      },
+      getEarthFaultColumn(this.columnStrings.earthFaultValue),
 
       // {
       //   caption: 'Distance through insulation',
@@ -630,7 +598,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowHeaderFiltering: true,
         width: 140,
         minWidth: 110,
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData)
       },
       {
@@ -647,7 +615,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'description',
         },
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveConnectionTypeDisplayText(rowData)),
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveConnectionTypeDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveConnectionTypeDisplayText(rowData),
       },
 
@@ -889,11 +857,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   gridOptions = computed<BulkEditGridOptions>(() => {
     const extraCols = this.extraGridColumns();
     const allColumns = [...this.baseGridOptions.columns, ...extraCols];
-    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
     return {
       ...this.baseGridOptions,
       columns: allColumns,
-      width: totalWidth,
     };
   });
 
@@ -1171,16 +1137,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if (event.dataField === 'earthFaultValue') {
-      const currentCompositeValue = event.row?.data?.earthFaultValue as string | null;
-      const currentDisplayText = this.resolveEarthFaultDisplayText(event.row?.data);
-
-      event.editorOptions = {
-        ...event.editorOptions,
-        dataSource: this.createEarthFaultCustomStore(cableId, currentCompositeValue, currentDisplayText),
-        searchEnabled: true,
-      };
-    }
+    // Remark: .bind(this) ensures that when the helper internally calls it later, 'this' still refers to the component instance. 
+    // Without .bind(this), 'this' would be undefined inside the method.
+    setupEarthFaultEditorOptions(event, this.createEarthFaultCustomStore.bind(this), cableId, true);
 
     if (event.dataField === 'compliesTo5226201Or5226204'&& !event.row?.data?.availableInCeilingsOrFloors) {
       event.cancel = true;
@@ -1416,7 +1375,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Earth Fault Disconnection Time
     if ('earthFaultValue' in newData) {
       const compositeValue = newData.earthFaultValue as string;
-      const decoded = this.decodeEarthFaultValue(compositeValue);
+      const decoded = decodeEarthFaultValue(compositeValue);
 
       patch.earthFaultDisconnectionTime = {
         maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
@@ -1781,45 +1740,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return rowData.connectionTypeDisplay || '';
   }
 
-  /**
-   * Builds a case-insensitive text filter function for lookup-like columns.
-   * This keeps filter-row search working on display text instead of raw IDs/composite keys.
-   */
-  private calculateLookupTextFilterExpression(
-    filterValue: unknown,
-    target: string,
-    displayResolver: (rowData: any) => string | null | undefined
-  ): ((rowData: any) => boolean) | undefined {
-    if (target !== 'filterRow') {
-      return undefined;
-    }
 
-    const normalized = (filterValue ?? '').toString().trim().toLowerCase();
-    if (!normalized) {
-      return undefined;
-    }
-
-    return (rowData: any) => {
-      const resolved = displayResolver(rowData);
-      const text = (resolved ?? '').toString().toLowerCase();
-      return text.includes(normalized);
-    };
-  }
-
-  /**
-   * Wrap DevExtreme's filter hook so non-filterRow targets keep default behavior
-   * while filter-row performs text search against the resolved display value.
-   */
-  private createLookupFilterExpression(displayResolver: (rowData: any) => string | null | undefined) {
-    const component = this;
-    return function (this: any, filterValue: unknown, selectedFilterOperation: string | null, target: string) {
-      if (target !== 'filterRow') {
-        return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
-      }
-
-      return component.calculateLookupTextFilterExpression(filterValue, target, displayResolver);
-    };
-  }
 
   //
   // Cable Neutral Setting helpers
@@ -2006,7 +1927,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : originalCable?.size,
       earthFaultDisconnectionTime: rowData['earthFaultValue'] != null
         ? (() => {
-            const decoded = this.decodeEarthFaultValue(rowData['earthFaultValue']);
+            const decoded = decodeEarthFaultValue(rowData['earthFaultValue']);
             return {
               maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
               disconnectionTime: decoded.disconnectionTime
@@ -2216,50 +2137,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private hideCiOverride(isThermalInsulationAvailable: boolean, ciMode: boolean): boolean {
     // "ciMode !== true" is the equivalent of saying: "if ciMode is not Manual"
     return !isThermalInsulationAvailable || ciMode !== true;
-  }
-
-  //
-  // Earth Fault Disconnection Time helpers
-  //
-
-  /**
-   * Encodes the cable's earth fault disconnection time into a composite string key
-   * for the dropdown:
-   * "auto" (MaxDisconnectionTimeMode.Auto)
-   * "fixed:0.4" (Fixed + time) (e.g.)
-   */
-  private encodeEarthFaultValue(cable: DisplayableViewCable): string | null {
-    const setting = cable.earthFaultDisconnectionTime;
-    if (!setting) return null;
-
-    if (setting.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto) {
-      return 'auto';
-    }
-    return `fixed:${setting.disconnectionTime}`;
-  }
-
-  /**
-   * Resolves the display text for the earth fault column.
-   */
-  private resolveEarthFaultDisplayText(rowData: any): string {
-    return rowData.earthFaultDisplay ?? '';
-  }
-
-  /**
-   * Decodes a composite earth fault dropdown value back into EarthFaultDisconnectionTime fields.
-   * "auto"      → { maxDisconnectionTimeMode: Auto, disconnectionTime: null }
-   * "fixed:0.4" → { maxDisconnectionTimeMode: Fixed, disconnectionTime: 0.4 } (e.g.)
-   */
-  private decodeEarthFaultValue(compositeValue: string): {
-    maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
-    disconnectionTime: number | null;
-  } {
-    if (compositeValue === 'auto') {
-      return { maxDisconnectionTimeMode: MaxDisconnectionTimeMode.Auto, disconnectionTime: null };
-    }
-    // e.g. "fixed:0.4"
-    const time = parseFloat(compositeValue.split(':')[1]);
-    return { maxDisconnectionTimeMode: MaxDisconnectionTimeMode.Fixed, disconnectionTime: time };
   }
 
   //
@@ -2675,72 +2552,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   // Earth Fault Disconnection Time CustomStore
   //
 
+  //TODO
+  //TODO: replace all CustomStores in this file with createLookupCustomStore like we did for createEarthFaultCustomStore
+  //TODO
+
   private createEarthFaultCustomStore(
-    cableId: string,
-    currentValue: string | null,
-    currentDisplayText: string
+    cableId: string, currentValue: string | null, currentDisplayText: string
   ): CustomStore {
-    return new CustomStore({
-      key: 'value',
-      loadMode: 'raw',
-      load: () => {
-        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
-        const efOpts = cached?.options?.earthFaultDisconnectionTime;
-        if (efOpts) {
-          return Promise.resolve(this.mapEarthFaultOptions(efOpts));
-        }
-
-        const stubItem = currentValue != null && currentDisplayText
-          ? [{ value: currentValue, description: currentDisplayText }]
-          : [];
-
-        return firstValueFrom(
-          this.rowOptions$.pipe(
-            map((opts) => opts[cableId]),
-            filter((rowOpt) => !!rowOpt?.options?.earthFaultDisconnectionTime && !rowOpt.loading),
-            map((rowOpt) => this.mapEarthFaultOptions(rowOpt!.options!.earthFaultDisconnectionTime!))
-          )
-        ).catch(() => stubItem);
-      },
-      byKey: (key: string) => {
-        if (key === currentValue && currentDisplayText) {
-          return Promise.resolve({ value: currentValue, description: currentDisplayText });
-        }
-
-        return Promise.resolve(null);
-      },
-    });
-  }
-
-  /**
-   * Maps EarthFaultDisconnectionTimeOptions into a flat dropdown list:
-   * [Auto, ...fixedTimeOptions]
-   *
-   * "Auto" is always the first item, followed by all available disconnection time options.
-   */
-  private mapEarthFaultOptions(opts: EarthFaultDisconnectionTimeOptions): { value: string; description: string; disabled: boolean }[] {
-    const items: { value: string; description: string; disabled: boolean }[] = [];
-
-    // 1. Add "Auto" as the first item
-    items.push({
-      value: 'auto',
-      description: this.columnStrings.auto,
-      disabled: false,
-    });
-
-    // 2. Add all fixed disconnection time options
-    const availableOptions = opts.disconnectionTime?.availableOptions ?? [];
-    for (const opt of availableOptions) {
-      if (opt.value != null) {
-        items.push({
-          value: `fixed:${opt.value}`,
-          description: opt.displayValue ?? `${opt.value}`,
-          disabled: !opt.available,
-        });
-      }
-    }
-
-    return items;
+    return createEarthFaultCustomStore(
+      cableId, currentValue, currentDisplayText,
+      this.columnStrings.auto,
+      () => this.bulkEditFacade.rowOptionsSignal(),
+      this.rowOptions$,
+      (rowOpt) => rowOpt?.options?.earthFaultDisconnectionTime
+    )
   }
 
   //

@@ -1,12 +1,12 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, EMPTY } from 'rxjs';
-import { MockService } from 'ng-mocks';
-import { BulkEditLoadComponent } from './bulkedit-load.component';
 import { BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BulkEditLoadComponent } from './bulkedit-load.component';
 
 describe('BulkEditLoadComponent', () => {
   let component: BulkEditLoadComponent;
@@ -30,6 +30,8 @@ describe('BulkEditLoadComponent', () => {
     bulkEditFacadeMock.bulkLoadsLoadedSignal = bulkLoadsLoadedSignal as BulkEditFacade['bulkLoadsLoadedSignal'];
     bulkEditFacadeMock.loadRowOptionsSignal = loadRowOptionsSignal as BulkEditFacade['loadRowOptionsSignal'];
     bulkEditFacadeMock.isWaitingForFilterSignal = signal(false);
+    bulkEditFacadeMock.extraColumnsSignal = signal([]);
+    bulkEditFacadeMock.extraColumnsValuesSignal = signal({});
     bulkEditFacadeMock.getBulkLoads = jest.fn();
     bulkEditFacadeMock.getRowLoadOptionsWithCurrentState = jest.fn();
 
@@ -184,14 +186,14 @@ describe('BulkEditLoadComponent', () => {
 
     it('should set grid width when initialized', () => {
       // Arrange
-      const expectedWidth = component.gridOptions.columns
+      const expectedWidth = component.gridOptions().columns
         .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
 
       // Act
       createComponent();
 
       // Assert
-      expect(component.gridOptions.width).toBe(expectedWidth);
+      expect(component.gridOptions().width).toBe(expectedWidth);
     });
   });
 

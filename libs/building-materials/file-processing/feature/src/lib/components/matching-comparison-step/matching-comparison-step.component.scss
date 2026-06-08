@@ -1,6 +1,9 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 @use 'trimbleThemes/core/font.scss' as *;
 
+$main-grid-height-offset: 217px;
+$panel-grid-height-offset: 310px;
+
 %status-colors {
   &.new {
     color: $col_green_dark;
@@ -17,7 +20,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  gap: 16px;
+  margin-top: 16px;
   position: relative;
   overflow: hidden;
 }
@@ -139,6 +142,25 @@
   }
 }
 
+.file-processing-step-grid {
+  height: calc(100vh - #{$main-grid-height-offset});
+}
+
+.panel-changes-grid {
+  height: calc(100vh - #{$panel-grid-height-offset});
+
+  ::ng-deep .dx-datagrid.dx-gridbase-container .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table {
+    .dx-row {
+      border-left: none;
+      border-right: none;
+    }
+
+    .dx-row.dx-freespace-row {
+      border-bottom: none;
+    }
+  }
+}
+
 modus-wc-utility-panel {
   --modus-wc-utility-panel-width: 580px;
 
@@ -147,7 +169,7 @@ modus-wc-utility-panel {
 
     .modus-wc-utility-panel-content {
       background-color: $col_neutral_white;
-      margin: 24px;
+      padding: 24px 24px 0;
 
       hr {
         display: none;
@@ -162,7 +184,6 @@ modus-wc-utility-panel {
       .modus-wc-utility-panel-body {
         padding: 0;
         margin-top: 16px;
-        height: 90%;
       }
     }
   }
