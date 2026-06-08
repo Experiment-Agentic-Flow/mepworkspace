@@ -1,6 +1,5 @@
 import { Component, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -14,11 +13,13 @@ import {
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { debounceTime, map, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 @Component({
   selector: 'mep-autocount-review-panel',
@@ -41,10 +42,7 @@ export class AutocountReviewPanelComponent {
 
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
-  readonly isLinkedItem = computed(() => !!this.primarySearch()?.linkedItemId);
-  readonly linkedItemKey = computed(() => this.customAssembliesApi.linkedAssembly()?.key);
-  readonly linkedItemDescription = computed(() => this.customAssembliesApi.linkedAssembly()?.description);
-  readonly linkedItemLoading = computed(() => this.isLinkedItem() && this.customAssembliesApi.linkedAssemblyLoading());
+ 
 
   readonly close = output();
   readonly reviewInGrid = output<void>();
@@ -91,24 +89,38 @@ export class AutocountReviewPanelComponent {
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
   private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, { initialValue: [] as MatchSelection[] });
   addToAILibrary = true;
+
+  private readonly linkedDesignation = computed(() => {
+    const search = this.primarySearch();
+    if (!search?.isAutoScheduleDetection) return undefined;
+    const searchName = search.name;
+    return this.schedulesApi
+      .loadedSchedules()
+      .filter((s) => s.listCategories?.includes('Estimating:Designations'))
+      .flatMap((s) => s.designations)
+      .find((d) => d.key === searchName);
+  });
+  readonly isLinkedItem = computed(() => !!this.linkedDesignation());
+  readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
+  readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
+  readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
   readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
+  loadSchedulesInProgress: boolean = false;
+
   constructor(
-    private customAssembliesApi: CustomAssembliesApi,
     private autocountFacade: AutocountFacade,
     private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
     private layersFacade: LayersFacade,
     private logger: Logger,
     private mepDialogService: MepDialogService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private schedulesApi: SchedulesApi,
   ) {
-    effect(() => {
-      const linkedItemId = this.primarySearch()?.linkedItemId;
-      if (linkedItemId) {
-        untracked(() => this.customAssembliesApi.loadAssemblyById(linkedItemId));
-      }
-    });
+    this.loadSchedules();    
+
 
     effect(() => {
       // TODO: this effect is retrofitting the old "init" logic.
@@ -141,6 +153,17 @@ export class AutocountReviewPanelComponent {
     
     if (layer.metadata?.styleReferenceId) {
       this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
+    }
+  }
+
+   private loadSchedules() {
+    if (!this.schedulesApi.schedulesLoaded()) {
+      this.loadSchedulesInProgress = true;
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      const listCategories = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()
+        ? [['Estimating:Schedules'], ['Estimating:Designations']]
+        : [['Estimating:Schedules']];
+      this.schedulesApi.loadSchedules(estimateId, listCategories);
     }
   }
 
