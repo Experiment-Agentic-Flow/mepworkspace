@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
  *
  * Endpoints:
  *  - Per drawing:   GET /text-lines/bounding-boxes?fileKey={fileKey}&query={query}  → FileTextSearchResult[]
- *  - Count all:     GET /text-lines/count?estimateId={id}&query={query}             → FileCountResult[]
+ *  - Count all:     GET /text-lines/counts?estimateId={id}&query={query}            → FileCountResult[]
  */
 @Injectable({
   providedIn: 'root',
@@ -27,7 +27,7 @@ export class DrawingTextSearchService {
 
   countAllDrawings(estimateId: string, query: string): Observable<FileCountResult[]> {
     const params = new HttpParams().set('estimateId', estimateId).set('query', query);
-    return this.httpClient.get<FileCountResult[]>(`${this.patternBaseUri}/text-lines/count`, { params });
+    return this.httpClient.get<FileCountResult[]>(`${this.patternBaseUri}/text-lines/counts`, { params });
   }
 }
 

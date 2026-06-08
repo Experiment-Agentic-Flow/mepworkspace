@@ -115,12 +115,12 @@ describe('DrawingTextSearchService', () => {
   describe('countAllDrawings', () => {
     const estimateId = 'estimate-001';
 
-    it('should send a GET request to /text-lines/count with estimateId and query params', () => {
+    it('should send a GET request to /text-lines/counts with estimateId and query params', () => {
       // Arrange & Act
       subject.countAllDrawings(estimateId, 'panel').subscribe();
 
       // Assert
-      const req = httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/count`);
+      const req = httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/counts`);
       expect(req.request.method).toBe('GET');
       expect(req.request.params.get('estimateId')).toBe(estimateId);
       expect(req.request.params.get('query')).toBe('panel');
@@ -137,7 +137,7 @@ describe('DrawingTextSearchService', () => {
 
       // Act
       subject.countAllDrawings(estimateId, 'panel').subscribe((r) => (results = r));
-      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/count`).flush(mockResponse);
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/counts`).flush(mockResponse);
 
       // Assert
       expect(results).toEqual(mockResponse);
@@ -149,7 +149,7 @@ describe('DrawingTextSearchService', () => {
 
       // Act
       subject.countAllDrawings(estimateId, 'zzz-no-match').subscribe((r) => (results = r));
-      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/count`).flush([]);
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/counts`).flush([]);
 
       // Assert
       expect(results).toEqual([]);
@@ -165,7 +165,7 @@ describe('DrawingTextSearchService', () => {
 
       // Act
       subject.countAllDrawings(estimateId, 'panel').subscribe((r) => (results = r));
-      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/count`).flush(mockResponse);
+      httpTesting.expectOne((r) => r.url === `${drawingsBaseUri}/text-lines/counts`).flush(mockResponse);
 
       // Assert
       results!.forEach((r) => {
