@@ -1,12 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Params, Router } from '@angular/router';
-import { NavigationOriginService } from './navigation-origin.service';
 import { Observable, of } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardModelContextService } from './dashboard-model-context.service';
 import { FocusNavigationContextService } from './focus-navigation-context.service';
+import { NavigationOriginService } from './navigation-origin.service';
 import {
   findRuntimeModelKeyForWorkPackageId,
   findSeedForWorkPackageId,
@@ -109,6 +109,12 @@ function pickModelFileForWorkPackageOrFirst(
   const first = modelFiles[0];
   if (!first?.id) return null;
   return { modelId: first.id, modelName: first.nm || 'Model' };
+}
+
+/** Describes where to navigate back to after the viewer or focus page. */
+export interface WpFocusReturnTarget {
+  commands: readonly string[];
+  queryParams?: Params;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -219,13 +225,14 @@ export class WpFocusContextService {
   /**
    * Open the FAB Focus page for a work package (single-WP context), resolving TC project + model file.
    * Falls back to seed data when the live TC API is unreachable.
+   * Pass `returnTarget` to record where the viewer/focus "back" button should return.
    */
   navigateWorkPackageToFocusPage(
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
     parentProject: WpFocusParentProjectRef | undefined,
     router: Router,
     toast: MepToastService,
-    returnTarget?: { commands: readonly string[]; queryParams?: Params }
+    returnTarget?: WpFocusReturnTarget
   ): void {
     if (returnTarget) {
       this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
@@ -302,13 +309,14 @@ export class WpFocusContextService {
   /**
    * @deprecated Prefer {@link navigateWorkPackageToFocusPage} for WP list navigation.
    * Validates WP + Corsa project, resolves TC + model, stores context, navigates to viewer.
+   * Pass `returnTarget` to record where the viewer "back" button should return.
    */
   navigateWorkPackageToViewer3d(
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
     parentProject: WpFocusParentProjectRef | undefined,
     router: Router,
     toast: MepToastService,
-    returnTarget?: { commands: readonly string[]; queryParams?: Params }
+    returnTarget?: WpFocusReturnTarget
   ): void {
     if (returnTarget) {
       this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
