@@ -699,7 +699,7 @@ import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 setupZoneTestEnv();
 ```
 
-Avoid the deprecated `import 'jest-preset-angular/setup-jest'` and the old Karma-style `import 'zone.js/testing'` pattern.
+Avoid the deprecated `import 'jest-preset-angular/setup-jest'` pattern.
 
 ### HttpClient mocks
 

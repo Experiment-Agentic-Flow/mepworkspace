@@ -16,6 +16,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
         [placeholder]="t('placeholderName')"
         (onSave)="onSaveSearchName($event)"
         (toggleEditing)="toggleEditing.emit($event)"
+        [maxWidth]="250"
       ></mep-editable-field>
     </ng-container>
   `,

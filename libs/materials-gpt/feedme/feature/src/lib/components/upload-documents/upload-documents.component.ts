@@ -1,7 +1,6 @@
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
-import { SupplierNamePopupComponent } from '../supplier-name-popup/supplier-name-popup.component';
 import { DxDropDownButtonModule } from 'devextreme-angular';
 
 @Component({
@@ -9,7 +8,7 @@ import { DxDropDownButtonModule } from 'devextreme-angular';
   templateUrl: './upload-documents.component.html',
   styleUrl: './upload-documents.component.scss',
   standalone: true,
-  imports: [SupplierNamePopupComponent, DxDropDownButtonModule],
+  imports: [DxDropDownButtonModule],
 })
 export class UploadDocumentsComponent {
   @Input() areFilesUploading: boolean;
@@ -36,16 +35,7 @@ export class UploadDocumentsComponent {
       icon: '/assets/images/icons/quotes-icon.svg',
       acceptType: '.pdf',
     },
-    {
-      name: 'Catalogs',
-      id: DocumentType.Catalog,
-      icon: '/assets/images/icons/catalogs-icon.svg',
-      acceptType: '.csv,text/csv',
-    },
   ];
-
-  catalogFiles: File[] = [];
-  showSupplierNamePopup = false;
 
   constructor(private uploadsFacade: MaterialsGptUploadsFacade) {}
 
@@ -56,12 +46,7 @@ export class UploadDocumentsComponent {
     this.selectedDocumentType = event.itemData.id;
     this.fileInput.nativeElement.value = '';
     this.fileInput.nativeElement.setAttribute('accept', this.acceptType);
-    // Remove 'multiple' if Catalog type is selected, else add it
-    if (this.selectedDocumentType === DocumentType.Catalog) {
-      this.fileInput.nativeElement.removeAttribute('multiple');
-    } else {
-      this.fileInput.nativeElement.setAttribute('multiple', 'multiple');
-    }
+    this.fileInput.nativeElement.setAttribute('multiple', 'multiple');
     this.fileInput.nativeElement.click();
   }
 
@@ -69,25 +54,8 @@ export class UploadDocumentsComponent {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0 && this.selectedDocumentType) {
       const files: File[] = Array.from(input.files);
-      if (this.selectedDocumentType === DocumentType.Catalog) {
-        this.catalogFiles = files;
-        this.showSupplierNamePopup = true;
-      } else {
-        this.uploadsFacade.uploadFiles(files, this.selectedDocumentType);
-        input.value = '';
-      }
+      this.uploadsFacade.uploadFiles(files, this.selectedDocumentType);
+      input.value = '';
     }
-  }
-
-  catalogSupplierSelected(catalogSupplierId: string): void {
-    this.showSupplierNamePopup = false;
-    if (this.catalogFiles.length > 0) {
-      this.uploadsFacade.uploadFiles(this.catalogFiles, DocumentType.Catalog, catalogSupplierId);
-      this.catalogFiles = [];
-    }
-  }
-
-  closeSupplierNamePopup(): void {
-    this.showSupplierNamePopup = false;
   }
 }
