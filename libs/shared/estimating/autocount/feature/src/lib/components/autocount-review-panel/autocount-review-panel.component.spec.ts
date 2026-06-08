@@ -1834,5 +1834,33 @@ describe('AutocountReviewPanelComponent', () => {
       // Assert
       expect(component.linkedItemLoading()).toBe(false);
     });
+
+    it('should initialise useTakeoffDesignation to true when a linked designation is found', () => {
+      // Arrange
+      const search = { searchId: 'search-id', name: 'PANEL-A', isAutoScheduleDetection: true } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.useTakeoffDesignation()).toBe(true);
+    });
+
+    it('should initialise useTakeoffDesignation to false when no linked designation is found', () => {
+      // Arrange
+      const search = { searchId: 'search-id', name: 'NO-MATCH', isAutoScheduleDetection: true } as SearchResult;
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([search]));
+      jest.spyOn(schedulesApi, 'schedulesLoaded').mockImplementation(signal(true));
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal([designationSchedule]));
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.useTakeoffDesignation()).toBe(false);
+    });
   });
 });
