@@ -459,5 +459,23 @@ describe('BulkEdit Reducer', () => {
       expect(result.loadRowOptions['load-1'].error).toBe('options error');
       expect(result.loadRowOptions['load-1'].stateHash).toBe('hash-1'); // preserved
     });
+
+    it('should keep options from previous row when server omits them on batchUpdateProtectiveDevicesSuccess', () => {
+      const rcdOptions = { isExemptFromEarthFaultSelectivityChecks: { available: true } } as DisplayableDeviceCombination['rcdOptions'];
+      const ocpdOptions = { isExemptFromEarthFaultSelectivityChecks: { available: false } } as DisplayableDeviceCombination['ocpdOptions'];
+      const state: BulkEditState = {
+              ...initialBulkEditState,
+              batchUpdatingProtectiveDevices: true,
+              bulkProtectiveDevices: [
+                createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions, ocpdOptions }),
+              ],
+            };
+      const response = createBatchUpdateProtectiveDevicesResponse({
+              currentState: createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions: null, ocpdOptions: null }),
+            });
+      const result = bulkEditReducer(state, BulkEditActions.batchUpdateProtectiveDevicesSuccess({ response }));
+      expect(result.bulkProtectiveDevices[0].rcdOptions).toEqual(rcdOptions);
+      expect(result.bulkProtectiveDevices[0].ocpdOptions).toEqual(ocpdOptions);
+      });
   });
 });
