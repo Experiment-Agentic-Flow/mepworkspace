@@ -1,61 +1,22 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-// ============================================
-// HOST & POSITIONING
-// ============================================
-
 :host {
-  display: contents;
-}
-
-.dropdown-click-catcher {
-  position: fixed;
-  inset: 0;
-  z-index: var(--fab-z-overlay, 1040);
-}
-
-.dropdown-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: calc(var(--fab-z-overlay, 1040) + 1);
-  width: 420px;
-  max-height: min(580px, calc(100vh - 120px));
   display: flex;
   flex-direction: column;
-  background: var(--fab-color-surface-primary);
-  border: 1px solid var(--fab-color-border-default);
-  border-radius: var(--fab-radius-lg);
-  box-shadow: var(--fab-shadow-xl, 0 8px 32px rgba(0, 0, 0, 0.24));
-  animation: slideDown 200ms ease-out;
-  overflow: clip;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
-// ============================================
-// HEADER
-// ============================================
-
-.dropdown-header {
+.wp-create-panel-shell {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--fab-color-border-default);
-  flex-shrink: 0;
-
-  .dropdown-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--fab-color-text-primary);
-    flex: 1;
-  }
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
-// ============================================
-// BODY (scrollable)
-// ============================================
-
-.dropdown-body {
+.panel-body {
   flex: 1;
   overflow-x: clip;
   overflow-y: auto;
@@ -63,19 +24,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
 }
-
-// ============================================
-// PROJECT SELECTOR
-// ============================================
 
 .project-field {
   padding-bottom: 4px;
 }
-
-// ============================================
-// SECTION HEADERS
-// ============================================
 
 .section-header {
   display: flex;
@@ -91,10 +45,6 @@
   flex-shrink: 0;
 }
 
-// ============================================
-// FORM FIELDS
-// ============================================
-
 .details-content {
   display: flex;
   flex-direction: column;
@@ -106,7 +56,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1;
 }
 
 .name-row {
@@ -147,10 +96,6 @@
     width: 100%;
   }
 }
-
-// ============================================
-// TAGS SECTION
-// ============================================
 
 .tags-content {
   display: flex;
@@ -236,10 +181,6 @@
   margin: 0;
   padding: 4px 0;
 }
-
-// ============================================
-// MODEL SELECT STEP
-// ============================================
 
 .model-select-body {
   gap: 16px;
@@ -343,11 +284,7 @@
   }
 }
 
-// ============================================
-// BOTTOM ACTIONS
-// ============================================
-
-.dropdown-actions {
+.panel-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -363,10 +300,6 @@
   align-items: center;
 }
 
-// ============================================
-// VALIDATION MESSAGES
-// ============================================
-
 .validation-messages {
   padding: 0.5rem 0;
 
@@ -379,10 +312,6 @@
     padding: 0.125rem 0;
   }
 }
-
-// ============================================
-// SEARCHABLE PROJECT DROPDOWN
-// ============================================
 
 .searchable-select {
   position: relative;
@@ -424,30 +353,4 @@
   font-size: 0.8125rem;
   color: var(--fab-color-text-secondary, #6a6e79);
   text-align: center;
-}
-
-// ============================================
-// ANIMATIONS
-// ============================================
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-// ============================================
-// RESPONSIVE
-// ============================================
-
-@media (max-width: 768px) {
-  .dropdown-panel {
-    width: 100vw;
-    max-width: 420px;
-  }
 }
