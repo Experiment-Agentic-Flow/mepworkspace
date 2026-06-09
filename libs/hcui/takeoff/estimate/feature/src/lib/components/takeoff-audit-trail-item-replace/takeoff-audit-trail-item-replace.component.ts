@@ -109,7 +109,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     });
 
     this.numberOfLineItems$ = this.estimateItemService
-      .getItemsCount(this.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
+      .getItemsCount(this.estimateId, this.itemToReplace?.itemId)
       .pipe(
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
