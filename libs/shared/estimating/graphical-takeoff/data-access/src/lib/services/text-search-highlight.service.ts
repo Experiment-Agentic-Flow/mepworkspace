@@ -24,13 +24,16 @@ export class TextSearchHighlightService {
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private readonly calculate: Calculate,
+    private readonly calculate: Calculate
   ) {
-    effect(() => {
-      const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
-      const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
-      this.applyHighlights(highlights, activeIndex);
-    }, { injector: this.injector });
+    effect(
+      () => {
+        const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
+        const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
+        this.applyHighlights(highlights, activeIndex);
+      },
+      { injector: this.injector }
+    );
   }
 
   private applyHighlights(highlights: TextSearchHighlight[], activeIndex: number): void {
@@ -56,7 +59,7 @@ export class TextSearchHighlightService {
     }
   }
 
-   private addHighlightRects(highlights: TextSearchHighlight[], activeIndex: number): void {
+  private addHighlightRects(highlights: TextSearchHighlight[], activeIndex: number): void {
     const polygons: FabricSearchHighlight[] = highlights.map((highlight, index) => {
       const boundingBox = highlight.boundingBox;
       const isActive = index === activeIndex;
@@ -85,7 +88,7 @@ export class TextSearchHighlightService {
         hasBorders: false,
       }) as FabricSearchHighlight;
 
-        polygon.groupType = MiscFabricGroupType.textSearchHighlight;
+      polygon.groupType = MiscFabricGroupType.textSearchHighlight;
 
       return polygon;
     });
@@ -94,10 +97,7 @@ export class TextSearchHighlightService {
     ActiveCanvas.backgroundCanvas.requestRenderAll();
   }
 
-  private panToHighlight(
-    highlight: TextSearchHighlight,
-    previousHighlight: TextSearchHighlight | null,
-  ): void {
+  private panToHighlight(highlight: TextSearchHighlight, previousHighlight: TextSearchHighlight | null): void {
     const { x: centerX, y: centerY } = this.getHighlightCentroid(highlight);
 
     if (previousHighlight) {
@@ -117,7 +117,7 @@ export class TextSearchHighlightService {
     const zoom = canvas.getZoom();
     const panPoint = new fabric.Point(
       centerX * zoom - (canvas.width ?? 0) / 2,
-      centerY * zoom - (canvas.height ?? 0) / 2,
+      centerY * zoom - (canvas.height ?? 0) / 2
     );
 
     ActiveCanvas.absolutePan(panPoint);
