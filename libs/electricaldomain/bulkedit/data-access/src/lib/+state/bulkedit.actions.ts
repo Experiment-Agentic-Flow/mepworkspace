@@ -127,11 +127,11 @@ export const bulkChangeDeviceRowFailure = createAction(
 // Batch apply for protective devices actions
 export const batchApplyProtectiveDevices = createAction(
   '[BulkEdit] Batch Apply Protective Devices',
-  props<{ projectId: string; proposedStates: DisplayableDeviceCombination[]; filter: DeviceOwnershipFilter[] | null }>()
+  props<{ projectId: string; proposedStates: DisplayableDeviceCombination[] }>()
 );
 export const batchApplyProtectiveDevicesSuccess = createAction(
   '[BulkEdit] Batch Apply Protective Devices Success',
-  props<{ projectId: string; filter: DeviceOwnershipFilter[] | null; response: ApplyResponseForMultipleProtectiveDevices }>()
+  props<{ response: ApplyResponseForMultipleProtectiveDevices }>()
 );
 export const batchApplyProtectiveDevicesFailure = createAction(
   '[BulkEdit] Batch Apply Protective Devices Failure',

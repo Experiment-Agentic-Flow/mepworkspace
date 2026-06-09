@@ -252,7 +252,7 @@ describe('BulkEdit Reducer', () => {
         BulkEditActions.batchUpdateProtectiveDevices({
           projectId: 'proj-1',
           devices,
-          toBeAppliedState: createProtectiveDeviceCombination('owner-1', 'loc-1'),
+          toBeAppliedStates: [createProtectiveDeviceCombination('owner-1', 'loc-1')],
         })
       );
 
@@ -307,7 +307,7 @@ describe('BulkEdit Reducer', () => {
 
       const result = bulkEditReducer(
         state,
-        BulkEditActions.batchApplyProtectiveDevices({ projectId: 'proj-1', proposedStates: [], filter: null })
+        BulkEditActions.batchApplyProtectiveDevices({ projectId: 'proj-1', proposedStates: [] })
       );
 
       expect(result.batchApplyingProtectiveDevices).toBe(true);
@@ -325,7 +325,7 @@ describe('BulkEdit Reducer', () => {
 
       const result = bulkEditReducer(
         state,
-        BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId: 'proj-1', filter: null, response })
+        BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })
       );
 
       expect(result.batchApplyingProtectiveDevices).toBe(false);

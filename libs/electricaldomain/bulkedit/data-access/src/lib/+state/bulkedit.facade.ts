@@ -132,8 +132,8 @@ export class BulkEditFacade {
       this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedStates }));
   }
   
-  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[], filter?: DeviceOwnershipFilter[] | null): void {
-    this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter: filter ?? null }));
+  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
   }
   //#endregion
 

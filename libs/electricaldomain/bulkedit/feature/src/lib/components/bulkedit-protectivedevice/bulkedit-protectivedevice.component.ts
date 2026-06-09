@@ -114,7 +114,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
-  private pendingRefreshSelectionKeys: string[] | null = null;
  
   private readonly yesNoLookup = [
     { value: true, text: 'Yes' },
@@ -625,11 +624,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.pendingRefreshSelectionKeys) {
-      this.preserveGridSelection(event.component, this.pendingRefreshSelectionKeys);
-      this.pendingRefreshSelectionKeys = null;
-    }
-
     if (this.navigationService.isReturningWithCancel()) {
       this.preserveGridSelection(event.component, this.navigationService.bulkEditSelectedKeys);
       this.restoreFilterState(event.component);
@@ -712,8 +706,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.pendingRefreshSelectionKeys = [...this.selectedRowKeys()];
-    this.bulkEditFacade.batchApplyProtectiveDevices(projectId, proposedStates, this.bulkEditFilter ?? null);
+    this.bulkEditFacade.batchApplyProtectiveDevices(projectId, proposedStates);
   }
 
   private createLookupFilterExpression(displayResolver: (rowData: any) => string | null | undefined) {

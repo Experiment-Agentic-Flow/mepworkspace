@@ -8,6 +8,7 @@ import { firstValueFrom, Observable, of, Subscription } from 'rxjs';
 import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditService } from '../services/bulkedit-service';
+import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { ApplyResponseForMultipleProtectiveDevices, DisplayableDeviceCombination } from './bulkedit.models';
 import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 import { ApplyResponseForMultipleCables, DisplayableViewLoad } from './bulkedit.models';
@@ -16,6 +17,7 @@ describe('BulkEditEffects', () => {
   let actions: Observable<Action>;
   let effects: BulkEditEffects;
   let bulkEditServiceMock: jest.Mocked<Pick<BulkEditService, 'batchApplyProtectiveDevices' | 'getBulkLoads'>>;
+  let bulkEditExtraInfoProviderServiceMock: jest.Mocked<Pick<BulkEditExtraInfoProviderService, 'requestExtraInfo'>>;
   let webViewServiceMock: jest.Mocked<Pick<WebViewService, 'postMessage'>>;
   let subscription: Subscription;
 
@@ -38,6 +40,10 @@ describe('BulkEditEffects', () => {
       getBulkLoads: jest.fn(),
     };
 
+    bulkEditExtraInfoProviderServiceMock = {
+      requestExtraInfo: jest.fn(),
+    };
+
     webViewServiceMock = {
       postMessage: jest.fn(),
     };
@@ -49,6 +55,7 @@ describe('BulkEditEffects', () => {
         provideMockActions(() => actions),
         provideMockStore(),
         { provide: BulkEditService, useValue: bulkEditServiceMock },
+        { provide: BulkEditExtraInfoProviderService, useValue: bulkEditExtraInfoProviderServiceMock },
         { provide: WebViewService, useValue: webViewServiceMock },
       ],
     });
@@ -150,7 +157,6 @@ describe('BulkEditEffects', () => {
 
   describe('batchApplyProtectiveDevices$', () => {
     const projectId = 'proj-1';
-    const filter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
     const proposedStates: DisplayableDeviceCombination[] = [
       { ownerId: 'owner-1', locationId: 'loc-1', ocpd: null, rcd: null, afdd: null },
     ];
@@ -159,11 +165,11 @@ describe('BulkEditEffects', () => {
       // Arrange
       const response = createApplyResponse({ updatedProtectiveDeviceIds: ['id-1'] });
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(cold('-b|', { b: response }));
-      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter }) });
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }) });
 
       // Act & Assert
       const expected = hot('--b-', {
-        b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId, filter, response }),
+        b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }),
       });
       expect(effects.batchApplyProtectiveDevices$).toBeObservable(expected);
     });
@@ -172,7 +178,7 @@ describe('BulkEditEffects', () => {
       // Arrange
       const error = new Error('Network error');
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(cold('-#|', {}, error));
-      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter }) });
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }) });
 
       // Act & Assert
       const expected = hot('--b-', { b: BulkEditActions.batchApplyProtectiveDevicesFailure({ error }) });
@@ -183,13 +189,13 @@ describe('BulkEditEffects', () => {
       // Arrange
       const response = createApplyResponse();
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(cold('--b|', { b: response }));
-      const applyAction = BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter });
+      const applyAction = BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates });
       // Emit two actions before the first service call completes
       actions = hot('-aa-', { a: applyAction });
 
       // Act & Assert — only one success emitted (second action was ignored)
       const expected = hot('---b-', {
-        b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId, filter, response }),
+        b: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }),
       });
       expect(effects.batchApplyProtectiveDevices$).toBeObservable(expected);
     });
@@ -199,7 +205,7 @@ describe('BulkEditEffects', () => {
       // Arrange
       const response = createApplyResponse();
       bulkEditServiceMock.batchApplyProtectiveDevices.mockReturnValue(of(response));
-      actions = of(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter }));
+      actions = of(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
 
       // Act
       await firstValueFrom(effects.batchApplyProtectiveDevices$);
@@ -212,17 +218,23 @@ describe('BulkEditEffects', () => {
   
 
   describe('batchApplyProtectiveDevicesSuccess$', () => {
-    it('should dispatch emitProtectiveDeviceTriggeredEvents and reload protective devices from the apply response', () => {
-      const projectId = 'proj-1';
-      const filter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
+    it('should dispatch emitProtectiveDeviceTriggeredEvents from the apply response', () => {
       const response = createApplyResponse({ eventIds: ['evt-1', 'evt-2'] });
-      actions = hot('-a-', {
-        a: BulkEditActions.batchApplyProtectiveDevicesSuccess({ projectId, filter, response }),
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }) });
+
+      const expected = hot('-b-', {
+        b: BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: response.eventIds }),
       });
 
-      const expected = hot('-(bc)-', {
-        b: BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: response.eventIds }),
-        c: BulkEditActions.getBulkProtectiveDevices({ projectId, filter }),
+      expect(effects.batchApplyProtectiveDevicesSuccess$).toBeObservable(expected);
+    });
+
+    it('should dispatch emitProtectiveDeviceTriggeredEvents with empty array when eventIds is undefined', () => {
+      const response = createApplyResponse({ eventIds: undefined });
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }) });
+
+      const expected = hot('-b-', {
+        b: BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: [] }),
       });
 
       expect(effects.batchApplyProtectiveDevicesSuccess$).toBeObservable(expected);
@@ -261,6 +273,7 @@ describe('BulkEditEffects', () => {
       // Arrange
       const loads: DisplayableViewLoad[] = [{ id: 'load-1', name: 'Load 1' } as DisplayableViewLoad];
       const action = BulkEditActions.getBulkLoads({ projectId: 'proj-1' });
+      const waitAction = BulkEditActions.waitForExtraInfo({ discriminator: 'load' });
       const outcome = BulkEditActions.getBulkLoadsSuccess({ loads });
 
       actions = hot('a', { a: action });
@@ -268,13 +281,14 @@ describe('BulkEditEffects', () => {
       bulkEditServiceMock.getBulkLoads.mockReturnValue(response);
 
       // Assert
-      expect(effects.getBulkLoads$).toBeObservable(cold('-b', { b: outcome }));
+      expect(effects.getBulkLoads$).toBeObservable(cold('ab', { a: waitAction, b: outcome }));
     });
 
     it('should dispatch getBulkLoadsFailure when service throws', () => {
       // Arrange
       const error = new Error('network error');
       const action = BulkEditActions.getBulkLoads({ projectId: 'proj-1' });
+      const waitAction = BulkEditActions.waitForExtraInfo({ discriminator: 'load' });
       const outcome = BulkEditActions.getBulkLoadsFailure({ error });
 
       actions = hot('a', { a: action });
@@ -282,7 +296,7 @@ describe('BulkEditEffects', () => {
       bulkEditServiceMock.getBulkLoads.mockReturnValue(response);
 
       // Assert
-      expect(effects.getBulkLoads$).toBeObservable(cold('-b', { b: outcome }));
+      expect(effects.getBulkLoads$).toBeObservable(cold('ab', { a: waitAction, b: outcome }));
     });
   });
 });
