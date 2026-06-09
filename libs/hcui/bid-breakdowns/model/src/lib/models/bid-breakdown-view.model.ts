@@ -21,7 +21,6 @@ export interface BidBreakdownView {
   markupCost: number;
   materialPerQty: number;
   totalLaborPerQty: number;
-  totalMaterialAndLaborPerQty: number;
   equipmentPerQty: number;
   genExpPerQty: number;
   subcontractorsPerQty: number;

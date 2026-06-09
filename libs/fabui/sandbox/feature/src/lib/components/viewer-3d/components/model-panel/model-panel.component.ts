@@ -17,18 +17,12 @@ import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/pr
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { Store } from '@ngrx/store';
-import {
-  ModusWcBadge,
-  ModusWcButton,
-  ModusWcProgress,
-  ModusWcTextInput,
-} from '@trimble-oss/moduswebcomponents-angular';
 import { FSObject } from 'trimble-connect-sdk';
 
 @Component({
   selector: 'fabui-model-panel',
   standalone: true,
-  imports: [FormsModule, ModusWcButton, ModusWcProgress, ModusWcTextInput, ModusWcBadge],
+  imports: [FormsModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './model-panel.component.html',
   styleUrls: ['./model-panel.component.scss'],

@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { exportEstimateOutput, getEstimateFieldsToExport } from "./estimate-data-importer-exporter.test-utils";
 import { collectDeepDifferences } from "./object-difference-collector.test-utils";
 import { EstimateComponent } from "../estimate.component";
@@ -69,7 +71,7 @@ export function validateEstimateCalculations(
 
 /**
  * Serialises the post-load view-model state of an estimate to a JSON file in the test-reports directory, for inspection and regression tracking.
- * Intended for use inside Karma/Jasmine tests to capture the computed state of `EstimateComponent.estimate`
+ * Intended for use inside Jest tests to capture the computed state of `EstimateComponent.estimate`
  **/
 export function exportEstimateOutputToTestReportsFile(
   description: string,
@@ -77,18 +79,12 @@ export function exportEstimateOutputToTestReportsFile(
 ): void {
   const json = exportEstimateOutput(estimateComponent);
 
-  // Log to console as a fallback (visible in Karma terminal output / debug page).
-  // console.log(`\n===== ${description}-output.json =====\n${json}\n===== END ${description}-output.json =====\n`);
-
-  // POST to the Karma file-writer middleware so the JSON is written to
-  // testreports/estimate-output/<description>.json on the local filesystem.
-  // Only works when Karma is running on localhost (no-op in CI environments
-  // where the middleware is not reachable or returns an error).
-  fetch('/write-fixture', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filename: description, content: json }),
-  }).catch((err) => {
+  try {
+    const safe = description.replace(/[^a-zA-Z0-9\-_.]/g, '_');
+    const outputDir = path.join(process.cwd(), 'testreports', 'estimate-output');
+    fs.mkdirSync(outputDir, { recursive: true });
+    fs.writeFileSync(path.join(outputDir, safe + '.json'), json, 'utf8');
+  } catch (err) {
     console.warn(`exportEstimateOutput: could not write ${description} to disk - ${err}`);
-  });
+  }
 }

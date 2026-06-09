@@ -342,7 +342,7 @@ export class AssemblyTakeoffEffects {
         AssemblyAction.assemblyLoaded,
         AssemblyAction.stageCountChanged,
         AssemblyAction.stageLengthChanged,
-        AssemblyAction.stageRunsToFillChanged,
+        AssemblyAction.numberOfRunsChanged,
         AssemblyAction.specializedStageItemDetailsLoaded,
         AssemblyItemAction.addedStageItemDetailsLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,

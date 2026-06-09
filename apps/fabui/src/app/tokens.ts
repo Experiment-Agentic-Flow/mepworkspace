@@ -30,7 +30,7 @@ export const API_SERVICE_BASE_URI = new InjectionToken<string>('API_SERVICE_BASE
               case 'dev':
                 const useLocalCorsaAPIPort = ''; // Set to port no. (e.g. '63177') to use local Corsa API for development/testing
                 return useLocalCorsaAPIPort
-                  ? `https://localhost:${useLocalCorsaAPIPort}/corsaservice/`
+                  ? `https://localhost:${useLocalCorsaAPIPort}`
                   : 'https://dev-corsaapi.mepdevelopment.net'; //https://dev-services.mepdevelopment.net
 
               case 'stg':

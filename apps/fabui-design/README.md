@@ -142,7 +142,7 @@ FAB UI is fully responsive and supports three device categories:
 - **Styling:** SCSS with Trimble themes
 - **Grid Library:** DevExtreme Data Grid
 - **Internationalization:** Transloco
-- **Testing:** Jest (unit), Karma (legacy support)
+- **Testing:** Jest (unit)
 - **Build Tool:** Nx with Webpack
 
 #### About Modusy Components
