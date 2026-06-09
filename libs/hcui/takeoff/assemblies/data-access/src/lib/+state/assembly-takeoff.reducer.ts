@@ -142,7 +142,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCategory: action.category,
     numberOfRuns:
       action.category === AssemblyCategory.SpecializedBase
-        ? getLatestHeaderRunsToFill(state, AssemblyCategory.SpecializedBase) ?? state.numberOfRuns
+        ? getLatestHeaderNumberOfRuns(state, AssemblyCategory.SpecializedBase) ?? state.numberOfRuns
         : state.numberOfRuns,
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
@@ -796,7 +796,7 @@ const findSelectedStageHeader = (state: AssemblyTakeoffState): StageHeader | und
   return undefined;
 };
 
-const getLatestHeaderRunsToFill = (state: AssemblyTakeoffState, category: AssemblyCategory): number | undefined => {
+const getLatestHeaderNumberOfRuns = (state: AssemblyTakeoffState, category: AssemblyCategory): number | undefined => {
   const headers = state.stageHeaders[category] ?? [];
   if (headers.length === 0) return undefined;
   return headers[headers.length - 1]?.numberOfRuns;
