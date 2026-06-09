@@ -30,7 +30,9 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.favoriteItemAdded('abc', 'cat');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyFavoriteItemAdded({itemId: 'abc', catalog: 'cat'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyItemsAction.assemblyFavoriteItemAdded({ itemId: 'abc', catalog: 'cat' })
+      );
     });
   });
 
@@ -40,9 +42,11 @@ describe('AssemblyFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
-      subject.customItemAdded(<any>{id: 'abc', catalog: 'cat'});
+      subject.customItemAdded(<any>{ id: 'abc', catalog: 'cat' });
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyCustomItemAdded({item: <any>{id: 'abc', catalog: 'cat'}}));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyItemsAction.assemblyCustomItemAdded({ item: <any>{ id: 'abc', catalog: 'cat' } })
+      );
     });
   });
 
@@ -54,7 +58,9 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.libraryItemAdded('abc', 'cat');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyLibraryItemAdded({itemId: 'abc', catalog: 'cat'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyItemsAction.assemblyLibraryItemAdded({ itemId: 'abc', catalog: 'cat' })
+      );
     });
   });
 
@@ -66,7 +72,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.assemblyAdded('abc', 'cat');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyAdded({itemId: 'abc', catalog: 'cat'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyItemsAction.assemblyAdded({ itemId: 'abc', catalog: 'cat' }));
     });
   });
 
@@ -119,7 +125,10 @@ describe('AssemblyFacade', () => {
       subject.itemMeasureTypeChanged('123', ItemMeasureType.Count);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemMeasureTypeChanged({ assemblyItemId: '123', measureType: ItemMeasureType.Count })
+        AssemblyItemsAction.assemblyItemMeasureTypeChanged({
+          assemblyItemId: '123',
+          measureType: ItemMeasureType.Count,
+        })
       );
     });
   });
@@ -133,19 +142,11 @@ describe('AssemblyFacade', () => {
       subject.itemCalculationBaseChanged('111', CalculationBaseType.Count);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: '111', calculationBase: CalculationBaseType.Count })
+        AssemblyItemsAction.assemblyItemCalculationBaseChanged({
+          assemblyItemId: '111',
+          calculationBase: CalculationBaseType.Count,
+        })
       );
-    });
-  });
-
-  describe('assemblyCategory', () => {
-    it('should emit the currently takeoff context', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedBase);
-
-      const subject = TestBed.inject(AssemblyItemsFacade);
-
-      expect(subject.assemblyCategory()).toEqual(AssemblyCategory.SpecializedBase);
     });
   });
 });

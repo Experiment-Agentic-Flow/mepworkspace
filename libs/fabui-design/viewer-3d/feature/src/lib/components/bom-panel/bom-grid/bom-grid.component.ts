@@ -1500,6 +1500,22 @@ export class BomGridComponent implements OnInit, OnDestroy {
     return icons[category] || 'category';
   }
 
+  // Group totals formatting
+  formatGroupQuantity = (e: { value?: number }): string => {
+    const value = e.value ?? 0;
+    return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  };
+
+  formatGroupWeight = (e: { value?: number }): string => {
+    const value = e.value ?? 0;
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
+  };
+
+  formatGroupCount = (e: { value?: number }): string => {
+    const value = e.value ?? 0;
+    return `(${value.toLocaleString('en-US')})`;
+  };
+
   // Format helpers
   formatWeight(value: number | undefined): string {
     if (value === undefined || value === null) return '-';
