@@ -180,11 +180,7 @@ export class BulkEditEffects {
       ofType(BulkEditActions.batchApplyProtectiveDevices),
       exhaustMap((action) =>
         this.bulkEditService.batchApplyProtectiveDevices(action.projectId, action.proposedStates).pipe(
-          map((response) => BulkEditActions.batchApplyProtectiveDevicesSuccess({
-            projectId: action.projectId,
-            filter: action.filter,
-            response,
-          })),
+          map((response) => BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })),
           catchError((error) => of(BulkEditActions.batchApplyProtectiveDevicesFailure({ error })))
         )
       )
@@ -194,11 +190,8 @@ export class BulkEditEffects {
   batchApplyProtectiveDevicesSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
-      mergeMap((action) =>
-        [
-          BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }),
-          BulkEditActions.getBulkProtectiveDevices({ projectId: action.projectId, filter: action.filter }),
-        ]
+      switchMap((action) =>
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
       )
     )
   );

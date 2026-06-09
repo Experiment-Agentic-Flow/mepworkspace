@@ -1440,34 +1440,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component['applyDevicesChanges']();
 
-      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device1], null);
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device1]);
     });
   }); 
-
-  describe('apply success refresh', () => {
-    it('should preserve selection before dispatching apply', () => {
-      const device = { ownerId: 'owner-1', locationId: 'loc-1', displayableOwnerName: 'Owner 1' };
-      component.selectedRowKeys.set(['owner-1|loc-1']);
-      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
-      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([device]);
-      component['bulkEditFacade'].modifiedProtectiveDeviceKeysSignal =
-        bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal as BulkEditFacade['modifiedProtectiveDeviceKeysSignal'];
-      component['bulkEditFacade'].bulkProtectiveDevicesSignal =
-        bulkEditFacadeMock.bulkProtectiveDevicesSignal as BulkEditFacade['bulkProtectiveDevicesSignal'];
-      component.bulkProtectiveDevicesSignal =
-        bulkEditFacadeMock.bulkProtectiveDevicesSignal as BulkEditProtectiveDeviceComponent['bulkProtectiveDevicesSignal'];
-      component.bulkEditFilter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
-
-      component['applyDevicesChanges']();
-
-      expect(component['pendingRefreshSelectionKeys']).toEqual(['owner-1|loc-1']);
-      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(
-        mockProjectId,
-        [device],
-        [{ ownerId: 'owner-1', locationId: 'loc-1' }]
-      );
-    });
-  });
 
     it('should update earth fault selectivity for each selected row using that row\'s own device state', () => {
       const firstRcd = createMockProtectiveDevice({ id: 'rcd-1', isExemptFromEarthFaultSelectivityChecks: false });

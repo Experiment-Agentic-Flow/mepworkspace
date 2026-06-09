@@ -9,6 +9,7 @@ import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditDataAccessConfig } from '../config/bulkedit.config';
 import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditFacade } from './bulkedit.facade';
+import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { BulkEditEntity, DisplayableDeviceCombination } from './bulkedit.models';
 import { BulkEditState, bulkEditReducer } from './bulkedit.reducer';
 import { firstValueFrom } from 'rxjs';
@@ -21,6 +22,7 @@ describe('BulkEditFacade', () => {
   let facade: BulkEditFacade;
   let store: Store<TestSchema>;
   let translocoServiceMock: Pick<TranslocoService, 'getActiveLang' | 'getDefaultLang'>;
+  let bulkEditExtraInfoProviderServiceMock: Pick<BulkEditExtraInfoProviderService, 'requestExtraInfo'>;
   const createBulkEditEntity = (id: string, name = ''): BulkEditEntity => ({
     id,
     name: name || `name-${id}`,
@@ -39,6 +41,10 @@ describe('BulkEditFacade', () => {
         getDefaultLang: jest.fn().mockReturnValue('en'),
       };
 
+      bulkEditExtraInfoProviderServiceMock = {
+        requestExtraInfo: jest.fn(),
+      };
+
       @NgModule({
         imports: [
           StoreModule.forFeature('bulkEdit', bulkEditReducer),
@@ -55,6 +61,7 @@ describe('BulkEditFacade', () => {
               protectiveDeviceLogic_URI: 'http://test-pd',
             } satisfies BulkEditDataAccessConfig,
           },
+          { provide: BulkEditExtraInfoProviderService, useValue: bulkEditExtraInfoProviderServiceMock },
           { provide: TranslocoService, useValue: translocoServiceMock },
         ],
       })
@@ -117,14 +124,13 @@ describe('BulkEditFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const projectId = 'proj-1';
       const proposedStates = [createProtectiveDeviceCombination('owner-1', 'loc-1')];
-      const filter = [{ ownerId: 'owner-1', locationId: 'loc-1' }];
 
       // Act
-      facade.batchApplyProtectiveDevices(projectId, proposedStates, filter);
+      facade.batchApplyProtectiveDevices(projectId, proposedStates);
 
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(
-        BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates, filter })
+        BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates })
       );
     });
   });
