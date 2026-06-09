@@ -60,7 +60,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   assemblyKey$ = this.assemblyFacade.assemblyKey$;
 
-  private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
   private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(

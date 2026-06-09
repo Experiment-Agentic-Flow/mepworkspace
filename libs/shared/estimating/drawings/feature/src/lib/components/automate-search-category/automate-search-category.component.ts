@@ -29,6 +29,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
+import { createDialogOptions, MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 // TODO: move to autocount-feature
 @Component({
@@ -101,7 +102,8 @@ export class AutomateSearchCategoryComponent {
     private viewContainerRef: ViewContainerRef,
     private schedulesApi: SchedulesApi,
     private toastService: MepToastService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private dialogService: MepDialogService,
   ) {
     this.setCheckedCategories();
     this.loadSchedules();
@@ -154,7 +156,8 @@ export class AutomateSearchCategoryComponent {
         `${featureScopeName}.schedules.processSchedulesButtonText`
       );
       this.aiScheduleReaderComponentRef.instance.showScheduleCategories = true;
-      this.aiScheduleReaderComponentRef.instance.listCategories = ['Estimating:Schedules'];
+      this.aiScheduleReaderComponentRef.instance.listCategories = 
+        this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations() ? ['Estimating:Schedules', 'Estimating:Designations'] : ['Estimating:Schedules'];
       this.isLoaded.set(true);
     } catch (e) {
       console.error('Failed to load AiScheduleReaderComponent', e);
@@ -216,8 +219,37 @@ export class AutomateSearchCategoryComponent {
   }
 
   onProcessSchedulesClicked(schedules: AISchedule[]) {
-    this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = true;
-    const listCategories = 'Estimating:Schedules';
+    
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()) {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageTitle`),
+        message: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessage`),
+        primaryButtonText: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageCreateButtonText`),
+        outlineButtonText: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageDontCreateButtonText`),
+        dialogWidth: '448px',
+      });
+
+      const result = this.dialogService.customDialogWithMultipleResults(dialogOptions);
+      result.afterClosed$.subscribe((result) => {
+        if (result === MEPDialogResult.Primary) {
+          const listCategories = 'Estimating:Designations';
+          this.createSchedulesAndContentList(schedules, listCategories);
+        }
+
+        if (result === MEPDialogResult.Outline) {
+          const listCategories = 'Estimating:Schedules'; 
+          this.createSchedulesAndContentList(schedules, listCategories);
+        }
+      });
+    }
+    else{
+      const listCategories = 'Estimating:Schedules'; 
+      this.createSchedulesAndContentList(schedules, listCategories);
+    }
+  }
+
+  private createSchedulesAndContentList(schedules: AISchedule[], listCategory: string) {
+     this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = true;
     const estimateId = this.estimatesApi.selectedEstimateId();
 
     const batchSchedules = schedules.map((schedule) => ({
@@ -234,7 +266,7 @@ export class AutomateSearchCategoryComponent {
       drawingId: schedule.drawingId,
     }));
 
-    this.schedulesApi.createAiDesignationsAndContentList(estimateId, listCategories, batchSchedules);
+    this.schedulesApi.createAiDesignationsAndContentList(estimateId, listCategory, batchSchedules);
   }
 
   scheduleProcessing() {

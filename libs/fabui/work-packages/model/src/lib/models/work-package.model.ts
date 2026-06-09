@@ -11,17 +11,36 @@ export interface IWorkshopAssociation {
   name: string;
 }
 
+export interface IWorkPackageAssemblyInfo {
+  id: string | null;
+  name: string | null;
+}
+
+export interface IWorkPackagePartInfo {
+  id: string | null;
+  name: string | null;
+}
+
+export interface IAuditInfo {
+  timestamp: string | null;
+  trimbleId: string | null;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  fullName: string | null;
+}
+
 // ─── Status ──────────────────────────────────────────────────────────────────
 
 /** 'Hold' is intentionally excluded — reserved for a future story with a separate isOnHold flag. */
 export type WorkPackageStatus = 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete';
 
 export const STATUS_CONFIG: Record<WorkPackageStatus, { label: string; color: string }> = {
-  Draft: { label: 'Draft', color: 'secondary' },
-  Ready: { label: 'Ready', color: 'primary' },
-  'In Progress': { label: 'In Progress', color: 'tertiary' },
-  'At Risk': { label: 'At Risk', color: 'warning' },
-  Complete: { label: 'Complete', color: 'success' },
+  Draft: { label: 'Draft', color: 'var(--fab-color-text-secondary, #6a6e79)' },
+  Ready: { label: 'Ready', color: 'color-mix(in srgb, var(--fab-color-status-info, #0063a3) 75%, white)' },
+  'In Progress': { label: 'In Progress', color: 'var(--fab-color-interactive-primary, #0063a3)' },
+  'At Risk': { label: 'At Risk', color: 'var(--fab-color-status-warning, #fbad26)' },
+  Complete: { label: 'Complete', color: 'var(--fab-color-status-success, #1e8a44)' },
 };
 
 // ─── Core Model ──────────────────────────────────────────────────────────────
@@ -32,6 +51,8 @@ export interface IWorkPackage {
   prefix: string;
   /** Integer; immutable after creation. */
   number: number;
+  /** Incremented by the API on every update. */
+  version: number;
   /** Computed by API as {prefix}-{number}; immutable after creation. */
   name: string;
   /** Nested association — replaces flat projectId/projectName/projectColor. Immutable after creation. */
@@ -47,10 +68,14 @@ export interface IWorkPackage {
   /** ISO 8601. */
   fabricationStartDate: string | null;
   tags: string[];
-  /** ISO 8601. */
-  createdAt: string;
-  /** ISO 8601. */
-  updatedAt: string;
+  /** Assembly groups assigned to this work package. */
+  assemblies: IWorkPackageAssemblyInfo[] | null;
+  /** Loose (ungrouped) parts assigned to this work package. */
+  looseParts: IWorkPackagePartInfo[] | null;
+  /** Who created this record and when. */
+  createInfo: IAuditInfo | null;
+  /** Who last updated this record and when. */
+  updateInfo: IAuditInfo | null;
 }
 
 // ─── Request Models ───────────────────────────────────────────────────────────
@@ -91,39 +116,7 @@ export interface IUpdateWorkPackageRequest {
 
 // ─── Search / Pagination ─────────────────────────────────────────────────────
 
-export interface PaginationOptions {
-  pageNumber: number;
-  pageSize: number;
-}
-
 export interface WorkPackageCreationDefaults {
   lastPrefix: string;
   nextNumber: number;
-}
-
-export interface ISearchWorkPackagesRequest {
-  keyword?: string | null;
-  /** Maps to project.id server-side. */
-  projectId?: string | null;
-  statuses?: string[] | null;
-  workshopIds?: string[] | null;
-  tags?: string[] | null;
-  dueDateFrom?: string | null;
-  dueDateTo?: string | null;
-  vdcDueDateFrom?: string | null;
-  vdcDueDateTo?: string | null;
-  fabricationStartFrom?: string | null;
-  fabricationStartTo?: string | null;
-  /** Main list only; resolved server-side via API-6a. */
-  projectType?: string | null;
-  /** Main list only. */
-  generalContractor?: string | null;
-  /** Main list only. */
-  projectManager?: string | null;
-  /** Main list only. */
-  shopForeman?: string | null;
-  /** Main list only. */
-  siteSuperintendent?: string | null;
-  pagination: PaginationOptions;
-  sort?: { field: string; direction: 'asc' | 'desc' } | null;
 }
