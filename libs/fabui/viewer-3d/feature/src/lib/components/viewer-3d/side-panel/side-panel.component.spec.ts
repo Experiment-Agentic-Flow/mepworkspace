@@ -364,17 +364,28 @@ describe('SidePanelComponent', () => {
     expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
   }));
 
-  it('should handle PANEL_CLOSED and PANEL_ATTACHED messages', () => {
+  it('should re-open the inline panel and reset detached state when PANEL_CLOSED is received', () => {
     const channel = BroadcastChannelMock.instances[0];
     const isOpenSpy = jest.spyOn(component.isOpen, 'emit');
     component.detachedWindowOpen.set(true);
     component.panelCollapsed.set(true);
 
     channel.emitMessage({ type: 'PANEL_CLOSED', timestamp: Date.now() });
+
     expect(component.detachedWindowOpen()).toBe(false);
     expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
+    expect(component.panelCollapsed()).toBe(false);
+    expect(isOpenSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should re-open the inline panel and reset detached state when PANEL_ATTACHED is received', () => {
+    const channel = BroadcastChannelMock.instances[0];
+    const isOpenSpy = jest.spyOn(component.isOpen, 'emit');
+    component.detachedWindowOpen.set(true);
+    component.panelCollapsed.set(true);
 
     channel.emitMessage({ type: 'PANEL_ATTACHED', timestamp: Date.now() });
+
     expect(component.panelCollapsed()).toBe(false);
     expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
     expect(isOpenSpy).toHaveBeenCalledWith(true);
@@ -434,7 +445,8 @@ describe('SidePanelComponent', () => {
     expect(detachedSpy).not.toHaveBeenCalled();
   });
 
-  it('should clear detached state when popup closes before broadcast initialization', fakeAsync(() => {
+  it('should re-open inline panel when popup closes before broadcast initialization', fakeAsync(() => {
+    const isOpenSpy = jest.spyOn(component.isOpen, 'emit');
     const closeSpy = jest.spyOn(component, 'close').mockImplementation(() => undefined);
     const detachedWindowMock = { closed: false, close: jest.fn(), postMessage: jest.fn() } as unknown as Window;
     jest.spyOn(window, 'open').mockReturnValue(detachedWindowMock);
@@ -453,6 +465,8 @@ describe('SidePanelComponent', () => {
 
     expect(component.detachedWindowOpen()).toBe(false);
     expect(localStorage.getItem('bom-panel-is-detached')).toBe('false');
+    expect(component.panelCollapsed()).toBe(false);
+    expect(isOpenSpy).toHaveBeenCalledWith(true);
     expect(closeSpy).toHaveBeenCalled();
   }));
 

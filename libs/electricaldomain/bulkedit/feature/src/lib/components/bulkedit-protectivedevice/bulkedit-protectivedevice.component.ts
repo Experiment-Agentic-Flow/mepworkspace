@@ -6,7 +6,6 @@ import {
   BulkEditApplyService,
   BulkEditColumnOptions,
   BulkEditDeviceQpProviderService,
-  BulkEditExtraInfoProviderService,
   BulkEditFacade,
   BulkEditFilterProviderService,
   BulkEditGridOptions,
@@ -18,7 +17,7 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
-  DefaultRegulation, 
+  DefaultRegulation,
   DeviceCombinationOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
@@ -56,7 +55,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'earthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
-  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   private regulation: Regulation = DefaultRegulation;
 
@@ -149,6 +147,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'compositeKey',
+    columnFixing: {
+      enabled: true,
+    },
     columns: [
       {
         dataField: 'displayableOwnerName',
@@ -159,16 +160,21 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'protectedComponentName',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.protectedComponentName', this.defaultColumnCaptions.protectedComponentName),
         allowEditing: false,
         allowFiltering: true,
+        visible: false,
         width: 200,
         minWidth: 150,
         sortOrder: 'asc',
         sortIndex: 1,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'earthFaultSelectivity',
@@ -266,9 +272,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never',
     },
-    width: '100%',
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),

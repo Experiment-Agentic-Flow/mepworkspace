@@ -100,6 +100,7 @@ describe('AssemblyMapperService', () => {
       },
       quantity: 9,
       laborValues: {},
+      netPrice: 2,
     };
   }
 
@@ -179,6 +180,7 @@ describe('AssemblyMapperService', () => {
 
   it('should map a line item to an assembly item from custom item', () => {
     const componentLine = createComponentLineItem();
+    const getCalculationBaseTypeSpy = jest.spyOn(subject, 'getCalculationBaseType');
 
     const result = subject.mapCustomLineItemToAssemblyItem(componentLine);
 
@@ -186,7 +188,6 @@ describe('AssemblyMapperService', () => {
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
       calculationBase: CalculationBaseType.Length,
-      componentProperties: undefined,
       frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
@@ -201,6 +202,64 @@ describe('AssemblyMapperService', () => {
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
       laborValues: {},
+      netPrice: componentLine.netPrice,
+    });
+    expect(getCalculationBaseTypeSpy).toHaveBeenCalledWith(componentLine);
+  });
+
+  it('should map a legacy line item to an assembly item when assemblyProperties are missing', () => {
+    const lineItem = {
+      ...createComponentLineItem(),
+      id: undefined,
+      measureType: ItemMeasureType.Count,
+      assemblyProperties: undefined,
+    } as unknown as EstimateLineItem;
+
+    const result = subject.mapEstimateLineItemToAssemblyItem(lineItem, 10, 100);
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        calculationBase: undefined,
+        frequency: undefined,
+        quantity: undefined,
+        totalQuantity: lineItem.quantity,
+        measureType: ItemMeasureType.Count,
+      })
+    );
+    expect(result.assemblyItemId).toBeTruthy();
+  });
+
+  it('should map a line item to an assembly item from Custom Item', () => {
+    const componentLine = createComponentLineItem();
+
+    // make this look like custom item
+    componentLine.id = <any>[componentLine.id];
+    componentLine.componentProperties = undefined;
+
+    // Act
+    const result = subject.mapCustomLineItemToAssemblyItem(componentLine);
+
+    // Assert
+    expect(result).toEqual({
+      assemblyItemId: result.assemblyItemId,
+      catalog: componentLine.catalog,
+      calculationBase: CalculationBaseType.Length,
+      componentProperties: undefined, // custom items do not have extended component properties such as color, finish, material, etc.
+      frequency: 12,
+      itemDescription: componentLine.itemDescription,
+      itemId: componentLine.itemId,
+      itemType: componentLine.itemType,
+      laborHours: componentLine.labor,
+      laborQuantity: componentLine.laborQuantity,
+      manufacturer: componentLine.manufacturer,
+      measureType: componentLine.measureType,
+      priceQuantity: componentLine.priceQuantity,
+      quantity: 4,
+      size: componentLine.sizeString,
+      totalQuantity: 9,
+      unitPrice: componentLine.unitPrice,
+      laborValues: {},
+      netPrice: componentLine.netPrice,
     });
   });
 
@@ -682,11 +741,8 @@ describe('AssemblyMapperService', () => {
           id: 'component-id',
           catalog: 'catalog',
           catalogNumber: 'catalog-number',
-          assemblyProperties: {
-            itemFrequency: 3,
-            itemQuantity: 4,
-            calculationBase: CalculationBaseType.Length,
-          },
+          itemFrequency: 3,
+          calculationBase: CalculationBaseType.Length,
           componentProperties: {
             material: 'material',
           },
