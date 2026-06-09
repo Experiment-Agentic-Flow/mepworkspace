@@ -1,4 +1,5 @@
-import { MeasurementSystem, formatLength, getMeasurementSystem } from './length-format';
+import { formatLength } from './length-format';
+import { MeasurementSystem, getMeasurementSystem } from './measurement-system';
 
 describe('getMeasurementSystem', () => {
   it('should return Imperial when locale is en-US', () => {
