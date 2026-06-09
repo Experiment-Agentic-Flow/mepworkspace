@@ -110,7 +110,6 @@ export class AssemblyTakeoffEffects {
               description: item.description,
               category: item.itemProps.itemCategory as SpecializedCategory,
               itemId: item.sourceIdentifier,
-              calculationBase: Object.values(CalculationBaseType)[item.itemProps.calculationBase as number]
             }));
 
             const itemsFromAssemblies = assemblies.items
@@ -147,15 +146,6 @@ export class AssemblyTakeoffEffects {
                 ? contentItem.children!.map((child) => this.assemblyMapperService.mapContentItemToAssemblyItem(child))
                 : [this.assemblyMapperService.mapContentItemToAssemblyItem(contentItem)];
 
-            if (isItem) {
-              items = items.map((item) => ({
-                ...item,
-                quantity: 1,
-                frequency: 1,
-                calculationBase: action.item.calculationBase as CalculationBaseType,
-              }));
-            }
-
             return AssemblyAction.specializedStageItemDetailsLoaded({ items });
           }),
           catchError(() => of(AssemblyAction.specializedStageItemDetailsLoadFailure()))
@@ -167,15 +157,20 @@ export class AssemblyTakeoffEffects {
   loadAssemblyItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyItemAction.assemblyLibraryItemAdded, AssemblyItemAction.assemblyFavoriteItemAdded),
-      withLatestFrom(this.assemblyContentProviderFactory.libraryContentProviders$),
-      switchMap(([action, providers]) =>
+      withLatestFrom(
+        this.assemblyContentProviderFactory.libraryContentProviders$,
+        this.store.select(AssemblyTakeoffQuery.getAssemblyCategory)
+      ),
+      switchMap(([action, providers, assemblyCategory]) =>
         this.findProvider(providers, action.catalog).pipe(
           switchMap((provider) => provider.getContentDetails(action.itemId)),
-          map((itemContent) =>
-            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-              item: [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)],
-            })
-          ),
+          map((itemContent) => {
+            const items = [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)];
+            if (this.isSpecializedAssemblyCategory(assemblyCategory)) {
+              return AssemblyItemAction.addedStageItemDetailsLoaded({ items });
+            }
+            return AssemblyItemAction.addedAssemblyItemDetailsLoaded({ item: items });
+          }),
           catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
         )
       )
@@ -185,19 +180,24 @@ export class AssemblyTakeoffEffects {
   loadAddedAssemblyComponents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyItemAction.assemblyAdded),
-      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-      switchMap(([action, providers]) =>
+      withLatestFrom(
+        this.assemblyContentProviderFactory.assembliesContentProviders$,
+        this.store.select(AssemblyTakeoffQuery.getAssemblyCategory)
+      ),
+      switchMap(([action, providers, assemblyCategory]) =>
         this.findProvider(providers, action.catalog).pipe(
           switchMap((provider) => provider.getContentDetails(action.itemId)),
-          map((itemContent) =>
-            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-              // If an assembly item is added during specialized takeoff, only its children should be added as components.
-              // All assemblies will have at least one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
-              item: itemContent.children!.map((child) =>
-                this.assemblyMapperService.mapContentItemToAssemblyItem(child)
-              ),
-            })
-          ),
+          map((itemContent) => {
+            // If an assembly item is added during specialized takeoff, only its children should be added as components.
+            // All assemblies will have at least one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
+            const items = itemContent.children!.map((child) =>
+              this.assemblyMapperService.mapContentItemToAssemblyItem(child)
+            );
+            if (this.isSpecializedAssemblyCategory(assemblyCategory)) {
+              return AssemblyItemAction.addedStageItemDetailsLoaded({ items });
+            }
+            return AssemblyItemAction.addedAssemblyItemDetailsLoaded({ item: items });
+          }),
           catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
         )
       )
@@ -342,8 +342,9 @@ export class AssemblyTakeoffEffects {
         AssemblyAction.assemblyLoaded,
         AssemblyAction.stageCountChanged,
         AssemblyAction.stageLengthChanged,
-        AssemblyAction.stageRunsToFillChanged,
+        AssemblyAction.numberOfRunsChanged,
         AssemblyAction.specializedStageItemDetailsLoaded,
+        AssemblyItemAction.addedStageItemDetailsLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,
         AssemblyItemAction.assemblyItemHowOftenChanged,
         AssemblyItemAction.assemblyItemMeasureTypeChanged,
@@ -358,7 +359,7 @@ export class AssemblyTakeoffEffects {
       filter(([action, state]) => {
         //Skip assembly count/length changes when in stage context (prevents stale core measure values overwriting stage inputs)
         if (
-          state.selectedStageItem &&
+          this.isSpecializedAssemblyCategory(state.assemblyCategory) &&
           (action.type === AssemblyAction.assemblyCountChanged.type ||
             action.type === AssemblyAction.assemblyLengthChanged.type)
         ) {
@@ -370,7 +371,7 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
       filter(([_, state]) => state.assemblyItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
       switchMap(([_, state]) => {
-        const isStageContext = !!state.selectedStageItem;
+        const isStageContext = !!state.selectedStageItem || !!state.selectedStageHeaderKey;
         return this.assemblyTakeoffService
           .calculateLengthCountAssemblyPriceLabor(
             state.assemblyLength ?? 0,
@@ -425,6 +426,13 @@ export class AssemblyTakeoffEffects {
   private findProvider(providers: ContentProvider[], catalog: string): Observable<ContentProvider> {
     const provider = providers.find((p) => p.providerKey === catalog);
     return provider ? of(provider) : throwError(() => new Error(`No provider found for catalog: ${catalog}`));
+  }
+
+  private isSpecializedAssemblyCategory(assemblyCategory: AssemblyCategory): boolean {
+    return (
+      assemblyCategory === AssemblyCategory.SpecializedAccessories ||
+      assemblyCategory === AssemblyCategory.SpecializedWiring
+    );
   }
 
   private buildUpdateTakeoffRequest(

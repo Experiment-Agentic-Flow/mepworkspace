@@ -1,0 +1,162 @@
+import CustomStore from 'devextreme/data/custom_store';
+import { firstValueFrom, Observable } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+
+/**
+ * Wraps DevExtreme's filter hook to support lookup-like columns.
+ * Preserves default filter behavior for non-filterRow targets while enabling 
+ * text search against the resolved display value for filter-row operations.
+ * 
+ * @param displayResolver A function that extracts the display text from row data
+ * @return A filter expression function compatible with DevExtreme's calculateFilterExpression hook
+ */
+export function createLookupFilterExpression(displayResolver: (rowData: any) => string | null | undefined) {
+  return function (this: any, filterValue: unknown, selectedFilterOperation: string | null, target: string) {
+    if (target !== 'filterRow') {
+      return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+    }
+
+    return calculateLookupTextFilterExpression(filterValue, target, displayResolver);
+  };
+}
+
+/**
+ * Builds a case-insensitive text filter function for lookup-like columns.
+ * Enables filter-row search to work on display text instead of raw IDs or composite keys.
+ * Returns undefined for non-filterRow targets or empty filter values to maintain default behavior.
+ * 
+ * @param filterValue The user-entered filter text
+ * @param target The filter target (e.g., "filterRow", "headerFilter")
+ * @param displayResolver A function that extracts the display text from row data
+ * @return A predicate function that checks if row display text matches the filter, or undefined if filtering should be skipped
+ * @private
+ */
+function calculateLookupTextFilterExpression(
+  filterValue: unknown,
+  target: string,
+  displayResolver: (rowData: any) => string | null | undefined
+): ((rowData: any) => boolean) | undefined {
+  if (target !== 'filterRow') {
+    return undefined;
+  }
+
+  const normalized = (filterValue ?? '').toString().trim().toLowerCase();
+  if (!normalized) {
+    return undefined;
+  }
+
+  return (rowData: any) => {
+    const resolved = displayResolver(rowData);
+    const text = (resolved ?? '').toString().toLowerCase();
+    return text.includes(normalized);
+  };
+}
+
+/**
+ * Creates a DevExtreme CustomStore for a lookup dropdown with lazy-loaded options.
+ * Provides fallback stub items while the API call is in-flight, and resolves
+ * from either a cached signal or an async observable source.
+ *
+ * Generic over the value type (TValue), supporting both string and numeric IDs.
+ * This allows reuse across different dropdown types (earth fault, load type, cable type, etc.).
+ *
+ * Why this pattern?
+ * - When the dropdown opens, DevExtreme needs to show the current value immediately (no "Select..." flash).
+ * - The full list of options may not be available yet (API call in progress).
+ * - This store returns a "stub" item for the current value so the editor can resolve it instantly.
+ * - Once the API responds, the store resolves with the full list of options.
+ *
+ * How it works:
+ * - load(): Returns a Promise of the dropdown items.
+ *   - If options are already cached, resolves immediately with the full list.
+ *   - If not, returns a stub item for the current value, and waits for the API response.
+ *   - Uses firstValueFrom to "wait for the first valid result" from the observable.
+ *   - .catch(() => stubItem) ensures that if the observable errors, the stub item is returned.
+ * - byKey(): Returns a Promise for a single item (by value).
+ *   - Used by DevExtreme to resolve the display text for the current value.
+ *   - Returns the stub item for the current value.
+ *   - Ensures the editor always shows the correct text, even before the full list loads.
+ * 
+ * @template TValue The type of the value (string or number). Defaults to string.
+ * @param rowId The row identifier (e.g., cableId or loadId)
+ * @param currentValue The current value for the row (type TValue; may be composite like "auto" or "fixed:0.4", or a simple ID)
+ * @param currentDisplayText The current display text shown in the dropdown
+ * @param getRowOptionsSignal A function returning the row options signal value (cached data)
+ * @param rowOptions$ An observable of all row options keyed by row ID (async data)
+ * @param extractOpts A function that extracts relevant options from a row's cached data
+ * @param mapOptions A function that transforms extracted options into dropdown items (values of type TValue)
+ * @return A DevExtreme CustomStore configured for the dropdown
+ */
+export function createLookupCustomStore<TValue extends string | number = string>(
+  rowId: string,
+  currentValue: TValue | null,
+  currentDisplayText: string,
+  getRowOptionsSignal: () => Record<string, any>,
+  rowOptions$: Observable<Record<string, any>>,
+  extractOpts: (rowOpt: any) => any | undefined,
+  mapOptions: (opts: any) => { value: TValue; description: string }[]
+): CustomStore {
+  return new CustomStore({
+    key: 'value',
+    loadMode: 'raw',
+    load: () => {
+      // 1. Try to resolve immediately from cache (full options already loaded)
+      const cached = getRowOptionsSignal()[rowId];
+      const opts = extractOpts(cached);
+      if (opts) {
+        // Full list is ready, resolve immediately
+        return Promise.resolve(mapOptions(opts));
+      }
+
+      // 2. Build a stub item for the current value so the editor can resolve it instantly
+      // This prevents the "Select..." flash while waiting for the API
+      const stubItem = currentValue != null && currentDisplayText
+        ? [{ value: currentValue, description: currentDisplayText }]
+        : [];
+
+      // 3. Wait for the real options to arrive (API response)
+      // - firstValueFrom converts an observable stream (which can emit many values over time) into a single Promise (which resolves once). 
+      //   DevExtreme's CustomStore.load() requires a Promise, so this is the bridge.
+      //   Without it, the observable would keep emitting every time the store changes — but we only need the first valid result.
+      // - filter: Only passes when options are loaded and not loading
+      // - map: Transforms to dropdown format
+      // - .catch(() => stubItem): If the observable errors, fallback to stub item
+      return firstValueFrom(
+        rowOptions$.pipe(
+          map((allOpts) => allOpts[rowId]),
+          filter((rowOpt) => !!extractOpts(rowOpt) && !rowOpt?.loading),
+          map((rowOpt) => mapOptions(extractOpts(rowOpt)!))
+        )
+      ).catch(() => stubItem);
+    },
+    // byKey: Used by DevExtreme to resolve the display text for the current value
+    // Ensures the editor always shows the correct text, even before the full list loads
+    byKey: (key: TValue) => {
+      // 1. Return the stub item for the current value
+      if (key === currentValue && currentDisplayText) {
+        return Promise.resolve({ value: currentValue, description: currentDisplayText });
+      }
+      // 2. If not found, return null (DevExtreme will show nothing)
+      return Promise.resolve(null);
+    },
+  });
+}
+
+/**
+ * Maps an array of SelectionOption-like items into DevExtreme lookup items.
+ * Transforms the API's 'available' flag into DevExtreme's 'disabled' flag.
+ *
+ * @param availableOptions The array of options from the API response
+ * @param displayField The property name to use for the display text
+ * @return Array of dropdown items with value, description, and disabled status
+ */
+export function mapSelectionOptions<TValue>(
+  availableOptions: Array<{ value: TValue; available: boolean;[key: string]: any }>,
+  displayField: string
+): { value: TValue; description: string; disabled: boolean }[] {
+  return availableOptions.map((opt) => ({
+    value: opt.value,
+    description: opt[displayField] ?? '',
+    disabled: !opt.available,
+  }));
+}

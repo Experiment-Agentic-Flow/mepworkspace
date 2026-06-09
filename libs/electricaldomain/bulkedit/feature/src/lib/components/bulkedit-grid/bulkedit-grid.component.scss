@@ -10,143 +10,211 @@
 }
 
 .bulkedit-grid {
-  overflow-y: visible;
-  overflow-x: visible;
-  max-width: 100%;
+	overflow-x: visible;
+	overflow-y: visible;
+	max-width: 100%;
   width: 100%;
-  height: auto;
   border-radius: 5px;
+  height: auto;
 
-  ::ng-deep .dx-datagrid {
-    $sort-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none'%3E%3Cpath d='M5.24995 12.75V2.25C5.24995 1.8375 4.91245 1.5 4.49995 1.5C4.08745 1.5 3.74995 1.8375 3.74995 2.25V12.75H2.27995C1.96495 12.75 1.79245 13.11 1.98745 13.3575L4.20745 16.1325C4.35745 16.32 4.64245 16.32 4.79245 16.1325L7.01245 13.3575C7.20745 13.11 7.03495 12.75 6.71995 12.75H5.24995ZM9.74995 9.75H12.7499C13.1624 9.75 13.4999 9.4125 13.4999 9C13.4999 8.5875 13.1624 8.25 12.7499 8.25H9.74995C9.33745 9.75 9.74995 9.75 9.74995 9.75ZM8.99995 2.97C8.99995 3.3825 9.33745 3.72 9.74995 3.72H15.7499C16.1624 3.72 16.4999 3.3825 16.4999 2.97C16.4999 2.5575 16.1624 2.22 15.7499 2.22H9.74995C9.33745 2.22 8.99995 2.5575 8.99995 2.97ZM9.74995 6.75H14.2499C14.6624 6.75 14.9999 6.4125 14.9999 6C14.9999 5.5875 14.6624 5.25 14.2499 5.25H9.74995C9.33745 5.25 8.99995 5.5875 8.99995 6C8.99995 6.4125 9.33745 6.75 9.74995 6.75ZM9.74995 12.75H11.2499C11.6624 12.75 11.9999 12.4125 11.9999 12C11.9999 11.5875 11.6624 11.25 11.2499 11.25H9.74995C9.33745 11.25 8.99995 11.5875 8.99995 12C8.99995 12.4125 9.33745 12.75 9.74995 12.75Z' fill='%236A6E79'/%3E%3C/svg%3E");
+
+	::ng-deep .dx-datagrid {
+		$sort-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none'%3E%3Cpath d='M5.24995 12.75V2.25C5.24995 1.8375 4.91245 1.5 4.49995 1.5C4.08745 1.5 3.74995 1.8375 3.74995 2.25V12.75H2.27995C1.96495 12.75 1.79245 13.11 1.98745 13.3575L4.20745 16.1325C4.35745 16.32 4.64245 16.32 4.79245 16.1325L7.01245 13.3575C7.20745 13.11 7.03495 12.75 6.71995 12.75H5.24995ZM9.74995 9.75H12.7499C13.1624 9.75 13.4999 9.4125 13.4999 9C13.4999 8.5875 13.1624 8.25 12.7499 8.25H9.74995C9.33745 8.25 8.99995 8.5875 8.99995 9C8.99995 9.4125 9.33745 9.75 9.74995 9.75ZM8.99995 2.97C8.99995 3.3825 9.33745 3.72 9.74995 3.72H15.7499C16.1624 3.72 16.4999 3.3825 16.4999 2.97C16.4999 2.5575 16.1624 2.22 15.7499 2.22H9.74995C9.33745 2.22 8.99995 2.5575 8.99995 2.97ZM9.74995 6.75H14.2499C14.6624 6.75 14.9999 6.4125 14.9999 6C14.9999 5.5875 14.6624 5.25 14.2499 5.25H9.74995C9.33745 5.25 8.99995 5.5875 8.99995 6C8.99995 6.4125 9.33745 6.75 9.74995 6.75ZM9.74995 12.75H11.2499C11.6624 12.75 11.9999 12.4125 11.9999 12C11.9999 11.5875 11.6624 11.25 11.2499 11.25H9.74995C9.33745 11.25 8.99995 11.5875 8.99995 12C8.99995 12.4125 9.33745 12.75 9.74995 12.75Z' fill='%236A6E79'/%3E%3C/svg%3E");
 
     .dx-scrollable-content {
       width: inherit;
       height: inherit;
     }
-
-    .dx-datagrid-headers .dx-row {
-      display: table-row !important;
+    
+    .dx-datagrid-rowsview .dx-scrollable-content {
+      width: max-content !important;
     }
 
-    .dx-datagrid-headers .dx-row > td {
-      display: table-cell !important;
+    .dx-datagrid-headers .dx-scrollable-content {
+      width: max-content !important;
+    }
+    
+    .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
+    .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed {
+      table-layout: auto !important;
+      width: max-content !important;
     }
 
-    .dx-header-row > td {
+    .dx-datagrid-rowsview.dx-scrollable-native {
+      overflow-x: auto !important;
+      overflow-y: auto !important;
+    }
+
+    .dx-scrollable-scrollbars-hidden {
+      &.dx-datagrid-rowsview {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+      }
+    }
+    
+    td.dx-datagrid-sticky-column-left,
+    td.dx-datagrid-sticky-column-right,
+    td.dx-datagrid-sticky-column {
+      z-index: 3 !important;
+      background-color: white !important;
+    }
+
+    // Header row sticky cells need higher z-index to appear above filter row
+    .dx-header-row td.dx-datagrid-sticky-column-left,
+    .dx-header-row td.dx-datagrid-sticky-column-right {
+      z-index: 4 !important;
+      background-color: #F1F5F9 !important;
+    }
+
+    // Filter row sticky cells
+    .dx-datagrid-filter-row td.dx-datagrid-sticky-column-left,
+    .dx-datagrid-filter-row td.dx-datagrid-sticky-column-right {
+      z-index: 4 !important;
+      background-color: #E0E1E9 !important;
+    }
+
+    .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
+    .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed {
+      table-layout: auto !important;
+    }
+
+    .dx-datagrid-content .dx-data-row:nth-child(odd) td.dx-datagrid-sticky-column-left,
+    .dx-datagrid-content .dx-data-row:nth-child(odd) td.dx-datagrid-sticky-column-right {
+      background-color: var(--Neutral-Gray-Light, #F1F1F6) !important;
+    }
+
+		.dx-datagrid-headers .dx-datagrid-content:not(.dx-datagrid-content-fixed) .dx-row {
+			display: table-row !important;
+		}
+
+		.dx-datagrid-headers .dx-datagrid-content:not(.dx-datagrid-content-fixed) .dx-row > td {
+			display: table-cell !important;
+		}
+
+		.dx-datagrid-content-fixed {
+			.dx-datagrid-table,
+			.dx-datagrid-table .dx-row {
+				width: auto;
+			}
+		}
+
+    .dx-header-row > td:not(.dx-datagrid-sticky-column-left):not(.dx-datagrid-sticky-column-right):not(.dx-datagrid-sticky-column) {
       position: relative;
-      padding: 0;
-      color: var(--Neutral-Gray-8, #464B52);
-      font-family: 'Open Sans', sans-serif;
-      font-size: 12px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: 18px;
-      letter-spacing: 0.15px;
-      font-feature-settings: 'liga' off, 'clig' off;
     }
 
-    .dx-header-row .dx-datagrid-action {
-      display: flex;
-      height: 24px;
-      padding: 0 12px;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
-      box-sizing: border-box;
-      width: 100%;
-      pointer-events: auto;
+		.dx-header-row > td {
+			padding: 0;
+			color: var(--Neutral-Gray-8, #464B52);
+			font-family: 'Open Sans', sans-serif;
+			font-size: 12px;
+			font-style: normal;
+			font-weight: 700;
+			line-height: 18px;
+			letter-spacing: 0.15px;
+			font-feature-settings: 'liga' off, 'clig' off;
+		}
+
+		.dx-header-row .dx-datagrid-action {
+			display: flex;
+			height: 24px;
+			padding: 0 12px;
+			justify-content: space-between;
+			align-items: center;
+			flex-shrink: 0;
+			box-sizing: border-box;
+			width: 100%;
+			pointer-events: auto;
       overflow: hidden;
       min-width: 0;
-    }
+		}
 
-    .dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-datagrid-action {
-      padding-right: 8px;
-    }
+		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-datagrid-action {
+			padding-right: 8px;
+		}
 
-    .dx-header-row .dx-datagrid-text-content {
+		.dx-header-row .dx-datagrid-text-content {
       display: flex;
       align-items: center;
       height: 100%;
       margin: 0;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: normal;
+      white-space: normal; // Allow header text to wrap to multiple lines if necessary
       min-width: 0;
       flex: 1;
       padding-right: 20px;
     }
 
-    .dx-header-row .dx-column-indicators {
-      display: inline-flex;
-      align-items: center;
-      margin: 0;
-      padding: 0;
+		.dx-header-row .dx-column-indicators {
+			display: inline-flex;
+			align-items: center;
+			margin: 0;
+			padding: 0;
       flex-shrink: 0;
-    }
+		}
 
-    .dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-column-indicators {
-      display: inline-flex !important;
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      gap: 8px;
-      pointer-events: auto;
-      z-index: 2;
-    }
+		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-column-indicators {
+			display: inline-flex !important;
+			position: absolute;
+			right: 16px;
+			top: 50%;
+			transform: translateY(-50%);
+			gap: 8px;
+			pointer-events: auto;
+			z-index: 2;
+		}
 
-    .dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space)::after {
-      content: '';
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      width: var(--icon-size, 18px);
-      height: 18px;
-      aspect-ratio: 1 / 1;
-      transform: translateY(-50%);
-      transform-origin: center;
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: contain;
-      background-image: $sort-icon;
-      pointer-events: auto;
-    }
+		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space)::after {
+			content: '';
+			position: absolute;
+			right: 16px;
+			top: 50%;
+			width: var(--icon-size, 18px);
+			height: 18px;
+			aspect-ratio: 1 / 1;
+			transform: translateY(-50%);
+			transform-origin: center;
+			background-repeat: no-repeat;
+			background-position: center;
+			background-size: contain;
+			background-image: $sort-icon;
+			pointer-events: auto;
+		}
 
-    .dx-header-row .dx-column-indicators .dx-header-filter {
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      pointer-events: none;
-    }
+		.dx-header-row .dx-column-indicators .dx-header-filter {
+			opacity: 0;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			pointer-events: none;
+		}
 
-    .dx-sort,
-    .dx-sort-up,
-    .dx-sort-down {
-      color: transparent;
-      font-size: 0;
-      width: var(--icon-size, 18px);
-      height: 18px;
-      aspect-ratio: 1/1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+		.dx-sort,
+		.dx-sort-up,
+		.dx-sort-down {
+			color: transparent;
+			font-size: 0;
+			width: var(--icon-size, 18px);
+			height: 18px;
+			aspect-ratio: 1/1;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
 
-      &::before {
-        display: none;
-      }
-    }
+			&::before {
+				display: none;
+			}
+		}
 
-    .dx-sort-down::after,
-    .dx-sort-up::after {
-      content: '';
-    }
+		.dx-sort-down::after,
+		.dx-sort-up::after {
+			content: '';
+		}
 
-    .dx-sort-up::after {
-      transform: none;
-    }
-
+		.dx-sort-up::after {
+			transform: none;
+		}
+    
     .dx-datagrid-content .dx-data-row > td {
       color: var(--Neutral-Gray-8, #464B52);
       font-family: 'Open Sans', sans-serif;
@@ -160,24 +228,28 @@
       white-space: nowrap;
     }
 
-    .dx-header-row > td {
-      border: 1px solid #B7B9C3;
-    }
+		.dx-header-row > td {
+			border: 1px solid #B7B9C3;
+		}
 
-    .dx-header-row > td:nth-child(n + 3) {
-      background: #F1F5F9;
-    }
+		.dx-header-row > td:nth-child(n + 3) {
+			background: #F1F5F9;
+		}
 
-    .dx-datagrid-filter-row > td {
-      border: 1px solid #B7B9C3;
-      position: relative;
+		.dx-datagrid-filter-row > td {
+			border: 1px solid #B7B9C3;
       font-size: 12px;
       line-height: 18px;
-    }
+		}
 
-    .dx-datagrid-filter-row > td:nth-child(n + 3) {
-      background: #F1F5F9;
-    }
+  .dx-datagrid-filter-row > td:not(.dx-datagrid-sticky-column-left):not(.dx-datagrid-sticky-column-right):not(.dx-datagrid-sticky-column) {
+    position: relative;
+  }
+
+
+		.dx-datagrid-filter-row > td:nth-child(n + 3) {
+			background: #F1F5F9;
+		}
 
     .dx-datagrid-filter-row .bulkedit-filter-header-btn {
       position: absolute;
@@ -220,59 +292,66 @@
         color: #464B52;
       }
     }
+    
+		.dx-datagrid-filter-row .dx-editor-cell .dx-texteditor {
+			padding-right: 24px;
+		}
 
-    .dx-datagrid-filter-row .dx-editor-cell .dx-texteditor {
-      padding-right: 24px;
-    }
+		.dx-datagrid-content .dx-data-row > td {
+			border: 1px solid #B7B9C3;
+			background: transparent;
+		}
 
-    .dx-datagrid-content .dx-data-row > td {
-      border: 1px solid #B7B9C3;
-      background: transparent;
-    }
+		.dx-datagrid-content .dx-data-row:first-child > td {
+			border-top: none;
+		}
 
-    .dx-datagrid-content .dx-data-row:first-child > td {
-      border-top: none;
-    }
+		.dx-datagrid-content .dx-data-row > td:nth-child(n + 3) {
+			background: transparent;
+		}
 
-    .dx-datagrid-content .dx-data-row > td:nth-child(n + 3) {
-      background: transparent;
-    }
+		.dx-datagrid-content .dx-data-row:nth-child(odd) > td:nth-child(n + 3) {
+			background: var(--Neutral-Gray-Light, #F1F1F6);
+		}
 
-    .dx-datagrid-content .dx-data-row:nth-child(odd) > td:nth-child(n + 3) {
-      background: var(--Neutral-Gray-Light, #F1F1F6);
-    }
+		.dx-datagrid-content .dx-data-row:last-child > td {
+			border-bottom: 1px solid #B7B9C3;
+		}
 
-    .dx-datagrid-content .dx-data-row:last-child > td {
-      border-bottom: 1px solid #B7B9C3;
-    }
+		.dx-datagrid-rowsview {
+			border-bottom: 1px solid #B7B9C3;
+		}
 
-    .dx-datagrid-content .dx-freespace-row > td {
-      border-top: 1px solid #B7B9C3;
-      border-bottom: 1px solid #B7B9C3;
-    }
+		.dx-datagrid-content .dx-freespace-row > td {
+			border-top: 1px solid #B7B9C3;
+			border-bottom: 1px solid #B7B9C3;
+		}
 
+    // Shared utility class forcolumn groups
     .group-column-header {
+      // Targets the pseudo-element used by the global grid styles to inject sort icons.
+      // We use &::after to specifically hide the SVG icon injected by the base grid rules.
       &::after {
         content: none !important;
       }
-
+  
       .dx-datagrid-text-content {
         justify-content: center !important;
       }
-
-      padding: 12px 20px !important;
+      
+      padding: 12px 20px !important; 
     }
 
     .dx-header-row > td.column-header {
-      vertical-align: middle;
+      vertical-align: middle; // vertical centering
     }
-
+    
     .dx-header-row > td.column-header .dx-datagrid-text-content {
-      white-space: normal;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 4;
-      height: auto;
+      white-space: normal; // allow wrapping
+      display: -webkit-box; // required for -webkit-line-clamp to work
+      -webkit-box-orient: vertical; // required for -webkit-line-clamp to work
+      -webkit-line-clamp: 4; // 4-line limit + ellipsis
+      height: auto;   // allow flex parent's align-items: center to vertically center this element
     }
 
     .dx-datagrid-rowsview .dx-scrollable-wrapper {
@@ -284,16 +363,16 @@
     .dx-header-row > td.narrow-column-header {
       font-size: 0.67em;
       font-weight: bold;
-      line-height: 1.2em;
-      vertical-align: middle;
+      line-height: 1.2em; // overrides the parent's fixed line-height which would be too tall for the smaller font
+      vertical-align: middle; // vertical centering
     }
-
+    
     .dx-header-row > td.narrow-column-header .dx-datagrid-text-content {
-      white-space: normal;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      max-height: 2.4em;
+      white-space: normal; // allow wrapping
+      display: -webkit-box; // required for -webkit-line-clamp to work
+      -webkit-box-orient: vertical; // required for -webkit-line-clamp to work
+      -webkit-line-clamp: 2; // 2-line limit + ellipsis
+      max-height: 2.4em; // 2 lines at 1.2em line-height
     }
 
     .dx-datagrid-content .dx-data-row > td.readonly-column-header {
@@ -326,3 +405,4 @@
     }
   }
 }
+

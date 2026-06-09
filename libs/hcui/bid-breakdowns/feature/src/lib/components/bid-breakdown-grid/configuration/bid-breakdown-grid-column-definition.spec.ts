@@ -33,9 +33,9 @@ describe('BidBreakdownGridColumnDefinition', () => {
   });
 
   describe('getColumns', () => {
-    it('should return all 30 columns', () => {
+    it('should return all 29 columns', () => {
       const columns = service.getColumns();
-      expect(columns).toHaveLength(30);
+      expect(columns).toHaveLength(29);
     });
 
     it('should have correct translation keys for all columns', () => {
@@ -64,7 +64,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'bidBreakdownFeature.bidBreakdownGrid.columns.markup',
         'bidBreakdownFeature.bidBreakdownGrid.columns.materialQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborQty',
-        'bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.equipmentQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.genExpQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.subContractorsQty',
@@ -137,7 +136,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
       'markupCost',
       'materialPerQty',
       'totalLaborPerQty',
-      'totalMaterialAndLaborPerQty',
       'equipmentPerQty',
       'genExpPerQty',
       'subcontractorsPerQty',
@@ -224,7 +222,6 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'markupCost',
         'materialPerQty',
         'totalLaborPerQty',
-        'totalMaterialAndLaborPerQty',
         'equipmentPerQty',
         'genExpPerQty',
         'subcontractorsPerQty',

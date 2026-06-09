@@ -4,7 +4,9 @@ import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 import { CustomDialogComponent } from './custom-dialog.component';
+import { MEPDialogResult } from './models/dialog-options';
 
 describe('CustomDialogComponent', () => {
   let component: CustomDialogComponent;
@@ -205,6 +207,119 @@ describe('CustomDialogComponent', () => {
 
       expect(localStorageSetItemSpy).toHaveBeenCalledWith(key2, 'true');
       expect(localStorageSetItemSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('footer', () => {
+    afterEach(() => {
+      dialogRef.data.outlineButtonText = undefined;
+      dialogRef.data.doNotShowAgainOptions = undefined;
+      dialogRef.data.secondaryButtonText = 'Secondary text';
+      dialogRef.data.primaryButtonText = 'Primary text';
+    });
+
+    describe('with-checkbox class', () => {
+      it('should apply with-checkbox class to footer when doNotShowAgainOptions is set', () => {
+        component.dialogOptions.doNotShowAgainOptions = { key: 'test-key' };
+        fixture.detectChanges();
+
+        const footer = fixture.nativeElement.querySelector('#modalFooter');
+
+        expect(footer.classList).toContain('with-checkbox');
+      });
+
+      it('should not apply with-checkbox class to footer when doNotShowAgainOptions is not set', () => {
+        component.dialogOptions.doNotShowAgainOptions = undefined;
+        fixture.detectChanges();
+
+        const footer = fixture.nativeElement.querySelector('#modalFooter');
+
+        expect(footer.classList).not.toContain('with-checkbox');
+      });
+    });
+
+    describe('dont-show-again container', () => {
+      it('should render dont-show-again-container when doNotShowAgainOptions is set', () => {
+        component.dialogOptions.doNotShowAgainOptions = { key: 'test-key' };
+        fixture.detectChanges();
+
+        const container = fixture.nativeElement.querySelector('.dont-show-again-container');
+
+        expect(container).not.toBeNull();
+      });
+
+      it('should not render dont-show-again-container when doNotShowAgainOptions is not set', () => {
+        component.dialogOptions.doNotShowAgainOptions = undefined;
+        fixture.detectChanges();
+
+        const container = fixture.nativeElement.querySelector('.dont-show-again-container');
+
+        expect(container).toBeNull();
+      });
+    });
+
+    describe('outline button', () => {
+      it('should render the outline button when outlineButtonText is set', () => {
+        component.dialogOptions.outlineButtonText = 'Outline Action';
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('.theme-button-outline');
+
+        expect(button).not.toBeNull();
+        expect(button.textContent.trim()).toBe('Outline Action');
+      });
+
+      it('should not render the outline button when outlineButtonText is not set', () => {
+        component.dialogOptions.outlineButtonText = undefined;
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('.theme-button-outline');
+
+        expect(button).toBeNull();
+      });
+
+      it('should bind dialogClose to MEPDialogResult.Outline on the outline button', () => {
+        component.dialogOptions.outlineButtonText = 'Outline Action';
+        fixture.detectChanges();
+
+        const buttonEl = fixture.debugElement.query(By.css('.theme-button-outline'));
+
+        expect(buttonEl.injector.get(DialogCloseStubDirective).dialogClose).toBe(MEPDialogResult.Outline);
+      });
+    });
+
+    describe('secondary button', () => {
+      it('should not render the secondary button when secondaryButtonText is not set', () => {
+        component.dialogOptions.secondaryButtonText = undefined;
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('.btn-secondary');
+
+        expect(button).toBeNull();
+      });
+
+      it('should bind dialogClose to MEPDialogResult.Secondary on the secondary button', () => {
+        const buttonEl = fixture.debugElement.query(By.css('.btn-secondary'));
+
+        expect(buttonEl.injector.get(DialogCloseStubDirective).dialogClose).toBe(MEPDialogResult.Secondary);
+      });
+    });
+
+    describe('primary button', () => {
+      it('should not render the primary button when primaryButtonText is not set', () => {
+        component.dialogOptions.primaryButtonText = undefined;
+        fixture.detectChanges();
+
+        const button = fixture.nativeElement.querySelector('#modalSubmit');
+
+        expect(button).toBeNull();
+      });
+
+      it('should bind dialogClose to MEPDialogResult.Primary on the primary button', () => {
+        const buttonEl = fixture.debugElement.query(By.css('#modalSubmit'));
+
+        expect(buttonEl.injector.get(DialogCloseStubDirective).dialogClose).toBe(MEPDialogResult.Primary);
+      });
     });
   });
 });
