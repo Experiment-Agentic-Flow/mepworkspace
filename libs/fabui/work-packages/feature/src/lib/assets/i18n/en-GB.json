@@ -76,9 +76,17 @@
     "title": "No work packages yet",
     "subtitle": "Create a work package to get started"
   },
+    "errorState": {
+      "title": "Failed to load work packages",
+      "retry": "Retry"
+    },
   "page": {
     "titleProject": "Work Packages by Project {{projectId}}",
     "titleMain": "Work Packages",
-    "newButton": "New Work Package"
+    "subtitle": "Manage and prioritise fabrication work packages",
+    "countSingular": "work package",
+    "countPlural": "work packages",
+    "newButton": "New Work Package",
+    "columnChooser": "Show/Hide Columns"
   }
 }
