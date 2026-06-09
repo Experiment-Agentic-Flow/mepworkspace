@@ -1,8 +1,8 @@
-import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, DisplayableViewLoad, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationResponse, BulkEditExtraInfo, CustomColumn, ViewLoadPatch, BatchUpdateLoadsResponse } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { createAction, props } from '@ngrx/store';
+import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsResponse, BulkEditEntity, BulkEditExtraInfo, CustomColumn, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -106,6 +106,12 @@ export const getRowLoadOptionsWithCurrentStateFailure = createAction(
   props<{ loadId: string; error: any }>()
 );
 
+// Update a single load row in the bulk loads list after cell edit
+export const updateBulkLoadRow = createAction(
+  '[BulkEdit] Update Bulk Load Row',
+  props<{ loadId: string; changes: Partial<DisplayableViewLoad> }>()
+);
+
 // Batch update actions for loads
 export const batchUpdateLoads = createAction(
   '[BulkEdit] Batch Update Loads',
@@ -117,6 +123,20 @@ export const batchUpdateLoadsSuccess = createAction(
 );
 export const batchUpdateLoadsFailure = createAction(
   '[BulkEdit] Batch Update Loads Failure',
+  props<{ error: any }>()
+);
+
+// Batch apply actions for loads
+export const batchApplyLoads = createAction(
+  '[BulkEdit] Batch Apply Loads',
+  props<{ projectId: string; proposedStates: ViewLoad[] }>()
+);
+export const batchApplyLoadsSuccess = createAction(
+  '[BulkEdit] Batch Apply Loads Success',
+  props<{ response: ApplyResponseForMultipleLoads }>()
+);
+export const batchApplyLoadsFailure = createAction(
+  '[BulkEdit] Batch Apply Loads Failure',
   props<{ error: any }>()
 );
 

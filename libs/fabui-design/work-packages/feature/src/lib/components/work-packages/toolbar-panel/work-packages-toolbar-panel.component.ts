@@ -21,14 +21,19 @@ import {
   SidePanelHeaderAction,
   StaticToolbarDockPosition,
 } from '@hcworkspace/fabui-design/shared/feature';
-import { WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { WorkPackagesFilterPanelContentComponent } from './filter-panel-content/work-packages-filter-panel-content.component';
+import {
+  WorkPackageCreatePanelContentComponent,
+  CreateWorkPackageFormData,
+  CreatedFor3DEvent,
+} from '../create-panel/work-package-create-panel-content.component';
 
-export type WorkPackagesToolbarView = 'filters' | 'settings';
+export type WorkPackagesToolbarView = 'filters' | 'settings' | 'create';
 
 /**
- * WorkPackagesToolbarPanelComponent - Docked panel with attached toolbar for the Work Packages page
- * Provides a sliding panel with toolbar buttons for Filter functionality
+ * WorkPackagesToolbarPanelComponent - Docked panel with attached toolbar for the Work Packages page.
+ * Hosts filters, settings, and the create/edit work package form as panel views.
  */
 @Component({
   selector: 'fabui-work-packages-toolbar-panel',
@@ -40,6 +45,7 @@ export type WorkPackagesToolbarView = 'filters' | 'settings';
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
     WorkPackagesFilterPanelContentComponent,
+    WorkPackageCreatePanelContentComponent,
   ],
   templateUrl: './work-packages-toolbar-panel.component.html',
   styleUrls: ['./work-packages-toolbar-panel.component.scss'],
@@ -99,6 +105,13 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   currentFilter = input<WorkPackageFilter>({});
   activeFilterCount = input<number>(0);
 
+  // Create/edit form inputs
+  readonly projectId = input<string | undefined>();
+  readonly trimbleConnectProjectId = input<string | undefined>();
+  readonly defaultProjectId = input<string | undefined>();
+  readonly createMode = input<'create' | 'edit'>('create');
+  readonly editWorkPackage = input<WorkPackage | null>(null);
+
   // State
   isOpen = signal<boolean>(false);
   isClosing = signal<boolean>(false);
@@ -126,12 +139,19 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   filterChange = output<WorkPackageFilter>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
 
+  readonly wpCreated = output<CreateWorkPackageFormData>();
+  readonly wpUpdated = output<{ id: string; data: CreateWorkPackageFormData }>();
+  readonly wpCreatedFor3D = output<CreatedFor3DEvent>();
+  readonly wpCancelled = output<void>();
+
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'filters':
         return 'Filters';
       case 'settings':
         return 'Settings';
+      case 'create':
+        return this.createMode() === 'edit' ? 'Edit Work Package' : 'New Work Package';
       default:
         return 'Panel';
     }
@@ -153,6 +173,13 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
       tooltip: 'Settings',
       active: this.isOpen() && this.activeView() === 'settings',
     },
+    {
+      id: 'create',
+      icon: 'add',
+      label: 'New',
+      tooltip: 'New Work Package',
+      active: this.isOpen() && this.activeView() === 'create',
+    },
   ]);
 
   headerActions = computed<SidePanelHeaderAction[]>(() => {
@@ -170,7 +197,6 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   open(): void {
     this.isOpen.set(true);
     this.opened.emit();
-    // After open animation completes, allow overflow for resize handle
     if (this.openAnimationTimer) {
       clearTimeout(this.openAnimationTimer);
     }
@@ -181,7 +207,6 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   }
 
   close(): void {
-    // Re-enable clipping before starting close animation
     if (this.openAnimationTimer) {
       clearTimeout(this.openAnimationTimer);
       this.openAnimationTimer = null;
@@ -233,25 +258,37 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   }
 
   onToolbarItemClick(item: FloatingToolbarItem): void {
-    if (item.id === 'filters') {
-      if (this.isOpen() && this.activeView() === 'filters') {
-        this.close();
-      } else {
-        this.activeView.set('filters');
-        this.open();
-      }
-    } else if (item.id === 'settings') {
-      if (this.isOpen() && this.activeView() === 'settings') {
-        this.close();
-      } else {
-        this.activeView.set('settings');
-        this.open();
-      }
+    const view = item.id as WorkPackagesToolbarView;
+    if (this.isOpen() && this.activeView() === view) {
+      this.close();
+    } else {
+      this.activeView.set(view);
+      this.open();
     }
   }
 
   openFilters(): void {
     this.activeView.set('filters');
     this.open();
+  }
+
+  openCreate(): void {
+    this.activeView.set('create');
+    this.open();
+  }
+
+  /** Convenience: close + reopen create after animation (to remount form for context switch) */
+  reopenCreate(): void {
+    if (this.isOpen()) {
+      this.close();
+      setTimeout(() => this.openCreate(), this.panelAnimationMs + 30);
+    } else {
+      this.openCreate();
+    }
+  }
+
+  onCreateCancelled(): void {
+    this.wpCancelled.emit();
+    this.close();
   }
 }
