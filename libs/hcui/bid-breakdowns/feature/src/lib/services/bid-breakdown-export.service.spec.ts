@@ -316,7 +316,7 @@ describe('BidBreakdownExportService', () => {
         expect(excelCell.value).toBe('123.45');
       });
 
-      it('should format total footer money columns with 0.00', async () => {
+      it('should format total footer money columns with thousand separator format', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
@@ -332,10 +332,10 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe(1234.56);
-        expect(excelCell.numFmt).toBe('0.00');
+        expect(excelCell.numFmt).toBe('#,##0.00');
       });
 
-      it('should format total footer columns with currency symbol when currencySymbol is provided', async () => {
+      it('should format total footer columns with currency symbol and thousand separator when currencySymbol is provided', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
@@ -352,10 +352,10 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe(1234.56);
-        expect(excelCell.numFmt).toBe('"£"0.00');
+        expect(excelCell.numFmt).toBe('"£"#,##0.00');
       });
 
-      it('should format total footer hours columns with 0.000', async () => {
+      it('should format total footer hours columns with thousand separator and three decimals', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,
           estimateName: 'Test',
@@ -371,7 +371,7 @@ describe('BidBreakdownExportService', () => {
         });
 
         expect(excelCell.value).toBe(42.5);
-        expect(excelCell.numFmt).toBe('0.000');
+        expect(excelCell.numFmt).toBe('#,##0.000');
       });
 
       it('should resolve summary label from totalSummaryItem.name when totalSummaryItemName is absent', async () => {
@@ -617,7 +617,7 @@ describe('BidBreakdownExportService', () => {
           gridCell: { rowType: 'totalFooter', value: 42.5, column: { dataField: 'laborHrs' } },
           excelCell: excelCellHrs,
         });
-        expect(excelCellHrs.numFmt).toBe('0.000');
+        expect(excelCellHrs.numFmt).toBe('#,##0.000');
       });
     });
 

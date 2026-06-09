@@ -298,11 +298,11 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getParallelRuns', () => {
-    it('should return the assembly parallel runs', () => {
-      featureState.assemblyParallelRuns = 4;
+  describe('getAssemblyNumberOfRuns', () => {
+    it('should return the assembly number of runs', () => {
+      featureState.numberOfRuns = 4;
 
-      const result = AssemblyTakeoffSelectors.getAssemblyParallelRuns(storeState);
+      const result = AssemblyTakeoffSelectors.getAssemblyNumberOfRuns(storeState);
 
       expect(result).toEqual(4);
     });
@@ -379,6 +379,24 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getAssemblyCategory(storeState);
 
       expect(result).toEqual(AssemblyCategory.SpecializedBase);
+    });
+  });
+
+  describe('getSelectedStageHeaderKey', () => {
+    it('should return the selected stage header key', () => {
+      featureState.selectedStageHeaderKey = 'header-key-1';
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
+
+      expect(result).toEqual('header-key-1');
+    });
+
+    it('should return undefined when no stage header key is selected', () => {
+      featureState.selectedStageHeaderKey = undefined;
+
+      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
+
+      expect(result).toBeUndefined();
     });
   });
 
