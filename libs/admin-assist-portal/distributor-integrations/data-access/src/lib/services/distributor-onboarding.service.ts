@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpResponse } from "@angular/common/http";
 import { DISTRIBUTOR_ONBOARDING_BASE_URI } from "@hcworkspace/admin-assist-portal/app";
 import { Observable } from "rxjs";
 import { Integration } from "../models/responses/integration.model";
@@ -8,6 +8,7 @@ import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { CreateComment } from "../models/requests/create-commnet.model";
 import { CommentCreated } from "../models/responses/comment-created.model";
+import { UpdateComment } from "../models/requests/update-comment.model";
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,10 @@ export class DistributorOnboardingService {
 
   createComment(request: CreateComment): Observable<CommentCreated> {
     return this.httpClient.post<CommentCreated>(`${this.baseUri}/comments`, request);
+  }
+
+  updateComment(commentId: string, request: UpdateComment): Observable<HttpResponse<void>> {
+    return this.httpClient.patch<void>(`${this.baseUri}/comments/${commentId}`, request, { observe: 'response' });
   }
 
   getIntegrations(): Observable<Array<Integration>> {

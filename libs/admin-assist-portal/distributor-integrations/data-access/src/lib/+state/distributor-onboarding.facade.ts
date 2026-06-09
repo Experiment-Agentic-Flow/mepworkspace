@@ -3,10 +3,19 @@ import { DistributorOnboardingState } from "./distributor-onboarding.reducer";
 import { Store } from "@ngrx/store";
 import { Actions, ofType } from "@ngrx/effects";
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
-import { AddComment, DistributorOnboardingActionTypes, GenerateIntegrationsReport, GenerateIntegrationsReportSuccess, LoadIntegrationDetails, LoadIntegrations } from "./distributor-onboarding.actions";
+import { 
+  AddComment, 
+  DistributorOnboardingActionTypes, 
+  GenerateIntegrationsReport, 
+  GenerateIntegrationsReportSuccess, 
+  LoadIntegrationDetails, 
+  LoadIntegrations, 
+  ModifyComment 
+} from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
 import { CreateComment } from "../models/requests/create-commnet.model";
+import { UpdateComment } from "../models/requests/update-comment.model";
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +30,8 @@ export class DistributorOnboardingFacade {
   
   isAddCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentSuccess)) as Observable<void>;
   isAddCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.AddCommentFailure)) as Observable<void>;
+  isModifyCommentSuccess$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentSuccess)) as Observable<void>;
+  isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
   isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
   isLoadIntegrationDetailsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure)) as Observable<void>;
   isGenerateIntegrationsReportFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.GenerateIntegrationsReportFailure)) as Observable<void>;
@@ -29,6 +40,10 @@ export class DistributorOnboardingFacade {
 
   createComment(request: CreateComment) {
     this.store.dispatch(new AddComment(request));
+  }
+
+  updateComment(commentId: string, request: UpdateComment) {
+    this.store.dispatch(new ModifyComment(commentId, request));
   }
 
   getIntegrations() {

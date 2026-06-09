@@ -10,6 +10,8 @@ import { IntegrationDetails } from '../models/responses/integration-details.mode
 import { Transition } from '../models/responses/transition.model';
 import { Comment } from '../models/responses/comment.model';
 import { CreateComment } from '../models/requests/create-commnet.model';
+import { UpdateComment } from '../models/requests/update-comment.model';
+import { CommentCreated } from '../models/responses/comment-created.model';
 
 describe('DistributorOnboardingService', () => {
   let mockIntegrationDetails = {
@@ -98,21 +100,40 @@ describe('DistributorOnboardingService', () => {
     expect(distributorOnboardingService).toBeTruthy();
   });
 
-   it('should create a new comment', () => {
+  it('should create a new comment', () => {
     const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
     const httpTestingController = TestBed.inject(HttpTestingController);
     const subject = TestBed.inject(DistributorOnboardingService);
     const results = [] as any[];
+
     const requestPayload = { comment: 'This is a test comment', integrationId: 'integration-123' } as CreateComment;
+    const responsePayload = { commentId: 'comment-123' } as CommentCreated;
 
     subject.createComment(requestPayload).subscribe((result) => results.push(result));
 
     const request = httpTestingController.expectOne(`${distributorOnboardingURI}/comments`);
-    request.flush(mockReports);
+    request.flush(responsePayload);
 
-    expect(results[0]).toEqual(mockReports);
+    expect(results[0]).toEqual(responsePayload);
     expect(request.request.method).toEqual('POST');
     expect(request.request.url).toEqual(`${distributorOnboardingURI}/comments`);
+  });
+
+  it('should modify a comment', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+    const commentId = 'comment-123';
+    const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+
+    subject.updateComment(commentId, updateRequest).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/comments/${commentId}`);
+
+    expect(results[0]).toEqual(undefined);
+    expect(request.request.method).toEqual('PATCH');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/comments/${commentId}`);
   });
 
   it('should get information about integrations', () => {
