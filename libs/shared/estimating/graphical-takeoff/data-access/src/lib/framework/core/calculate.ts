@@ -456,15 +456,21 @@ export default class Calculate {
   }
 
   private static getCenterImage(image: fabric.Image) {
+    // All background images are set with originX/Y: 'center', which means img.left/top IS the
+    // rotation center in canvas space — directly and for any angle, not just multiples of 90°.
+    if (image.originX === 'center' && image.originY === 'center') {
+      return { x: image.left ?? 0, y: image.top ?? 0 };
+    }
+
+    // Fallback for non-centered origins (not used by background images today).
     const imgCoordinates = image.calcACoords();
-    const imgRotation = image.angle;
-    const imgAbsRotation = Math.abs(imgRotation);
+    const imgAbsRotation = Math.abs(image.angle ?? 0);
     const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);
     if (this.is90DegreesRotation(imgAbsRotation)) {
       // transpose width and height
-      return { x: imgTopLeftPosition.x + image.height / 2, y: imgTopLeftPosition.y + image.width / 2 };
+      return { x: imgTopLeftPosition.x + (image.height ?? 0) / 2, y: imgTopLeftPosition.y + (image.width ?? 0) / 2 };
     } else {
-      return { x: imgTopLeftPosition.x + image.width / 2, y: imgTopLeftPosition.y + image.height / 2 };
+      return { x: imgTopLeftPosition.x + (image.width ?? 0) / 2, y: imgTopLeftPosition.y + (image.height ?? 0) / 2 };
     }
   }
 
