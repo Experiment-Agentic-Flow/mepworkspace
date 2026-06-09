@@ -15,7 +15,7 @@ export interface AssemblyViewHeader {
   catalog: string;
   itemDescription: string;
   assemblyType: AssemblyType;
-  assemblyCategory?: AssemblyCategory;
+  assemblyCategory: AssemblyCategory;
   measureType: ItemMeasureType;
   count?: number;
   length?: number;
