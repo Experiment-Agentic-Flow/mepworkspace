@@ -239,6 +239,12 @@ const reducer = createReducer(
   on(FileProcessingActions.downloadTransformationErrorReportFailure, (state, { error }) => ({
     ...state,
     error,
+  })),
+  on(FileProcessingActions.downloadRawFile, (state) => ({ ...state })),
+  on(FileProcessingActions.downloadRawFileSuccess, (state) => ({ ...state })),
+  on(FileProcessingActions.downloadRawFileFailure, (state, { error }) => ({
+    ...state,
+    error,
   }))
 );
 

@@ -205,3 +205,13 @@ export const downloadTransformationErrorReportFailure = createAction(
   '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
   props<{ error: string }>()
 );
+
+export const downloadRawFile = createAction(
+  '[FileProcessing Dashboard] Download Raw File',
+  props<{ fileId: string }>()
+);
+export const downloadRawFileSuccess = createAction('[FileProcessing Dashboard] Download Raw File Success');
+export const downloadRawFileFailure = createAction(
+  '[FileProcessing Dashboard] Download Raw File Failure',
+  props<{ error: string }>()
+);

@@ -192,9 +192,18 @@
       [allowResizing]="false"
       [allowSorting]="false"
       [fixed]="true"
-      [width]="120"
+      [width]="160"
     />
-    <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center">
+    <div *dxTemplate="let cell of 'actionsTemplate'" class="d-flex justify-center align-items-center gap-2">
+      <modus-wc-button
+        color="tertiary"
+        custom-class="download-btn"
+        size="sm"
+        variant="borderless"
+        (buttonClick)="downloadRawFile(cell.data.fileId)"
+      >
+        <modus-wc-icon name="download" size="xs"></modus-wc-icon
+      ></modus-wc-button>
       <modus-wc-button
         color="tertiary"
         custom-class="open-btn"
