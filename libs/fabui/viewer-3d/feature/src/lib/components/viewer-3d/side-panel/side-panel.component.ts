@@ -288,6 +288,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
         this.detachedWindow = null;
         this.setDetachedWindowState(false);
         this.stopDetachedWindowMonitor();
+        this.setPanelOpenState(true, { emit: true });
         // Clear selection so both grids start clean when switching.
         this.bomGrid?.applyExternalSelection([]);
         break;
@@ -442,6 +443,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
         this.detachedWindow = null;
         this.setDetachedWindowState(false);
         this.stopDetachedWindowMonitor();
+        this.setPanelOpenState(true, { emit: true });
       }
     }, this.detachedWindowMonitorIntervalMs);
   }
