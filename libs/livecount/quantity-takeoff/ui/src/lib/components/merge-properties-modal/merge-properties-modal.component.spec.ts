@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MergePropertiesModalComponent } from './merge-properties-modal.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -20,17 +21,34 @@ describe('MergePropertiesModalComponent', () => {
     { id: 'customProp3', name: 'Custom Property 3', type: PropertyType.VolumeMeasure },
   ];
 
+  const translocoConfig = {
+    langs: {
+      en: {
+        quantityTakeoffUi: {
+          mergeProperty: {
+            description: 'Select the properties below that you want to merge. Only matching property types can be merged.',
+            mergedName: 'Merged name',
+            cancel: 'Cancel',
+            merge: 'Merge',
+            propertyTypeLabels: {
+              descriptive: 'Descriptive',
+              count: 'Count',
+              length: 'Length',
+              area: 'Area',
+              volume: 'Volume',
+            },
+          },
+        },
+      },
+    },
+    translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+  };
+
   beforeEach(async () => {
     jest.resetAllMocks();
 
     await TestBed.configureTestingModule({
-      imports: [
-        MergePropertiesModalComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
-        }),
-      ],
+      imports: [MergePropertiesModalComponent, TranslocoTestingModule.forRoot(translocoConfig)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MergePropertiesModalComponent);
@@ -104,16 +122,24 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('getPropertyTypeLabel', () => {
-    it('should return "length" for LengthMeasure type', () => {
-      expect(component.getPropertyTypeLabel(PropertyType.LengthMeasure)).toBe('length');
+    it('should render "Length" chip for LengthMeasure type property', () => {
+      // Assert
+      const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
+      const lengthChip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Length');
+      expect(lengthChip).toBeTruthy();
+      expect(lengthChip.nativeElement.classList).toContain('type-length');
+    });
+
+    it('should render "Volume" chip for VolumeMeasure type property', () => {
+      // Assert
+      const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
+      const volumeChip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Volume');
+      expect(volumeChip).toBeTruthy();
+      expect(volumeChip.nativeElement.classList).toContain('type-volume');
     });
 
     it('should return "area" for AreaMeasure type', () => {
       expect(component.getPropertyTypeLabel(PropertyType.AreaMeasure)).toBe('area');
-    });
-
-    it('should return "volume" for VolumeMeasure type', () => {
-      expect(component.getPropertyTypeLabel(PropertyType.VolumeMeasure)).toBe('volume');
     });
 
     it('should return "count" for Count type', () => {
@@ -130,34 +156,41 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('onCancel', () => {
-    it('should emit mergePropertiesModalClosed when called', () => {
+    it('should emit close when cancel button is clicked', () => {
       // Arrange
-      jest.spyOn(component.mergePropertiesModalClosed, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       // Act
-      component.onCancel();
+      const cancelButton = fixture.debugElement.query(By.css('.theme-button-outline'));
+      cancelButton.nativeElement.click();
 
       // Assert
-      expect(component.mergePropertiesModalClosed.emit).toHaveBeenCalledTimes(1);
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('onMerge', () => {
     it('should not emit any event (placeholder for next sprint)', () => {
       // Arrange
-      jest.spyOn(component.mergePropertiesModalClosed, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       // Act
       component.onMerge();
 
       // Assert
-      expect(component.mergePropertiesModalClosed.emit).not.toHaveBeenCalled();
+      expect(component.close.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('isMergeButtonDisabled', () => {
     it('should be true by default', () => {
       expect(component.isMergeButtonDisabled).toBe(true);
+    });
+
+    it('should render merge button as disabled', () => {
+      // Assert
+      const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+      expect(mergeButton.nativeElement.disabled).toBe(true);
     });
   });
 });
