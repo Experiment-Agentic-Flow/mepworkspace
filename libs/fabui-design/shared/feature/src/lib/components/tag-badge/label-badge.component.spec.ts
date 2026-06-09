@@ -58,13 +58,13 @@ describe('LabelBadgeComponent', () => {
     expect(badge?.variant).toBe('counter');
   });
 
-  it('should not set variant property when variant is undefined', () => {
+  it('should set default variant value when variant is undefined', () => {
     componentRef.setInput('label', 'Test');
     componentRef.setInput('variant', undefined);
     fixture.detectChanges();
 
     const badge = fixture.nativeElement.querySelector('modus-wc-badge');
-    expect(badge?.variant).toBeUndefined();
+    expect(badge?.variant).toBe('filled');
   });
 
   it('should always set size to md', () => {
