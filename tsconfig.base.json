@@ -952,6 +952,9 @@
       "@hcworkspace/admin-assist-portal/branch-config/feature": [
         "libs/admin-assist-portal/branch-config/feature/src/index.ts"
       ],
+      "@hcworkspace/admin-assist-portal/distributor-integrations/data-access": [
+        "libs/admin-assist-portal/distributor-integrations/data-access/src/index.ts"
+      ],
       "@hcworkspace/admin-assist-portal/distributor-integrations/feature": [
         "libs/admin-assist-portal/distributor-integrations/feature/src/index.ts"
       ],

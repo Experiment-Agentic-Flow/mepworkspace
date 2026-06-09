@@ -1,15 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BatchUpdateCablesRequest, BatchUpdateCablesResponse, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoService } from "@jsverse/transloco";
 import { DeviceCombination } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { Observable } from 'rxjs';
-import {
-  ApplyResponseForMultipleCables, ApplyResponseForMultipleProtectiveDevices, BatchUpdateCablesRequest, BatchUpdateCablesResponse,
-  BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, BatchUpdateLoadsRequest, BatchUpdateLoadsResponse,
-  DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad
-} from "../+state/bulkedit.models";
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
 
 const CABLE_ENDPOINT = 'cable';
@@ -133,6 +129,18 @@ export class BulkEditService{
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
     console.log(url);
     return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
+  }
+
+  /**
+   * Batch-applies the changes for the loads that were modified in the project.
+   * POST load/batchapply/{projectId}
+   */
+  batchApplyLoads(projectId: string, proposedStates: ViewLoad[]): Observable<ApplyResponseForMultipleLoads> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cBatchApplyLoads URL:', 'background: black; color: Orange');
+    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/batchapply/${projectId}`;
+    console.log(url);
+    return this.httpClient.post<ApplyResponseForMultipleLoads>(url, proposedStates, { headers: { 'Accept-Language': lang } });
   }
 
   /**
