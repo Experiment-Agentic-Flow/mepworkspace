@@ -4,6 +4,7 @@ import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { CreateComment } from "../models/requests/create-commnet.model";
+import { UpdateComment } from "../models/requests/update-comment.model";
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
@@ -17,6 +18,10 @@ export enum DistributorOnboardingActionTypes {
   AddComment = '[Distributor Onboarding] Add Comment',
   AddCommentSuccess = '[Distributor Onboarding] Add Comment Success',
   AddCommentFailure = '[Distributor Onboarding] Add Comment Failure',
+
+  ModifyComment = '[Distributor Onboarding] Modify Comment',
+  ModifyCommentSuccess = '[Distributor Onboarding] Modify Comment Success',
+  ModifyCommentFailure = '[Distributor Onboarding] Modify Comment Failure',
 
   GenerateIntegrationsReport = '[Distributor Onboarding] Generate Integrations Report',
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
@@ -67,6 +72,20 @@ export class AddCommentFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class ModifyComment implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyComment;
+  constructor(public commentId: string, public request: UpdateComment) {}
+}
+
+export class ModifyCommentSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyCommentSuccess;
+}
+
+export class ModifyCommentFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyCommentFailure;
+  constructor(public error: any) {}
+}
+
 export class GenerateIntegrationsReport implements Action {
   readonly type = DistributorOnboardingActionTypes.GenerateIntegrationsReport;
   constructor(public request: GenerateReport) {}
@@ -92,6 +111,9 @@ export type DistributorOnboardingActionsUnion =
   | AddComment
   | AddCommentSuccess
   | AddCommentFailure
+  | ModifyComment
+  | ModifyCommentSuccess
+  | ModifyCommentFailure
   | GenerateIntegrationsReport
   | GenerateIntegrationsReportSuccess
   | GenerateIntegrationsReportFailure;

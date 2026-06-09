@@ -4,13 +4,14 @@ import { TestBed } from "@angular/core/testing";
 import { Store } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { AddComment, GenerateIntegrationsReport, LoadIntegrationDetails, LoadIntegrations } from "./distributor-onboarding.actions";
+import { AddComment, GenerateIntegrationsReport, LoadIntegrationDetails, LoadIntegrations, ModifyComment } from "./distributor-onboarding.actions";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
 import { CreateComment } from "../models/requests/create-commnet.model";
+import { UpdateComment } from "../models/requests/update-comment.model";
 
 describe('Distributor Onboarding Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -86,6 +87,19 @@ describe('Distributor Onboarding Facade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new AddComment(request));
   });
 
+  it(`should dispatch 'ModifyComment' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    const commentId = 'comment-123';
+    const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.updateComment(commentId, updateRequest);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ModifyComment(commentId, updateRequest));
+  });
+
   it(`should dispatch 'LoadIntegrations' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -153,7 +167,7 @@ describe('Distributor Onboarding Facade', () => {
     expect(emits[0]).toEqual({ report: mockReports });
   });
 
-   it('should capture add comment success action', () => {
+  it('should capture add comment success action', () => {
     const subject = TestBed.inject(DistributorOnboardingFacade);
     const emits = [] as any[];
 
@@ -172,6 +186,27 @@ describe('Distributor Onboarding Facade', () => {
     actions$.next(new DistributorOnboardingActions.AddCommentFailure({ error: 'error' }));
 
     expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentFailure({ error: 'error' }));
+  });
+
+  it('should capture modify comment success action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+
+    subject.isModifyCommentSuccess$.subscribe((success) => emits.push(success));
+
+    actions$.next(new DistributorOnboardingActions.ModifyCommentSuccess());
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyCommentSuccess());
+  });
+
+  it('should capture modify comment failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isModifyCommentFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.ModifyCommentFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyCommentFailure({ error: 'error' }));
   });
 
   it('should capture load integrations failure action', () => {

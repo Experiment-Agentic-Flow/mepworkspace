@@ -13,10 +13,14 @@ import {
   LoadIntegrationDetailsFailure, 
   LoadIntegrationDetailsSuccess, 
   LoadIntegrationsFailure, 
-  LoadIntegrationsSuccess 
+  LoadIntegrationsSuccess, 
+  ModifyComment,
+  ModifyCommentFailure,
+  ModifyCommentSuccess
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
+import { HttpResponse } from '@angular/common/http';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -40,6 +44,26 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Add Comment Error:', error);
             return of(new AddCommentFailure(error));
+          })
+        );
+      })
+  ));
+
+  modifyComment$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyComment),
+      switchMap((action: ModifyComment) => {
+        return this.distributorOnboardingService.updateComment(action.commentId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if(response.status === 204) {
+              return new ModifyCommentSuccess();
+            } else {
+              return new ModifyCommentFailure('Failed to modify comment.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Comment Error:', error);
+            return of(new ModifyCommentFailure(error));
           })
         );
       })
