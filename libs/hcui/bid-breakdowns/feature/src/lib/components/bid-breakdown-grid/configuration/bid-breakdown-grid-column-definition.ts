@@ -30,7 +30,6 @@ export class BidBreakdownGridColumnDefinition {
       this.getMarkupColumn(),
       this.getMaterialPerQtyColumn(),
       this.getTotalLaborPerQtyColumn(),
-      this.getTotalMaterialAndLaborPerQtyColumn(),
       this.getEquipmentPerQtyColumn(),
       this.getGenExpPerQtyColumn(),
       this.getSubcontractorsPerQtyColumn(),
@@ -310,18 +309,6 @@ export class BidBreakdownGridColumnDefinition {
     return createColumnOptions({
       dataField: 'totalLaborPerQty',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalLaborQty'),
-      dataType: 'number',
-      allowSorting: true,
-      headerCellTemplate: 'currencyHeaderCell',
-      alignment: 'right',
-      cellTemplate: 'precisionTwoCell',
-    });
-  }
-
-  private getTotalMaterialAndLaborPerQtyColumn(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'totalMaterialAndLaborPerQty',
-      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.totalMaterialLaborQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
