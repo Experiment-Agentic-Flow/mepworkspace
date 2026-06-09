@@ -6,7 +6,7 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   production: false,
   tpassUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_dev_v4:all%20iam+openid&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_dev_v4%20iam+openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-ecui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '8ca04dc6-a1cb-4942-b751-c4543e5bd9b9',
