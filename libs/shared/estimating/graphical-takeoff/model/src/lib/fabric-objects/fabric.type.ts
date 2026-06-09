@@ -15,4 +15,5 @@ export enum MiscFabricType {
   text = 'text',
   outline = 'outline',
   selectionRectangle = 'selectionRectangle',
+  ocrSearchHighlight = 'ocrSearchHighlight',
 }
