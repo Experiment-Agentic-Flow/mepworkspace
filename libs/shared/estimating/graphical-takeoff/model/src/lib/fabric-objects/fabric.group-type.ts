@@ -17,5 +17,5 @@ export enum MiscFabricGroupType {
   reviewCircle = 'reviewCircle',
   scaleCalibration = 'scaleCalibration',
   selectionRectangle = 'selectionRectangle',
-  ocrSearchHighlight = 'ocrSearchHighlight',
+  textSearchHighlight = 'textSearchHighlight',
 }
