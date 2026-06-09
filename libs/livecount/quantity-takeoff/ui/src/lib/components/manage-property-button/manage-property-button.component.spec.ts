@@ -57,19 +57,19 @@ describe('ManagePropertyButtonComponent', () => {
   });
 
   it('should show Property Column Options Popup on button click', () => {
-    expect(component.showManagePropertyModal).toBeFalsy();
+    expect(component.activePropertiesModal()).toBeUndefined();
 
     component.showManagePropertyPopup();
-    expect(component.showManagePropertyModal).toBeTruthy();
+    expect(component.activePropertiesModal()).toBe('Manage');
   });
 
   it('should close the property column options modal on cancel', () => {
-    expect(component.showManagePropertyModal).toBeFalsy();
-    component.showManagePropertyModal = true;
+    expect(component.activePropertiesModal()).toBeUndefined();
+    component.activePropertiesModal.set('Manage');
     const panelCloseSpy = jest.spyOn(component.managePropertyPopupClosed, 'emit');
 
     component.hideManagePropertyPopup();
-    expect(component.showManagePropertyModal).toBeFalsy();
+    expect(component.activePropertiesModal()).toBeUndefined();
     expect(panelCloseSpy).toHaveBeenCalled();
   });
 
@@ -78,7 +78,7 @@ describe('ManagePropertyButtonComponent', () => {
     component.applyAndClosePropertyPopup([{ id: 'itemType', name: 'Item Type' }]);
 
     expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
-    expect(component.showManagePropertyModal).toBeFalsy();
+    expect(component.activePropertiesModal()).toBeUndefined();
   });
 
   describe('Manage Property Button Disabled State', () => {
@@ -165,23 +165,23 @@ describe('ManagePropertyButtonComponent', () => {
       expect(component.showMergePropertiesPopup).toHaveBeenCalled();
     });
 
-    it('should set showMergePropertiesModal to true when showMergePropertiesPopup is called', () => {
+    it('should set activePropertiesModal to Merge when showMergePropertiesPopup is called', () => {
       // Act
       component.showMergePropertiesPopup();
 
       // Assert
-      expect(component.showMergePropertiesModal).toBe(true);
+      expect(component.activePropertiesModal()).toBe('Merge');
     });
 
-    it('should set showMergePropertiesModal to false when hideMergePropertiesPopup is called', () => {
+    it('should set activePropertiesModal to undefined when hideMergePropertiesPopup is called', () => {
       // Arrange
-      component.showMergePropertiesModal = true;
+      component.activePropertiesModal.set('Merge');
 
       // Act
       component.hideMergePropertiesPopup();
 
       // Assert
-      expect(component.showMergePropertiesModal).toBe(false);
+      expect(component.activePropertiesModal()).toBeUndefined();
     });
 
     it('should disable the dropdown button when disabled input is true', () => {

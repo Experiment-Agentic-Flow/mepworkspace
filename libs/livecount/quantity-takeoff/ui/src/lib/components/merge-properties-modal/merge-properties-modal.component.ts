@@ -14,7 +14,7 @@ import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model'
 export class MergePropertiesModalComponent implements OnInit {
   @Input() activeColumnsList: PropertyInfo[] = [];
 
-  @Output() mergePropertiesModalClosed = new EventEmitter<void>();
+  @Output() close = new EventEmitter<void>();
 
   mergeableProperties: PropertyInfo[] = [];
   isMergeButtonDisabled = true;
@@ -60,7 +60,7 @@ export class MergePropertiesModalComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.mergePropertiesModalClosed.emit();
+    this.close.emit();
   }
 
   // As of now merge button is diabled still selection is not done

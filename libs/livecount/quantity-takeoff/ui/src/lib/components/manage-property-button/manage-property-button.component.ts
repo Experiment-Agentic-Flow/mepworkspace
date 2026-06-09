@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxPopupModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { ItemClickEvent } from 'devextreme/ui/drop_down_button';
@@ -31,28 +31,27 @@ export class ManagePropertyButtonComponent {
     { key: 'merge', translationKey: 'quantityTakeoffUi.manageProperty.dropdownOptions.mergeProperties' },
   ];
 
-  showManagePropertyModal = false;
-  showMergePropertiesModal = false;
+  activePropertiesModal = signal<'Manage' | 'Merge' | undefined>(undefined);
 
   showManagePropertyPopup() {
-    this.showManagePropertyModal = true;
+    this.activePropertiesModal.set('Manage');
   }
 
   hideManagePropertyPopup() {
-    this.showManagePropertyModal = false;
+    this.activePropertiesModal.set(undefined);
     this.managePropertyPopupClosed.emit();
   }
 
   showMergePropertiesPopup() {
-    this.showMergePropertiesModal = true;
+    this.activePropertiesModal.set('Merge');
   }
 
   hideMergePropertiesPopup() {
-    this.showMergePropertiesModal = false;
+    this.activePropertiesModal.set(undefined);
   }
 
   applyAndClosePropertyPopup(activeList: PropertyInfo[]) {
-    this.showManagePropertyModal = false;
+    this.activePropertiesModal.set(undefined);
     this.columnConfigApplied.emit(activeList);
   }
 
