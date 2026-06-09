@@ -3656,8 +3656,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      let assemblyProperties = { itemFrequency: 0 };
       assemblyTakeoffFacade.assemblySelectedForEdit = jest.fn();
+      assemblyTakeoffService.getAssembly = () =>
+        of({
+          header: {
+            id: '1',
+            estimateId: 'estimate-id',
+            itemId: 'assembly-id',
+            catalog: 'catalog',
+            description: 'description',
+            assemblyType: undefined,
+            measureType: ItemMeasureType.Count,
+          },
+          components: [],
+        } as any);
+
+      toolbarItem.itemClicked({});
+      expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).not.toHaveBeenCalled();
+
       assemblyTakeoffService.getAssembly = () =>
         of({
           header: {
@@ -3669,14 +3686,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
             assemblyType: AssemblyType.Count,
             measureType: ItemMeasureType.Count,
           },
-          components: [{ assemblyProperties }],
+          components: [],
         } as any);
-
-      toolbarItem.itemClicked({});
-      expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
-      expect(selectedItemsSignalService.setSelectedItems).not.toHaveBeenCalled();
-
-      assemblyProperties.itemFrequency = 1;
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
