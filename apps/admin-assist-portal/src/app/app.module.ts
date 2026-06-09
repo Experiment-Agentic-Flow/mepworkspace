@@ -10,7 +10,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdminAssistPortalLoginFeatureModule, LoginStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
 import { AdminAssistPortalHomeFeatureModule, HomeStateServiceInterface } from "@hcworkspace/admin-assist-portal/home/feature";
 import { AdminAssistPortalBranchSearchFeatureModule, BranchSearchStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-search/feature";
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
@@ -43,6 +42,7 @@ import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registrati
 import { distributorOnboardingReducer } from "./+state/distributor-onboarding/distributor-onboarding.reducer";
 import { DistributorOnboardingEffects } from "./+state/distributor-onboarding/distributor-onboarding.effects";
 import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-assist-portal/integrated-distributors/feature";
+import { DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin-assist-portal/distributor-integrations/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -85,6 +85,10 @@ import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-
       provide: BranchConfigStateServiceInterface,
       useExisting: AdminAssistPortalStateService
     },
+    { 
+      provide: DistributorIntegrationsStateServiceInterface, 
+      useExisting: AdminAssistPortalStateService 
+    },
     {
       provide: IntegratedDistributorsStateServiceInterface,
       useExisting: AdminAssistPortalStateService
@@ -118,7 +122,6 @@ import { IntegratedDistributorsStateServiceInterface } from "@hcworkspace/admin-
     TranslocoModule,
     TranslocoLocaleModule,
     BrowserAnimationsModule,
-    ModusAngularComponentsModule,
     AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalTransitionFeatureModule,
     AdminAssistPortalLoginFeatureModule,
