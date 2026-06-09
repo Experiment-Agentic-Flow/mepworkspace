@@ -13,7 +13,7 @@ export interface AssemblyViewHeader {
   estimateId: string;
   itemId: string;
   catalog: string;
-  description: string;
+  itemDescription: string;
   assemblyType: AssemblyType;
   assemblyCategory?: AssemblyCategory;
   measureType: ItemMeasureType;

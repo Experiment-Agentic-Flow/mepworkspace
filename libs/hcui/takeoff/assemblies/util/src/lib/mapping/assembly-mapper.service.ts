@@ -309,7 +309,7 @@ export class AssemblyMapperService {
       assemblyType: assemblyView.header.assemblyType,
       assemblyCategory: assemblyView.header.assemblyCategory,
       catalog: assemblyView.header.catalog,
-      description: assemblyView.header.description,
+      description: assemblyView.header.itemDescription,
       itemId: assemblyView.header.itemId,
       items: this.mapAssemblyViewToAssemblyItems(assemblyView.components),
       measureType: assemblyView.header.measureType,
