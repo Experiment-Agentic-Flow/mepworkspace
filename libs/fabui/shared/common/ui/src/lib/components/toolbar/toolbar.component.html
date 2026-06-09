@@ -3,13 +3,14 @@
     @for (tool of renderedTools(); track tool.id) {
       <modus-wc-tooltip [content]="tool.tooltip ?? tool.label" position="auto">
         <modus-wc-button
-          [customClass]="showActiveState() && activeToolId() === tool.id ? 'fabui-toolbar-button--active' : ''"
+          [customClass]="'fabui-toolbar-button' +
+            (buttonColor() === 'default' ? ' fabui-toolbar-button--default' : '') +
+            (showActiveState() && activeToolId() === tool.id ? ' fabui-toolbar-button--selected' : '')"
           [type]="'button'"
-          [variant]="buttonHasBackground() ? 'filled' : 'borderless'"
-          [color]="showActiveState() && activeToolId() === tool.id ? 'primary' : buttonColor()"
-          [shape]="'square'"
+          [variant]="buttonHasBackground() && buttonColor() !== 'default' ? 'filled' : 'borderless'"
+          [color]="buttonColor() === 'default' ? 'tertiary' : buttonColor()"
+          [shape]="buttonShape()"
           [size]="buttonSize()"
-          [attr.aria-pressed]="showActiveState() ? (activeToolId() === tool.id).toString() : null"
           (buttonClick)="onToolClick(tool.id)"
         >
           <modus-wc-icon [name]="tool.icon"></modus-wc-icon>
