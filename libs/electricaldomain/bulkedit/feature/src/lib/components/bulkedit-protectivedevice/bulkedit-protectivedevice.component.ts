@@ -163,6 +163,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.protectedComponentName', this.defaultColumnCaptions.protectedComponentName),
         allowEditing: false,
         allowFiltering: true,
+        visible: false,
         width: 200,
         minWidth: 150,
         sortOrder: 'asc',
