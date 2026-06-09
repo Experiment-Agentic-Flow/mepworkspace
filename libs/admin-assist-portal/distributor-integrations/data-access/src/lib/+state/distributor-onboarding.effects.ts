@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DistributorOnboardingService } from '../services/distributor-onboarding.service';
 import { 
+  AddComment,
+  AddCommentFailure,
+  AddCommentSuccess,
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportFailure, 
@@ -13,6 +16,7 @@ import {
   LoadIntegrationsSuccess 
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
+import { CommentCreated } from '../models/responses/comment-created.model';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -20,6 +24,26 @@ export class DistributorOnboardingEffects {
     private actions$: Actions,
     private distributorOnboardingService: DistributorOnboardingService
   ) {}
+
+  addComment$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddComment),
+      switchMap((action: AddComment) => {
+        return this.distributorOnboardingService.createComment(action.request).pipe(
+          map((commentCreated: CommentCreated) => {
+            if(commentCreated) {
+              return new AddCommentSuccess(commentCreated.commentId);
+            } else {
+              return new AddCommentFailure('Failed to add comment.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Comment Error:', error);
+            return of(new AddCommentFailure(error));
+          })
+        );
+      })
+  ));
 
   loadIntegrations$ = createEffect(() =>
     this.actions$.pipe(
@@ -34,7 +58,7 @@ export class DistributorOnboardingEffects {
             }
           }),
           catchError((error) => {
-            console.error('Load Integrations Error', error);
+            console.error('Load Integrations Error:', error);
             return of(new LoadIntegrationsFailure(error));
           })
         );
@@ -55,7 +79,7 @@ export class DistributorOnboardingEffects {
             }
           }),
           catchError((error) => {
-            console.error('Load Integration Details Error', error);
+            console.error('Load Integration Details Error:', error);
             return of(new LoadIntegrationDetailsFailure(error));
           })
         );
@@ -76,7 +100,7 @@ export class DistributorOnboardingEffects {
             }
           }),
           catchError((error) => {
-            console.error('Generate Integrations Report Error', error);
+            console.error('Generate Integrations Report Error:', error);
             return of(new GenerateIntegrationsReportFailure(error));
           })
         );

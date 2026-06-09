@@ -4,12 +4,13 @@ import { TestBed } from "@angular/core/testing";
 import { Store } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { GenerateIntegrationsReport, LoadIntegrationDetails, LoadIntegrations } from "./distributor-onboarding.actions";
+import { AddComment, GenerateIntegrationsReport, LoadIntegrationDetails, LoadIntegrations } from "./distributor-onboarding.actions";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
+import { CreateComment } from "../models/requests/create-commnet.model";
 
 describe('Distributor Onboarding Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -71,6 +72,18 @@ describe('Distributor Onboarding Facade', () => {
     TestBed.configureTestingModule({
       providers: [DistributorOnboardingFacade, { provide: Store, useValue: storeStub }, provideMockActions(() => actions$)],
     });
+  });
+
+  it(`should dispatch 'AddComment' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    const request = { comment: 'test', integrationId: '123' } as CreateComment;
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.createComment(request);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new AddComment(request));
   });
 
   it(`should dispatch 'LoadIntegrations' action`, () => {
@@ -138,6 +151,27 @@ describe('Distributor Onboarding Facade', () => {
     actions$.next(new DistributorOnboardingActions.GenerateIntegrationsReportSuccess({ report: mockReports }));
 
     expect(emits[0]).toEqual({ report: mockReports });
+  });
+
+   it('should capture add comment success action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+
+    subject.isAddCommentSuccess$.subscribe((success) => emits.push(success));
+
+    actions$.next(new DistributorOnboardingActions.AddCommentSuccess("123"));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentSuccess("123"));
+  });
+
+  it('should capture add comment failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isAddCommentFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.AddCommentFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentFailure({ error: 'error' }));
   });
 
   it('should capture load integrations failure action', () => {

@@ -9,6 +9,8 @@ import * as DistributorOnboardingActions from './distributor-onboarding.actions'
 import { IntegrationDetails } from '../models/responses/integration-details.model';
 import { Transition } from '../models/responses/transition.model';
 import { Comment } from '../models/responses/comment.model';
+import { CreateComment } from '../models/requests/create-commnet.model';
+import { CommentCreated } from '../models/responses/comment-created.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -80,6 +82,7 @@ describe('Distributor Onboarding Effects', () => {
   ] as Array<Report>;
 
   const mockDistributorOnboardingService = {
+    createComment: jest.fn(),
     getIntegrations: jest.fn(),
     getIntegrationDetails: jest.fn(),
     generateIntegrationsReport: jest.fn()
@@ -102,6 +105,64 @@ describe('Distributor Onboarding Effects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(DistributorOnboardingEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('addComment$', () => {
+    it('should dispatch the AddCommentSuccess action when add comment operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'createComment')
+        .mockReturnValue(of({ commentId: 'comment-123' } as CommentCreated));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddCommentSuccess('comment-123'));
+    });
+
+    it('should dispatch the AddCommentFailure action when add comment operation fails', () => {
+      actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'createComment')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.AddCommentFailure('Error')
+      );
+    });
+
+    it('should dispatch the AddCommentFailure action when add comment operation returns invalid response', () => {
+      actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'createComment')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddCommentFailure('Failed to add comment.'));
+    });
   });
 
   describe('loadIntegrations$', () => {

@@ -6,12 +6,18 @@ import { Integration } from "../models/responses/integration.model";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
+import { CreateComment } from "../models/requests/create-commnet.model";
+import { CommentCreated } from "../models/responses/comment-created.model";
 
 @Injectable({
   providedIn: 'root',
 })
 export class DistributorOnboardingService { 
   constructor(@Inject(DISTRIBUTOR_ONBOARDING_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
+
+  createComment(request: CreateComment): Observable<CommentCreated> {
+    return this.httpClient.post<CommentCreated>(`${this.baseUri}/comments`, request);
+  }
 
   getIntegrations(): Observable<Array<Integration>> {
     return this.httpClient.get<Array<Integration>>(`${this.baseUri}/integrations`);
