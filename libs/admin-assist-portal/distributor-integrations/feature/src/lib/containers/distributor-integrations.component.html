@@ -142,7 +142,7 @@
 
     <div class="integrations-container" *ngIf="integrations.length > 0; else noIntegrations">
       <div *ngFor="let integration of integrations">
-        <mat-expansion-panel [expanded]="false" [togglePosition]="'after'">
+        <mat-expansion-panel [expanded]="false" [togglePosition]="'after'" (opened)="onPanelOpened(integration)">
           <mat-expansion-panel-header>
             <mat-panel-title>
               <div class="d-flex flex-space-between">
@@ -175,8 +175,91 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
 
-          <div class="expanded-content">
-            <span>Not Implemented Yet</span>
+          <div class="d-flex flex-column gap-15 padding-20">
+            <div *ngIf="!integrationDetails" class="spinner-container">
+              <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
+            </div>
+
+            <div class="d-flex flex-space-between">
+              <span class="section-title">{{t('integrationProgress')}}</span>
+
+              <div class="d-flex gap-10">
+                <modus-wc-button color="secondary" variant="outlined" size="md">
+                  <modus-wc-icon name="pause_circle" variant="outlined" size="md"></modus-wc-icon>
+                  {{ t('placeOnHold') }}
+                </modus-wc-button>
+
+                <modus-wc-dropdown-menu button-color="primary" button-size="md" button-variant="filled" menu-offset="14" menu-placement="bottom-start" menu-size="md">
+                  <div slot="button" class="d-flex gap-10">
+                    {{ t('actions') }}
+                    <modus-wc-icon name="expand_more" size="sm"></modus-wc-icon>
+                  </div>
+                
+                  <div slot="menu">
+                    <modus-wc-menu-item [label]="t('start')" value="start"></modus-wc-menu-item>
+                    <modus-wc-menu-item [label]="t('advance')" value="advance"></modus-wc-menu-item>
+                  </div>
+                </modus-wc-dropdown-menu>
+              </div>
+            </div>
+
+            <modus-wc-stepper [steps]="stepperItems"></modus-wc-stepper>
+
+            <div class="d-flex flex-space-between">
+              <div class="d-flex flex-column gap-20">
+                <div class="d-flex flex-column gap-5">
+                  <span class="bold-text">{{ t('lastUpdate') }}</span>
+                  <span class="update-info">{{ t('updateInfo', { step: "IntegrationCompleted", user: "Dancu Vlad", date: "01/01/2024" }) }}</span>
+                </div>
+
+                <modus-wc-button color="primary" variant="outlined" size="sm">
+                  <modus-wc-icon name="history" variant="outlined" size="xs"></modus-wc-icon>
+                  {{ t('viewHistory') }}
+                </modus-wc-button>
+              </div>
+
+              <div class="d-flex flex-row gap-10">
+                <modus-wc-card layout="vertical" padding="normal" bordered="true">
+                  <div class="d-flex flex-column gap-5">
+                    <span class="bold-text">{{ t('totalActiveTime') }}</span>
+                    <span class="blue-text">3d 18h 8m</span>
+                    <span class="black-text">{{ t('excludesHoldTime') }}</span>
+                  </div>
+                </modus-wc-card>
+
+                <modus-wc-card layout="vertical" padding="normal" bordered="true">
+                  <div class="d-flex flex-column gap-5">
+                    <span class="bold-text">{{ t('totalHoldTime') }}</span>
+                    <span class="orange-text">1d 22m</span>
+                  </div>
+                </modus-wc-card>
+
+                <modus-wc-card layout="vertical" padding="normal" bordered="true">
+                  <div class="d-flex flex-column gap-5">
+                    <span class="bold-text">{{ t('totalElapsedTime') }}</span>
+                    <span class="blue-text">4d 18h 32m</span>
+                    <span class="black-text">{{ t('includesHoldTime') }}</span>
+                  </div>
+                </modus-wc-card>
+              </div>
+            </div>
+
+            <modus-wc-divider color="tertiary" orientation="vertical" position="center" responsive="true"></modus-wc-divider>
+
+            <div class="d-flex flex-column gap-10">
+              <div class="d-flex flex-space-between">
+                <span class="section-title">{{ t('comments', { count: 0 }) }}</span>
+
+                <modus-wc-button color="primary" variant="borderless" size="sm">
+                  <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
+                  {{ t('addComment') }}
+                </modus-wc-button>
+              </div>
+
+              <div class="no-comments-container">
+                <span class="info-message">{{ t('noComments') }}</span>
+              </div>
+            </div>
           </div>
         </mat-expansion-panel>
       </div>
