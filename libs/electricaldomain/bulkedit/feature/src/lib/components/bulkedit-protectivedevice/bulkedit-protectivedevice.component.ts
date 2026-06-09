@@ -147,6 +147,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'compositeKey',
+    columnFixing: {
+      enabled: true,
+    },
     columns: [
       {
         dataField: 'displayableOwnerName',
@@ -158,17 +161,22 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'protectedComponentName',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.protectedComponentName', this.defaultColumnCaptions.protectedComponentName),
         allowEditing: false,
         allowFiltering: true,
+        visible: false,
         disable: true,
         width: 200,
         minWidth: 150,
         sortOrder: 'asc',
         sortIndex: 1,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'earthFaultSelectivity',
@@ -268,9 +276,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never',
     },
-    width: '100%',
     onRowUpdating: (event) => this.onRowUpdating(event),
     onCellPrepared: (event) => this.onCellPrepared(event),
     onEditingStart: (event) => this.onEditingStart(event),

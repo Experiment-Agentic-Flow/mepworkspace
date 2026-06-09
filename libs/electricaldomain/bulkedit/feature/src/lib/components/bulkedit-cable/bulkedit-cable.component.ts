@@ -333,7 +333,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
-        sortIndex: 0 // Make it the primary sort column
+        sortIndex: 0, // Make it the primary sort column
+        fixed: true,
+        fixedPosition: 'left'
       },
       {
         dataField: 'description',
@@ -342,7 +344,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         disable: false,
         width: 150,
-        minWidth: 120
+        minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left'
       },
       {
         dataField: 'cableTypeId',
@@ -868,7 +872,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover', 
+      showScrollbar: 'never', 
+    },
+    columnFixing: {
+      enabled: true,
     },
 
     onRowClick: (event) => this.onRowClick(event),
