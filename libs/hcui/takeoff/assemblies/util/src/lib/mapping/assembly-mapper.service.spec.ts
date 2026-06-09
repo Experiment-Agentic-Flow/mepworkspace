@@ -612,14 +612,10 @@ describe('AssemblyMapperService', () => {
           id: 'component-id',
           catalog: 'catalog',
           catalogNumber: 'catalog-number',
-          assemblyProperties: {
-            itemFrequency: 3,
-            itemQuantity: 4,
-            calculationBase: CalculationBaseType.Length,
-          },
-          componentProperties: {
-            color: 'color',
-          },
+          itemFrequency: 3,
+          quantity: 4,
+          calculationBase: CalculationBaseType.Length,
+          color: 'color',
           itemDescription: 'component-description',
           itemId: 'component-item-id',
           itemType: 'component-item-type',
@@ -656,7 +652,7 @@ describe('AssemblyMapperService', () => {
             assemblyItemId: assemblyView.components[0].id,
             catalog: assemblyView.components[0].catalog,
             catalogNumber: assemblyView.components[0].catalogNumber,
-            frequency: assemblyView.components[0].assemblyProperties?.itemFrequency,
+            frequency: assemblyView.components[0].itemFrequency,
             itemDescription: assemblyView.components[0].itemDescription,
             itemId: assemblyView.components[0].itemId,
             itemType: assemblyView.components[0].itemType,
@@ -779,7 +775,19 @@ describe('AssemblyMapperService', () => {
     expect(result).toEqual([
       expect.objectContaining({
         id: 'component-id',
-        componentProperties: undefined,
+        componentProperties: {
+          color: undefined,
+          finish: undefined,
+          installationType: undefined,
+          material: undefined,
+          upc: undefined,
+          tsi: undefined,
+        },
+        assemblyProperties: {
+          calculationBase: undefined,
+          itemFrequency: undefined,
+          itemQuantity: 8,
+        },
         material: undefined,
         laborTotal: 5,
         priceTotal: 11,
