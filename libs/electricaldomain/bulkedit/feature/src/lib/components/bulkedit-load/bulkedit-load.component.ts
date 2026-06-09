@@ -170,6 +170,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never',

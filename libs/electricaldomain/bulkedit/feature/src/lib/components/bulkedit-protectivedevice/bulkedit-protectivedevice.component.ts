@@ -131,14 +131,27 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   bulkEditFilter: DeviceOwnershipFilter[] | undefined = undefined;
 
-  gridDataSource = computed(() => {const devices = this.bulkProtectiveDevicesSignal();
+  gridDataSource = computed(() => {
+    const devices = this.bulkProtectiveDevicesSignal();
     const extraValues = this.extraColumnsValuesSignal();
     return devices.map(device => ({
-    ...device,
-    compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
-    ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
-  } 
-  ))});
+      compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
+      ownerId: device.ownerId,
+      locationId: device.locationId,
+      displayableOwnerName: device.displayableOwnerName,
+      protectedComponentName: device.protectedComponentName,
+      protectedComponentId: device.protectedComponentId,
+      ocpd: device.ocpd,
+      rcd: device.rcd,
+      afdd: device.afdd,
+      hasRcd: device.hasRcd,
+      hasAfdd: device.hasAfdd,
+      ocpdOptions: device.ocpdOptions,
+      rcdOptions: device.rcdOptions,
+      afddOptions: device.afddOptions,
+      ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
+    }));
+  });
 
   /**
    * Converts extra columns from the store into grid column definitions.
@@ -147,9 +160,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'compositeKey',
-    columnFixing: {
-      enabled: true,
-    },
     columns: [
       {
         dataField: 'displayableOwnerName',
@@ -269,9 +279,13 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never',
+    },
+    columnFixing: {
+      enabled: true,
     },
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
