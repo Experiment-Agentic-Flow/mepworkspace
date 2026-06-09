@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -35,6 +35,8 @@ const SIDE_PANEL_BOUNDS = {
   styleUrls: ['./viewer-3d.component.scss'],
 })
 export class Viewer3DComponent implements OnInit {
+  @ViewChild(SidePanelComponent, { static: false }) sidePanel?: SidePanelComponent;
+
   // Panel state
   readonly panelOpen = signal<boolean>(true);
   readonly panelSize = signal<number>(SIDE_PANEL_BOUNDS.defaultSize);
@@ -61,7 +63,7 @@ export class Viewer3DComponent implements OnInit {
   }
 
   onRetryOrRefresh(): void {
-    // TODO: Refresh BOM grid component's DataSource
+    this.sidePanel?.bomGrid?.refreshData();
   }
 
   togglePanel(): void {
