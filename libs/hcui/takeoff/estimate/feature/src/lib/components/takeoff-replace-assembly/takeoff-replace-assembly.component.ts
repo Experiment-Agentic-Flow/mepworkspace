@@ -131,7 +131,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
         this.estimateId = selectedEstimateId;
 
         this.numberOfAssemblies$ = this.estimateLineItemService
-          .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+          .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId)
           .pipe(
             map((numberOfAssemblies) => numberOfAssemblies),
             filter((numberOfAssemblies) => numberOfAssemblies > 1)

@@ -211,7 +211,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toBe(
         'last-used-provider-replace-item-test-user-123'
       );
-      
+
     });
 
     it('should call configureSearchProviders', () => {
@@ -893,7 +893,7 @@ describe('TakeoffReplaceAssemblyComponent', () => {
     });
 
     it('should call getItemsCount with correct parameters', () => {
-      expect(estimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', 'assembly-item-456', null);
+      expect(estimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', 'assembly-item-456');
     });
 
     it('should map the count', fakeAsync(() => {
@@ -953,13 +953,8 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       newFixture.detectChanges();
       flush();
 
-      expect(newEstimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', null, null);
+      expect(newEstimateLineItemService.getItemsCount).toHaveBeenCalledWith('test-estimate-id', null);
     }));
-
-    it('should pass null as sizeString parameter to match assemblies by itemId only', () => {
-      const calls = estimateLineItemService.getItemsCount.mock.calls;
-      expect(calls[0][2]).toBeNull();
-    });
   });
 
   describe('Takeoff Type Validation Computed Signals', () => {
