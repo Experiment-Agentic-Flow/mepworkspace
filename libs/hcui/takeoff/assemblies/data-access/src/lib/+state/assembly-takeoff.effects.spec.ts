@@ -1004,7 +1004,7 @@ describe('AssemblyTakeoffEffects', () => {
           estimateId: 'abc',
           itemId: 'assembly-id',
           catalog: 'catalog',
-          description: 'description',
+          itemDescription: 'description',
           assemblyType: AssemblyType.Count,
           measureType: ItemMeasureType.Count,
           annotationGroupId: 'annotation-group-id',
