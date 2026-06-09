@@ -18,7 +18,7 @@
               </div>
             </div>
             <div>
-              @if (!subSearchId && !isAutomatedSearch) {
+              @if (!subSearchId && !isAutomatedSearch && !autocountAI()) {
                 <i
                   class="ticons ticons-search"
                   (click)="onDefineSecondarySearchArea(match); $event.stopPropagation()"

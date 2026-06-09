@@ -22,7 +22,6 @@ const DOC_SECTIONS: DocSection[] = [
 	{
 		title: 'components',
 		entries: [
-			{ id: 'fabui-modal', label: 'fabui-modal' },
 			{ id: 'fabui-panel', label: 'panel' },
 			{ id: 'fabui-toolbar', label: 'toolbar' },
 		],

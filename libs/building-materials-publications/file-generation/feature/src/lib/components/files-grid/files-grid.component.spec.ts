@@ -209,6 +209,70 @@ describe('FilesGridComponent', () => {
     });
   });
 
+  describe('ngAfterViewInit', () => {
+    it('should register a mouseover capture listener on document', () => {
+      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
+
+      component.ngAfterViewInit();
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('mouseover', expect.any(Function), true);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should remove the mouseover capture listener from document', () => {
+      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
+
+      component.ngOnDestroy();
+
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('mouseover', expect.any(Function), true);
+    });
+  });
+
+  describe('onHeaderFilterItemHover', () => {
+    let item: HTMLElement;
+
+    beforeEach(() => {
+      item = document.createElement('div');
+      item.classList.add('dx-item-content', 'dx-list-item-content');
+      document.body.appendChild(item);
+    });
+
+    afterEach(() => {
+      document.body.removeChild(item);
+    });
+
+    it('should set title when item text is truncated (scrollWidth > offsetWidth)', () => {
+      Object.defineProperty(item, 'scrollWidth', { value: 300, configurable: true });
+      Object.defineProperty(item, 'offsetWidth', { value: 200, configurable: true });
+      item.innerText = 'Very long file name that overflows';
+
+      (component as any).onHeaderFilterItemHover({ target: item } as unknown as MouseEvent);
+
+      expect(item.title).toBe('Very long file name that overflows');
+    });
+
+    it('should clear title when item text is not truncated (scrollWidth <= offsetWidth)', () => {
+      item.title = 'old title';
+      Object.defineProperty(item, 'scrollWidth', { value: 100, configurable: true });
+      Object.defineProperty(item, 'offsetWidth', { value: 200, configurable: true });
+      item.innerText = 'Short';
+
+      (component as any).onHeaderFilterItemHover({ target: item } as unknown as MouseEvent);
+
+      expect(item.title).toBe('');
+    });
+
+    it('should do nothing when hovered element is not a filter list item', () => {
+      const other = document.createElement('div');
+      document.body.appendChild(other);
+
+      expect(() => (component as any).onHeaderFilterItemHover({ target: other } as unknown as MouseEvent)).not.toThrow();
+
+      document.body.removeChild(other);
+    });
+  });
+
   describe('sortByChanges', () => {
     it('should return 0 when changes is false', () => {
       const file: Export = { ...mockFiles[0], changes: false };

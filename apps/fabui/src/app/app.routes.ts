@@ -182,6 +182,7 @@ export const appRoutes: Route[] = [
     path: 'projects/:projectId',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    providers: [provideWorkPackagesState()],
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {

@@ -375,15 +375,15 @@
             <div class="project-list__card-summary">
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="map_marker" size="sm" class="summary-item-icon"></modus-wc-icon>
-                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.state || item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) {
+                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince || item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) {
                   <span class="pn-txt-ellipsis">
                     {{ item.jobsiteAddress?.addressLine1 }}
                     {{ item.jobsiteAddress?.addressLine1 && item.jobsiteAddress?.addressLine2 ? ', ' : '' }}
                     {{ item.jobsiteAddress?.addressLine2 }}
-                    {{ (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) && (item.jobsiteAddress?.city || item.jobsiteAddress?.state) ? ', ' : '' }}
+                    {{ (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) && (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince) ? ', ' : '' }}
                     {{ item.jobsiteAddress?.city }}
-                    {{ item.jobsiteAddress?.city && item.jobsiteAddress?.state ? ', ' : '' }}
-                    {{ item.jobsiteAddress?.state }}
+                    {{ item.jobsiteAddress?.city && item.jobsiteAddress?.stateProvince ? ', ' : '' }}
+                    {{ item.jobsiteAddress?.stateProvince }}
                   </span>
                 } @else {
                   <span>Location not specified</span>
