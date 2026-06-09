@@ -158,6 +158,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
+    columnFixing: {
+      enabled: true,
+    },
     paging: {
       enabled: true,
     },
@@ -169,7 +172,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never',
     },
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
     onRowClick: (event: any) => this.onRowClick(event),
@@ -186,6 +189,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'description',
@@ -194,6 +199,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         allowEditing: true,
         width: 130,
         minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left',
       },
       // ── Load Type
       {
