@@ -108,8 +108,8 @@ export class SldComponent implements OnInit, OnDestroy {
           sortMethod: 'directed',
         },
       },
-      physics: { enabled: true },
-      edges: { smooth: {enabled: true, type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 } },
+      physics: { enabled: false },
+      edges: { smooth: { enabled: true, type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 } },
     };
 
     var data = { nodes: this.nodes, edges: this.edges };
