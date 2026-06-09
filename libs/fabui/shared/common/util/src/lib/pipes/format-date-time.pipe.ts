@@ -121,11 +121,11 @@ export class FormatDateTimePipe implements PipeTransform {
   }
 
   transform(
-    value: TDateISODate | TDateISOTime | TDateISODateTime,
+    value: TDateISODate | TDateISOTime | TDateISODateTime | string | null | undefined,
     option: 'date' | 'time' | 'datetime'
   ): string {
 
-    if (!value) {
+    if (!value || !this.isISODate(value) && !this.isISOTime(value) && !this.isISODateTime(value)) {
       return '';
     }
 
