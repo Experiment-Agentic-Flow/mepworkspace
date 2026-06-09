@@ -64,9 +64,9 @@ export const stageLengthChanged = createAction(
   props<{ length: number }>()
 );
 
-export const stageRunsToFillChanged = createAction(
-  '[Assembly Takeoff] Stage Runs To Fill Changed',
-  props<{ runsToFill: number }>()
+export const numberOfRunsChanged = createAction(
+  '[Assembly Takeoff] Number Of Runs Changed',
+  props<{ numberOfRuns: number }>()
 );
 
 export const stageItemAddedToPreview = createAction(
@@ -87,3 +87,5 @@ export const assemblyCategoryChanged = createAction(
   '[Assembly Takeoff] Assembly Category Changed',
   props<{ category: AssemblyCategory }>()
 );
+
+
