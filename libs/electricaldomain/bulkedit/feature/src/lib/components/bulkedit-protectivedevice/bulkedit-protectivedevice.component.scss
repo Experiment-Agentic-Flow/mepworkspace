@@ -56,3 +56,11 @@
 :host ::ng-deep .dx-datagrid-rowsview.dx-datagrid-after-headers {
   border-top: 0;
 }
+
+:host ::ng-deep .bulkedit-grid .dx-datagrid {
+  .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed,
+  .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed {
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+}
