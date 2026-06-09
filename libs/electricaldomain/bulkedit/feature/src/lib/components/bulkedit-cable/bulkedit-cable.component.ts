@@ -13,7 +13,8 @@ import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
+import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
+import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
 import { createLookupFilterExpression } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
@@ -605,23 +606,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableNeutralDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveCableNeutralDisplayText(rowData)
       },
-      {
-        dataField: 'connectionType',
-        caption: this.columnStrings.connectionType,
-        cssClass: 'column-header',
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        width: 200,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveConnectionTypeDisplayText(rowData)),
-        calculateDisplayValue: (rowData: any) => this.resolveConnectionTypeDisplayText(rowData),
-      },
+      getConnectionTypeColumn(this.columnStrings.connectionType),
 
       {
         dataField: 'compliesTo5226201Or5226204',
@@ -1026,16 +1011,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    if (event.dataField === 'connectionType') {
-      const currentValue = event.row?.data?.connectionType as number | null;
-      const currentDisplayText = this.resolveConnectionTypeDisplayText(event.row?.data);
-    
-      event.editorOptions = {
-        ...event.editorOptions,
-        dataSource: this.createConnectionTypeCustomStore(cableId, currentValue, currentDisplayText),
-        searchEnabled: true,
-      };
-    }
+    setupConnectionTypeEditorOptions(
+      event, cableId,
+      () => this.bulkEditFacade.rowOptionsSignal(),
+      this.rowOptions$,
+      (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
+    );
 
     if (event.dataField === 'euroClassificationDisplay' && !event.row?.data?.euroClassification) {
       event.cancel = true;
@@ -1144,9 +1125,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       };
     }
 
-    // Remark: .bind(this) ensures that when the helper internally calls it later, 'this' still refers to the component instance. 
-    // Without .bind(this), 'this' would be undefined inside the method.
-    setupEarthFaultEditorOptions(event, this.createEarthFaultCustomStore.bind(this), cableId, true);
+    setupEarthFaultEditorOptions(
+      event, cableId,
+      this.columnStrings.auto,
+      () => this.bulkEditFacade.rowOptionsSignal(),
+      this.rowOptions$,
+      (rowOpt) => rowOpt?.options?.earthFaultDisconnectionTime
+    );
 
     if (event.dataField === 'compliesTo5226201Or5226204'&& !event.row?.data?.availableInCeilingsOrFloors) {
       event.cancel = true;
@@ -1736,20 +1721,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //
-  // Connection Type helper
-  //
-
-  /**
-   * Resolves the display text for the current connection type from the row data.
-   */
-  private resolveConnectionTypeDisplayText(rowData: any): string {
-    if (!rowData) return '';
-    return rowData.connectionTypeDisplay || '';
-  }
-
-
-
-  //
   // Cable Neutral Setting helpers
   //
 
@@ -2214,6 +2185,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return rowData.spacing != null ? String(rowData.spacing) : '';
   }
 
+  //TODO
+  //TODO: replace all CustomStores in this file with createLookupCustomStore like we did for createEarthFaultCustomStore
+  //TODO
+
   //
   // Cable Type CustomStore
   //
@@ -2351,51 +2326,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     return availableOptions.map((opt: any) => ({
       value: opt.value,
       description: opt.description,
-    }));
-  }
-
-  //
-  // Connection Type CustomStore
-  //
-
-  private createConnectionTypeCustomStore(
-    cableId: string,
-    currentValue: number | null,
-    currentDisplayText: string
-  ): CustomStore {
-    return new CustomStore({
-      key: 'value',
-      loadMode: 'raw',
-      load: () => {
-        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
-        if (cached?.options?.connectionType?.availableOptions) {
-          return Promise.resolve(this.mapOptions(cached.options.connectionType.availableOptions));
-        }
-        const stubItem = currentValue != null && currentDisplayText
-          ? [{ value: currentValue, description: currentDisplayText }]
-          : [];
-        return firstValueFrom(
-          this.rowOptions$.pipe(
-            map((opts) => opts[cableId]),
-            filter((rowOpt) => !!rowOpt?.options?.connectionType?.availableOptions && !rowOpt.loading),
-            map((rowOpt) => this.mapOptions(rowOpt!.options!.connectionType!.availableOptions))
-          )
-        ).catch(() => stubItem);
-      },
-      byKey: (key: number) => {
-        if (key === currentValue && currentDisplayText) {
-          return Promise.resolve({ value: currentValue, description: currentDisplayText });
-        }
-        return Promise.resolve(null);
-      },
-    });
-  }
-
-  private mapOptions(availableOptions: any[]): { value: number; description: string; disabled: boolean }[] {
-    return availableOptions.map((opt: any) => ({
-      value: opt.value,
-      description: opt.displayValue ?? '',
-      disabled: !opt.available
     }));
   }
 
@@ -2556,26 +2486,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   //
-  // Earth Fault Disconnection Time CustomStore
-  //
-
-  //TODO
-  //TODO: replace all CustomStores in this file with createLookupCustomStore like we did for createEarthFaultCustomStore
-  //TODO
-
-  private createEarthFaultCustomStore(
-    cableId: string, currentValue: string | null, currentDisplayText: string
-  ): CustomStore {
-    return createEarthFaultCustomStore(
-      cableId, currentValue, currentDisplayText,
-      this.columnStrings.auto,
-      () => this.bulkEditFacade.rowOptionsSignal(),
-      this.rowOptions$,
-      (rowOpt) => rowOpt?.options?.earthFaultDisconnectionTime
-    )
-  }
-
-  //
   // Soil Thermal Resistivity CustomStore
   //
 
@@ -2666,6 +2576,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return Promise.resolve(null);
       },
     });
+  }
+
+  private mapOptions(availableOptions: any[]): { value: number; description: string; disabled: boolean }[] {
+    return availableOptions.map((opt: any) => ({
+      value: opt.value,
+      description: opt.displayValue ?? '',
+      disabled: !opt.available
+    }));
   }
 
   //
