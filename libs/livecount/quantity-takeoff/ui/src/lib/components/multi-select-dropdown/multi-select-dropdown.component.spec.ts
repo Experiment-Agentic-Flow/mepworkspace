@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule, DxScrollViewModule } from 'devextreme-angular';
 
 describe('MultiSelectDropdownComponent', () => {
   let component: MultiSelectDropdownComponent;
@@ -22,7 +25,13 @@ describe('MultiSelectDropdownComponent', () => {
         }),
       ],
       providers: [provideZoneChangeDetection()],
-    }).compileComponents();
+    })
+      .overrideComponent(MultiSelectDropdownComponent, {
+        set: {
+          imports: [CommonModule, TranslocoModule, MockModule(DxButtonModule), MockModule(DxScrollViewModule)],
+        },
+      })
+      .compileComponents();
 
     translocoService = TestBed.inject(TranslocoService);
 

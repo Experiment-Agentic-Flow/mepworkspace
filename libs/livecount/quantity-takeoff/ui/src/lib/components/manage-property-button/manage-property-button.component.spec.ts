@@ -6,9 +6,10 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemClickEvent } from 'devextreme/ui/drop_down_button';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockModule } from 'ng-mocks';
 import { ManagePropertyContainerComponent } from '../manage-property-container/manage-property-container.component';
-import { DxDropDownButtonComponent, DxDropDownButtonModule, DxPopupModule } from 'devextreme-angular';
+import { MergePropertiesModalComponent } from '../merge-properties-modal/merge-properties-modal.component';
+import { DxDropDownButtonModule, DxPopupModule } from 'devextreme-angular';
 
 describe('ManagePropertyButtonComponent', () => {
   let component: ManagePropertyButtonComponent;
@@ -39,9 +40,10 @@ describe('ManagePropertyButtonComponent', () => {
         set: {
           imports: [
             TranslocoModule,
-            DxPopupModule,
-            DxDropDownButtonModule,
+            MockModule(DxPopupModule),
+            MockModule(DxDropDownButtonModule),
             MockComponent(ManagePropertyContainerComponent),
+            MockComponent(MergePropertiesModalComponent),
           ],
         },
       })
@@ -56,73 +58,93 @@ describe('ManagePropertyButtonComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show Property Column Options Popup on button click', () => {
-    expect(component.activePropertiesModal()).toBeUndefined();
-
-    component.showManagePropertyPopup();
-    expect(component.activePropertiesModal()).toBe('Manage');
+  it('should render plain manage property button when MergeProperties feature flag is disabled', () => {
+    const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+    expect(button).not.toBeNull();
   });
 
-  it('should close the property column options modal on cancel', () => {
-    expect(component.activePropertiesModal()).toBeUndefined();
-    component.activePropertiesModal.set('Manage');
-    const panelCloseSpy = jest.spyOn(component.managePropertyPopupClosed, 'emit');
-
-    component.hideManagePropertyPopup();
-    expect(component.activePropertiesModal()).toBeUndefined();
-    expect(panelCloseSpy).toHaveBeenCalled();
-  });
-
-  it('should close popup and emit column configuration when changes are applied', () => {
-    const applyChangesSpy = jest.spyOn(component.columnConfigApplied, 'emit');
-    component.applyAndClosePropertyPopup([{ id: 'itemType', name: 'Item Type' }]);
-
-    expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
-    expect(component.activePropertiesModal()).toBeUndefined();
-  });
-
-  describe('Manage Property Button Disabled State', () => {
-    it('should prevent showManagePropertyPopup from being called when button is disabled', () => {
-      // Arrange
-      component.disabled = true;
-      fixture.detectChanges();
-      jest.spyOn(component, 'showManagePropertyPopup');
-
-      // Act
-      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
-      button.nativeElement.click();
-      fixture.detectChanges();
-
-      // Assert
-      expect(button.nativeElement.disabled).toBeTrue();
-      expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
-    });
-
-    it('should allow showManagePropertyPopup to be called when button is enabled', () => {
-      // Arrange
-      component.disabled = false;
-      fixture.detectChanges();
-      jest.spyOn(component, 'showManagePropertyPopup');
-
-      // Act
-      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
-      button.nativeElement.click();
-      fixture.detectChanges();
-
-      // Assert
-      expect(button.nativeElement.disabled).toBeFalse();
-      expect(component.showManagePropertyPopup).toHaveBeenCalled();
-    });
-  });
-
-  it('should not render dx-drop-down-button when feature flag is OFF', () => {
+  it('should not render dropdown button when MergeProperties feature flag is disabled', () => {
     const dropdownButton = fixture.debugElement.query(By.css('dx-drop-down-button'));
     expect(dropdownButton).toBeNull();
   });
 
-  it('should render plain #managePropertyButton when feature flag is OFF', () => {
-    const button = fixture.debugElement.query(By.css('#managePropertyButton'));
-    expect(button).not.toBeNull();
+  describe('manage property popup', () => {
+    it('should render manage property popup in DOM when manage property button is clicked', () => {
+      // Act
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.debugElement.query(By.css('#managePropertyModalId'))).not.toBeNull();
+    });
+
+    it('should remove manage property popup from DOM and emit managePropertyPopupClosed when popup is dismissed', () => {
+      // Arrange
+      jest.spyOn(component.managePropertyPopupClosed, 'emit');
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Act
+      fixture.debugElement.query(By.css('#managePropertyModalId')).triggerEventHandler('onHiding', {});
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.debugElement.query(By.css('#managePropertyModalId'))).toBeNull();
+      expect(component.managePropertyPopupClosed.emit).toHaveBeenCalled();
+    });
+
+    it('should remove manage property popup from DOM and emit columnConfigApplied when container applies changes', () => {
+      // Arrange
+      jest.spyOn(component.columnConfigApplied, 'emit');
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Act
+      const containerEl = fixture.debugElement.query(By.directive(ManagePropertyContainerComponent));
+      containerEl.componentInstance.columnConfigApplied.emit([{ id: 'itemType', name: 'Item Type' }]);
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.columnConfigApplied.emit).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
+      expect(fixture.debugElement.query(By.css('#managePropertyModalId'))).toBeNull();
+    });
+
+    describe('disabled state', () => {
+      it('should not open manage property popup when button is disabled', () => {
+        // Arrange
+        component.disabled = true;
+        fixture.detectChanges();
+        jest.spyOn(component, 'showManagePropertyPopup');
+
+        // Act
+        const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+        button.nativeElement.click();
+        fixture.detectChanges();
+
+        // Assert
+        expect(button.nativeElement.disabled).toBeTrue();
+        expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
+      });
+
+      it('should open manage property popup when button is enabled', () => {
+        // Arrange
+        component.disabled = false;
+        fixture.detectChanges();
+        jest.spyOn(component, 'showManagePropertyPopup');
+
+        // Act
+        const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+        button.nativeElement.click();
+        fixture.detectChanges();
+
+        // Assert
+        expect(button.nativeElement.disabled).toBeFalse();
+        expect(component.showManagePropertyPopup).toHaveBeenCalled();
+      });
+    });
   });
 
   describe('when MergeProperties feature flag is enabled', () => {
@@ -131,69 +153,57 @@ describe('ManagePropertyButtonComponent', () => {
       fixture.detectChanges();
     });
 
-    it('should render dx-drop-down-button instead of plain button when FF is ON', () => {
+    it('should render dropdown button instead of plain manage property button', () => {
       const dropdownButton = fixture.debugElement.query(By.css('dx-drop-down-button'));
       expect(dropdownButton).not.toBeNull();
     });
 
-    it('should not render the plain #managePropertyButton when FF is ON', () => {
+    it('should not render plain manage property button', () => {
       const button = fixture.debugElement.query(By.css('#managePropertyButton'));
       expect(button).toBeNull();
     });
 
-    it('should call showManagePropertyPopup when manage option is clicked', () => {
-      // Arrange
-      jest.spyOn(component, 'showManagePropertyPopup');
-      const event = { itemData: { key: 'manage' } } as ItemClickEvent;
-
+    it('should render manage property popup in DOM when manage dropdown option is selected', () => {
       // Act
-      component.onPropertyDropdownItemClick(event);
-
-      // Assert
-      expect(component.showManagePropertyPopup).toHaveBeenCalled();
-    });
-
-    it('should call showMergePropertiesPopup when merge option is clicked', () => {
-      // Arrange
-      jest.spyOn(component, 'showMergePropertiesPopup');
-      const event = { itemData: { key: 'merge' } } as ItemClickEvent;
-
-      // Act
-      component.onPropertyDropdownItemClick(event);
-
-      // Assert
-      expect(component.showMergePropertiesPopup).toHaveBeenCalled();
-    });
-
-    it('should set activePropertiesModal to Merge when showMergePropertiesPopup is called', () => {
-      // Act
-      component.showMergePropertiesPopup();
-
-      // Assert
-      expect(component.activePropertiesModal()).toBe('Merge');
-    });
-
-    it('should set activePropertiesModal to undefined when hideMergePropertiesPopup is called', () => {
-      // Arrange
-      component.activePropertiesModal.set('Merge');
-
-      // Act
-      component.hideMergePropertiesPopup();
-
-      // Assert
-      expect(component.activePropertiesModal()).toBeUndefined();
-    });
-
-    it('should disable the dropdown button when disabled input is true', () => {
-      // Arrange
-      component.disabled = true;
+      component.onPropertyDropdownItemClick({ itemData: { key: 'manage' } } as ItemClickEvent);
       fixture.detectChanges();
 
-      // Act
-      const dropdownButton = fixture.debugElement.query(By.directive(DxDropDownButtonComponent));
-
       // Assert
-      expect(dropdownButton.componentInstance.disabled).toBe(true);
+      expect(fixture.debugElement.query(By.css('#managePropertyModalId'))).not.toBeNull();
+    });
+
+    describe('merge properties popup', () => {
+      it('should render merge properties popup in DOM when merge dropdown option is selected', () => {
+        // Act
+        component.onPropertyDropdownItemClick({ itemData: { key: 'merge' } } as ItemClickEvent);
+        fixture.detectChanges();
+
+        // Assert
+        expect(fixture.debugElement.query(By.css('#mergePropertiesModalId'))).not.toBeNull();
+      });
+
+      it('should remove merge properties popup from DOM when popup is dismissed', () => {
+        // Arrange
+        component.onPropertyDropdownItemClick({ itemData: { key: 'merge' } } as ItemClickEvent);
+        fixture.detectChanges();
+
+        // Act
+        fixture.debugElement.query(By.css('#mergePropertiesModalId')).triggerEventHandler('onHiding', {});
+        fixture.detectChanges();
+
+        // Assert
+        expect(fixture.debugElement.query(By.css('#mergePropertiesModalId'))).toBeNull();
+      });
+
+      it('should disable dropdown button when disabled input is true', () => {
+        // Arrange
+        component.disabled = true;
+        fixture.detectChanges();
+
+        // Assert
+        const dropdownButton = fixture.debugElement.query(By.css('dx-drop-down-button'));
+        expect(dropdownButton.componentInstance.disabled).toBe(true);
+      });
     });
   });
 });
