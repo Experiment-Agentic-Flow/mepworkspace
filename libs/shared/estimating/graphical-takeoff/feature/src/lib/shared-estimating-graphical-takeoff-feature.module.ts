@@ -62,7 +62,6 @@ import { SelectionRectangleButtonsManagerComponent } from './components/selectio
 import { SelectionRectangleButtonsComponent } from './components/selection-rectangle-buttons/selection-rectangle-buttons.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
-import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -135,7 +134,6 @@ import { featureScopeFactory } from './transloco.scope';
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
     IsoQuantityPopupComponent,
-    UpperCaseKeyboardShortcutPipe,
     CanvasLassoToolbarComponent,
   ],
   exports: [

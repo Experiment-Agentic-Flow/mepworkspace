@@ -1,14 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, input, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxTooltipModule } from 'devextreme-angular';
+import { UpperCaseKeyboardShortcutPipe } from './upperCaseKeyboardShortcutPipe';
 
 export type IconButtonComponentStyle = 'secondary-ghost' | 'alt-ghost';
+export type IconButtonTooltipPosition = 'bottom' | 'left' | 'right' | 'top';
 
 /**
  * https://www.figma.com/design/CNBBrVswWhMSSAG1SRZTC3/%E2%9D%96-Estimation-Component-Library?node-id=4615-31641&p=f&t=XSMubw02YI4ebFam-0
  */
 @Component({
   selector: 'mep-icon-button',
-  imports: [AngularSvgIconModule],
+  imports: [AngularSvgIconModule, DxTooltipModule, UpperCaseKeyboardShortcutPipe],
   template: `
     <button
       #buttonEl
@@ -20,6 +23,24 @@ export type IconButtonComponentStyle = 'secondary-ghost' | 'alt-ghost';
       [attr.data-product-id]="dataProductId()"
     >
       <svg-icon [src]="icon().svgSrc" />
+      @if (tooltip(); as _tooltip) {
+        <dx-tooltip
+          [target]="buttonEl"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+          [position]="_tooltip.position || 'bottom'"
+        >
+          <div *dxTemplate="let data of 'content'">
+            {{ _tooltip.text }}
+            @if (_tooltip.keybinding) {
+              &nbsp;
+              <span class="keybinding">
+                {{ _tooltip.keybinding | upperCaseKeyboardShortcut }}
+              </span>
+            }
+          </div>
+        </dx-tooltip>
+      }
     </button>
   `,
   styleUrl: './icon-button.component.scss',
@@ -35,7 +56,5 @@ export class IconButtonComponent {
   readonly isDisabled = input(false);
   readonly dataTestId = input.required<string>();
   readonly dataProductId = input<string>();
-
-  readonly buttonElRef = viewChild.required<ElementRef<HTMLButtonElement>>('buttonEl');
-  readonly buttonEl = computed(() => this.buttonElRef().nativeElement);
+  readonly tooltip = input<{ text: string; position?: IconButtonTooltipPosition; keybinding?: string }>();
 }

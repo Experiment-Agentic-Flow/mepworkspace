@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({ name: 'upperCaseKeyboardShortcut', standalone: false })
+@Pipe({ name: 'upperCaseKeyboardShortcut' })
 export class UpperCaseKeyboardShortcutPipe implements PipeTransform {
   transform(combo) {
     return combo
