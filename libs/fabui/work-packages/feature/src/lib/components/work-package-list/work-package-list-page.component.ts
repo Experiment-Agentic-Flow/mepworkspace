@@ -2,14 +2,16 @@ import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
-import { WorkPackagesGridComponent } from './work-packages-grid/work-packages-grid.component';
-import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
-import { WorkPackagesEditorComponent } from '../work-packages-editor/work-packages-editor.component';
+import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+
+import { WorkPackageListControlsComponent } from './work-package-list-controls/work-package-list-controls.component';
+import { WorkPackageListComponent } from './work-package-list/work-package-list.component';
+import { WorkPackageEditorComponent } from './work-package-editor/work-package-editor.component';
 
 @Component({
-  selector: 'fabui-work-packages-list-page',
+  selector: 'fabui-work-package-list-page',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackagesGridComponent, WorkPackagesEditorComponent],
+  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -17,10 +19,10 @@ import { WorkPackagesEditorComponent } from '../work-packages-editor/work-packag
       multi: true,
     },
   ],
-  templateUrl: './work-packages-list-page.component.html',
-  styleUrls: ['./work-packages-list-page.component.scss'],
+  templateUrl: './work-package-list-page.component.html',
+  styleUrls: ['./work-package-list-page.component.scss'],
 })
-export class WorkPackagesListPageComponent {
+export class WorkPackageListPageComponent {
   toolbarTools = computed((): readonly ToolbarToolId[] => ['filter', 'settings', 'add']);
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);

@@ -2,13 +2,15 @@
   @if (isCreating()) {
     <fabui-modus-wc-text
       formControlName="prefix"
-      [label]="t('editor.details.prefix')"
+      [customLabel]="t('editor.details.prefix')"
+      [size]="'md'"
       [required]="true"
       [maxlength]="10"
     ></fabui-modus-wc-text>
     <fabui-modus-wc-text
       formControlName="number"
-      [label]="t('editor.details.number')"
+      [customLabel]="t('editor.details.number')"
+      [size]="'md'"
       type="number"
     ></fabui-modus-wc-text>
   } @else {
@@ -24,7 +26,8 @@
 
   <fabui-modus-wc-select
     formControlName="status"
-    [label]="t('editor.details.status')"
+    [customLabel]="t('editor.details.status')"
+    [size]="'md'"
     [required]="true"
     [options]="statusOptions()"
   ></fabui-modus-wc-select>
@@ -32,13 +35,15 @@
   <fabui-modus-wc-autocomplete
     formControlName="workshopId"
     [customLabel]="t('editor.details.workshop')"
+    [size]="'md'"
     [searchFn]="searchWorkshops"
     [includeClear]="true"
   ></fabui-modus-wc-autocomplete>
 
   <fabui-modus-wc-textarea
     formControlName="description"
-    [label]="t('editor.details.description')"
+    [customLabel]="t('editor.details.description')"
+    [size]="'md'"
     [maxlength]="2000"
   ></fabui-modus-wc-textarea>
 </form>

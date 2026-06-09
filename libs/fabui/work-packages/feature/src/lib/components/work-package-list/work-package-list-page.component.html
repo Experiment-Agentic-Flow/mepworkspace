@@ -1,0 +1,47 @@
+<fabui-panel-toolbar-layout
+  [tools]="toolbarTools()"
+  [activeTool]="activeTool()"
+  [(isPanelOpen)]="isPanelOpen"
+  (toolSelected)="onToolbarToolSelected($event)"
+>
+  <ng-container fabuiPageSplitContent>
+    <fabui-layout [direction]="'column'" [fill]="'content'">
+      <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="work-packages-page__header">
+        <!--<div fabuiLeft class="work-packages-page__header--left"></div>-->
+        <div fabuiContent class="work-packages-page__header--content">
+          <h1>Work Packages</h1>
+          <h2>Manage and prioritize fabrication work packages</h2>
+        </div>
+        <div fabuiRight class="work-packages-page__header--right">
+          <!--header right...-->
+        </div>
+      </fabui-layout>
+
+      <div fabuiContent class="work-packages-page__body">
+        <fabui-layout [direction]="'column'" [fill]="'content'">
+          <div fabuiHeader class="work-packages-page__body--controls">
+            <fabui-work-package-list-controls></fabui-work-package-list-controls>
+          </div>
+          <div fabuiContent class="work-packages-page__body--content">
+            <fabui-work-package-list></fabui-work-package-list>
+          </div>
+        </fabui-layout>
+        <!--
+        <fabui-work-packages-grid [showProjectColumn]="true"></fabui-work-packages-grid>
+        -->
+      </div>
+    </fabui-layout>
+  </ng-container>
+
+  <ng-container fabuiPageSplitPanel>
+    @if (activeTool() === 'filter') {
+      load filter component...
+    }
+    @if (activeTool() === 'settings') {
+      load settings component...
+    }
+    @if (activeTool() === 'add') {
+      <fabui-work-package-editor [editorStyle]="'accordion'"></fabui-work-package-editor>
+    }
+  </ng-container>
+</fabui-panel-toolbar-layout>

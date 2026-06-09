@@ -9,7 +9,7 @@ import {
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcAccordion, ModusWcCollapse, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory } from '../../../transloco.scope';
 import { DatesFormValue, WpFormDatesComponent } from './form-dates/form-dates.component';
 import { DetailsFormValue, WpFormDetailsComponent } from './form-details/form-details.component';
 import { ProjectFormValue, WpFormProjectComponent } from './form-project/form-project.component';
@@ -31,7 +31,7 @@ interface WPEditorDraft {
 }
 
 @Component({
-  selector: 'fabui-work-packages-editor',
+  selector: 'fabui-work-package-editor',
   standalone: true,
   imports: [
     CommonModule,
@@ -51,10 +51,10 @@ interface WPEditorDraft {
       multi: true,
     },
   ],
-  templateUrl: './work-packages-editor.component.html',
-  styleUrls: ['./work-packages-editor.component.scss'],
+  templateUrl: './work-package-editor.component.html',
+  styleUrls: ['./work-package-editor.component.scss'],
 })
-export class WorkPackagesEditorComponent {
+export class WorkPackageEditorComponent {
   readonly editorStyle = input.required<'accordion'>();
 
   /** Provide for edit mode; omit for creation mode. */

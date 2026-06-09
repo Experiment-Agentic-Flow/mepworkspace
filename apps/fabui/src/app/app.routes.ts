@@ -147,24 +147,7 @@ export const appRoutes: Route[] = [
   {
     path: 'work-packages',
     loadComponent: () =>
-      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesListPageComponent),
-    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    providers: [provideWorkPackagesState()],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
-    path: 'projects/:projectId/work-packages',
-    loadComponent: () =>
-      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesByProjectComponent),
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackageListPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     providers: [provideWorkPackagesState()],
     data: {
@@ -182,7 +165,6 @@ export const appRoutes: Route[] = [
     path: 'projects/:projectId',
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    providers: [provideWorkPackagesState()],
     resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
