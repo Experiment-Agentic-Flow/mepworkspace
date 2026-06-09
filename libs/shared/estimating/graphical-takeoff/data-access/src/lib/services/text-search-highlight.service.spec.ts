@@ -21,8 +21,8 @@ const MOCK_IMAGE = {
   originY: 'top',
 } as unknown as fabric.Image;
 
-const MOCK_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 200, 160, 220], pageNumber: 1 };
-const MOCK_HIGHLIGHT_2: TextSearchHighlight = { boundingBox: [300, 400, 380, 420], pageNumber: 1 };
+const MOCK_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220], pageNumber: 1 };
+const MOCK_HIGHLIGHT_2: TextSearchHighlight = { boundingBox: [300, 400, 380, 400, 380, 420, 300, 420], pageNumber: 1 };
 
 describe('TextSearchHighlightService', () => {
   let service: TextSearchHighlightService;
@@ -180,7 +180,7 @@ describe('TextSearchHighlightService', () => {
 
     it('should call absolutePan centered on the active highlight', () => {
       // identity mock: getCanvasCoordsFromTextSearchCoords(x, y) = {x, y}
-      // MOCK_HIGHLIGHT = [100, 200, 160, 220] → tl={100,200}, br={160,220}
+      // MOCK_HIGHLIGHT = [100, 200, 160, 200, 160, 220, 100, 220] → tl={100,200}, br={160,220}
       // centerX=130, centerY=210, zoom=1, width=800, height=600
       // panPoint = {130*1 - 800/2, 210*1 - 600/2} = {-270, -90}
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
@@ -213,11 +213,11 @@ describe('TextSearchHighlightService', () => {
       // NEARBY_HIGHLIGHT center Y = (205+225)/2 = 215 (identity mock)
       // MOCK_HIGHLIGHT center Y = (200+220)/2 = 210
       // screenDist = |215 - 210| * zoom(1) = 5 < threshold(600*0.1=60) → skip
-      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225], pageNumber: 1 };
       // Same content on both calls to simulate component recreating the array with .map()
       const makeHighlights = () => [
-        { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
-        { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
       ];
 
       // First: navigate to index 0 (no previous → pan happens)
@@ -238,10 +238,10 @@ describe('TextSearchHighlightService', () => {
       // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
       // MOCK_HIGHLIGHT center Y = 210
       // screenDist = |910 - 210| * 1 = 700 > threshold(60) → pan
-      const FAR_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 900, 160, 920], pageNumber: 1 };
+      const FAR_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 900, 160, 900, 160, 920, 100, 920], pageNumber: 1 };
       const makeHighlights = () => [
-        { boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
-        { boundingBox: [100, 900, 160, 920] as [number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        { boundingBox: [100, 900, 160, 900, 160, 920, 100, 920] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
       ];
 
       textSearchHighlightsSignal.set(makeHighlights());
@@ -266,7 +266,7 @@ describe('TextSearchHighlightService', () => {
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
 
       // New search — different content (different boundingBox) → always pan even if Y is close
-      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 225], pageNumber: 1 };
+      const NEARBY_HIGHLIGHT: TextSearchHighlight = { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225], pageNumber: 1 };
       textSearchHighlightsSignal.set([NEARBY_HIGHLIGHT]); // different content
       activeTextHighlightIndexSignal.set(0);
       TestBed.flushEffects();
@@ -276,8 +276,8 @@ describe('TextSearchHighlightService', () => {
 
     it('should skip pan when navigating within the same search (same content, new array instance)', () => {
       // The component creates a new array on every effect run — simulate that.
-      const highlights = () => [{ boundingBox: [100, 200, 160, 220] as [number,number,number,number], pageNumber: 1 },
-                                { boundingBox: [100, 205, 160, 225] as [number,number,number,number], pageNumber: 1 }];
+      const highlights = () => [{ boundingBox: [100, 200, 160, 200, 160, 220, 100, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+                                { boundingBox: [100, 205, 160, 205, 160, 225, 100, 225] as [number,number,number,number,number,number,number,number], pageNumber: 1 }];
 
       textSearchHighlightsSignal.set(highlights()); // first render with index 0
       activeTextHighlightIndexSignal.set(0);
