@@ -22,29 +22,29 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 ### Critical Gates — each failure deducts 20 points
 
 <!-- 4 critical gates — output template uses {x}/4 -->
-- [ ] All required sections present: Overview, Background & Context, Requirements, Technical Architecture, Security Analysis, Implementation Plan, Testing Strategy
+- [ ] Header block present (ticket key, goal, complexity, link to BRIEF) and all required sections present: Implementation Plan, Risks, Acceptance Criteria, Security Notes (Open Questions optional; Overview and Requirements must NOT be restated — they live in the BRIEF)
 - [ ] No unresolved `{placeholder}` syntax anywhere in the document
-- [ ] At least 2 concrete file paths with real library/module references (no invented paths)
-- [ ] Security Analysis section contains at least 1 named threat vector with a corresponding mitigation strategy
+- [ ] At least 2 concrete file paths with real library/module references (no invented paths) in the Implementation Plan
+- [ ] Security Notes section contains a table with at least 1 named threat vector and a corresponding mitigation strategy
 
 ### Important Gates — each failure deducts 8 points
 
 <!-- 7 important gates — output template uses {x}/7 -->
-- [ ] Acceptance criteria are testable (not vague or subjective)
-- [ ] Implementation Plan has numbered steps with at least 1 concrete code snippet
-- [ ] If backend services required: API contracts section contains real endpoint paths and DTO field definitions
+- [ ] Acceptance criteria are testable (not vague or subjective) and cover all Functional Requirements
+- [ ] Implementation Plan phases contain anchor links into `CONTEXT-{JIRA_KEY}.md` (e.g., `[see details](CONTEXT-{KEY}.md#data-layer-changes)`)
+- [ ] If backend services required: Implementation Plan references `CONTEXT-{JIRA_KEY}.md#api-contracts` or `#backend-service-dependencies`
 - [ ] Component/service names are concrete (not generic placeholders like `MyComponent` or `MyService`)
-- [ ] Non-functional requirements (performance, accessibility) are present
-- [ ] Implementation Plan is traceable to requirements or root cause: for Bug/Regression Bug the fix approach directly addresses the root cause identified in Section 4; for all types at least one Implementation Plan phase maps to each Functional Requirement in Section 3.1
-- [ ] Testing Strategy scenarios cover all Functional Requirements: each FR in Section 3.1 has at least one corresponding named test scenario in Section 7 (generic catch-all entries without FR mapping do not satisfy this gate)
+- [ ] Non-functional requirements (performance, accessibility) are present in Section 2
+- [ ] Implementation Plan is traceable to requirements: for Bug/Regression Bug the fix phase references root cause; for all types at least one phase maps to each FR in the BRIEF
+- [ ] Each FR in the BRIEF has at least one corresponding acceptance criterion in the Acceptance Criteria section
 
 ### Optional Gates — informational only, no score impact
 
 <!-- 4 optional gates — output template uses {x}/4 -->
-- [ ] Nx generator commands include all flags with real populated values
-- [ ] Before/after code snippets present for file modifications
+- [ ] Open Questions section present and numbered (when genuine unknowns exist)
+- [ ] CONTEXT anchor links resolve to headings that exist in the Technical Context file
 - [ ] Epic or Spike-specific sections present when `issueType` is Epic or Spike
-- [ ] Code snippets in Implementation Plan use Angular 21+ patterns (`input()`, `output()`, `inject()`, `@if`/`@for`, `takeUntilDestroyed()`, `ChangeDetectionStrategy.OnPush`; no `*ngIf`, `*ngFor`, or constructor-parameter injection)
+- [ ] Security Notes table includes a "Status" column value (Covered / Guard required / Review needed) for each row
 
 ## Scoring Formula
 

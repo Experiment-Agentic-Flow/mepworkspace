@@ -19,6 +19,8 @@ Single-purpose quality reviewer for Spec documents produced by the `/create-spec
 
 This agent owns Spec document review exclusively. It has no code review logic — those responsibilities belong to the Angular Reviewer.
 
+**Output style**: Respond without preamble. Output only the quality report in the format specified by `specs-quality-review/SKILL.md`. No closing remarks.
+
 ## Focus Areas
 
 Spec document completeness, accuracy of file paths and component names relative to Technical Context, gate scoring, and quality decision output.
@@ -42,8 +44,9 @@ Operates over:
    - All file paths cited in the Spec must appear in the Technical Context's "Impacted Components" section. Flag any phantom paths not grounded by research evidence.
    - Component and service names in the Spec must match those in the Technical Context (e.g., if the context says `EstimateListComponent`, the spec must not say `EstimateComponent`).
    - If the Spec has a "Backend Service Dependencies" or API contracts section, verify that endpoint paths and DTO shapes match the Technical Context's backend evidence. If `backendValidationOverride: true` is set in the Spec frontmatter, note that all API contracts are **provisional** — treat the corresponding important gate as a warning, not a failure.
-   - **Implementation traceability**: Verify that the Implementation Plan's proposed changes address the stated goals. For Bug and Regression Bug types: the fix approach must reference or directly address the root cause hypothesis in the Technical Context. For all types: at least one Implementation Plan phase must map to each Functional Requirement listed in Section 3. If the Technical Context is unavailable, skip and annotate with "Traceability check skipped — Technical Context unavailable."
-   - **Testing traceability**: Verify that named test scenarios in Section 7 cover the Functional Requirements in Section 3.1. Flag any FR that has no corresponding test scenario in Section 7.
+   - **Implementation traceability**: Read `BRIEF-{JIRA_KEY}.md` to extract the FRs, then verify that each Implementation Plan phase maps to at least one FR. For Bug/Regression Bug: the fix phase must reference the root cause. For Regression Bug: the fix phase must include an anchor link to `CONTEXT-{JIRA_KEY}.md#regression-analysis`. If the Technical Context is unavailable, skip and annotate with "Traceability check skipped — Technical Context unavailable."
+   - **Anchor link spot-check**: For at least 2 anchor links in the Implementation Plan (e.g., `CONTEXT-{KEY}.md#data-layer-changes`), verify the target heading exists in the Technical Context file. Flag broken anchors as important gate issues.
+   - **Acceptance criteria coverage**: Read `BRIEF-{JIRA_KEY}.md` to extract the FRs, then verify each FR has at least one corresponding checkbox in the Spec's Acceptance Criteria section.
    - If the Technical Context file cannot be read, flag it as a review limitation and proceed using only the Spec document for structural gate checks.
 
 3. **Apply quality gates**: Apply all gates defined in `.github/skills/specs-quality-review/SKILL.md`. That file is the single source of truth for gate definitions, the scoring formula, thresholds, and the `qualityBucket` derivation logic.

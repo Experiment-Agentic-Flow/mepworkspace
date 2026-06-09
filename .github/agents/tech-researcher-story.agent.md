@@ -27,6 +27,8 @@ Specialized mode for researching the codebase and planning technical implementat
 
 Focus Areas: Codebase exploration, dependency analysis, API design, schema design, feasibility check, root cause analysis for Bug/Regression Bug.
 
+**Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've completed", or similar phrases. Output only the artifact content and the required validation summary. No closing remarks.
+
 Note: The Technical Context produced by this agent **MUST** be a comprehensive, implementation-ready specification (not the final Specs document) — include exact file paths, Nx generator/command examples, DTO/interface signatures, and step-by-step actionable instructions so a developer can implement the changes directly; reserve Open Questions only for true unknowns.
 
 ## Scope
@@ -186,9 +188,10 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Request plan output include:
      - Exact file paths with line number references
      - Nx generator commands with all flags populated (no `{placeholder}` values)
-     - Step-by-step sequence with code snippet references
+     - Step-by-step sequence with references to the sections above
    - Embed output verbatim in Technical Context under "Implementation Plan" section.
    - On unavailability: Include minimal manual plan (3-10 steps) with error documentation and code-level detail.
+   - **Do NOT reprint code snippets** that were already shown in `## Data Layer Changes`, `## Component Changes`, or the root cause analysis. Implementation Plan steps must reference those sections (e.g., "see Data Layer Changes above") rather than copy the code blocks. The plan describes sequence and rationale; the code lives in the named sections.
 
 7. **Technical Design (Implementation-Ready Code)**:
    - Propose API changes with **complete interface definitions** including all properties and types
@@ -226,6 +229,21 @@ Technical Context (Markdown) that includes:
 - Security Considerations
 - Implementation Plan (verbatim from Step 6)
 - Feasibility Analysis and Risks
+
+### Required CONTEXT heading names (mandatory — enables SPEC anchor links)
+
+The Specs Writer links its Implementation Plan steps directly to CONTEXT sections using Markdown anchors. Use **exactly** these heading names so anchors resolve correctly:
+
+| Heading | Anchor generated |
+|---------|-----------------|
+| `## Data Layer Changes` | `#data-layer-changes` |
+| `## Component Changes` | `#component-changes` |
+| `## API Contracts` | `#api-contracts` |
+| `## Backend Service Dependencies` | `#backend-service-dependencies` |
+| `## Security Considerations` | `#security-considerations` |
+| `## Regression Analysis` *(Regression Bug only)* | `#regression-analysis` |
+
+Map your "Proposed Changes" and "Impact Analysis" content into these headings. Additional headings (e.g., `## Implementation Plan`, `## Feasibility Analysis`) are unrestricted.
 - **Additional for Bug / Regression Bug**:
   - Root cause hypothesis
   - Affected file(s) with relevant code snippet showing the bug
@@ -276,4 +294,6 @@ Technical Context (Markdown) that includes:
 
 ## Validation
 
-Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
+Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md`. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
+
+**Do NOT embed the validation check-table in the CONTEXT file.** The gate checks are internal quality controls — run them, and if any fail return a blocker report to the orchestrator. On success, simply write the CONTEXT file without appending a "Validation Gate" or "Quality Gate" table. The only gate-related line in the CONTEXT is the `Backend services required: Yes/No` declaration near the top.

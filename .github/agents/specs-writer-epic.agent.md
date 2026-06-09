@@ -23,6 +23,8 @@ Output filename is always `SPEC-{JIRA_KEY}-Epic.md`. Routing rules are canonical
 
 Note: An Epic Spec is strategic, not implementation-level. It provides milestone structure, architectural decisions, and child ticket breakdown that child story teams use as context. The Tech Researcher's Technical Context remains the detailed reference for the Epic's scope and decisions.
 
+**Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
+
 ## Focus Areas
 Milestone clarity, child ticket traceability, cross-team coordination, architectural constraints documentation.
 
