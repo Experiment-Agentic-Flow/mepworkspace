@@ -3,6 +3,7 @@ import { Integration } from "../models/responses/integration.model";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
+import { CreateComment } from "../models/requests/create-commnet.model";
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
@@ -12,6 +13,10 @@ export enum DistributorOnboardingActionTypes {
   LoadIntegrationDetails = '[Distributor Onboarding] Load Integration Details',
   LoadIntegrationDetailsSuccess = '[Distributor Onboarding] Load Integration Details Success',
   LoadIntegrationDetailsFailure = '[Distributor Onboarding] Load Integration Details Failure',
+
+  AddComment = '[Distributor Onboarding] Add Comment',
+  AddCommentSuccess = '[Distributor Onboarding] Add Comment Success',
+  AddCommentFailure = '[Distributor Onboarding] Add Comment Failure',
 
   GenerateIntegrationsReport = '[Distributor Onboarding] Generate Integrations Report',
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
@@ -47,6 +52,21 @@ export class LoadIntegrationDetailsFailure implements Action {
   constructor(public error: any) {}
 }
 
+export class AddComment implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddComment;
+  constructor(public request: CreateComment) {}
+}
+
+export class AddCommentSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddCommentSuccess;
+  constructor(public commentId: string) {}
+}
+
+export class AddCommentFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddCommentFailure;
+  constructor(public error: any) {}
+}
+
 export class GenerateIntegrationsReport implements Action {
   readonly type = DistributorOnboardingActionTypes.GenerateIntegrationsReport;
   constructor(public request: GenerateReport) {}
@@ -69,6 +89,9 @@ export type DistributorOnboardingActionsUnion =
   | LoadIntegrationDetails
   | LoadIntegrationDetailsSuccess
   | LoadIntegrationDetailsFailure
+  | AddComment
+  | AddCommentSuccess
+  | AddCommentFailure
   | GenerateIntegrationsReport
   | GenerateIntegrationsReportSuccess
   | GenerateIntegrationsReportFailure;

@@ -9,6 +9,7 @@ import { GenerateReport } from '../models/requests/generate-report.model';
 import { IntegrationDetails } from '../models/responses/integration-details.model';
 import { Transition } from '../models/responses/transition.model';
 import { Comment } from '../models/responses/comment.model';
+import { CreateComment } from '../models/requests/create-commnet.model';
 
 describe('DistributorOnboardingService', () => {
   let mockIntegrationDetails = {
@@ -95,6 +96,23 @@ describe('DistributorOnboardingService', () => {
   it('should be created', () => {
     const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
     expect(distributorOnboardingService).toBeTruthy();
+  });
+
+   it('should create a new comment', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+    const requestPayload = { comment: 'This is a test comment', integrationId: 'integration-123' } as CreateComment;
+
+    subject.createComment(requestPayload).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/comments`);
+    request.flush(mockReports);
+
+    expect(results[0]).toEqual(mockReports);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/comments`);
   });
 
   it('should get information about integrations', () => {
