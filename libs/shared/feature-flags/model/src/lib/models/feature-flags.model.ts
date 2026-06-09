@@ -17,6 +17,7 @@ export interface IFeatureToggle {
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   LC_3dQuantityTakeoff: boolean;
+  LC_3DQTO_ItemTypesMEP: boolean;
   LC_3DQTO_ModelVersions: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -60,6 +61,7 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_NewQuoteOrderUI: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   LC_3dQuantityTakeoff: boolean;
+  LC_3DQTO_ItemTypesMEP: boolean;
   LC_3DQTO_ModelVersions: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -105,6 +107,7 @@ export const initialFeatureData: FeatureToggleData = {
   SX_NewQuoteOrderUI: false,
   CSUI_ShowSiteUnderConstruction: false,
   LC_3dQuantityTakeoff: false,
+  LC_3DQTO_ItemTypesMEP: false,
   LC_3DQTO_ModelVersions: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
