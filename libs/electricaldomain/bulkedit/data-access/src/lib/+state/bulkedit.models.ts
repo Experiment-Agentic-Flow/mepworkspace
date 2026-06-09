@@ -13,7 +13,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -334,7 +334,7 @@ export interface BulkEditCableRowOptions {
 export interface ViewCablePatch {
   name?: string | null;
   description?: string | null;
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   cableType?: { id?: number | null } | null;
   size?: { id?: number | null; isAuto?: boolean | null } | null;
   installationMethod?: { id?: number | null } | null;
@@ -574,7 +574,7 @@ export interface BulkEditExtraInfo {
 
 // Patch object for ViewLoad — all properties nullable for partial updates.
 export interface ViewLoadPatch {
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   loadType?: {
     id?: number | null;
     isDomesticLighting?: boolean | null;

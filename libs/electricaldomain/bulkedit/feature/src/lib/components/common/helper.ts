@@ -147,14 +147,16 @@ export function createLookupCustomStore<TValue extends string | number = string>
  * Transforms the API's 'available' flag into DevExtreme's 'disabled' flag.
  *
  * @param availableOptions The array of options from the API response
+ * @param displayField The property name to use for the display text
  * @return Array of dropdown items with value, description, and disabled status
  */
 export function mapSelectionOptions<TValue>(
-  availableOptions: Array<{ value: TValue; description: string; available: boolean }>
+  availableOptions: Array<{ value: TValue; available: boolean;[key: string]: any }>,
+  displayField: string
 ): { value: TValue; description: string; disabled: boolean }[] {
   return availableOptions.map((opt) => ({
     value: opt.value,
-    description: opt.description,
+    description: opt[displayField] ?? '',
     disabled: !opt.available,
   }));
 }
