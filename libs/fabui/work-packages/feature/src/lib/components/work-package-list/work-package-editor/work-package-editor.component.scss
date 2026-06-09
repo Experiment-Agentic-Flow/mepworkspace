@@ -1,3 +1,21 @@
+.wp-form-group--style-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  & .accordion-container {
+    width: 100%;
+  }
+
+  & .controls-container {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+}
+
+
+
 :host ::ng-deep {
   .wp-form-group--accordion {
 

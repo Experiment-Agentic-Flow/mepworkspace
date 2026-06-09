@@ -8,7 +8,10 @@ import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId } from '@hcworkspa
 import { ProjectSummaryComponent } from './project-summary/project-summary.component';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project } from '@hcworkspace/fabui/projects/model';
-import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
+
+//--- !!! update work packages data-access
+//import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
+
 import { getReturnUrlParam } from '../../return-url.helper';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
@@ -26,7 +29,7 @@ import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model
 })
 export class ProjectDetailsPageComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
-  private readonly workPackagesFacade = inject(WorkPackagesFacade);
+  //private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly pickListFacade = inject(PickListFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -51,9 +54,9 @@ export class ProjectDetailsPageComponent {
     { initialValue: 0 }
   );
 
-  readonly totalWorkPackages = signal<number>(0);
-  readonly completedWorkPackages = signal<number>(0);
-  readonly activeWorkPackages = signal<number>(0);
+  readonly totalWorkPackages = signal<number>(Math.floor(Math.random() * (200 - 100) + 100)); //--- placeholder, replace with real data when available ---
+  readonly completedWorkPackages = signal<number>(Math.floor(Math.random() * (20 - 5) + 5)); //--- placeholder, replace with real data when available ---
+  readonly activeWorkPackages = signal<number>(Math.floor(Math.random() * (90 - 30) + 30)); //--- placeholder, replace with real data when available ---
 
   readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
   readonly mappedPickLists = computed(() => {
@@ -109,6 +112,7 @@ export class ProjectDetailsPageComponent {
       this.project.set(project);
     });
 
+    /*
     effect(() => {
       const project = this.project();
       if (project?.id) {
@@ -136,6 +140,7 @@ export class ProjectDetailsPageComponent {
         switchMap((id) => (id ? this.workPackagesFacade.selectInProgressWorkPackagesForProject(id) : EMPTY))
       )
       .subscribe((active) => this.activeWorkPackages.set(active));
+    */
   }
 
   togglePanel(): void {
