@@ -5,7 +5,9 @@ import { AdminAssistPortalConstants } from "@hcworkspace/admin-assist-portal/set
 const getDistributorOnboardingState = createFeatureSelector<DistributorOnboardingState>(AdminAssistPortalConstants.DISTRIBUTOR_ONBOARDING_FEATURE_KEY);
 
 const getIntegrations = createSelector(getDistributorOnboardingState, (state: DistributorOnboardingState) => state.integrations);
+const getIntegrationDetails = createSelector(getDistributorOnboardingState, (state: DistributorOnboardingState) => state.integrationDetails);
 
 export const distributorOnboardingQuery = {
-  getIntegrations
+  getIntegrations,
+  getIntegrationDetails
 };

@@ -2,7 +2,7 @@ import { Integration } from "./integration.model";
 import { Transition } from "./transition.model";
 import { Comment } from "./comment.model";
 
-export interface IntegrationDetail extends Integration {
+export interface IntegrationDetails extends Integration {
   lastAction: string;
   lastActionBy: string;
   lastActionDateTimeUtc: string;

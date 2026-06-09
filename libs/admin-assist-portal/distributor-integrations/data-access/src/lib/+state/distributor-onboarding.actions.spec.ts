@@ -16,6 +16,21 @@ describe('Distributor Onboarding Actions', () => {
     expect(action.type).toEqual('[Distributor Onboarding] Load Integrations Failure');
   });
 
+  it('should return load integration details action', () => {
+    const action = new DistributorOnboardingActions.LoadIntegrationDetails(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Load Integration Details');
+  });
+
+  it('should return load integration details success action', () => {
+    const action = new DistributorOnboardingActions.LoadIntegrationDetailsSuccess(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Load Integration Details Success');
+  });
+
+  it('should return load integration details failure action', () => {
+    const action = new DistributorOnboardingActions.LoadIntegrationDetailsFailure(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Load Integration Details Failure');
+  });
+
   it('should return generate integrations report action', () => {
     const action = new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any);
     expect(action.type).toEqual('[Distributor Onboarding] Generate Integrations Report');
