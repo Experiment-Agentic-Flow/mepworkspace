@@ -141,6 +141,7 @@ describe('AssemblyMapperService', () => {
       },
       quantity: 9,
       laborValues: {},
+      netPrice: 2,
     };
 
     return componentLineItem;
@@ -258,6 +259,7 @@ describe('AssemblyMapperService', () => {
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
       laborValues: {},
+      netPrice: componentLine.netPrice,
     });
     expect(subject.getCalculationBaseType).toHaveBeenCalledWith(componentLine);
   });
@@ -410,6 +412,7 @@ describe('AssemblyMapperService', () => {
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
       laborValues: {},
+      netPrice: componentLine.netPrice,
     });
   });
 
