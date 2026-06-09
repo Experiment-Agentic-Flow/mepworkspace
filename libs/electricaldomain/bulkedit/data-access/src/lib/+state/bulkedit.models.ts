@@ -82,10 +82,15 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  fixed?: boolean; 
+  fixedPosition?: 'left' | 'right';
   visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
+  columnFixing?: {
+    enabled: boolean;
+  };
   columns: BulkEditColumnOptions[];
   keyExpr?: string;
   dataSource?: any[];
