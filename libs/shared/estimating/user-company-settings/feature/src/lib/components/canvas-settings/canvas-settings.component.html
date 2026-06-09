@@ -13,19 +13,22 @@
                   <span class="text-danger">*</span>
                 }
               </label>
+              
               <div>
-                <input
-                  type="radio"
-                  class="settings-radio-btn"
-                  [value]="VerticalLength.elevation"
-                  formControlName="verticalLength"
-                  (change)="onVerticalLengthChange()"
-                  [ngClass]="{
-                    'is-invalid':
-                      !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
-                  }"
-                />
-                <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
+                <div>
+                  <input
+                    type="radio"
+                    class="settings-radio-btn"
+                    [value]="VerticalLength.elevation"
+                    formControlName="verticalLength"
+                    (change)="onVerticalLengthChange()"
+                    [ngClass]="{
+                      'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
+                    }"
+                  />
+                  <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
+                </div>
+
                 <div class="margin-top">
                   <input
                     type="radio"
@@ -34,59 +37,60 @@
                     formControlName="verticalLength"
                     (change)="onVerticalLengthChange()"
                     [ngClass]="{
-                      'is-invalid':
-                        !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
+                      'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
                     }"
                   />
                   <span class="label-text">{{ t('canvasSettings.adder') }}</span>
+
+                  @if (canvasSettingsForm.controls.verticalLength.value === VerticalLength.adder) {
+                    <div class="adder-value-section">
+                      <label class="adder-value-section__label">
+                        {{ t('canvasSettings.adderValue') }}
+                        @if (canvasSettingsForm.controls.adderValue.errors?.required) {
+                          <span class="text-danger">*</span>
+                        }
+                      </label>
+                      <dx-number-box
+                        #adderValue
+                        id="adderValue"
+                        class="form-control adderValue adder-value-input"
+                        [placeholder]="t('canvasSettings.adderValue')"
+                        valueChangeEvent="keyup"
+                        formControlName="adderValue"
+                        [ngClass]="{
+                          'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.adderValue.errors,
+                        }"
+                        format="#,##0.##"
+                      >
+                      </dx-number-box>
+                      @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.adderValue.errors) {
+                        <div class="invalid-feedback">
+                          @if (canvasSettingsForm.controls.adderValue.errors.required) {
+                            <div>
+                              {{ t('canvasSettings.adderValueRequired') }}
+                            </div>
+                          }
+                          @if (
+                            canvasSettingsForm.controls.adderValue.errors.pattern ||
+                            canvasSettingsForm.controls.adderValue.errors.min
+                          ) {
+                            <div>
+                              {{ t('canvasSettings.adderValueValidation') }}
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
               </div>
+
               @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors) {
                 <div class="invalid">
                   {{ t('canvasSettings.verticalLengthRequired') }}
                 </div>
               }
             </div>
-            @if (canvasSettingsForm.controls.verticalLength.value === VerticalLength.adder) {
-              <div class="form-group adder-value-section">
-                <label class="adder-value-section__label">
-                  {{ t('canvasSettings.adderValue') }}
-                  @if (canvasSettingsForm.controls.adderValue.errors?.required) {
-                    <span class="text-danger">*</span>
-                  }
-                </label>
-                <dx-number-box
-                  #adderValue
-                  id="adderValue"
-                  class="form-control adderValue adder-value-input"
-                  [placeholder]="t('canvasSettings.adderValue')"
-                  valueChangeEvent="keyup"
-                  formControlName="adderValue"
-                  [ngClass]="{
-                    'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.adderValue.errors,
-                  }"
-                  format="#,##0.##"
-                >
-                </dx-number-box>
-                @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.adderValue.errors) {
-                  <div class="invalid-feedback">
-                    @if (canvasSettingsForm.controls.adderValue.errors.required) {
-                      <div>
-                        {{ t('canvasSettings.adderValueRequired') }}
-                      </div>
-                    }
-                    @if (
-                      canvasSettingsForm.controls.adderValue.errors.pattern ||
-                      canvasSettingsForm.controls.adderValue.errors.min
-                    ) {
-                      <div>
-                        {{ t('canvasSettings.adderValueValidation') }}
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-            }
           }
         </div>
 
@@ -198,8 +202,10 @@
           <label class="selection-outline-card-header">
             {{ t('selectionOutlineSettings.selectionOutline') }}
           </label>
-          <div class="selection-outline-card__grid">
-            <div class="selection-outline-card__toggle-row">
+
+          <div class="selection-outline-card__body">
+            
+            <div class="selection-outline-card__toggle-wrapper">
               <mep-toggle-button
                 id="showOutlineToggle"
                 class="toggle-button"
@@ -207,65 +213,73 @@
                 (valueChanged)="setIsShowOutlineToggled($event)"
               >
               </mep-toggle-button>
-              <label class="selection-outline-card__toggle-label">{{ t('selectionOutlineSettings.showOutline') }}</label>
             </div>
 
-            <div class="selection-outline-card__labels-row">
-              <label class="selection-outline-card__field-label">{{ t('selectionOutlineSettings.outlineColor') }}</label>
-              <label class="selection-outline-card__field-label">{{ t('selectionOutlineSettings.strokeWidth') }}</label>
-            </div>
+            <div class="selection-outline-card__content-column">
+              <label class="selection-outline-card__toggle-label">
+                {{ t('selectionOutlineSettings.showOutline') }}
+              </label>
 
-            <div class="selection-outline-card__controls-row">
-              <div class="selection-outline-card__color-column">
-                <input
-                  type="text"
-                  class="colorPicker color-picker-box color-picker-text selection-outline-card__color-input"
-                  formControlName="outlineColor"
-                  readonly
-                  [colorPicker]="canvasSettingsForm.controls.outlineColor.value"
-                  [cpPresetColors]="presetColors"
-                  [value]="canvasSettingsForm.controls.outlineColor.value"
-                  (colorPickerChange)="canvasSettingsForm.controls.outlineColor.setValue($event)"
-                  [style.background]="canvasSettingsForm.controls.outlineColor.value"
-                  cpPosition="top-right"
-                  [cpDisabled]="!(canvasSettings()?.showOutline ?? false)"
-                />
-              </div>
+              @if (canvasSettings()?.showOutline ?? false) {
+                <div class="selection-outline-card__fields-section">
+                  <div class="selection-outline-card__field-column">
+                    <label class="selection-outline-card__field-label selection-outline-card__field-label--color">
+                      {{ t('selectionOutlineSettings.outlineColor') }}
+                    </label>
+                    <input
+                      type="text"
+                      class="colorPicker color-picker-box color-picker-text selection-outline-card__color-input"
+                      formControlName="outlineColor"
+                      readonly
+                      [colorPicker]="canvasSettingsForm.controls.outlineColor.value"
+                      [cpPresetColors]="presetColors"
+                      [value]="canvasSettingsForm.controls.outlineColor.value"
+                      (colorPickerChange)="canvasSettingsForm.controls.outlineColor.setValue($event)"
+                      [style.background]="canvasSettingsForm.controls.outlineColor.value"
+                      cpPosition="top-right"
+                      [cpDisabled]="!(canvasSettings()?.showOutline ?? false)"
+                    />
+                  </div>
 
-              <div class="selection-outline-card__stroke-column">
-                <input
-                  type="number"
-                  class="form-control stroke-width theme-input selection-outline-card__stroke-input"
-                  formControlName="strokeWidth"
-                  placeholder="{{ t('selectionOutlineSettings.strokeWidthPlaceholderText') }}"
-                  min="1"
-                  max="50"
-                  [ngClass]="{
-                    'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.strokeWidth.errors,
-                  }"
-                />
-                @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.strokeWidth.errors) {
-                  <div class="invalid-feedback">
-                    @if (canvasSettingsForm.controls.strokeWidth.errors.required) {
-                      <div>
-                        {{ t('selectionOutlineSettings.strokeWidthRequired') }}
-                      </div>
-                    }
-                    @if (
-                      canvasSettingsForm.controls.strokeWidth.errors.pattern ||
-                      canvasSettingsForm.controls.strokeWidth.errors.min ||
-                      canvasSettingsForm.controls.strokeWidth.errors.max
-                    ) {
-                      <div>
-                        {{ t('selectionOutlineSettings.strokeWidthValidation') }}
+                  <div class="selection-outline-card__field-column">
+                    <label class="selection-outline-card__field-label selection-outline-card__field-label--stroke-width">
+                      {{ t('selectionOutlineSettings.strokeWidth') }}
+                    </label>
+                    <input
+                      type="number"
+                      class="form-control stroke-width theme-input selection-outline-card__stroke-input"
+                      formControlName="strokeWidth"
+                      placeholder="{{ t('selectionOutlineSettings.strokeWidthPlaceholderText') }}"
+                      min="1"
+                      max="50"
+                      [ngClass]="{
+                        'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.strokeWidth.errors,
+                      }"
+                    />
+                    @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.strokeWidth.errors) {
+                      <div class="invalid-feedback">
+                        @if (canvasSettingsForm.controls.strokeWidth.errors.required) {
+                          <div>
+                            {{ t('selectionOutlineSettings.strokeWidthRequired') }}
+                          </div>
+                        }
+                        @if (
+                          canvasSettingsForm.controls.strokeWidth.errors.pattern ||
+                          canvasSettingsForm.controls.strokeWidth.errors.min ||
+                          canvasSettingsForm.controls.strokeWidth.errors.max
+                        ) {
+                          <div>
+                            {{ t('selectionOutlineSettings.strokeWidthValidation') }}
+                          </div>
+                        }
                       </div>
                     }
                   </div>
-                }
-              </div>
+                </div>
+              }
             </div>
           </div>
-        </div>
+        </div> 
 
         <div class="unlinked-takeoff-opacity-card">
           <label>{{ t('canvasSettings.unlinkedTakeoffOpacity') }}</label>
