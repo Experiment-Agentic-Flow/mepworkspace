@@ -10,5 +10,20 @@
       "style": "scss"
     }
   },
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/user-interface/icon-button/jest.config.ts",
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/estimating/user-interface/icon-button/tsconfig.spec.json"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
 }

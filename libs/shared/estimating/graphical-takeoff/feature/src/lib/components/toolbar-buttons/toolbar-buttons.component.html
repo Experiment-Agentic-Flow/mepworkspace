@@ -8,23 +8,12 @@
       [dataTestId]="btn.value.dataTestId"
       [dataProductId]="btn.value.dataProductId"
       [icon]="btn.value.icon$ | async"
+      [tooltip]="{
+        text: btn.value.tooltipText$ | async,
+        position: tooltipPosition(),
+        keybinding: btn.value.keyboardShortcut?.combo$ | async,
+      }"
     />
-    <dx-tooltip
-      [target]="iconButton.buttonEl()"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
-      [position]="tooltipPosition()"
-    >
-      <div *dxTemplate="let data of 'content'">
-        {{ btn.value.tooltipText$ | async }}
-        @if (btn.value.keyboardShortcut) {
-          &nbsp;
-          <span class="keyboard-shortcut">
-            {{ btn.value.keyboardShortcut.combo$ | async | upperCaseKeyboardShortcut }}
-          </span>
-        }
-      </div>
-    </dx-tooltip>
     @if (btn.options.length > 0) {
       <button
         #buttonPickerButton
