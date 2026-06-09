@@ -67,3 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.16.1] [05/19/2026]
 - Bug fix - Standardize Admin Assist Portal development environment UI to align with Figma [CONHI-70379](https://jira.trimble.tools/browse/CONHI-70379)
+
+## [2026.16.2] [06/02/2026]
+- Add collapsable top section with caret toggle on Integrated Distributors page [CONHI-70862](https://jira.trimble.tools/browse/CONHI-70862)
+- Add active filters section on Integrated Distributors page [CONHI-71022](https://jira.trimble.tools/browse/CONHI-71022)
