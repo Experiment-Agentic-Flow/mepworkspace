@@ -147,6 +147,8 @@ export class BulkEditFacade {
   batchUpdatingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingLoads);
   batchApplyingLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingLoads);
   modifiedLoadIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedLoadIds);
+  batchApplyLoadsErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyLoadsError);
+  batchApplyLoadsResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyLoadsResponse);
 
   // Extra columns
   extraColumnsSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumns);
@@ -174,6 +176,13 @@ export class BulkEditFacade {
    */
   batchUpdateLoads(projectId: string, loads: ViewLoad[], patch: ViewLoadPatch): void {
     this.store.dispatch(BulkEditActions.batchUpdateLoads({ projectId, loads, patch }));
+  }
+
+  /**
+   * Sends all proposed load states to the batch-apply endpoint.
+   */
+  batchApplyLoads(projectId: string, proposedStates: ViewLoad[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyLoads({ projectId, proposedStates }));
   }
 
   updateExtraInfo(extraInfo: BulkEditExtraInfo): void {

@@ -1,5 +1,5 @@
 <ng-container *transloco="let t; read: 'sharedViews.views'">
-  <div id="saveViewSection" [mepSpinner]="!viewsLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
+  <div id="saveViewSection">
     <form
       class="save-view-form theme-input-label"
       id="saveViewForm"
@@ -53,17 +53,17 @@
         name="viewFilter"
         [placeholder]="t('viewFilterPlaceholder')"
         maxlength="255"
-        (input)="filterViews(viewFilter.value)"
+        (input)="filterQuery.set(viewFilter.value)"
       />
     </div>
   </div>
 
   <div #viewsListSection id="viewListSection">
-    @for (v of viewsLoaded ? filteredViews : []; track v) {
+    @for (v of viewsLoaded() ? filteredViews() : []; track v) {
       <div
         class="view-container"
         title="{{ v.name }}"
-        [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
+        [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView()?.id }"
       >
         <div>
           <img class="view-panel-icon" src="assets/estimation/images/icon-single-view.svg" />
@@ -71,7 +71,7 @@
         <div class="name" (click)="selectPinnedView(v)">
           {{ v.name }}
           <div id="viewDrawingName">
-            {{ v.drawingName }}
+            {{ v.drawingNumber | drawingFullName: v.drawingName }}
           </div>
         </div>
         <div class="delete-icon">

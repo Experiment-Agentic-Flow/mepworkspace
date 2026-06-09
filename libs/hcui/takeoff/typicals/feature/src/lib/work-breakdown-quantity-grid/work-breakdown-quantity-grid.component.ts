@@ -87,6 +87,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
     });
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
     this.gridOptions.noDataText = '';
+    this.gridOptions.onSaved = (event) => this.onSaved(event);
 
     this.hcuiWbsApi.createNodeSuccess$
       .pipe(takeUntilDestroyed(this.destroyRef))
