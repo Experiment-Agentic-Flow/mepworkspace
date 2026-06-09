@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum, workflowByIntegrationType } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, take } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
-import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { IntegrationTypeEnum, StepperItem, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import * as dayjs from 'dayjs';
 import * as duration from 'dayjs/plugin/duration';
+import { IntegrationDetails } from 'libs/admin-assist-portal/distributor-integrations/data-access/src/lib/models/responses/integration-details.model';
 
 dayjs.extend(duration as any);
 
@@ -24,9 +25,11 @@ export class DistributorIntegrationsComponent implements OnInit {
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
   selectedStatus: string = 'active';
+  stepperItems: Array<StepperItem> = [];
   integrations: Array<Integration> = [];
   allIntegrations: Array<Integration> = [];
   appliedFilters: string[] = [];
+  integrationDetails: IntegrationDetails | null = null;
   progressStages = Object.keys(TransitionStatusEnum);
   integrationTypes = Object.keys(IntegrationTypeEnum);
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
@@ -104,6 +107,15 @@ export class DistributorIntegrationsComponent implements OnInit {
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to generate report.', 'error'));
     });
+  }
+
+  onPanelOpened(integration: Integration) {
+    this.stepperItems = workflowByIntegrationType[integration.type].map((step) => ({
+      label: step,
+      color: 'primary'
+    }));
+    
+    this.loadIntegrationDetails(integration.integrationId);
   }
 
   private exportToExcel(reports: Report[]): void {
@@ -231,6 +243,18 @@ export class DistributorIntegrationsComponent implements OnInit {
       this.totalOfIntegrations = integrations.length;
       this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
       this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
+    });
+  }
+
+  private loadIntegrationDetails(integrationId: string) {
+    this.distributorOnboardingFacade.getIntegrationDetails(integrationId);
+
+    this.distributorOnboardingFacade.isLoadIntegrationDetailsFailure$.subscribe((_) => {
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integration details.', 'error'));
+    });
+
+    this.distributorOnboardingFacade.integrationDetails$.pipe(filter((integration): integration is IntegrationDetails => !!integration)).subscribe((integration) => {
+      this.integrationDetails = integration;
     });
   }
 }
