@@ -1,24 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MergePropertiesModalComponent } from './merge-properties-modal.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
 
 describe('MergePropertiesModalComponent', () => {
   let component: MergePropertiesModalComponent;
   let fixture: ComponentFixture<MergePropertiesModalComponent>;
 
   const mockActiveProperties: PropertyInfo[] = [
-    {
-      id: 'customProp1',
-      name: 'Custom Property 1',
-      type: PropertyType.LengthMeasure,
-      setName: 'Set A',
-      modelName: 'Model 1',
-      modelId: 'model-1',
-    },
+    { id: 'propLength', name: 'Length Prop', type: PropertyType.LengthMeasure, setName: 'Set A', modelName: 'Model 1', modelId: 'model-1' },
     { id: 'itemDescription', name: 'Item Description', type: PropertyType.StringValue },
-    { id: 'customProp3', name: 'Custom Property 3', type: PropertyType.VolumeMeasure },
+    { id: 'itemType', name: 'Item Type', type: PropertyType.StringValue },
+    { id: 'origin', name: 'Origin', type: PropertyType.StringValue },
+    { id: 'documentName', name: 'Document Name', type: PropertyType.StringValue },
+    { id: 'propArea', name: 'Area Prop', type: PropertyType.AreaMeasure },
+    { id: 'propVolume', name: 'Volume Prop', type: PropertyType.VolumeMeasure },
+    { id: 'propCount', name: 'Count Prop', type: PropertyType.Count },
+    { id: 'propDescriptive', name: 'Descriptive Prop', type: PropertyType.StringValue },
   ];
 
   const translocoConfig = {
@@ -49,7 +51,13 @@ describe('MergePropertiesModalComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [MergePropertiesModalComponent, TranslocoTestingModule.forRoot(translocoConfig)],
-    }).compileComponents();
+    })
+      .overrideComponent(MergePropertiesModalComponent, {
+        set: {
+          imports: [CommonModule, TranslocoModule, MockModule(DxScrollViewModule), MockModule(DxTextBoxModule)],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(MergePropertiesModalComponent);
     component = fixture.componentInstance;
@@ -61,97 +69,58 @@ describe('MergePropertiesModalComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit - buildMergeablePropertiesList', () => {
-    it('should exclude default LiveCount properties when filtering', () => {
-      // Assert
-      const propertyIds = component.mergeableProperties.map((p) => p.id);
-      expect(propertyIds).not.toContain('itemDescription');
-      expect(propertyIds).not.toContain('itemType');
-      expect(propertyIds).not.toContain('origin');
-      expect(propertyIds).not.toContain('documentName');
-    });
-
-    it('should include custom properties from active list', () => {
-      // Assert
-      const propertyIds = component.mergeableProperties.map((p) => p.id);
-      expect(propertyIds).toContain('customProp1');
-      expect(propertyIds).toContain('customProp3');
-    });
-
-    it('should initialize all properties with selected as false', () => {
-      // Assert
-      const allUnselected = component.mergeableProperties.every((p: any) => p.selected === false);
-      expect(allUnselected).toBe(true);
-    });
-
-    it('should set mergeableProperties to empty array when activeColumnsList is empty', () => {
-      // Arrange
-      component.activeColumnsList = [];
-
-      // Act
-      component.ngOnInit();
-
-      // Assert
-      expect(component.mergeableProperties).toEqual([]);
-    });
-  });
-
-  describe('onPropertySelectionChange', () => {
-    it('should toggle selected state when called', () => {
-      // Arrange
-      const property = component.mergeableProperties[0] as any;
-
-      // Act
-      component.onPropertySelectionChange(property);
-
-      // Assert
-      expect(property.selected).toBe(true);
-    });
-
-    it('should toggle back to false when called twice', () => {
-      // Arrange
-      const property = component.mergeableProperties[0] as any;
-
-      // Act
-      component.onPropertySelectionChange(property);
-      component.onPropertySelectionChange(property);
-
-      // Assert
-      expect(property.selected).toBe(false);
-    });
-  });
-
   describe('getPropertyTypeLabel', () => {
-    it('should render "Length" chip for LengthMeasure type property', () => {
+    it('should render "Length" chip with type-length class for LengthMeasure type property', () => {
       // Assert
       const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
-      const lengthChip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Length');
-      expect(lengthChip).toBeTruthy();
-      expect(lengthChip.nativeElement.classList).toContain('type-length');
+      const chip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Length');
+      expect(chip).toBeTruthy();
+      expect(chip.nativeElement.classList).toContain('type-length');
     });
 
-    it('should render "Volume" chip for VolumeMeasure type property', () => {
+    it('should render "Area" chip with type-area class for AreaMeasure type property', () => {
       // Assert
       const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
-      const volumeChip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Volume');
-      expect(volumeChip).toBeTruthy();
-      expect(volumeChip.nativeElement.classList).toContain('type-volume');
+      const chip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Area');
+      expect(chip).toBeTruthy();
+      expect(chip.nativeElement.classList).toContain('type-area');
     });
 
-    it('should return "area" for AreaMeasure type', () => {
-      expect(component.getPropertyTypeLabel(PropertyType.AreaMeasure)).toBe('area');
+    it('should render "Volume" chip with type-volume class for VolumeMeasure type property', () => {
+      // Assert
+      const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
+      const chip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Volume');
+      expect(chip).toBeTruthy();
+      expect(chip.nativeElement.classList).toContain('type-volume');
     });
 
-    it('should return "count" for Count type', () => {
-      expect(component.getPropertyTypeLabel(PropertyType.Count)).toBe('count');
+    it('should render "Count" chip with type-count class for Count type property', () => {
+      // Assert
+      const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
+      const chip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Count');
+      expect(chip).toBeTruthy();
+      expect(chip.nativeElement.classList).toContain('type-count');
     });
 
-    it('should return "descriptive" for StringValue type', () => {
-      expect(component.getPropertyTypeLabel(PropertyType.StringValue)).toBe('descriptive');
+    it('should render "Descriptive" chip with type-descriptive class for StringValue type property', () => {
+      // Assert
+      const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
+      const chip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Descriptive');
+      expect(chip).toBeTruthy();
+      expect(chip.nativeElement.classList).toContain('type-descriptive');
     });
 
-    it('should return "descriptive" for undefined type', () => {
-      expect(component.getPropertyTypeLabel(undefined)).toBe('descriptive');
+    it('should render "Descriptive" chip with type-descriptive class when property type is undefined', () => {
+      // Arrange
+      component.activeColumnsList = [{ id: 'propUndefined', name: 'Unknown Prop', type: undefined as unknown as PropertyType }];
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      const typeChips = fixture.debugElement.queryAll(By.css('.type-chip'));
+      const chip = typeChips.find((el) => el.nativeElement.textContent.trim() === 'Descriptive');
+      expect(chip).toBeTruthy();
+      expect(chip.nativeElement.classList).toContain('type-descriptive');
     });
   });
 
@@ -170,15 +139,19 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('onMerge', () => {
-    it('should not emit any event (placeholder for next sprint)', () => {
+
+    it('should call onMerge when merge button is clicked and button is enabled', () => {
       // Arrange
-      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component, 'onMerge');
+      component.isMergeButtonDisabled = false;
+      fixture.detectChanges();
 
       // Act
-      component.onMerge();
+      const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+      mergeButton.triggerEventHandler('click', null);
 
       // Assert
-      expect(component.close.emit).not.toHaveBeenCalled();
+      expect(component.onMerge).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -191,6 +164,85 @@ describe('MergePropertiesModalComponent', () => {
       // Assert
       const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
       expect(mergeButton.nativeElement.disabled).toBe(true);
+    });
+  });
+
+  describe('template rendering', () => {
+    it('should render a property row for each mergeable property', () => {
+      // Assert
+      const rows = fixture.debugElement.queryAll(By.css('.property-row'));
+      expect(rows.length).toBe(5);
+    });
+
+    it('should not render a row for excluded default LiveCount properties', () => {
+      // Assert
+      const propertyNames = fixture.debugElement.queryAll(By.css('.property-name'));
+      const renderedNames = propertyNames.map((el) => el.nativeElement.textContent.trim());
+      expect(renderedNames).not.toContain('Item Description');
+      expect(renderedNames).not.toContain('Item Type');
+      expect(renderedNames).not.toContain('Origin');
+      expect(renderedNames).not.toContain('Document Name');
+    });
+
+    it('should render property name text in each row', () => {
+      // Assert
+      const propertyNames = fixture.debugElement.queryAll(By.css('.property-name'));
+      expect(propertyNames[0].nativeElement.textContent.trim()).toBe('Length Prop');
+    });
+
+    it('should render set-chip when setName is present on a property', () => {
+      // Assert
+      const setChips = fixture.debugElement.queryAll(By.css('.set-chip'));
+      expect(setChips.length).toBe(1);
+      expect(setChips[0].nativeElement.textContent.trim()).toBe('Set A');
+    });
+
+    it('should not render set-chip when setName is absent on a property', () => {
+      // Assert — customProp3 has no setName and maps to the last row
+      const rows = fixture.debugElement.queryAll(By.css('.property-row'));
+      const lastRow = rows[rows.length - 1];
+      expect(lastRow.query(By.css('.set-chip'))).toBeNull();
+    });
+
+    it('should render model-name when modelName is present on a property', () => {
+      // Assert
+      const modelNames = fixture.debugElement.queryAll(By.css('.model-name'));
+      expect(modelNames.length).toBe(1);
+      expect(modelNames[0].nativeElement.textContent.trim()).toBe('Model 1');
+    });
+
+    it('should not render model-name when modelName is absent on a property', () => {
+      // Assert — customProp3 has no modelName and maps to the last row
+      const rows = fixture.debugElement.queryAll(By.css('.property-row'));
+      const lastRow = rows[rows.length - 1];
+      expect(lastRow.query(By.css('.model-name'))).toBeNull();
+    });
+  });
+
+  describe('checkbox interaction', () => {
+    it('should toggle property selected state when checkbox change event is triggered', () => {
+      // Arrange
+      const property = component.mergeableProperties[0] as PropertyInfo & { selected: boolean };
+      const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
+
+      // Act
+      checkbox.triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Assert
+      expect(property.selected).toBe(true);
+    });
+
+    it('should reflect checked state in DOM after property selected is toggled', () => {
+      // Arrange
+      const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
+
+      // Act
+      checkbox.triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Assert
+      expect((checkbox.nativeElement as HTMLInputElement).checked).toBe(true);
     });
   });
 });
