@@ -23,6 +23,8 @@ Output filename is always `SPEC-{JIRA_KEY}-Spike.md`. Routing rules are canonica
 
 Note: A Spike Spec is an experiment plan, not an implementation plan. The document's job is to state what will be learned, how it will be learned, and what decisions the results unlock. The spec should be short enough that developers can read it in under 10 minutes.
 
+**Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
+
 ## Focus Areas
 Experiment clarity, measurable success/failure criteria, timebox discipline, follow-up story traceability.
 

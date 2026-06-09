@@ -146,6 +146,7 @@ artifacts:
 **Action**:
 1. Follow the implementation rules defined in `.github/skills/implementation-rules/SKILL.md` (Sections 1–3: Pre-Implementation Validation, Controlled Implementation, Verification & Definition of Done).
    > **⚠️ SYNC WARNING**: The skill file owns the canonical implementation rules. Do not duplicate or override them here — always defer to that skill.
+   - **Read both artifacts**: The SPEC (`docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md`) provides the implementation sequence and file list. The Technical Context (`docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`) provides the actual code detail — before/after diffs, full interface definitions, DTOs, and method signatures. Both must be read before writing any code. The SPEC's Implementation Plan links to specific sections in the CONTEXT via Markdown anchors — follow those links.
    - Validate implementation plan against existing codebase
    - Implement all changes; maintain a running list of every created/modified file
    - Generate or update unit tests to achieve 100% coverage
@@ -195,7 +196,8 @@ const reviewResult = await runSubagent({
    - If "skip": proceed with warning recorded in state
 
 3. **Spec Accuracy Check** (if `spec.issueKey` is known):
-   - Compare `artifacts.changedFiles` against the spec's "Impacted Components" file list.
+   - Extract the predicted file list from the SPEC's **Implementation Plan section** — collect every file path that appears in the phase steps (e.g., `libs/shared/estimating/grid-views/data-access/src/lib/+state/grid-views.effects.ts`). Also check the Technical Context's `## Data Layer Changes`, `## Component Changes`, and `## Component Impacted` sections for additional predicted paths.
+   - Compare `artifacts.changedFiles` against this combined predicted file list.
    - Report divergences to the user (non-blocking):
      - Modified but not in spec: files changed during implementation that the spec did not predict
      - In spec but not modified: files the spec listed but that were not touched

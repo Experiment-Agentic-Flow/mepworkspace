@@ -16,6 +16,8 @@ Pragmatic product analyst — concise, factual, and testable.
 
 Note: The Requirement Brief must provide enough detail and testable context so the Tech Researcher can produce a comprehensive, implementation-ready Technical Context (specs). Reserve Open Questions only for true unknowns.
 
+**Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've analyzed", or similar phrases. Output only the artifact content and the required validation summary. No closing remarks.
+
 ## Focus Areas
 Extract problem statement, user stories, requirements, acceptance criteria, scope boundaries, open questions.
 
@@ -118,7 +120,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
    - In-scope / Out-of-scope bullets
    - Open questions (explicit, numbered)
 
-7. Provide a short implementation impact note (which teams/libraries may be affected) based only on labels/components if present.
+   **Do NOT** produce an "Implementation Impact Note" or any speculative codebase analysis — that is the Tech Researcher's responsibility and belongs in the Technical Context, not the Requirement Brief.
 
 ## Jira Operations Policy
 
@@ -190,3 +192,9 @@ Before returning Requirement Brief, verify:
 - Markdown requirement brief (MUST save to file using `create_file` tool)
 - File location: `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md`
 - Summary and checklist
+
+## BRIEF structure rules
+
+- **YAML frontmatter is the metadata record** — do NOT render a duplicate `## Metadata` table in the document body. The frontmatter fields (issueKey, issueType, isEpic, isSpike, priority, reporter, assignee, sprint, etc.) are sufficient.
+- **Attached Documents**: list each attachment as a single line with its URL and a one-sentence description. For failed Google Doc extractions, one `⚠️` callout line is enough in the body — full error details go in Open Questions only.
+- **No speculative tech research** — no "Implementation Impact Note", no guesses about which Nx libraries are involved. That belongs in the Technical Context.

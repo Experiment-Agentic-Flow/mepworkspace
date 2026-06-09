@@ -1,135 +1,103 @@
 ---
 name: specs-generation-epic
-description: Section templates for Epic Spec documents. Covers Epic Overview, Milestones & Timeline, Dependencies & Impacted Areas, Suggested Child Tickets, and Security & Risk Summary sections. Does NOT include Implementation Plan — replaced by Milestones & Story Breakdown.
+description: Compact section templates for Epic Spec documents. 5-section format: Overview, Milestones & Timeline, Dependencies & Impacted Areas, Suggested Child Tickets, Security & Risk Summary.
 ---
 
 # Specs Generation — Epic
 
-Section templates for generating Spec documents for Epic issue types. The Specs Writer agent populates these sections with real values from the Technical Context, Jira ticket, and child issue data.
+Compact section templates for Epic Spec documents. An Epic Spec is strategic — "what to achieve by when" — not an implementation guide.
 
 Spec filename: `SPEC-{JIRA_KEY}-Epic.md`
 
 ---
 
-## Epic Specs Section - Overview & Milestones
+## Section Reference
 
-**Used in**: Epic Specs (Sections 1-2)
-
-### 1. Overview
-
-- **Jira Ticket**: {JIRA_KEY}
-- **Epic Goal**: High-level objective (what will be achieved across all stories)
-- **Business Value**: What problems does this epic solve for stakeholders
-- **Success Criteria**: Measurable outcomes for the epic completion
-- **Priority**: Business priority level
-- **Stakeholders**: Teams/roles involved
-- **Estimated Complexity**: T-shirt size (XS=25, S=50, M=100, L=150, XL=200 story points)
-
-### 2. Milestones & Timeline
-
-**Milestone Structure**:
-
-1. **{Milestone Name}** - {short description}
-   - **Target Date**: {Sprint N or specific date}
-   - **Acceptance Criteria**:
-     - [ ] {Specific, testable criterion}
-     - [ ] {Another criterion}
-
-2. **{Next Milestone}** - {description}
-   - **Target Date**: {Sprint N or specific date}
-   - **Acceptance Criteria**:
-     - [ ] {Specific, testable criterion}
-     - [ ] {Another criterion}
-
-**Note**: Structure milestones to show progression toward epic completion, with clear dependencies noted between milestones.
-
-#### 3. Dependencies & Impacted Areas
-
-**Affected Applications**:
-
-- `apps/{app-name}` - {reason affected}
-
-**Affected Libraries** (per Nx layering):
-
-- `libs/{domain}/{feature}/feature` - {reason affected}
-- `libs/{domain}/{feature}/data-access` - {reason affected}
-- `libs/{domain}/{feature}/ui` - {reason affected}
-
-**Impacted Teams**:
-
-- {Team Name}: {Responsibility}
-
-**External Dependencies**:
-
-- {Third-party services or platforms affected}
-- {Breaking changes or integrations required}
+| # | Section | Required fields | Gate |
+|---|---------|-----------------|------|
+| 1 | Overview | Jira Ticket, Epic Goal, Business Value, Success Criteria, Priority, Stakeholders, Complexity | Success criteria measurable |
+| 2 | Milestones & Timeline | ≥1 milestone with Target Date + testable Acceptance Criteria | Milestones are demo-able or measurable |
+| 3 | Dependencies & Impacted Areas | Affected apps, Nx library list (with layer types), Impacted Teams, External Dependencies | All layer types noted |
+| 4 | Suggested Child Tickets | Table: Title, Description, Acceptance Criteria, Effort, Labels | All `epicChildren` from BRIEF covered |
+| 5 | Security & Risk Summary | Security considerations, Top Risks (≤5), Rollout Strategy | ≥1 risk with mitigation |
 
 ---
 
-## Epic Specs Section - Suggested Child Tickets
-
-**Used in**: Epic Specs (Section 4)
-
-**IMPORTANT**: This is a machine-readable suggestion list. Creating actual Jira issues requires explicit human or `jira-operator` action. Do NOT automatically create issues.
-
-**Format**: Each child ticket includes title, description, acceptance criteria, effort estimate, and labels for Jira creation.
-
-| # | Title | Description | Acceptance Criteria | Effort | Labels |
-| --- | ------- | ------------- | ------------------- | -------- | -------- |
-| 1 | `{FR-ID}`: {Component Title} | {1-2 line purpose} | -Criterion 1 -Criterion 2 | {5\|8\|13\|21} | `type:feature`, `domain:{domain}` |
-| 2 | `{FR-ID}`: {Another Component} | {Purpose} | -Criterion 1 -Criterion 2 | {points} | `type:feature`, `domain:{domain}` |
-
-**Child Ticket Template**:
-
-Each child ticket should be created as:
-
-- **Issue Type**: Story or Task (depending on nature)
-- **Project**: Same project as Epic
-- **Parent**: {JIRA_KEY} (the Epic)
-- **Summary**: {Matching table title above}
-- **Description**: {Matching description above}
-- **Acceptance Criteria**: {Listed as checkboxes}
-- **Story Points**: {Effort estimate}
-- **Labels**: {domain:*, type:*, scope:lib}
-- **Components**: {Relevant MEP components}
-
-**Example**:
+## Section 1 — Overview
 
 ```markdown
-FR-123: Implement Export Parallelization
-Parent: EP-456 (Epic)
-Acceptance Criteria:
-  - [ ] Parallel chunk processing reduces export time by 50%
-  - [ ] Handles errors in individual chunks gracefully
-  - [ ] Sample dataset exports complete within 2 minutes
-Story Points: 13
-Labels: domain:hcui, type:feature, scope:lib
+## 1. Overview
+
+- **Jira Ticket**: {JIRA_KEY}
+- **Epic Goal**: {High-level objective}
+- **Business Value**: {What problems this solves}
+- **Success Criteria**: {Measurable outcomes}
+- **Priority**: {Business priority}
+- **Stakeholders**: {Teams/roles}
+- **Estimated Complexity**: XS | S | M | L | XL
 ```
 
 ---
 
-## Epic Specs Section - Security & Risk Summary
+## Section 2 — Milestones & Timeline
 
-**Used in**: Epic Specs (Section 5)
+```markdown
+## 2. Milestones & Timeline
 
-#### 5. Security & Risk Summary
+1. **{Milestone Name}** — {description}
+   - Target Date: {Sprint N or date}
+   - Acceptance Criteria:
+     - [ ] {Specific, testable criterion}
+```
 
-**Security Considerations for Epic**:
+---
 
-- New authentication/authorization logic: {describe}
-- Sensitive data handling across stories: {describe}
-- API security changes: {describe}
-- Third-party integration risks: {describe}
+## Section 3 — Dependencies & Impacted Areas
+
+```markdown
+## 3. Dependencies & Impacted Areas
+
+**Affected Applications**: `apps/{app-name}` — {reason}
+
+**Affected Libraries**:
+- `libs/{domain}/{feature}/feature` — {reason}
+- `libs/{domain}/{feature}/data-access` — {reason}
+
+**Impacted Teams**: {Team}: {Responsibility}
+
+**External Dependencies**: {Third-party services, breaking changes}
+```
+
+---
+
+## Section 4 — Suggested Child Tickets
+
+**IMPORTANT**: Suggestion list only. Creating Jira issues requires explicit human action.
+
+```markdown
+## 4. Suggested Child Tickets
+
+| # | Title | Description | Acceptance Criteria | Effort | Labels |
+|---|-------|-------------|---------------------|--------|--------|
+| 1 | `{FR-ID}`: {Title} | {1-2 line purpose} | - Criterion 1 | {5\|8\|13\|21} | `type:feature`, `domain:{domain}` |
+```
+
+Child ticket fields: Issue Type (Story/Task), Parent: `{JIRA_KEY}`, Story Points, Labels (`domain:*`, `type:*`, `scope:lib`).
+
+---
+
+## Section 5 — Security & Risk Summary
+
+```markdown
+## 5. Security & Risk Summary
+
+**Security Considerations**: {Auth changes, sensitive data, API security, third-party risks}
 
 **Top Risks**:
-
-1. {Risk}: {Description} → **Mitigation**: {Strategy}
-2. {Risk}: {Description} → **Mitigation**: {Strategy}
-3. {Risk}: {Description} → **Mitigation**: {Strategy}
+1. {Risk}: {Description} → Mitigation: {Strategy}
 
 **Rollout Strategy**:
-
-- Feature flags: {Which feature flags guard new functionality}
-- Incremental rollout: {Phased approach for deployment}
-- Backwards compatibility: {Breaking changes or migration path}
-- Monitoring & alerts: {What metrics indicate success/failure}
+- Feature flags: {Which flags guard new functionality}
+- Breaking changes: {Migration path if any}
+- Monitoring: {Key metrics}
+```

@@ -104,4 +104,5 @@ angular.json
 # specs artifacts
 /docs/specs
 
-
+# MCP registry
+.mcp.json

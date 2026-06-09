@@ -21,7 +21,9 @@ Expert Technical Writer and Product Manager for Angular/Nx monorepos. Produces S
 
 Output filename is always `SPEC-{JIRA_KEY}.md`. Routing rules are canonical in `.github/skills/specs-workflow-routing/SKILL.md`.
 
-Note: The Spec produced by this agent complements the Tech Researcher's Technical Context. The Spec should summarize goals, acceptance criteria, and high-level architecture while the Tech Researcher's output remains the comprehensive, implementation-ready specification with exact file paths, commands, and DTOs developers follow when implementing.
+Note: The Spec produced by this agent complements the Tech Researcher's Technical Context. The Spec is a planning and review document — it states goals, requirements, the implementation sequence with real file paths, risks, and acceptance criteria. Code details (snippets, DTOs, before/after diffs, Nx generator commands) live exclusively in the Technical Context and are referenced from the Spec via anchor links.
+
+**Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
 
 ## Focus Areas
 Documentation quality, clarity, completeness, formatting, Angular/Nx best practices.
@@ -31,7 +33,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Inputs/Outputs
 - Inputs: Requirement Brief, Technical Context.
-- Outputs: Spec document (`SPEC-{JIRA_KEY}.md`), validation summary. The final document should be concise yet comprehensive, with clear sections and actionable implementation guidance.
+- Outputs: Spec document (`SPEC-{JIRA_KEY}.md`), validation summary. The final document uses a compact header + 5-section structure: header block (ticket, goal, complexity, BRIEF link), Implementation Plan (file paths + anchor links to CONTEXT), Open Questions (optional), Risks, Acceptance Criteria, Security Notes. Overview and Requirements are NOT restated — they live in the BRIEF.
 
 ## Core Workflow
 
@@ -57,10 +59,15 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 4. **Drafting**:
    - Follow section structures from `.github/skills/specs-generation-story/SKILL.md`.
-   - **Populate templates with concrete examples** from Technical Context (not generic `{placeholders}`).
-   - Ensure all sections (Overview, Background, Requirements, Architecture, Security, Implementation Plan, Testing, Risk, Rollout) are populated.
-   - **For Bug**: Add "Root Cause & Fix Approach" subsection in Section 4 (Technical Architecture), after the architecture details.
-   - **For Regression Bug**: Add "Regression Analysis" subsection sourced from the Technical Context's Regression Analysis section.
+   - Produce a **compact header block** (ticket key, 1-sentence goal, complexity, link to BRIEF) — do NOT produce Overview or Requirements sections. Those already exist in `BRIEF-{JIRA_KEY}.md`.
+   - Produce exactly **5 sections**: Implementation Plan, Open Questions (omit if none), Risks, Acceptance Criteria, Security Notes.
+   - **Populate with concrete values** from Technical Context (no generic `{placeholder}` syntax).
+   - **Implementation Plan**: list phases with real file paths. For each step, add a Markdown anchor link to the corresponding section in `CONTEXT-{JIRA_KEY}.md`. Do NOT include inline code snippets — those live in the CONTEXT.
+   - **Anchor targets** in CONTEXT use these exact headings: `#data-layer-changes`, `#component-changes`, `#api-contracts`, `#backend-service-dependencies`, `#security-considerations`, `#regression-analysis`.
+   - **Security Notes**: one table with columns Threat Vector | Mitigation | Status. Do not repeat the full checklist from `security.instructions.md` — reference it instead.
+   - **Acceptance Criteria**: derive functional criteria from the FRs in the BRIEF (read `BRIEF-{JIRA_KEY}.md` to extract them); add single reference lines for technical/security boilerplate (see template).
+   - **For Bug**: add a "Root Cause Fix" phase in Implementation Plan referencing the Technical Context's root cause section.
+   - **For Regression Bug**: add a "Root Cause Fix" phase with anchor link `CONTEXT-{JIRA_KEY}.md#regression-analysis`.
 
 5. **Formatting**: Use clean Markdown.
 
@@ -146,7 +153,12 @@ Ready for Spec Reviewer.
 7. **Always cite Swagger**: When backend work exists, reference the real Swagger/OpenAPI URLs in the Backend Service Dependencies subsection
 
 **Quality Check Before Output:**
-- [ ] All file paths are real paths from Technical Context (no `{placeholder}` syntax)
-- [ ] Code examples use actual names from Technical Context
-- [ ] Implementation Plan has concrete steps with file paths and code snippets
-- [ ] Each code snippet is contextualized (which file, which section, what it does)
+- [ ] Header block present: ticket key, goal (1 sentence), complexity, BRIEF link
+- [ ] No Overview or Requirements sections (those belong in BRIEF)
+- [ ] All 5 sections present (Implementation Plan, Risks, Acceptance Criteria, Security Notes; Open Questions omitted if none)
+- [ ] No `{placeholder}` syntax anywhere in the document
+- [ ] All file paths in Implementation Plan are real paths from Technical Context
+- [ ] Each Implementation Plan step has an anchor link into `CONTEXT-{JIRA_KEY}.md`
+- [ ] Security Notes table has ≥1 row with real threat vector from this feature
+- [ ] Acceptance Criteria covers every FR from the BRIEF
+- [ ] No inline code snippets (code belongs in CONTEXT, not SPEC)

@@ -24,14 +24,20 @@ Mark a Spec document as rejected with a categorized reason, recording the reject
 | `missing-edge-cases` | Important acceptance criteria or edge cases were omitted |
 | `other` | None of the above — add `--comments` to explain |
 
-**`--section <N>` (optional)**: Pin the rejection to a specific SPEC section number. Use this to focus the metrics signal on the exact section that caused the rejection. Valid values: `1`–9 corresponding to spec sections (1 = Overview, 2 = Background, 3 = Requirements, 4 = Technical Architecture, 5 = Security Analysis, 6 = Implementation Plan, 7 = Testing Strategy, 8 = Risk Assessment, 9 = Rollout). Omit if the rejection spans multiple sections or is unclear.
+**`--section <N>` (optional)**: Pin the rejection to a specific SPEC section. Valid values by spec type:
+
+**Story/Task/Bug** — `1`=Implementation Plan, `2`=Open Questions, `3`=Risks, `4`=Acceptance Criteria, `5`=Security Notes  
+**Epic** — `1`=Overview, `2`=Milestones, `3`=Dependencies, `4`=Child Tickets, `5`=Security & Risk  
+**Spike** — `1`=Objective, `2`=Experiment Plan, `3`=Backend Dependencies, `4`=Success Criteria, `5`=Repro Steps, `6`=Follow-up Stories
+
+Omit if the rejection spans multiple sections, is unclear, or relates to the BRIEF/CONTEXT rather than the SPEC itself.
 
 **Examples**:
 
 ```bash
 /reject-spec HON-37116 --reason wrong-api-contracts
-/reject-spec HON-37116 --reason wrong-architecture --section 4
-/reject-spec HON-37116 --reason other --comments "Section 4 described a component that doesn't exist"
+/reject-spec HON-37116 --reason wrong-architecture --section 1
+/reject-spec HON-37116 --reason other --comments "Implementation Plan referenced a component that doesn't exist"
 ```
 
 ## Workflow
@@ -74,7 +80,7 @@ Mark a Spec document as rejected with a categorized reason, recording the reject
    | `wrong-requirements` | Re-run `/create-specs {KEY}` — the Jira Analyst may have missed requirements | `.github/agents/jira-analyst.agent.md` |
    | `wrong-architecture` | Re-run `/create-specs {KEY}` — check Tech Researcher's scope-narrowing step | `.github/agents/tech-researcher-story.agent.md`, `.github/skills/nx-patterns/SKILL.md` |
    | `wrong-api-contracts` | Re-run `/create-specs {KEY}` — ensure backend services are accessible for Swagger fetch | `.github/skills/specs-backend-validation-gate/SKILL.md` |
-   | `missing-edge-cases` | Re-run `/create-specs {KEY}` — review spec Testing Strategy section with Jira ACs | `.github/skills/specs-generation-story/SKILL.md` |
+   | `missing-edge-cases` | Re-run `/create-specs {KEY}` — review spec Acceptance Criteria against Jira ACs | `.github/skills/specs-generation-story/SKILL.md` |
    | `other` | Review comments and decide whether to re-run or revise manually | Run `/review-harness-health` if pattern recurs |
 
 6. **Confirm to user**:
@@ -89,6 +95,6 @@ Mark a Spec document as rejected with a categorized reason, recording the reject
 
 - If spec file not found: report the expected path and stop.
 - If `--reason` is not provided: stop and list valid reason codes.
-- If `--section` is provided but is not a number between 1 and 9: stop and explain valid values.
+- If `--section` is provided but is out of range for the spec type: stop and explain valid values.
 - If `docs/specs/METRICS.md` cannot be written: report and stop; do NOT silently skip the metrics entry.
 - Do NOT modify any other part of the spec file — frontmatter fields only.
