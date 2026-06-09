@@ -105,33 +105,46 @@
               <modus-wc-icon slot="start-icon" name="file_merge"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
+
+          <modus-wc-tooltip [content]="t('trackIntegrations')" position="right">
+            <modus-wc-menu-item
+              id="trackIntegrations"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('trackIntegrations') : ''"
+              [selected]="selectedPath === adminAssistPortalRoutes.DistributorIntegrations"
+              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.DistributorIntegrations)"
+            >
+              <modus-wc-icon slot="start-icon" name="between"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
         </modus-wc-menu>
       </modus-wc-side-navigation>
 
       <div class="page-content">
-        <!-- Spinner -->
-        @if (showSpinner) {
-          <div class="spinner-container">
-            <modus-wc-loader
-              aria-label="Loading spinner"
-              color="primary"
-              custom-class=""
-              size="lg"
-              variant="bars"
-            ></modus-wc-loader>
-          </div>
-        }
+        <router-outlet>
+          <!-- Spinner -->
+          @if (showSpinner) {
+            <div class="spinner-container">
+              <modus-wc-loader
+                aria-label="Loading spinner"
+                color="primary"
+                custom-class=""
+                size="lg"
+                variant="bars"
+              ></modus-wc-loader>
+            </div>
+          }
 
-        <!-- Toast Message -->
-        @if (toastMessageConfig) {
-          <modus-wc-toast [delay]="toastMessageConfig.delay" [position]="toastMessageConfig.position" [open]="true">
-            <modus-wc-alert
-              [alertTitle]="toastMessageConfig.message"
-              [variant]="toastMessageConfig.type"
-            ></modus-wc-alert>
-          </modus-wc-toast>
-        }
-        <router-outlet></router-outlet>
+          <!-- Toast Message -->
+          @if (toastMessageConfig) {
+            <modus-wc-toast [delay]="toastMessageConfig.delay" [position]="toastMessageConfig.position" [open]="true">
+              <modus-wc-alert
+                [alertTitle]="toastMessageConfig.message"
+                [variant]="toastMessageConfig.type"
+              ></modus-wc-alert>
+            </modus-wc-toast>
+          }
+        </router-outlet>
       </div>
     </div>
   </div>

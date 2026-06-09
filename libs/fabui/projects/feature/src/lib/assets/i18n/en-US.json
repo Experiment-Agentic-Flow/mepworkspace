@@ -174,7 +174,11 @@
     "edit": "Edit settings",
     "workPackages": "Work Packages",
     "loading": "Loading project details...",
-    "loadError": "Unable to load project details"
+    "loadError": "Unable to load project details",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "workPackages": "Work Packages"
+    }
   },
   "editor": {
     "title": "Project Details",

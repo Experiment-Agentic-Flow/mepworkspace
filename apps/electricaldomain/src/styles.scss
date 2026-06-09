@@ -105,3 +105,18 @@ body {
 .mat-mdc-standard-chip .mat-mdc-chip-action-label {
   overflow: hidden;
 }
+
+
+.dx-datagrid-filter-row .dx-searchbox .dx-icon-search::before, 
+.dx-menu-item-has-icon .dx-icon-filter-operation-default::before  {
+    font-size: 16px !important;
+    height: 16px !important;
+    width: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #252A2E !important;
+}
+
+.dx-datagrid-filter-row .dx-searchbox .dx-icon-search::before {
+    margin-top: 2px !important;
+  }

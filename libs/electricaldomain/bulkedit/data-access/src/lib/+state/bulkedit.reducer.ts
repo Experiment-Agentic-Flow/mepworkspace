@@ -1,7 +1,7 @@
 import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -67,6 +67,8 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   // Batch update/apply state for loads
   batchUpdatingLoads: boolean;
   batchApplyingLoads: boolean;
+  batchApplyLoadsError?: string | null;
+  batchApplyLoadsResponse?: ApplyResponseForMultipleLoads | null;
 
   /**
    * Tracks which loads have unsaved changes (modifiedLoadIds).
@@ -110,6 +112,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   loadRowOptions: {},
   batchUpdatingLoads: false,
   batchApplyingLoads: false,
+  batchApplyLoadsError: null,
+  batchApplyLoadsResponse: null,
   modifiedLoadIds: [],
   modifiedProtectiveDeviceKeys: [],
   batchUpdatingProtectiveDevices: false,
@@ -533,6 +537,25 @@ const reducer = createReducer(
   on(BulkEditActions.batchUpdateLoadsFailure, (state) => ({
     ...state,
     batchUpdatingLoads: false,
+  })),
+
+  // Batch apply for loads
+  on(BulkEditActions.batchApplyLoads, (state) => ({
+    ...state,
+    batchApplyingLoads: true,
+    batchApplyLoadsError: null,
+    batchApplyLoadsResponse: null,
+  })),
+  on(BulkEditActions.batchApplyLoadsSuccess, (state, { response }) => ({
+    ...state,
+    batchApplyingLoads: false,
+    batchApplyLoadsResponse: response,
+    modifiedLoadIds: [], // reset after successful apply
+  })),
+  on(BulkEditActions.batchApplyLoadsFailure, (state, { error }) => ({
+    ...state,
+    batchApplyingLoads: false,
+    batchApplyLoadsError: error,
   })),
 
   on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({
