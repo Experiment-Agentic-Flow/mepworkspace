@@ -6,8 +6,29 @@ import { Report } from '../models/responses/report.model';
 import { Integration } from "../models/responses/integration.model";
 import { DISTRIBUTOR_ONBOARDING_BASE_URI } from "@hcworkspace/admin-assist-portal/app";
 import { GenerateReport } from '../models/requests/generate-report.model';
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { Transition } from '../models/responses/transition.model';
+import { Comment } from '../models/responses/comment.model';
 
 describe('DistributorOnboardingService', () => {
+  let mockIntegrationDetails = {
+    integrationId: 'integration-123',
+    distributorId: '123',
+    distributorName: 'Test Distributor 1',
+    tsDistributorId: 123,
+    status: 'Active',
+    type: 'Type A',
+    currentTransitionStatus: 'Completed',
+    lastAction: 'Integration Completed',
+    lastActionBy: 'Admin User',
+    lastActionDateTimeUtc: '2024-01-01T12:00:00Z',
+    createdDateTimeUtc: '2023-12-01T08:00:00Z',
+    isPending: false,
+    isPaused: false,
+    comments: [] as Array<Comment>,
+    transitions: [] as Array<Transition>
+  } as IntegrationDetails;
+  
   let mockIntegrations = [
     {
       integrationId: 'integration-123',
@@ -90,6 +111,23 @@ describe('DistributorOnboardingService', () => {
     expect(results[0]).toEqual(mockIntegrations);
     expect(request.request.method).toEqual('GET');
     expect(request.request.url).toEqual(`${distributorOnboardingURI}/integrations`);
+  });
+
+  it('should get information about an integration', () => {
+    const integrationId = "123";
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+
+    subject.getIntegrationDetails(integrationId).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/integrations/${integrationId}`);
+    request.flush(mockIntegrationDetails);
+
+    expect(results[0]).toEqual(mockIntegrationDetails);
+    expect(request.request.method).toEqual('GET');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/integrations/${integrationId}`);
   });
 
   it('should generate the integrations report', () => {

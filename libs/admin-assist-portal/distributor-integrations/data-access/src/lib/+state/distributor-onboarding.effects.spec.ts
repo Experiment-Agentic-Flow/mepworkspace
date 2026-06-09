@@ -6,6 +6,9 @@ import { TestBed } from '@angular/core/testing';
 import { DistributorOnboardingEffects } from './distributor-onboarding.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as DistributorOnboardingActions from './distributor-onboarding.actions';
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { Transition } from '../models/responses/transition.model';
+import { Comment } from '../models/responses/comment.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -30,6 +33,24 @@ describe('Distributor Onboarding Effects', () => {
       currentTransitionStatus: 'In Progress',
     } as Integration,
   ] as Array<Integration>;
+
+  let mockIntegrationDetails = {
+    integrationId: 'integration-123',
+    distributorId: '123',
+    distributorName: 'Test Distributor 1',
+    tsDistributorId: 123,
+    status: 'Active',
+    type: 'Type A',
+    currentTransitionStatus: 'Completed',
+    lastAction: 'Integration Completed',
+    lastActionBy: 'Admin User',
+    lastActionDateTimeUtc: '2024-01-01T12:00:00Z',
+    createdDateTimeUtc: '2023-12-01T08:00:00Z',
+    isPending: false,
+    isPaused: false,
+    comments: [] as Array<Comment>,
+    transitions: [] as Array<Transition>
+  } as IntegrationDetails;
 
   let mockReports = [
     {
@@ -60,6 +81,7 @@ describe('Distributor Onboarding Effects', () => {
 
   const mockDistributorOnboardingService = {
     getIntegrations: jest.fn(),
+    getIntegrationDetails: jest.fn(),
     generateIntegrationsReport: jest.fn()
   } as Partial<DistributorOnboardingService>;
 
@@ -86,7 +108,7 @@ describe('Distributor Onboarding Effects', () => {
     it('should dispatch the LoadIntegrationsSuccess action when load operation succeeds', () => {
       actions$ = of(new DistributorOnboardingActions.LoadIntegrations());
 
-        const emits = [] as any[];
+      const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const loadIntegrationsSpy = jest
         .spyOn(distributorOnboardingService, 'getIntegrations')
@@ -137,6 +159,64 @@ describe('Distributor Onboarding Effects', () => {
 
       expect(loadIntegrationsSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsFailure('Error'));
+    });
+  });
+
+  describe('loadIntegrationDetails$', () => {
+    it('should dispatch the LoadIntegrationDetailsSuccess action when load operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationDetailsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrationDetails')
+        .mockReturnValue(of(mockIntegrationDetails));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrationDetails$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationDetailsSuccess(mockIntegrationDetails));
+    });
+
+    it('should dispatch the LoadIntegrationDetailsFailure action when load succeeds but the response is invalid', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationDetailsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrationDetails')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrationDetails$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.LoadIntegrationDetailsFailure('No integration details found.')
+      );
+    });
+
+    it('should dispatch the LoadIntegrationDetailsFailure action when load fails', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationDetailsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrationDetails')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrationDetails$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationDetailsFailure('Error'));
     });
   });
 

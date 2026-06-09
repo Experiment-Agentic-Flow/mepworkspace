@@ -6,11 +6,13 @@ import {
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportFailure, 
   GenerateIntegrationsReportSuccess, 
+  LoadIntegrationDetails, 
+  LoadIntegrationDetailsFailure, 
+  LoadIntegrationDetailsSuccess, 
   LoadIntegrationsFailure, 
   LoadIntegrationsSuccess 
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
-import { GenerateReport } from '../models/requests/generate-report.model';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -34,6 +36,27 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Load Integrations Error', error);
             return of(new LoadIntegrationsFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadIntegrationDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.LoadIntegrationDetails),
+      switchMap((action: LoadIntegrationDetails) => {
+        return this.distributorOnboardingService.getIntegrationDetails(action.integrationId).pipe(
+          map((integrationDetails) => {
+            if(integrationDetails) {
+              return new LoadIntegrationDetailsSuccess(integrationDetails);
+            } else {
+              return new LoadIntegrationDetailsFailure('No integration details found.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Load Integration Details Error', error);
+            return of(new LoadIntegrationDetailsFailure(error));
           })
         );
       })

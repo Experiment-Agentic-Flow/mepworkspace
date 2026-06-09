@@ -4,12 +4,33 @@ import { TestBed } from "@angular/core/testing";
 import { Store } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { GenerateIntegrationsReport, LoadIntegrations } from "./distributor-onboarding.actions";
+import { GenerateIntegrationsReport, LoadIntegrationDetails, LoadIntegrations } from "./distributor-onboarding.actions";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
+import { IntegrationDetails } from "../models/responses/integration-details.model";
+import { Transition } from "../models/responses/transition.model";
+import { Comment } from "../models/responses/comment.model";
 
 describe('Distributor Onboarding Facade', () => {
   let actions$: ReplaySubject<any>;
+
+  let mockIntegrationDetails = {
+    integrationId: 'integration-123',
+    distributorId: '123',
+    distributorName: 'Test Distributor 1',
+    tsDistributorId: 123,
+    status: 'Active',
+    type: 'Type A',
+    currentTransitionStatus: 'Completed',
+    lastAction: 'Integration Completed',
+    lastActionBy: 'Admin User',
+    lastActionDateTimeUtc: '2024-01-01T12:00:00Z',
+    createdDateTimeUtc: '2023-12-01T08:00:00Z',
+    isPending: false,
+    isPaused: false,
+    comments: [] as Array<Comment>,
+    transitions: [] as Array<Transition>
+  } as IntegrationDetails;
 
   let mockReports = [
     {
@@ -63,6 +84,17 @@ describe('Distributor Onboarding Facade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new LoadIntegrations());
   });
 
+  it(`should dispatch 'LoadIntegrationDetails' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.getIntegrationDetails("integration-123");
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadIntegrationDetails("integration-123"));
+  });
+
   it(`should dispatch 'GenerateIntegrationsReport' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -86,6 +118,18 @@ describe('Distributor Onboarding Facade', () => {
     expect(component.integrations$).toBeObservable(hot('a', { a: 'integrations' }));
   });
 
+  it('should provide integration details from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === distributorOnboardingQuery.getIntegrationDetails ? hot('a', { a: mockIntegrationDetails }) : hot('-')
+      );
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    expect(component.integrationDetails$).toBeObservable(hot('a', { a: mockIntegrationDetails }));
+  });
+
   it('should capture integrations report array from action', () => {
     const subject = TestBed.inject(DistributorOnboardingFacade);
     const emits = [] as any[];
@@ -104,6 +148,16 @@ describe('Distributor Onboarding Facade', () => {
     actions$.next(new DistributorOnboardingActions.LoadIntegrationsFailure({ error: 'error' }));
 
     expect(emits[0]).toEqual(new DistributorOnboardingActions.LoadIntegrationsFailure({ error: 'error' }));
+  });
+
+  it('should capture load integration details failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isLoadIntegrationDetailsFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.LoadIntegrationDetailsFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.LoadIntegrationDetailsFailure({ error: 'error' }));
   });
 
   it('should capture generate integrations report failure action', () => {

@@ -5,6 +5,7 @@ import { Observable } from "rxjs";
 import { Integration } from "../models/responses/integration.model";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
+import { IntegrationDetails } from "../models/responses/integration-details.model";
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,10 @@ export class DistributorOnboardingService {
 
   getIntegrations(): Observable<Array<Integration>> {
     return this.httpClient.get<Array<Integration>>(`${this.baseUri}/integrations`);
+  }
+
+  getIntegrationDetails(integrationId: string): Observable<IntegrationDetails> {
+    return this.httpClient.get<IntegrationDetails>(`${this.baseUri}/integrations/${integrationId}`);
   }
 
   generateIntegrationsReport(request?: GenerateReport): Observable<Array<Report>> {
