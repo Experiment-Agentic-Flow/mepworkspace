@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Params, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardModelContextService } from './dashboard-model-context.service';
 import { FocusNavigationContextService } from './focus-navigation-context.service';
+import { NavigationOriginService } from './navigation-origin.service';
 import {
   findRuntimeModelKeyForWorkPackageId,
   findSeedForWorkPackageId,
@@ -110,11 +111,18 @@ function pickModelFileForWorkPackageOrFirst(
   return { modelId: first.id, modelName: first.nm || 'Model' };
 }
 
+/** Describes where to navigate back to after the viewer or focus page. */
+export interface WpFocusReturnTarget {
+  commands: readonly string[];
+  queryParams?: Params;
+}
+
 @Injectable({ providedIn: 'root' })
 export class WpFocusContextService {
   private readonly tcProjects = inject(ProjectsService);
   private readonly focusNav = inject(FocusNavigationContextService);
   private readonly dashboardModelCtx = inject(DashboardModelContextService);
+  private readonly navigationOrigin = inject(NavigationOriginService);
 
   private context: WpFocusNavigationContext | null = null;
 
@@ -217,13 +225,18 @@ export class WpFocusContextService {
   /**
    * Open the FAB Focus page for a work package (single-WP context), resolving TC project + model file.
    * Falls back to seed data when the live TC API is unreachable.
+   * Pass `returnTarget` to record where the viewer/focus "back" button should return.
    */
   navigateWorkPackageToFocusPage(
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
     parentProject: WpFocusParentProjectRef | undefined,
     router: Router,
-    toast: MepToastService
+    toast: MepToastService,
+    returnTarget?: WpFocusReturnTarget
   ): void {
+    if (returnTarget) {
+      this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
+    }
     const nestedPid = parentProject?.trimbleConnect?.projectId?.trim();
     const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
 
@@ -296,13 +309,18 @@ export class WpFocusContextService {
   /**
    * @deprecated Prefer {@link navigateWorkPackageToFocusPage} for WP list navigation.
    * Validates WP + Corsa project, resolves TC + model, stores context, navigates to viewer.
+   * Pass `returnTarget` to record where the viewer "back" button should return.
    */
   navigateWorkPackageToViewer3d(
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
     parentProject: WpFocusParentProjectRef | undefined,
     router: Router,
-    toast: MepToastService
+    toast: MepToastService,
+    returnTarget?: WpFocusReturnTarget
   ): void {
+    if (returnTarget) {
+      this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
+    }
     const nestedPid = parentProject?.trimbleConnect?.projectId?.trim();
     const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
 

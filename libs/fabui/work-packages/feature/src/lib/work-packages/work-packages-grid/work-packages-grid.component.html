@@ -1,0 +1,313 @@
+<div class="work-packages-grid" *transloco="let t; read: 'workPackages'">
+	<div class="work-packages-page__actions">
+		<span class="work-packages-page__count">
+			{{ totalCount() }} {{ totalCount() === 1 ? t('page.countSingular') : t('page.countPlural') }}
+		</span>
+		<modus-wc-button
+			variant="borderless"
+			color="primary"
+			size="sm"
+			shape="square"
+			title="{{ t('page.columnChooser') }}"
+			ariaLabel="{{ t('page.columnChooser') }}"
+			(buttonClick)="gridWrapper.showColumnChooser()"
+		>
+			<modus-wc-icon name="columns" decorative size="xs"></modus-wc-icon>
+		</modus-wc-button>
+	</div>
+
+	<div class="work-packages-page__grid">
+		<fabui-dx-data-grid-wrapper #gridWrapper>
+			<dx-data-grid
+				#dataGrid
+				[dataSource]="workPackagesDataSource"
+				[showBorders]="false"
+				[showRowLines]="false"
+				[showColumnLines]="false"
+				[rowAlternationEnabled]="true"
+				[hoverStateEnabled]="true"
+				[columnAutoWidth]="false"
+				[wordWrapEnabled]="true"
+				[remoteOperations]="remoteOperations"
+				[allowColumnResizing]="true"
+				[allowColumnReordering]="true"
+				[errorRowEnabled]="false"
+				keyExpr="id"
+				width="100%"
+				noDataText=""
+			>
+				<dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
+				<dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
+				<dxo-data-grid-selection
+					mode="multiple"
+					selectAllMode="allPages"
+					showCheckBoxesMode="always"
+					[allowSelectAll]="true"
+				></dxo-data-grid-selection>
+				<dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
+				<dxo-data-grid-paging [pageSize]="25"></dxo-data-grid-paging>
+				<dxo-data-grid-pager [showPageSizeSelector]="true" [allowedPageSizes]="[25, 50, 100]" [showInfo]="true">
+				</dxo-data-grid-pager>
+				<dxo-data-grid-column-chooser [enabled]="true" mode="select" [width]="300" [height]="400">
+					<dxo-data-grid-column-chooser-search [enabled]="true"></dxo-data-grid-column-chooser-search>
+				</dxo-data-grid-column-chooser>
+				<dxo-data-grid-state-storing [enabled]="true" type="localStorage" [storageKey]="storageKey()">
+				</dxo-data-grid-state-storing>
+				<dxo-data-grid-header-filter [visible]="false"></dxo-data-grid-header-filter>
+
+				<dxi-data-grid-column
+					caption=""
+					dataField="project.color"
+					[width]="8"
+					[minWidth]="8"
+					[maxWidth]="8"
+					[fixed]="true"
+					fixedPosition="left"
+					[allowSorting]="false"
+					[allowResizing]="false"
+					[allowReordering]="false"
+					[showInColumnChooser]="false"
+					cellTemplate="projectColorStripeCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="name"
+					[caption]="t('columns.packageId')"
+					[minWidth]="120"
+					[visibleIndex]="0"
+					[allowSorting]="true"
+					[calculateCellValue]="getPackageId"
+					cellTemplate="packageIdCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="project.name"
+					[caption]="t('columns.project')"
+					[minWidth]="150"
+					[visible]="showProjectColumn()"
+					[showInColumnChooser]="showProjectColumn()"
+					[visibleIndex]="1"
+					[allowSorting]="true"
+					[calculateCellValue]="getProjectName"
+					cellTemplate="projectCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="description"
+					[caption]="t('columns.description')"
+					[minWidth]="150"
+					[visibleIndex]="2"
+					[allowSorting]="false"
+					cellTemplate="descriptionCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="status"
+					[caption]="t('columns.status')"
+					[width]="120"
+					[minWidth]="100"
+					[visibleIndex]="3"
+					[allowSorting]="true"
+					cssClass="col-status"
+					cellTemplate="statusCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="workshop.name"
+					[caption]="t('columns.workshop')"
+					[width]="140"
+					[minWidth]="100"
+					[visibleIndex]="4"
+					[allowSorting]="true"
+					[calculateCellValue]="getWorkshopSlug"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="workAreaSlug"
+					[caption]="t('columns.workArea')"
+					[width]="130"
+					[minWidth]="100"
+					[visibleIndex]="5"
+					[allowSorting]="false"
+					[calculateCellValue]="getWorkAreaSlug"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="dueDate"
+					[caption]="t('columns.dueDate')"
+					[width]="120"
+					[minWidth]="100"
+					[visibleIndex]="6"
+					sortOrder="asc"
+					[sortIndex]="0"
+					dataType="date"
+					[allowSorting]="true"
+					cellTemplate="dueDateCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="vdcDueDate"
+					[caption]="t('columns.vdcDueDate')"
+					[width]="120"
+					[minWidth]="100"
+					[allowSorting]="true"
+					[visible]="false"
+					cellTemplate="vdcDueDateCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="fabricationStartDate"
+					[caption]="t('columns.fabricationStart')"
+					[width]="130"
+					[minWidth]="100"
+					[allowSorting]="true"
+					[visible]="false"
+					cellTemplate="fabricationStartDateCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="_progress"
+					[caption]="t('columns.progress')"
+					[width]="150"
+					[minWidth]="120"
+					[visibleIndex]="7"
+					[allowSorting]="false"
+					[calculateCellValue]="getProgressPercent"
+					cellTemplate="progressCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="_materials"
+					[caption]="t('columns.materials')"
+					[width]="140"
+					[minWidth]="100"
+					[visibleIndex]="8"
+					[allowSorting]="false"
+					[calculateCellValue]="getMaterialTypes"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="_quantity"
+					[caption]="t('columns.quantity')"
+					[width]="110"
+					[minWidth]="80"
+					[visibleIndex]="9"
+					alignment="center"
+					[allowSorting]="false"
+					[calculateCellValue]="getQuantity"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					dataField="tags"
+					[caption]="t('columns.tags')"
+					[width]="220"
+					[minWidth]="180"
+					[visibleIndex]="10"
+					[allowSorting]="false"
+					cellTemplate="tagsCell"
+				></dxi-data-grid-column>
+
+				<div *dxTemplate="let cellData of 'projectColorStripeCell'">
+					<div class="project-color-stripe" [style.backgroundColor]="getProjectColor(cellData.data)"></div>
+				</div>
+
+				<div *dxTemplate="let cellData of 'packageIdCell'">
+					<span class="package-id-link">{{ getPackageId(cellData.data) }}</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'projectCell'">
+					<div class="project-cell">
+						<span class="project-dot" [style.backgroundColor]="getProjectColor(cellData.data)"></span>
+						<span>{{ getProjectName(cellData.data) }}</span>
+					</div>
+				</div>
+
+				<div *dxTemplate="let cellData of 'descriptionCell'">
+					<span class="wp-description-cell">{{ cellData.data.description || '\u2014' }}</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'statusCell'">
+					<div class="status-cell">
+						<span
+							class="status-chip"
+							[style.--chip-bg]="getStatusBackgroundColor(cellData.data)"
+						>
+							{{ getStatusLabel(cellData.data) }}
+						</span>
+					</div>
+				</div>
+
+				<div *dxTemplate="let cellData of 'dueDateCell'">
+					<span class="due-date" [class.past-due]="isPastDue(cellData.data.dueDate)">
+						{{ formatDate(cellData.data.dueDate) }}
+					</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'vdcDueDateCell'">
+					<span class="due-date">{{ formatDate(cellData.data.vdcDueDate) }}</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'fabricationStartDateCell'">
+					<span class="due-date">{{ formatDate(cellData.data.fabricationStartDate) }}</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'progressCell'">
+					<div
+						class="progress-cell"
+						role="progressbar"
+						[attr.aria-valuemin]="0"
+						[attr.aria-valuemax]="100"
+						[attr.aria-valuenow]="getProgressPercent(cellData.data)"
+					>
+						<modus-wc-progress [value]="getProgressPercent(cellData.data).toString()" color="primary"></modus-wc-progress>
+						<span class="progress-value">{{ getProgressPercent(cellData.data) }}%</span>
+					</div>
+				</div>
+
+				<div *dxTemplate="let cellData of 'tagsCell'">
+					<div class="table-tags">
+						@for (tag of cellData.data.tags; track tag) {
+							<modus-wc-chip
+								size="xs"
+								show-remove="false"
+								shape="rectangle"
+								active="true"
+								[label]="tag"
+								variant="filled"
+								data-project-nav-ignore="true"
+							></modus-wc-chip>
+						}
+					</div>
+				</div>
+			</dx-data-grid>
+		</fabui-dx-data-grid-wrapper>
+
+		@if (error() && totalCount() === 0) {
+			<div class="error-state-overlay">
+				<h3>{{ t('errorState.title') }}</h3>
+				<p>{{ error() }}</p>
+				<modus-wc-button
+					color="primary"
+					size="md"
+					(buttonClick)="onRetryClick()"
+				>
+					{{ t('errorState.retry') }}
+				</modus-wc-button>
+			</div>
+		}
+
+		@if (!loading() && totalCount() === 0) {
+			<div class="empty-state-overlay">
+				<h3>{{ t('emptyState.title') }}</h3>
+				<p>{{ t('emptyState.subtitle') }}</p>
+				<modus-wc-button
+					color="primary"
+					size="md"
+					(buttonClick)="onCreateClick()"
+				>
+					{{ t('page.newButton') }}
+				</modus-wc-button>
+			</div>
+		}
+	</div>
+</div>
