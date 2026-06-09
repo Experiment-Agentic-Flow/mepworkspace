@@ -189,9 +189,9 @@
           <span id="distributorIntegrationInProgressMessage">{{ t('monitorStatus') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-badge id="distributorIntegrationInProgressBadge" color="secondary" size="md" variant="counter">{{
-              t('comingSoon')
-            }}</modus-wc-badge>
+            <modus-wc-button id="trackIntegrations" aria-label="Track Integrations" (click)="onTrackIntegrationsClick()" size="sm">
+              {{ t('trackIntegrations') }}
+            </modus-wc-button>
           </div>
         } @else {
           <div class="flex-column gap-15">

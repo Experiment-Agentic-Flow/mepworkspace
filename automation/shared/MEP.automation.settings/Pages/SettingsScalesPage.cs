@@ -46,6 +46,8 @@ namespace MEP.automation.settings.Pages
 
     public void ClickCreateNewScaleButtonModal() => ActionsHelper.Click(_byCreateNewScaleButtonModal);
 
+    public void WaitForInvisiblityCreateNewScaleModalButton() => WaitHelper.WaitUntilElementIsInvisible(_byCreateNewScaleButtonModal);
+
     public void ClickCustomLcnScale() => ActionsHelper.Click(_byScalesListName);
 
     public void IsCustomLncScaleClickable() => WaitHelper.WaitUntilElementIsClickable(_byCustomScaleName);

@@ -1,3 +1,4 @@
+export * from './services/token';
 export * from './models/shared/user-card.model';
 export * from './models/admin-assist-service/enums/counter-type.enum';
 export * from './models/admin-assist-service/responses/user-profile.model';

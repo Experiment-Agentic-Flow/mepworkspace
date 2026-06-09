@@ -1,8 +1,7 @@
 :host {
   display: block;
-  flex: 1;
-  overflow-x: auto;
-  overflow-y: hidden;
+  height: 100%;
+  min-height: 0;
   position: relative;
 }
 
@@ -19,6 +18,9 @@
       background-color: var(--fab-color-surface-primary) !important;
       color: var(--fab-color-text-primary);
       border: none;
+      width: 100% !important;
+      min-width: 1100px;
+      overflow: visible !important;
     }
 
     // Hide the built-in DX toolbar (we have our own column chooser button)
@@ -174,8 +176,13 @@
     }
 
     .dx-datagrid-headers .dx-header-row td {
-      border-right: none !important;
+      border-right: 1px solid var(--fab-color-border-default, #e0e1e9) !important;
       border-left: none !important;
+
+      &.col-color-stripe,
+      &.dx-command-select {
+        border-right: none !important;
+      }
     }
 
     // Color stripe column — zero padding, relative for absolute child
@@ -465,6 +472,20 @@
   }
 }
 
+.package-id-text {
+  color: var(--modus-wc-color-base-content, #252a2e);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
+  cursor: default;
+}
+
+:host ::ng-deep .row-no-focus {
+  cursor: default;
+}
+
 // ============================================
 // DESCRIPTION CELL
 // ============================================
@@ -503,11 +524,11 @@
 // FLOATING ACTION BUTTONS OVERLAY
 // ============================================
 
-// Rendered outside the DX scroll container so it is always visible
-// on the right edge regardless of horizontal scroll position.
+// Fixed to the visible table viewport (see .table-scroll-container), not the
+// full grid width, so horizontal scroll does not drag the buttons with the row.
 .floating-actions {
-  position: absolute;
-  right: 0;
+  position: fixed;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 0.125rem;

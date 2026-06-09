@@ -8,6 +8,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './bid-breakdown-grid-config';
@@ -18,6 +19,7 @@ describe('BidBreakdownGridConfig', () => {
   let mockRegionService: RegionService;
   let mockApplicationSettingsApi: ApplicationSettingsApi;
   let mockTranslocoService: TranslocoService;
+  let mockTranslocoLocaleService: TranslocoLocaleService;
   let mockRouter: Router;
   let mockFeatureFlagsApi: FeatureFlagsApi;
   let unitPricingEnabledSignal: WritableSignal<boolean>;
@@ -47,7 +49,6 @@ describe('BidBreakdownGridConfig', () => {
     { dataField: 'markupCost', caption: 'Markup', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'materialPerQty', caption: 'Material/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'totalLaborPerQty', caption: 'Total Labor/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
-    { dataField: 'totalMaterialAndLaborPerQty', caption: 'Total Material & Labor/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'equipmentPerQty', caption: 'Equipment/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'genExpPerQty', caption: 'Gen Exp/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'subcontractorsPerQty', caption: 'Subcontractors/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
@@ -77,6 +78,17 @@ describe('BidBreakdownGridConfig', () => {
     mockTranslocoService = MockService(TranslocoService);
     spyOnAllFunctions(mockTranslocoService);
 
+    mockTranslocoLocaleService = MockService(TranslocoLocaleService, {
+      localizeNumber: jest.fn((value: number, type: string, locale: string | undefined, options: any) => {
+        const decimals = options?.minimumFractionDigits ?? 2;
+        return value.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+      }),
+    });
+    spyOnAllFunctions(mockTranslocoLocaleService);
+
     mockRouter = MockService(Router);
     spyOnAllFunctions(mockRouter);
 
@@ -102,6 +114,7 @@ describe('BidBreakdownGridConfig', () => {
         { provide: RegionService, useValue: mockRegionService },
         { provide: ApplicationSettingsApi, useValue: mockApplicationSettingsApi },
         { provide: TranslocoService, useValue: mockTranslocoService },
+        { provide: TranslocoLocaleService, useValue: mockTranslocoLocaleService },
         { provide: Router, useValue: mockRouter },
         { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
       ],
@@ -310,7 +323,7 @@ describe('BidBreakdownGridConfig', () => {
       });
 
       it('should use translated labels for totals, remainder and final price', () => {
-        jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: string) => key);
+        jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: any) => key as string);
         const gridOptions = service.getGridOptions();
 
         const labelItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.endsWith('Label')) ?? [];
@@ -336,7 +349,7 @@ describe('BidBreakdownGridConfig', () => {
       });
 
       it('should only include the totals label', () => {
-        jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: string) => key);
+        jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: any) => key as string);
         const gridOptions = service.getGridOptions();
 
         const labelItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.endsWith('Label')) ?? [];
@@ -444,6 +457,74 @@ describe('BidBreakdownGridConfig', () => {
       allocateCostButton!.itemClicked({});
 
       expect(navigateSpy).toHaveBeenCalledWith(['/estimate-closeout/cost-allocation']);
+    });
+  });
+
+  describe('Number formatting through summary customizeText', () => {
+    [
+      {
+        description: 'should format number with comma separator',
+        summaryItemName: 'totals_totalCost',
+        value: 24995.63,
+        expected: '$24,995.63',
+      },
+      {
+        description: 'should handle zero value',
+        summaryItemName: 'totals_totalCost',
+        value: 0,
+        expected: '',
+      },
+      {
+        description: 'should handle negative values',
+        summaryItemName: 'totals_totalCost',
+        value: -1234.56,
+        expected: /\$-1,234\.56/,
+      },
+      {
+        description: 'should respect decimal precision for precisionThreeCell',
+        summaryItemName: 'totals_totalLaborHrs',
+        value: 1234.5678,
+        expected: '1,234.568',
+      },
+      {
+        description: 'should not show separator for values < 1000',
+        summaryItemName: 'totals_totalCost',
+        value: 999.99,
+        expected: '$999.99',
+      },
+      {
+        description: 'should format large values with multiple separators',
+        summaryItemName: 'totals_totalCost',
+        value: 1234567.89,
+        expected: '$1,234,567.89',
+      },
+    ].forEach(({ description, summaryItemName, value, expected }) => {
+      it(description, () => {
+        const gridOptions = service.getGridOptions();
+        const summaryItems = gridOptions.summary?.totalItems ?? [];
+        const summaryItem = summaryItems.find((item) => item.name === summaryItemName);
+
+        const result = summaryItem!.customizeText!({ value, valueText: '' });
+
+        if (expected instanceof RegExp) {
+          expect(result).toMatch(expected);
+        } else {
+          expect(result).toBe(expected);
+        }
+      });
+    });
+
+    it('should call translocoLocaleService.localizeNumber with correct parameters', () => {
+      const gridOptions = service.getGridOptions();
+      const summaryItems = gridOptions.summary?.totalItems ?? [];
+      const totalItem = summaryItems.find((item) => item.name === 'totals_totalCost');
+
+      totalItem!.customizeText!({ value: 24995.63, valueText: '' });
+
+      expect(mockTranslocoLocaleService.localizeNumber).toHaveBeenCalledWith(24995.63, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
     });
   });
 });

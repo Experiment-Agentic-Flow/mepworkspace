@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   CellPreparedEvent,
@@ -15,7 +15,6 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -116,12 +115,6 @@ export interface BulkEditGridOptions {
   };
   headerFilter?: {
     visible?: boolean;
-  };
-  stateStoring?: {
-    enabled?: boolean,
-    type: 'custom',
-    customSave?: (state: any) => void,
-    customLoad?: () => any
   };
 
   showBorders?: boolean;
@@ -441,6 +434,29 @@ export interface ApplyResponseForMultipleCables {
   eventIds: string[];
 }
 
+export interface ApplyResponseForMultipleLoads {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by load ID.
+  warningsByLoadId: { [loadId: string]: string[] };
+
+  // Errors keyed by load ID.
+  errorsByLoadId: { [loadId: string]: string[] };
+
+  // Load IDs that were successfully updated.
+  updatedLoadIds: string[];
+
+  // Load IDs that failed to update.
+  failedLoadIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
+}
+
 // The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
 export interface BulkEditFilter {
   include? : any;
@@ -555,3 +571,48 @@ export interface BulkEditExtraInfo {
   Columns?: BulkEditExtraColumnInfo[];
 }
 
+//
+// Batch Update Models for Loads
+//
+
+// Patch object for ViewLoad — all properties nullable for partial updates.
+export interface ViewLoadPatch {
+  connectionType?: number | null;
+  loadType?: {
+    id?: number | null;
+    isDomesticLighting?: boolean | null;
+    lengthToFirstFitting?: number | null;
+    installedInLocationWhichRequiresAfdd?: boolean | null;
+    socketIsForSpecificEquipment?: boolean | null;
+    socketUsedByInstructedOrSkilledPerson?: boolean | null;
+    socketUsedUnderSupervision?: boolean | null;
+    socketNotInDwelling?: boolean | null;
+  } | null;
+  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
+  cableSizing?: { maxCableSize?: number | null } | null;
+  voltageDrop?: { limitPercentage?: number | null; useGlobalLimit?: boolean | null } | null;
+}
+
+// Request body for PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsRequest {
+  loads: ViewLoad[];
+  activeLoadId: string | null;
+  patch: ViewLoadPatch;
+}
+
+// A single load result inside the batch response.
+export interface BatchUpdateLoadResult {
+  loadId: string;
+  currentState: DisplayableViewLoad | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[] | null;
+}
+
+// Response from PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsResponse {
+  results: BatchUpdateLoadResult[];
+  activeLoadOptions: LoadOptions | null;
+}

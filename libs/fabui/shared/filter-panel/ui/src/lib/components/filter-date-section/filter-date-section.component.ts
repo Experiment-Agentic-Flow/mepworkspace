@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { FabDatePickerComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -23,7 +23,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     CommonModule,
     TranslocoModule,
     ReactiveFormsModule,
-    FabDatePickerComponent,
+    FabuiModusWcDate,
     ModusWcButton,
     ModusWcCollapse,
   ],
@@ -42,8 +42,8 @@ import { featureScopeFactory } from '../../transloco.scope';
 export class FilterDateSectionComponent {
   private readonly translocoService = inject(TranslocoService);
 
-  readonly dateFromControl = new FormControl<Date | null>(null);
-  readonly dateToControl = new FormControl<Date | null>(null);
+  readonly dateFromControl = new FormControl<string | null>(null);
+  readonly dateToControl = new FormControl<string | null>(null);
   readonly dateRangeForm = new FormGroup({
     dateFrom: this.dateFromControl,
     dateTo: this.dateToControl,
@@ -94,8 +94,8 @@ export class FilterDateSectionComponent {
         this.pendingDateTo.set(undefined);
 
         // Sync the picker form controls so their display reflects the parent values
-        this.dateFromControl.reset(this.toDate(newFrom), { emitEvent: false });
-        this.dateToControl.reset(this.toDate(newTo), { emitEvent: false });
+        this.dateFromControl.reset(newFrom, { emitEvent: false });
+        this.dateToControl.reset(newTo, { emitEvent: false });
 
         if ((previousFrom !== null || previousTo !== null) && newFrom === null && newTo === null) {
           this.resetPickerInstances();
@@ -180,18 +180,18 @@ export class FilterDateSectionComponent {
   });
 
   // Computed: Minimum date for "To" input (should be >= "From" date)
-  readonly minDateTo = computed((): Date | null => {
-    return this.toDate(this.currentDateFrom());
+  readonly minDateTo = computed((): string | undefined => {
+    return this.currentDateFrom() ?? undefined;
   });
 
   // Event handlers
-  onDateFromChange(date: Date | null): void {
-    this.pendingDateFrom.set(date ? this.toIsoDate(date) : null);
+  onDateFromChange(value: string): void {
+    this.pendingDateFrom.set(value || null);
     this.emitDateChange();
   }
 
-  onDateToChange(date: Date | null): void {
-    this.pendingDateTo.set(date ? this.toIsoDate(date) : null);
+  onDateToChange(value: string): void {
+    this.pendingDateTo.set(value || null);
     this.emitDateChange();
   }
 
@@ -218,23 +218,6 @@ export class FilterDateSectionComponent {
     const expanded = event.detail?.expanded ?? false;
     this.isExpanded.set(expanded);
     this.expandedChanged.emit(expanded);
-  }
-
-  private toDate(value: string | null): Date | null {
-    if (!value) return null;
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-    if (!match) {
-      const parsed = new Date(value);
-      return Number.isNaN(parsed.getTime()) ? null : parsed;
-    }
-    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  }
-
-  private toIsoDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
   }
 
   private resetPickerInstances(): void {

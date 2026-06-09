@@ -3,6 +3,7 @@
   "subtitle": "Monitor distributor integration status and configurations",
   "exportBtn": "Export",
   "filterBtn": "Filters",
+  "clearAllBtn": "Clear All",
   "companyLabel": "Company or Parent Company",
   "companyPlaceholder": "Search by Name or ID",
   "failToastMessage": "Fail to return integrated distributors data",
