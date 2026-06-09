@@ -31,6 +31,24 @@ describe('FormatDateTimePipe', () => {
       expect(pipe.transform('2024-03-15T10:20:30.123', 'datetime')).toBe('');
       expect(pipe.transform('2024-03-15T10:20:30.1234Z', 'datetime')).toBe('');
     });
+
+    it('should format ISO date value when datetime option is provided', () => {
+      // Arrange
+      const value = '2024-03-15';
+      const expected = new Date(2024, 2, 15).toLocaleString();
+
+      // Act & Assert
+      expect(pipe.transform(value, 'datetime')).toBe(expected);
+    });
+
+    it('should format ISO time value when datetime option is provided', () => {
+      // Arrange
+      const value = '10:20:30.125';
+      const expected = new Date(1970, 0, 1, 10, 20, 30, 125).toLocaleString();
+
+      // Act & Assert
+      expect(pipe.transform(value, 'datetime')).toBe(expected);
+    });
   });
 
   describe('date option', () => {
@@ -45,6 +63,10 @@ describe('FormatDateTimePipe', () => {
       const expected = new Date(value).toLocaleDateString();
       expect(pipe.transform(value, 'date')).toBe(expected);
     });
+
+    it('should return empty string when ISO time value is provided with date option', () => {
+      expect(pipe.transform('10:20:30.125', 'date')).toBe('');
+    });
   });
 
   describe('time option', () => {
@@ -58,6 +80,10 @@ describe('FormatDateTimePipe', () => {
       const value = '2024-03-15T10:20:30.250Z';
       const expected = new Date(value).toLocaleTimeString();
       expect(pipe.transform(value, 'time')).toBe(expected);
+    });
+
+    it('should return empty string when ISO date value is provided with time option', () => {
+      expect(pipe.transform('2024-03-15', 'time')).toBe('');
     });
   });
 

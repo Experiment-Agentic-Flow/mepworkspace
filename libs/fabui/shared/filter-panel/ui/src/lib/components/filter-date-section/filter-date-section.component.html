@@ -28,23 +28,23 @@
       <!-- From Date -->
       <div class="date-field">
         @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
-          <fab-date-picker
+          <fabui-modus-wc-date
             [label]="dateFromLabel() || t('from')"
             formControlName="dateFrom"
             (valueChange)="onDateFromChange($event)"
-          ></fab-date-picker>
+          ></fabui-modus-wc-date>
         }
       </div>
 
       <!-- To Date -->
       <div class="date-field">
         @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
-          <fab-date-picker
+          <fabui-modus-wc-date
             [label]="dateToLabel() || t('to')"
             formControlName="dateTo"
-            [minDate]="minDateTo()"
+            [min]="minDateTo()"
             (valueChange)="onDateToChange($event)"
-          ></fab-date-picker>
+          ></fabui-modus-wc-date>
         }
       </div>
     </div>
