@@ -4,12 +4,13 @@ import {
   AfterViewInit,
   ViewChild,
   inject,
+  Output,
+  EventEmitter,
+  OnDestroy,
   input,
-  output,
   ElementRef,
   effect,
   ChangeDetectionStrategy,
-  TemplateRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -34,22 +35,10 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
   providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CostAllocationGridComponent implements OnInit, AfterViewInit {
-  private static readonly CLOSEOUT_BASE = '/estimate-closeout';
-  readonly noDataLinks: { route: string; label: string; separator?: string; separatorKey?: string }[] = (
-    (base: string) => [
-      { route: `${base}/labor`, label: 'links.indirectLabor', separator: ',' },
-      { route: `${base}/rental-equipment`, label: 'links.rentalEquipment', separator: ',' },
-      { route: `${base}/general-expenses`, label: 'links.generalExpenses', separator: ',' },
-      { route: `${base}/sub-contractors`, label: 'links.subContractors', separatorKey: 'noDataDescriptionOr' },
-      { route: `${base}/quotes`, label: 'links.quotes', separator: '.' },
-    ]
-  )(CostAllocationGridComponent.CLOSEOUT_BASE);
-
+export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
-  @ViewChild('noDataMessageTemplate', { static: true }) noDataMessageTemplate!: TemplateRef<any>;
-  itemCountChanged = output<number>();
-  selectedItemsChanged = output<CostAllocation[]>();
+  @Output() itemCountChanged = new EventEmitter<number>();
+  @Output() selectedItemsChanged = new EventEmitter<CostAllocation[]>();
   costAllocations = input<CostAllocation[]>([]);
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
@@ -57,6 +46,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly elementRef = inject(ElementRef);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private observer: MutationObserver | null = null;
+  private messageElement: Element | null = null;
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
   // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
@@ -152,17 +143,44 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     };
     this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) =>
       this.handleReadOnlyCellClick(e);
-    this.gridOptions.noDataInfoGraphic.messageTemplate = this.noDataMessageTemplate;
     this.itemCountChanged.emit(costAllocationsSource.length);
   }
 
   ngAfterViewInit(): void {
     this.applyNavigationFilter();
+
+    this.observer = new MutationObserver(() => {
+      const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
+      if (infographic) {
+        if (this.costAllocations().length === 0) {
+          this.observer?.disconnect();
+          setTimeout(() => this.addNoDataText(), 100);
+        } else {
+          this.toggleNoDataInfographic();
+        }
+      }
+    });
+
+    this.observer.observe(this.elementRef.nativeElement, {
+      childList: true,
+      subtree: true,
+    });
+
+    setTimeout(() => {
+      if (document.getElementById('noDataInfographic')) {
+        if (this.costAllocations().length === 0) {
+          this.observer?.disconnect();
+          this.addNoDataText();
+        } else {
+          this.toggleNoDataInfographic();
+        }
+      }
+    }, 200);
   }
 
-  navigateTo(route: string): void {
-    this.router.navigate([route]);
-  }
+  private handleNavigate = (e: any) => {
+    this.router.navigate([e.detail]);
+  };
 
   getAllocationStatusClass(status: string): string {
     const statusMap: Record<string, string> = {
@@ -180,6 +198,34 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       NotAllocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.notAllocated'),
     };
     return statusMap[status] || status;
+  }
+
+  private addNoDataText(): void {
+    this.messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!this.messageElement || this.messageElement.querySelector('a')) return;
+
+    const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
+    const createLink = (textKey: string, route: string) =>
+      `<a class="link" href="javascript:;" onclick="this.dispatchEvent(new CustomEvent('navigate', {detail: '${route}', bubbles: true}))">${t(textKey)}</a>`;
+
+    const message =
+      `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
+      `${createLink('links.rentalEquipment', '/estimate-closeout/rental-equipment')}, ` +
+      `${createLink('links.generalExpenses', '/estimate-closeout/general-expenses')}, ` +
+      `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
+      `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
+
+    this.messageElement.innerHTML = message;
+    this.messageElement.addEventListener('navigate', this.handleNavigate);
+  }
+
+  private toggleNoDataInfographic(): void {
+    const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
+    if (!infographic) {
+      return;
+    }
+
+    infographic.style.display = this.costAllocations().length > 0 ? 'none' : '';
   }
 
   private applyNavigationFilter(): void {
@@ -311,5 +357,14 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance)
       return AllocationStatus.PartlyAllocated;
     return AllocationStatus.NotAllocated;
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+
+    if (this.messageElement) {
+      this.messageElement.removeEventListener('navigate', this.handleNavigate);
+      this.messageElement.innerHTML = '';
+    }
   }
 }

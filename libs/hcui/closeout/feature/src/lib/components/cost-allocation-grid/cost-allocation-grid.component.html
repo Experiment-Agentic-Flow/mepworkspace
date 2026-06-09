@@ -7,13 +7,3 @@
     </span>
   </div>
 </mep-grid>
-
-<ng-template #noDataMessageTemplate>
-  <span *transloco="let t; read: 'closeoutFeature.costAllocationGrid'">
-    {{ t('noDataDescriptionPrefix') }}
-    @for (link of noDataLinks; track link.route) {
-      <a class="link" role="link" tabindex="0" (click)="navigateTo(link.route)" (keydown.enter)="navigateTo(link.route)">{{ t(link.label) }}</a>
-      {{ link.separatorKey ? t(link.separatorKey) : link.separator }}
-    }
-  </span>
-</ng-template>
