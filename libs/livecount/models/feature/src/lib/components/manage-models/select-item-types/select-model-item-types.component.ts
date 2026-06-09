@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, OnInit, Output, signal, WritableSignal } from '@angular/core';
+import { Component, effect, EventEmitter, Output, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   getItemTypesByIndustry,
@@ -19,7 +19,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
     TranslocoDirective,
   ],
 })
-export class SelectModelItemTypesComponent implements OnInit {
+export class SelectModelItemTypesComponent {
   @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
 
   selectedItemTypes: WritableSignal<ItemType[]> = signal([]);
@@ -31,17 +31,17 @@ export class SelectModelItemTypesComponent implements OnInit {
     private readonly estimatesApi: EstimatesApi
   ) {
     effect(() => {
+      const industry = this.estimatesApi.selectedEstimateIndustry();
+      this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
+      this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
+      this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
+    });
+
+    effect(() => {
       const selectedTypes = this.selectedItemTypes();
       this.allItemTypesSelected = selectedTypes.length === this.allApplicableItemTypes.length;
       this.itemTypeSelectionChanged.emit(selectedTypes);
     });
-  }
-
-  ngOnInit(): void {
-    const industry = this.estimatesApi.selectedEstimateIndustry();
-    this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
-    this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
-    this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
   }
 
   isItemTypeSelected(itemType: ItemType): boolean {
