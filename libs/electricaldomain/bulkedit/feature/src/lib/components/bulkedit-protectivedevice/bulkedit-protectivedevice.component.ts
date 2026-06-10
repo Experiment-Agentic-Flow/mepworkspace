@@ -102,10 +102,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly defaultColumnCaptions = {
     displayableOwnerName: 'Owner Name',
     protectedComponentName: 'Protected Component Name',
-    ocpd: 'OCPD', 
+    ocpd: OCPD,
     earthFaultSelectivity: 'Earth Fault Selectivity',
-    rcd: 'RCD', 
-    afdd: 'AFDD', 
+    rcd: RCD,
+    afdd: AFDD,
   } as const;
   private pendingBatchUpdate : {
     devices: DisplayableDeviceCombination[],
