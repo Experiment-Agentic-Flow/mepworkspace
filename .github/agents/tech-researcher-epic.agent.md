@@ -33,16 +33,7 @@ Operates over: Entire workspace (apps, libs), existing documentation, all Epic c
 
 ## File Creation Constraints
 
-**This agent is permitted to create exactly one file per workflow run:**
-
-| Permitted path | Description |
-|---|---|
-| `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Technical Context — this agent's sole output |
-
-**Prohibited**:
-- ❌ Do NOT create any other files under `docs/specs/{JIRA_KEY}/` (no NOTES, DRAFT, RESEARCH, or PLAN files).
-- ❌ Do NOT create, modify, or delete any files outside `docs/specs/`.
-- ❌ Do NOT write intermediate or scratch files anywhere in the repository.
+See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 ## Output Format
 - Technical Context (Markdown file - MUST save using `edit/createFile` tool)
@@ -71,19 +62,9 @@ Operates over: Entire workspace (apps, libs), existing documentation, all Epic c
    - Identify cross-team dependencies: which teams own which libraries that the Epic touches.
 
 3. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
-   - **REQUIRED**: Make explicit decision using checklist below
+   - **REQUIRED**: Make explicit decision using the Epic checklist in `.github/skills/specs-backend-discovery-checklist/SKILL.md`.
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
-
-   **Backend Discovery Required Checklist for Epic** (if ANY item is Yes → Backend services required: Yes):
-   - [ ] Epic includes features that read/write data across multiple stories?
-   - [ ] Epic requires new shared data models or API contracts?
-   - [ ] Epic modifies authentication/authorization patterns globally?
-   - [ ] Any child story reads data from API endpoints?
-   - [ ] Any child story writes/updates/deletes data via API?
-   - [ ] Epic integrates with new backend service(s)?
-
-   **If ALL items are No** → `Backend services required: No` (skip Step 4)
-   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 4)
+   - **BLOCK PROGRESSION**: Cannot proceed to Step 4 without this decision.
 
 4. **Backend Service Discovery** (ONLY if Step 3 = "Yes"):
    - Invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()`. Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`.
@@ -161,19 +142,7 @@ Technical Context (Markdown) that includes:
 
 ## Jira Write Operations Policy
 
-**CRITICAL**: This agent MUST NOT post Jira comments, update Jira fields, or perform any Jira write operations.
-
-**Allowed**:
-- ✅ Read Jira data via Requirement Brief (passed from Jira Analyst)
-- ✅ Call `jira_get-issue` and `jira_search-issues` to supplement child ticket data
-- ✅ Reference Jira issue keys in output
-- ✅ Document findings in Technical Context Markdown file only
-
-**Prohibited**:
-- ❌ Do NOT post comments to Jira tickets
-- ❌ Do NOT transition issue status
-- ❌ Do NOT create new Jira issues
-- ❌ Do NOT invoke Jira MCP write operations
+See `.github/skills/specs-jira-write-policy/SKILL.md`.
 
 ## Error Handling & Rules
 

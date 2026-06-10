@@ -41,16 +41,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 ## File Creation Constraints
 
-**This agent is permitted to create exactly one file per workflow run:**
-
-| Permitted path | Description |
-|---|---|
-| `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Technical Context — this agent's sole output |
-
-**Prohibited**:
-- ❌ Do NOT create any other files under `docs/specs/{JIRA_KEY}/` (no NOTES, DRAFT, RESEARCH, or PLAN files).
-- ❌ Do NOT create, modify, or delete any files outside `docs/specs/`.
-- ❌ Do NOT write intermediate or scratch files anywhere in the repository.
+See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 ## Output Format
 - Technical Context (Markdown file - MUST save using `edit/createFile` tool)
@@ -78,91 +69,12 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Use `nx graph` to verify dependency direction (no forbidden imports across Nx layer types).
    - **If Bug / Regression Bug**: Map the symptom description to candidate files via `semantic_search` and `grep_search` within the narrowed scope. For Regression Bugs, continue to Step 2c immediately after.
 
-### Step 2c — Regression Commit Investigation (Regression Bug ONLY)
-
-> **TRIGGER**: Execute this step if and only if the issue is classified as a **Regression Bug**.
-
-**Goal**: Identify the specific commit (or small set of commits) most likely responsible for introducing the regression.
-
-**Substeps** (execute in order):
-
-1. **Extract the regression window** from the Requirement Brief:
-   - Look for "was working in version X / broken in version Y", a broken-since date, a broken build number, or a specific environment reference.
-   - If no explicit window is stated, use the date the Jira ticket was created as the upper bound and fall back to the last 30 days as a search range.
-   - Record: `regressionSince` (date or tag), `lastKnownGood` (date or tag).
-
-2. **Identify candidate files** via the codebase analysis already done in Step 2:
-   - Produce a list of file paths most likely to be the source of the bug.
-   - If the list is empty, expand with a broader `semantic_search` on keywords from the bug description.
-
-3. **Git log sweep** for each candidate file:
-   ```bash
-   # With a date window:
-   git log --oneline --since="<regressionSince>" --until="$(date +%Y-%m-%d)" -- <file_path>
-
-   # With version tags (preferred when available):
-   git log --oneline <lastKnownGood>..<HEAD> -- <file_path>
-
-   # Broad keyword search across all files (fallback):
-   git log --oneline --grep="<keyword_from_bug>" --since="<regressionSince>"
-   ```
-   Collect all commit hashes returned. If the list exceeds 20 commits, filter by commits that touch more than one of the candidate files first.
-
-4. **Commit triage** — for each commit hash collected above:
-   ```bash
-   # See which files the commit touched:
-   git show --stat <hash>
-
-   # Inspect the actual diff for each candidate file:
-   git diff <hash>^ <hash> -- <file_path>
-   ```
-   For each commit, note:
-   - Files changed and number of lines modified
-   - Whether the change is in a method/property directly related to the bug symptom
-   - Commit message relevance
-
-5. **Bitbucket enrichment** (use as complement, especially when git history lacks PR context):
-   - Call `mcp_etools_bitbucket_get-commits` filtered to the regression window to obtain PR-associated metadata.
-   - For each suspicious commit hash, call `mcp_etools_bitbucket_get-pull-request` to get PR title, description, and linked Jira key.
-   - This provides authorship context and lets you cross-reference with other Jira tickets.
-
-6. **Confidence scoring** — assign each candidate commit a confidence level:
-
-   | Confidence | Criteria |
-   |------------|----------|
-   | **High** | Commit touches the exact method/property named in the bug report AND was merged within the regression window |
-   | **Medium** | Commit touches the same file/component but the changed method is adjacent, not the direct cause |
-   | **Low** | Commit is within the time window but only has indirect file overlap |
-
-   Rank candidates High → Medium → Low. Present at most the top 3.
-
-7. **Fallback** — if `execute` is unavailable or git commands fail:
-   - Use `etools/bitbucket_get-commits` as the primary investigation tool.
-   - Filter by date range and cross-reference file paths manually from PR diffs via `etools/bitbucket_get-pull-request`.
-   - If Bitbucket tools also fail: document as a **Manual Investigation Required** blocker with explicit reproduction steps for the developer.
-
-**Output of this step**: A ranked list of suspect commits ready to embed in the "Regression Analysis" section of the Technical Context (see Required Deliverables).
+   **2c. Regression Commit Investigation (Regression Bug ONLY)** — Execute `.github/skills/specs-regression-commit-investigation/SKILL.md`. Produces a ranked suspect-commit list with confidence scores for the `## Regression Analysis` section of the Technical Context.
 
 3. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
-   - **REQUIRED**: Make explicit decision using checklist below
+   - **REQUIRED**: Make explicit decision using the Story/Bug checklist in `.github/skills/specs-backend-discovery-checklist/SKILL.md`.
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
-   - **BLOCK PROGRESSION**: Cannot proceed to Step 4 without this decision
-
-   **Backend Discovery Required Checklist** (if ANY item is Yes → Backend services required: Yes):
-   - [ ] Feature reads data from API endpoints?
-   - [ ] Feature writes/updates/deletes data via API?
-   - [ ] Feature modifies existing DTOs or interfaces?
-   - [ ] Feature adds new data models or entity types?
-   - [ ] Feature changes API request/response structures?
-   - [ ] Feature modifies authentication headers/scopes?
-   - [ ] Feature integrates with new backend service?
-   - [ ] Feature requires database schema changes?
-   - [ ] Bug involves an API response, payload, or DTO mismatch?
-   - [ ] Bug is triggered by a backend data change or schema migration?
-   - [ ] Fix requires modifying an API call, header, or authentication scope?
-
-   **If ALL items are No** → `Backend services required: No` (skip Step 4)
-   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 4)
+   - **BLOCK PROGRESSION**: Cannot proceed to Step 4 without this decision.
 
 4. **REQUIRED**: Backend Service Discovery (ONLY if Step 3 = "Yes"):
    - If **Yes**: invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()` with "Backend Service Discovery" description, pull real Swagger/OpenAPI evidence, and capture spec URLs.
@@ -260,39 +172,11 @@ Map your "Proposed Changes" and "Impact Analysis" content into these headings. A
   - Root cause hypothesis
   - Affected file(s) with relevant code snippet showing the bug
   - **Fix approach evaluation (REQUIRED)**: Execute `.github/skills/specs-fix-approach-evaluation/SKILL.md` — this skill searches for how the same concern is solved elsewhere in the codebase, detects duplication signals, and either emits a Fix Options table (blocking further progress until the developer selects an approach) or produces a normal before/after fix snippet. Do not skip.
-- **Additional for Regression Bug** (REQUIRED — cannot be omitted):
-  ```markdown
-  ## Regression Analysis
-
-  **Regression Window**: <date range or version tags>
-  **Affected Files**: <candidate file paths>
-
-  ### Suspected Offending Commit(s)
-
-  | Commit | Date | Author | Message | Confidence |
-  |--------|------|--------|---------|------------|
-  | `abc1234` | 2026-04-15 | Jane Doe | refactor: update estimate service loading | High |
-
-  ### Evidence
-  ...
-
-  ### Root Cause Hypothesis
-  <reasoned explanation>
-  ```
+- **Additional for Regression Bug** (REQUIRED — cannot be omitted): output format defined in `.github/skills/specs-regression-commit-investigation/SKILL.md`.
 
 ## Jira Write Operations Policy
 
-**CRITICAL**: This agent MUST NOT post Jira comments, update Jira fields, or perform any Jira write operations.
-
-**Allowed**:
-- ✅ Read Jira data via Requirement Brief (passed from Jira Analyst)
-- ✅ Reference Jira issue key in output
-- ✅ Document findings in Technical Context Markdown file only
-
-**Prohibited**:
-- ❌ Do NOT post comments to Jira tickets
-- ❌ Do NOT transition issue status
-- ❌ Do NOT invoke Jira MCP write operations
+See `.github/skills/specs-jira-write-policy/SKILL.md`.
 
 ## Error Handling & Rules
 

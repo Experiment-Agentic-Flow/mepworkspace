@@ -33,16 +33,7 @@ Operates over: The experimental surface area described in the Spike ticket. Avoi
 
 ## File Creation Constraints
 
-**This agent is permitted to create exactly one file per workflow run:**
-
-| Permitted path | Description |
-|---|---|
-| `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Technical Context — this agent's sole output |
-
-**Prohibited**:
-- ❌ Do NOT create any other files under `docs/specs/{JIRA_KEY}/` (no NOTES, DRAFT, RESEARCH, or PLAN files).
-- ❌ Do NOT create, modify, or delete any files outside `docs/specs/`.
-- ❌ Do NOT write intermediate or scratch files anywhere in the repository.
+See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 ## Output Format
 - Technical Context (Markdown file - MUST save using `edit/createFile` tool)
@@ -68,16 +59,9 @@ Operates over: The experimental surface area described in the Spike ticket. Avoi
    - Identify code locations where the spike's prototype would be built (if a prototype is part of the experiment).
 
 3. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
-   - Make explicit decision: `Backend services required: Yes|No`
-
-   **Backend Discovery Required Checklist for Spike** (if ANY item is Yes → Yes):
-   - [ ] Spike investigates API endpoint feasibility?
-   - [ ] Spike validates data model compatibility?
-   - [ ] Spike explores authentication/authorization patterns?
-   - [ ] Spike requires real API calls to validate hypotheses?
-
-   **If ALL items are No** → `Backend services required: No` (skip Step 4)
-   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 4)
+   - **REQUIRED**: Make explicit decision using the Spike checklist in `.github/skills/specs-backend-discovery-checklist/SKILL.md`.
+   - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
+   - **BLOCK PROGRESSION**: Cannot proceed to Step 4 without this decision.
 
 4. **Backend Service Discovery** (ONLY if Step 3 = "Yes"):
    - Invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()`. Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`.
@@ -144,18 +128,7 @@ Technical Context (Markdown) that includes:
 
 ## Jira Write Operations Policy
 
-**CRITICAL**: This agent MUST NOT post Jira comments, update Jira fields, or perform any Jira write operations.
-
-**Allowed**:
-- ✅ Read Jira data via Requirement Brief (passed from Jira Analyst)
-- ✅ Reference Jira issue keys in output
-- ✅ Document findings in Technical Context Markdown file only
-
-**Prohibited**:
-- ❌ Do NOT post comments to Jira tickets
-- ❌ Do NOT transition issue status
-- ❌ Do NOT create new Jira issues
-- ❌ Do NOT invoke Jira MCP write operations
+See `.github/skills/specs-jira-write-policy/SKILL.md`.
 
 ## Error Handling & Rules
 
