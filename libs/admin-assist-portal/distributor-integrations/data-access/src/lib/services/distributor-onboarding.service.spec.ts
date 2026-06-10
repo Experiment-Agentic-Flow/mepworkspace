@@ -1,0 +1,110 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { DistributorOnboardingService } from './distributor-onboarding.service';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { Report } from '../models/responses/report.model';
+import { Integration } from "../models/responses/integration.model";
+import { DISTRIBUTOR_ONBOARDING_BASE_URI } from "@hcworkspace/admin-assist-portal/app";
+import { GenerateReport } from '../models/requests/generate-report.model';
+
+describe('DistributorOnboardingService', () => {
+  let mockIntegrations = [
+    {
+      integrationId: 'integration-123',
+      distributorId: '123',
+      distributorName: 'Test Distributor 1',
+      tsDistributorId: 123,
+      status: 'Active',
+      type: 'Type A',
+      currentTransitionStatus: 'Completed',
+    } as Integration,
+    {
+      integrationId: 'integration-456',
+      distributorId: '456',
+      distributorName: 'Test Distributor 2',
+      tsDistributorId: 456,
+      status: 'Active',
+      type: 'Type B',
+      currentTransitionStatus: 'In Progress',
+    } as Integration,
+  ] as Array<Integration>;
+  
+  let mockReports = [
+    {
+      distributorName: 'Test Distributor 1',
+      distributorId: '123',
+      tsDistributorId: 123,
+      integrationType: 'Type A',
+      currentStage: 'Completed',
+      totalActiveTime: 120,
+      totalHoldTime: 30,
+      totalElapsedTime: 150,
+      lastUpdateBy: 'Admin User',
+      isOnHold: false
+    } as Report,
+    {
+      distributorName: 'Test Distributor 2',
+      distributorId: '456',
+      tsDistributorId: 456,
+      integrationType: 'Type B',
+      currentStage: 'In Progress',
+      totalActiveTime: 100,
+      totalHoldTime: 20,
+      totalElapsedTime: 120,
+      lastUpdateBy: 'Admin User',
+      isOnHold: true
+    } as Report
+  ] as Array<Report>;
+
+  let mockGenerateReportRequest = {
+    integrationIds: ['integration-123', 'integration-456']
+  } as GenerateReport;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        DistributorOnboardingService,
+        { provide: DISTRIBUTOR_ONBOARDING_BASE_URI, useFactory: () => 'http://distributor-onboarding' },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+    expect(distributorOnboardingService).toBeTruthy();
+  });
+
+  it('should get information about integrations', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+
+    subject.getIntegrations().subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/integrations`);
+    request.flush(mockIntegrations);
+
+    expect(results[0]).toEqual(mockIntegrations);
+    expect(request.request.method).toEqual('GET');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/integrations`);
+  });
+
+  it('should generate the integrations report', () => {
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+
+    subject.generateIntegrationsReport(mockGenerateReportRequest).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/integrations/report`);
+    request.flush(mockReports);
+
+    expect(results[0]).toEqual(mockReports);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/integrations/report`);
+  });
+});

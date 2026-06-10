@@ -40,7 +40,7 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
-  readonly fileProcessingFacade = inject(FileProcessingFacade);
+  private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly statusPollingService = inject(FileProcessingStatusPollingService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,6 +80,13 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
       });
     });
 
+    this.fileProcessingFacade.downloadRawFileFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.toastService.show({
+        message: 'Failed to download the file. Please try again.',
+        type: ToastNotificationType.Error,
+      });
+    });
+
     this.fileProcessingFacade.getFiles();
   }
 
@@ -101,5 +108,9 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
 
   onMetadataChange(event: { fileId: string; changes: Partial<FileMetadata> }): void {
     this.fileProcessingFacade.saveFileMetadata(event.fileId, event.changes);
+  }
+
+  onDownloadFile(fileId: string): void {
+    this.fileProcessingFacade.downloadRawFile(fileId);
   }
 }
