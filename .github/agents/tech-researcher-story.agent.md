@@ -182,6 +182,13 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - List external dependencies and NPM packages to add (if any)
    - List backend service endpoints required (from step 4, if applicable)
    - **If Regression Bug**: Cross-reference the impacted files list against the changeset of the suspected offending commit (from Step 2c). If the offending commit's files overlap with the impact list, annotate each overlapping file with the commit hash and the specific line(s) changed in that commit.
+   - **If ANY change touches a shared library**: Execute **Sub-step 5a** below before proceeding. This is MANDATORY and cannot be skipped.
+
+   ### Sub-step 5a — Shared Library Consumer Analysis (REQUIRED when shared libs are modified)
+
+   Follow the full procedure defined in `.github/skills/shared-lib-consumer-analysis/SKILL.md`.
+
+   **BLOCK**: If shared library changes are detected and Sub-step 5a is skipped, or the `## Shared Library Impact` table is absent from the Technical Context, the output is **INCOMPLETE** and MUST NOT proceed to Spec generation.
 
 6. **Generate Implementation Plan (REQUIRED)**:
    - Use `runSubagent` to produce a step-by-step implementation plan. Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`.
@@ -224,6 +231,11 @@ Technical Context (Markdown) that includes:
 - **Impacted Components** — exact file paths with line numbers and before/after code snippets
 - **Proposed Changes** — per component with actual class names and complete method implementations
 - **New Components** — with absolute paths, class names, and Nx generator commands
+- **Shared Library Impact Report** (REQUIRED if any shared library is modified — produced by Sub-step 5a):
+  - `Shared library modified: Yes/No` declaration (near the `Backend services required` line)
+  - If **Yes**: MUST include the full `## Shared Library Impact` table enumerating every downstream app and lib consumer
+  - If **No**: state "No shared library changes — consumer analysis not required"
+  - **BLOCK**: A Technical Context with `Shared library modified: Yes` missing this table MUST NOT proceed to Spec generation
 - **Backend Service Dependencies** (if applicable) — service name, URLs, Swagger location, endpoints, DTOs
 - API Changes and DTOs (interface signatures)
 - Security Considerations

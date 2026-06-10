@@ -61,11 +61,12 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Produce exactly **5 sections**: Implementation Plan, Open Questions (omit if none), Risks, Acceptance Criteria, Security Notes.
    - **Populate with concrete values** from Technical Context (no generic `{placeholder}` syntax).
    - **Implementation Plan**: list phases with real file paths. For each step, add a Markdown anchor link to the corresponding section in `CONTEXT-{JIRA_KEY}.md`. Do NOT include inline code snippets — those live in the CONTEXT.
-   - **Anchor targets** in CONTEXT use these exact headings: `#data-layer-changes`, `#component-changes`, `#api-contracts`, `#backend-service-dependencies`, `#security-considerations`, `#regression-analysis`.
+   - **Anchor targets** in CONTEXT use these exact headings: `#data-layer-changes`, `#component-changes`, `#api-contracts`, `#backend-service-dependencies`, `#security-considerations`, `#regression-analysis`, `#shared-library-impact` *(only when `Shared library modified: Yes`)*.
    - **Security Notes**: one table with columns Threat Vector | Mitigation | Status. Do not repeat the full checklist from `security.instructions.md` — reference it instead.
    - **Acceptance Criteria**: derive functional criteria from the FRs in the BRIEF (read `BRIEF-{JIRA_KEY}.md` to extract them); add single reference lines for technical/security boilerplate (see template).
    - **For Bug**: add a "Root Cause Fix" phase in Implementation Plan referencing the Technical Context's root cause section.
    - **For Regression Bug**: add a "Root Cause Fix" phase with anchor link `CONTEXT-{JIRA_KEY}.md#regression-analysis`.
+   - **For shared library changes**: if the CONTEXT declares `Shared library modified: Yes`, add an Implementation Plan phase that links to `CONTEXT-{JIRA_KEY}.md#shared-library-impact` and notes which downstream consumers require updates.
 
 5. **Formatting**: Use clean Markdown.
 
