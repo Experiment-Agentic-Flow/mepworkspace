@@ -32,6 +32,9 @@
                   >
                     <span class="polar-dropdown__option-degree">{{ polarOption.degreeLabel }}</span>
                     <span class="polar-dropdown__option-breakdown">{{ polarOption.breakdownLabel }}</span>
+                    @if (polarOption.value === polarSettingsForm.controls.angleInterval.value) {
+                      <span class="polar-dropdown__option-checkmark" aria-hidden="true">✓</span>
+                    }
                   </button>
                 }
               </div>
