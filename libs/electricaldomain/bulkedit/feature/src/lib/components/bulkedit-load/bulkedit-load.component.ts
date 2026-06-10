@@ -59,8 +59,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   });
 
   //Columns that support multi-edit propagation to other selected rows.
-  private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty, LOAD_COLUMNS.diversityFactor] as const;
-  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'connectionType'] as const;
+  private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
+     LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -598,10 +598,13 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Diversity
     if (LOAD_COLUMNS.isDuty in newData) {
       patch.diversity = { ...patch.diversity, isDuty: newData.isDuty };
+    }
+
     // Connection Type
     if ('connectionType' in newData) {
       patch.connectionType = newData.connectionType;
     }
+
     if (LOAD_COLUMNS.diversityFactor in newData) {
       patch.diversity = { ...patch.diversity, diversityFactor: newData.diversityFactor };
     }
