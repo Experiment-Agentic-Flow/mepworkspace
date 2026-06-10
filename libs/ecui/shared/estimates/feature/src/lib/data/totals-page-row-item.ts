@@ -81,14 +81,12 @@ export class TotalsPageRowItem extends EstimatingEntity {
 
   //private _percent: number;
   get percent(): number {
-    return this.totalsPageItem && this.totalsPageItem.isPercentMarkup ? this.totalsPageItem.value : 0;//this._percent;
+    return this.totalsPageItem && (this.totalsPageItem.isPercentMarkup || this.totalsPageItem.isMarginPercentMarkup) ? this.totalsPageItem.value : 0;
   }
   set percent(value: number) {
-    if (this.totalsPageItem && this.totalsPageItem.isPercentMarkup) {
+    if (this.totalsPageItem && (this.totalsPageItem.isPercentMarkup || this.totalsPageItem.isMarginPercentMarkup)) {
       this.totalsPageItem.value = value;
     }
-    //else
-    //    this._percent = value;
   }
 
   private _value: number;

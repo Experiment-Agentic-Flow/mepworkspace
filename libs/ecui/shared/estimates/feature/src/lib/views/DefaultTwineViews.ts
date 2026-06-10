@@ -830,8 +830,7 @@ export class DefaultTwineViews {
     const viewName = "Totals Page - Ledger"
 
     const columnFieldNames = [
-      FieldPath.nameof<TotalsPageRowItem>("calcType"),
-      FieldPath.nameof<TotalsPageRowItem>("value"),
+      FieldPath.nameof<TotalsPageRowItem>("percent"),
       FieldPath.nameof<TotalsPageRowItem>("name"),
       FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"),
       FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"),

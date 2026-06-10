@@ -4,6 +4,7 @@ import { ViewSortInfo } from './view-sort-info';
 import { ViewConditionInfo } from './view-condition-info';
 import { GrandTotalRowInfo } from './grand-total-row-info';
 import { GroupMode } from './group-mode';
+import { ViewInfoRowFormattingRule } from './view-info-row-formatting-rule';
 
 // ViewInfo is like a WInEst Filter
 
