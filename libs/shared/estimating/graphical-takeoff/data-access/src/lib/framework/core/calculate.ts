@@ -459,18 +459,18 @@ export default class Calculate {
     // All background images are set with originX/Y: 'center', which means img.left/top IS the
     // rotation center in canvas space — directly and for any angle, not just multiples of 90°.
     if (image.originX === 'center' && image.originY === 'center') {
-      return { x: image.left ?? 0, y: image.top ?? 0 };
+      return { x: image.left, y: image.top };
     }
 
     // Fallback for non-centered origins (not used by background images today).
     const imgCoordinates = image.calcACoords();
-    const imgAbsRotation = Math.abs(image.angle ?? 0);
+    const imgAbsRotation = Math.abs(image.angle);
     const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);
     if (this.is90DegreesRotation(imgAbsRotation)) {
       // transpose width and height
-      return { x: imgTopLeftPosition.x + (image.height ?? 0) / 2, y: imgTopLeftPosition.y + (image.width ?? 0) / 2 };
+      return { x: imgTopLeftPosition.x + image.height / 2, y: imgTopLeftPosition.y + image.width / 2 };
     } else {
-      return { x: imgTopLeftPosition.x + (image.width ?? 0) / 2, y: imgTopLeftPosition.y + (image.height ?? 0) / 2 };
+      return { x: imgTopLeftPosition.x + image.width / 2, y: imgTopLeftPosition.y + image.height / 2 };
     }
   }
 
