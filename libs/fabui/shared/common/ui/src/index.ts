@@ -4,12 +4,8 @@
 // This library contains reusable, presentation-layer components for
 // FAB-UI applications. All components are standalone and framework-agnostic.
 
-// ----- Modal Component -----
-export { FabuiModalComponent } from './lib/components/fabui-modal/fabui-modal.component';
-
 // ----- Components -----
 export { FabuiPanelComponent } from './lib/components/panel/panel.component';
-export { FabDatePickerComponent } from './lib/components/fab-date-picker/fab-date-picker.component';
 export { FabuiDxDataGridWrapperComponent } from './lib/components/dx-data-grid-wrapper/dx-data-grid-wrapper.component';
 
 // ----- Type Exports -----
@@ -48,6 +44,9 @@ export type {
   Breakpoint,
   LayoutResponsiveConfig,
 } from './lib/components/layout/layout.component';
+
+// ----- Layout Templates -----
+export { FabuiPanelToolbarLayoutComponent } from './lib/components/layout/templates/panel-toolbar-layout/panel-toolbar-layout.component';
 
 //--- Documentation Component - development environment only ---
 //--- comment out and create route to documentation component in app when/if ready/needed ---

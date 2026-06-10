@@ -255,15 +255,15 @@ describe('AssemblyFacade', () => {
     });
   });
 
-  describe('stageRunsToFillChanged', () => {
-    it('should dispatch the stageRunsToFillChanged action', () => {
+  describe('numberOfRunsChanged', () => {
+    it('should dispatch the numberOfRunsChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.stageRunsToFillChanged(3);
+      subject.numberOfRunsChanged(3);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.stageRunsToFillChanged({ runsToFill: 3 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.numberOfRunsChanged({ numberOfRuns: 3 }));
     });
   });
 
