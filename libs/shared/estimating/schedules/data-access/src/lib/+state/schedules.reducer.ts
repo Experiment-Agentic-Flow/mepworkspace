@@ -190,6 +190,16 @@ const schedulesReducer = createReducer(
     };
   }),
 
+  on(SchedulesActions.createAiDesignationsAndContentList, (state, action) => {
+    const updatedSchedules = state.aiSchedulesPending.map((schedule) => {
+      const isBeingCreated = action.schedules.some((s) => s.contentList.description === schedule.name);
+      if (isBeingCreated) {
+        return { ...schedule, listCategories: [action.listCategories] };
+      }
+      return schedule;
+    });
+    return { ...state, aiSchedulesPending: updatedSchedules };
+  }),
   on(SchedulesActions.createAiDesignationsSuccess, (state, action) => {
     const foundSchedule = state.aiSchedulesPending.find((schedule) => schedule.name === action.description);
 
