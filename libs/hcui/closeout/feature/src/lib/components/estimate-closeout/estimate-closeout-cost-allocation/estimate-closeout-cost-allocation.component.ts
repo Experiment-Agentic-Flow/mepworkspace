@@ -1,6 +1,6 @@
 import {
-  AfterViewInit,
   ChangeDetectorRef,
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -30,6 +30,7 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
   styleUrls: ['./estimate-closeout-cost-allocation.component.scss'],
   standalone: true,
   imports: [TranslocoModule, CostAllocationGridComponent, CostAllocationWbsTabsComponent, AngularSplitModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
@@ -68,9 +69,9 @@ export class EstimateCloseoutCostAllocationComponent {
   constructor() {
     const savedValue = this.localStorageService.get<number>(this.storageKey);
     // Saved values > 100 are legacy pixel values from the old unit="pixel" storage — ignore them.
-    const isLegacyPixelValue = savedValue !== null && savedValue > 100;
+    const isLegacyPixelValue = savedValue !== null && savedValue !== undefined && savedValue > 100;
     this.bottomPanelPercent =
-      !isLegacyPixelValue && savedValue !== null ? savedValue : this.DEFAULT_BOTTOM_PANEL_PERCENT;
+      !isLegacyPixelValue && savedValue !== null && savedValue !== undefined ? savedValue : this.DEFAULT_BOTTOM_PANEL_PERCENT;
     this.gridAreaPercent = 100 - this.bottomPanelPercent;
 
     this.resizeSubject

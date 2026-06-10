@@ -38,12 +38,12 @@ export class StageItemsComponent {
     },
     { validators: [this.countLengthValidator.bind(this)] } as AbstractControlOptions
   );
-  readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.assemblyParallelRuns());
+  readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.assemblyNumberOfRuns());
 
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Length);
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
   readonly selectedStageHeader = this.assemblyFacade.selectedStageHeader;
-  readonly defaultRunsToFill = this.assemblyFacade.assemblyParallelRuns;
+  readonly defaultRunsToFill = this.assemblyFacade.assemblyNumberOfRuns;
 
   readonly assemblyCategory = computed<AssemblyCategory>(() => {
     switch (this.stageType()) {
@@ -101,7 +101,6 @@ export class StageItemsComponent {
 
   onBackClicked() {
     this.measureForm.reset();
-    this.numberOfRunsControl.setValue(this.defaultRunsToFill());
     this.assemblyFacade.specializedStageItemDeselected();
   }
 
@@ -169,7 +168,7 @@ export class StageItemsComponent {
 
     this.numberOfRunsControl.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((runsToFill) => this.assemblyFacade.stageRunsToFillChanged(runsToFill));
+      .subscribe((numberOfRuns) => this.assemblyFacade.numberOfRunsChanged(numberOfRuns));
   }
 
   private handleStateValueChanges() {
@@ -201,7 +200,9 @@ export class StageItemsComponent {
       )
       .subscribe(() => {
         this.measureForm.reset(undefined, { emitEvent: false });
-        this.numberOfRunsControl.setValue(this.defaultRunsToFill(), { emitEvent: false });
+        const runsToApply = this.assemblyFacade.selectedStageHeader()?.numberOfRuns ?? this.defaultRunsToFill();
+        this.numberOfRunsControl.setValue(runsToApply, { emitEvent: false });
+        this.assemblyFacade.numberOfRunsChanged(runsToApply);
       });
   }
 

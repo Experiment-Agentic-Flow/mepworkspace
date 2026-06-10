@@ -1,9 +1,9 @@
 import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable } from 'rxjs';
 
 export abstract class AssembliesTakeoffApi {
-  abstract getAssemblyContents(estimateId: string, assemblyLineItemId: string): Observable<EstimateLineItem[]>;
+  abstract getAssembly(estimateId: string, lineId: string): Observable<AssemblyView>;
 
   abstract calculateLengthCountAssemblyPriceLabor(
     assemblyLength: number,

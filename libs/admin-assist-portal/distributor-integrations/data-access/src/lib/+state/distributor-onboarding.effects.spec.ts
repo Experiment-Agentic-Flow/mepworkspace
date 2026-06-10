@@ -1,0 +1,200 @@
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { Integration } from '../models/responses/integration.model';
+import { Report } from '../models/responses/report.model';
+import { DistributorOnboardingService } from '../services/distributor-onboarding.service';
+import { TestBed } from '@angular/core/testing';
+import { DistributorOnboardingEffects } from './distributor-onboarding.effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import * as DistributorOnboardingActions from './distributor-onboarding.actions';
+
+describe('Distributor Onboarding Effects', () => {
+  let actions$: Observable<any> | ReplaySubject<any>;
+
+  let mockIntegrations = [
+    {
+      integrationId: 'integration-123',
+      distributorId: '123',
+      distributorName: 'Test Distributor 1',
+      tsDistributorId: 123,
+      status: 'Active',
+      type: 'Type A',
+      currentTransitionStatus: 'Completed',
+    } as Integration,
+    {
+      integrationId: 'integration-456',
+      distributorId: '456',
+      distributorName: 'Test Distributor 2',
+      tsDistributorId: 456,
+      status: 'Active',
+      type: 'Type B',
+      currentTransitionStatus: 'In Progress',
+    } as Integration,
+  ] as Array<Integration>;
+
+  let mockReports = [
+    {
+      distributorName: 'Test Distributor 1',
+      distributorId: '123',
+      tsDistributorId: 123,
+      integrationType: 'Type A',
+      currentStage: 'Completed',
+      totalActiveTime: 120,
+      totalHoldTime: 30,
+      totalElapsedTime: 150,
+      lastUpdateBy: 'Admin User',
+      isOnHold: false
+    } as Report,
+    {
+      distributorName: 'Test Distributor 2',
+      distributorId: '456',
+      tsDistributorId: 456,
+      integrationType: 'Type B',
+      currentStage: 'In Progress',
+      totalActiveTime: 100,
+      totalHoldTime: 20,
+      totalElapsedTime: 120,
+      lastUpdateBy: 'Admin User',
+      isOnHold: true
+    } as Report
+  ] as Array<Report>;
+
+  const mockDistributorOnboardingService = {
+    getIntegrations: jest.fn(),
+    generateIntegrationsReport: jest.fn()
+  } as Partial<DistributorOnboardingService>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        DistributorOnboardingEffects,
+        { provide: DistributorOnboardingService, useValue: mockDistributorOnboardingService },
+        provideMockActions(() => actions$)
+      ]
+    });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should be created', () => {
+    const effects = TestBed.inject(DistributorOnboardingEffects);
+    expect(effects).toBeTruthy();
+  });
+
+  describe('loadIntegrations$', () => {
+    it('should dispatch the LoadIntegrationsSuccess action when load operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrations());
+
+        const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrations')
+        .mockReturnValue(of(mockIntegrations));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrations$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsSuccess(mockIntegrations));
+    });
+
+    it('should dispatch the LoadIntegrationsFailure action when load succeeds but the response is invalid', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrations());
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrations')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrations$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.LoadIntegrationsFailure('No integrations found.')
+      );
+    });
+
+    it('should dispatch the LoadIntegrationsFailure action when load fails', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrations());
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrations')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrations$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsFailure('Error'));
+    });
+  });
+
+  describe('generateIntegrationsReport$', () => {
+    it('should dispatch the GenerateIntegrationsReportSuccess action when operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const generateIntegrationsReportSpy = jest
+        .spyOn(distributorOnboardingService, 'generateIntegrationsReport')
+        .mockReturnValue(of(mockReports));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.generateIntegrationsReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(generateIntegrationsReportSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.GenerateIntegrationsReportSuccess(mockReports));
+    });
+
+    it('should dispatch the GenerateIntegrationsReportFailure action when operation succeeds but the response is invalid', () => {
+      actions$ = of(new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const generateIntegrationsReportSpy = jest
+        .spyOn(distributorOnboardingService, 'generateIntegrationsReport')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.generateIntegrationsReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(generateIntegrationsReportSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.GenerateIntegrationsReportFailure('No report found.')
+      );
+    });
+
+    it('should dispatch the GenerateIntegrationsReportFailure action when operation fails', () => {
+      actions$ = of(new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const generateIntegrationsReportSpy = jest
+        .spyOn(distributorOnboardingService, 'generateIntegrationsReport')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.generateIntegrationsReport$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(generateIntegrationsReportSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.GenerateIntegrationsReportFailure('Error'));
+    });
+  });
+});

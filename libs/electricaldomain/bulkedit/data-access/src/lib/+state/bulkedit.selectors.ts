@@ -76,7 +76,7 @@ export const selectRowOptionsForLoad = (loadId: string) =>
 // Batch update/apply for loads selectors
 export const selectBatchUpdatingLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingLoads);
 export const selectBatchApplyingLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyingLoads);
-export const selectModifiedLoadIds = createSelector(selectBulkEditState,(state: BulkEditState) => state.modifiedLoadIds);
+export const selectModifiedLoadIds = createSelector(selectBulkEditState, (state: BulkEditState) => state.modifiedLoadIds);
 export const selectBatchApplyLoadsError = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyLoadsError);
 export const selectBatchApplyLoadsResponse = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyLoadsResponse);
 
