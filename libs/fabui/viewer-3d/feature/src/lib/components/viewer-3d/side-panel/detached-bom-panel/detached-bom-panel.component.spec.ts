@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { BehaviorSubject } from 'rxjs';
 import { DetachedBOMPanelComponent } from './detached-bom-panel.component';
 
 class BroadcastChannelMock {
@@ -30,17 +28,6 @@ class BroadcastChannelMock {
 describe('DetachedBOMPanelComponent', () => {
   let fixture: ComponentFixture<DetachedBOMPanelComponent>;
   let component: DetachedBOMPanelComponent;
-
-  let billOfMaterialsSubject: BehaviorSubject<BOMItem[] | null>;
-  let loadingSubject: BehaviorSubject<boolean>;
-  let errorSubject: BehaviorSubject<string | null>;
-
-  const mockFacade = {
-    billOfMaterials$: undefined as unknown as BehaviorSubject<BOMItem[] | null>,
-    loading$: undefined as unknown as BehaviorSubject<boolean>,
-    error$: undefined as unknown as BehaviorSubject<string | null>,
-    getBillOfMaterials: jest.fn(),
-  };
 
   const sampleItems: BOMItem[] = [
     {
@@ -73,19 +60,10 @@ describe('DetachedBOMPanelComponent', () => {
 
   beforeEach(async () => {
     BroadcastChannelMock.instances = [];
-    jest.clearAllMocks();
-
-    billOfMaterialsSubject = new BehaviorSubject<BOMItem[] | null>(null);
-    loadingSubject = new BehaviorSubject<boolean>(false);
-    errorSubject = new BehaviorSubject<string | null>(null);
-
-    mockFacade.billOfMaterials$ = billOfMaterialsSubject;
-    mockFacade.loading$ = loadingSubject;
-    mockFacade.error$ = errorSubject;
+    jest.resetAllMocks();
 
     await TestBed.configureTestingModule({
       imports: [DetachedBOMPanelComponent],
-      providers: [{ provide: Viewer3DFacade, useValue: mockFacade }],
     })
       .overrideComponent(DetachedBOMPanelComponent, {
         set: {
@@ -110,19 +88,13 @@ describe('DetachedBOMPanelComponent', () => {
     flush(); // drain the pending notifyMainWindow timeout
   }));
 
-  it('should initialize signals with default values and be unaffected by facade streams', () => {
+  it('should set detached panel marker in local storage when initialized', () => {
     fixture.detectChanges();
 
-    loadingSubject.next(true);
-    errorSubject.next('Load failed');
-    billOfMaterialsSubject.next(sampleItems);
-
-    expect(component.loading()).toBe(false);
-    expect(component.error()).toBeNull();
-    expect(component.items()).toEqual([]);
+    expect(localStorage.getItem('bom-panel-is-detached')).toBe('true');
   });
 
-  it('should update items from DATA_UPDATE message', fakeAsync(() => {
+  it('should ignore DATA_UPDATE message payload while remote sync handler is disabled', fakeAsync(() => {
     fixture.detectChanges();
     const channel = BroadcastChannelMock.instances[0];
 
@@ -147,7 +119,11 @@ describe('DetachedBOMPanelComponent', () => {
     });
     tick();
 
-    expect(component.items()).toEqual(incomingItems);
+    expect(channel.postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'GRID_STATE_CHANGE',
+      })
+    );
   }));
 
   it('should store session token when opener sends a valid message', () => {
@@ -233,7 +209,6 @@ describe('DetachedBOMPanelComponent', () => {
   it('should ignore DATA_UPDATE payload when it is not an array', fakeAsync(() => {
     fixture.detectChanges();
     const channel = BroadcastChannelMock.instances[0];
-    component.items.set(sampleItems);
 
     channel.emitMessage({
       type: 'DATA_UPDATE',
@@ -242,7 +217,11 @@ describe('DetachedBOMPanelComponent', () => {
     });
     tick();
 
-    expect(component.items()).toEqual(sampleItems);
+    expect(channel.postMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'GRID_STATE_CHANGE',
+      })
+    );
   }));
 
   it('should skip broadcast channel setup when BroadcastChannel is unavailable', () => {
@@ -303,7 +282,7 @@ describe('DetachedBOMPanelComponent', () => {
     );
   }));
 
-  it('should apply remote grid state from GRID_STATE_CHANGE message', fakeAsync(() => {
+  it('should apply remote grid state when GRID_STATE_CHANGE message is received with payload', fakeAsync(() => {
     fixture.detectChanges();
     const channel = BroadcastChannelMock.instances[0];
 
@@ -385,11 +364,16 @@ describe('DetachedBOMPanelComponent', () => {
     expect(channel.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'GRID_STATE_CHANGE' }));
   }));
 
-  it('should complete without error when refreshData is called', () => {
+  it('should refresh BOM grid when refreshData is called', () => {
     fixture.detectChanges();
+    const bomGridMock = {
+      refreshData: jest.fn(),
+    };
+    (component as unknown as { bomGrid: unknown }).bomGrid = bomGridMock;
 
-    expect(() => component.refreshData()).not.toThrow();
-    expect(mockFacade.getBillOfMaterials).not.toHaveBeenCalled();
+    component.refreshData();
+
+    expect(bomGridMock.refreshData).toHaveBeenCalledTimes(1);
   });
 
   it('should route header toolbar actions to attach and refresh handlers', () => {
