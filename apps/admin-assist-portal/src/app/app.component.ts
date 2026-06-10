@@ -8,7 +8,8 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageConfig } from './models/shared/toast-message-config.model';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import * as env from '../environments/environment';
 
 validateDevExtremeLicense();
@@ -38,14 +39,14 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private spinnerFacade: SpinnerFacade,
     private toastMessageFacade: ToastMessageFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private AuthenticateApi: AuthenticateApi,
   ) {
     const navigationEnd$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       startWith(this.router.url)
     );
 
-    combineLatest([navigationEnd$, this.mepAuthenticateFacade.isAuthenticated$])
+    combineLatest([navigationEnd$, this.AuthenticateApi.isAuthenticated$])
       .pipe(map(([_, isAuthenticated]) => {
           this.selectedPath = this.router.url.split('/')[1];
 
@@ -71,8 +72,7 @@ export class AppComponent implements OnInit {
       this.toastMessageFacade.resetToastMessageConfig();
     });
 
-    
-    this.mepAuthenticateFacade.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
+    this.AuthenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         this.setUserCard(claims.picture, claims.email[0], claims.name);
@@ -102,7 +102,7 @@ export class AppComponent implements OnInit {
   }
 
   onSignOutClick() {
-    this.mepAuthenticateFacade.logout(AdminAssistPortalRoutes.Transition);
+    this.AuthenticateApi.logout(AdminAssistPortalRoutes.Transition);
     localStorage.removeItem('isInternalUser');
   }
 

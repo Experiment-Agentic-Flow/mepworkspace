@@ -59,6 +59,7 @@ import { ErrorHandlingInterceptorService } from './module-services/error-handlin
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
 import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavigationBarComponent],
@@ -128,6 +129,10 @@ import { getTranslocoConfig, TranslocoHttpLoader } from './transloco-root.module
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
     },
     {
       provide: LOGGER_CONFIG,
