@@ -229,9 +229,9 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       concatMap((action) =>
-        this.assemblyTakeoffService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
-          map((content) => {
-            const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.assembly, content);
+        this.assemblyTakeoffService.getAssembly(action.assembly.estimateId, action.assembly.id).pipe(
+          map((assemblyView) => {
+            const assembly = this.assemblyMapperService.mapAssemblyViewToAssembly(assemblyView);
             return AssemblyAction.assemblyLoaded({ assembly: assembly });
           }),
           catchError((error) => {
