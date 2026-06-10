@@ -615,7 +615,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     }
 
     // Connection Type
-    if ('connectionType' in newData) {
+    if (LOAD_COLUMNS.connectionType in newData) {
       patch.connectionType = newData.connectionType;
     }
     // When the value changes, automatically set isDuty to true (Duty mode)
@@ -801,7 +801,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // TODO
     const relevantFields = {
       loadTypeId: rowData[LOAD_COLUMNS.loadTypeId] ?? null,
-      connectionType: rowData['connectionType'] ?? null,
+      connectionType: rowData[LOAD_COLUMNS.connectionType] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
