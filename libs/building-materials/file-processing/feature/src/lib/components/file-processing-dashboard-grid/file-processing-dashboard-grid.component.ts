@@ -65,6 +65,7 @@ export class FileProcessingDashboardGridComponent {
 
   readonly files = input<FileJob[]>([]);
   readonly metadataChange = output<{ fileId: string; changes: Partial<FileMetadata> }>();
+  readonly downloadFile = output<string>();
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
@@ -135,6 +136,10 @@ export class FileProcessingDashboardGridComponent {
     if (this.activeTooltipId() === fileId) {
       this.activeTooltipId.set(null);
     }
+  }
+
+  downloadRawFile(fileId: string): void {
+    this.downloadFile.emit(fileId);
   }
 
   isOpenDisabled(file: FileJob): boolean {

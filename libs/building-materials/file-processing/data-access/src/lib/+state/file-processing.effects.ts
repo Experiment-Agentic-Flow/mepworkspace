@@ -12,14 +12,14 @@ import { TransformationService } from '../services/transformation/transformation
 
 @Injectable()
 export class FileProcessingEffects {
-  private actions$ = inject(Actions);
-  private filesService = inject(FilesService);
-  private manufacturersService = inject(ManufacturersService);
-  private targetFieldsService = inject(TargetFieldsService);
-  private mapingsService = inject(MapingsService);
-  private calculationsService = inject(CalculationsService);
-  private comparisonResultsService = inject(ComparisonResultsService);
-  private transformationService = inject(TransformationService);
+  private readonly actions$ = inject(Actions);
+  private readonly filesService = inject(FilesService);
+  private readonly manufacturersService = inject(ManufacturersService);
+  private readonly targetFieldsService = inject(TargetFieldsService);
+  private readonly mapingsService = inject(MapingsService);
+  private readonly calculationsService = inject(CalculationsService);
+  private readonly comparisonResultsService = inject(ComparisonResultsService);
+  private readonly transformationService = inject(TransformationService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -334,13 +334,48 @@ export class FileProcessingEffects {
     )
   );
 
-  getFileNameFromDisposition(disposition: string | null): string | null {
+  downloadRawFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.downloadRawFile),
+      exhaustMap(({ fileId }) =>
+        this.filesService.downloadRawFile(fileId).pipe(
+          map((response) => {
+            const blob = response.body;
+            if (blob) {
+              const contentDisposition = response.headers.get('content-disposition');
+              const filename = this.getFileNameFromDisposition(contentDisposition) ?? `raw-file-${fileId}`;
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              link.click();
+              window.URL.revokeObjectURL(url);
+            }
+            return FileProcessingActions.downloadRawFileSuccess();
+          }),
+          catchError((error) =>
+            of(
+              FileProcessingActions.downloadRawFileFailure({
+                error: error?.message ?? 'Failed to download raw file',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  private getFileNameFromDisposition(disposition: string | null): string | null {
     if (!disposition) {
       return null;
     }
     const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
     if (utf8Match?.[1]) {
-      return decodeURIComponent(utf8Match[1]);
+      try {
+        return decodeURIComponent(utf8Match[1]);
+      } catch {
+        return null;
+      }
     }
     return null;
   }
