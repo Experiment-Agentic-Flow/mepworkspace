@@ -134,6 +134,23 @@ export class BulkEditEffects {
     )
   );
 
+  // Sends the current state of the loads that were modified to the batch-apply endpoint.
+  batchApplyLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoads),
+      /**
+       * exhaustMap: Prevent double-click on the Apply button from sending
+       * duplicate requests. Ignore subsequent clicks until the first completes.
+       */
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyLoads(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyLoadsFailure({ error })))
+        )
+      )
+    )
+  );
+
   //#region Bulk protective devices effects
 
   getBulkProtectiveDevices$ = createEffect(() =>
@@ -191,7 +208,7 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
       switchMap((action) =>
-        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }))
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
       )
     )
   );
@@ -254,7 +271,7 @@ export class BulkEditEffects {
       switchMap((action) =>
         merge(
           of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
-          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds ?? undefined).pipe(
             map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
             catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
           )

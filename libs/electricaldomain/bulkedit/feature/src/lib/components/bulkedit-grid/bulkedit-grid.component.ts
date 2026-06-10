@@ -362,6 +362,7 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onContentReady.emit(event);
   }
 
+
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
       const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;

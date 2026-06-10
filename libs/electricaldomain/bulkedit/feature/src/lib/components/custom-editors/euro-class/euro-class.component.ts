@@ -13,6 +13,9 @@ import {
   CableEuroClassificationOptions,
   CableEuroClassification,
   EuroClass, 
+  SmokeProduction,
+  FlamingDroplets,
+  Acidity,
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { MatToolbar } from '@angular/material/toolbar';
@@ -87,7 +90,20 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
   onSave(): void {
     this.showPopup = false;
     let displayValue = getEuroClassificationDisplayValue(this.ec, this.opts);
-    this.ec = getNormalizedEuroClassification(this.ec, this.opts);
+    
+    // If euro class is set to Undefined, reset SmokeProduction, FlamingDroplets and Acidity
+    if (this.ec.euroClass === EuroClass.Undefined) {
+      this.ec = {
+        euroClass: EuroClass.Undefined,
+        smokeProduction: SmokeProduction.Undefined,
+        flamingDroplets: FlamingDroplets.Undefined,
+        acidity: Acidity.Undefined,
+      };
+    } 
+    else {
+      this.ec = getNormalizedEuroClassification(this.ec, this.opts);
+    }
+
     this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
     this.value = displayValue; // Update the component's value property for immediate display
     const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
