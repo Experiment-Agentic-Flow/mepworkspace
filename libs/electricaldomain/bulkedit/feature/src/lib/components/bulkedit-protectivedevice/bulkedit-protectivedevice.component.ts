@@ -32,7 +32,7 @@ import {
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 
@@ -44,7 +44,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
-
+  
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
@@ -53,6 +53,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
+  private readonly linkableDeviceFields = new Set([OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()]);
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
 
@@ -278,6 +279,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
     onCellClick: (event) => this.onCellClick(event),
+    onCellPrepared: (event) => this.onCellPrepared(event),
     onContentReady: (event) => this.onContentReady(event),
   };
 
@@ -614,6 +616,22 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         queryParamsHandling: 'merge'
       });
     }
+  }
+
+  private onCellPrepared(event: CellPreparedEvent<DisplayableDeviceCombination>): void {
+    if (event.rowType !== 'data') {
+      return;
+    }
+
+    const dataField = event.column?.dataField;
+    const cellElement = event.cellElement as HTMLElement | undefined;
+
+    if (!dataField || !cellElement || !this.linkableDeviceFields.has(dataField)) {
+      return;
+    }
+
+    const hasDevice = Boolean(event.data?.[dataField as 'ocpd' | 'rcd' | 'afdd']);
+    cellElement.classList.toggle('protective-device-selector-cell--populated', hasDevice);
   }
 
   private onContentReady(event : ContentReadyEvent): void {

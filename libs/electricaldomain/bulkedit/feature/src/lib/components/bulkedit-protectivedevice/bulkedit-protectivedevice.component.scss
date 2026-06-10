@@ -31,24 +31,29 @@
 }
 
 :host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell {
-	cursor: pointer;
-	transition:
-		background-color 0.16s ease,
-		border-color 0.16s ease,
-		box-shadow 0.16s ease,
-		color 0.16s ease;
+  cursor: default;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell:hover {
-	background: #eaf4ff;
-	border-color: #1d72d8;
-	box-shadow: inset 0 0 0 1px #1d72d8;
-	color: #1d72d8;
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row:first-child > td.protective-device-selector-cell:hover {
-	position: relative;
-	z-index: 1;
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover {
+  color: var(--primary-palette-trimble-blue, #0063A3);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 2px;
+}
+
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover > *,
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover .dx-template-wrapper,
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover .dx-datagrid-text-content {
+  color: inherit;
+  text-decoration: inherit;
+  text-decoration-color: inherit;
+  text-underline-offset: inherit;
 }
 
 :host ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview,
