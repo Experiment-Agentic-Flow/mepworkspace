@@ -15,6 +15,8 @@ handoffs:
     send: false
 ---
 
+# Specs Writer (Story)
+
 ## Purpose & Persona
 
 Expert Technical Writer and Product Manager for Angular/Nx monorepos. Produces Spec documents for Story, Task, Bug, and Regression Bug issue types.
@@ -37,11 +39,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Core Workflow
 
-1. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`.
-   - If backend work is **not** required: proceed normally.
-   - If backend work is **required** AND the Technical Context carries real Swagger/OpenAPI URLs in its Backend Service Dependencies section: proceed normally.
-   - If backend work is **required** AND Swagger evidence is missing BUT the invocation prompt carries `backendValidationOverride: true`: proceed with a prominent warning banner in the generated Spec (e.g. `> ⚠️ Backend validation was skipped — API contracts require manual review before implementation.`). Do **not** abort.
-   - If backend work is **required** AND Swagger evidence is missing AND `backendValidationOverride` is absent or `false`: abort and return remediation steps.
+1. **Pre-flight**: Apply the canonical four-branch backend validation gate defined in `.github/skills/specs-backend-validation-gate/SKILL.md`. That skill is the single source of truth for gate logic, state fields, and the unavailability policy.
 
 2. **Load Templates**: Read `.github/skills/specs-generation-story/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples.
 
@@ -74,7 +72,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 6. **Review**: Check for consistency between requirements and technical plan.
 
 7. **REQUIRED: Create Spec Document**:
-   - **Tool**: MUST use `create_file` tool
+   - **Tool**: MUST use `edit/createFile` tool
    - **Filename**: `SPEC-{JIRA_KEY}.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md`
    - **Content**: Complete Spec document from steps 1-6
@@ -115,7 +113,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 Filename: SPEC-{JIRA_KEY}.md
 Location: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md
 Size: 12,345 bytes
-Sections: 11/11 complete
+Sections: 5/5 complete
 Validation: PASSED
 
 Ready for Spec Reviewer.

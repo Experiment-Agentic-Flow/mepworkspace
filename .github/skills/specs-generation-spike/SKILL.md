@@ -9,6 +9,22 @@ Compact section templates for Spike Spec documents. A Spike Spec is an experimen
 
 Spec filename: `SPEC-{JIRA_KEY}-Spike.md`
 
+Every Spike Spec MUST begin with a YAML frontmatter block (see schema in `specs-workflow-routing/SKILL.md`):
+
+```yaml
+---
+issueKey: {JIRA_KEY}
+issueType: Spike
+title: {Primary question this spike answers}
+complexity: Low | Medium | High
+backendValidationOverride: false
+qualityScore: null
+qualityBucket: null
+failedImportantGates: []
+status: pending
+---
+```
+
 ---
 
 ## Section Reference

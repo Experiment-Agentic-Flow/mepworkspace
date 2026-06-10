@@ -1,7 +1,7 @@
 ---
 name: Tech Researcher (Epic)
 description: Research the codebase and produce Technical Context for Epic tickets. Focuses on milestone planning, child ticket aggregation, cross-team coordination, and shared infrastructure identification. Does NOT include regression investigation or bug root cause analysis.
-tools: ['read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/jira_search-issues', 'etools/jira_get-issue']
+tools: ['read', 'edit/createFile', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/jira_search-issues', 'etools/jira_get-issue']
 user-invocable: false
 disable-model-invocation: false
 handoffs:
@@ -45,7 +45,7 @@ Operates over: Entire workspace (apps, libs), existing documentation, all Epic c
 - ❌ Do NOT write intermediate or scratch files anywhere in the repository.
 
 ## Output Format
-- Technical Context (Markdown file - MUST save using `create_file` tool)
+- Technical Context (Markdown file - MUST save using `edit/createFile` tool)
 - File location: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 - Milestone plan, shared infrastructure analysis, cross-team coordination notes
 - If blocked: Error message with remediation steps
@@ -174,4 +174,4 @@ Technical Context (Markdown) that includes:
 
 ## Validation
 
-Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
+Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` . **Do NOT embed the validation check-table in the CONTEXT file** — return the gate results to the orchestrator only. The only gate-related line in the CONTEXT is the `Backend services required: Yes/No` declaration near the top. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.

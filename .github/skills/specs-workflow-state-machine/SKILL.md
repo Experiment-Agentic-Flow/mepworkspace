@@ -69,10 +69,17 @@ stateDiagram-v2
     }
 
     VALIDATE --> COMPLETE: proceed
-    VALIDATE --> GENERATE: iterate (within limit)
+    VALIDATE --> GENERATE: iterate (iterationCount < 2)
+    VALIDATE --> COMPLETE: iterate (iterationCount >= 2, warn)
     VALIDATE --> ERROR_VALIDATE: abort
 
+    ERROR_ANALYZE --> terminated
+    ERROR_RESEARCH --> terminated
+    ERROR_GENERATE --> terminated
+    ERROR_VALIDATE --> terminated
+
     COMPLETE --> [*]: Success
+    terminated --> [*]: Terminated
 ```
 
 ## Notes
@@ -80,6 +87,8 @@ stateDiagram-v2
 - Numeric scoring thresholds are intentionally not defined in this skill.
 - Agent IO contracts are intentionally not defined in this skill.
 - If control flow conflicts with canonical sources, canonical sources win.
+- `ERROR_*` nodes map to `currentStep: error` with `errorType` from `.github/skills/specs-error-handling/SKILL.md`. See that skill for the error-code→errorType mapping table.
+- `TERMINATE` maps to `currentStep: terminated` (user-requested stop, e.g. backend validation decision = stop).
 
 ---
 
@@ -94,7 +103,7 @@ The complete YAML schema for workflow state objects maintained by the orchestrat
 # Workflow Metadata
 workflowId: specs-{JIRA_KEY}-{timestamp}
 workflowType: specs-generation
-currentStep: analyze | route | research | generate | validate | complete
+currentStep: analyze | route | research | generate | validate | complete | error | terminated
 previousStep: {completed-step-name | null}
 startedAt: {ISO-8601-timestamp}
 updatedAt: {ISO-8601-timestamp}
@@ -131,9 +140,9 @@ validation:
 
   # Tiered Quality Gates (from RESEARCH step)
   qualityGates: PASSED | PASSED_WITH_WARNINGS | REJECTED | null
-  criticalGatesPassed: {0-4 | null}  # Count of critical gates that passed
-  importantGatesPassed: {0-7 | null}  # Count of important gates that passed
-  optionalGatesPassed: {0-4 | null}  # Count of optional gates that passed
+  criticalGatesPassed: {0-5 | null}  # Count of critical gates that passed (Technical Context gates, RESEARCH step)
+  importantGatesPassed: {0-5 | null}  # Count of important gates that passed (Technical Context gates, RESEARCH step)
+  optionalGatesPassed: {0-6 | null}  # Count of optional gates that passed (Technical Context gates, RESEARCH step)
   failedCriticalGates: [list-of-gate-names | null]  # Which critical gates failed
   failedImportantGates: [list-of-gate-names | null]  # Which important gates failed
   warnings: [list-of-quality-warnings | null]  # Quality warnings if PASSED_WITH_WARNINGS
@@ -279,9 +288,9 @@ validation:
   backendServicesRequired: true
   backendValidationPassed: true
   qualityGates: PASSED
-  criticalGatesPassed: 4
-  importantGatesPassed: 7
-  optionalGatesPassed: 4
+  criticalGatesPassed: 5
+  importantGatesPassed: 5
+  optionalGatesPassed: 6
   failedCriticalGates: []
   failedImportantGates: []
   warnings: null
@@ -299,15 +308,15 @@ validation:
   backendServicesRequired: true
   backendValidationPassed: true
   qualityGates: PASSED_WITH_WARNINGS
-  criticalGatesPassed: 4
-  importantGatesPassed: 3  # Only 3 of 7 important gates passed
+  criticalGatesPassed: 5
+  importantGatesPassed: 3  # Only 3 of 5 important gates passed (Technical Context gates, RESEARCH step)
   optionalGatesPassed: 2
   failedCriticalGates: []
   failedImportantGates:
     - "Backend service dependencies incomplete"
     - "Missing before/after code snippets for 1 change"
   warnings:
-    - "⚠️ QUALITY WARNING: Only 3 of 7 important validation gates passed"
+    - "⚠️ QUALITY WARNING: Only 3 of 5 important validation gates passed (Technical Context gates, RESEARCH step)"
     - "Backend service dependencies section lacks detail"
     - "Code snippets are incomplete for some file modifications"
   qualityScore: null
@@ -323,7 +332,7 @@ artifacts:
   technicalContext: present  # Present but rejected
 validation:
   qualityGates: REJECTED
-  criticalGatesPassed: 2  # Only 2 of 4 critical gates passed
+  criticalGatesPassed: 2  # Only 2 of 5 critical gates passed (Technical Context gates, RESEARCH step)
   importantGatesPassed: 3
   failedCriticalGates:
     - "File path paths missing concrete examples (uses {placeholder})"
@@ -357,9 +366,9 @@ validation:
   backendValidationDecision: continue
   backendValidationNotes: null
   qualityGates: PASSED
-  criticalGatesPassed: 4
-  importantGatesPassed: 7
-  optionalGatesPassed: 4
+  criticalGatesPassed: 5
+  importantGatesPassed: 5
+  optionalGatesPassed: 6
   failedCriticalGates: []
   failedImportantGates: []
   warnings: null

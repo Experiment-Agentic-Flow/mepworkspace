@@ -15,6 +15,8 @@ handoffs:
     send: false
 ---
 
+# Specs Writer (Epic)
+
 ## Purpose & Persona
 
 Expert Technical Writer and Product Manager for Angular/Nx monorepos. Produces Spec documents for Epic issue types.
@@ -37,9 +39,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Core Workflow
 
-1. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`.
-   - If backend work is **required** AND Swagger evidence is missing AND `backendValidationOverride` is absent or `false`: abort and return remediation steps.
-   - Otherwise: proceed (with warning banner if `backendValidationOverride: true`).
+1. **Pre-flight**: Apply the canonical four-branch backend validation gate defined in `.github/skills/specs-backend-validation-gate/SKILL.md`. That skill is the single source of truth for gate logic, state fields, and the unavailability policy.
 
 2. **Load Templates**: Read `.github/skills/specs-generation-epic/SKILL.md` to understand the Epic section structures — Epic Overview, Milestones & Timeline, Dependencies & Impacted Areas, Suggested Child Tickets, and Security & Risk Summary.
 
@@ -67,7 +67,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 6. **Review**: Check that all child tickets from `epicChildren` appear in the Suggested Child Tickets table, and all milestone acceptance criteria are testable.
 
 7. **REQUIRED: Create Spec Document**:
-   - **Tool**: MUST use `create_file` tool
+   - **Tool**: MUST use `edit/createFile` tool
    - **Filename**: `SPEC-{JIRA_KEY}-Epic.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md`
    - **Content**: Complete Epic Spec document from steps 1-6
