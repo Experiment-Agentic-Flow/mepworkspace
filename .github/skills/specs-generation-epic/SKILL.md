@@ -9,6 +9,22 @@ Compact section templates for Epic Spec documents. An Epic Spec is strategic —
 
 Spec filename: `SPEC-{JIRA_KEY}-Epic.md`
 
+Every Epic Spec MUST begin with a YAML frontmatter block (see schema in `specs-workflow-routing/SKILL.md`):
+
+```yaml
+---
+issueKey: {JIRA_KEY}
+issueType: Epic
+title: {High-level objective}
+complexity: XS | S | M | L | XL
+backendValidationOverride: false
+qualityScore: null
+qualityBucket: null
+failedImportantGates: []
+status: pending
+---
+```
+
 ---
 
 ## Section Reference

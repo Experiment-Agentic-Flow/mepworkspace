@@ -119,6 +119,8 @@ Backend API:   {✅ Validated | ⚠️ Override — Swagger unavailable at spec 
 
 5. **Pre-flight is non-blocking**: warnings are informational. Proceed to IMPLEMENT after display.
 
+   **Exception — Epic/Spike guard**: If `issueType` is `Epic` or `Spike`, HARD STOP: "❌ This orchestrator implements Story-level specs only. Epic/Spike specs have no Implementation Plan. Redirect to the appropriate workflow or decompose the Epic into Story tickets first."
+
 6. If frontmatter fields are absent (spec not produced by `/create-specs`): log "Spec metadata not available — pre-flight skipped" and proceed.
 
 7. Capture `git status --porcelain` output as the pre-implementation baseline. Record in `artifacts.gitBaseline`. This is used in COMMIT to isolate files changed by this session only.
@@ -146,7 +148,7 @@ artifacts:
 **Action**:
 1. Follow the implementation rules defined in `.github/skills/implementation-rules/SKILL.md` (Sections 1–3: Pre-Implementation Validation, Controlled Implementation, Verification & Definition of Done).
    > **⚠️ SYNC WARNING**: The skill file owns the canonical implementation rules. Do not duplicate or override them here — always defer to that skill.
-   - **Read both artifacts**: The SPEC (`docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md`) provides the implementation sequence and file list. The Technical Context (`docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`) provides the actual code detail — before/after diffs, full interface definitions, DTOs, and method signatures. Both must be read before writing any code. The SPEC's Implementation Plan links to specific sections in the CONTEXT via Markdown anchors — follow those links.
+   - **Read both artifacts**: Use `spec.filePath` (resolved in Step 1 via `SPEC-{JIRA_KEY}*.md` glob) and `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`. Both must be read before writing any code. The SPEC's Implementation Plan links to specific sections in the CONTEXT via Markdown anchors — follow those links.
    - Validate implementation plan against existing codebase
    - Implement all changes; maintain a running list of every created/modified file
    - Generate or update unit tests to achieve 100% coverage
@@ -244,6 +246,7 @@ Type "commit" to proceed or "skip" to defer.
    - `issueType`: `spec.issueType`
    - `files`: `artifacts.changedFiles` (filtered against `artifacts.gitBaseline`)
    - `specTitle`: `spec.title`
+   - `pushPolicy`: `confirm`
 
 3. If `artifacts.specAccuracySignal` has any entries and `spec.issueKey` is known, append a row to `docs/specs/METRICS.md`:
    ```

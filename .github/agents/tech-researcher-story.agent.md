@@ -1,7 +1,7 @@
 ---
 name: Tech Researcher (Story)
 description: Research the codebase and produce Technical Context for Story, Task, Bug, and Regression Bug tickets. Includes root cause analysis for Bug and regression commit investigation for Regression Bug.
-tools: ['read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-commits', 'etools/bitbucket_get-pull-request']
+tools: ['read', 'edit/createFile', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-commits', 'etools/bitbucket_get-pull-request']
 user-invocable: false
 disable-model-invocation: false
 handoffs:
@@ -53,7 +53,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - ❌ Do NOT write intermediate or scratch files anywhere in the repository.
 
 ## Output Format
-- Technical Context (Markdown file - MUST save using `create_file` tool)
+- Technical Context (Markdown file - MUST save using `edit/createFile` tool)
 - File location: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 - Implementation plan, risk/feasibility notes
 - If blocked: Error message with remediation steps

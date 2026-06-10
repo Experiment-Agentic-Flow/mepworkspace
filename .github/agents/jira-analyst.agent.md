@@ -56,12 +56,12 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
      ```yaml
      ---
      issueKey: {JIRA_KEY}
-     issueType: Epic|Story|Task|Spike|Bug
+     issueType: Epic|Story|Task|Spike|Bug|Regression Bug
      isEpic: true|false
      isSpike: true|false
      ---
      ```
-   - Example: `issueType: Epic|Story|Task|Spike`
+   - Example: `issueType: Epic|Story|Task|Spike|Bug|Regression Bug`
    - Example booleans: `isEpic: true|false`, `isSpike: true|false`
    - **Epic Handling**: If `isEpic` is `true`, fetch the Epic's children to gather context:
      - **Tool Usage**: Use the `jira_search-issues` tool to find child issues.
@@ -189,7 +189,7 @@ Before returning Requirement Brief, verify:
 - ❌ Do NOT write intermediate or scratch files anywhere in the repository.
 
 ## Output Format
-- Markdown requirement brief (MUST save to file using `create_file` tool)
+- Markdown requirement brief (MUST save to file using `edit/createFile` tool)
 - File location: `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md`
 - Summary and checklist
 

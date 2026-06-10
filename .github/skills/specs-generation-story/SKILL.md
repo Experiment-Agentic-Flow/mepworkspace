@@ -1,6 +1,6 @@
 ---
 name: specs-generation-story
-description: Compact section templates for Story, Task, Bug, and Regression Bug Spec documents. 7-section format: Overview, Requirements, Implementation Plan (anchor links to CONTEXT), Open Questions, Risks, Acceptance Criteria, Security Notes.
+description: Compact section templates for Story, Task, Bug, and Regression Bug Spec documents. Compact Header + 5-section format: Implementation Plan (anchor links to CONTEXT), Open Questions (optional), Risks, Acceptance Criteria, Security Notes. Overview and full Requirements live in the BRIEF.
 ---
 
 # Specs Generation — Story / Task / Bug / Regression Bug
@@ -29,6 +29,18 @@ Spec filename: `SPEC-{JIRA_KEY}.md`
 Replace Sections 1 and 2. Requirements live in the BRIEF — do not restate them.
 
 ```markdown
+---
+issueKey: {JIRA_KEY}
+issueType: Story
+title: {1-sentence goal}
+complexity: Low | Medium | High | Very High
+backendValidationOverride: false
+qualityScore: null
+qualityBucket: null
+failedImportantGates: []
+status: pending
+---
+
 # SPEC-{JIRA_KEY}
 
 **Ticket**: {JIRA_KEY} | **Goal**: {1-sentence goal} | **Complexity**: Low | Medium | High | Very High

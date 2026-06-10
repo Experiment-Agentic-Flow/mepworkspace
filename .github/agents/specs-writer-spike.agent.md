@@ -15,6 +15,8 @@ handoffs:
     send: false
 ---
 
+# Specs Writer (Spike)
+
 ## Purpose & Persona
 
 Expert Technical Writer and Product Manager for Angular/Nx monorepos. Produces Spec documents for Spike issue types.
@@ -37,9 +39,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Core Workflow
 
-1. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`.
-   - If backend work is **required** AND Swagger evidence is missing AND `backendValidationOverride` is absent or `false`: abort and return remediation steps.
-   - Otherwise: proceed (with warning banner if `backendValidationOverride: true`).
+1. **Pre-flight**: Apply the canonical four-branch backend validation gate defined in `.github/skills/specs-backend-validation-gate/SKILL.md`. That skill is the single source of truth for gate logic, state fields, and the unavailability policy.
 
 2. **Load Templates**: Read `.github/skills/specs-generation-spike/SKILL.md` to understand the Spike section structures — Objective & Background, Timebox & Experiment Plan, Backend Service Dependencies, Success/Failure Criteria, Minimal Repro Steps, and Recommended Follow-up Stories.
 
@@ -71,7 +71,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Follow-up stories reference which experiment result they depend on
 
 7. **REQUIRED: Create Spec Document**:
-   - **Tool**: MUST use `create_file` tool
+   - **Tool**: MUST use `edit/createFile` tool
    - **Filename**: `SPEC-{JIRA_KEY}-Spike.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md`
    - **Content**: Complete Spike Spec document from steps 1-6
