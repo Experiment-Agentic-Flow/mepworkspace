@@ -1,5 +1,4 @@
 <div class="detached-bom-container">
-  <!-- Header with title and actions -->
   <div class="detached-header">
     <div class="header-left">
       <h2 class="detached-title">{{ 'viewer3D.title' | transloco }}</h2>
@@ -17,45 +16,6 @@
       ></fabui-toolbar>
     </div>
   </div>
-
-  <!-- Loading indicator -->
-  @if (loading()) {
-    <!-- <div class="loading-container">
-      <modus-wc-progress indeterminate></modus-wc-progress>
-      <p class="loading-text">{{ 'viewer3D.loading' | transloco }}</p>
-    </div> -->
-  } @else if (error()) {
-    <!-- Error state -->
-    <!-- <div class="error-container">
-      <div class="error-content">
-        <i class="modus-icons error-icon">error</i>
-        <h3>{{ 'viewer3D.error.title' | transloco }}</h3>
-        <p>{{ error() }}</p>
-        <modus-wc-button variant="borderless" color="primary" size="md" (buttonClick)="refreshData()">
-          {{ 'viewer3D.retry' | transloco }}
-        </modus-wc-button>
-      </div>
-    </div> -->
-  } @else if (items().length === 0) {
-    <!-- Empty state -->
-    <!-- <div class="empty-container">
-      <div class="empty-content">
-        <i class="modus-icons empty-icon">inventory_2</i>
-        <h3>{{ 'viewer3D.empty.title' | transloco }}</h3>
-        <p>{{ 'viewer3D.empty.message' | transloco }}</p>
-      </div>
-    </div> -->
-  } @else {
-    <!-- Main grid content -->
-    <!-- <div class="grid-wrapper fabui-side-panel-resizable">
-      <fabui-bom-grid
-        gridContainerSelector=".grid-wrapper"
-        (gridOptionChanged)="onGridOptionChanged($event)"
-      ></fabui-bom-grid>
-    </div> -->
-  }
-
-  <!-- Main grid content. TODO: Drop old stuff above -->
   <div class="grid-wrapper fabui-side-panel-resizable">
     <fabui-bom-grid
       gridContainerSelector=".grid-wrapper"

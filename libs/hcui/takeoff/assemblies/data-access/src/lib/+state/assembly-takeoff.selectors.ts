@@ -62,9 +62,9 @@ export const getAssemblyLength = createSelector(
   (state: AssemblyTakeoffState) => state.assemblyLength
 );
 
-export const getAssemblyParallelRuns = createSelector(
+export const getAssemblyNumberOfRuns = createSelector(
   getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.assemblyParallelRuns
+  (state: AssemblyTakeoffState) => state.numberOfRuns
 );
 
 export const getIsAllAbsoluteAssembly = createSelector(

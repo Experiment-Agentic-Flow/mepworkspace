@@ -248,8 +248,6 @@ const getAllDrawingsTextSearchState = createSelector(
 );
 const getAllDrawingsTextSearchCountStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.countStatus);
 const getAllDrawingsTextSearchCounts = createSelector(getAllDrawingsTextSearchState, (s) => s.counts);
-const getAllDrawingsTextSearchStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.searchStatus);
-const getAllDrawingsTextSearchResults = createSelector(getAllDrawingsTextSearchState, (s) => s.results);
 
 export const drawingsQuery = {
   getError,
@@ -285,6 +283,4 @@ export const drawingsQuery = {
   getAllDrawingsTextSearchState,
   getAllDrawingsTextSearchCountStatus,
   getAllDrawingsTextSearchCounts,
-  getAllDrawingsTextSearchStatus,
-  getAllDrawingsTextSearchResults,
 };

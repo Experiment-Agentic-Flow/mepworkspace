@@ -123,12 +123,17 @@ describe('HomeComponent', () => {
 
   it('should navigate on onSearchClick', () => {
     component.onSearchClick();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'branch-search']); // AdminAssistPortalRoutes mocked
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'branch-search']);
   });
 
   it('should navigate on onViewIntegrationsClick', () => {
     component.onViewIntegrationsClick();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'integrated-distributors']); // AdminAssistPortalRoutes mocked
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'integrated-distributors']);
+  });
+
+  it('should navigate on onTrackIntegrationsClick', () => {
+    component.onTrackIntegrationsClick();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'distributor-integrations']);
   });
 
   it('should open sourcing url on onGoToSourcingClick', () => {
