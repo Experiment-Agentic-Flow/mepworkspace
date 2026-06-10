@@ -440,5 +440,29 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickDrawingCheckboxByindex(int index) => ActionsHelper.Click(_byDrawingCheckbox, index: index);
 
     public void WaitForDrawingSyncToasterText(string text) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byDrawingSyncToaster, text);
+
+    public void ScrollScaleFlyoutToItem(string scaleName)
+    {
+      var scrollContainer = WebDriver.FindElement(By.CssSelector(".dx-scrollable-container[tabindex='0']"));
+
+      var wait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(10));
+      wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+
+      wait.Until(driver =>
+      {
+        var match = driver.FindElements(_byScalesFlyout)
+            .FirstOrDefault(el => scaleName.Equals(el.Text));
+
+        if (match != null) return match;
+
+        ((IJavaScriptExecutor)driver).ExecuteScript(
+            "arguments[0].dispatchEvent(new WheelEvent('wheel', { deltaY: 500, bubbles: true }));", scrollContainer
+        );
+
+        return null;
+      });
+    }
+
+
   }
 }
