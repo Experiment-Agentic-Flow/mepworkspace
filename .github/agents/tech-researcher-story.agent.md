@@ -259,7 +259,7 @@ Map your "Proposed Changes" and "Impact Analysis" content into these headings. A
 - **Additional for Bug / Regression Bug**:
   - Root cause hypothesis
   - Affected file(s) with relevant code snippet showing the bug
-  - Proposed fix approach (before/after snippet)
+  - **Fix approach evaluation (REQUIRED)**: Execute `.github/skills/specs-fix-approach-evaluation/SKILL.md` — this skill searches for how the same concern is solved elsewhere in the codebase, detects duplication signals, and either emits a Fix Options table (blocking further progress until the developer selects an approach) or produces a normal before/after fix snippet. Do not skip.
 - **Additional for Regression Bug** (REQUIRED — cannot be omitted):
   ```markdown
   ## Regression Analysis
