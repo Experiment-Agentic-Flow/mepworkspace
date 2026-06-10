@@ -100,7 +100,6 @@
           [id]="'icon-target-' + column.key"
           class="helper-tooltip-trigger"
           [style.display]="hasHelperText(column.key) ? 'inline-flex' : 'none'"
-          data-test-button="helperTooltipTrigger"
         >
           <i class="ticons ticons-help_outline"></i>
         </span>
@@ -121,7 +120,7 @@
             hideEvent="dxhoverend"
             [hideOnOutsideClick]="false"
           >
-            <div *dxTemplate="let data of 'content'" data-test-text="helperTooltipText">
+            <div *dxTemplate="let data of 'content'">
               {{ t('columnsMappingHelper.' + column.key) }}
             </div>
           </dx-tooltip>
