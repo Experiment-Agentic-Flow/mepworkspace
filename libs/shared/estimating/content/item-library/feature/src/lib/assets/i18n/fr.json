@@ -38,6 +38,21 @@
       "priceCode": "Code de prix",
       "fieldRequired": "{{field}} est requis."
     },
+    "columnsMappingHelper": {
+      "topLevelFolder": "Chemin du dossier principal utilisé pour regrouper les articles importés.",
+      "secondLevelFolder": "Dossier secondaire facultatif sous le dossier de niveau supérieur.",
+      "thirdLevelFolder": "Troisième niveau de dossier facultatif pour organiser davantage.",
+      "price": "Prix unitaire de base avant l'application du facteur de réduction.",
+      "netPrice": "Prix calculé après l'application du facteur de réduction.",
+      "discountMultiplier": "Facteur utilisé pour calculer le prix net à partir du prix de base.",
+      "labor1": "Heures de travail principales requises pour l'article.",
+      "labor2": "Heures de travail secondaires facultatives selon les conditions.",
+      "labor3": "Heures de travail tertiaires facultatives pour des conditions avancées.",
+      "priceUnit": "Unité utilisée par la valeur de prix, par exemple EA ou FT.",
+      "laborUnit": "Unité utilisée par les valeurs de travail, par exemple HRS.",
+      "takeoffType": "Type de mesure de décollage, par exemple comptage ou longueur.",
+      "priceCode": "Code tarifaire facultatif utilisé pour le regroupement ou les rapports."
+    },
     "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
     "uploadAreaBrowseMessage": "parcourez-le",
     "uploadAreaUploadMessage": " pour le télécharger .",

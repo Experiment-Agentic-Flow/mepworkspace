@@ -80,6 +80,21 @@ export class ImportItemsComponent implements OnChanges {
 
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
   readonly regularColumns = this.mepColumns.filter((c) => !c.levelFolder);
+  private readonly columnsWithHelperText = new Set([
+    'topLevelFolder',
+    'secondLevelFolder',
+    'thirdLevelFolder',
+    'price',
+    'netPrice',
+    'discountMultiplier',
+    'labor1',
+    'labor2',
+    'labor3',
+    'priceUnit',
+    'laborUnit',
+    'takeoffType',
+    'priceCode',
+  ]);
 
   columnMappings: Record<string, string> = {};
 
@@ -218,6 +233,10 @@ export class ImportItemsComponent implements OnChanges {
     if (item.isDefault) return true;
     return item.label.toLowerCase().includes(term.toLowerCase());
   };
+
+  hasHelperText(columnKey: string) {
+    return this.columnsWithHelperText.has(columnKey);
+  }
 
   onCancelClicked() {
     this.invalidFileFormat = false;

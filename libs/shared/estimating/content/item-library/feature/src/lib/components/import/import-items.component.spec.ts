@@ -1086,6 +1086,16 @@ describe('ImportItemsComponent', () => {
       });
     });
 
+    describe('hasHelperText', () => {
+      it('should return true when column key supports helper text', () => {
+        expect(component.hasHelperText('topLevelFolder')).toBe(true);
+      });
+
+      it('should return false when column key does not support helper text', () => {
+        expect(component.hasHelperText('manufacturer')).toBe(false);
+      });
+    });
+
     describe('extractCsvFileHeaders', () => {
       afterAll(() => {
         jest.restoreAllMocks();
