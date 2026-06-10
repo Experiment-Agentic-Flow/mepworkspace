@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -61,7 +60,7 @@ export class OrchestrationEffects {
   apiError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(CloseoutActionTypes.ApiErrorCloseout, EstimateActions.apiErrorEstimates),
+        ofType(EstimateActions.apiErrorEstimates),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
         filter(([, authed]) => authed === true),
         tap(([errorString]: [any, boolean]) => {
