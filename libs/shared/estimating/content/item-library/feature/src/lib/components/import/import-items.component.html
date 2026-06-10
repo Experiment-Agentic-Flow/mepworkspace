@@ -84,11 +84,13 @@
     </div>
 
     <ng-template #mappingRow let-column>
+      @let columnHasHelperText = !!column.hasHelperText;
+
       <label
         [ngClass]="{
           'theme-input-label': column.levelFolder,
           'filled-label': !column.levelFolder,
-          'label-with-tooltip': hasHelperText(column.key),
+          'label-with-tooltip': columnHasHelperText,
         }"
       >
         {{ t('columnsMapping.' + column.key) }}
@@ -96,13 +98,15 @@
           <span class="theme-input-required-asterisk"></span>
         }
 
-        <span
-          [id]="'icon-target-' + column.key"
-          class="helper-tooltip-trigger"
-          [style.display]="hasHelperText(column.key) ? 'inline-flex' : 'none'"
-        >
-          <i class="ticons ticons-help_outline"></i>
-        </span>
+        @if (columnHasHelperText) {
+          <span
+            [id]="'icon-target-' + column.key"
+            class="helper-tooltip-trigger"
+            [attr.aria-label]="t('columnsMappingHelper.' + column.key)"
+          >
+            <i class="ticons ticons-help_outline"></i>
+          </span>
+        }
       </label>
 
       <div
@@ -111,7 +115,7 @@
           error: invalidMappingKeys.has(column.key),
         }"
       >
-        @if (hasHelperText(column.key)) {
+        @if (columnHasHelperText) {
           <dx-tooltip
             [target]="'#icon-target-' + column.key"
             position="top"
