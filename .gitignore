@@ -106,3 +106,7 @@ angular.json
 
 # MCP registry
 .mcp.json
+
+#claude
+.claude/settings.json
+.claude/settings.local.json
