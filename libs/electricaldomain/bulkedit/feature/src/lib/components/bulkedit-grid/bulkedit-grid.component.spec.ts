@@ -2,19 +2,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BulkEditGridComponent } from './bulkedit-grid.component';
 import { BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 
 describe('BulkEditGridComponent', () => {
   let component: BulkEditGridComponent;
   let fixture: ComponentFixture<BulkEditGridComponent>;
   let onGridEditorPreparing: jest.Mock;
+  let onGridCellPrepared: jest.Mock;
   let gridOptions: BulkEditGridOptions;
 
   beforeEach(async () => {
     onGridEditorPreparing = jest.fn();
+    onGridCellPrepared = jest.fn();
     gridOptions = {
       keyExpr: 'id',
       columns: [],
       onEditorPreparing: onGridEditorPreparing,
+      onCellPrepared: onGridCellPrepared,
     };
 
     await TestBed.configureTestingModule({
@@ -99,6 +103,19 @@ describe('BulkEditGridComponent', () => {
     expect(event.editorName).toBe('dxTextBox');
     expect(event.editorOptions.mode).toBeUndefined();
     expect(onGridEditorPreparing).toHaveBeenCalledWith(event);
+    expect(outputSpy).toHaveBeenCalledWith(event);
+  });
+
+  it('should emit cell prepared callbacks', () => {
+    const outputSpy = jest.spyOn(component.onCellPrepared, 'emit');
+    const event = {
+      rowType: 'data',
+      column: { dataField: 'ocpd' },
+    } as CellPreparedEvent;
+
+    component.handleCellPrepared(event);
+
+    expect(onGridCellPrepared).toHaveBeenCalledWith(event);
     expect(outputSpy).toHaveBeenCalledWith(event);
   });
 
