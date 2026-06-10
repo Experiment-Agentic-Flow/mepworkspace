@@ -134,6 +134,23 @@ export class BulkEditEffects {
     )
   );
 
+  // Sends the current state of the loads that were modified to the batch-apply endpoint.
+  batchApplyLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoads),
+      /**
+       * exhaustMap: Prevent double-click on the Apply button from sending
+       * duplicate requests. Ignore subsequent clicks until the first completes.
+       */
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyLoads(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyLoadsFailure({ error })))
+        )
+      )
+    )
+  );
+
   //#region Bulk protective devices effects
 
   getBulkProtectiveDevices$ = createEffect(() =>

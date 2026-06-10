@@ -1836,134 +1836,134 @@
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "3d model",
       "currentIcon": "3d_model",
       "selectedIcon": "cube",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Add",
       "currentIcon": "add",
       "selectedIcon": "plus",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Arrow back",
       "currentIcon": "arrow_back",
       "selectedIcon": "arrow-left",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Calendar",
       "currentIcon": "calendar",
       "selectedIcon": "calendar",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Close",
       "currentIcon": "close",
       "selectedIcon": "x",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Document",
       "currentIcon": "document",
       "selectedIcon": "file",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Info",
       "currentIcon": "info",
       "selectedIcon": "info",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Label",
       "currentIcon": "label",
       "selectedIcon": "tag",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Sync",
       "currentIcon": "sync",
       "selectedIcon": "arrows-clockwise",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Tag",
       "currentIcon": "tag",
       "selectedIcon": "tag",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },
     {
-      "section": "work-packages-create-dropdown",
+      "section": "work-packages-create-panel",
       "functionality": "Warning",
       "currentIcon": "warning",
       "selectedIcon": "warning",
       "selectedFrom": "recommended",
       "usage": "",
       "files": [
-        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-dropdown/work-package-create-dropdown.component.html"
+        "libs/fabui-design/work-packages/feature/src/lib/components/work-packages/create-panel/work-package-create-panel-content.component.html"
       ],
       "notes": ""
     },

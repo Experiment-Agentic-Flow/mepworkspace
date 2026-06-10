@@ -73,6 +73,9 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     // Refresh grid when assembly is replaced using signal effect
     effect(() => {
       if (this.estimateTakeoffApi.isAssemblyReplaced()) {
+        // Clear selection before refresh as the grid tries to restore selection by key which
+        // triggers a phantom fetch for the replaced item that no longer exists in the data source.
+        this.clearRowSelection();
         this.refreshGrid();
       }
     });

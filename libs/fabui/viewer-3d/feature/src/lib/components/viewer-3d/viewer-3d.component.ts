@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -35,6 +35,8 @@ const SIDE_PANEL_BOUNDS = {
   styleUrls: ['./viewer-3d.component.scss'],
 })
 export class Viewer3DComponent implements OnInit {
+  @ViewChild(SidePanelComponent, { static: false }) sidePanel?: SidePanelComponent;
+
   // Panel state
   readonly panelOpen = signal<boolean>(true);
   readonly panelSize = signal<number>(SIDE_PANEL_BOUNDS.defaultSize);
@@ -53,9 +55,7 @@ export class Viewer3DComponent implements OnInit {
       : `calc(100% - ${this.toolbarRailWidth}px)`;
   });
   readonly panelTools: readonly ToolbarToolId[] = ['bill-of-materials'];
-  readonly activeToolId = computed<ToolbarToolId | null>(() => {
-    return this.panelOpen() ? 'bill-of-materials' : null;
-  });
+  readonly activeTool = signal<ToolbarToolId | null>('bill-of-materials');
 
   ngOnInit(): void {
     this.panelOpen.set(this.getStorageValue(PANEL_STORAGE_KEYS.COLLAPSED) !== 'true');
@@ -63,7 +63,7 @@ export class Viewer3DComponent implements OnInit {
   }
 
   onRetryOrRefresh(): void {
-    // TODO: Refresh BOM grid component's DataSource
+    this.sidePanel?.bomGrid?.refreshData();
   }
 
   togglePanel(): void {
@@ -85,9 +85,17 @@ export class Viewer3DComponent implements OnInit {
     this.setStoredPanelSize(clampedSize);
   }
 
-  onToolbarToolSelected(event: { id: ToolbarToolId }): void {
-    if (event.id === 'bill-of-materials') {
-      this.togglePanel();
+  onToolbarToolSelected(tool: { id: ToolbarToolId } | null): void {
+    switch (tool?.id) {
+      case 'bill-of-materials':
+        this.activeTool.set('bill-of-materials');
+        this.panelOpen.set(true);
+        break;
+      //--- handle other tools as needed ---
+      //--- ...
+      default:
+        this.activeTool.set(null);
+        this.panelOpen.set(false);
     }
   }
 
