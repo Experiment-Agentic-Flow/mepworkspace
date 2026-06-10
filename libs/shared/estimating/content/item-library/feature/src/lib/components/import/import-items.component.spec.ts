@@ -15,6 +15,7 @@ import {
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ImportItemsComponent } from './import-items.component';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -52,6 +53,10 @@ describe('ImportItemsComponent', () => {
         {
           provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
           useValue: 'importItemsExportToolLink',
+        },
+        {
+          provide: ApplicationSettingsApi,
+          useValue: { region: signal('US') },
         },
         provideZoneChangeDetection(),
       ],
