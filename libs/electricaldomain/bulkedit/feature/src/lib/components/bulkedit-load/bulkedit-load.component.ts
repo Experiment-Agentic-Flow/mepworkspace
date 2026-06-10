@@ -138,7 +138,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           ? (displayable.earthFaultDisconnectionTimeDisplayName?.maxDisconnectionTimeModeDisplayName ?? '')
           : (displayable.earthFaultDisconnectionTimeDisplayName?.disconnectionTimeDisplayNameValue ?? ''),
 
-        diversityFactor: load.diversity?.diversityFactor ?? null,
+        diversityFactor: (load.diversity?.isDuty ?? false)
+        ? (load.diversity?.diversityFactor ?? null)
+        : (displayable.displayableDiversityFactor?.calculatedDiversityFactor ?? null),
+
         isDuty: load.diversity?.isDuty ?? null,
 
         maxCableSize: load.cableSizing?.maxCableSize ?? null,
@@ -477,6 +480,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.data?.id as string;
     if (!loadId) return;
 
+    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data?.isDuty !== true) {
+      event.cancel = true;
+      return;
+    }
+
     this.ensureRowOptionsLoaded(loadId, event.data);
   }
 
@@ -533,6 +541,12 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       this.loadRowOptions$,
       (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
     );
+
+    // Diversity Factor — prevent editing when isDuty is false (Standby mode)
+    // In Standby mode, the field is read-only and displays the calculated value from the backend
+    if (event.dataField === LOAD_COLUMNS.diversityFactor && event.row?.data?.isDuty !== true) {
+        event.cancel = true;
+    }
   }
 
   /**
@@ -604,9 +618,14 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     if ('connectionType' in newData) {
       patch.connectionType = newData.connectionType;
     }
-
+    // When the value changes, automatically set isDuty to true (Duty mode)
+    // to ensure the new diversity value is applied (not overridden by calculated standby value)
     if (LOAD_COLUMNS.diversityFactor in newData) {
-      patch.diversity = { ...patch.diversity, diversityFactor: newData.diversityFactor };
+      patch.diversity = {
+        ...patch.diversity,
+        isDuty: true,  // Auto-set to Duty when changing diversity factor
+        diversityFactor: newData.diversityFactor,
+      };
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -764,6 +783,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       connectionTypeDisplayName,
       earthFaultDisconnectionTimeDisplayName,
       displayableLoadType,
+      displayableDiversityFactor,
       ...viewLoad
     } = load;
 

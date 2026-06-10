@@ -536,6 +536,11 @@ export interface DisplayableViewLoad extends ViewLoad {
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
+  displayableDiversityFactor?: DisplayableDiversityFactor | null;
+}
+
+export interface DisplayableDiversityFactor {
+  calculatedDiversityFactor?: number | null;
 }
 
 export interface DisplayableLoadType {
