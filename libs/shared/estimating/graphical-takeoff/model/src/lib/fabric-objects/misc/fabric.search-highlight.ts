@@ -1,9 +1,8 @@
 import { MiscFabricGroupType } from '../fabric.group-type';
-import { MiscFabricType } from '../fabric.type';
 
 export type FabricSearchHighlight = fabric.Polygon & {
-  // Uses a dedicated MiscFabricType so this type does not collide with AnnotationType.polygon
-  // when TypeScript narrows unions by the 'type' discriminant.
-  type: MiscFabricType.ocrSearchHighlight;
+  // groupType is the sole runtime discriminant for this type.
+  // fabric.Polygon always sets its own .type to 'polygon' at runtime — do not override
+  // it with a TypeScript-only lie that would make type-guard checks silently fail.
   groupType: MiscFabricGroupType.ocrSearchHighlight;
 };

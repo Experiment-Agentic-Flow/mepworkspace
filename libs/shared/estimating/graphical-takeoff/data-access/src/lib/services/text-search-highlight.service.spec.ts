@@ -182,6 +182,17 @@ describe('TextSearchHighlightService', () => {
       expect(obj).toBeInstanceOf(fabric.Polygon);
     });
 
+    it('should have runtime .type of "polygon" (Fabric.js own value) — not a TypeScript-only override', () => {
+      // fabric.Polygon sets its .type to 'polygon' at runtime; the type discriminant
+      // used for filtering is groupType, not type.
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      const obj = ActiveCanvas.backgroundCanvas.getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+      expect(obj.type).toBe('polygon');
+    });
+
     it('should not set angle on the polygon — rotation is already baked into converted canvas coords', () => {
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
       TestBed.flushEffects();
@@ -287,6 +298,30 @@ describe('TextSearchHighlightService', () => {
       expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
 
+    it('should skip pan when highlights are far apart horizontally but close vertically (threshold is Y-only)', () => {
+      // Verifies (and documents) that the proximity threshold only compares vertical distance.
+      // Two highlights with the same Y range but X centers 2000px apart.
+      // screenDist = |210 - 210| * 1 = 0 < threshold(60) → skip, regardless of X delta.
+      const makeHighlights = () => [
+        { boundingBox: [0, 200, 60, 200, 60, 220, 0, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+        { boundingBox: [2000, 200, 2060, 200, 2060, 220, 2000, 220] as [number,number,number,number,number,number,number,number], pageNumber: 1 },
+      ];
+
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+      (ActiveCanvas.absolutePan as jest.Mock).mockClear();
+
+      textSearchHighlightsSignal.set(makeHighlights());
+      activeTextHighlightIndexSignal.set(1);
+      TestBed.flushEffects();
+
+      // Y distance is 0 → pan is suppressed even though X distance is large.
+      // NOTE: if horizontal proximity should also trigger panning, this test
+      // would need to change and the threshold logic in panToHighlight updated.
+      expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
+    });
+
     it('should pan when navigating to a distant result beyond 10% of canvas height', () => {
       // FAR_HIGHLIGHT center Y = (900+920)/2 = 910
       // MOCK_HIGHLIGHT center Y = 210
@@ -369,9 +404,12 @@ describe('TextSearchHighlightService', () => {
 });
 
 describe('MiscFabricType', () => {
-  it('should have an ocrSearchHighlight entry with value "ocrSearchHighlight"', () => {
-    // Verifies the enum value does not collide with AnnotationType.polygon ('polygon')
-    // and matches the string used for runtime type discrimination.
+  it('should have an ocrSearchHighlight entry with value "ocrSearchHighlight" — distinct from AnnotationType.polygon', () => {
+    // ocrSearchHighlight ('ocrSearchHighlight') must differ from AnnotationType.polygon ('polygon')
+    // so TypeScript union narrowing on .type does not include FabricSearchHighlight in polygon branches.
+    // Note: FabricSearchHighlight no longer overrides .type with this value; groupType is the
+    // sole runtime discriminant. The enum value is kept for documentation and potential type guards.
     expect(MiscFabricType.ocrSearchHighlight).toBe('ocrSearchHighlight');
+    expect(MiscFabricType.ocrSearchHighlight).not.toBe('polygon');
   });
 });
