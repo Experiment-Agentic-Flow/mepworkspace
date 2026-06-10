@@ -75,7 +75,6 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'NECA 2', required: false },
     { key: 'NECA 3', required: false },
     { key: 'laborUnit', required: false, hasHelperText: true },
-    // NECA columns are intentionally excluded until product copy and translations are provided.
     { key: 'priceCode', required: false, hasHelperText: true },
   ];
 
