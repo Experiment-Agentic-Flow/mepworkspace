@@ -165,46 +165,6 @@ export class BulkEditGridComponent implements OnDestroy {
     return typeof column.calculateDisplayValue === 'function' && !column.headerFilter?.dataSource;
   }
 
-/*
-  private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
-    const seen = new Set<string>();
-    let hasBlank = false;
-    const valueField = column.lookup?.valueExpr || 'value';
-    const displayField = typeof column.lookup?.displayExpr === 'string'
-      ? column.lookup.displayExpr
-      : 'text';
-
-    for (const row of this.dataSource() ?? []) {
-      const displayValue = this.resolveColumnDisplayValue(row, column);
-
-      if (this.isBlankValue(displayValue)) {
-        hasBlank = true;
-        continue;
-      }
-
-      seen.add(String(displayValue));
-    }
-
-    const items = Array.from(seen)
-      .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
-      .map((value) => ({
-        text: value,
-        [valueField]: value,
-        [displayField]: value,
-      }));
-
-    if (hasBlank) {
-      items.push({
-        text: '(Blanks)',
-        [valueField]: null,
-        [displayField]: '(Blanks)',
-      });
-    }
-
-    return items;
-  }
-*/
-
 private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
   const seen = new Set<string>();
   let hasBlank = false;
