@@ -3656,16 +3656,38 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      let assemblyProperties = { itemFrequency: 0 };
       assemblyTakeoffFacade.assemblySelectedForEdit = jest.fn();
-      assemblyTakeoffService.getAssemblyContents = () =>
-        of([{ assemblyProperties: assemblyProperties } as EstimateLineItem]);
+      assemblyTakeoffService.getAssembly = () =>
+        of({
+          header: {
+            id: '1',
+            estimateId: 'estimate-id',
+            itemId: 'assembly-id',
+            catalog: 'catalog',
+            description: 'description',
+            assemblyType: undefined,
+            measureType: ItemMeasureType.Count,
+          },
+          components: [],
+        } as any);
 
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
       expect(selectedItemsSignalService.setSelectedItems).not.toHaveBeenCalled();
 
-      assemblyProperties.itemFrequency = 1;
+      assemblyTakeoffService.getAssembly = () =>
+        of({
+          header: {
+            id: '1',
+            estimateId: 'estimate-id',
+            itemId: 'assembly-id',
+            catalog: 'catalog',
+            description: 'description',
+            assemblyType: AssemblyType.Count,
+            measureType: ItemMeasureType.Count,
+          },
+          components: [],
+        } as any);
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
@@ -3695,8 +3717,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       let assemblyProperties = { itemFrequency: 0 };
       assemblyTakeoffFacade.assemblySelectedForEdit = jest.fn();
-      assemblyTakeoffService.getAssemblyContents = () =>
-        of([{ assemblyProperties: assemblyProperties } as EstimateLineItem]);
+      assemblyTakeoffService.getAssembly = () =>
+        of({
+          header: {
+            id: '1',
+            estimateId: 'estimate-id',
+            itemId: 'assembly-id',
+            catalog: 'catalog',
+            description: 'description',
+            assemblyType: AssemblyType.Count,
+            measureType: ItemMeasureType.Count,
+          },
+          components: [{ assemblyProperties }],
+        } as any);
 
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();

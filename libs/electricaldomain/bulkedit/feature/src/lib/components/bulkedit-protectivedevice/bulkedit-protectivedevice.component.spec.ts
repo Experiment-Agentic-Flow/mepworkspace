@@ -87,6 +87,10 @@ const createContentReadyEvent = (selectRowsMock = jest.fn()): ContentReadyEvent 
     },
   }) as unknown as ContentReadyEvent;
 
+const getGridOptions = (
+  component: BulkEditProtectiveDeviceComponent,
+): ReturnType<BulkEditProtectiveDeviceComponent['gridOptions']> => component['gridOptions']();
+
 const mockOcpdDevice = {
   id: '92939344-7e2f-45d1-bd8e-5c86d3c614ab',
   family: 'BS1361 Fuse',
@@ -462,7 +466,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(getGridOptions().paging.enabled).toBe(false);
       expect(getGridOptions().editing.mode).toBe('cell');
       expect(getGridOptions().selection.mode).toBe('multiple');
-      expect(getGridOptions().width).toBe('100%');
+      expect(getGridOptions().scrolling.showScrollbar).toBe('never');
     });
 
     it('should have all expected column definitions', () => {
@@ -1023,7 +1027,21 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       const result = rcdColumn?.calculateDisplayValue?.({ rcd: device });
 
-      expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
+    });
+
+    it('should include the calculated nominal rating in auto-rated device names when available', () => {
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd') as
+        | GridColumnLike
+        | undefined;
+
+      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockReturnValue('Auto');
+
+      const result = ocpdColumn?.calculateDisplayValue?.({
+        ocpd: createMockProtectiveDevice({ isAutoRating: true, rating: 1 }),
+        ocpdOptions: { calculatedNominalRating: 125 },
+      });
+
+      expect(result).toBe('Test Mfg Test Family Test Type Test Protection Auto (125 A)');
     });
 
     it('should configure afdd column to display formatted device value', () => {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -10,7 +10,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { filter, map, pairwise, skipWhile, take, timeout } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
@@ -40,6 +40,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
+  bulkEditGrid = viewChild(BulkEditGridComponent);
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
 
@@ -73,6 +74,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Signals can't be awaited, so we convert once here.
    */
   private rowOptions$ = toObservable(this.bulkEditFacade.rowOptionsSignal);
+  private readonly batchUpdating$ = toObservable(this.bulkEditFacade.batchUpdatingSignal);
+  private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingSignal);
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -92,6 +95,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
+     /* 
+        Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+        and repaint the grid to reflect any changes from the batch apply.
+      */this.batchApplying$.pipe(pairwise(), filter(([prev, curr]) => prev === true && curr === false), takeUntilDestroyed()).subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   /**
@@ -2000,13 +2007,45 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Collects all current states of the cables that were modified (as ViewCable[])
    * and dispatches the batch-apply action to persist changes to the backend.
    */
-  private applyCableChanges(): void {
+  private async applyCableChanges(): Promise<void> {
     const projectId = this.projectId;
     if (!projectId) return;
 
+    const grid = this.bulkEditGrid()?.gridInstance;
+    if (grid?.hasEditData()) {
+      try {
+        await grid.saveEditData();
+        if (this.bulkEditFacade.batchUpdatingSignal()) {
+          await firstValueFrom(
+            this.batchUpdating$.pipe(
+              /* 
+                The guard makes skipWhile redundant in the normal flow( happy path: batchUpdating goes true → API call → batchUpdating goes false), 
+                but it's a useful safeguard in case of unexpected state changes(
+                e.g: the signal somehow emits false before true - a stale emission from toObservable's internal effect scheduler)
+               */
+              skipWhile((batchUpdateState) => !batchUpdateState),
+              filter((batchUpdateState) => !batchUpdateState), // pass only the emission when batchUpdating goes back to false, indicating the batch update has completed
+              take(1)
+            )
+          );
+        }
+      } catch (err) {
+        throw err;
+      }
+      /* 
+        Both batchUpdateCablesFailure and batchUpdateCablesSuccess set batchUpdating to false, so the error signal is checked 
+        to determine if the batch update failed. Differentiate success vs failure cases after the batch update completes.
+        Guard: if the batch update failed (batchUpdateCablesFailure set batchUpdating: false but also sets an error state),
+        don't proceed with apply.
+      */
+      if (this.bulkEditFacade.batchUpdateErrorSignal()) {
+        console.error('Apply cable changes: batch update error', this.bulkEditFacade.batchUpdateErrorSignal());
+        return;
+      }
+    }
+
     const modifiedIds = this.bulkEditFacade.modifiedCableIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
-
     const cables = this.bulkCablesSignal();
 
     // Strip display-only properties to get plain ViewCable[] for the API
@@ -2018,7 +2057,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       .filter((vc): vc is ViewCable => vc !== null);
 
     if (proposedStates.length === 0) return;
-
     this.bulkEditFacade.batchApplyCables(projectId, proposedStates);
   }
 
