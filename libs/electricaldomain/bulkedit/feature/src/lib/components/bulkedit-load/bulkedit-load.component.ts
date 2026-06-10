@@ -1,17 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { firstValueFrom } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
+import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
+import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
+import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../common/helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -19,11 +20,12 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
   templateUrl: './bulkedit-load.component.html',
   styleUrls: ['./bulkedit-load.component.scss'],
 })
-export class BulkEditLoadComponent implements OnInit {
+export class BulkEditLoadComponent implements OnInit, OnDestroy {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
+  private readonly applyService = inject(BulkEditApplyService);
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
@@ -55,7 +57,7 @@ export class BulkEditLoadComponent implements OnInit {
   });
 
   //Columns that support multi-edit propagation to other selected rows.
-  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue'] as const;
+  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'connectionType'] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -128,7 +130,7 @@ export class BulkEditLoadComponent implements OnInit {
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,
-        earthFaultValue: this.encodeEarthFaultValue(load),
+        earthFaultValue: encodeEarthFaultValue(load.disconnection),
         earthFaultDisplay: load.disconnection?.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto
           ? (displayable.earthFaultDisconnectionTimeDisplayName?.maxDisconnectionTimeModeDisplayName ?? '')
           : (displayable.earthFaultDisconnectionTimeDisplayName?.disconnectionTimeDisplayNameValue ?? ''),
@@ -157,6 +159,9 @@ export class BulkEditLoadComponent implements OnInit {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
+    columnFixing: {
+      enabled: true,
+    },
     paging: {
       enabled: true,
     },
@@ -168,7 +173,7 @@ export class BulkEditLoadComponent implements OnInit {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never',
     },
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
     onRowClick: (event: any) => this.onRowClick(event),
@@ -179,20 +184,26 @@ export class BulkEditLoadComponent implements OnInit {
       {
         dataField: 'name',
         caption: this.columnStrings.name,
+        cssClass: 'column-header',
         dataType: 'string',
         allowEditing: true,
         width: 120,
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'description',
         caption: this.columnStrings.description,
+        cssClass: 'column-header',
         dataType: 'string',
         allowEditing: true,
         width: 130,
         minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left',
       },
       // ── Load Type
       {
@@ -208,7 +219,7 @@ export class BulkEditLoadComponent implements OnInit {
           valueExpr: 'value',
           displayExpr: 'description',
         },
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveLoadTypeDisplayText(rowData)),
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveLoadTypeDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveLoadTypeDisplayText(rowData),
       },
       {
@@ -320,25 +331,8 @@ export class BulkEditLoadComponent implements OnInit {
       { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
       { dataField: 'powerFactor',   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
       { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
-
       // ── Earth Fault Disconnection
-      {
-        dataField: 'earthFaultValue',
-        caption: this.columnStrings.earthFaultValue,
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        width: 180,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveEarthFaultDisplayText(rowData)),
-        calculateDisplayValue: (rowData: any) => this.resolveEarthFaultDisplayText(rowData),
-      },
-
+      getEarthFaultColumn(this.columnStrings.earthFaultValue),
       {
         dataField: 'isDuty',
         caption: this.columnStrings.isDuty,
@@ -357,19 +351,7 @@ export class BulkEditLoadComponent implements OnInit {
       },
       { dataField: 'diversityFactor', caption: this.columnStrings.diversityFactor, dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
       // ── Connection type
-      {
-        dataField: 'connectionType',
-        caption: this.columnStrings.connectionType,
-        allowEditing: false,
-        width: 200,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => rowData.connectionTypeDisplay || '',
-      },
+      getConnectionTypeColumn(this.columnStrings.connectionType),
       // ── Voltage Drop
       { dataField: 'maxCableSize', caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       {
@@ -419,11 +401,17 @@ export class BulkEditLoadComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    
     const projectId = this.projectId;
     if (projectId && !this.filterProvider.shouldWaitForFilter) {
       this.loadBulkLoads();
     }
+
+    // Register load-specific apply handler
+    this.applyService.register(() => this.applyLoadChanges());
+  }
+
+  ngOnDestroy(): void {
+    this.applyService.unregister();
   }
 
   private loadBulkLoads(): void {
@@ -541,16 +529,21 @@ export class BulkEditLoadComponent implements OnInit {
       };
     }
 
-    if (event.dataField === 'earthFaultValue') {
-      const currentCompositeValue = event.row?.data?.earthFaultValue as string | null;
-      const currentDisplayText = this.resolveEarthFaultDisplayText(event.row?.data);
+    setupEarthFaultEditorOptions(
+      event, loadId,
+      this.columnStrings.auto,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.disconnection,
+      false
+    );
 
-      event.editorOptions = {
-        ...event.editorOptions,
-        dataSource: this.createEarthFaultCustomStore(loadId, currentCompositeValue, currentDisplayText),
-        searchEnabled: false,
-      };
-    }
+    setupConnectionTypeEditorOptions(
+      event, loadId,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
+    );
   }
 
   /**
@@ -605,12 +598,17 @@ export class BulkEditLoadComponent implements OnInit {
     // Earth Fault Disconnection Time
     if ('earthFaultValue' in newData) {
       const compositeValue = newData.earthFaultValue as string;
-      const decoded = this.decodeEarthFaultValue(compositeValue);
+      const decoded = decodeEarthFaultValue(compositeValue);
 
       patch.disconnection = {
         maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
         disconnectionTime: decoded.disconnectionTime,
       };
+    }
+
+    // Connection Type
+    if ('connectionType' in newData) {
+      patch.connectionType = newData.connectionType;
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -724,7 +722,7 @@ export class BulkEditLoadComponent implements OnInit {
         : originalLoad?.loading,
       disconnection: rowData['earthFaultValue'] != null
         ? (() => {
-          const decoded = this.decodeEarthFaultValue(rowData['earthFaultValue']);
+          const decoded = decodeEarthFaultValue(rowData['earthFaultValue']);
           return {
             maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
             disconnectionTime: decoded.disconnectionTime
@@ -785,39 +783,9 @@ export class BulkEditLoadComponent implements OnInit {
     // TODO
     const relevantFields = {
       loadTypeId: rowData['loadTypeId'] ?? null,
+      connectionType: rowData['connectionType'] ?? null,
     };
     return JSON.stringify(relevantFields);
-  }
-
-  /**
-   * Wrap DevExtreme's filter hook so non-filterRow targets keep default behavior
-   * while filter-row performs text search against the resolved display value.
-   */
-  private createLookupFilterExpression(displayResolver: (rowData: any) => string | null | undefined) {
-    const component = this;
-    return function (this: any, filterValue: unknown, selectedFilterOperation: string | null, target: string) {
-      if (target !== 'filterRow') {
-        return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
-      }
-      return component.calculateLookupTextFilterExpression(filterValue, target, displayResolver);
-    };
-  }
-
-  /**
-   * Builds a case-insensitive text filter function for lookup-like columns.
-   * This keeps filter-row search working on display text instead of raw IDs/composite keys.
-   */
-  private calculateLookupTextFilterExpression(
-    filterValue: unknown,
-    _target: string,
-    displayResolver: (rowData: any) => string | null | undefined
-  ): any {
-    if (filterValue == null || filterValue === '') return undefined;
-    const searchText = String(filterValue).toLowerCase();
-    return (rowData: any) => {
-      const displayText = displayResolver(rowData) ?? '';
-      return displayText.toLowerCase().includes(searchText);
-    };
   }
 
   //
@@ -833,154 +801,51 @@ export class BulkEditLoadComponent implements OnInit {
   }
 
   //
-  // Earth Fault Disconnection Time helper
-  //
-
-  /**
-   * Encodes the load's earth fault setting as a composite string:
-   * 'auto' or 'fixed:0.4'
-   */
-  private encodeEarthFaultValue(load: any): string | null {
-    const setting = load.disconnection;
-    if (!setting) return null;
-    if (setting.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto) return 'auto';
-    return `fixed:${setting.disconnectionTime}`;
-  }
-
-  /**
-   * Resolves the display text for the earth fault column.
-   */
-  private resolveEarthFaultDisplayText(rowData: any): string {
-    return rowData.earthFaultDisplay ?? '';
-  }
-
-  /**
-   * Decodes a composite earth fault dropdown value back into EarthFaultDisconnectionTime fields.
-   * "auto"      → { maxDisconnectionTimeMode: Auto, disconnectionTime: null }
-   * "fixed:0.4" → { maxDisconnectionTimeMode: Fixed, disconnectionTime: 0.4 } (e.g.)
-   */
-  private decodeEarthFaultValue(compositeValue: string): {
-    maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
-    disconnectionTime: number | null;
-  } {
-    if (compositeValue === 'auto') {
-      return { maxDisconnectionTimeMode: MaxDisconnectionTimeMode.Auto, disconnectionTime: null };
-    }
-    // e.g. "fixed:0.4"
-    const time = parseFloat(compositeValue.split(':')[1]);
-    return { maxDisconnectionTimeMode: MaxDisconnectionTimeMode.Fixed, disconnectionTime: time };
-  }
-
-  //
-  // Load Type CustomStore
+  // CustomStores
   //
 
   private createLoadTypeCustomStore(
-    loadId: string,
-    currentValue: number | null,
-    currentDisplayText: string
+    loadId: string, currentValue: number | null, currentDisplayText: string
   ): CustomStore {
-    return new CustomStore({
-      key: 'value',
-      loadMode: 'raw',
-      load: () => {
-        const cached = this.bulkEditFacade.loadRowOptionsSignal()[loadId];
-        if (cached?.options?.loadType?.id?.availableOptions) {
-          return Promise.resolve(this.mapOptions(cached.options.loadType.id.availableOptions));
-        }
-
-        const stubItem = currentValue != null && currentDisplayText
-          ? [{ value: currentValue, description: currentDisplayText, disabled: false }]
-          : [];
-
-        return firstValueFrom(
-          this.loadRowOptions$.pipe(
-            map((opts) => opts[loadId]),
-            filter((rowOpt) => !!rowOpt?.options?.loadType?.id?.availableOptions && !rowOpt.loading),
-            map((rowOpt) => this.mapOptions(rowOpt!.options!.loadType!.id.availableOptions))
-          )
-        ).catch(() => stubItem);
-      },
-      byKey: (key: number) => {
-        if (key === currentValue && currentDisplayText) {
-          return Promise.resolve({ value: currentValue, description: currentDisplayText, disabled: false });
-        }
-        return Promise.resolve(null);
-      },
-    });
-  }
-
-  private mapOptions(availableOptions: Array<{ value: number; description: string; available: boolean }>): { value: number; description: string; disabled: boolean }[] {
-    return availableOptions.map((opt) => ({
-      value: opt.value,
-      description: opt.description,
-      disabled: !opt.available,
-    }));
-  }
-
-  //
-  // Earth Fault Disconnection Time CustomStore
-  //
-
-  /**
-   * Creates a DevExtreme CustomStore for the earth fault dropdown.
-   * Falls back to a stub item while the API call is in-flight.
-   */
-  private createEarthFaultCustomStore(
-    loadId: string,
-    currentValue: string | null,
-    currentDisplayText: string
-  ): CustomStore {
-    return new CustomStore({
-      key: 'value',
-      loadMode: 'raw',
-      load: () => {
-        const cached = this.bulkEditFacade.loadRowOptionsSignal()[loadId];
-        if (cached?.options?.disconnection) {
-          return Promise.resolve(this.mapEarthFaultOptions(cached.options.disconnection));
-        }
-
-        const stubItem = currentValue != null && currentDisplayText
-          ? [{ value: currentValue, description: currentDisplayText }]
-          : [];
-
-        return firstValueFrom(
-          this.loadRowOptions$.pipe(
-            map((opts) => opts[loadId]),
-            filter((rowOpt) => !!rowOpt?.options?.disconnection && !rowOpt.loading),
-            map((rowOpt) => this.mapEarthFaultOptions(rowOpt!.options!.disconnection!))
-          )
-        ).catch(() => stubItem);
-      },
-      byKey: (key: string) => {
-        if (key === currentValue && currentDisplayText) {
-          return Promise.resolve({ value: currentValue, description: currentDisplayText });
-        }
-        return Promise.resolve(null);
-      },
-    });
+    return createLookupCustomStore<number>(
+      loadId, currentValue, currentDisplayText,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.loadType?.id?.availableOptions,
+      (opts) => mapSelectionOptions(opts, 'description')
+    );
   }
 
   /**
-   * Maps EarthFaultDisconnectionTimeOptions into a flat dropdown list:
-   * [Auto, ...fixedTimeOptions]
+   * Collects all current states of the loads that were modified (as ViewLoad[])
+   * and dispatches the batch-apply action to persist changes to the backend.
    */
-  private mapEarthFaultOptions(opts: any): { value: string; description: string; disabled: boolean }[] {
-    const items: { value: string; description: string; disabled: boolean }[] = [];
+  private applyLoadChanges(): void {
+    const projectId = this.projectId;
+    if (!projectId) return;
 
-    items.push({ value: 'auto', description: this.columnStrings.auto, disabled: false });
+    const modifiedIds = this.bulkEditFacade.modifiedLoadIdsSignal();
+    if (modifiedIds.length === 0) return; // nothing to apply
 
-    const availableOptions = opts.disconnectionTime?.availableOptions ?? [];
-    for (const opt of availableOptions) {
-      if (opt.value != null) {
-        items.push({
-          value: `fixed:${opt.value}`,
-          description: opt.displayValue ?? `${opt.value}`,
-          disabled: !opt.available,
-        });
-      }
-    }
+    const loads = this.bulkLoadsSignal();
 
-    return items;
+    // Strip display-only properties to get plain ViewLoad[] for the API.
+    // Only send loads that were actually modified since the last apply.
+    const modifiedIdSet = new Set(modifiedIds);
+    const proposedStates = loads
+      .filter((load) => load.id != null && modifiedIdSet.has(String(load.id)))
+      .map((load) => this.stripDisplayProperties(load))
+      .filter((vl): vl is ViewLoad => vl !== null);
+
+    if (proposedStates.length === 0) return;
+
+    this.bulkEditFacade.batchApplyLoads(projectId, proposedStates);
+  }
+
+  /**
+   * Callback function that is called whenever validation errors change in the grid.
+   */
+  onValidationErrorsChanged(hasErrors: boolean): void {
+    this.bulkEditFacade.setValidationErrors(hasErrors);
   }
 }

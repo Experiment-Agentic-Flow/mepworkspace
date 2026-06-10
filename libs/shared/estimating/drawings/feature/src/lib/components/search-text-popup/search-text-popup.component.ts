@@ -176,11 +176,11 @@ export class SearchTextPopupComponent {
           this.isSearchingAllDrawings.set(false);
           return;
         }
-        const countsMap = new Map(counts.map((c) => [c.drawingId, c.count]));
+        const countsMap = new Map(counts.map((c) => [c.fileKey, c.count]));
         const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing);
         const drawingResults: DrawingSearchResult[] = realDrawings
-          .filter((d) => (countsMap.get(d.id) ?? 0) > 0)
-          .map((d) => ({ drawing: d, count: countsMap.get(d.id)! }));
+          .filter((d) => (countsMap.get(d.pngPath) ?? 0) > 0)
+          .map((d) => ({ drawing: d, count: countsMap.get(d.pngPath)! }));
         const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
         this.allDrawingsResults.set(drawingResults);
         this.allDrawingsTotalCount.set(total);

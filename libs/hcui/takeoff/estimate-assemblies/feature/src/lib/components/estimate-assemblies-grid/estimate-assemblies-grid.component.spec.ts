@@ -766,7 +766,7 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -781,12 +781,25 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should clear the selected assembly when isAssemblyReplaced signal becomes true', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {}, deselectAll() {} } } };
+      const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+
+      // Clear selection called to clear the previously selected assembly which may not even exist in the new refreshed data
+      isAssemblyReplacedSignal.set(true);
+      fixture.detectChanges();
+
+      expect(deselectSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should not refresh grid when isAssemblyReplaced signal is false', () => {
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -803,7 +816,7 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, deselectAll() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
