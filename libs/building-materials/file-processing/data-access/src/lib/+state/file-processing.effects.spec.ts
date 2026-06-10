@@ -47,6 +47,7 @@ describe('FileProcessingEffects', () => {
       saveFileMetadata: jest.fn(),
       getFiles: jest.fn(),
       getFile: jest.fn(),
+      downloadRawFile: jest.fn(),
     };
 
     const mapingsServiceStub = {
@@ -1065,6 +1066,117 @@ describe('FileProcessingEffects', () => {
       expect(createObjectURLSpy).not.toHaveBeenCalled();
       expect(mockLink.click).not.toHaveBeenCalled();
       expect(result).toEqual(FileProcessingActions.downloadTransformationErrorReportSuccess());
+    });
+  });
+
+  describe('downloadRawFile$', () => {
+    let createElementSpy: jest.SpyInstance;
+    let createObjectURLSpy: jest.SpyInstance;
+    let revokeObjectURLSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      createElementSpy = jest.spyOn(document, 'createElement');
+
+      if (!window.URL.createObjectURL) {
+        window.URL.createObjectURL = jest.fn();
+      }
+      if (!window.URL.revokeObjectURL) {
+        window.URL.revokeObjectURL = jest.fn();
+      }
+
+      createObjectURLSpy = jest.spyOn(window.URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+      revokeObjectURLSpy = jest.spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      createElementSpy.mockRestore();
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+    });
+
+    it('should download the file and dispatch downloadRawFileSuccess when blob is present', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockBlob = new Blob(['raw content'], { type: 'application/octet-stream' });
+      const mockResponse = {
+        body: mockBlob,
+        headers: { get: jest.fn().mockReturnValue("filename*=UTF-8''source.xlsx") },
+      };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(filesService.downloadRawFile).toHaveBeenCalledWith(fileId);
+      expect(createObjectURLSpy).toHaveBeenCalledWith(mockBlob);
+      expect(mockLink.download).toBe('source.xlsx');
+      expect(mockLink.click).toHaveBeenCalled();
+      expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
+      expect(result).toEqual(FileProcessingActions.downloadRawFileSuccess());
+    });
+
+    it('should use fallback filename when content-disposition header is absent', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockBlob = new Blob(['raw content']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: { get: jest.fn().mockReturnValue(null) },
+      };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      await resultPromise;
+      expect(mockLink.download).toBe(`raw-file-${fileId}`);
+    });
+
+    it('should not download when response body is null and still dispatch downloadRawFileSuccess', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockResponse = { body: null, headers: { get: jest.fn() } };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(createObjectURLSpy).not.toHaveBeenCalled();
+      expect(mockLink.click).not.toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.downloadRawFileSuccess());
+    });
+
+    it('should dispatch downloadRawFileFailure when service throws', async () => {
+      const fileId = 'raw-file-uuid';
+      filesService.downloadRawFile.mockReturnValue(throwError(() => new Error('Network error')));
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(result).toEqual(FileProcessingActions.downloadRawFileFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch downloadRawFileFailure with fallback message when error has no message', async () => {
+      const fileId = 'raw-file-uuid';
+      filesService.downloadRawFile.mockReturnValue(throwError(() => ({ code: 500 })));
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(result).toEqual(FileProcessingActions.downloadRawFileFailure({ error: 'Failed to download raw file' }));
+    });
+
+    it('should use fallback filename when content-disposition has malformed percent-encoding', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockBlob = new Blob(['raw content']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: { get: jest.fn().mockReturnValue("filename*=UTF-8''bad%GGname.xlsx") },
+      };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      await resultPromise;
+      expect(mockLink.download).toBe(`raw-file-${fileId}`);
     });
   });
 });
