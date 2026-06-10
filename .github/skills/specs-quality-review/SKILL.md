@@ -34,7 +34,7 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 - [ ] Implementation Plan phases contain anchor links into `CONTEXT-{JIRA_KEY}.md` (e.g., `[see details](CONTEXT-{KEY}.md#data-layer-changes)`)
 - [ ] If backend services required: Implementation Plan references `CONTEXT-{JIRA_KEY}.md#api-contracts` or `#backend-service-dependencies`
 - [ ] Component/service names are concrete (not generic placeholders like `MyComponent` or `MyService`)
-- [ ] Non-functional requirements (performance, accessibility) are present in Section 2
+- [ ] Non-functional requirements (performance, accessibility) are documented in `BRIEF-{JIRA_KEY}.md`
 - [ ] Implementation Plan is traceable to requirements: for Bug/Regression Bug the fix phase references root cause; for all types at least one phase maps to each FR in the BRIEF
 - [ ] Each FR in the BRIEF has at least one corresponding acceptance criterion in the Acceptance Criteria section
 
