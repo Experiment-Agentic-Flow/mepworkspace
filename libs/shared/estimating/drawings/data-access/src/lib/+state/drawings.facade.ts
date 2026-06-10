@@ -11,7 +11,6 @@ import {
   DrawingsSelectionOptions,
   Legend,
   FileCountResult,
-  FileBoundingBoxResult,
   FileSearchMatch,
   RenameDrawingContext,
   RunScaleDetectionOption,
@@ -491,32 +490,6 @@ export class DrawingsFacade {
               throw new Error('OCR all-drawings count search failed');
             }
             return counts;
-          })
-        );
-      })
-    );
-  }
-
-  /**
-   * Dispatches a boundingBox search across all drawings in the currently selected estimate,
-   * waits for the result, and returns an observable that emits all matching bounding boxes.
-   *
-   * @param query  Text to search for.
-   */
-  searchAllDrawings(query: string): Observable<FileBoundingBoxResult[]> {
-    return this.estimatesApi.selectedEstimateId$.pipe(
-      take(1),
-      switchMap((estimateId) => {
-        this.store.dispatch(AllDrawingsTextSearchActions.searchAllDrawings({ estimateId, query }));
-        return this.store.select(drawingsQuery.getAllDrawingsTextSearchStatus).pipe(
-          filter((status) => status === 'success' || status === 'failure'),
-          take(1),
-          withLatestFrom(this.store.select(drawingsQuery.getAllDrawingsTextSearchResults)),
-          map(([status, results]) => {
-            if (status === 'failure') {
-              throw new Error('OCR all-drawings bounding box search failed');
-            }
-            return results;
           })
         );
       })

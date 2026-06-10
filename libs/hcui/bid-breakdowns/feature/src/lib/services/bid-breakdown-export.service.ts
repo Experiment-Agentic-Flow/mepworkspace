@@ -9,9 +9,9 @@ import { featureScopeName } from '../transloco.scope';
 import dxDataGrid from 'devextreme/ui/data_grid';
 
 const cellTemplateToNumFmt: Record<string, string> = {
-  precisionOneCell: '0.0',
-  precisionTwoCell: '0.00',
-  precisionThreeCell: '0.000',
+  precisionOneCell: '#,##0.0',
+  precisionTwoCell: '#,##0.00',
+  precisionThreeCell: '#,##0.000',
 };
 
 @Injectable({

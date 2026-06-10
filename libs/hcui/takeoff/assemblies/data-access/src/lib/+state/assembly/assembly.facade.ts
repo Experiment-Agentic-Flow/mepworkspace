@@ -10,7 +10,7 @@ import * as AssemblyAction from './assembly.actions';
 export class AssemblyFacade {
   assemblyCount$: Observable<number>;
   assemblyLength$: Observable<number>;
-  assemblyParallelRuns: Signal<number>;
+  assemblyNumberOfRuns: Signal<number>;
   previewAssemblyItems: Signal<AssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
@@ -39,7 +39,7 @@ export class AssemblyFacade {
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
-    this.assemblyParallelRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyParallelRuns);
+    this.assemblyNumberOfRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyNumberOfRuns);
     this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
@@ -114,8 +114,8 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyAction.stageLengthChanged({ length }));
   }
 
-  stageRunsToFillChanged(runsToFill: number) {
-    this.store.dispatch(AssemblyAction.stageRunsToFillChanged({ runsToFill }));
+  numberOfRunsChanged(numberOfRuns: number) {
+    this.store.dispatch(AssemblyAction.numberOfRunsChanged({ numberOfRuns }));
   }
 
   stageItemAddedToPreview(itemId: string, totalPrice?: number, totalLabor?: number) {

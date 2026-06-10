@@ -104,4 +104,26 @@ describe('UnassignedWorkPackageListComponent', () => {
     // Assert
     expect(spy).not.toHaveBeenCalled();
   });
+
+  it('should return status config for a known status', () => {
+    // Arrange
+    const wp = sampleWp();
+
+    // Act
+    const config = component.statusConfig(wp);
+
+    // Assert
+    expect(config).not.toBeNull();
+  });
+
+  it('should return null for an unknown status', () => {
+    // Arrange
+    const wp = { ...sampleWp(), status: 'NonExistent' as never };
+
+    // Act
+    const config = component.statusConfig(wp);
+
+    // Assert
+    expect(config).toBeNull();
+  });
 });
