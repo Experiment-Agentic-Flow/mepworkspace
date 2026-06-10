@@ -1,7 +1,7 @@
 ---
 name: Angular Reviewer
 description: Review Angular 21+ / Nx monorepo changes for architecture, security, performance, and tests
-tools: [vscode, execute, read, search, 'nx-mcp-server/*']
+tools: [vscode, execute, read, search, 'nx-mcp-server/*', 'etools-mcp-server/*']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
@@ -21,7 +21,7 @@ Architecture, Angular patterns, RxJS/NgRx hygiene, performance, security, access
 
 ## Scope
 
-Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP).
+Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP `etools-mcp-server`).
 
 ## Inputs/Outputs
 
