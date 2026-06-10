@@ -1,1 +1,53 @@
 /* You can add global styles to this file, and also import other style files */
+@import './styles/devextreme-overrides';
+@import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+
+:root {
+  --modus-wc-font-family: "Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",;
+}
+
+[data-theme=modus-modern-light] modus-wc-side-navigation .side-navigation-content,
+[data-theme=modus-modern-dark] modus-wc-side-navigation .side-navigation-content {
+  padding: 0 !important;
+}
+
+label, span {
+  font-family: "Segoe UI","Noto Sans","San Francisco","Helvetica","Arial";
+}
+
+.modus-wc-checkbox {
+  --chkbg: #0063A3;
+}
+
+.modus-wc-checkbox:disabled {
+  --chkbg: #252A2E;
+}
+
+modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
+  background-color: white !important;
+}
+
+.modus-wc-modal-header>span {
+  padding-top: 4px !important;
+}
+
+.modus-wc-modal-content span {
+  padding-top: 0px !important;
+}
+
+.modus-wc-modal-content {
+  padding: 0px !important;
+}
+
+.modus-wc-modal-top-icon-buttons {
+  top: 25px !important;
+  right: 20px !important;
+}
+
+.required-asterisk:after {
+  color: #c81922;
+  content: "*";
+  margin-left: 5px;
+  font-size: 20px;
+  font-weight: 500;
+}

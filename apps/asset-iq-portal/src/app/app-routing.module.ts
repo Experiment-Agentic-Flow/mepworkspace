@@ -8,25 +8,38 @@ const routes: Routes = [
   {
     path: '',
     redirectTo: AssetIQPortalRoutes.Home,
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
+
+ {
+     path: AssetIQPortalRoutes.Login,
+     loadChildren: () => import('@hcworkspace/asset-iq-portal/login/feature').then(m => m.AssetIqPortalLoginFeatureModule),
+     data: { hideLayoutElements: true }
+   },
+   {
+     path: AssetIQPortalRoutes.Transition,
+     loadChildren: () => import('@hcworkspace/asset-iq-portal/transition/feature').then(m => m.AssetIqPortalTransitionFeatureModule),
+     data: { hideLayoutElements: true }
+   },
+
   {
     path: AssetIQPortalRoutes.Home,
-    //canActivate: [canActivateWithValidAuthentication],
-    loadChildren: () => import('@hcworkspace/asset-iq-portal/home/feature').then(m => m.AssetIqPortalHomeFeatureModule)
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () =>
+      import('@hcworkspace/asset-iq-portal/home/feature').then((m) => m.AssetIqPortalHomeFeatureModule),
   },
   {
     path: 'externalRedirect',
-    component: RedirectComponent
+    component: RedirectComponent,
   },
   {
     path: '**',
-    redirectTo: AssetIQPortalRoutes.Home
-  }
+    redirectTo: AssetIQPortalRoutes.Home,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes, {})],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
