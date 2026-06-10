@@ -88,10 +88,22 @@
         [ngClass]="{
           'theme-input-label': column.levelFolder,
           'filled-label': !column.levelFolder,
-          'theme-input-required-asterisk': column.required,
+          'label-with-tooltip': hasHelperText(column.key),
         }"
       >
         {{ t('columnsMapping.' + column.key) }}
+        @if (column.required) {
+          <span class="theme-input-required-asterisk"></span>
+        }
+
+        <span
+          [id]="'icon-target-' + column.key"
+          class="helper-tooltip-trigger"
+          [style.display]="hasHelperText(column.key) ? 'inline-flex' : 'none'"
+          data-test-button="helperTooltipTrigger"
+        >
+          <i class="ticons ticons-help_outline"></i>
+        </span>
       </label>
 
       <div
@@ -100,6 +112,21 @@
           error: invalidMappingKeys.has(column.key),
         }"
       >
+        @if (hasHelperText(column.key)) {
+          <dx-tooltip
+            [target]="'#icon-target-' + column.key"
+            position="top"
+            container=".import-items-dialog"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data of 'content'" data-test-text="helperTooltipText">
+              {{ t('columnsMappingHelper.' + column.key) }}
+            </div>
+          </dx-tooltip>
+        }
+
         <ng-select
           class="mapping"
           [items]="csvFileHeaderOptions"
@@ -118,6 +145,7 @@
             }
           </ng-template>
         </ng-select>
+
         @if (invalidMappingKeys.has(column.key)) {
           <div class="theme-input-error-message" data-test-text="mappingErrorMessage">
             <i class="ticons ticons-info_outline small-icon"></i>
