@@ -48,7 +48,7 @@ export class FabuiToolbarDemoComponent {
 	readonly toolbarActive = signal<ToolbarToolId | null>(null);
 	readonly toolbarTools: ToolbarToolId[] = ['bill-of-materials', 'refresh', 'settings', 'close', 'filter'];
 
-	onToolSelected(event: { id: ToolbarToolId }): void {
-		this.toolbarActive.set(event.id);
+	onToolSelected(event: { id: ToolbarToolId } | null): void {
+		this.toolbarActive.set(event?.id ?? null);
 	}
 }

@@ -393,14 +393,14 @@ describe('FilterDateSectionComponent', () => {
   });
 
   describe('minDateTo Computed Property', () => {
-    it('should return null when no dateFrom', () => {
-      expect(component.minDateTo()).toBeNull();
+    it('should return undefined when no dateFrom', () => {
+      expect(component.minDateTo()).toBeUndefined();
     });
 
-    it('should return currentDateFrom as minimum Date', () => {
+    it('should return currentDateFrom as minimum date string', () => {
       hostComponent.dateFrom = '2024-01-15';
       fixture.detectChanges();
-      expect(component.minDateTo()).toEqual(new Date(2024, 0, 15));
+      expect(component.minDateTo()).toBe('2024-01-15');
     });
 
     it('should use pending dateFrom if set', () => {
@@ -408,21 +408,21 @@ describe('FilterDateSectionComponent', () => {
       fixture.detectChanges();
       component.pendingDateFrom.set('2024-01-20');
       fixture.detectChanges();
-      expect(component.minDateTo()).toEqual(new Date(2024, 0, 20));
+      expect(component.minDateTo()).toBe('2024-01-20');
     });
   });
 
   describe('Event Handlers - onDateFromChange', () => {
-    it('should update pendingDateFrom when a Date is provided', () => {
-      component.onDateFromChange(new Date(2024, 0, 15));
+    it('should update pendingDateFrom when a date string is provided', () => {
+      component.onDateFromChange('2024-01-15');
       fixture.detectChanges();
 
       expect(component.pendingDateFrom()).toBe('2024-01-15');
     });
 
-    it('should clear pendingDateFrom when null is provided', () => {
+    it('should clear pendingDateFrom when empty string is provided', () => {
       component.pendingDateFrom.set('2024-01-15');
-      component.onDateFromChange(null);
+      component.onDateFromChange('');
       fixture.detectChanges();
 
       expect(component.pendingDateFrom()).toBeNull();
@@ -431,7 +431,7 @@ describe('FilterDateSectionComponent', () => {
     it('should clear hasCleared flag on date change', () => {
       component.pendingDateFrom.set(null);
       component.pendingDateTo.set(null);
-      component.onDateFromChange(new Date(2024, 0, 15));
+      component.onDateFromChange('2024-01-15');
       fixture.detectChanges();
 
       expect(component.hasCleared()).toBe(false);
@@ -439,7 +439,7 @@ describe('FilterDateSectionComponent', () => {
 
     it('should emit dateChanged event on date change', () => {
       jest.spyOn(component.dateChanged, 'emit');
-      component.onDateFromChange(new Date(2024, 0, 15));
+      component.onDateFromChange('2024-01-15');
 
       expect(component.dateChanged.emit).toHaveBeenCalledWith({
         dateFrom: '2024-01-15',
@@ -449,16 +449,16 @@ describe('FilterDateSectionComponent', () => {
   });
 
   describe('Event Handlers - onDateToChange', () => {
-    it('should update pendingDateTo when a Date is provided', () => {
-      component.onDateToChange(new Date(2024, 1, 15));
+    it('should update pendingDateTo when a date string is provided', () => {
+      component.onDateToChange('2024-02-15');
       fixture.detectChanges();
 
       expect(component.pendingDateTo()).toBe('2024-02-15');
     });
 
-    it('should clear pendingDateTo when null is provided', () => {
+    it('should clear pendingDateTo when empty string is provided', () => {
       component.pendingDateTo.set('2024-02-15');
-      component.onDateToChange(null);
+      component.onDateToChange('');
       fixture.detectChanges();
 
       expect(component.pendingDateTo()).toBeNull();
@@ -467,7 +467,7 @@ describe('FilterDateSectionComponent', () => {
     it('should clear hasCleared flag on date change', () => {
       component.pendingDateFrom.set(null);
       component.pendingDateTo.set(null);
-      component.onDateToChange(new Date(2024, 1, 15));
+      component.onDateToChange('2024-02-15');
       fixture.detectChanges();
 
       expect(component.hasCleared()).toBe(false);
@@ -475,7 +475,7 @@ describe('FilterDateSectionComponent', () => {
 
     it('should emit dateChanged event on date change', () => {
       jest.spyOn(component.dateChanged, 'emit');
-      component.onDateToChange(new Date(2024, 1, 15));
+      component.onDateToChange('2024-02-15');
 
       expect(component.dateChanged.emit).toHaveBeenCalledWith({
         dateFrom: null,
@@ -497,8 +497,8 @@ describe('FilterDateSectionComponent', () => {
     });
 
     it('should reset date picker controls and remount pickers', () => {
-      component.dateFromControl.setValue(new Date(2024, 0, 15));
-      component.dateToControl.setValue(new Date(2024, 1, 15));
+      component.dateFromControl.setValue('2024-01-15');
+      component.dateToControl.setValue('2024-02-15');
       const previousKey = component.pickerInstanceKeys()[0];
 
       component.onClearDate();
@@ -729,14 +729,6 @@ describe('FilterDateSectionComponent', () => {
       expect(() => {
         component.onExpandedChange(event as any);
       }).not.toThrow();
-    });
-
-    it('should parse valid non-ISO date strings in toDate fallback path', () => {
-      expect((component as any).toDate('Apr 09, 2026')).toEqual(new Date('Apr 09, 2026'));
-    });
-
-    it('should return null for invalid non-ISO date strings in toDate fallback path', () => {
-      expect((component as any).toDate('not-a-date')).toBeNull();
     });
 
   });
