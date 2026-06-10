@@ -8,9 +8,11 @@ export type ToolbarDock = 'viewport' | 'host';
 export type ToolbarPositionX = 'start' | 'center' | 'end';
 export type ToolbarPositionY = 'top' | 'center' | 'bottom';
 export type ToolbarButtonSize = 'sm' | 'md' | 'lg';
-export type ToolbarButtonColor = 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
+export type ToolbarButtonShape = 'square' | 'circle';
+export type ToolbarButtonColor = 'default' | 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
 
 export type ToolbarToolId =
+  | 'info'
   | 'filter'
   | 'settings'
   | 'zoom-in'
@@ -32,12 +34,13 @@ interface ToolbarToolConfig {
 }
 
 const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
+  info: { id: 'info', icon: 'info', label: 'Info' },
   filter: { id: 'filter', icon: 'filter', label: 'Filter' },
   settings: { id: 'settings', icon: 'tune', label: 'Settings' },
   'zoom-in': { id: 'zoom-in', icon: 'zoom_in', label: 'Zoom In' },
   'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
   pan: { id: 'pan', icon: 'open_with', label: 'Pan' },
-  select: { id: 'select', icon: 'near_me', label: 'Select' },
+  select: { id: 'select', icon: 'box_select', label: 'Select' },
   delete: { id: 'delete', icon: 'delete', label: 'Delete' },
   refresh: { id: 'refresh', icon: 'refresh', label: 'Refresh' },
   close: { id: 'close', icon: 'close', label: 'Close' },
@@ -63,18 +66,16 @@ export class FabuiToolbarComponent {
   readonly positionY = input<ToolbarPositionY>('top');
   readonly tools = input<readonly ToolbarToolId[]>([]);
   readonly buttonSize = input<ToolbarButtonSize>('sm');
-  readonly buttonColor = input<ToolbarButtonColor>('tertiary');
+  readonly buttonShape = input<ToolbarButtonShape>('square');
+  readonly buttonColor = input<ToolbarButtonColor>('default');
   readonly buttonHasBackground = input<boolean>(false);
   readonly showActiveState = input<boolean>(false);
-  readonly activeTool = input<ToolbarToolId | null | undefined>(undefined);
+  readonly activeTool = input<ToolbarToolId | null>(null);
 
-  readonly toolSelected = output<{ id: ToolbarToolId }>();
+  readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
   readonly activeToolIdInternal = signal<ToolbarToolId | null>(null);
-  readonly activeToolId = computed(() => {
-    const controlledActiveId = this.activeTool();
-    return controlledActiveId !== undefined ? controlledActiveId : this.activeToolIdInternal();
-  });
+  readonly activeToolId = computed(() => this.activeTool() ?? this.activeToolIdInternal());
 
   readonly renderedTools = computed(() => {
     const uniqueIds = Array.from(new Set(this.tools()));
@@ -104,7 +105,12 @@ export class FabuiToolbarComponent {
   });
 
   onToolClick(id: ToolbarToolId): void {
-    this.activeToolIdInternal.set(id);
-    this.toolSelected.emit({ id });
+    if (this.activeToolId() === id) {
+      this.activeToolIdInternal.set(null);
+      this.toolSelected.emit(null);
+    } else {
+      this.activeToolIdInternal.set(id);
+      this.toolSelected.emit({ id });
+    }
   }
 }
