@@ -78,6 +78,7 @@ import { UtilsCommonStateService } from './app/module-services/utils-common-stat
 import { routes } from './app/routes';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { environment } from './environments/environment';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 if (environment.production) {
   enableProdMode();
@@ -164,6 +165,10 @@ bootstrapApplication(AppComponent, {
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },

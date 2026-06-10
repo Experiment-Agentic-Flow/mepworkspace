@@ -65,6 +65,7 @@ import {
   initialAssemblyState,
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 // No-op Transloco loader. fabui-design does not ship translations of its own;
 // Transloco is only retained to satisfy shared libraries that use the
@@ -150,6 +151,10 @@ function resolvePlatformEnvironmentType(): 'dev' | 'stg' | 'prod' {
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
     },
     { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({

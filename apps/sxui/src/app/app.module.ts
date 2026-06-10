@@ -99,6 +99,7 @@ import { SearchFeatureStateService } from './module-services/search-feature-stat
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -179,6 +180,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
       provide: ManageContractorsFeatureStateServiceInterface,
       useExisting: ManageContractorsStateService,
     },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
+    }
   ],
   imports: [
     AppEndpointModule,

@@ -170,6 +170,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -268,6 +269,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
       useValue: sharedEstimatingDrawingsConfig,
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
     },
     BnNgIdleService,
     {

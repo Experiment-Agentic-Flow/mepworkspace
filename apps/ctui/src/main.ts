@@ -69,6 +69,7 @@ import { UtilsCommonStateService } from './app/module-services/utils-common-stat
 import { routes } from './app/routes';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { environment } from './environments/environment';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 if (environment.production) {
   enableProdMode();
@@ -157,5 +158,9 @@ bootstrapApplication(AppComponent, {
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
     { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
+    }
   ],
 }).catch((err) => console.error(err));

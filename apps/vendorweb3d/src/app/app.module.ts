@@ -55,6 +55,7 @@ import { ErrorHandlingInterceptorService } from './module-services/error-handlin
 import { DxToastModule } from 'devextreme-angular';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -120,6 +121,10 @@ import LogRocket from 'logrocket';
       provide: HTTP_INTERCEPTORS,
       useClass: ErrorHandlingInterceptorService,
       multi: true,
+    },
+    { 
+      provide: LOGIN_ORCHESTRATION_SKU, 
+      useValue: 'estimationmepSku' 
     },
     {
       provide: LOGGER_CONFIG,
