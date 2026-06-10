@@ -36,6 +36,12 @@ import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEve
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 
+type ProtectiveDeviceField = Lowercase<typeof OCPD | typeof RCD | typeof AFDD>;
+
+const OCPD_FIELD = OCPD.toLowerCase() as ProtectiveDeviceField;
+const RCD_FIELD = RCD.toLowerCase() as ProtectiveDeviceField;
+const AFDD_FIELD = AFDD.toLowerCase() as ProtectiveDeviceField;
+
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
   imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
@@ -52,7 +58,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'earthFaultSelectivity'];
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD_FIELD, RCD_FIELD, AFDD_FIELD, 'earthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
 
@@ -196,7 +202,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         setCellValue: (newData, value, currentRowData) => this.setEarthFaultSelectivityValue(newData, currentRowData, value),
       },
       {
-        dataField: 'ocpd',
+        dataField: OCPD_FIELD,
         // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
         // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
         dataType: 'string', 
@@ -208,7 +214,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showOcpd(),
-        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'ocpd'),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, OCPD_FIELD),
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null)),
         // The source is required for the header filter row lookup to work, even if the filter itself is not a dropdown. 
         // DevExtreme applies the filter expression function to the values in the data source to determine which rows match the filter.
@@ -219,7 +225,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         }
       }, 
       {
-        dataField: 'rcd',
+        dataField: RCD_FIELD,
         dataType: 'string',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
@@ -228,7 +234,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showRcd(),
-        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'rcd'),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, RCD_FIELD),
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null)),
         headerFilter: {
           dataSource: (options: any) => { options.dataSource = this.rcdHeaderFilterDataSource()},
@@ -236,7 +242,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         }
       },
       {
-        dataField: 'afdd',
+        dataField: AFDD_FIELD,
         dataType: 'string',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
@@ -245,7 +251,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showAfdd(),
-        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, 'afdd'),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, AFDD_FIELD),
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null)),
         headerFilter: {
           dataSource: (options: any) => { options.dataSource = this.afddHeaderFilterDataSource()},
@@ -307,7 +313,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const devices = this.bulkProtectiveDevicesSignal().filter(d => targetRows.some(row => row.ownerId === d.ownerId && row.locationId === d.locationId));
 
       const perRowAppliedStates = devices.map(device => {
-        const existingDevice = device[deviceField.toLowerCase() as 'ocpd' | 'rcd' | 'afdd'];
+        const normalizedDeviceField = deviceField.toLowerCase() as ProtectiveDeviceField;
+        const existingDevice = device[normalizedDeviceField];
         const newDevice = this.buildSelectedDevice(existingDevice?.id);
 
         return {
@@ -315,7 +322,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
           ocpd: null,
           rcd: null,
           afdd: null,
-          [deviceField.toLowerCase()]: newDevice,
+          [normalizedDeviceField]: newDevice,
           hasRcd: this.navigationService.hasRcd,
           hasAfdd: this.navigationService.hasAfdd,
         } as DisplayableDeviceCombination;
@@ -420,7 +427,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         continue;
       }
 
-      if (isEarthFaultSelectivityChange && ['ocpd', 'rcd'].includes(column)) {
+      if (isEarthFaultSelectivityChange && [OCPD_FIELD, RCD_FIELD].includes(column)) {
         continue;
       }
 
@@ -638,7 +645,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private getProtectiveDeviceDisplayValue(
     rowData: DisplayableDeviceCombination | null | undefined,
-    deviceField: 'ocpd' | 'rcd' | 'afdd',
+    deviceField: ProtectiveDeviceField,
   ): string {
     return getDeviceName(
       rowData?.[deviceField] ?? null,
@@ -649,14 +656,14 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private getDeviceOptions(
     rowData: DisplayableDeviceCombination | null | undefined,
-    deviceField: 'ocpd' | 'rcd' | 'afdd',
+    deviceField: ProtectiveDeviceField,
   ) {
     switch (deviceField) {
-      case 'ocpd':
+      case OCPD_FIELD:
         return rowData?.ocpdOptions ?? null;
-      case 'rcd':
+      case RCD_FIELD:
         return rowData?.rcdOptions ?? null;
-      case 'afdd':
+      case AFDD_FIELD:
         return rowData?.afddOptions ?? null;
     }
   }
@@ -814,7 +821,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
 
     if (rowData?.ocpd?.family === 'RCBO') {
-      return ocpdEfsAvailable ? 'ocpd' : null;
+      return ocpdEfsAvailable ? OCPD_FIELD : null;
     }
 
     if (!rowData?.rcd) {
@@ -822,7 +829,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
 
     if (rowData?.rcd && rcdEfsAvailable) {
-      return 'rcd';
+      return RCD_FIELD;
     }
 
     return null;
@@ -837,7 +844,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (deviceField === 'ocpd') {
+    if (deviceField === OCPD_FIELD) {
       return Boolean(protectiveDeviceOptions.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available);
     }
 
