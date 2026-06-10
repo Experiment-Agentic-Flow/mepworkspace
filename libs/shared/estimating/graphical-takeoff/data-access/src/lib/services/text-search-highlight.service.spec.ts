@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType, MiscFabricType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
@@ -171,6 +172,58 @@ describe('TextSearchHighlightService', () => {
     });
   });
 
+  describe('polygon shape and 4-corner coordinate conversion', () => {
+    it('should create fabric.Polygon instances (not Rect) for highlights', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      const obj = ActiveCanvas.backgroundCanvas.getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
+      expect(obj).toBeInstanceOf(fabric.Polygon);
+    });
+
+    it('should not set angle on the polygon — rotation is already baked into converted canvas coords', () => {
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+
+      const obj = ActiveCanvas.backgroundCanvas.getObjects()
+        .find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+      // fabric.Polygon default angle is 0; service must not override it with img.angle
+      expect(obj.angle ?? 0).toBe(0);
+    });
+
+    it('should call getCanvasCoordsFromTextSearchCoords 4 times per highlight for polygon vertices', () => {
+      // activeIndex = -1 → no pan → only addHighlightRects calls the converter
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(-1);
+      TestBed.flushEffects();
+
+      // 4 corners × 1 highlight = 4 calls
+      expect(mockCalculate.getCanvasCoordsFromTextSearchCoords).toHaveBeenCalledTimes(4);
+    });
+
+    it('should pass all 8 bounding-box values as 4 coordinate pairs to the converter', () => {
+      const bb = MOCK_HIGHLIGHT.boundingBox;
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(-1);
+      TestBed.flushEffects();
+
+      expect(mockCalculate.getCanvasCoordsFromTextSearchCoords).toHaveBeenCalledWith(bb[0], bb[1]);
+      expect(mockCalculate.getCanvasCoordsFromTextSearchCoords).toHaveBeenCalledWith(bb[2], bb[3]);
+      expect(mockCalculate.getCanvasCoordsFromTextSearchCoords).toHaveBeenCalledWith(bb[4], bb[5]);
+      expect(mockCalculate.getCanvasCoordsFromTextSearchCoords).toHaveBeenCalledWith(bb[6], bb[7]);
+    });
+
+    it('should call getCanvasCoordsFromTextSearchCoords 8 times when active highlight triggers pan', () => {
+      // 4 calls in addHighlightRects + 4 calls in getHighlightCentroid (via panToHighlight)
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(mockCalculate.getCanvasCoordsFromTextSearchCoords).toHaveBeenCalledTimes(8);
+    });
+  });
+
   describe('panToHighlight', () => {
     beforeEach(() => {
       (ActiveCanvas.backgroundCanvas as any).getZoom.mockReturnValue(1);
@@ -258,6 +311,26 @@ describe('TextSearchHighlightService', () => {
       expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -270, y: 610 }));
     });
 
+    it('should compute pan from centroid of all 4 corners, not just corners 0 and 2', () => {
+      // Trapezoid bounding box: the 4 corners do NOT form a parallelogram,
+      // so centroid(all 4) ≠ midpoint(corner0, corner2).
+      // bb = [100, 200, 200, 200, 250, 300, 50, 300]
+      // 4-corner centroid: x=(100+200+250+50)/4=150, y=(200+200+300+300)/4=250
+      // panPoint = {150*1 - 800/2, 250*1 - 600/2} = {-250, -50}
+      //
+      // Old 2-corner approach (midpoint of corner0=(100,200) and corner2=(250,300)):
+      //   x=(100+250)/2=175 → panX=175-400=-225  ≠  -250
+      const TRAPEZOID_HIGHLIGHT: TextSearchHighlight = {
+        boundingBox: [100, 200, 200, 200, 250, 300, 50, 300],
+        pageNumber: 1,
+      };
+      textSearchHighlightsSignal.set([TRAPEZOID_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      expect(ActiveCanvas.absolutePan).toHaveBeenCalledWith(expect.objectContaining({ x: -250, y: -50 }));
+    });
+
     it('should always pan when highlights content changes (new search)', () => {
       // Navigate within first search
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
@@ -292,5 +365,13 @@ describe('TextSearchHighlightService', () => {
       // centerY delta = |215 - 210| * zoom(1) = 5 < threshold(60) → skip
       expect(ActiveCanvas.absolutePan).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('MiscFabricType', () => {
+  it('should have an ocrSearchHighlight entry with value "ocrSearchHighlight"', () => {
+    // Verifies the enum value does not collide with AnnotationType.polygon ('polygon')
+    // and matches the string used for runtime type discrimination.
+    expect(MiscFabricType.ocrSearchHighlight).toBe('ocrSearchHighlight');
   });
 });
