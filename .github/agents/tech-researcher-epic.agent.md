@@ -106,6 +106,13 @@ Operates over: Entire workspace (apps, libs), existing documentation, all Epic c
    - Identify shared NgRx state slices, facades, or services that all children consume.
    - Identify shared API contracts (DTOs, interfaces) that must be established before feature work begins.
    - List cross-domain Nx dependencies the Epic introduces — verify no layer violations.
+   - **If ANY proposed change modifies exported symbols in a shared library**: Execute **Sub-step 6a** below before proceeding. This is MANDATORY and cannot be skipped.
+
+   ### Sub-step 6a — Shared Library Consumer Analysis (REQUIRED when shared libs are modified)
+
+   Follow the full procedure defined in `.github/skills/shared-lib-consumer-analysis/SKILL.md`.
+
+   **BLOCK**: If shared library changes are detected and Sub-step 6a is skipped, or the `## Shared Library Impact` table is absent from the Technical Context, the output is **INCOMPLETE** and MUST NOT proceed to Spec generation.
 
 7. **Cross-Team Coordination**:
    - Identify which teams own the libraries the Epic touches.
@@ -139,6 +146,11 @@ Technical Context (Markdown) that includes:
 - **Affected Domain(s)** — Nx domain tags and top-level library paths
 - **Impacted Libraries** — existing Nx libraries to modify, with reasoning
 - **New Shared Libraries** — proposed new Nx libraries with generator commands, tags, and layer types
+- **Shared Library Impact Report** (REQUIRED if any shared library is modified — produced by Sub-step 6a):
+  - `Shared library modified: Yes/No` declaration (near the `Backend services required` line)
+  - If **Yes**: MUST include the full `## Shared Library Impact` table enumerating every downstream app and lib consumer
+  - If **No**: state "No shared library changes — consumer analysis not required"
+  - **BLOCK**: A Technical Context with `Shared library modified: Yes` missing this table MUST NOT proceed to Spec generation
 - **Milestone Plan** — ordered milestones with child ticket assignments, acceptance criteria, and T-shirt sizes
 - **Shared Infrastructure** — state slices, facades, DTOs, services shared across child stories
 - **Cross-Team Coordination** — team ownership map, coordination points
