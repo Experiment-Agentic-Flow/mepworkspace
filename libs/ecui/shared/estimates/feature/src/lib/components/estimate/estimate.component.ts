@@ -953,6 +953,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   getTabularTotalsPageNonInsertableFieldInfoNames(): string[] {
     const fieldNames: string[]  = [];
     fieldNames.push(TotalsPageRowItem.nameof("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"));
+    fieldNames.push(TotalsPageRowItem.nameof("percent"));
     return fieldNames;
   }
 
