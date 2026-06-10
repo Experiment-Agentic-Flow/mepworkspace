@@ -1,6 +1,6 @@
 export interface BOMItem {
   id: string;
-  partId: string; // TODO: Drop this eventually
+  partId: string;
   productName: string;
   domain: string;
   category: string;
