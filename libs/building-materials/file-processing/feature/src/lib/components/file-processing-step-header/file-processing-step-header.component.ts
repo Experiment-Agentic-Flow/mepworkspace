@@ -194,8 +194,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
     if (
       this.currentStepStatus() === FileJobStepStatus.InProgress ||
-      this.currentStepStatus() === FileJobStepStatus.Warning ||
-      this.currentStep() === ProcessingStep.BusinessRules
+      this.currentStepStatus() === FileJobStepStatus.Warning
     ) {
       strategy?.onContinue();
     } else {
