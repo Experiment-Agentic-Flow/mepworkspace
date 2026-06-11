@@ -124,7 +124,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     },
     { 
       provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'estimationmepSku' 
+      useValue: 'vendorweb3dSku' 
     },
     {
       provide: LOGGER_CONFIG,
