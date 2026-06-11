@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   BulkEditApplyService,
@@ -35,6 +35,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
+import { filter, pairwise } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -55,8 +56,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
-
-  private regulation: Regulation = DefaultRegulation;
+  private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
 
   readonly gridLocked = computed(() =>
     this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal() || this.bulkEditFacade.batchApplyingProtectiveDevicesSignal()
@@ -107,16 +107,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     rcd: RCD,
     afdd: AFDD,
   } as const;
-  private pendingBatchUpdate : {
-    devices: DisplayableDeviceCombination[],
-    perRowAppliedStates: DisplayableDeviceCombination[],
-    selectedKeys: string[],
-  } | null = null; 
- 
-  private readonly yesNoLookup = [
-    { value: true, text: 'Yes' },
-    { value: false, text: 'No' },
-  ];
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -124,6 +114,17 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+  
+  private regulation: Regulation = DefaultRegulation;
+  private pendingBatchUpdate : {
+    devices: DisplayableDeviceCombination[],
+    perRowAppliedStates: DisplayableDeviceCombination[],
+    selectedKeys: string[],
+  } | null = null; 
+  private readonly yesNoLookup = [
+    { value: true, text: 'Yes' },
+    { value: false, text: 'No' },
+  ];
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
@@ -335,6 +336,18 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         selectedKeys: [...this.navigationService.bulkEditSelectedKeys],
       };
     }
+    
+    /* 
+      Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+      and repaint the grid to reflect any changes from the batch apply.
+    */
+    this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
   ngOnInit(): void {
     const projectId = this.projectId;
@@ -693,7 +706,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     } as ProtectiveDevice;
   }
 
-  private applyDevicesChanges(): void {
+  private async applyDevicesChanges(): Promise<void> {
+    const gridInstance = this.bulkEditGrid()?.gridInstance;
+     if (gridInstance?.hasEditData()) {
+      // If there are pending changes in the grid, save them before applying to ensure the latest changes are included in the batch apply.
+      await gridInstance.saveEditData();
+    }
     const projectId = this.projectId;
     if(!projectId) {
       return;

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
@@ -7,6 +7,7 @@ import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/d
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { filter, firstValueFrom, pairwise, skipWhile, take } from 'rxjs';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
@@ -28,6 +29,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
+  private readonly batchUpdating$ = toObservable(this.bulkEditFacade.batchUpdatingLoadsSignal);
+  private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingLoadsSignal);
 
   bulkLoadsSignal = this.bulkEditFacade.bulkLoadsSignal;
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
@@ -40,6 +43,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
+  bulkEditGrid = viewChild(BulkEditGridComponent);
 
   /**
    * True when any background operation (batch update or batch apply)
@@ -381,7 +385,17 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
          this.loadBulkLoads();
      }
     });
-
+    /*
+      Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+      and repaint the grid to reflect any changes from the batch apply.
+     */
+    this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   ngOnInit(): void {
@@ -770,9 +784,42 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
    * Collects all current states of the loads that were modified (as ViewLoad[])
    * and dispatches the batch-apply action to persist changes to the backend.
    */
-  private applyLoadChanges(): void {
+  private async applyLoadChanges(): Promise<void> {
     const projectId = this.projectId;
     if (!projectId) return;
+
+    const grid = this.bulkEditGrid()?.gridInstance;
+    if (grid?.hasEditData()) {
+      try {
+        await grid.saveEditData();
+        if (this.bulkEditFacade.batchUpdatingLoadsSignal()) {
+          await firstValueFrom(
+            this.batchUpdating$.pipe(
+              /* 
+                The guard makes skipWhile redundant in the normal flow( happy path: batchUpdating goes true → API call → batchUpdating goes false), 
+                but it's a useful safeguard in case of unexpected state changes(
+                e.g: the signal somehow emits false before true - a stale emission from toObservable's internal effect scheduler)
+                */
+              skipWhile((batchUpdateState) => !batchUpdateState),
+              filter((batchUpdateState) => !batchUpdateState), // pass only the emission when batchUpdating goes back to false, indicating the batch update has completed
+              take(1)
+            )
+          );
+        }
+      } catch (err) {
+          throw err;
+      }
+      /* 
+        Both batchUpdateLoadsFailure and batchUpdateLoadsSuccess set batchUpdatingLoads to false, so the error signal is checked 
+        to determine if the batch update failed. Differentiate success vs failure cases after the batch update completes.
+        Guard: if the batch update failed (batchUpdateLoadsFailure set batchUpdatingLoads: false but also sets an error state),
+        don't proceed with apply.
+      */
+      if (this.bulkEditFacade.batchUpdateErrorSignal()) {
+        console.error('Apply load changes: batch update error', this.bulkEditFacade.batchUpdateErrorSignal());
+        return;
+      }
+    }
 
     const modifiedIds = this.bulkEditFacade.modifiedLoadIdsSignal();
     if (modifiedIds.length === 0) return; // nothing to apply
