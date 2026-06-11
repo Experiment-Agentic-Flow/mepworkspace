@@ -22,9 +22,8 @@
  * creates / edits / deletes Cost Library Items via the UI.
  */
 
-import { test, expect } from "../../core/configuration/fixtures";
-import { loginToSite } from "../../auth/login-helper";
-import { extractBearerTokenFromPage } from "../../auth/token-helper";
+import { test, expect, AUTH_FILE } from "../../fixtures/index";
+import { extractBearerToken } from "../../auth/token-helper";
 import { CostLibraries } from "../../apis/cost-libraries/cost-libraries";
 
 test.setTimeout(90_000);
@@ -32,11 +31,13 @@ test.setTimeout(90_000);
 test.describe("Add Cost Library Item seed", () => {
   let costLibraryId: string | null = null;
 
-  test.afterEach(async ({ page, request, envConfig }) => {
+  test.afterEach(async ({ request, envConfig }) => {
     if (!costLibraryId) return;
-    const token = await extractBearerTokenFromPage(page);
-    if (!token) {
-      console.warn("[afterEach] Could not extract bearer token; seed library may be orphaned.");
+    let token: string;
+    try {
+      token = extractBearerToken(AUTH_FILE);
+    } catch (e) {
+      console.warn(`[afterEach] Could not extract bearer token; seed library may be orphaned. ${e instanceof Error ? e.message : String(e)}`);
       return;
     }
     const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
@@ -51,16 +52,10 @@ test.describe("Add Cost Library Item seed", () => {
   test("lands on the authenticated Cost Library detail page", async ({
     page,
     request,
-    getLogin,
     envConfig,
   }) => {
-    const login = getLogin("ProjectOwner");
-    await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-    await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
-
     // Create a Cost Library via API to serve as the seed state
-    const token = await extractBearerTokenFromPage(page);
-    if (!token) throw new Error("[seed] Could not extract bearer token after login.");
+    const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
     const api = new CostLibraries(request, token, apiBaseUrl);
     const costLibraryName = `Automation CL Item ${Date.now()}`;
@@ -68,12 +63,9 @@ test.describe("Add Cost Library Item seed", () => {
 
     // Navigate directly to the cost library detail page
     await page.goto(`/libraries/costs/${costLibraryId}`);
-    // Use the same readiness gate as the main spec: spinner gone = page data loaded
-    await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 });
-
-    // Verify we are on the correct Cost Library detail page
-    // Scope to #title-header-text to avoid strict-mode violation caused by the
-    // breadcrumb element also containing the same text.
-    await expect(page.locator('#title-header-text')).toHaveText(costLibraryName, { timeout: 15_000 });
+    // Wait for the title to appear and have the correct text (proves page loaded)
+    await expect(page.locator('#title-header-text')).toHaveText(costLibraryName, {
+      timeout: 30_000,
+    });
   });
 });
