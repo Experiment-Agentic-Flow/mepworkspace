@@ -201,21 +201,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    padding: 0 4px;
     margin-left: auto;
+    order: 2;
     color: $col_neutral_gray_6;
     cursor: pointer;
     flex-shrink: 0;
-    margin-right: 4px;
   }
 
   .label-with-tooltip {
     display: flex;
     align-items: center;
-    width: 100%;
     gap: 6px;
-    padding-right: 4px;
+  }
+
+  .label-with-tooltip.theme-input-required-asterisk:after {
+    order: 1;
   }
 
   .helper-tooltip-trigger i.ticons-help_outline {
@@ -258,9 +259,4 @@
 
 ::ng-deep .mapping.ng-dropdown-panel {
   z-index: 10100;
-}
-
-::ng-deep .import-items-dialog .dx-tooltip-wrapper .dx-popover-arrow {
-  /* This forces the arrow to shift to the right, ignoring DevExtreme's math */
-  transform: translateX(35%) !important;
 }

@@ -90,19 +90,17 @@
         [ngClass]="{
           'theme-input-label': column.levelFolder,
           'filled-label': !column.levelFolder,
+          'theme-input-required-asterisk': column.required,
           'label-with-tooltip': columnHasHelperText,
         }"
       >
         {{ t('columnsMapping.' + column.key) }}
-        @if (column.required) {
-          <span class="theme-input-required-asterisk"></span>
-        }
 
         @if (columnHasHelperText) {
           <span
             [id]="'icon-target-' + column.key"
             class="helper-tooltip-trigger"
-            [attr.aria-label]="t('columnsMappingHelper.' + column.key)"
+            [attr.aria-label]="t('columnsMapping.tooltip.' + column.key)"
           >
             <i class="ticons ticons-help_outline"></i>
           </span>
@@ -125,7 +123,7 @@
             [hideOnOutsideClick]="false"
           >
             <div *dxTemplate="let data of 'content'">
-              {{ t('columnsMappingHelper.' + column.key) }}
+              {{ t('columnsMapping.tooltip.' + column.key) }}
             </div>
           </dx-tooltip>
         }
