@@ -13,8 +13,6 @@ export class IntegratedDistributorsFilters {
   directConnectUseBoomi: boolean | null = null;
   directConnectMethod: string | null = null;
   directConnectUseParentProfile: boolean | null = null;
-  directConnectRelationshipsCount: number | null = null;
-  priceFileRelationshipsCount: number | null = null;
   checkParentDuringSXItemMatch: boolean | null = null;
   sxProEnabled: boolean | null = null;
   transactionalBillingEnabled: boolean | null = null;
@@ -34,8 +32,6 @@ export class IntegratedDistributorsFilters {
     directConnectUseBoomi: 'boolean',
     directConnectMethod: 'string',
     directConnectUseParentProfile: 'boolean',
-    directConnectRelationshipsCount: 'number',
-    priceFileRelationshipsCount: 'number',
     checkParentDuringSXItemMatch: 'boolean',
     sxProEnabled: 'boolean',
     transactionalBillingEnabled: 'boolean'
