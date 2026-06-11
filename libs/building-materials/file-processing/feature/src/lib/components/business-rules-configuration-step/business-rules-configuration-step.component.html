@@ -1,96 +1,161 @@
 <div class="business-rules-configuration-step">
   <dx-data-grid
-      class="bm-grid file-processing-step-grid"
-      [dataSource]="calculationRows()"
-      [showBorders]="false"
-      [showRowLines]="true"
-      [showColumnLines]="false"
-      [hoverStateEnabled]="false"
-      [columnAutoWidth]="true"
+    class="bm-grid file-processing-step-grid"
+    [dataSource]="calculationRows()"
+    [showBorders]="false"
+    [showRowLines]="true"
+    [showColumnLines]="false"
+    [hoverStateEnabled]="false"
+    [columnAutoWidth]="true"
+  >
+    <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
+
+    <dxi-data-grid-column
+      [width]="56"
+      [allowSorting]="false"
+      [allowResizing]="false"
+      caption="PK"
+      cellTemplate="pkCellTemplate"
+      cssClass="pk-column"
+    ></dxi-data-grid-column>
+
+    <dxi-data-grid-column
+      dataField="targetField"
+      caption="EDMS Target Field"
+      cellTemplate="targetFieldCellTemplate"
+      [minWidth]="255"
+    ></dxi-data-grid-column>
+
+    <dxi-data-grid-column
+      dataField="sourceFields"
+      caption="Source File Field"
+      cellTemplate="sourceFieldCellTemplate"
+      [width]="280"
+    ></dxi-data-grid-column>
+
+    <dxi-data-grid-column
+      dataField="formula"
+      caption="Business Rules Configuration"
+      cellTemplate="formulaCellTemplate"
+      [minWidth]="800"
+    ></dxi-data-grid-column>
+
+    <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="source-field-cell">
+      <div class="source-field-name">{{ cellData.data.targetField }}</div>
+      <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
+    </div>
+
+    <div
+      *dxTemplate="let cellData of 'sourceFieldCellTemplate'"
+      class="source-field-cell"
+      mepSampleValuesOverflow
+      #overflow="sampleValuesOverflow"
+      [collapsedSampleValues]="collapsedSampleValues"
+      [visibleValuesCount]="visibleValuesCount"
     >
-      <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
-      <dxi-data-grid-column
-        dataField="targetField"
-        caption="EDMS Target Field"
-        cellTemplate="targetFieldCellTemplate"
-        [minWidth]="255"
-      ></dxi-data-grid-column>
-
-      <dxi-data-grid-column
-        dataField="sourceFields"
-        caption="Source File Field"
-        cellTemplate="sourceFieldCellTemplate"
-        [width]="280"
-      ></dxi-data-grid-column>
-
-      <dxi-data-grid-column
-        dataField="formula"
-        caption="Business Rules Configuration"
-        cellTemplate="formulaCellTemplate"
-        [minWidth]="800"
-      ></dxi-data-grid-column>
-
-      <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="source-field-cell">
-        <div class="source-field-name">{{ cellData.data.targetField }}</div>
-        <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
+      @let fields = cellData.data.sourceFields;
+      @let firstField = fields[0];
+      @let extraFields = fields.slice(1);
+      <div class="source-field-name">
+        {{ firstField?.name }}
+        @if (extraFields.length > 0) {
+          <span class="source-fields-more" [id]="cellData.data.targetField + '-extra'"
+            ><strong>+{{ extraFields.length }}</strong></span
+          >
+          <dx-tooltip
+            [target]="'#' + cellData.data.targetField + '-extra'"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let d of 'content'">{{ cellData.data.extraFieldsTooltip }}</div>
+          </dx-tooltip>
+        }
       </div>
-
-      <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'" class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
-        @let fields = cellData.data.sourceFields;
-        @let firstField = fields[0];
-        @let extraFields = fields.slice(1);
-        <div class="source-field-name">{{ firstField?.name }}
-          @if (extraFields.length > 0) {
-            <span class="source-fields-more" [id]="cellData.data.targetField + '-extra'"><strong>+{{ extraFields.length }}</strong></span>
-            <dx-tooltip [target]="'#' + cellData.data.targetField + '-extra'" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
-              <div *dxTemplate="let d of 'content'">{{ cellData.data.extraFieldsTooltip }}</div>
-            </dx-tooltip>
-          }
-        </div>
-        <div class="sample-values">
-          @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.targetField];
-          @let visibleCount = overflow.visibleValuesCount()[cellData.data.targetField] || 1;
-          @let chipValues = isCollapsed ? firstField?.sampleValues?.slice(0, visibleCount) : firstField?.sampleValues;
-          <div [attr.data-row-id]="isCollapsed ? null : cellData.data.targetField">
-            @for (val of chipValues; track $index; let isLast = $last) {
-              <span mepTextOverflow #chipOverflow="textOverflow" class="sample-chip" [id]="cellData.data.targetField + '-chip-' + $index">{{ val }}</span>
-              @if (chipOverflow.isOverflowing()) {
-                <dx-tooltip [target]="'#' + cellData.data.targetField + '-chip-' + $index" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
-                  <div *dxTemplate="let d of 'content'">{{ val }}</div>
-                </dx-tooltip>
-              }
-              @if (!isLast) {
-                <span>, </span>
-              }
-            }
-          </div>
-          @if (isCollapsed && (firstField?.sampleValues?.length ?? 0) > visibleCount) {
-            <span class="sample-values-more" [id]="cellData.data.targetField + '-more'">+{{ firstField.sampleValues.length - visibleCount }}</span>
-            <dx-tooltip [target]="'#' + cellData.data.targetField + '-more'" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
-              <div *dxTemplate="let d of 'content'">{{ cellData.data.hiddenSamplesTooltip(visibleCount) }}</div>
-            </dx-tooltip>
-          }
-        </div>
-      </div>
-
-      <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-        <div class="formula-readonly-box">
-          <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
-          @if (cellData.data.formula) {
-            <span mepTextOverflow #formulaOverflow="textOverflow" class="formula-text" [id]="cellData.data.targetField + '-formula'">{{ cellData.data.formula }}</span>
-            @if (formulaOverflow.isOverflowing()) {
-              <dx-tooltip [target]="'#' + cellData.data.targetField + '-formula'" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
-                <div *dxTemplate="let d of 'content'">{{ cellData.data.formula }}</div>
+      <div class="sample-values">
+        @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.targetField];
+        @let visibleCount = overflow.visibleValuesCount()[cellData.data.targetField] || 1;
+        @let chipValues = isCollapsed ? firstField?.sampleValues?.slice(0, visibleCount) : firstField?.sampleValues;
+        <div [attr.data-row-id]="isCollapsed ? null : cellData.data.targetField">
+          @for (val of chipValues; track $index; let isLast = $last) {
+            <span
+              mepTextOverflow
+              #chipOverflow="textOverflow"
+              class="sample-chip"
+              [id]="cellData.data.targetField + '-chip-' + $index"
+              >{{ val }}</span
+            >
+            @if (chipOverflow.isOverflowing()) {
+              <dx-tooltip
+                [target]="'#' + cellData.data.targetField + '-chip-' + $index"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let d of 'content'">{{ val }}</div>
               </dx-tooltip>
             }
+            @if (!isLast) {
+              <span>, </span>
+            }
           }
         </div>
+        @if (isCollapsed && (firstField?.sampleValues?.length ?? 0) > visibleCount) {
+          <span class="sample-values-more" [id]="cellData.data.targetField + '-more'"
+            >+{{ firstField.sampleValues.length - visibleCount }}</span
+          >
+          <dx-tooltip
+            [target]="'#' + cellData.data.targetField + '-more'"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let d of 'content'">{{ cellData.data.hiddenSamplesTooltip(visibleCount) }}</div>
+          </dx-tooltip>
+        }
       </div>
-    </dx-data-grid>
-    <div class="grid-actions">
-      <modus-wc-button color="tertiary" size="md" variant="borderless">
-        <modus-wc-icon name="add" size="xs"></modus-wc-icon>
-        Select EDMS Target Field
-      </modus-wc-button>
     </div>
+
+    <div *dxTemplate="let cellData of 'formulaCellTemplate'">
+      <div class="formula-readonly-box">
+        <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
+        @if (cellData.data.formula) {
+          <span
+            mepTextOverflow
+            #formulaOverflow="textOverflow"
+            class="formula-text"
+            [id]="cellData.data.targetField + '-formula'"
+            >{{ cellData.data.formula }}</span
+          >
+          @if (formulaOverflow.isOverflowing()) {
+            <dx-tooltip
+              [target]="'#' + cellData.data.targetField + '-formula'"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let d of 'content'">{{ cellData.data.formula }}</div>
+            </dx-tooltip>
+          }
+        }
+      </div>
+    </div>
+
+    <div
+      *dxTemplate="let cellData of 'pkCellTemplate'"
+      class="pk-cell"
+      [class.pk-assigned]="cellData.data.isPrimaryKey"
+      (click)="togglePk(cellData.data.targetField)"
+    >
+      <div class="pk-icon-wrapper">
+        <modus-wc-icon name="key" size="xs" class="pk-icon"> </modus-wc-icon>
+      </div>
+    </div>
+  </dx-data-grid>
+  <div class="grid-actions">
+    <modus-wc-button color="tertiary" size="md" variant="borderless">
+      <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+      Select EDMS Target Field
+    </modus-wc-button>
+  </div>
 </div>
