@@ -284,6 +284,19 @@ export class WbsItem {
     return title;
   }
 
+  static toDto(wbsItem: WbsItem): WbsItemDto {
+    const wbsItemDto = new WbsItemDto();
+    wbsItemDto.id = wbsItem.id;
+    wbsItemDto.code = wbsItem.code;
+    wbsItemDto.name = wbsItem.name;
+    wbsItemDto.keyQuantityType = wbsItem.keyQuantityType;
+    wbsItemDto.unit = wbsItem.unit;
+    wbsItemDto.parentWorkBreakDownId = wbsItem.parentWbsItemId;
+    wbsItemDto.workBreakDownTypeId = wbsItem.wbsTypeId;
+    wbsItemDto.rootWorkBreakDownTypeId = wbsItem.wbsType.wbsHierarchy.id; // don't call this routine if your data is not set up correctly!
+    return wbsItemDto;
+  }
+
   static buildHierarchy(wbsTypes: WbsType[], wbsItems: WbsItem[]) {
     const mapWbsItems: { [id: string]: WbsItem } = {};
     const mapWbsTypes: { [id: string]: WbsType } = {};
