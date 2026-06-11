@@ -1,12 +1,12 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, EMPTY } from 'rxjs';
-import { MockService } from 'ng-mocks';
-import { BulkEditLoadComponent } from './bulkedit-load.component';
-import { BulkEditFacade, BulkEditFilterProviderService, BulkEditExtraInfoProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BulkEditLoadComponent } from './bulkedit-load.component';
 
 describe('BulkEditLoadComponent', () => {
   let component: BulkEditLoadComponent;
@@ -16,7 +16,6 @@ describe('BulkEditLoadComponent', () => {
   let bulkLoadsLoadedSignal: WritableSignal<boolean>;
   let loadRowOptionsSignal: WritableSignal<Record<string, any>>;
   let filterProviderMock: Pick<BulkEditFilterProviderService, 'filter$' | 'requestFilter' | 'shouldWaitForFilter'>;
-  let extraInfoProviderMock: Pick<BulkEditExtraInfoProviderService, 'requestExtraInfo'>;
   let mockParamMap: { get: jest.Mock };
   let shouldWaitForFilter: boolean;
 
@@ -46,10 +45,6 @@ describe('BulkEditLoadComponent', () => {
       },
     };
 
-    extraInfoProviderMock = {
-      requestExtraInfo: jest.fn(),
-    };
-
     mockParamMap = { get: jest.fn().mockReturnValue('proj-1') };
 
     await TestBed.configureTestingModule({
@@ -60,7 +55,6 @@ describe('BulkEditLoadComponent', () => {
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
         { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
-        { provide: BulkEditExtraInfoProviderService, useValue: extraInfoProviderMock },
         {
           provide: ActivatedRoute,
           useValue: { parent: { snapshot: { paramMap: mockParamMap } } },

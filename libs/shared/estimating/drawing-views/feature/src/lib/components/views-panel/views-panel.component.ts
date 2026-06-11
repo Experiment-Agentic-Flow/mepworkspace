@@ -1,4 +1,5 @@
-import { AfterViewChecked, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ViewsFacade, ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -7,99 +8,80 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { Observable, of, Subject } from 'rxjs';
+import { catchError, filter, map, startWith, switchMap, take, tap } from 'rxjs/operators';
 import { ExtendedView } from '../../models/extended-view';
 
 @Component({
   selector: 'mep-views-panel',
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
-  @Input() drawingId: string;
-  @Input() estimateJobId: string;
-  @ViewChild('viewsListSection') viewsListSection;
+export class ViewsPanelComponent implements OnInit {
+  readonly drawingId = input<string>();
+  readonly estimateJobId = input<string>();
+  readonly viewsListSection = viewChild('viewsListSection');
 
-  unsubscribe = new Subject<void>();
-  saveViewForm: FormGroup;
-  allViews: ExtendedView[] = [];
-  filteredViews: ExtendedView[];
-  filterValue: string;
-  viewsLoaded = false;
-  viewsCountCheck: number;
-  selectedPinnedView: ExtendedView;
-  formSubmitted$ = new Subject<boolean>();
-  extendedViews$: Observable<ExtendedView[]>;
+  private readonly viewsFacade = inject(ViewsFacade);
+  private readonly canvasManager = inject(CanvasManager);
+  private readonly viewsService = inject(ViewsService);
+  private readonly drawingsApi = inject(DrawingsApi);
+  private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
 
-  constructor(
-    private viewsFacade: ViewsFacade,
-    private canvasManager: CanvasManager,
-    private viewsService: ViewsService,
-    private drawingsApi: DrawingsApi,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService
-  ) {}
+  private readonly allViews = toSignal(this.viewsFacade.allViews$);
+  readonly viewsLoaded = toSignal(this.viewsFacade.loaded$);
 
-  ngOnInit(): void {
-    this.initForm();
+  private readonly viewsWithDrawingNames = computed<ExtendedView[]>(() =>
+    this.allViews().map((view) => {
+      const drawing = this.drawingsApi.allActiveDrawings().find((d) => d.id === view.drawingId);
+      return {
+        ...view,
+        drawingName: drawing?.name ?? '',
+        drawingNumber: drawing?.numberText ?? '',
+      };
+    })
+  );
 
-    this.extendedViews$ = combineLatest([this.viewsFacade.allViews$, this.drawingsApi.allActiveDrawings$]).pipe(
-      map(([views, drawings]) => {
-        return views.map((view) => {
-          const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
-          return {
-            ...view,
-            drawingName: drawing ? drawing.name : '',
-          };
-        });
-      })
+  protected readonly filterQuery = signal('');
+
+  readonly filteredViews = computed(() => {
+    const query = this.filterQuery();
+    const namedViews = this.viewsWithDrawingNames().filter((view) => view.name);
+    const result = query
+      ? namedViews.filter((view) => view.name.toLowerCase().includes(query.toLowerCase()))
+      : [...namedViews];
+    return result.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  });
+
+  readonly formSubmitted$ = new Subject<boolean>();
+
+  readonly selectedPinnedView = signal<ExtendedView | null>(null);
+
+  private readonly isViewNameUnique = (control: AbstractControl): Observable<ValidationErrors | null> => {
+    const viewName = control.value;
+    return this.viewsService.getViewNameExists(this.drawingId(), viewName).pipe(
+      take(1),
+      map((viewExists) => (viewExists ? { duplicate: true } : null)),
+      catchError(() => of(null))
     );
+  };
 
-    this.extendedViews$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => {
-      if (x.length > this.allViews.length) {
-        this.resetForm();
-      }
-      this.allViews = x.filter((view) => view.name);
-      if (this.viewsCountCheck == null) {
-        this.viewsCountCheck = x.length;
-      }
-      this.filterViews(this.filterValue);
-    });
+  readonly saveViewForm = new FormGroup(
+    {
+      name: new FormControl(null, {
+        validators: Validators.required,
+        asyncValidators: this.isViewNameUnique,
+        updateOn: 'submit',
+      }),
+    },
+    { updateOn: 'submit' }
+  );
 
-    this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
-    this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded) => (this.viewsLoaded = loaded));
-  }
-
-  ngAfterViewChecked() {
-    if (this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
-      this.scrollViewsListToBottom();
-      this.viewsCountCheck = this.allViews.length;
-    }
-  }
-
-  private scrollViewsListToBottom() {
-    this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe.next();
-  }
-
-  initForm() {
-    this.saveViewForm = new FormGroup(
-      {
-        name: new FormControl(null, {
-          validators: Validators.required,
-          asyncValidators: this.isViewNameUnique,
-          updateOn: 'submit',
-        }),
-      },
-      { updateOn: 'submit' }
-    );
-
+  constructor() {
     this.formSubmitted$
       .pipe(
         tap(() => this.saveViewForm.markAsDirty()),
@@ -110,13 +92,14 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
             take(1)
           )
         ),
-        filter((status) => status === 'VALID')
+        filter((status) => status === 'VALID'),
+        takeUntilDestroyed()
       )
       .subscribe(() => this.onSubmit());
   }
 
-  resetForm() {
-    this.saveViewForm.reset();
+  ngOnInit(): void {
+    this.viewsFacade.loadViewsForEstimate(this.estimateJobId());
   }
 
   onSubmit() {
@@ -132,40 +115,19 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     const viewToAdd: View = {
       id: null,
       viewport: newTransform,
-      estimateJobId: this.estimateJobId,
+      estimateJobId: this.estimateJobId(),
       companyId: null,
       creationDate: new Date(),
-      drawingId: this.drawingId,
+      drawingId: this.drawingId(),
       name: this.saveViewForm.get('name').value,
       userId: null,
       userName: null,
     };
 
     this.viewsFacade.createPinnedView(viewToAdd);
+
+    this.saveViewForm.reset();
   }
-
-  filterViews(value) {
-    this.filterValue = value;
-    if (!value) {
-      this.filteredViews = [...this.allViews];
-    } else {
-      this.filteredViews = [...this.allViews.filter((view) => view.name.toLowerCase().includes(value.toLowerCase()))];
-    }
-    //sort alphabetically: symbols > numbers > letters(not case sensitive)
-    this.filteredViews.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  }
-
-  isViewNameUnique = (control: AbstractControl): Observable<ValidationErrors | null> => {
-    const viewName = control.value;
-
-    return this.viewsService.getViewNameExists(this.drawingId, viewName).pipe(
-      take(1),
-      map((viewExists) => {
-        return viewExists ? { duplicate: true } : null;
-      }),
-      catchError(() => of(null))
-    );
-  };
 
   deletePinnedView(view: View) {
     this.viewsFacade.deletePinnedView(view);
@@ -177,7 +139,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   selectPinnedView(view: ExtendedView) {
-    this.selectedPinnedView = view;
+    this.selectedPinnedView.set(view);
     this.sharedGraphicalTakeoffApi.setNextDrawingViewport({
       drawingId: view.drawingId,
       viewport: view.viewport,

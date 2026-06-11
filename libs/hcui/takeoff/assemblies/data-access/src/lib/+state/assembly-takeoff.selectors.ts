@@ -35,6 +35,11 @@ export const getPreviewTotalLabor = createSelector(
   (state: AssemblyTakeoffState) => state.previewTotalLabor
 );
 
+export const getSelectedStageHeaderKey = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.selectedStageHeaderKey
+);
+
 export const getSelectedStageHeader = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState): StageHeader | undefined => {
@@ -57,9 +62,9 @@ export const getAssemblyLength = createSelector(
   (state: AssemblyTakeoffState) => state.assemblyLength
 );
 
-export const getAssemblyParallelRuns = createSelector(
+export const getAssemblyNumberOfRuns = createSelector(
   getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.assemblyParallelRuns
+  (state: AssemblyTakeoffState) => state.numberOfRuns
 );
 
 export const getIsAllAbsoluteAssembly = createSelector(

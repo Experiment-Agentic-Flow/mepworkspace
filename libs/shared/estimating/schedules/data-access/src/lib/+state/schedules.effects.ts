@@ -230,17 +230,51 @@ export class SchedulesEffects {
     )
   );
 
+  //As a list can be either a schedule or a designation, we need to check all category types to determine if the name already exists 
+  // as at this point in the process we are unsure if this will be saved as a schedule or designation 
+  // if either a schedule or designation with the same name exists we will add a timestamp to the end of the name 
+  // to ensure uniqueness and avoid conflicts with content list management when the list is saved
   getAiDesignationsReturned$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SchedulesActions.getAiDesignationsReturned),
-      map((action) => {
-        return ContentListManagementCommands.checkListExists({
-          description: action.aiSchedule.name,
-          categories: action.listCategories,
-          parentId: null,
-          entityId: this.estimatesApi.selectedEstimateId(),
-          requestId: action.aiSchedule.drawingId
-        });
+      switchMap((action) => {
+        const categories = action.listCategories;
+        const entityId = this.estimatesApi.selectedEstimateId();
+        const requestId = action.aiSchedule.drawingId;
+        const description = action.aiSchedule.name ?? '';
+
+        return from(categories).pipe(
+          concatMap((category) => {
+            this.store.dispatch(
+              ContentListManagementCommands.checkListExists({
+                description,
+                categories: [category],
+                parentId: null,
+                entityId,
+                requestId
+              })
+            );
+            return this.actions$.pipe(
+              ofType(ContentListManagementEvents.checkListExistsComplete),
+              filter((a) => a.requestId === requestId && a.entityId === entityId),
+              take(1)
+            );
+          }),
+          reduce((acc: any[], a) => [...acc, a], [] as any[]),
+          map((responses) => {
+            const existsInContentLists = responses.some((r: any) => r.exists);
+            const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
+              (s) => s.name === description
+            );
+            const isDuplicate = existsInContentLists || existsInAiSchedules;
+            const listName = isDuplicate ? `${description}_${this.getDateTimeString()}` : description;
+            return SchedulesActions.getAiDesignationsSuccess({
+              listName,
+              scheduleId: this.schedulesFacade.currentSchedule().id,
+              drawingId: requestId
+            });
+          })
+        );
       })
     )
   );
@@ -297,27 +331,6 @@ export class SchedulesEffects {
             );
           })
         );
-      })
-    )
-  );
-
-  checkListExistsComplete$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementEvents.checkListExistsComplete),
-      filter(
-        (action) => {
-          const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
-          const schedule = schedulesInProgress.find((schedule) => schedule.drawingId === action.requestId);
-          return action.categories[0] === schedule?.listCategories[0] && action.entityId === this.estimatesApi.selectedEstimateId()
-        }),
-      map((action) => {
-        const existsInContentLists = action.exists;
-        const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
-          schedule => schedule.name === action.description
-        );
-        const isDuplicate = existsInContentLists || existsInAiSchedules;
-        const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
-        return SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: this.schedulesFacade.currentSchedule().id, drawingId: action.requestId});
       })
     )
   );

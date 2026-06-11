@@ -269,6 +269,14 @@
   }
 }
 
+.wp-row--static {
+  cursor: default;
+}
+
+.wp-package-id--static {
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
 .wp-groups-nested {
   padding: 0 1rem 0.5rem 2rem;
   display: flex;

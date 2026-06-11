@@ -191,7 +191,46 @@ export class ProjectWizardComponent {
     if (index === -1 || index > this.furthestEnabledIndex()) {
       return;
     }
+
+    const currentIndex = this.currentStepIndex();
+
+    // Backward navigation — just move without triggering submission
+    if (index <= currentIndex) {
+      this.currentStepIndex.set(index);
+      return;
+    }
+
+    // Forward navigation — apply the same submission logic as next()
+    const currentStepId = this.currentStep().id;
+
+    if (!this.canAdvance()) {
+      if (currentStepId === 'integrations') {
+        this.integrationsComponent()?.markAllAsTouched();
+      }
+      if (currentStepId === 'basics') {
+        this.basicsComponent()?.markAllAsTouched();
+      }
+      return;
+    }
+
+    if (this.loading()) {
+      this.pendingNextWhenNotLoading.set(true);
+      return;
+    }
+
+    if (currentStepId === 'basics' && !this.projectCreated()) {
+      this.submitCreate();
+      return;
+    }
+
+    if (this.projectCreated()) {
+      this.pendingStepAdvanceIndex.set(index);
+      this.submitUpdate();
+      return;
+    }
+
     this.currentStepIndex.set(index);
+    this.furthestEnabledIndex.update((furthest) => Math.max(furthest, index));
   }
 
   next(): void {

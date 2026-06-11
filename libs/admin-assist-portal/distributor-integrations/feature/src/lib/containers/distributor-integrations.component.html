@@ -1,3 +1,191 @@
-<div class="page-container">
-  <h1>Welcome to Distributor Integrations Page!</h1>
+<div *ngIf="!isLoading" class="page-container">
+  <div class="d-flex flex-column gap-20" *transloco="let t; read: 'distributorIntegrations'">
+    <div class="d-flex flex-column">
+      <span id="title" class="title">{{ t('title') }}</span>
+      <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
+    </div>
+
+    <modus-wc-card layout="vertical" padding="normal">
+      <div class="d-flex flex-column gap-30">
+        <div class="d-flex flex-space-between">
+          <div class="d-flex flex-row gap-15">
+            <span id="searchBy" class="card-title">{{ t('searchBy') }}</span>
+
+            <div class="button-group-container">
+              <modus-wc-button-group variant="borderless" color="primary" orientation="horizontal" selection-type="single" (buttonSelectionChange)="onSelectionChange($event)">
+                <modus-wc-button pressed="true" size="sm">
+                  <div class="d-flex flex-row align-items-center gap-10">
+                    <span>{{ t('active') }}</span>
+
+                    <div class="count-container" [ngClass]="{ 'background-blue': selectedStatus === 'active' }">
+                      <span>{{ totalOfActiveIntegrations }}</span>
+                    </div>
+                  </div>
+                </modus-wc-button>
+
+                <modus-wc-button pressed="false" size="sm">
+                  <div class="d-flex flex-row align-items-center gap-10">
+                    <span>{{ t('inactive') }}</span>
+
+                    <div class="count-container" [ngClass]="{ 'background-blue': selectedStatus === 'inactive' }">
+                      <span>{{ totalOfInactiveIntegrations }}</span>
+                    </div>
+                  </div>
+                </modus-wc-button>
+
+                <modus-wc-button pressed="false" size="sm">
+                  <div class="d-flex flex-row align-items-center gap-10">
+                    <span>{{ t('all') }}</span>
+
+                    <div class="count-container" [ngClass]="{ 'background-blue': selectedStatus === 'all' }">
+                      <span>{{ totalOfIntegrations }}</span>
+                    </div>
+                  </div>
+                </modus-wc-button>
+              </modus-wc-button-group>
+            </div>
+          </div>
+
+          <modus-wc-button *ngIf="integrations.length > 0" color="tertiary" variant="outlined" size="md" (buttonClick)="onExportClick()">
+            <modus-wc-icon name="export"></modus-wc-icon>
+            {{ t('export') }}
+          </modus-wc-button>
+        </div>
+
+        <div class="d-flex flex-column gap-10">
+          <div class="d-flex flex-row flex-wrap align-items-center gap-15">
+            <modus-wc-text-input
+              input-id="searchCriteria"
+              [placeholder]="t('searchByNameOrId')"
+              bordered="true"
+              inputmode="text"
+              size="md"
+              type="text"
+              (inputChange)="onSearchChange($event)">
+                <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+            </modus-wc-text-input>
+
+            <div class="filter-container">
+              <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" type="button" variant="filled" (buttonClick)="onFilterClick()">
+                <modus-wc-icon name="filter" variant="solid" size="sm"></modus-wc-icon>
+                {{ t('filters') }}
+                <modus-wc-icon name="expand_more" variant="solid" size="sm"></modus-wc-icon>
+              </modus-wc-button>
+
+              <modus-wc-menu class="filter-menu" *ngIf="showFilterMenu" bordered="true" orientation="vertical" size="md">
+                <modus-wc-menu-item [label]="t('progressStarted')" id="progressStartedMenuItem" value="progressStarted" [hasSubmenu]="true">
+                  <modus-wc-menu id="progressStartedSubmenu" [isSubMenu]="true">
+                    <div *ngFor="let progressStage of progressStages">
+                      <modus-wc-menu-item 
+                        checkbox="true" 
+                        [label]="progressStage | workflow" 
+                        [value]="progressStage" 
+                        [selected]="appliedFilters.includes(progressStage)" 
+                        (itemSelect)="onItemSelect($event)">
+                      </modus-wc-menu-item>
+                    </div>
+                  </modus-wc-menu>
+                </modus-wc-menu-item>
+              
+                <modus-wc-menu-item [label]="t('integrationType')" id="integrationTypeMenuItem" value="integrationType" [hasSubmenu]="true">
+                  <modus-wc-menu id="integrationTypeSubmenu" [isSubMenu]="true">
+                    <div *ngFor="let integrationType of integrationTypes">
+                      <modus-wc-menu-item 
+                        checkbox="true" 
+                        [label]="integrationType" 
+                        [value]="integrationType" 
+                        [selected]="appliedFilters.includes(integrationType)" 
+                        (itemSelect)="onItemSelect($event)">
+                      </modus-wc-menu-item>
+                    </div>
+                  </modus-wc-menu>
+                </modus-wc-menu-item>
+              
+                <modus-wc-menu-item 
+                  checkbox="true" 
+                  [label]="t('onHold')" 
+                  id="onHoldMenuItem" 
+                  value="OnHold" 
+                  [hasSubmenu]="false" 
+                  [selected]="appliedFilters.includes('OnHold')" 
+                  (itemSelect)="onItemSelect($event)">
+                </modus-wc-menu-item>
+              </modus-wc-menu>
+            </div>
+
+            <modus-wc-chip 
+              *ngFor="let appliedFilter of appliedFilters" 
+              [label]="appliedFilter | workflow" 
+              shape="rectangle" 
+              show-remove="true" 
+              size="md" 
+              variant="filled" 
+              (chipRemove)="onRemoveFilterClick(appliedFilter)">
+            </modus-wc-chip>
+
+            <modus-wc-button 
+              *ngIf="appliedFilters.length > 0" 
+              id="clearAll" size="sm" 
+              class="filter-item" 
+              color="tertiary" 
+              variant="outlined" 
+              (click)="onClearAllFiltersClick()">
+                <modus-wc-icon decorative="outline" name="delete" size="xs" variant="outlined"></modus-wc-icon>
+                  {{ t('clearAllBtn') }}
+            </modus-wc-button>
+          </div>
+
+          <span class="info-message">{{ integrations.length === 1 ? t('integrationMatching') : t('integrationsMatching', { count: integrations.length }) }}</span>
+        </div>
+      </div>
+    </modus-wc-card>
+
+    <div class="integrations-container" *ngIf="integrations.length > 0; else noIntegrations">
+      <div *ngFor="let integration of integrations">
+        <mat-expansion-panel [expanded]="false" [togglePosition]="'after'">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <div class="d-flex flex-space-between">
+                <div class="d-flex flex-column">
+                  <div class="d-flex flex-row align-items-center gap-15">
+                    <span class="integration-name">{{ integration.distributorName }}</span>
+                    <modus-wc-badge 
+                      *ngIf="integration.status !== onHoldStatus; else onHoldBadge" 
+                      color="primary" 
+                      size="md" 
+                      variant="outlined">
+                        {{ integration.currentTransitionStatus | workflow }}
+                    </modus-wc-badge>
+
+                    <ng-template #onHoldBadge>
+                      <modus-wc-badge color="warning" size="md" variant="outlined">
+                        {{ t('onHold') }}: {{ integration.currentTransitionStatus | workflow }}
+                      </modus-wc-badge>
+                    </ng-template>
+                  </div>
+
+                  <div class="d-flex flex-row align-items-center gap-5">
+                    <span class="bold-text">ID:</span>
+                    <span>{{ integration.tsDistributorId }}</span>
+                  </div>
+                </div>
+
+                <modus-wc-badge color="tertiary" size="lg" variant="filled">{{ integration.type }}</modus-wc-badge>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <div class="expanded-content">
+            <span>Not Implemented Yet</span>
+          </div>
+        </mat-expansion-panel>
+      </div>
+    </div>
+
+    <ng-template #noIntegrations>
+      <div class="d-flex justify-content-center margin-top-25">
+         <span class="info-message" [innerHTML]="searchTerm || appliedFilters.length ? t('noIntegrations') : t('infoMessage')"></span>
+      </div>
+    </ng-template>
+  </div>
 </div>

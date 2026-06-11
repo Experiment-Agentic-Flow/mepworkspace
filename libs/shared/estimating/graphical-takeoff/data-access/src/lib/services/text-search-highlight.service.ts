@@ -60,7 +60,7 @@ export class TextSearchHighlightService {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const rects: FabricSearchHighlight[] = highlights.map((highlight, index) => {
-      const [x1, y1, x2, y2] = highlight.boundingBox;
+      const [x1, y1, x2, y2] = [highlight.boundingBox[0], highlight.boundingBox[1], highlight.boundingBox[4], highlight.boundingBox[5]];
       const isActive = index === activeIndex;
 
       // Convert top-left and bottom-right from OCR coords to canvas coords, then derive the center.
@@ -100,7 +100,7 @@ export class TextSearchHighlightService {
     highlight: TextSearchHighlight,
     previousHighlight: TextSearchHighlight | null,
   ): void {
-    const [x1, y1, x2, y2] = highlight.boundingBox;
+    const [x1, y1, x2, y2] = [highlight.boundingBox[0], highlight.boundingBox[1], highlight.boundingBox[4], highlight.boundingBox[5]];
     const tl = this.calculate.getCanvasCoordsFromTextSearchCoords(x1, y1);
     const br = this.calculate.getCanvasCoordsFromTextSearchCoords(x2, y2);
 
@@ -108,7 +108,7 @@ export class TextSearchHighlightService {
     const centerY = (tl.y + br.y) / 2;
 
     if (previousHighlight) {
-      const [px1, py1, px2, py2] = previousHighlight.boundingBox;
+      const [px1, py1, px2, py2] = [previousHighlight.boundingBox[0], previousHighlight.boundingBox[1], previousHighlight.boundingBox[4], previousHighlight.boundingBox[5]];
       const ptl = this.calculate.getCanvasCoordsFromTextSearchCoords(px1, py1);
       const pbr = this.calculate.getCanvasCoordsFromTextSearchCoords(px2, py2);
       const prevCenterY = (ptl.y + pbr.y) / 2;
