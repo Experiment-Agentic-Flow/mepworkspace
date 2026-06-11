@@ -21,6 +21,7 @@ import { AvailableFiltersPipe } from './pipes/available-filters.pipe';
 import { FilterTypePipe } from './pipes/filter-type.pipe';
 import { FilterLabelPipe } from './pipes/filter-label.pipe';
 import { StepperComponent } from './containers/stepper/stepper.component';
+import { ShortNameFormatPipe } from './pipes/short-name-format.pipe';
 
 @NgModule({
   imports: [
@@ -42,6 +43,7 @@ import { StepperComponent } from './containers/stepper/stepper.component';
     CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
+    ShortNameFormatPipe,
     CompanyStatusFormatPipe,
     CommunicationMethodFormatPipe,
     UserRoleTypeDisplayPipe,
@@ -60,6 +62,7 @@ import { StepperComponent } from './containers/stepper/stepper.component';
     CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
+    ShortNameFormatPipe,
     CompanyStatusFormatPipe,
     CommunicationMethodFormatPipe,
     UserRoleTypeDisplayPipe,
