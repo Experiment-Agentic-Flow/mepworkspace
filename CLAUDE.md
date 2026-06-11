@@ -62,15 +62,16 @@ Libraries live at `libs/{domain}/{feature}/{type}/src/index.ts` and are imported
 
 Example: `@hcworkspace/shared/platform/projects/data-access`
 
-The five library types and their dependency rules:
+The six library types and their dependency rules (enforced by `.eslintrc.json` `@nx/enforce-module-boundaries`):
 
 | Type | Purpose | May depend on |
-|---|---|---|
-| `feature` | Smart components with business logic | `ui`, `data-access`, `util`, `model` |
-| `ui` | Presentational components | `util`, `model` |
-| `data-access` | NgRx state, effects, facades, API services | `util`, `model` |
-| `util` | Pure helpers and utilities | `model` |
-| `model` | Interfaces and domain types | nothing |
+| --- | --- | --- |
+| `feature` | Smart components with business logic | `ui`, `data-access`, `util`, `model`, `api` |
+| `ui` | Presentational components | `ui`, `util`, `model` |
+| `data-access` | NgRx state, effects, facades, API services | `data-access`, `util`, `model`, `api` |
+| `util` | Pure helpers and utilities | `util`, `model` |
+| `api` | Typed API contracts, interfaces, DTOs | `model` |
+| `model` | Domain interfaces and types (no logic) | nothing |
 
 Lower-level types must not depend on higher-level types. No circular dependencies.
 
@@ -108,27 +109,11 @@ npx nx g @nx/angular:service {name} --project={project}
 
 ## Testing
 
-Jest is the test runner (`jest.config.mts`). The workspace enforces **100% coverage** (branches, functions, lines, statements) globally — every spec file must meet this threshold.
-
-Key conventions from `.github/instructions/testing.instructions.md`:
-
-- **Spec style**: Jest + Jasmine (`describe`, `it`, `beforeEach`). Test names follow `should ... when ...`.
-- **AAA**: Use `// Arrange`, `// Act`, `// Assert` in multi-step tests.
-- **Mock lifecycle**: Declare mocks as uninitialized `let` at `describe` scope. Call `jest.resetAllMocks()` as the _first_ statement in `beforeEach`. Re-create mocks via `MockService()` in the same `beforeEach`. Set assertion-relevant values inside each `it` block, not in `beforeEach`.
-- **Observable defaults**: Use `EMPTY` as the minimal default for Observable dependencies. For per-test emissions, create a local `BehaviorSubject` inside the `it` block; never share subjects across tests.
-- **Component tests**: Use a deferred `createComponent()` so mocks are configured before initialization. Shallow-render with `MockComponent` / `MockModule` via `ng-mocks`. Query by `By.directive(...)` or `data-testid` attributes — not CSS class/id selectors.
-- **Services**: Name the SUT `subject`. Mock all HTTP with `HttpTestingController`.
-- **NgRx**: Use `provideMockStore` with typed initial state for store tests.
+See `.github/instructions/testing.instructions.md` for the full testing conventions (Jest + 100% coverage + mock lifecycle rules).
 
 ## Security rules
 
-From `.github/instructions/security.instructions.md` (applies to all `.ts` and `.html` files):
-
-- Use Angular template binding `{{ }}` over `[innerHTML]` — auto-escapes XSS.
-- Never use `bypassSecurityTrust*`. If unavoidable, sanitize explicitly and comment the reason.
-- Always use `takeUntilDestroyed()` or explicit unsubscribe for RxJS subscriptions.
-- Implement route guards (`CanActivate`, `CanMatch`) for protected routes.
-- Use `HttpClientXsrfModule` for CSRF protection on state-changing requests.
+See `.github/instructions/security.instructions.md` for all security rules (XSS, CSRF, subscriptions, route guards).
 
 ## Nx workspace rules (from `AGENTS.md`)
 

@@ -27,7 +27,7 @@ handoffs:
     send: false
   - label: "Step 4: Generate Spec (Story/Task/Bug/Regression Bug)"
     agent: Specs Writer (Story)
-    prompt: "Generate the Spec document from Requirement Brief and Technical Context. Use create_file tool and resolve filename from routing matrix."
+    prompt: "Generate the Spec document from Requirement Brief and Technical Context. Use edit/createFile tool and resolve filename from routing matrix."
     send: false
   - label: "Step 4: Generate Spec (Epic)"
     agent: Specs Writer (Epic)
@@ -84,34 +84,6 @@ This file owns workflow execution order, transition guards, and minimal integrat
 > - Control-flow state machine and transition view
 > - Simplified state overview
 > - Guard matrix with canonical rule pointers
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           WORKFLOW STATES                                   │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│   ┌──────┐    ┌─────────┐    ┌───────┐    ┌──────────┐    ┌──────────┐      │
-│   │ INIT │───▶│ ANALYZE │───▶│ ROUTE │───▶│ RESEARCH │───▶│ GENERATE │      │
-│   └──────┘    └─────────┘    └───────┘    └──────────┘    └──────────┘      │
-│                    │             │             │              │             │
-│                    ▼             ▼             ▼              ▼             │
-│               [Jira Analyst] [Routing]  [Tech Researcher] [Specs Writer]    │
-│                    │             │             │              │             │
-│               ┌────┴────┐   ┌────┴────┐   ┌────┴─────┐        │             │
-│               │  ERROR  │   │  ERROR  │   │  ERROR   │        ▼             │
-│               │(ANALYZE)│   │ (ROUTE) │   │(RESEARCH)│   ┌──────────┐       │
-│               └─────────┘   └─────────┘   └──────────┘   │ VALIDATE │       │
-│                                                          └────┬─────┘       │
-│                                                               │             │
-│                                                               ▼             │
-│                                                         [Spec Reviewer]     │
-│                                                               │             │
-│                                                          ┌────┴────┐        │
-│                                                          │COMPLETE │        │
-│                                                          └─────────┘        │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
 
 ## Core Workflow
 
@@ -220,21 +192,13 @@ validation:
   backendValidationNotes: {optional}
 ```
 
-**Validation Gate - BLOCKING**: 
-- If backend validation fails (required but not passed), PAUSE workflow execution
-- Present user with validation failure details and prompt: "Continue with limitations? (continue/stop)"
-- WAIT for explicit user response
-- If user selects "continue": set `backendValidationOverride: true`, `backendValidationDecision: continue`, capture `backendValidationNotes`, then proceed
-- If user selects "stop": set `backendValidationDecision: stop`, terminate workflow, return error report
-- Do NOT proceed to Step 3 (Generate) until `backendValidationDecision` is resolved (not "pending")
-
 ### Step 4: Generate Spec (GENERATE)
 
 **Agent**: `{routing.specsWriterAgent}` — typed agent selected during ROUTE step (`Specs Writer (Story)`, `Specs Writer (Epic)`, or `Specs Writer (Spike)`)
 
 **Action**:
 1. Pass Requirement Brief, Technical Context, and required workflow flags to Specs Writer. MUST explicitly embed `backendValidationOverride: true|false` in the subagent prompt — the Specs Writer runs as a stateless subagent and cannot read in-memory state directly.
-2. Specs Writer creates file using `create_file` tool
+2. Specs Writer creates file using `edit/createFile` tool
 3. Verify file creation succeeded
 4. Update workflow state: `currentStep: validate`
 
@@ -260,9 +224,10 @@ artifacts:
      agentName: "Spec Reviewer",
      description: "Spec Quality Review",
      prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
-              Spec document: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
+              Spec document: ${workflowState.routing.specFilename}
               Technical Context file: ${workflowState.artifacts.technicalContextPath ?? 'unavailable'}
-              Read both files. Use the Technical Context to cross-validate that file paths,
+              Requirement Brief: docs/specs/${jiraKey}/BRIEF-${jiraKey}.md
+              Read all three files. Use the Technical Context to cross-validate that file paths,
               component names, and service names referenced in the Spec are accurate.
               Apply .github/skills/specs-quality-review/SKILL.md.
               Return: qualityBucket (proceed|iterate|abort), qualityScore (0-100),
@@ -275,7 +240,13 @@ artifacts:
   - `iterate` → Increment `iterationCount`; if `iterationCount < 2` return to GENERATE with reviewer feedback; if `iterationCount >= 2` proceed with warning
   - `abort` → Return with HARD STOP
 4. Scoring and threshold policy is owned by `.github/skills/specs-quality-review/SKILL.md`.
-5. Update workflow state: `currentStep: complete`
+5. **Persist quality results to SPEC frontmatter**: Update the SPEC file's YAML frontmatter with the reviewer's output (orchestrator has `edit/editFiles`):
+   - `qualityScore`: the numeric score returned by the reviewer
+   - `qualityBucket`: the bucket (`proceed` | `iterate` | `abort`)
+   - `failedImportantGates`: the list of failed important gate names
+   - `status`: `accepted` if `qualityBucket === 'proceed'`, otherwise `pending`
+   The reviewer must NOT write files — the orchestrator owns this write.
+6. Update workflow state: `currentStep: complete`
 
 **State Update**:
 ```yaml
