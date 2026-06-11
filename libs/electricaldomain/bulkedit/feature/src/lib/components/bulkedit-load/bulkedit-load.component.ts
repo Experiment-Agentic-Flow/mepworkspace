@@ -6,13 +6,12 @@ import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFi
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../common/helper';
+import { getLoadTypeColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -207,22 +206,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         fixedPosition: 'left',
       },
       // ── Load Type
-      {
-        dataField: 'loadTypeId',
-        caption: this.columnStrings.loadType,
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        width: 200,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveLoadTypeDisplayText(rowData)),
-        calculateDisplayValue: (rowData: any) => this.resolveLoadTypeDisplayText(rowData),
-      },
+      getLoadTypeColumn(this.columnStrings.loadType),
       {
         dataField: 'isDomesticLighting',
         caption: this.columnStrings.isDomesticLighting,
@@ -513,22 +497,12 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.row?.data?.id as string | undefined;
     if (!loadId) return;
 
-    if (event.dataField === 'loadTypeId') {
-      const currentLoadTypeId = event.row?.data?.loadTypeId as number | null;
-      const currentDisplayText = this.resolveLoadTypeDisplayText(event.row?.data);
-
-      event.editorOptions = {
-        ...event.editorOptions,
-        dataSource: this.createLoadTypeCustomStore(loadId, currentLoadTypeId, currentDisplayText),
-        searchEnabled: true,
-        itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
-          const line1 = document.createElement('div');
-          line1.textContent = itemData.description ?? '';
-          line1.style.whiteSpace = 'normal';  // Allow wrapping
-          itemElement.appendChild(line1);
-        },
-      };
-    }
+    setupLoadTypeEditorOptions(
+      event, loadId,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.loadType?.id?.availableOptions
+    );
 
     setupEarthFaultEditorOptions(
       event, loadId,
@@ -790,32 +764,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   }
 
   //
-  // LoadType Method helper
-  //
-
-  /**
-   * Resolves the display text for load type from the row data.
-   */
-  private resolveLoadTypeDisplayText(rowData: any): string {
-    if (!rowData) return '';
-    return rowData.loadTypeDisplayName || '';
-  }
-
-  //
   // CustomStores
   //
-
-  private createLoadTypeCustomStore(
-    loadId: string, currentValue: number | null, currentDisplayText: string
-  ): CustomStore {
-    return createLookupCustomStore<number>(
-      loadId, currentValue, currentDisplayText,
-      () => this.bulkEditFacade.loadRowOptionsSignal(),
-      this.loadRowOptions$,
-      (rowOpt) => rowOpt?.options?.loadType?.id?.availableOptions,
-      (opts) => mapSelectionOptions(opts, 'description')
-    );
-  }
 
   /**
    * Collects all current states of the loads that were modified (as ViewLoad[])
