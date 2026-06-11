@@ -1,14 +1,4 @@
-import {
-  Component,
-  computed,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  HostListener,
-  inject,
-  OnDestroy,
-  OnInit,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
@@ -32,13 +22,13 @@ import { SampleValuesOverflowDirective } from '../../directives/sample-values-ov
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DxDataGridModule, DxTagBoxModule, SampleValuesOverflowDirective],
+  imports: [DxDataGridModule, DxTagBoxModule, SampleValuesOverflowDirective, ModusWcIcon, ModusWcTooltip],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MappingStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy, CanComponentDeactivate {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
@@ -142,14 +132,12 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     this.fileProcessingFacade.getFileMapping(fileId);
 
     forkJoin([
-      race(
-        this.fileProcessingFacade.getTargetFieldsSuccess$,
-        this.fileProcessingFacade.getTargetFieldsFailure$
-      ).pipe(take(1)),
-      race(
-        this.fileProcessingFacade.getFileMappingSuccess$,
-        this.fileProcessingFacade.getFileMappingFailure$
-      ).pipe(take(1)),
+      race(this.fileProcessingFacade.getTargetFieldsSuccess$, this.fileProcessingFacade.getTargetFieldsFailure$).pipe(
+        take(1)
+      ),
+      race(this.fileProcessingFacade.getFileMappingSuccess$, this.fileProcessingFacade.getFileMappingFailure$).pipe(
+        take(1)
+      ),
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.stepLoadingService.markLoaded());
