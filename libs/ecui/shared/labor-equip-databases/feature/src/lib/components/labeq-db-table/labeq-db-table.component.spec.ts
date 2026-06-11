@@ -279,6 +279,8 @@ describe('LabEqDbTableComponent', () => {
     it('should create LabEqItemRow for crews', () => {
       const result = component.createLabEqItemRow('Crews');
       expect(result).toBeInstanceOf(LabEqItemRow);
+      expect(result.codeLogic.hasValue).toBe(true);
+      expect(result.labEqItem.code).not.toBe('');
     });
 
     it('should create LabEqItemRow for databases', () => {
@@ -289,6 +291,8 @@ describe('LabEqDbTableComponent', () => {
 
       expect(result).toBeInstanceOf(LabEqItemRow);
       expect(spy).toHaveBeenCalledWith({ row: result, fieldName: 'name', newValue: 'labeqdbs.laborDatabase 1' });
+      expect(result.nameLogic.hasValue).toBe(true);
+      expect(result.labEqItem.name).not.toBe('');
     });
 
     it('should create LabEqItemRow for rateTables', () => {
@@ -312,6 +316,8 @@ describe('LabEqDbTableComponent', () => {
       expect(result).toBeInstanceOf(LabEqItemRow);
       expect(spy).toHaveBeenCalled();
       expect(textSpy).toHaveBeenCalledWith({ row: result, fieldName: 'name', newValue: component.generateDefaultValue(untitled, 'name') });
+      expect(result.nameLogic.hasValue).toBe(true);
+      expect(result.labEqItem.name).not.toBe('');
     });
 
     it('should create LabEqItemRow for blends', () => {
