@@ -4,13 +4,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
   EstimateService,
+  EstimateTotalsService,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateRow } from './estimate-row';
@@ -21,8 +22,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
   WbsTypeClients,
-  WbsTypeService,
-  WbsItemDto,
   WbsLoadSaveService,
   WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -51,6 +50,7 @@ import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-acces
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -171,6 +171,7 @@ describe('EstimatesComponent', () => {
     fixture = TestBed.createComponent(EstimatesComponent);
     component = fixture.componentInstance;
     component.projectId = '1';
+    component.duplicatingHasFailed.set(false);
     fixture.detectChanges();
   });
 
@@ -964,10 +965,10 @@ describe('EstimatesComponent', () => {
       const duplicateSpy = jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.importData = undefined;
       component.duplicateData = new DuplicateEstimateData();
-      component.duplicateData.includeItems = false;
-      component.duplicateData.includeTotalsPageItems = false;
+      component.duplicateData.includeItems = true;
+      component.duplicateData.includeTotalsPageItems = true;
       component.duplicateData.clearQuantities = true;
-      component.duplicateData.includeWbses = false;
+      component.duplicateData.includeWbses = true;
 
       component.duplicateEstimateFromData('new-id-3');
 
@@ -975,8 +976,135 @@ describe('EstimatesComponent', () => {
       expect(duplicateSpy).toHaveBeenCalled();
     });
 
+    it('should show error modal duplicateData ', () => {
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
+      const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
+      const error = new HttpErrorResponse({error: "batchAddWbsHierarchies", status: 400});
+
+      jest.spyOn(wbsLoadSave, 'batchAddWbsHierarchies').mockReturnValue(throwError(() => error) as any);
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([hier]));
+      
+      //const spyOnprocessDuplicationFailure = spyOn(component, 'processDuplicationFailure').and.callThrough();
+
+      component.importData = undefined;
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeItems = true;
+      component.duplicateData.includeTotalsPageItems = true;
+      component.duplicateData.clearQuantities = false;
+      component.duplicateData.includeWbses = true;
+      
+      component.duplicateEstimateFromData('new-id-3');
+
+      expect(component.duplicatingHasFailed()).toBe(true);
+      expect(modalSpy).toHaveBeenCalled();
+    });
+
+    it('should show error modal duplicateData when getWbsHierarchies fails', () => {
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService) as WbsLoadSaveServiceStub;
+      const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
+      const error = new HttpErrorResponse({error: "getWbsHierarchies", status: 400});
+      let subject = new BehaviorSubject<HttpErrorResponse>(undefined);
+
+      jest.spyOn(wbsLoadSave, 'wbsHierarchiesLoadFailed$', 'get').mockReturnValue(subject as any);
+
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockImplementation(() => {
+        (wbsLoadSave.wbsHierarchiesLoadFailed$ as BehaviorSubject<HttpErrorResponse>).next(error);
+        return of([]);
+      });
+
+      component.ngOnInit();
+
+      subject = new BehaviorSubject<HttpErrorResponse>(error);
+
+      component.importData = undefined;
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeItems = true;
+      component.duplicateData.includeTotalsPageItems = true;
+      component.duplicateData.clearQuantities = false;
+      component.duplicateData.includeWbses = true;
+      
+      component.duplicateEstimateFromData('new-id-3');
+
+      expect(component.duplicatingHasFailed()).toBe(true);
+      expect(modalSpy).toHaveBeenCalled();
+    });
+
+    it('should show error modal duplicateData when getAllWbsEstimateIntersects fails ', () => {
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService) as WbsLoadSaveServiceStub;
+      const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
+      const error = new HttpErrorResponse({error: "getAllWbsEstimateIntersects", status: 400});
+      let subject = new BehaviorSubject<HttpErrorResponse>(undefined);
+
+      jest.spyOn(wbsLoadSave, 'wbsItemIntersectsLoadFailed$', 'get').mockReturnValue(subject as any);
+
+      jest.spyOn(wbsLoadSave, 'getAllWbsEstimateIntersects').mockImplementation(() => {
+        (wbsLoadSave.wbsItemIntersectsLoadFailed$ as BehaviorSubject<HttpErrorResponse>).next(error);
+        return of([]);
+      });
+
+      component.ngOnInit();
+
+      subject = new BehaviorSubject<HttpErrorResponse>(error);
+
+      component.importData = undefined;
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeItems = true;
+      component.duplicateData.includeTotalsPageItems = true;
+      component.duplicateData.clearQuantities = false;
+      component.duplicateData.includeWbses = true;
+      
+      component.duplicateEstimateFromData('new-id-3');
+
+      expect(component.duplicatingHasFailed()).toBe(true);
+      expect(modalSpy).toHaveBeenCalled();
+    });    
+
+    it('should show error modal duplicateData when estimateItemService.getByEstimateId fails', () => {
+      const estimateItemService = TestBed.inject(EstimateItemService);
+      const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
+      const error = new HttpErrorResponse({error: "getByEstimateId", status: 400});
+
+      jest.spyOn(estimateItemService, 'getByEstimateId').mockReturnValue(throwError(() => error) as any);
+
+      component.ngOnInit();
+
+      component.importData = undefined;
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeItems = true;
+      component.duplicateData.includeTotalsPageItems = true;
+      component.duplicateData.clearQuantities = false;
+      component.duplicateData.includeWbses = true;
+      
+      component.duplicateEstimateFromData('new-id-3');
+
+      expect(component.duplicatingHasFailed()).toBe(true);
+      expect(modalSpy).toHaveBeenCalled();
+    });    
+
+    it('should show error modal duplicateData when estimateTotalsService.getEstimateTotalsByEstimateId fails', () => {
+      const estimateTotalsService = TestBed.inject(EstimateTotalsService);
+      const error = new HttpErrorResponse({error: "getEstimateTotalsByEstimateId", status: 400});
+      const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
+
+      jest.spyOn(estimateTotalsService, 'getEstimateTotalsByEstimateId').mockReturnValue(throwError(() => error) as any);
+
+      component.ngOnInit();
+
+      component.importData = undefined;
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeItems = true;
+      component.duplicateData.includeTotalsPageItems = true;
+      component.duplicateData.clearQuantities = false;
+      component.duplicateData.includeWbses = true;
+      
+      component.duplicateEstimateFromData('new-id-3');
+
+      expect(component.duplicatingHasFailed()).toBe(true);
+      expect(modalSpy).toHaveBeenCalled();
+    });     
+
     it('should clear importData and duplicateData after execution', () => {
-      jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.importData = new ImportEstimateData();
       component.importData.isImport = true;
       component.duplicateData = new DuplicateEstimateData();
@@ -988,7 +1116,6 @@ describe('EstimatesComponent', () => {
     });
 
     it('should add new estimate to estimates array', () => {
-      jest.spyOn(EstDataCloner.prototype, 'duplicate');
       const originalId = component.estimates[0].id;
       const initialLength = component.estimates.length;
 
@@ -1000,7 +1127,6 @@ describe('EstimatesComponent', () => {
     });
 
     it('should set projectName when matching project exists', () => {
-      jest.spyOn(EstDataCloner.prototype, 'duplicate');
       const project = new ProjectDto();
       project.id = component.duplicatingEstimate.sourceEstimate.projectId;
       project.name = 'Test Project';
@@ -1013,7 +1139,6 @@ describe('EstimatesComponent', () => {
     });
 
     it('should not set projectName when no matching project exists', () => {
-      jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.projects = [];
 
       component.duplicateEstimateFromData('new-id-7');
@@ -1022,7 +1147,6 @@ describe('EstimatesComponent', () => {
     });
 
     it('should copy customPayload from source estimate', () => {
-      jest.spyOn(EstDataCloner.prototype, 'duplicate');
       const payload = new MEPEstimateCustomPayload();
       payload.jobEstimate.jobSize = 5000;
       component.duplicatingEstimate.sourceEstimate.customPayload = payload.toString();
@@ -1033,7 +1157,6 @@ describe('EstimatesComponent', () => {
     });
 
     it('should update columnHeadersLogic.rows', () => {
-      jest.spyOn(EstDataCloner.prototype, 'duplicate');
       component.duplicateEstimateFromData('new-id-9');
 
       expect(component.columnHeadersLogic.rows.length).toBe(component.estimates.length);
@@ -1050,6 +1173,66 @@ describe('EstimatesComponent', () => {
 
       expect(component.importData).toBeUndefined();
       expect(duplicateSpy).toHaveBeenCalled();
+    });
+
+    it('should show the failed duplicate modal when processDuplicationFailure is called with a newEstimateId', () => {
+      // The newEstimateId gets set in createdEstimate$ subscription handler
+      component.duplicatingEstimate.newEstimateId = 'partially-created-id';
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      const error = new HttpErrorResponse({ error: 'batchAddWbsHierarchies', status: 400 });
+      const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
+      const hier = WbsHierarchy.createSimpleHierarchy('test', 1, component.estimates[0].id);
+      const facadeSpy = jest.spyOn(TestBed.inject(EstimatesFacade), 'deleteEstimate');
+
+      jest.spyOn(wbsLoadSave, 'batchAddWbsHierarchies').mockReturnValue(throwError(() => error) as any);
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([hier]));
+
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeWbses = true;
+      component.duplicateEstimateFromData('new-id-fail-1');
+
+      expect(component.duplicatingHasFailed()).toBe(true);
+      expect(modalSpy).toHaveBeenCalled();
+      expect(facadeSpy).toHaveBeenCalledWith('partially-created-id');
+    });
+  });
+
+  describe('confirmDuplicateFailed', () => {
+    it('should clear duplicateFailedPopupData so the next error opens a fresh popup', () => {
+      // Arrange: trigger one error to populate duplicateFailedPopupData
+      createEstimateRows();
+      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
+
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      const error = new HttpErrorResponse({ error: 'batchAddWbsHierarchies', status: 400 });
+      const hier = WbsHierarchy.createSimpleHierarchy('test', 1, component.estimates[0].id);
+      const initSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'init');
+
+      jest.spyOn(wbsLoadSave, 'batchAddWbsHierarchies').mockReturnValue(throwError(() => error) as any);
+      jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([hier]));
+
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeWbses = true;
+      component.duplicateEstimateFromData('new-id-cfail-1');
+      // init should have been called once (new popup was opened)
+      expect(initSpy).toHaveBeenCalledTimes(1);
+
+      // Act: reset duplicatingHasFailed so we can trigger another failure, then call confirmDuplicateFailed
+      component.confirmDuplicateFailed(null);
+
+      // Trigger another failure after confirmation — should open a fresh popup (init called again)
+      component.duplicatingHasFailed.set(false);
+      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeWbses = true;
+      component.duplicateEstimateFromData('new-id-cfail-2');
+
+      // Assert: init should have been called a second time (fresh popup, not just appending)
+      expect(initSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not throw when called without a prior popup', () => {
+      expect(() => component.confirmDuplicateFailed(null)).not.toThrow();
     });
   });
 });
