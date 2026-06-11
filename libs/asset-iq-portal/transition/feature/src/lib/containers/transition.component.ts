@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset-iq-portal-routes';
 import { take } from 'rxjs';
 
 @Component({
   selector: 'mep-transition',
   templateUrl: './transition.component.html',
-  styleUrl: './transition.component.scss',
+  styleUrls: ['./transition.component.scss'],
   standalone: false,
 })
 export class TransitionComponent {
@@ -28,7 +29,7 @@ export class TransitionComponent {
             //Refresh the token
             this.mepAuthenticateFacade.authenticatedLogin(); 
             this.mepAuthenticateFacade.tokenRefreshSuccess$.pipe(take(1)).subscribe(() => {
-              this.router.navigate([`/home`]);
+              this.router.navigate([`/${AssetIQPortalRoutes.Home}`]);
             });
            
           }
