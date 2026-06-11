@@ -25,20 +25,6 @@
       width: inherit;
       height: inherit;
     }
-    
-    .dx-datagrid-rowsview .dx-scrollable-content {
-      width: max-content !important;
-    }
-
-    .dx-datagrid-headers .dx-scrollable-content {
-      width: max-content !important;
-    }
-    
-    .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
-    .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed {
-      table-layout: auto !important;
-      width: max-content !important;
-    }
 
     .dx-datagrid-rowsview.dx-scrollable-native {
       overflow-x: auto !important;
@@ -71,11 +57,6 @@
     .dx-datagrid-filter-row td.dx-datagrid-sticky-column-right {
       z-index: 4 !important;
       background-color: #E0E1E9 !important;
-    }
-
-    .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
-    .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed {
-      table-layout: auto !important;
     }
 
     .dx-datagrid-content .dx-data-row:nth-child(odd) td.dx-datagrid-sticky-column-left,
@@ -402,6 +383,27 @@
       &:hover {
         cursor: pointer;
       }
+    }
+  }
+
+ :host-context(.cable-bulk-edit-grid) .bulkedit-grid ::ng-deep .dx-datagrid {
+    .dx-datagrid-rowsview .dx-scrollable-content {
+      width: max-content !important;
+    }
+
+    .dx-datagrid-headers .dx-scrollable-content {
+      width: max-content !important;
+    }
+    
+    .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
+    .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed {
+      table-layout: auto !important;
+      width: max-content !important;
+    }
+
+    .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed,
+    .dx-datagrid-headers .dx-datagrid-table.dx-datagrid-table-fixed {
+      table-layout: auto !important;
     }
   }
 }
