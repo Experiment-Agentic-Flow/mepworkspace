@@ -10,6 +10,6 @@ export const environment: IEnvironment = {
   region: 'NA',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   redirectUrl: 'http://localhost:4200/transition',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20asset-iq-portal-ui-local&response_type=code&redirect_uri=', //TODO
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20asset-iq-portal-ui-local&response_type=code&redirect_uri=',
   type: 'dev',
 };
