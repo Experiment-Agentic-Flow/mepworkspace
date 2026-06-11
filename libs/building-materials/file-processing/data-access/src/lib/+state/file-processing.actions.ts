@@ -137,22 +137,27 @@ export const getCalculations = createAction(
 );
 export const getCalculationsSuccess = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Success',
-  props<{ calculations: FileCalculation[] }>()
+  props<{ calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
 export const getCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Failure',
   props<{ error: string }>()
 );
 
-export const confirmCalculations = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations',
-  props<{ fileId: string }>()
+export const togglePrimaryKeyTargetField = createAction(
+  '[FileProcessing Calculations Step] Toggle Primary Key Target Field',
+  props<{ targetField: string }>()
 );
-export const confirmCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+
+export const saveAndConfirmCalculations = createAction(
+  '[FileProcessing Calculations Step] Save And Confirm Calculations',
+  props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
-export const confirmCalculationsFailure = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+export const saveAndConfirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Success'
+);
+export const saveAndConfirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Failure',
   props<{ error: string }>()
 );
 
