@@ -1193,4 +1193,45 @@ describe('FileProcessingFacade', () => {
       );
     });
   });
+
+  describe('downloadRawFile()', () => {
+    it('should dispatch downloadRawFile action with provided fileId', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      facade.downloadRawFile('file-uuid-123');
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.downloadRawFile({ fileId: 'file-uuid-123' }));
+    });
+  });
+
+  describe('downloadRawFileSuccess$', () => {
+    it('should emit when downloadRawFileSuccess action is dispatched', async () => {
+      const emitted: unknown[] = [];
+      facade.downloadRawFileSuccess$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.downloadRawFileSuccess());
+      expect(emitted.length).toBe(1);
+    });
+
+    it('should not emit when an unrelated action is dispatched', async () => {
+      const emitted: unknown[] = [];
+      facade.downloadRawFileSuccess$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.getFiles());
+      expect(emitted.length).toBe(0);
+    });
+  });
+
+  describe('downloadRawFileFailure$', () => {
+    it('should emit the error payload when downloadRawFileFailure action is dispatched', async () => {
+      const emitted: unknown[] = [];
+      facade.downloadRawFileFailure$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.downloadRawFileFailure({ error: 'Network error' }));
+      expect(emitted.length).toBe(1);
+      expect((emitted[0] as any).error).toBe('Network error');
+    });
+
+    it('should not emit when an unrelated action is dispatched', async () => {
+      const emitted: unknown[] = [];
+      facade.downloadRawFileFailure$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.getFiles());
+      expect(emitted.length).toBe(0);
+    });
+  });
 });

@@ -28,6 +28,7 @@ export const selectRowOptionsForCable = (cableId: string) =>
   createSelector(selectRowOptions, (rowOptions) => rowOptions[cableId] ?? null);
 
 export const selectBatchUpdating = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdating);
+export const selectBatchUpdateError = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdateError);
 
 // Batch apply selectors
 export const selectBatchApplying = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplying);
