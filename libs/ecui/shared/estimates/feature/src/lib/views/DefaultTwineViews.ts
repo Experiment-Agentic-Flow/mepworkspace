@@ -14,6 +14,7 @@ import { TotalsPageItemCalculatedValue } from "../data/totalspageitem";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { EstimateViewSortOrGroup } from "./EstimateViewSortOrGroup";
 import { WbsHierarchy } from "../data/wbs-hierarchy-type-item";
+import { cloneDeep } from 'lodash';
 
 export class DefaultTwineViews {
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
@@ -22,7 +23,7 @@ export class DefaultTwineViews {
   private equipCostType: CostType;
   private subsCostType: CostType;
   private otherCostType: CostType;
-  private namedViews: { name: string, creator: () => ViewInfo }[] = [];
+  private viewsList: ViewInfo[] = [];
   private labelOverride: { [fieldName: string]: string; } = {};
   private translationLanguageChanged: TranslationLanguageChanged;
 
@@ -42,7 +43,7 @@ export class DefaultTwineViews {
   }
 
   languageChanged() {
-    this.initializeNamedViewsMap();
+    this.initializeViews();
 
     // The twine views columns  are created with the label set to the fieldDisplayname (which is the default thing to do for a column)
     // but we want some columns names to be different
@@ -130,7 +131,7 @@ export class DefaultTwineViews {
     return conds;
   }
 
-  private createColumns(fieldNames: string[], viewName: string, viewRecTypeId = TypeId.EstimateItem): ViewColumnInfo[] {
+  private createColumns(fieldNames: string[], viewRecTypeId = TypeId.EstimateItem): ViewColumnInfo[] {
     const columns: ViewColumnInfo[] = [];
 
     // DEBUG: can add fieldNames here that you want to see in the TWINE views while debugging
@@ -228,7 +229,7 @@ export class DefaultTwineViews {
 
   // create the labor view
   public createLaborView(): ViewInfo {
-    const viewName = "Labor"
+    const viewId = "Labor"
     const costTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
 
@@ -263,7 +264,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("rate"))
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -277,17 +278,18 @@ export class DefaultTwineViews {
       conditions = conditions.concat(this.createSimpleConditions(conditionIsNonZero, ConditionCriteria.NotEqualTo, 0));
     }
 
+    const viewName = this.translation.translate('estimates.views.twineViews.labor');
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.labor');
-    view.id = viewName;
-    //console.log(JSON.stringify(view.jsonAble()));
+    view.id = viewId;
+    
     return view;
   }
 
   // create the equipment view
   public createEquipmentView(): ViewInfo {
-    const viewName = "Equipment";
+    const viewId = "Equipment";
+    const viewName = this.translation.translate('estimates.views.twineViews.equipment');
     const costTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
 
@@ -319,7 +321,7 @@ export class DefaultTwineViews {
     ];
 
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -331,15 +333,15 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.equipment');
-    view.id = viewName;
+    view.id = viewId;
 
     return view;
   }
 
   // create the Material view
   public createMaterialView(): ViewInfo {
-    const viewName = "Materials"
+    const viewId = "Materials";
+    const viewName = this.translation.translate('estimates.views.twineViews.materials');
     const costTypeCode: string = this.matCostType ? this.matCostType.code : "";
     const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
 
@@ -375,7 +377,7 @@ export class DefaultTwineViews {
       // this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment"))
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -387,15 +389,15 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.materials');
-    view.id = viewName;
+    view.id = viewId;
 
     return view;
   }
 
   // create the Subcontractor view
   public createSubcontractorView(): ViewInfo {
-    const viewName = "Subcontractor"
+    const viewId = "Subcontractor";
+    const viewName = this.translation.translate('estimates.views.twineViews.subcontractor');
     const costTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
     const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
 
@@ -420,7 +422,7 @@ export class DefaultTwineViews {
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost"))
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -432,8 +434,8 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.subcontractor');
-    view.id = viewName;
+    
+    view.id = viewId;
 
     return view;
   }
@@ -441,7 +443,8 @@ export class DefaultTwineViews {
   // create the Other view
   // TODO: Uncomment when needed
   /*public createOtherView(): ViewInfo {
-    const viewName = "Other"
+    const viewId = "Other";
+    const viewName = this.translation.translate('estimates.views.twineViews.other');
     const costTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
     const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
 
@@ -485,16 +488,15 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.other');
-    view.id = viewName;
+    view.id = viewId;
 
-    //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }*/
 
   // create the Unit Costs view
   public createUnitCostsView(): ViewInfo {
-    const viewName = "Unit Costs"
+    const viewId = "Unit Costs";
+    const viewName = this.translation.translate('estimates.views.twineViews.unitPrices');
     const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -525,7 +527,7 @@ export class DefaultTwineViews {
     //let conditionIsTrue = [
     //];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -533,8 +535,7 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.unitPrices');
-    view.id = viewName;
+    view.id = viewId;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -542,7 +543,7 @@ export class DefaultTwineViews {
 
   // create the takeoff view
   public createTakeoffView(): ViewInfo {
-    const viewName = "Takeoff";
+    const viewName = this.translation.translate('estimates.views.twineViews.takeoff');
     const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -626,24 +627,25 @@ export class DefaultTwineViews {
     extraSorts.forEach(sort => sorts.push(sort));
 
     // Column lengths must match
-    const columns = this.createColumns(columnFieldNames, viewName, TypeId.EstimateItem);
+    const columns = this.createColumns(columnFieldNames, TypeId.EstimateItem);
 
     sorts = this.createSorts(sortFieldNames);
     const conditions = [];//this.createNonZeroConditions(conditionNonZeroFieldNames);
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.takeoff');
     view.id = ViewInfoKeys.Takeoff;
     view.key = ViewInfoKeys.Takeoff;
     view.sortsNotUserChangeable = true;
-    //console.log(JSON.stringify(view.jsonAble()));
+
     return view;
   }
 
   // create the All Details view
   public createAllDetailsView(): ViewInfo {
-    const viewName = "All Details";
+    const viewId = "All Details";
+    const viewName = this.translation.translate('estimates.views.twineViews.allDetails');
+
     const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -699,7 +701,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("code")
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -707,16 +709,15 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.allDetails');
-    view.id = viewName;
+    view.id = viewId;
 
     return view;
   }
 
   // create the Incomplete Items view
   public createIncompleteItemsView(): ViewInfo {
-
-    const viewName = "Incomplete Takeoff"
+    const viewId = "Incomplete Takeoff";
+    const viewName = this.translation.translate('estimates.views.twineViews.incompleteTakeoff');
     const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -749,7 +750,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("takeoffQuantity")
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const sorts = this.createSorts(sortFieldNames);
 
@@ -757,8 +758,7 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.incompleteTakeoff');
-    view.id = viewName;
+    view.id = viewId;
 
     return view;
   }
@@ -799,7 +799,7 @@ export class DefaultTwineViews {
     //    FieldPath.nameof<EstimateItem>("takeoffQuantity")
     //];
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const groupSorts = [];
     const extraSorts = this.createSorts(sortFieldNames);
@@ -827,8 +827,7 @@ export class DefaultTwineViews {
   }*/
 
   public createLedgerTotalsPageView(): ViewInfo {
-    const viewName = "Totals Page - Ledger"
-
+    const viewName = this.translation.translate('estimates.views.twineViews.totalsPageLedger');
     const columnFieldNames = [
       FieldPath.nameof<TotalsPageRowItem>("percent"),
       FieldPath.nameof<TotalsPageRowItem>("name"),
@@ -837,22 +836,17 @@ export class DefaultTwineViews {
       FieldPath.nameof<TotalsPageRowItem>("tag"),
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName, TypeId.TotalsPageRowItem);
+    const columns = this.createColumns(columnFieldNames, TypeId.TotalsPageRowItem);
 
-    const sorts = [];
-
-    const conditions = [];
-
-    const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, sorts, conditions);
+    const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, [], []);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.totalsPageLedger');
     view.id = ViewInfoKeys.TotalsPageLedger;
     view.key = ViewInfoKeys.TotalsPageLedger;
     return view;
   }
 
   public createTabularTotalsPageView(): ViewInfo {
-    const viewName = "Totals Page - Tabular"
+    const viewName = this.translation.translate('estimates.views.twineViews.totalsPageTabular');
     const totalFieldName = FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
     const columnFieldNames = [
       FieldPath.nameof<TotalsPageRowItem>("calcType"),
@@ -866,15 +860,10 @@ export class DefaultTwineViews {
 
     columnFieldNames.push(FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + totalFieldName);
 
-    const columns = this.createColumns(columnFieldNames, viewName, TypeId.TotalsPageRowItem);
+    const columns = this.createColumns(columnFieldNames, TypeId.TotalsPageRowItem);
 
-    const sorts = [];
-
-    const conditions = [];
-
-    const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, sorts, conditions);
+    const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, [], []);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.totalsPageTabular');
     view.id = ViewInfoKeys.TotalsPage;
     view.key = ViewInfoKeys.TotalsPage;
 
@@ -910,7 +899,8 @@ export class DefaultTwineViews {
 
   // create the wbs view
   public createWbsItemView(): ViewInfo {
-    const viewName = "Wbs items Estimate settings"
+    const viewId = "Wbs items Estimate settings"
+    const viewName = this.translation.translate('estimates.views.twineViews.wbsItem');
 
     const columnFieldNames = [
       FieldPath.makeObjectPath(FieldPath.nameof<WbsItem>("wbsType"), FieldPath.nameof<WbsType>("name")),
@@ -929,7 +919,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<WbsItem>("order"),
     ];
 
-    const columns = this.createColumns(columnFieldNames, viewName, WbsItem.typeId);
+    const columns = this.createColumns(columnFieldNames, WbsItem.typeId);
 
     const column = columns.find(c => c.fieldName == FieldPath.nameof<WbsItem>("keyQuantityType"));
     if (column) {
@@ -945,8 +935,7 @@ export class DefaultTwineViews {
     view.viewRecTypeId = WbsItem.typeId;
     view.key = ViewInfoKeys.WbsItems;
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.wbsItem');
-    view.id = viewName;
+    view.id = viewId;
 
     return view;
   }
@@ -975,7 +964,7 @@ export class DefaultTwineViews {
       }
     }
 
-    const columns = this.createColumns(columnFieldNames, viewName);
+    const columns = this.createColumns(columnFieldNames);
 
     const groupSorts = [];
     const extraSorts = this.createSorts(sortFieldNames);
@@ -1002,7 +991,6 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = viewName;
 
     // kkep this in sync with isTotalsByWbsView
     view.id = (wbsTypeSingle ? (wbsHierarchy.code + ":" + wbsTypeSingle.code) : wbsHierarchy.code);
@@ -1021,88 +1009,43 @@ export class DefaultTwineViews {
   }
 
   // temp hack;
-  getViewByName(name: string): ViewInfo {
-
-    const entry = this.namedViews.find(e => e.name === name);
-    if (entry && entry.creator) {
-      return entry.creator();
+  getViewById(id: string): ViewInfo {
+    const viewInfo = this.viewsList.find((v) => v.id === id);
+    if (viewInfo) {
+      // not entirely sure if we need a clone here, but the original code always created a 
+      // fresh copy of the view info, so doing the same for now to be safe.
+      return cloneDeep(viewInfo);
     }
 
     return undefined;
   }
 
   // temp hack;
-  getViewNames(): string[] {
-    return this.namedViews.map(e => e.name);
+  getViewIds(): string[] {
+    return this.viewsList.map(v => v.id);
   }
 
-  private initializeNamedViewsMap() {
-    let view = this.createTakeoffView();
-    //added below line since the method gets called in two more places and the view details are getting inserted each time. This leads to multiple records of same view.
-    // View names are localized. Should use Ids (English names) instead?
-    this.namedViews = [];
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createTakeoffView() });
-    }
+  private initializeViews() {
+    const creators: (() => ViewInfo)[] = [
+      this.createTakeoffView,
+      this.createAllDetailsView,
+      this.createLaborView,
+      this.createMaterialView,
+      this.createEquipmentView,
+      this.createSubcontractorView,
+      this.createIncompleteItemsView,
+      this.createUnitCostsView,
+      this.createTabularTotalsPageView,
+      this.createLedgerTotalsPageView,
+      this.createWbsItemView,
+    ];
 
-    view = this.createAllDetailsView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createAllDetailsView() });
-    }
-
-    view = this.createLaborView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createLaborView() });
-    }
-
-    view = this.createMaterialView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createMaterialView() });
-    }
-
-    view = this.createEquipmentView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createEquipmentView() });
-    }
-
-    view = this.createSubcontractorView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createSubcontractorView() });
-    }
-
-    // Uncomment If needed
-    // view = this.createOtherView();
-    // if (view)
-    //   this.namedViews.push({ name: view.name, creator: () => { return this.createOtherView() } });
-
-    view = this.createIncompleteItemsView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createIncompleteItemsView() });
-    }
-
-    view = this.createUnitCostsView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createUnitCostsView() });
-    }
-
-    view = this.createTabularTotalsPageView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createTabularTotalsPageView() });
-	  }
-	
-    view = this.createLedgerTotalsPageView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createLedgerTotalsPageView() });
-	  }
-	
-    view = this.createWbsItemView();
-    if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createWbsItemView() });
-    }
-
-    // Uncomment If needed
-    // view = this.createTotalsByHierachyView();
-    // if (view)
-    //     this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
+    this.viewsList = [];
+    creators.forEach(creator => {
+      const viewInfo = creator.call(this);
+      if (viewInfo) {
+        this.viewsList.push(viewInfo);
+      }
+    });
   }
 }

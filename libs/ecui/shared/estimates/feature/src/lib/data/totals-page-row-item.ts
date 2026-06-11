@@ -87,6 +87,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
     if (this.totalsPageItem && (this.totalsPageItem.isPercentMarkup || this.totalsPageItem.isMarginPercentMarkup)) {
       this.totalsPageItem.value = value;
     }
+
   }
 
   private _value: number;
@@ -265,7 +266,6 @@ export class TotalsPageRowItem extends EstimatingEntity {
   }
 
   public static fieldChangeAllowed(entity: EstimatingEntity, fieldName: string, changeMethod: ChangeMethod): boolean {
-
     if (entity instanceof TotalsPageRowItem) {
       const totalsPageItem = entity as TotalsPageRowItem;
       return totalsPageItem.fieldChangeAllowed(fieldName, changeMethod);
@@ -277,26 +277,42 @@ export class TotalsPageRowItem extends EstimatingEntity {
   public getFieldValue(fieldName: string): any {
     let value = FieldPath.getValueFromPropertyPath(this, fieldName);
 
-    if (this.type === TotalsPageRowItemType.TabularNetCostsPerUnit || this.type === TotalsPageRowItemType.TabularGrandCostsPerUnit) {
-      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
-        const projectQuantity = this.estimate.estimateInfo.sections?.jobEstimate?.jobSize ?? 0;
-        value = projectQuantity ? (value ?? 0)/projectQuantity : 0;
+    switch (this.type) {
+      case TotalsPageRowItemType.TabularNetCostsPerUnit:
+      case TotalsPageRowItemType.TabularGrandCostsPerUnit: {
+        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+          const projectQuantity = this.estimate.estimateInfo.sections?.jobEstimate?.jobSize ?? 0;
+          return projectQuantity ? (value ?? 0)/projectQuantity : 0;
+        }
+      
+        break;
       }
-    } else if (this.type === TotalsPageRowItemType.TabularPercentOfNetCosts) {
-      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
-        const netCosts = this.estimate.netCosts?.total ?? 0;
-        value = netCosts ? 100*(value ?? 0)/netCosts : 0;
+
+      case TotalsPageRowItemType.TabularPercentOfNetCosts: {
+        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+          const netCosts = this.estimate.netCosts?.total ?? 0;
+          return netCosts ? 100*(value ?? 0)/netCosts : 0;
+        }
+
+        break;
       }
-    } else if (this.type === TotalsPageRowItemType.TabularPercentOfGrandCosts) {
-      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
-        const grandTotal = this.estimate.total ?? 0;
-        value = grandTotal ? 100*(value ?? 0)/grandTotal : 0;
+
+      case TotalsPageRowItemType.TabularPercentOfGrandCosts: {
+        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+          const grandTotal = this.estimate.total ?? 0;
+          return grandTotal ? 100*(value ?? 0)/grandTotal : 0;
+        }
+
+      break;
       }
-    } else if (this.type === TotalsPageRowItemType.TabularHours) {
-      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
-        fieldName = fieldName.substring(0, fieldName.length -(FieldPath.nameof<TotalsPageItemCalculatedValue>("total").length));
-        fieldName += FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity");
-        value = FieldPath.getValueFromPropertyPath(this, fieldName);      
+
+      case TotalsPageRowItemType.TabularHours: {
+        if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+          fieldName = fieldName.substring(0, fieldName.length -(FieldPath.nameof<TotalsPageItemCalculatedValue>("total").length));
+          fieldName += FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity");
+          return FieldPath.getValueFromPropertyPath(this, fieldName);
+        }
+        break;
       }
     }
 
@@ -304,7 +320,6 @@ export class TotalsPageRowItem extends EstimatingEntity {
   }
 
   public static getFieldValue(entity: EstimatingEntity, fieldName: string): boolean {
-
     if (entity) {
       const totalsPageItem = entity as TotalsPageRowItem;
       return totalsPageItem.getFieldValue(fieldName);
