@@ -1,5 +1,5 @@
-﻿import { TestBed } from '@angular/core/testing';
-import { Project } from '@hcworkspace/fabui/projects';
+import { TestBed } from '@angular/core/testing';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Actions } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';

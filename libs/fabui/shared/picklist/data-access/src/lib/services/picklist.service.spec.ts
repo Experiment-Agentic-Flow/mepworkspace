@@ -1,6 +1,6 @@
-﻿import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { PickListName } from '@hcworkspace/fabui/shared/picklist';
+import { PickListName } from '@hcworkspace/fabui/shared/picklist/models';
 import { PickListDataAccessConfig } from '../config/picklist.config';
 import { PickListService } from './picklist.service';
 

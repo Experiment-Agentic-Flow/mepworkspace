@@ -1,7 +1,7 @@
-﻿import { HttpErrorResponse, HttpHandler, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHandler, HttpRequest, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesInterceptor } from './api-messages-interceptor.service';
 import { ApiMessagesService } from './api-messages.service';
 

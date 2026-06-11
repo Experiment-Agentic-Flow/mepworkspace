@@ -1,10 +1,10 @@
-﻿import { Component, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project } from '@hcworkspace/fabui/projects';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';

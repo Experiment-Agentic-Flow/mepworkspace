@@ -1,8 +1,8 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, computed, inject, input, output, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
-import { IWorkPackage, SearchWorkPackagesRequest, STATUS_CONFIG, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages';
+import { IWorkPackage, SearchWorkPackagesRequest, STATUS_CONFIG, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages/models';
 import { FabuiDxDataGridWrapperComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';

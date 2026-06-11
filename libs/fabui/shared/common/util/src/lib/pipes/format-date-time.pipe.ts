@@ -1,5 +1,5 @@
-﻿import { Pipe, PipeTransform } from '@angular/core';
-import { TDateISODate, TDateISOTime, TDateISODateTime } from '@hcworkspace/fabui/shared/common';
+import { Pipe, PipeTransform } from '@angular/core';
+import { TDateISODate, TDateISOTime, TDateISODateTime } from '@hcworkspace/fabui/shared/common/models';
 
 @Pipe({
   name: 'formatDateTime',

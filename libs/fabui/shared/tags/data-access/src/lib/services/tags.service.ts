@@ -1,8 +1,8 @@
-﻿import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Tag, TagType } from '@hcworkspace/fabui/shared/tags';
+import { Tag, TagType } from '@hcworkspace/fabui/shared/tags/models';
 import { TagsDataAccessConfig } from '../config/tags.config';
 
 @Injectable({

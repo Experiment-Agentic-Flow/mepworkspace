@@ -1,4 +1,4 @@
-import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings';
+import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings/models';
 import { AuditInfo } from './audit-info.model';
 import { Location } from './location.model';
 import { ProjectManagementInfo } from './project-management-info.model';

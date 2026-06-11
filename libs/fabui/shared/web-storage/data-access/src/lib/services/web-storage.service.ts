@@ -1,5 +1,5 @@
-﻿import { DestroyRef, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
-import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage';
+import { DestroyRef, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
+import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/models';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 import { WebStorageIdentityService } from './web-storage-identity.service';
 

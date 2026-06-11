@@ -1,7 +1,7 @@
-﻿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { ProjectWizardBasicsComponent } from '../../project-wizard/project-wizard-basics/project-wizard-basics.component';
-import { Project } from '@hcworkspace/fabui/projects';
+import { Project } from '@hcworkspace/fabui/projects/models';
 
 @Component({
   selector: 'fabui-project-editor-basics',

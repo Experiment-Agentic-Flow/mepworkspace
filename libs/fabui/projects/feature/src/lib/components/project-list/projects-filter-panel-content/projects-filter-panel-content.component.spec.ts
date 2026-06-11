@@ -1,7 +1,7 @@
-ï»¿import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects';
-import { ProjectsFilterState } from '@hcworkspace/fabui/projects';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
@@ -257,7 +257,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should include general contractor options and undefined option after API options are loaded', () => {
-      // Arrange â€” simulate API response with two named contractors and one empty entry (no GC assigned)
+      // Arrange — simulate API response with two named contractors and one empty entry (no GC assigned)
       mockProjectsService.getProjectGrouping = jest.fn(() =>
         of({
           data: [
@@ -268,7 +268,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
         })
       );
 
-      // Act â€” expand the accordion to trigger fetchUniqueOptions
+      // Act — expand the accordion to trigger fetchUniqueOptions
       component.onSectionExpandedChanged({ sectionId: 'generalContractor', expanded: true });
       fixture.detectChanges();
 

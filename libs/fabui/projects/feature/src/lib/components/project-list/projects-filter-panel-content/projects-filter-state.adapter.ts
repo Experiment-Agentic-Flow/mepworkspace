@@ -1,4 +1,4 @@
-﻿import { ProjectsFilterState, ProjectsFilterValue } from '@hcworkspace/fabui/projects';
+import { ProjectsFilterState, ProjectsFilterValue } from '@hcworkspace/fabui/projects/models';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
 

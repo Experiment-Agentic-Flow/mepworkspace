@@ -4,4 +4,4 @@ export type {
 	ApiMessageKind,
 	ApiMessageOptions,
 	ValidationProblemDetails,
-} from './models/api-message';
+} from './api-message';

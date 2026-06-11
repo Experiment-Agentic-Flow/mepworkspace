@@ -1,4 +1,4 @@
-﻿import { ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects';
+import { ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 
 export type FilterAccessorKey = 'status' | 'projectType' | 'assignedShop' | 'generalContractor' | 'tags';
 
