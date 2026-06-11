@@ -214,7 +214,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       return;
     }
     const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
-    this.applyRowChanges(rowIndex, newTargetFields);
+    this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
   onTargetFieldsChanged(sourceField: string, value: string[]): void {
@@ -223,13 +223,13 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       return;
     }
     const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
-    this.applyRowChanges(rowIndex, newTargetFields);
+    this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
-  private applyRowChanges(rowIndex: number, newTargetFields: string[]): void {
+  private applyRowChanges(sourceField: string, rowIndex: number, newTargetFields: string[]): void {
     const changes = {
       targetFields: newTargetFields,
-      origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+      origin: this.getMappedByOrigin(sourceField, newTargetFields),
       ignored: newTargetFields.includes(IGNORE_TARGET_FIELD.name),
     };
     this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
@@ -264,7 +264,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     return [...newValue];
   }
 
-  private getMappedByOrigin(rowIndex: number, newTargetFields: string[]): MappingOrigin | null {
+  private getMappedByOrigin(sourceField: string, newTargetFields: string[]): MappingOrigin | null {
     if (newTargetFields.length === 0) {
       return null;
     }
@@ -273,7 +273,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       return MappingOrigin.Manual;
     }
 
-    const originalRow = this.originalFileMapping()?.mappings[rowIndex];
+    const originalRow = this.originalFileMapping()?.mappings.find((r) => r.sourceField === sourceField);
     const originalFields = originalRow?.targetFields ?? [];
     const originalOrigin = originalRow?.origin;
 
