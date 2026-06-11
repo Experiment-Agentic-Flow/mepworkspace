@@ -128,7 +128,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         designCurrent: load.loading?.current ?? null,
         powerFactor: load.loading?.powerFactor ?? null,
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
-        truePower: displayable.displayableTruePower?.available ? (displayable.displayableTruePower?.calculatedTruePower ?? null) : 'N/A',
+        truePower: displayable.displayableTruePower?.available ? (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) : 'N/A',
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,
