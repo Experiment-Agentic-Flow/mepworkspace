@@ -1,7 +1,7 @@
 ---
 name: Angular Reviewer
 description: Review Angular 21+ / Nx monorepo changes for architecture, security, performance, and tests
-tools: [vscode, execute, read, search, web, azure-mcp/search, 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
+tools: [vscode, execute, read, search, 'nx-mcp-server/*', 'etools-mcp-server/*']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
@@ -21,7 +21,7 @@ Architecture, Angular patterns, RxJS/NgRx hygiene, performance, security, access
 
 ## Scope
 
-Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP).
+Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP `etools-mcp-server`).
 
 ## Inputs/Outputs
 
@@ -76,10 +76,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MC
 ## Example Snippets
 
 - Success: Structured review output (see template below).
-- Failure: Error message if diff cannot be fetched.
-  ```
-  Error: Unable to fetch diff for PR #4821. Please check network or permissions.
-  ```
+- Failure: Error message if no diff or changed files are in context.
 - Patch example:
   ```diff
   *** Begin Patch
@@ -138,7 +135,7 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 | Command              | Purpose        | Outcome                                                        |
 | -------------------- | -------------- | -------------------------------------------------------------- |
-| /review pr 4821      | Full PR review | Uses diff already in context, analyzes, outputs structured report   |
+| /review               | Full review    | Uses diff already in context, analyzes, outputs structured report   |
 | /review performance  | Perf audit     | Highlights list rendering, heavy template logic, missing track |
 | /review security     | Security scan  | Flags unsafe patterns, potential secrets, sanitization issues  |
 | /review architecture | Layering check | Detects forbidden imports & coupling                           |

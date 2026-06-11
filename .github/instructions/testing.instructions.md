@@ -136,7 +136,7 @@ After writing or reviewing a spec file, run through these checks in order:
 
 ### Mock Lifecycle
 - [ ] All mocks declared as uninitialized `let` at describe scope — not `const`, not initialized at declaration.
-- [ ] `jest.clearAllMocks()` is the **first statement** in `beforeEach`.
+- [ ] `jest.resetAllMocks()` is the **first statement** in `beforeEach`.
 - [ ] All mocks are re-created via `MockService()` (or equivalent) inside `beforeEach`.
 
 ### Minimal Defaults
