@@ -143,6 +143,7 @@
             "designCurrent": "Bemessungsstrom (A)",
             "powerFactor": "Leistungsfaktor",
             "thirdHarmonic": "Dritte Harmonische (%)",
+            "truePower": "Wirkleistung",
             "earthFaultValue": "Fehlerstrom-Auslöseschwelle",
             "isDuty": "Betrieb / Bereitschaft",
             "diversityFactor": "Diversitätsfaktor",

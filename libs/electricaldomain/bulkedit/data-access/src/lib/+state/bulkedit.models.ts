@@ -536,6 +536,12 @@ export interface DisplayableViewLoad extends ViewLoad {
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
+  displayableTruePower?: DisplayableTruePower | null;
+}
+
+export interface DisplayableTruePower {
+  calculatedTruePower?: number | null;
+  available?: boolean | null;
 }
 
 export interface DisplayableLoadType {
