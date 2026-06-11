@@ -255,7 +255,7 @@ export class BulkEditEffects {
     )
   );
 
-] batchApplyLoadsSuccess$ = createEffect(() =>
+  batchApplyLoadsSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyLoadsSuccess),
       switchMap((action) =>
