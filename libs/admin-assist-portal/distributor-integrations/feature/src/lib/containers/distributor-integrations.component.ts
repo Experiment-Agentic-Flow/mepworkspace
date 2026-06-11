@@ -4,10 +4,11 @@ import { StateService } from '../application-services/state.service';
 import { filter, take } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
-import { IntegrationTypeEnum, StepperItem, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import * as dayjs from 'dayjs';
 import * as duration from 'dayjs/plugin/duration';
 import { IntegrationDetails } from 'libs/admin-assist-portal/distributor-integrations/data-access/src/lib/models/responses/integration-details.model';
+import { StepperItem } from 'libs/admin-assist-portal/shared/feature/src/lib/models/stepper-item.model';
 
 dayjs.extend(duration as any);
 
@@ -109,12 +110,7 @@ export class DistributorIntegrationsComponent implements OnInit {
     });
   }
 
-  onPanelOpened(integration: Integration) {
-    this.stepperItems = workflowByIntegrationType[integration.type].map((step) => ({
-      label: step,
-      color: 'primary'
-    }));
-    
+  onPanelOpened(integration: Integration) {    
     this.loadIntegrationDetails(integration.integrationId);
   }
 
@@ -204,7 +200,7 @@ export class DistributorIntegrationsComponent implements OnInit {
     if(this.searchTerm) {
       this.integrations = this.integrations.filter((integration) => 
         integration.distributorName.toLowerCase().includes(this.searchTerm) ||
-        integration.tsDistributorId.toString().includes(this.searchTerm)
+        integration.tsDistributorId.toString() === this.searchTerm
       );
     }
 

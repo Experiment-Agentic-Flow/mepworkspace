@@ -20,6 +20,7 @@ import { UserRoleTypeDisplayPipe } from './pipes/user-role-type-display.pipe';
 import { AvailableFiltersPipe } from './pipes/available-filters.pipe';
 import { FilterTypePipe } from './pipes/filter-type.pipe';
 import { FilterLabelPipe } from './pipes/filter-label.pipe';
+import { StepperComponent } from './containers/stepper/stepper.component';
 
 @NgModule({
   imports: [
@@ -31,6 +32,7 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
     SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
+    StepperComponent,
     InfoModalComponent,
     ColumnChooserComponent,
     GridPaginationComponent,
@@ -48,6 +50,7 @@ import { FilterLabelPipe } from './pipes/filter-label.pipe';
     FilterLabelPipe
   ],
   exports: [
+    StepperComponent,
     InfoModalComponent,
     ColumnChooserComponent,
     GridPaginationComponent,
