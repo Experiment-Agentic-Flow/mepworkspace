@@ -6,7 +6,7 @@ export interface StageHeader {
   description: string;
   count: number;
   length: number;
-  runsToFill: number;
+  numberOfRuns: number;
   category: AssemblyCategory;
   assemblyType: AssemblyType;
   totalPrice: number;

@@ -1,0 +1,76 @@
+@if (isMobileViewport()) {
+  @if (shouldShowPanel()) {
+    <fabui-side-panel
+      [mode]="panelMode()"
+      [position]="position()"
+      [isOpen]="isOpen"
+      [title]="panelTitle()"
+      [headerActions]="headerActions()"
+      [resizable]="false"
+      [draggable]="false"
+      [collapsible]="false"
+      [enableMobileSheet]="true"
+      [sheetMaxHeightPercent]="0.9"
+      [showSheetBackdrop]="true"
+      [panelId]="'work-package-create-panel-mobile'"
+      (panelClose)="onPanelClosed()"
+      (resizeChanged)="onResizeChanged($event)"
+    >
+      <fabui-wp-create-panel-content
+        [projectId]="projectId()"
+        [trimbleConnectProjectId]="trimbleConnectProjectId()"
+        [mode]="modeForm()"
+        [workPackage]="workPackage()"
+        (created)="created.emit($event)"
+        (updated)="updated.emit($event)"
+        (createdFor3D)="createdFor3D.emit($event)"
+        (cancelled)="onContentCancelled()"
+      />
+    </fabui-side-panel>
+  }
+} @else {
+  <div class="fixed-panel-layout position-right" [class.panel-open]="shouldShowPanel()">
+    <div
+      class="panel-slider"
+      [class.animations-enabled]="animationsEnabled() || isClosing()"
+      [class.closing]="isClosing()"
+      [class.fully-open]="panelFullyOpen()"
+      [ngStyle]="panelSliderStyle()"
+    >
+      <div class="panel-area" [style.width.px]="panelWidth()">
+        @if (shouldShowPanel()) {
+          <fabui-side-panel
+            [mode]="panelMode()"
+            [position]="position()"
+            [isOpen]="isOpen"
+            [title]="panelTitle()"
+            [headerActions]="headerActions()"
+            [resizable]="true"
+            [draggable]="panelMode() === 'floating'"
+            [collapsible]="false"
+            [minWidth]="280"
+            [maxWidth]="600"
+            [defaultWidth]="420"
+            [floatingOffsetX]="0"
+            [floatingOffsetY]="0"
+            [enableMobileSheet]="false"
+            [panelId]="'work-package-create-panel'"
+            (panelClose)="onPanelClosed()"
+            (resizeChanged)="onResizeChanged($event)"
+          >
+            <fabui-wp-create-panel-content
+              [projectId]="projectId()"
+              [trimbleConnectProjectId]="trimbleConnectProjectId()"
+              [mode]="modeForm()"
+              [workPackage]="workPackage()"
+              (created)="created.emit($event)"
+              (updated)="updated.emit($event)"
+              (createdFor3D)="createdFor3D.emit($event)"
+              (cancelled)="onContentCancelled()"
+            />
+          </fabui-side-panel>
+        }
+      </div>
+    </div>
+  </div>
+}

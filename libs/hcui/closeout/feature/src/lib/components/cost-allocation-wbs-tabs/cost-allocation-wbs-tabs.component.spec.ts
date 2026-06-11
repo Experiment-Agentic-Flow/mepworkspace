@@ -895,7 +895,8 @@ describe('CostAllocationWbsTabsComponent', () => {
   });
 
   describe('gridOptions', () => {
-    it('should be defined after component creation', () => {
+    it('should be defined after ngOnInit', () => {
+      component.ngOnInit();
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -918,7 +919,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(typeof call[10]).toBe('function');
     });
 
-    it('should wire constructor callbacks when invoked from initial gridOptions call', () => {
+    it('should wire callbacks when invoked from ngOnInit gridOptions call', () => {
       mockGridConfig.getGridOptions.mockClear();
       const constructorFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const constructorComponent = constructorFixture.componentInstance;
@@ -928,8 +929,9 @@ describe('CostAllocationWbsTabsComponent', () => {
       const onSelectionSpy = jest.spyOn(constructorComponent, 'onSelectionChanged');
       const onRowUpdateSpy = jest.spyOn<any, any>(constructorComponent, 'onRowUpdating');
 
-      const constructorCall = mockGridConfig.getGridOptions.mock.calls[0];
-      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = constructorCall;
+      constructorComponent.ngOnInit();
+      const ngOnInitCall = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = ngOnInitCall;
 
       onClear();
       onFill();
@@ -1015,7 +1017,8 @@ describe('CostAllocationWbsTabsComponent', () => {
   });
 
   describe('noDataInfoGraphic button configuration', () => {
-    it('should configure noDataInfoGraphic with buttonText and buttonAction', () => {
+    it('should configure noDataInfoGraphic with buttonText and buttonAction after ngOnInit', () => {
+      component.ngOnInit();
       const noDataConfig = component.gridOptions?.noDataInfoGraphic;
 
       expect(noDataConfig).toBeDefined();
@@ -1024,6 +1027,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should open create popup when buttonAction is called', () => {
+      component.ngOnInit();
       const noDataConfig = component.gridOptions?.noDataInfoGraphic;
       noDataConfig?.buttonAction?.();
 

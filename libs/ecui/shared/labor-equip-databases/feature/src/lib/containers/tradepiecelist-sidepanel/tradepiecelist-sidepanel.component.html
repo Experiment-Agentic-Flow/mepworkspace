@@ -54,7 +54,7 @@
             <div style="padding-top: 20px;"></div>
           </div>
         }
-        @for (item of tradePieceList; track item) {
+        @for (item of tradePieceList; track item.id) {
           <div class="col mt-2">
             <custom-checkbox
               id="checkbox-input-{{ item.id }}"

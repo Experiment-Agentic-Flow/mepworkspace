@@ -5,6 +5,7 @@ import { Injectable, Signal, signal } from '@angular/core';
 })
 export class GraphicalTakeoffCalculatorToggler {
   static readonly ecuiTakeoffCalculatorButtonId = 'ecuiTakeoffCalculator';
+  static readonly ecuiTakeOffCalculatorAutoOpenSettingsKey = 'ecuiAutoOpenTakeoffCalculator';
 
   private isPanelActive = signal<boolean>(false);
 
@@ -12,6 +13,10 @@ export class GraphicalTakeoffCalculatorToggler {
 
   public toggleTakeoffCalculatorPanel() {
     this.isPanelActive.update(currentValue => !currentValue);
+  }
+
+  public openTakeoffCalculatorPanel() {
+    this.isPanelActive.set(true);
   }
 
   public closeTakeoffCalculatorPanel() {

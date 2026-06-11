@@ -11,14 +11,14 @@
     ></mep-autocount-result-matches>
   </div>
 
-<aside id="autoCountSidePanel">
+  <aside id="autoCountSidePanel">
     <div class="panel-wrapper">
       <mep-autocount-review-panel
         [primarySearchId]="primarySearchId"
         [subSearchId]="subSearchId"
         (close)="onClose()"
         (reviewOnDrawing)="onReviewOnDrawing()"
-        [showCloseButton]=true        
+        [showCloseButton]="true"
       />
     </div>
   </aside>

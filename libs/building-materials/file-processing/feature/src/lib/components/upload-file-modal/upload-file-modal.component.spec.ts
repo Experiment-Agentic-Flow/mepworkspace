@@ -417,7 +417,7 @@ describe('UploadFileModalComponent', () => {
     it('should call uploadFile with the selected file and formatted metadata when form is valid', () => {
       const file = createFile('report.xlsx');
       component.selectedFile.set(file);
-      const formValue = { manufacturerId: 'Acme', countries: ['US'], priceEffectiveAt: '01/15/2026', currency: 'USD' };
+      const formValue = { manufacturerId: 'Acme', countries: ['US'], priceEffectiveAt: '2026-01-15', currency: 'USD' };
       const mockForm = {
         markAllAsTouched: jest.fn(),
         valid: true,

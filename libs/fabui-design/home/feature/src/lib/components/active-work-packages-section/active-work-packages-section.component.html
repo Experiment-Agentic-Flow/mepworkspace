@@ -10,28 +10,53 @@
 
   <div class="wp-list">
     @for (wp of workPackages(); track wp.id) {
-      <button type="button" class="wp-row wp-row--action" (click)="onActivateWorkPackage(wp)">
-        <modus-wc-tooltip [text]="wp.projectName" position="right">
-          <div class="wp-color-bar-trigger">
-            <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
+      @if (canOpenFocusView(wp)) {
+        <button type="button" class="wp-row wp-row--action" (click)="onActivateWorkPackage(wp)">
+          <modus-wc-tooltip [text]="wp.projectName" position="right">
+            <div class="wp-color-bar-trigger">
+              <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
+            </div>
+          </modus-wc-tooltip>
+          <div class="wp-id-group">
+            <div class="wp-package-id">{{ wp.packageId }}</div>
+            <div class="wp-name">{{ wp.name }}</div>
           </div>
-        </modus-wc-tooltip>
-        <div class="wp-id-group">
-          <div class="wp-package-id">{{ wp.packageId }}</div>
-          <div class="wp-name">{{ wp.name }}</div>
+          <div class="wp-project">{{ wp.projectName }}</div>
+          <div class="wp-date" [class.overdue]="isOverdue(wp)">
+            <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+            </modus-wc-icon>
+            {{ wp.needByDate | date: 'MMM d' }}
+          </div>
+          <span
+            class="wp-status-badge"
+            [style.background-color]="statusConfig[wp.status].bgColor"
+            [style.color]="statusConfig[wp.status].textColor"
+          >{{ statusConfig[wp.status].label }}</span>
+        </button>
+      } @else {
+        <div class="wp-row wp-row--static">
+          <modus-wc-tooltip [text]="wp.projectName" position="right">
+            <div class="wp-color-bar-trigger">
+              <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
+            </div>
+          </modus-wc-tooltip>
+          <div class="wp-id-group">
+            <div class="wp-package-id wp-package-id--static">{{ wp.packageId }}</div>
+            <div class="wp-name">{{ wp.name }}</div>
+          </div>
+          <div class="wp-project">{{ wp.projectName }}</div>
+          <div class="wp-date" [class.overdue]="isOverdue(wp)">
+            <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+            </modus-wc-icon>
+            {{ wp.needByDate | date: 'MMM d' }}
+          </div>
+          <span
+            class="wp-status-badge"
+            [style.background-color]="statusConfig[wp.status].bgColor"
+            [style.color]="statusConfig[wp.status].textColor"
+          >{{ statusConfig[wp.status].label }}</span>
         </div>
-        <div class="wp-project">{{ wp.projectName }}</div>
-        <div class="wp-date" [class.overdue]="isOverdue(wp)">
-          <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-          </modus-wc-icon>
-          {{ wp.needByDate | date: 'MMM d' }}
-        </div>
-        <span
-          class="wp-status-badge"
-          [style.background-color]="statusConfig[wp.status].bgColor"
-          [style.color]="statusConfig[wp.status].textColor"
-        >{{ statusConfig[wp.status].label }}</span>
-      </button>
+      }
     } @empty {
       <div class="empty-state">
         <modus-wc-icon name="clipboard_empty" decorative size="lg"></modus-wc-icon>

@@ -12,5 +12,4 @@ export interface SpecializedStageItem {
   description: string;
   category: SpecializedCategory;
   itemId? : string;
-  calculationBase?: CalculationBaseType;
 }
