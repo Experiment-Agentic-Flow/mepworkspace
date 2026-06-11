@@ -20,7 +20,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
-  let isUkLicenseSignal: WritableSignal<boolean>;
+  let isNALicenseSignal: WritableSignal<boolean>;
 
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
@@ -58,8 +58,8 @@ describe('ImportItemsComponent', () => {
         {
           provide: FeatureFlagsApi,
           useFactory: () => {
-            isUkLicenseSignal = signal(false);
-            return { isUkLicense: isUkLicenseSignal, getFlagStatus: () => signal(false) };
+            isNALicenseSignal = signal(false);
+            return { isNALicense: isNALicenseSignal, getFlagStatus: () => signal(false) };
           },
         },
         provideZoneChangeDetection(),
@@ -1134,23 +1134,23 @@ describe('ImportItemsComponent', () => {
       initComponent();
     });
 
-    it('should include NECA columns in regularColumns when user is not UK licensed', () => {
-      isUkLicenseSignal.set(false);
-
-      const columnKeys = component.regularColumns().map((c) => c.key);
-
-      necaColumnKeys.forEach((key) => {
-        expect(columnKeys).toContain(key);
-      });
-    });
-
-    it('should not include NECA columns in regularColumns when user is UK licensed', () => {
-      isUkLicenseSignal.set(true);
+    it('should NOT include NECA columns in regularColumns when user is not NA licensed', () => {
+      isNALicenseSignal.set(false);
 
       const columnKeys = component.regularColumns().map((c) => c.key);
 
       necaColumnKeys.forEach((key) => {
         expect(columnKeys).not.toContain(key);
+      });
+    });
+
+    it('should include NECA columns in regularColumns when user is NA licensed', () => {
+      isNALicenseSignal.set(true);
+
+      const columnKeys = component.regularColumns().map((c) => c.key);
+
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).toContain(key);
       });
     });
   });
