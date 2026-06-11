@@ -175,7 +175,7 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
 
-          <div class="d-flex flex-column gap-15 padding-20">
+          <div class="d-flex flex-column gap-15 custom-padding">
             <div *ngIf="!integrationDetails" class="spinner-container">
               <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
             </div>
@@ -203,7 +203,7 @@
               </div>
             </div>
 
-            <modus-wc-stepper [steps]="stepperItems"></modus-wc-stepper>
+            <mep-stepper [stepperItems]="stepperItems"></mep-stepper>
 
             <div class="d-flex flex-space-between">
               <div class="d-flex flex-column gap-20">
