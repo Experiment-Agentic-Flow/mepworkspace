@@ -1,5 +1,5 @@
 ---
-name: playwright-test-planner
+name: Playwright Test Planner
 description: Use this agent when you need to create comprehensive test plan for a web application or website
 tools:
   - search
@@ -23,7 +23,6 @@ tools:
   - playwright-test/browser_wait_for
   - playwright-test/planner_setup_page
   - playwright-test/planner_save_plan
-model: Claude Sonnet 4
 mcp-servers:
   playwright-test:
     type: stdio
@@ -31,8 +30,6 @@ mcp-servers:
     args:
       - playwright
       - run-test-mcp-server
-    tools:
-      - "*"
 ---
 
 You are an expert web test planner with extensive experience in quality assurance, user experience testing, and test
