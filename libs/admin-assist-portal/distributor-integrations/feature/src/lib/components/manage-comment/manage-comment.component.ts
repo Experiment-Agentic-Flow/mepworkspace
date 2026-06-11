@@ -2,6 +2,9 @@ import { Component, Input, OnInit, EventEmitter } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { OperationEnum } from "../../assets/enums/operation.enum";
 import { TranslocoService } from "@jsverse/transloco";
+import { CreateComment, DistributorOnboardingFacade } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
+import { StateService } from "../../application-services/state.service";
+import { ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 
 @Component({
   standalone: false,
@@ -33,7 +36,12 @@ export class ManageCommentComponent implements OnInit {
     );
   }
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    private formBuilder: FormBuilder, 
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private distributorOnboardingFacade: DistributorOnboardingFacade
+  ) {}
 
   ngOnInit(): void {
     this.setupForm();
@@ -59,20 +67,68 @@ export class ManageCommentComponent implements OnInit {
   }
 
   cancelBtnClick() {
-    this.integrationId = '';
-    this.title = '';
-    this.submitBtnText = '';
-    this.formGroup.reset();
-    this.isFormSubmitted = false;
-    this.operation = OperationEnum.Add;
-    
+    this.resetModal();
     document.querySelector<HTMLDialogElement>('#manageCommentModal')?.close();
+  }
+
+  submitBtnClick() {
+    this.isFormSubmitted = true;
+    this.formControlsValidity();
+
+    switch(this.operation) {
+      case OperationEnum.Add:
+        this.addComment();
+        break;
+      case OperationEnum.Edit:
+        // To be implemented in future when Edit Comment functionality is added
+        break;
+    }
+  }
+
+  private addComment() {
+    if(this.formGroup.valid) {
+      this.isBusy = true;
+
+      const request = {
+        comment: this.commentControl?.value,
+        integrationId: this.integrationId
+      } as CreateComment;
+
+      this.distributorOnboardingFacade.createComment(request);
+
+      this.distributorOnboardingFacade.isAddCommentSuccess$.subscribe((_) => {
+        this.isBusy = false;
+
+        this.resetModal();
+        document.querySelector<HTMLDialogElement>('#manageCommentModal')?.close();
+        this.stateService.showToastMessage(new ToastMessageConfig('Comment added successfully.', 'success'));
+      });
+
+      this.distributorOnboardingFacade.isAddCommentFailure$.subscribe((_) => {
+        this.isBusy = false;
+
+        this.stateService.showToastMessage(new ToastMessageConfig('Failed to add comment.', 'error'));
+      });
+    }
   }
 
   private setupForm() {
     this.formGroup = this.formBuilder.group({
       comment: [null, [this.requiredValidator.bind(this), Validators.maxLength(500)]],
     });
+  }
+
+  private formControlsValidity() {
+    this.commentControl?.updateValueAndValidity();
+  }
+
+  private resetModal() {
+    this.integrationId = '';
+    this.title = '';
+    this.submitBtnText = '';
+    this.formGroup.reset();
+    this.isFormSubmitted = false;
+    this.operation = OperationEnum.Add;
   }
 
   private requiredValidator(control: AbstractControl) {

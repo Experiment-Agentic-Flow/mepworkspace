@@ -14,7 +14,7 @@ import {
 } from "./distributor-onboarding.actions";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { map, Observable } from "rxjs";
-import { CreateComment } from "../models/requests/create-commnet.model";
+import { CreateComment } from "../models/requests/create-comment.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
 
 @Injectable({

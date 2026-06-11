@@ -3,7 +3,7 @@ import { Integration } from "../models/responses/integration.model";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
-import { CreateComment } from "../models/requests/create-commnet.model";
+import { CreateComment } from "../models/requests/create-comment.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
 
 export enum DistributorOnboardingActionTypes {
