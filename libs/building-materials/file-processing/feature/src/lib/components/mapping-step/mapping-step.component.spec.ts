@@ -478,6 +478,16 @@ describe('MappingStepComponent', () => {
   });
 
   describe('removeTag()', () => {
+    it('should not dispatch updateMappingRow when sourceField is not found', () => {
+      fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['TagA'] })] });
+      fixture.detectChanges();
+      const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
+
+      component.removeTag('NonExistent', 'TagA', event);
+
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalled();
+    });
+
     it('should dispatch updateMappingRow with the specified tag removed', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['TagA', 'TagB', 'TagC'] })] });
       fixture.detectChanges();
@@ -565,6 +575,15 @@ describe('MappingStepComponent', () => {
   });
 
   describe('onTargetFieldsChanged()', () => {
+    it('should not dispatch updateMappingRow when sourceField is not found', () => {
+      fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      component.onTargetFieldsChanged('NonExistent', ['FieldX']);
+
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalled();
+    });
+
     it('should dispatch updateMappingRow with updated targetFields for the given row', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow(), makeRow()] });
       fixture.detectChanges();
