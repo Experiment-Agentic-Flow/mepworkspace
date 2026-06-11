@@ -10,3 +10,4 @@ export * from './lib/pipes/user-role-type-display.pipe';
 export * from './lib/pipes/available-filters.pipe';
 export * from './lib/pipes/filter-type.pipe';
 export * from './lib/pipes/filter-label.pipe';
+export * from './lib/pipes/short-name-format.pipe';

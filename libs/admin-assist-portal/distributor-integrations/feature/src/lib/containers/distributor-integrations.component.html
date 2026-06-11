@@ -248,7 +248,7 @@
 
             <div class="d-flex flex-column gap-10">
               <div class="d-flex flex-space-between">
-                <span class="section-title">{{ t('comments', { count: 0 }) }}</span>
+                <span class="section-title">{{ t('comments', { count: integrationDetails?.comments?.length || 0 }) }}</span>
 
                 <modus-wc-button color="primary" variant="borderless" size="sm" (buttonClick)="addCommentClick()">
                   <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
@@ -256,9 +256,42 @@
                 </modus-wc-button>
               </div>
 
-              <div class="no-comments-container">
-                <span class="info-message">{{ t('noComments') }}</span>
+              <div *ngIf="integrationDetails?.comments?.length > 0; else noComments" class="comments-container">
+                <div *ngFor="let comment of integrationDetails?.comments; let isFirst = first" class="padding-15">
+                  <div class="d-flex flex-row flex-space-between" [ngClass]="{ 'margin-top-20': isFirst }">
+                    <div class="d-flex flex-column gap-5">
+                      <span class="bold-text">{{ comment.addedBy | shortName }}</span>
+                      <span class="black-text">{{ comment.commentText }}</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-25">
+                      <span class="black-text">{{ comment.addedDateTimeUtc | date:'MMM d yyyy':'UTC':'en-US' }}</span>
+
+                      <div class="d-flex flex-row">
+                        <modus-wc-tooltip [content]="t('editComment')" position="bottom">
+                          <modus-wc-button color="tertiary" shape="rectangle" size="xs" type="button" variant="borderless">
+                            <modus-wc-icon name="pencil" variant="outlined" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                        </modus-wc-tooltip>
+
+                        <modus-wc-tooltip [content]="t('deleteComment')" position="bottom">
+                          <modus-wc-button color="tertiary" shape="rectangle" size="xs" type="button" variant="borderless">
+                            <modus-wc-icon name="delete" variant="outlined" size="sm"></modus-wc-icon>
+                          </modus-wc-button>
+                        </modus-wc-tooltip>
+                      </div>
+                    </div>
+                  </div>
+
+                  <modus-wc-divider color="tertiary" orientation="vertical" position="center" responsive="true"></modus-wc-divider>
+                </div>
               </div>
+
+              <ng-template #noComments>
+                <div class="no-comments-container">
+                  <span class="info-message">{{ t('noComments') }}</span>
+                </div>
+              </ng-template>
             </div>
           </div>
         </mat-expansion-panel>
