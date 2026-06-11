@@ -53,29 +53,29 @@ export class ImportItemsComponent implements OnChanges {
   showColumnsMapping = false;
   invalidMappingKeys = new Set<string>();
   csvFileHeaderOptions: { label: string; value: string | null; isDefault: boolean; disabled: boolean }[] = [];
-  readonly mepColumns: { key: string; required: boolean; levelFolder?: boolean }[] = [
-    { key: 'topLevelFolder', required: true, levelFolder: true },
-    { key: 'secondLevelFolder', required: false, levelFolder: true },
-    { key: 'thirdLevelFolder', required: false, levelFolder: true },
+  readonly mepColumns: { key: string; required: boolean; levelFolder?: boolean; hasHelperText?: boolean }[] = [
+    { key: 'topLevelFolder', required: true, levelFolder: true, hasHelperText: true },
+    { key: 'secondLevelFolder', required: false, levelFolder: true, hasHelperText: true },
+    { key: 'thirdLevelFolder', required: false, levelFolder: true, hasHelperText: true },
     { key: 'catalogueNumber', required: false },
     { key: 'itemDescription', required: true },
-    { key: 'takeoffType', required: true },
+    { key: 'takeoffType', required: true, hasHelperText: true },
     { key: 'size', required: false },
     { key: 'material', required: false },
     { key: 'itemType', required: false },
     { key: 'manufacturer', required: false },
-    { key: 'price', required: false },
-    { key: 'discountMultiplier', required: false },
-    { key: 'netPrice', required: false },
-    { key: 'priceUnit', required: false },
-    { key: 'labor1', required: false },
-    { key: 'labor2', required: false },
-    { key: 'labor3', required: false },
+    { key: 'price', required: false, hasHelperText: true },
+    { key: 'discountMultiplier', required: false, hasHelperText: true },
+    { key: 'netPrice', required: false, hasHelperText: true },
+    { key: 'priceUnit', required: false, hasHelperText: true },
+    { key: 'labor1', required: false, hasHelperText: true },
+    { key: 'labor2', required: false, hasHelperText: true },
+    { key: 'labor3', required: false, hasHelperText: true },
     { key: 'NECA 1', required: false },
     { key: 'NECA 2', required: false },
     { key: 'NECA 3', required: false },
-    { key: 'laborUnit', required: false },
-    { key: 'priceCode', required: false },
+    { key: 'laborUnit', required: false, hasHelperText: true },
+    { key: 'priceCode', required: false, hasHelperText: true },
   ];
 
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
