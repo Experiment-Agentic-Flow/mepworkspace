@@ -192,3 +192,12 @@ export const emitBulkCableTriggeredEvents = createAction(
 export const emitBulkCableTriggeredEventsSuccess = createAction(
   '[BulkEdit] Emit Bulk Cable Triggered Events Success'
 );
+
+// Emit triggered events to the host application after a successful batch apply
+export const emitBulkLoadTriggeredEvents = createAction(
+  '[BulkEdit] Emit Bulk Load Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitBulkLoadTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Bulk Load Triggered Events Success'
+);

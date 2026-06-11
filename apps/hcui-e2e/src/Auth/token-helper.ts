@@ -367,3 +367,45 @@ export function readUserApplicationSettings(
       `Ensure the user has visited the projects page at least once so the app writes these values.`
   );
 }
+
+/**
+ * Reads a Playwright storageState JSON file and extracts the MEP platform
+ * user UUID from the `mepauthenticate` localStorage entry (`token.uuid`).
+ *
+ * This is the `sub` claim of the **MEP JWT** — NOT the OAuth access token's
+ * `sub`. The conversion service's `beginConversion` endpoint requires this
+ * value in the request body's `userId` field; sending the wrong identity
+ * causes the worker to silently drop the job.
+ *
+ * @param storageStatePath - Absolute path to the storageState JSON file.
+ * @returns The MEP platform user UUID string.
+ */
+export function extractUserId(storageStatePath: string): string {
+  const state = readStorageState(storageStatePath);
+
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === AUTH_STATE_KEY
+    );
+    if (!entry?.value) continue;
+
+    let parsed: { token?: { uuid?: string } };
+    try {
+      parsed = JSON.parse(entry.value) as { token?: { uuid?: string } };
+    } catch {
+      throw new Error(
+        `[token-helper] Could not parse value of localStorage key "${AUTH_STATE_KEY}" ` +
+          `in "${storageStatePath}" as JSON.`
+      );
+    }
+
+    const uuid = parsed?.token?.uuid;
+    if (uuid) return uuid;
+  }
+
+  throw new Error(
+    `[token-helper] Could not locate token.uuid inside localStorage key "${AUTH_STATE_KEY}" ` +
+      `in storageState file "${storageStatePath}". ` +
+      `Ensure the user has completed login so mepauthenticate is populated.`
+  );
+}
