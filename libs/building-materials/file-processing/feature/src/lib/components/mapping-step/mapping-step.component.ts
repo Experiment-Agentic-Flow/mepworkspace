@@ -108,11 +108,14 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   readonly mappingStepStatus = MappingStepStatus;
   readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  readonly rowDropdownItems = computed(() => {
+  readonly rowDropdownItemsMap = computed(() => {
     const defaults = this.defaultTargetFields();
     const defaultsByName = new Map(defaults.map((field) => [field.name, field]));
-    return (this.originalFileMapping()?.mappings ?? []).map((row) =>
-      this.buildRowDropdownGroups(row, defaults, defaultsByName)
+    return new Map(
+      (this.originalFileMapping()?.mappings ?? []).map((row) => [
+        row.sourceField,
+        this.buildRowDropdownGroups(row, defaults, defaultsByName),
+      ])
     );
   });
 
@@ -142,14 +145,12 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     this.fileProcessingFacade.getFileMapping(fileId);
 
     forkJoin([
-      race(
-        this.fileProcessingFacade.getTargetFieldsSuccess$,
-        this.fileProcessingFacade.getTargetFieldsFailure$
-      ).pipe(take(1)),
-      race(
-        this.fileProcessingFacade.getFileMappingSuccess$,
-        this.fileProcessingFacade.getFileMappingFailure$
-      ).pipe(take(1)),
+      race(this.fileProcessingFacade.getTargetFieldsSuccess$, this.fileProcessingFacade.getTargetFieldsFailure$).pipe(
+        take(1)
+      ),
+      race(this.fileProcessingFacade.getFileMappingSuccess$, this.fileProcessingFacade.getFileMappingFailure$).pipe(
+        take(1)
+      ),
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.stepLoadingService.markLoaded());
@@ -206,13 +207,21 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     return ConfidenceLevel.Low;
   }
 
-  removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {
+  removeTag(sourceField: string, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
+    const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
+    if (rowIndex === -1) {
+      return;
+    }
     const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
     this.applyRowChanges(rowIndex, newTargetFields);
   }
 
-  onTargetFieldsChanged(rowIndex: number, value: string[]): void {
+  onTargetFieldsChanged(sourceField: string, value: string[]): void {
+    const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
+    if (rowIndex === -1) {
+      return;
+    }
     const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
     this.applyRowChanges(rowIndex, newTargetFields);
   }
