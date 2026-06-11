@@ -396,13 +396,13 @@ describe('MappingStepComponent', () => {
     });
 
     it('should include ai suggested field even if not present in defaults', () => {
-      const unknownSuggested: SuggestedTargetField = { name: 'UnknownFields', confidence: 95 };
+      const unknownSuggested: SuggestedTargetField = { name: 'UnknownField', confidence: 95 };
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [unknownSuggested] })] });
       fixture.detectChanges();
 
       expect(component.rowDropdownItemsMap().get('Source')).toHaveLength(3);
       const suggestedGroup = component.rowDropdownItemsMap().get('Source')[1];
-      expect(suggestedGroup.items[0].name).toBe('UnknownFields');
+      expect(suggestedGroup.items[0].name).toBe('UnknownField');
       expect(suggestedGroup.items[0].required).toBe(false);
     });
 
