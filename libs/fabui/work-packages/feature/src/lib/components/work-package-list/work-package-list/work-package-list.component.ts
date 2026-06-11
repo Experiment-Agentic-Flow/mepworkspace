@@ -1,21 +1,38 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, computed, inject, input, output, signal, ViewChild } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  effect,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
-import { IWorkPackage, SearchWorkPackagesRequest, STATUS_CONFIG, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages/model';
-import { FabuiDxDataGridWrapperComponent } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  IWorkPackage,
+  SearchWorkPackagesRequest,
+  STATUS_CONFIG,
+  SortField,
+  SortOrder,
+  WorkPackageSortFieldKey,
+  isWorkPackageSortFieldKey,
+} from '@hcworkspace/fabui/work-packages/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, FabuiDxDataGridWrapperComponent, FabuiLayoutComponent],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -46,6 +63,9 @@ export class WorkPackageListComponent {
   public readonly totalCount = signal(0);
   public readonly error = signal<string | null>(null);
 
+  readonly showColumnChooser = input(false);
+  readonly viewMode = input<'table' | 'group'>('table');
+
   public readonly remoteOperations = {
     paging: true,
     sorting: true,
@@ -65,6 +85,21 @@ export class WorkPackageListComponent {
     this.workPackagesFacade.error$
       .pipe(takeUntilDestroyed())
       .subscribe((err) => this.error.set(typeof err === 'string' ? err : null));
+
+    effect(() => {
+      const showColumnChooser = this.showColumnChooser();
+      if (this.dataGrid?.instance) {
+        this.dataGrid?.instance?.showColumnChooser();
+        /* DevExtreme's DataGrid does not provide a method to check if the column chooser is currently visible
+           If DevExtreme adds a method to check the visibility of the column chooser in the future, we can use this code for toggle functionality.
+        if (showColumnChooser) {
+          this.dataGrid?.instance?.showColumnChooser();
+        } else {
+          this.dataGrid?.instance?.hideColumnChooser();
+        }
+        */
+      }
+    });
   }
 
   public readonly workPackagesDataSource = new CustomStore({
@@ -83,7 +118,11 @@ export class WorkPackageListComponent {
 
         try {
           if (!this.showProjectColumn() && currentProjectId) {
-            this.workPackagesFacade.getWorkPackagesByProject(currentProjectId, request, 'work-packages.work-package-list');
+            this.workPackagesFacade.getWorkPackagesByProject(
+              currentProjectId,
+              request,
+              'work-packages.work-package-list'
+            );
           } else {
             this.workPackagesFacade.getAllWorkPackages(request, 'work-packages.work-package-list');
           }
@@ -152,7 +191,8 @@ export class WorkPackageListComponent {
   public readonly getProjectColor = (workPackage: IWorkPackage | null | undefined): string =>
     workPackage?.project?.color ?? 'transparent';
 
-  public readonly getPackageId = (workPackage: IWorkPackage | null | undefined): string => workPackage?.name ?? this.emptyValue;
+  public readonly getPackageId = (workPackage: IWorkPackage | null | undefined): string =>
+    workPackage?.name ?? this.emptyValue;
 
   public readonly getWorkshopSlug = (workPackage: IWorkPackage | null | undefined): string =>
     workPackage?.workshop?.name ?? this.emptyValue;
@@ -256,10 +296,12 @@ export class WorkPackageListComponent {
         return [{ field: 'duedate', order: 'asc' }];
       }
 
-      return [{
-        field: normalizedField,
-        order: 'asc' as SortOrder,
-      }];
+      return [
+        {
+          field: normalizedField,
+          order: 'asc' as SortOrder,
+        },
+      ];
     }
 
     if (!firstSort || typeof firstSort === 'function') {
@@ -276,21 +318,23 @@ export class WorkPackageListComponent {
       return [{ field: 'duedate', order: 'asc' }];
     }
 
-    return [{
-      field: normalizedField,
-      order: (firstSort.desc ? 'desc' : 'asc') as SortOrder,
-    }];
+    return [
+      {
+        field: normalizedField,
+        order: (firstSort.desc ? 'desc' : 'asc') as SortOrder,
+      },
+    ];
   }
 
   private normalizeSortField(field: string): WorkPackageSortFieldKey | null {
     const fieldMappings: Record<string, string> = {
-      'name': 'name',
+      name: 'name',
       'project.name': 'project.name',
-      'status': 'status',
+      status: 'status',
       'workshop.name': 'workshop.name',
-      'dueDate': 'duedate',
-      'vdcDueDate': 'vdcduedate',
-      'fabricationStartDate': 'fabricationstartdate',
+      dueDate: 'duedate',
+      vdcDueDate: 'vdcduedate',
+      fabricationStartDate: 'fabricationstartdate',
     };
 
     const normalized = field.trim();

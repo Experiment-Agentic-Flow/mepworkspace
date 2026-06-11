@@ -55,6 +55,13 @@
   height: 100%;
   overflow: hidden;
 
+  & .work-packages-page__body--controls {
+    padding-bottom: 1rem;
+    @media (max-width: 768px) {
+      padding-bottom: 0.5rem;
+    }
+  }
+
   & .work-packages-page__body--content {
     width: 100%;
     height: 100%;
