@@ -33,5 +33,15 @@
   "addComment": "Add a Comment",
   "noComments": "No comments yet. Click \"Add Comment\" to start a conversation.",
   "editComment": "Edit Comment",
-  "deleteComment": "Delete Comment"
+  "deleteComment": "Delete Comment",
+  "commentModal": {
+    "add": "Add Comment",
+    "edit": "Edit Comment",
+    "comment": "Comment",
+    "cancel": "Cancel",
+    "addOperation":"Add Comment",
+    "saveOperation": "Save Changes",
+    "requiredMessage": "You must add a comment to submit",
+    "maxLengthMessage": "Comment must not be longer than 500 characters"
+  }
 }

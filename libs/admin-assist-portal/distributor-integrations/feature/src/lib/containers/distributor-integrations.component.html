@@ -250,7 +250,7 @@
               <div class="d-flex flex-space-between">
                 <span class="section-title">{{ t('comments', { count: 0 }) }}</span>
 
-                <modus-wc-button color="primary" variant="borderless" size="sm">
+                <modus-wc-button color="primary" variant="borderless" size="sm" (buttonClick)="addCommentClick()">
                   <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
                   {{ t('addComment') }}
                 </modus-wc-button>
@@ -272,3 +272,5 @@
     </ng-template>
   </div>
 </div>
+
+<mep-manage-comment [openModalEvent]="openModalEvent"></mep-manage-comment>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, EventEmitter } from '@angular/core';
 import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum, workflowByIntegrationType } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, take } from 'rxjs';
@@ -9,6 +9,7 @@ import * as dayjs from 'dayjs';
 import * as duration from 'dayjs/plugin/duration';
 import { IntegrationDetails } from 'libs/admin-assist-portal/distributor-integrations/data-access/src/lib/models/responses/integration-details.model';
 import { StepperItem } from 'libs/admin-assist-portal/shared/feature/src/lib/models/stepper-item.model';
+import { OperationEnum } from '../assets/enums/operation.enum';
 
 dayjs.extend(duration as any);
 
@@ -34,6 +35,8 @@ export class DistributorIntegrationsComponent implements OnInit {
   progressStages = Object.keys(TransitionStatusEnum);
   integrationTypes = Object.keys(IntegrationTypeEnum);
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
+
+  openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId: string }> = new EventEmitter();
 
   constructor(
     private stateService: StateService,
@@ -112,6 +115,12 @@ export class DistributorIntegrationsComponent implements OnInit {
 
   onPanelOpened(integration: Integration) {    
     this.loadIntegrationDetails(integration.integrationId);
+  }
+
+  addCommentClick() {
+    if(this.integrationDetails) {
+      this.openModalEvent.emit({ operation: OperationEnum.Add, integrationId: this.integrationDetails.integrationId });
+    }
   }
 
   private exportToExcel(reports: Report[]): void {
