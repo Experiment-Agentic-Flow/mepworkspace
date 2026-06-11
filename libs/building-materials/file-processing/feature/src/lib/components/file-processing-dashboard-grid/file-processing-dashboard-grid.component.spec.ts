@@ -710,4 +710,21 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.getCountryLabels([])).toBe('');
     });
   });
+
+  describe('downloadRawFile()', () => {
+    it('should emit the fileId via the downloadFile output', () => {
+      const emittedIds: string[] = [];
+      component.downloadFile.subscribe((id) => emittedIds.push(id));
+      component.downloadRawFile('file-uuid-abc');
+      expect(emittedIds).toEqual(['file-uuid-abc']);
+    });
+
+    it('should emit each call independently', () => {
+      const emittedIds: string[] = [];
+      component.downloadFile.subscribe((id) => emittedIds.push(id));
+      component.downloadRawFile('id-1');
+      component.downloadRawFile('id-2');
+      expect(emittedIds).toEqual(['id-1', 'id-2']);
+    });
+  });
 });

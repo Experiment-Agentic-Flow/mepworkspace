@@ -209,64 +209,6 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should setup MutationObserver for noDataInfographic', (done) => {
-      jest.spyOn(component as any, 'addNoDataText');
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      const messageElement = document.createElement('div');
-      messageElement.className = 'infographic-message';
-      infographic.appendChild(messageElement);
-
-      component.ngAfterViewInit();
-
-      setTimeout(() => {
-        fixture.nativeElement.appendChild(infographic);
-
-        setTimeout(() => {
-          expect((component as any).addNoDataText).toHaveBeenCalled();
-          fixture.nativeElement.removeChild(infographic);
-          done();
-        }, 150);
-      }, 50);
-    });
-
-    it('should call addNoDataText immediately when #noDataInfographic already exists', (done) => {
-      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      fixture.nativeElement.appendChild(infographic);
-
-      component.ngAfterViewInit();
-
-      setTimeout(() => {
-        expect(addNoDataTextSpy).toHaveBeenCalled();
-        fixture.nativeElement.removeChild(infographic);
-        done();
-      }, 250);
-    });
-
-    it('should hide infographic and not call addNoDataText when allocations exist', (done) => {
-      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
-      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      fixture.nativeElement.appendChild(infographic);
-
-      component.ngAfterViewInit();
-
-      setTimeout(() => {
-        expect(addNoDataTextSpy).not.toHaveBeenCalled();
-        expect(infographic.style.display).toBe('none');
-        fixture.nativeElement.removeChild(infographic);
-        done();
-      }, 250);
-    });
-  });
-
   describe('onContentReady', () => {
     beforeEach(() => {
       component.ngOnInit();
@@ -318,38 +260,7 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('toggleNoDataInfographic', () => {
-    it('should hide infographic when allocations exist', () => {
-      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
 
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      fixture.nativeElement.appendChild(infographic);
-
-      (component as any).toggleNoDataInfographic();
-
-      expect(infographic.style.display).toBe('none');
-      fixture.nativeElement.removeChild(infographic);
-    });
-
-    it('should show infographic when allocations are empty', () => {
-      fixture.componentRef.setInput('costAllocations', []);
-
-      const infographic = document.createElement('div');
-      infographic.id = 'noDataInfographic';
-      infographic.style.display = 'none';
-      fixture.nativeElement.appendChild(infographic);
-
-      (component as any).toggleNoDataInfographic();
-
-      expect(infographic.style.display).toBe('');
-      fixture.nativeElement.removeChild(infographic);
-    });
-
-    it('should not throw when infographic element does not exist', () => {
-      expect(() => (component as any).toggleNoDataInfographic()).not.toThrow();
-    });
-  });
 
   describe('selectedItemsChanged output', () => {
     it('should emit selectedItemsChanged with the matching CostAllocation objects for the selected row keys', () => {
@@ -449,6 +360,97 @@ describe('CostAllocationGridComponent', () => {
 
     it('should return empty string for empty input', () => {
       expect(component.getAllocationStatusText('')).toBe('');
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should setup MutationObserver for noDataInfographic', (done) => {
+      jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      const messageElement = document.createElement('div');
+      messageElement.className = 'infographic-message';
+      infographic.appendChild(messageElement);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        fixture.nativeElement.appendChild(infographic);
+
+        setTimeout(() => {
+          expect((component as any).addNoDataText).toHaveBeenCalled();
+          fixture.nativeElement.removeChild(infographic);
+          done();
+        }, 150);
+      }, 50);
+    });
+
+    it('should call addNoDataText immediately when #noDataInfographic already exists', (done) => {
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        expect(addNoDataTextSpy).toHaveBeenCalled();
+        fixture.nativeElement.removeChild(infographic);
+        done();
+      }, 250);
+    });
+
+    it('should hide infographic and not call addNoDataText when allocations exist', (done) => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        expect(addNoDataTextSpy).not.toHaveBeenCalled();
+        expect(infographic.style.display).toBe('none');
+        fixture.nativeElement.removeChild(infographic);
+        done();
+      }, 250);
+    });
+  });
+
+  describe('toggleNoDataInfographic', () => {
+    it('should hide infographic when allocations exist', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      (component as any).toggleNoDataInfographic();
+
+      expect(infographic.style.display).toBe('none');
+      fixture.nativeElement.removeChild(infographic);
+    });
+
+    it('should show infographic when allocations are empty', () => {
+      fixture.componentRef.setInput('costAllocations', []);
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      infographic.style.display = 'none';
+      fixture.nativeElement.appendChild(infographic);
+
+      (component as any).toggleNoDataInfographic();
+
+      expect(infographic.style.display).toBe('');
+      fixture.nativeElement.removeChild(infographic);
+    });
+
+    it('should not throw when infographic element does not exist', () => {
+      expect(() => (component as any).toggleNoDataInfographic()).not.toThrow();
     });
   });
 
@@ -625,11 +627,14 @@ describe('CostAllocationGridComponent', () => {
 
       (component as any).applyNavigationFilter();
 
+      // Use multiple setTimeout ticks to ensure the deferred columnOption call executes
       setTimeout(() => {
-        expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
-        expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
-        done();
-      }, 10);
+        setTimeout(() => {
+          expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
+          expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
+          done();
+        }, 0);
+      }, 0);
     });
 
     it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
@@ -800,43 +805,7 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should disconnect MutationObserver on destroy', () => {
-      component.ngAfterViewInit();
-      const disconnectSpy = jest.spyOn((component as any).observer, 'disconnect');
-      component.ngOnDestroy();
-      expect(disconnectSpy).toHaveBeenCalled();
-    });
 
-    it('should remove event listener and clear message element', () => {
-      const mockMessageElement = document.createElement('div');
-      mockMessageElement.className = 'infographic-message';
-      const infographicElement = document.createElement('div');
-      infographicElement.id = 'noDataInfographic';
-      infographicElement.appendChild(mockMessageElement);
-      fixture.nativeElement.appendChild(infographicElement);
-
-      (component as any).addNoDataText();
-
-      const removeEventListenerSpy = jest.spyOn(mockMessageElement, 'removeEventListener');
-      component.ngOnDestroy();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
-      expect(mockMessageElement.innerHTML).toBe('');
-
-      fixture.nativeElement.removeChild(infographicElement);
-    });
-
-    it('should handle null observer gracefully', () => {
-      (component as any).observer = null;
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-
-    it('should handle null messageElement gracefully', () => {
-      (component as any).messageElement = null;
-      expect(() => component.ngOnDestroy()).not.toThrow();
-    });
-  });
 
   describe('handleReadOnlyCellClick', () => {
     let mockGridInstance: any;
@@ -1383,6 +1352,44 @@ describe('CostAllocationGridComponent', () => {
       expect(replaceStateSpy).not.toHaveBeenCalled();
 
       replaceStateSpy.mockRestore();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should disconnect MutationObserver on destroy', () => {
+      component.ngAfterViewInit();
+      const disconnectSpy = jest.spyOn((component as any).observer, 'disconnect');
+      component.ngOnDestroy();
+      expect(disconnectSpy).toHaveBeenCalled();
+    });
+
+    it('should remove event listener and clear message element', () => {
+      const mockMessageElement = document.createElement('div');
+      mockMessageElement.className = 'infographic-message';
+      const infographicElement = document.createElement('div');
+      infographicElement.id = 'noDataInfographic';
+      infographicElement.appendChild(mockMessageElement);
+      fixture.nativeElement.appendChild(infographicElement);
+
+      (component as any).addNoDataText();
+
+      const removeEventListenerSpy = jest.spyOn(mockMessageElement, 'removeEventListener');
+      component.ngOnDestroy();
+
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
+      expect(mockMessageElement.innerHTML).toBe('');
+
+      fixture.nativeElement.removeChild(infographicElement);
+    });
+
+    it('should handle null observer gracefully', () => {
+      (component as any).observer = null;
+      expect(() => component.ngOnDestroy()).not.toThrow();
+    });
+
+    it('should handle null messageElement gracefully', () => {
+      (component as any).messageElement = null;
+      expect(() => component.ngOnDestroy()).not.toThrow();
     });
   });
 });

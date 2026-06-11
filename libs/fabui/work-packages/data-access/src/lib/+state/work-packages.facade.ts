@@ -3,7 +3,7 @@ import {
   IWorkPackage,
   ICreateWorkPackageRequest,
   IUpdateWorkPackageRequest,
-  ISearchWorkPackagesRequest,
+  SearchWorkPackagesRequest,
   WorkPackageCreationDefaults,
   PaginationMetadata,
 } from '@hcworkspace/fabui/work-packages/model';
@@ -58,12 +58,12 @@ export class WorkPackagesFacade {
     this.getCreationDefaultsFailure$ = this.actions$.pipe(ofType(WorkPackagesActions.getCreationDefaultsFailure));
   }
 
-  public getWorkPackagesByProject(projectId: string, request: ISearchWorkPackagesRequest, apiMessagesContext?: string): void {
+  public getWorkPackagesByProject(projectId: string, request: SearchWorkPackagesRequest, apiMessagesContext?: string): void {
     const payload = apiMessagesContext ? { projectId, request, apiMessagesContext } : { projectId, request };
     this.store.dispatch(WorkPackagesActions.getWorkPackagesByProject(payload));
   }
 
-  public getAllWorkPackages(request: ISearchWorkPackagesRequest, apiMessagesContext?: string): void {
+  public getAllWorkPackages(request: SearchWorkPackagesRequest, apiMessagesContext?: string): void {
     const payload = apiMessagesContext ? { request, apiMessagesContext } : { request };
     this.store.dispatch(WorkPackagesActions.getAllWorkPackages(payload));
   }
