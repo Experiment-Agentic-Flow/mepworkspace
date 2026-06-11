@@ -15,12 +15,12 @@ import {
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ImportItemsComponent } from './import-items.component';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
-  let regionSignal: WritableSignal<string>;
+  let isUkLicenseSignal: WritableSignal<boolean>;
 
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
@@ -56,10 +56,10 @@ describe('ImportItemsComponent', () => {
           useValue: 'importItemsExportToolLink',
         },
         {
-          provide: ApplicationSettingsApi,
+          provide: FeatureFlagsApi,
           useFactory: () => {
-            regionSignal = signal('US');
-            return { region: regionSignal };
+            isUkLicenseSignal = signal(false);
+            return { isUkLicense: isUkLicenseSignal, getFlagStatus: () => signal(false) };
           },
         },
         provideZoneChangeDetection(),
@@ -1134,27 +1134,23 @@ describe('ImportItemsComponent', () => {
       initComponent();
     });
 
-    ['US', 'CA'].forEach((region) => {
-      it(`should include NECA columns in regularColumns when region is ${region}`, () => {
-        regionSignal.set(region);
+    it('should include NECA columns in regularColumns when user is not UK licensed', () => {
+      isUkLicenseSignal.set(false);
 
-        const columnKeys = component.regularColumns().map((c) => c.key);
+      const columnKeys = component.regularColumns().map((c) => c.key);
 
-        necaColumnKeys.forEach((key) => {
-          expect(columnKeys).toContain(key);
-        });
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).toContain(key);
       });
     });
 
-    ['UK', 'NL', 'BE'].forEach((region) => {
-      it(`should not include NECA columns in regularColumns when region is ${region}`, () => {
-        regionSignal.set(region);
+    it('should not include NECA columns in regularColumns when user is UK licensed', () => {
+      isUkLicenseSignal.set(true);
 
-        const columnKeys = component.regularColumns().map((c) => c.key);
+      const columnKeys = component.regularColumns().map((c) => c.key);
 
-        necaColumnKeys.forEach((key) => {
-          expect(columnKeys).not.toContain(key);
-        });
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).not.toContain(key);
       });
     });
   });

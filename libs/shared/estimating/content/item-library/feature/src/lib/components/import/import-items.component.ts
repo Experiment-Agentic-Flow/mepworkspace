@@ -16,11 +16,11 @@ import {
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/content/item-library/tokens';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import * as Papa from 'papaparse';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-import-items',
@@ -36,7 +36,7 @@ export class ImportItemsComponent implements OnChanges {
 
   private readonly importItemFacade = inject(ImportItemsFacade);
   private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
-  private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly translocoService = inject(TranslocoService);
 
   selectedFile: Signal<UploadFile>;
@@ -81,11 +81,10 @@ export class ImportItemsComponent implements OnChanges {
   ];
 
   private static readonly necaColumnKeys = new Set(['NECA 1', 'NECA 2', 'NECA 3']);
-  private static readonly naRegions = new Set(['US', 'CA']);
 
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
   readonly regularColumns = computed(() => {
-    const isNA = ImportItemsComponent.naRegions.has(this.applicationSettingsApi.region());
+    const isNA = !this.featureFlagsApi.isUkLicense();
     return this.mepColumns.filter((c) => !c.levelFolder && (isNA || !ImportItemsComponent.necaColumnKeys.has(c.key)));
   });
 
