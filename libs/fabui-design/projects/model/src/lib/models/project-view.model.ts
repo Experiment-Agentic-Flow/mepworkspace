@@ -1,4 +1,4 @@
-import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/model';
+﻿import type { Project as FabuiProject } from '@hcworkspace/fabui/projects';
 import type { ProjectSettings } from './project-settings.model';
 
 /**

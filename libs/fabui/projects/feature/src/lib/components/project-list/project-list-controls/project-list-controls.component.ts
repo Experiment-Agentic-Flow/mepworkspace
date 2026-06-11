@@ -1,4 +1,4 @@
-import { Component, InputSignal, computed, input, output } from '@angular/core';
+﻿import { Component, InputSignal, computed, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -11,7 +11,7 @@ import {
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 
 @Component({
   selector: 'fabui-project-list-controls',

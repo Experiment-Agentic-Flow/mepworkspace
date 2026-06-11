@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { Project, ProjectsFilterState, SearchCriteria } from '@hcworkspace/fabui/projects/model';
+import { Project, ProjectsFilterState, SearchCriteria } from '@hcworkspace/fabui/projects';
 import { FabuiPanelComponent, FabuiToolbarComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';

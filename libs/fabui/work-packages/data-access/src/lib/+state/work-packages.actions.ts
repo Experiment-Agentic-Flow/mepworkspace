@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+﻿import { createAction, props } from '@ngrx/store';
 import {
   IWorkPackage,
   ICreateWorkPackageRequest,
@@ -6,7 +6,7 @@ import {
   SearchWorkPackagesRequest,
   WorkPackageCreationDefaults,
   PaginationMetadata,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages';
 
 // ─── Query — by project ───────────────────────────────────────────────────────
 

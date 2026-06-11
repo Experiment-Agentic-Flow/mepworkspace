@@ -1,5 +1,5 @@
-import { createAction, props } from '@ngrx/store';
-import { GetPicklistValuesResponse, PickList, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
+﻿import { createAction, props } from '@ngrx/store';
+import { GetPicklistValuesResponse, PickList, PickListName } from '@hcworkspace/fabui/shared/picklist';
 
 export const getPickList = createAction('[FabPickList] Get PickList', props<{ list: PickListName[] }>());
 export const getPickListSuccess = createAction(

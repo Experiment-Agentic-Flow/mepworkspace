@@ -1,8 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+﻿import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { GetPicklistValuesResponse, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
+import { GetPicklistValuesResponse, PickListName } from '@hcworkspace/fabui/shared/picklist';
 import { PickListDataAccessConfig } from '../config/picklist.config';
 
 @Injectable({

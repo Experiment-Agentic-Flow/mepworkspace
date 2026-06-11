@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/model';
+﻿import { TestBed } from '@angular/core/testing';
+import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 import { WebStorageService } from './web-storage.service';
 import { WebStorageIdentityService } from './web-storage-identity.service';

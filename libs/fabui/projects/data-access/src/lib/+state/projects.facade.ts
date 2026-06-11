@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+﻿import { inject, Injectable } from '@angular/core';
 import {
   CreateProjectRequest,
   PaginationMetadata,
@@ -6,7 +6,7 @@ import {
   SearchProjectsRequest,
   TCProject,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';

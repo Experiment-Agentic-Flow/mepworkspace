@@ -1,4 +1,4 @@
-jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+﻿jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
   function makeStub(sel: string) {
     @Component({ selector: sel, standalone: true, template: '' })
@@ -32,7 +32,7 @@ import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';

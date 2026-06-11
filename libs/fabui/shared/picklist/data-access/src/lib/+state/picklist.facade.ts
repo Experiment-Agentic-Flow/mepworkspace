@@ -1,7 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+﻿import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { PickList, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickList, PickListName } from '@hcworkspace/fabui/shared/picklist';
 import * as PickListActions from './picklist.actions';
 import { picklistQuery } from './picklist.selectors';
 

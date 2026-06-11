@@ -1,7 +1,7 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries
+﻿// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
-import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
-import { ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects';
+import { ProjectStatus } from '@hcworkspace/fabui/projects';
 import {
   buildDateRangeFromProjectsFilterState,
   buildProjectsFilterStateFromSelection,

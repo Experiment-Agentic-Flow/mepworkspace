@@ -1,9 +1,9 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, throwError } from 'rxjs';
 
-import { TagType } from '@hcworkspace/fabui/shared/tags/model';
+import { TagType } from '@hcworkspace/fabui/shared/tags';
 import * as TagsActions from './tags.actions';
 import { TagsEffects } from './tags.effects';
 import { TagsService } from '../services/tags.service';

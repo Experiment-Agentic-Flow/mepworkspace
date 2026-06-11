@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
@@ -10,7 +10,7 @@ import {
   ProjectsFilterState,
   ProjectStatus,
   SearchCriteria,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,

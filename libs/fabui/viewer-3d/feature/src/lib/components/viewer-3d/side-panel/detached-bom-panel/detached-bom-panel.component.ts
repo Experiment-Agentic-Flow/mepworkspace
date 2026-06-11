@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { featureScopeFactory } from '../../../../transloco.scope';

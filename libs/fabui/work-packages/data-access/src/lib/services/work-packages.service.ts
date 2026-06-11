@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+﻿import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import {
@@ -12,7 +12,7 @@ import {
   IWorkPackage,
   PaginationMetadata,
   WorkPackageCreationDefaults,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages';
 import { map, Observable } from 'rxjs';
 import { WorkPackagesDataAccessConfig } from '../config/work-packages.config';
 

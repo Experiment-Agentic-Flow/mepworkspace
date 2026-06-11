@@ -1,4 +1,4 @@
-import { IWorkPackage, PaginationMetadata } from '@hcworkspace/fabui/work-packages/model';
+﻿import { IWorkPackage, PaginationMetadata } from '@hcworkspace/fabui/work-packages';
 import { createReducer, on } from '@ngrx/store';
 import * as WorkPackagesActions from './work-packages.actions';
 

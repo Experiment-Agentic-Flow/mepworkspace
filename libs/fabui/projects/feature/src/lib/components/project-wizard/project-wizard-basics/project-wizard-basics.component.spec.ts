@@ -1,4 +1,4 @@
-jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+﻿jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
   function makeStub(sel: string) {
     @Component({ selector: sel, standalone: true, template: '' })
@@ -25,9 +25,9 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { TCProject } from '@hcworkspace/fabui/projects/model';
+import { TCProject } from '@hcworkspace/fabui/projects';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist';
 import { GeneralContractorService } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';

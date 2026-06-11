@@ -1,5 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
-import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
+﻿import { describe, expect, it } from '@jest/globals';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages';
 import { WorkPackagesState } from './work-packages.reducer';
 import { workPackagesQuery } from './work-packages.selectors';
 

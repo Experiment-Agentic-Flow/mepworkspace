@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { getProjectColorByHex, getProjectColorById, getProjectColors } from './project-colors.model';
+import { getProjectColorByHex, getProjectColorById, getProjectColors } from '@hcworkspace/fabui/projects';
 
 describe('project-colors.model', () => {
   it('should expose FAB-134 palette in expected order', () => {

@@ -1,5 +1,5 @@
-import { createReducer, on } from '@ngrx/store';
-import { Tag } from '@hcworkspace/fabui/shared/tags/model';
+﻿import { createReducer, on } from '@ngrx/store';
+import { Tag } from '@hcworkspace/fabui/shared/tags';
 import * as TagsActions from './tags.actions';
 
 export const TAGS_FEATURE_KEY = 'fabTags';
