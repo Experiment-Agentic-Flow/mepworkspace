@@ -84,7 +84,7 @@ export class ImportItemsComponent implements OnChanges {
 
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
   readonly regularColumns = computed(() => {
-    const isNA = !this.featureFlagsApi.isUkLicense();
+    const isNA = this.featureFlagsApi.isNALicense();
     return this.mepColumns.filter((c) => !c.levelFolder && (isNA || !ImportItemsComponent.necaColumnKeys.has(c.key)));
   });
 
