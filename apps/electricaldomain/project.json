@@ -73,6 +73,14 @@
         }
       }
     },
+    "local": {
+	"buildOptimizer": false,
+	"optimization": false,
+	"vendorChunk": true,
+	"extractLicenses": false,
+	"sourceMap": true,
+	"namedChunks": true
+    },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
