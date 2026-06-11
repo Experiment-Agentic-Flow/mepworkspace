@@ -20,10 +20,17 @@
       <div fabuiContent class="work-packages-page__body">
         <fabui-layout [direction]="'column'" [fill]="'content'">
           <div fabuiHeader class="work-packages-page__body--controls">
-            <fabui-work-package-list-controls></fabui-work-package-list-controls>
+            <fabui-work-package-list-controls
+              [viewMode]="viewMode()"
+              (showColumnChooser)="showColumnChooser.set($event)"
+              (viewModeChange)="viewMode.set($event)"
+            ></fabui-work-package-list-controls>
           </div>
           <div fabuiContent class="work-packages-page__body--content">
-            <fabui-work-package-list></fabui-work-package-list>
+            <fabui-work-package-list
+              [showColumnChooser]="showColumnChooser()"
+              [viewMode]="viewMode()"
+            ></fabui-work-package-list>
           </div>
         </fabui-layout>
         <!--

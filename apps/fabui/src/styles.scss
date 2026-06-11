@@ -1,12 +1,60 @@
 @use '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 @use '@trimble-oss/moduswebcomponents/modus-icons.css';
 
-@use './styles/theme.scss' as *;
-@use './styles/viewer3d-side-panel-overrides.scss' as *;
-
-/*--- overrides (use strong encapsulation) ---*/
 @use './styles/_global-variables.scss' as *;
 @use './styles/_global-mixins.scss' as *;
+
+
+// review this file and move styles to the relevant component stylesheets, this file should only contain global styles that are shared across multiple components or styles that need to be applied globally (e.g. body, html, etc.)
 @use './styles/_page-header.scss' as *;
+
+
+// I don't think we need this, review those devextreme overrides from mep shared,
+// if they are current, with light/dark mode support maybe we use them
+// trimbleThemes/theme.scss - check what's in there and if we need to use it,
+// we have our own design theme from Pablo's fabui-design (_global-variables.scss and _global-mixins.scss) and we should make sure we are consistent with it,
+// if the is nothing for us in there we should get rid of it and keep global styles at minimum,
+// they have the potential to cause unintended consequences and make it very difficult to maintain our design in the long run
+//@use './styles/theme.scss' as *;
+
+
+// review this file and move styles to the relevant component stylesheets,
+// this file should only contain global styles that are shared across multiple components or styles that need to be applied globally (e.g. body, html, etc.)
+@use './styles/viewer3d-side-panel-overrides.scss' as *;
+
+
+// TODO: rename the main class to something more generic (the projects override is pretty good) and create two main classes:
+// one for page-level main tables (e.g. .work-packages-page main table, projects page - main table)
+// and one for data tables that live inside secondary containers (panels, modals, etc.)
+// for main tables we have multiple views (list, grid, table, group)
+// e.g. PROJECTS__PROJECT-LIST--TABLE, PROJECTS__PROJECT-LIST--LIST, PROJECTS__PROJECT-LIST--GRID
+// .fabui-main-dx--table, .fabui-main-dx--list, .fabui-main-dx--grid, .fabui-main-dx--group
+// for secondary tables we only have one view (table), e.g. the table inside bom panel, etc.
+// .fabui-secondary-dx--table
+// In the end we should end-up with only two styles for our dx data, one for main context and one for secondary context
+// rename the file as well
 @use './styles/projects-overrides.scss' as *;
+
+
+// TODO: review this file and get rid of it
+// Column Chooser Checkbox Visuals - fixed by fixing the root cause - modus-wc-styles.css (see fix below)
+// DX DataGrid Overrides (Wrapper Host Scoped) - should be split into main table vs secondary table styles (see above TODO)
+// fabui-modus-wc-autocomplete doesn't belong here, should be moved to the autocomplete component styles
+// fabui-panel-resizable doesn't belong here, should be moved to the panel component styles or the new layout templates could be used instead
 @use './styles/shared-components-overrides.scss' as *;
+
+
+// CRITICAL FIX: DevExtreme icons are broken by modus-wc-styles.css, this is a global fix to reset the font-family for all DevExtreme icons back to inherit so that they can work correctly, this should be kept in this global styles file since it needs to be applied globally and cannot be scoped to a specific component stylesheet
+// Fix: modus-wc-styles.css has `*, :after, :before { font-family: var(--modus-wc-font-family) }`
+// That direct pseudo-element rule (specificity 0,0,1) overrides CSS inheritance and breaks
+// DevExtreme icon glyphs. DX sets `font: DXIcons` on the element (e.g. `.dx-checkbox-icon`,
+// `.dx-icon-add`) and relies on ::before/::after inheriting font-family.
+// [class*='dx-icon'] only matches `dx-icon-*` but NOT `dx-checkbox-icon` (no "dx-icon" substring).
+// Using the dx- prefix selectors should cover all DevExtreme elements correctly.
+// Match any element with a class that starts with "dx-" and contains "icon" (e.g. dx-icon-*, dx-checkbox-icon, etc.), hopefully it would cover all DevExtreme icon classes
+[class^='dx-'][class*='icon'] {
+  &::before,
+  &::after {
+    font-family: inherit !important;
+  }
+}

@@ -26,6 +26,8 @@ export class WorkPackageListPageComponent {
   toolbarTools = computed((): readonly ToolbarToolId[] => ['filter', 'settings', 'add']);
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
+  showColumnChooser = signal<boolean>(false);
+  viewMode = signal<'table' | 'group'>('table');
 
   constructor() {}
 

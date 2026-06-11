@@ -1,11 +1,11 @@
-.project-list__layout--widget-controls-container {
+.work-package-list__layout--widget-controls-container {
   padding: 0 1rem;
   @media (max-width: 768px) {
     padding: 0 0.5rem;
   }
 }
 
-.project-list__layout--widget {
+.work-package-list__layout--widget {
   padding: 0.5rem;
 
   background-color: var(--fab-color-surface-primary);
@@ -20,16 +20,14 @@
   }
 }
 
-/*--- controls ---*/
-
-.project-list__controls {
+.work-package-list__controls {
   display: flex;
   flex-direction: row;
   gap: 0.5rem;
   justify-content: space-between;
 }
 
-.project-list__control-group {
+.work-package-list__control-group {
   display: flex;
   flex-direction: row;
   gap: 0.125rem;
@@ -42,10 +40,6 @@
       flex-grow: 1;
       max-width: 100%;
     }
-  }
-
-  &.sort-group {
-    max-width: 20rem;
   }
 
   &.pagination-group {
@@ -66,7 +60,6 @@
     @media (max-width: 768px) {
       display: none;
     }
-
   }
 
   @media (max-width: 768px) {

@@ -16,35 +16,13 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  @extend .gap;
-  @extend .pad;
-}
-
-.work-packages-page__actions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  background-color: var(--fab-color-surface-primary, #ffffff);
-}
-
-.work-packages-page__count {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--fab-color-text-secondary, #6a6e79);
-  white-space: nowrap;
+  padding-top: 1rem;
 }
 
 .work-packages-page__grid {
-  border: 1px solid var(--fab-color-border-default, #e0e1e9);
-  border-radius: var(--fab-border-radius, 4px);
   width: 100%;
   height: 100%;
   overflow: auto;
-  background: var(--fab-color-surface-primary, #ffffff);
 }
 
 .package-id-link {
