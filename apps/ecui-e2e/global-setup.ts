@@ -30,8 +30,13 @@
 
 import * as fs from "fs";
 import * as path from "path";
+import { chromium } from "@playwright/test";
 import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
 import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
+import { AUTH_FILE } from "./src/auth/constants";
+import { readTokenExpiry } from "./src/auth/token-helper";
+import { loginToSite } from "./src/auth/login-helper";
+import { AllEstimatesPage } from "./src/pages/all-estimates.page";
 
 /**
  * Playwright global setup — runs once before the first test in the main process.
@@ -79,4 +84,70 @@ export default async function globalSetup(): Promise<void> {
     mode: 0o600,
   });
   console.log(`[global-setup] Wrote resolved config to "${RESOLVED_CONFIG_PATH}".`);
+  await ensureAuthState();
+}
+
+const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
+
+/**
+ * Performs a headless Cognito login and persists the resulting storageState
+ * to AUTH_FILE if the cached session is missing or within the expiry buffer.
+ * Skipped when PLAYWRIGHT_FORCE_REAUTH is not set and the cached token is
+ * still valid — avoids an unnecessary browser round-trip on every run.
+ */
+async function ensureAuthState(): Promise<void> {
+  const FORCE_REAUTH = process.env["PLAYWRIGHT_FORCE_REAUTH"] === "1";
+
+  let needsLogin = FORCE_REAUTH;
+  if (!needsLogin) {
+    if (!fs.existsSync(AUTH_FILE)) {
+      needsLogin = true;
+    } else {
+      const tokenExpiry = readTokenExpiry(AUTH_FILE);
+      if (!tokenExpiry || tokenExpiry.getTime() - Date.now() < TOKEN_EXPIRY_BUFFER_MS) {
+        console.log(
+          tokenExpiry
+            ? `[global-setup] Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
+            : "[global-setup] Could not read token expiry — performing fresh login."
+        );
+        needsLogin = true;
+      } else {
+        console.log(`[global-setup] Reusing cached auth state (token valid until ${tokenExpiry.toISOString()}).`);
+      }
+    }
+  } else {
+    console.log("[global-setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.");
+  }
+
+  if (!needsLogin) return;
+
+  const config = ConfigurationHelper.environmentConfiguration;
+  const login = config.users.userList.find((l) => l.regionIndustryId === "ProjectOwner");
+  if (!login) {
+    throw new Error("[global-setup] No login found for \"ProjectOwner\" in the active environment.");
+  }
+
+  console.log("[global-setup] Performing fresh login (always headless)...");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ baseURL: config.baseUrl });
+    const page = await context.newPage();
+    await loginToSite(page, login, config.baseUrl, config.automationLogin ?? true);
+
+    // After login the app navigates to All Estimates on its own — do not
+    // redirect manually. Just wait for the bootstrap gate to confirm it has landed.
+    const allEstimatesPage = new AllEstimatesPage(page);
+    await allEstimatesPage.waitForBootstrap();
+
+    // Wait for Angular to finish all background API calls and write any
+    // resulting state to localStorage before capturing the session.
+    await page.waitForLoadState('networkidle', { timeout: 60_000 });
+
+    const authDir = path.dirname(AUTH_FILE);
+    if (!fs.existsSync(authDir)) fs.mkdirSync(authDir, { recursive: true });
+    await context.storageState({ path: AUTH_FILE });
+    console.log(`[global-setup] Saved auth state to "${AUTH_FILE}".`);
+  } finally {
+    await browser.close();
+  }
 }

@@ -22,23 +22,14 @@
  * deletes Cost Libraries via the UI.
  */
 
-import { test, expect } from "../../core/configuration/fixtures";
-import { loginToSite } from "../../auth/login-helper";
+import { test, expect } from "../../fixtures/index";
 
 test.setTimeout(90_000);
 
 test.describe("Cost Library seed", () => {
-  test("lands on the authenticated Cost Libraries page", async ({
-    page,
-    getLogin,
-    envConfig,
-  }) => {
-    const login = getLogin("ProjectOwner");
-    await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-    await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
-
+  test("lands on the authenticated Cost Libraries page", async ({ page }) => {
     await page.goto("/libraries");
-    await page.locator("#content").waitFor({ state: "visible" });
+    await page.locator("#add-cost-libraryButton").waitFor({ state: "visible" });
 
     // Verify we are on the Cost Libraries page
     await expect(page.locator("#section-title")).toHaveText("Cost Libraries");

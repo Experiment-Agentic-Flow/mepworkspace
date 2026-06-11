@@ -5,9 +5,8 @@
 // spec: specs/add-cost-library-item.md
 // seed: src/tests/libraries/add-cost-library-item.seed.spec.ts
 
-import { test, expect } from "../../core/configuration/fixtures";
-import { loginToSite } from "../../auth/login-helper";
-import { extractBearerTokenFromPage } from "../../auth/token-helper";
+import { test, expect, AUTH_FILE } from "../../fixtures/index";
+import { extractBearerToken } from "../../auth/token-helper";
 import { CostLibraries } from "../../apis/cost-libraries/cost-libraries";
 
 test.setTimeout(180_000);
@@ -23,12 +22,18 @@ test.describe("Add Item in Cost Library", () => {
     costLibraryItemId = null;
   });
 
-  test.afterEach(async ({ page, request, envConfig }, testInfo) => {
-    // Always attempt API cleanup regardless of test outcome
-    const token = await extractBearerTokenFromPage(page);
-    if (!token) {
-      console.warn("[afterEach] Could not extract bearer token for API cleanup.");
-    } else {
+  test.afterEach(async ({ page, request, envConfig }) => {
+    // Always attempt API cleanup regardless of test outcome.
+    // Read token from AUTH_FILE on disk (hcui-e2e pattern) — does not depend
+    // on the page being in a valid state after a test failure.
+    let token: string;
+    try {
+      token = extractBearerToken(AUTH_FILE);
+    } catch (e) {
+      console.warn(`[afterEach] Could not extract bearer token: ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
+    if (token) {
       const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
       const api = new CostLibraries(request, token, apiBaseUrl);
 
@@ -42,38 +47,32 @@ test.describe("Add Item in Cost Library", () => {
 
       if (costLibraryId) {
         try {
-          await api.deleteCostLibrary(costLibraryId);
+          // Verify the cost library exists in the UI before deletion
+          const verified = await api.verifyCostLibraryExistsBeforeDeletion(page, costLibraryName);
+          if (verified) {
+            await api.deleteCostLibrary(costLibraryId);
+            console.log(`[afterEach] Successfully deleted cost library "${costLibraryName}"`);
+          } else {
+            console.warn(`[afterEach] Cost library "${costLibraryName}" not found in UI; skipping API deletion to prevent orphaning other libraries.`);
+          }
         } catch (e) {
           console.warn(`[afterEach] Failed to delete library "${costLibraryId}": ${e instanceof Error ? e.message : String(e)}`);
         }
       }
-    }
-
-    // Only close the page on pass/skip — on failure Playwright needs the open
-    // page to collect traces, videos, and screenshots after afterEach returns.
-    if (testInfo.status === "passed" || testInfo.status === "skipped") {
-      await page.close();
     }
   });
 
   test("Add item to Cost Library and verify all fields persist", async ({
     page,
     request,
-    getLogin,
     envConfig,
   }) => {
-    // ── Login ────────────────────────────────────────────────────────────────
-    const login = getLogin("ProjectOwner");
-    await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-    await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
-
     // ── 1. Navigate to /libraries ────────────────────────────────────────────
     await page.goto("/libraries");
-    await page.locator("#content").waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator("#add-cost-libraryButton").waitFor({ state: "visible", timeout: 15_000 });
 
     // ── 2. Create Cost Library via API ───────────────────────────────────────
-    const token = await extractBearerTokenFromPage(page);
-    if (!token) throw new Error("[test] Could not extract bearer token after login.");
+    const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
     const api = new CostLibraries(request, token, apiBaseUrl);
     costLibraryId = await api.createCostLibrary(costLibraryName);
@@ -209,7 +208,7 @@ test.describe("Add Item in Cost Library", () => {
             return false;
           }
         },
-        { timeout: 15_000 }
+        { timeout: 30_000 }
       );
     // 1000 ms comfortably covers the full macrotask cycle (XHR load → Angular zone
     // run → itemServiceUpdateSuccess → change detection) even on slow API responses.

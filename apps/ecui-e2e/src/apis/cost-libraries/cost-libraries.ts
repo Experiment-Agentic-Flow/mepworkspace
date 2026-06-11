@@ -2,7 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse } from "@playwright/test";
+import type { APIRequestContext, APIResponse, Page } from "@playwright/test";
+import { CostLibrariesPage } from "../../pages/cost-libraries.page";
 
 /**
  * Shape of a Cost Library resource returned by the Cost Libraries API.
@@ -132,5 +133,49 @@ export class CostLibraries {
       { headers: this.authHeaders }
     );
     await this.assertOk(response, `DELETE ${itemPath}`);
+  }
+
+  /**
+   * Verifies a Cost Library exists in the UI before deletion via API.
+   *
+   * Behaviour is context-aware:
+   * - On the **listing page** (`/libraries`): confirms the named library is visible
+   *   in the list before deleting. Returns false (skip delete) if not found.
+   * - On **any other page** (e.g. the detail page `/libraries/costs/{id}`): the
+   *   resource demonstrably exists because the test just interacted with it.
+   *   Returns true immediately so the afterEach can safely delete it without
+   *   navigating away and waiting for a page that may never show `#section-title`.
+   *
+   * @param page - The Playwright Page object.
+   * @param libraryName - The display name of the cost library to verify.
+   * @returns true if safe to delete, false if the library was not found in the listing.
+   */
+  async verifyCostLibraryExistsBeforeDeletion(page: Page, libraryName: string): Promise<boolean> {
+    try {
+      const costLibrariesPage = new CostLibrariesPage(page);
+
+      // `isVisible()` is non-waiting — returns the current DOM state synchronously.
+      const onListingPage = await costLibrariesPage.sectionTitle.isVisible().catch(() => false);
+
+      if (!onListingPage) {
+        // Detail page or other context: resource is known to exist (test just used it).
+        console.log(
+          `[CostLibraries API] Not on /libraries listing page — skipping UI check. Proceeding with deletion of "${libraryName}".`
+        );
+        return true;
+      }
+
+      // Listing page: verify the library row is visible before deleting.
+      const exists = await costLibrariesPage.verifyCostLibraryExistsInUI(libraryName);
+      if (exists) {
+        console.log(`[CostLibraries API] Verified: Cost Library "${libraryName}" exists in UI. Proceeding with API deletion.`);
+      } else {
+        console.warn(`[CostLibraries API] Cost Library "${libraryName}" not found in listing UI. Skipping API deletion to avoid orphaning other libraries.`);
+      }
+      return exists;
+    } catch (e) {
+      console.warn(`[CostLibraries API] Failed to verify library in UI: ${e instanceof Error ? e.message : String(e)}`);
+      return false;
+    }
   }
 }
