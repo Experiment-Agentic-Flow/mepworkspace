@@ -135,22 +135,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     const devices = this.bulkProtectiveDevicesSignal();
     const extraValues = this.extraColumnsValuesSignal();
     return devices.map(device => ({
-      compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
-      ownerId: device.ownerId,
-      locationId: device.locationId,
-      displayableOwnerName: device.displayableOwnerName,
-      protectedComponentName: device.protectedComponentName,
-      protectedComponentId: device.protectedComponentId,
-      ocpd: device.ocpd,
-      rcd: device.rcd,
-      afdd: device.afdd,
-      hasRcd: device.hasRcd,
-      hasAfdd: device.hasAfdd,
-      ocpdOptions: device.ocpdOptions,
-      rcdOptions: device.rcdOptions,
-      afddOptions: device.afddOptions,
-      ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
-    }));
+    ...device,
+    compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
+    ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
+      } 
+    ))
   });
 
   /**
