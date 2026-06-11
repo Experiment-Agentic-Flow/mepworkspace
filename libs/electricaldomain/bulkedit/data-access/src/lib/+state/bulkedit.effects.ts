@@ -208,7 +208,7 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
       switchMap((action) =>
-        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }))
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
       )
     )
   );
@@ -271,7 +271,7 @@ export class BulkEditEffects {
       switchMap((action) =>
         merge(
           of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
-          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds ?? undefined).pipe(
             map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
             catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
           )
