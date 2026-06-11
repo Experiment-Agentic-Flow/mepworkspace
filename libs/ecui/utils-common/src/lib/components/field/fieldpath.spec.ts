@@ -193,31 +193,20 @@ describe('FieldPath', () => {
   });
 
   describe('matchPartialPaths', () => {
-    it('matchPartialPaths', () => {
-      let result = FieldPath.matchPartialPaths("test", "test");
-      expect(result).toBe(1);
-      result = FieldPath.matchPartialPaths("test1", "test2");
-      expect(result).toBe(0);
-      result = FieldPath.matchPartialPaths("test.1.hello", "test.1.goodbye");
-      expect(result).toBe(2);
-      result = FieldPath.matchPartialPaths("test.1.hello", "test.1.hello");
-      expect(result).toBe(3);
-      result = FieldPath.matchPartialPaths("test.*.hello", "test.1.hello");
-      expect(result).toBe(3);      
-      result = FieldPath.matchPartialPaths("test.*.hello", "test.1.*");
-      expect(result).toBe(3);      
-    });
+    let tests = [
+      { path1: "test", path2: "test", result: 1 },                    // simple one-segment case matches, return 1
+      { path1: "test1", path2: "test2", result: 0 },                  // don't match at all, return 0
+      { path1: "test.1.hello", path2: "test.1.goodbye", result: 2 },  // first 2 parts match, return 2
+      { path1: "test.1.hello", path2: "test.1.hello", result: 3 },    // all 3 parts match with no wildcard, return 3
+      { path1: "test.*.hello", path2: "test.1.hello", result: 3 },    // all 3 parts match with wildcard in first, return 3
+      { path1: "test.*.hello", path2: "test.1.*", result: 3 },        // all 3 parts match with wildcard in both, return 3
+    ];
 
-    it('should return 0 when both single-segment paths differ', () => {
-      expect(FieldPath.matchPartialPaths("test1", "test2")).toBe(0);
-    });
-
-    it('should return the count of matching leading segments when paths share a common prefix', () => {
-      expect(FieldPath.matchPartialPaths("test.1.hello", "test.1.goodbye")).toBe(2);
-    });
-
-    it('should return the total segment count when both dotted paths are identical', () => {
-      expect(FieldPath.matchPartialPaths("test.1.hello", "test.1.hello")).toBe(3);
+    tests.forEach((test) => {
+      it(`should do test on ${test.path1} ${test.path2}`, () => {
+        let result = FieldPath.matchPartialPaths(test.path1, test.path2);
+        expect(result).toBe(test.result);
+      });
     });
   });
 

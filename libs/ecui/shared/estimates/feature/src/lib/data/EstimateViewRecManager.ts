@@ -311,8 +311,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         const viewInfo = this.viewState.getViewInfo();
         if (viewInfo?.rowFormattingRules?.length) {
           for (let rule of viewInfo.rowFormattingRules) {
-            if (rule.matchColumnFieldNames?.length) {
-              if ( ! rule.matchColumnFieldNames.some((fn) => FieldPath.matchPartialPaths(fn, fieldName)))
+            if (
+              rule.matchColumnFieldNames?.length && 
+              !rule.matchColumnFieldNames.some((fn) => FieldPath.matchPartialPaths(fn, fieldName))) {
                 break;
             }
 

@@ -129,6 +129,7 @@ describe('ViewInfo', () => {
       vc1.not = true;
       expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
     });
+
     it('conditionsMatch InSetOfValues', () => {
       let match: boolean;
       const vcin1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
@@ -138,15 +139,45 @@ describe('ViewInfo', () => {
 
       vcin1.setOfValues = [0, 1, 2];
       vcin2.setOfValues = [0, 1, 3];
-      // same conds
+      // diff values
       match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
       expect(match).toBeFalsy();
 
       vcin1.setOfValues = [0, 1, 2];
       vcin2.setOfValues = [0, 1, 2];
-      // same conds
+      // same values
       match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
       expect(match).toBeTruthy();
+
+      vcin1.setOfValues = [0, 1, 2];
+      vcin2.setOfValues = [2, 1, 0];
+      // same values in different order should still match
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeTruthy();
+
+      vcin1.setOfValues = [0, 1, 0];
+      vcin2.setOfValues = [0, 1];
+      // must be same length, we don't get all fancy here detecting the same values with different counts
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeFalsy();      
+
+      vcin1.setOfValues = undefined;
+      vcin2.setOfValues = undefined;
+      // edge case, both undefined we will call a match
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeTruthy();
+
+      vcin1.setOfValues = [0, 1, 2];;
+      vcin2.setOfValues = undefined;
+      // edge case, one undefined, not a match
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeFalsy();
+
+      vcin1.setOfValues = undefined;
+      vcin2.setOfValues = [0, 1, 2];
+      // edge case, the other undefined, not a match
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeFalsy();      
     });
   });
 
