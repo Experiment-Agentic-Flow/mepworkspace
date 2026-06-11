@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ItemExplorerComponent } from './item-explorer.component';
 import {
   ItemRow, ItemRowCollections
@@ -36,6 +36,7 @@ describe('ItemExplorerComponent', () => {
   let estimate: Estimate;
   let component: ItemExplorerComponent;
   let fixture: ComponentFixture<ItemExplorerComponent>;
+  let equipmentFleetTablesFlag = signal(false);
   const descriptionText = 'Concrete Slab';
   const costItem = new Cost();
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
@@ -55,15 +56,6 @@ describe('ItemExplorerComponent', () => {
       },
       loadAllUnitOfMeasureAndMetadata() {},
       clearUnits() {}
-    };
-
-    const featureFlagsApiStub = {
-      get featureFlagData$() {
-        return of({ Twine_LaborRateTables: true });
-      },
-      get flagsLoaded$() {
-        return of(true);
-      },
     };
 
     const estimateServiceStub = <any>{
@@ -126,7 +118,7 @@ describe('ItemExplorerComponent', () => {
           provide: EstimateTotalsService,
           useFactory: () => estimateTotalsServiceStub
         },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: FeatureFlagsApi, useValue: { getFlagStatus: jest.fn().mockImplementation(() => equipmentFleetTablesFlag) } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
         provideZoneChangeDetection()
