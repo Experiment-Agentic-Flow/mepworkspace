@@ -540,7 +540,7 @@ export interface DisplayableViewLoad extends ViewLoad {
 }
 
 export interface DisplayableTruePower {
-  calculatedTruePower?: number | null;
+  calculatedTruePowerDisplayValue?: number | null;
   available?: boolean | null;
 }
 
