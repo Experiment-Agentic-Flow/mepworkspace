@@ -272,7 +272,7 @@ const env = browserWindow['__environment'] || {};
     },
     { 
       provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'estimationmepSku' 
+      useValue: 'estimationconstructSku' 
     },
     BnNgIdleService,
     {

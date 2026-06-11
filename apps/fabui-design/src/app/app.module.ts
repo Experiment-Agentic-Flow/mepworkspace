@@ -154,7 +154,7 @@ function resolvePlatformEnvironmentType(): 'dev' | 'stg' | 'prod' {
     },
     { 
       provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'estimationmepSku' 
+      useValue: 'corsaSku' 
     },
     { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({

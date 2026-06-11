@@ -160,7 +160,7 @@ bootstrapApplication(AppComponent, {
     { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
     { 
       provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'estimationmepSku' 
+      useValue: 'workbenchSku' 
     }
   ],
 }).catch((err) => console.error(err));

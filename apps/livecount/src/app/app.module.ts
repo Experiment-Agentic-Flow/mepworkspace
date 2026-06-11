@@ -262,7 +262,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     },
     { 
       provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'estimationmepSku' 
+      useValue: 'livecountSku' 
     },
     {
       provide: LOGGER_CONFIG,
