@@ -1113,7 +1113,7 @@ describe('ImportItemsComponent', () => {
 
         expect(trigger).toBeTruthy();
         expect(trigger.getAttribute('aria-label')).toContain(
-          'itemLibrary.importItems.columnsMappingHelper.topLevelFolder'
+          'itemLibrary.importItems.columnsMapping.tooltip.topLevelFolder'
         );
         expect(tooltips.some((tooltip) => tooltip.target === '#icon-target-topLevelFolder')).toBe(true);
       });
