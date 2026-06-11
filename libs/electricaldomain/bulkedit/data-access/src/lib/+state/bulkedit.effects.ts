@@ -255,6 +255,30 @@ export class BulkEditEffects {
     )
   );
 
+] batchApplyLoadsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoadsSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkLoadTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkLoadTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkLoadTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkLoadTriggeredEventsSuccess());
+      })
+    )
+  );
+
   waitForExtraInfo$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.waitForExtraInfo),
