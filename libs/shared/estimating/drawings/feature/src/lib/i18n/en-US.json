@@ -275,7 +275,11 @@
     "title": "Scan schedules",
     "description": "Select an uploaded drawing and highlight the schedules to automatically count items. Scanned schedules can be utilized to create Auto Count items via Auto takeoff.",
     "processSchedulesButtonText": "Done",
-    "saveSchedulesFailed": "Failed to save the schedule, please try again"
+    "saveSchedulesFailed": "Failed to save the schedule, please try again",
+    "createDesignationsMessageTitle": "Create designations",
+    "createDesignationsMessage": "Would you also like to create desigantion lists from the scanned schedules? This is useful for Auto takeoff.\n\n",
+    "createDesignationsMessageCreateButtonText": "Create designations",
+    "createDesignationsMessageDontCreateButtonText": "No thanks"
   },
   "scheduleCategories": {
     "Communications": "Communications",

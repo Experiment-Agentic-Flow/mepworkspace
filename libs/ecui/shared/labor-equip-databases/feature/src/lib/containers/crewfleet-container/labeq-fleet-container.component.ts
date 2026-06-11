@@ -4,8 +4,8 @@ import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
-
 import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: "twineworkspace-labeqdb-fleet-container",
@@ -79,6 +79,6 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   }
 
   onUpdateFleet(fleet: LabEqCrewDto) {
-    this.labEqDbsFacade.updateCrew(fleet);
+    this.labEqDbsFacade.updateCrew(cloneDeep(fleet));
   }
 }

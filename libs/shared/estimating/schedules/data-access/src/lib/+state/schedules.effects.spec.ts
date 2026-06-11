@@ -850,235 +850,245 @@ describe('SchedulesEffects', () => {
   });
 
   describe('getAiDesignationsReturned$', () => {
-    it('should dispatch a command to check if the list already exists if forceUniqueScheduleNames is set to true', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      
-      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({ aiSchedule,listCategories: ['Estimating:Schedules'] });
+    const MOCK_DATE_STRING = '2025-12-01T09:30:00.000';
+    const MOCK_DATE = new Date(MOCK_DATE_STRING);
+    const MOCK_FORMATTED_DATE = '2025-12-01_09-30-00';
 
-      actions$ = of(action);
-
-      const subject = TestBed.inject(SchedulesEffects);
-      const emits = [];
-      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
-
-      expect(emits).toEqual([
-        ContentListManagementCommands.checkListExists({
-          description: 'Schedule 1',
-          categories: ['Estimating:Schedules'],
-          entityId: '1098765',
-          parentId: null,
-          requestId: 'Test_1234'
-        }),
-      ]);
-    });
-  });
-
-  describe('checkListExistsComplete$', () => {
     beforeEach(() => {
-      const MOCK_DATE_STRING = '2025-12-01T09:30:00.000';
-      const MOCK_DATE = new Date(MOCK_DATE_STRING);
       jest.useFakeTimers();
-
       jest.setSystemTime(MOCK_DATE);
+
+      const estimatesApiInj = TestBed.inject(EstimatesApi);
+      estimatesApiInj.selectedEstimateId = signal('1098765');
+
+      const schedulesFacadeInj = TestBed.inject(SchedulesFacade);
+      schedulesFacadeInj.currentSchedule = signal(<any>{ id: 'schedule-123' });
+      schedulesFacadeInj.aiSchedulesPending = signal([]);
     });
 
     afterEach(() => {
       jest.useRealTimers();
     });
 
-    it('should filter on only designation categories and the estimate id and then check if the list exists and if so append the date a time to the new list', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-       schedulesFacade.aiSchedulesPending = signal([
-        { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
-        { id: '2', name: 'Schedule 2', drawingId: 'draw-2', designations: [] },
-      ]);
-      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Designations']}]);
-
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Designations'],
-        description: 'Schedule 1',
-        exists: true,
-        parentId: null,
-        entityId: '1098765',
-        requestId: 'Test_1234'
+    it('should dispatch checkListExists to the store for each category', () => {
+      // Arrange
+      const storeSpy = jest.spyOn(TestBed.inject(MockStore), 'dispatch');
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules', 'Estimating:Designations'],
       });
-      actions$ = of(action);
+      const c1 = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      const c2 = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Designations'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, c1, c2);
 
+      // Act
       const subject = TestBed.inject(SchedulesEffects);
-      const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
-      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+      subject.getAiDesignationsReturned$.subscribe();
 
-      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
-      expect(emits[0].listName).toEqual(expectedListName);
-      expect(emits[0].scheduleId).toEqual('123');
+      // Assert
+      expect(storeSpy).toHaveBeenCalledWith(ContentListManagementCommands.checkListExists({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'],
+        entityId: '1098765', parentId: null, requestId: 'Test_1234',
+      }));
+      expect(storeSpy).toHaveBeenCalledWith(ContentListManagementCommands.checkListExists({
+        description: 'Schedule 1', categories: ['Estimating:Designations'],
+        entityId: '1098765', parentId: null, requestId: 'Test_1234',
+      }));
     });
 
-    it('should filter on designation categories and estimate id then check if the list exists and if not return the current list name', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.loadedSchedules = signal([]);
-      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Designations']}]);
-      schedulesFacade.aiSchedulesPending = signal([
-        { id: '1', name: 'Schedule 3', drawingId: 'draw-1', designations: [] },
-        { id: '2', name: 'Schedule 2', drawingId: 'draw-2', designations: [] },
-      ]);
-
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Designations'],
-        description: 'Schedule 1',
-        exists: false,
-        parentId: null,
-        entityId: '1098765',
-        requestId: 'Test_1234'
+    it('should use empty string as description when schedule name is null', () => {
+      // Arrange
+      const storeSpy = jest.spyOn(TestBed.inject(MockStore), 'dispatch');
+      const aiSchedule = <any>{ id: '1', name: null, drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
       });
-      actions$ = of(action);
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: '', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
 
+      // Act
       const subject = TestBed.inject(SchedulesEffects);
-      const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
-      const expectedListName = `Schedule 1`;
+      subject.getAiDesignationsReturned$.subscribe();
 
-      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
-      expect(emits[0].listName).toEqual(expectedListName);
+      // Assert
+      expect(storeSpy).toHaveBeenCalledWith(ContentListManagementCommands.checkListExists({
+        description: '', categories: ['Estimating:Schedules'],
+        entityId: '1098765', parentId: null, requestId: 'Test_1234',
+      }));
     });
 
-    it('should append timestamp when schedule name exists in aiSchedules even if content list does not exist', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
-      schedulesFacade.aiSchedulesPending = signal([
-        { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
-        { id: '2', name: 'Schedule 2', drawingId: 'draw-2', designations: [] },
-      ]);
-       schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Designations']}]);
-
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Designations'],
-        description: 'Schedule 1',
-        exists: false,
-        parentId: null,
-        entityId: '1098765',
-        requestId: 'Test_1234'
+    it('should emit getAiDesignationsSuccess with original name when list does not exist and no pending match', () => {
+      // Arrange
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
       });
-      actions$ = of(action);
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
 
+      // Act
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
-      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
-      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
-      expect(emits[0].listName).toEqual(expectedListName);
+      // Assert
+      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
+        listName: 'Schedule 1',
+        scheduleId: 'schedule-123',
+        drawingId: 'Test_1234',
+      }));
     });
 
-    it('should append timestamp when schedule name exists in both content lists and aiSchedules', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
-      schedulesFacade.aiSchedulesPending = signal([
-        { id: '1', name: 'Schedule 1', drawingId: 'draw-1', designations: [] },
-      ]);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Designations']}]);
-
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Designations'],
-        description: 'Schedule 1',
-        exists: true,
-        parentId: null,
-        entityId: '1098765',
-        requestId: 'Test_1234'
+    it('should emit getAiDesignationsSuccess with timestamp when list exists in content lists', () => {
+      // Arrange
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
       });
-      actions$ = of(action);
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: true,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
 
+      // Act
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
-      const expectedListName = `Schedule 1_2025-12-01_09-30-00`;
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
-      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
-      expect(emits[0].listName).toEqual(expectedListName);
+      // Assert
+      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
+        listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
+        scheduleId: 'schedule-123',
+        drawingId: 'Test_1234',
+      }));
     });
 
-    it('should not append timestamp when schedule name does not exist in content lists or aiSchedules', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.currentSchedule = signal(<any>{id: '123'});
-      schedulesFacade.aiSchedulesPending = signal([
-        { id: '1', name: 'Different Schedule', drawingId: 'draw-1', designations: [], listCategories: ['Estimating:Designations'] },
+    it('should emit getAiDesignationsSuccess with timestamp when name matches aiSchedulesPending even if list does not exist', () => {
+      // Arrange
+      const schedulesFacadeInj = TestBed.inject(SchedulesFacade);
+      schedulesFacadeInj.aiSchedulesPending = signal([
+        { id: '2', name: 'Schedule 1', drawingId: 'draw-other', designations: [] } as any,
       ]);
-      schedulesFacade.aiSchedulesInProgress = signal([{drawingId:'Test_1234',  listCategories: ['Estimating:Designations']}]);
 
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Designations'],
-        description: 'Schedule 1',
-        exists: false,
-        parentId: null,
-        entityId: '1098765',
-        requestId: 'Test_1234'
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
       });
-      actions$ = of(action);
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
 
+      // Act
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
-      const expectedListName = `Schedule 1`;
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
-      expect(emits[0].type).toEqual('[AI Designations] Get AI Designations Success');
-      expect(emits[0].listName).toEqual(expectedListName);
+      // Assert
+      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
+        listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
+        scheduleId: 'schedule-123',
+        drawingId: 'Test_1234',
+      }));
     });
 
-    it('should not emit if not a designation category list', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesPending = signal([]);
+    it('should emit getAiDesignationsSuccess with timestamp when both content list exists and schedule name is in aiSchedulesPending', () => {
+      // Arrange
+      const schedulesFacadeInj = TestBed.inject(SchedulesFacade);
+      schedulesFacadeInj.aiSchedulesPending = signal([
+        { id: '2', name: 'Schedule 1', drawingId: 'draw-other', designations: [] } as any,
+      ]);
 
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Test_1098765'],
-        description: 'Schedule 1',
-        exists: false,
-        parentId: null,
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+      const action = AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
       });
-      actions$ = of(action);
+      const response = ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: true,
+        parentId: null, entityId: '1098765', requestId: 'Test_1234',
+      });
+      actions$ = of(action, response);
 
+      // Act
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
+      // Assert
+      expect(emits[0]).toEqual(SchedulesActions.getAiDesignationsSuccess({
+        listName: `Schedule 1_${MOCK_FORMATTED_DATE}`,
+        scheduleId: 'schedule-123',
+        drawingId: 'Test_1234',
+      }));
+    });
+
+    it('should not emit when checkListExistsComplete is for a different requestId', () => {
+      // Arrange — use Subject so the inner actions$ never completes (mimics production hot observable)
+      const actionsSubject = new Subject();
+      actions$ = actionsSubject;
+
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
+
+      // Act — subscribe before emitting
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
+
+      actionsSubject.next(AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
+      }));
+      actionsSubject.next(ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '1098765', requestId: 'DIFFERENT_REQUEST_ID',
+      }));
+
+      // Assert — inner take(1) never fired (no matching requestId), so no emission
       expect(emits.length).toEqual(0);
     });
 
-    it('should not emit if for a different estimate', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId = signal('1098765');
-      const schedulesFacade = TestBed.inject(SchedulesFacade);
-      schedulesFacade.aiSchedulesPending = signal([]);
+    it('should not emit when checkListExistsComplete is for a different entityId', () => {
+      // Arrange — use Subject so the inner actions$ never completes (mimics production hot observable)
+      const actionsSubject = new Subject();
+      actions$ = actionsSubject;
 
-      const action = ContentListManagementEvents.checkListExistsComplete({
-        categories: ['Estimating:Designations'],
-        description: 'Schedule 1',
-        exists: false,
-        parentId: null,
-        entityId: '4578641',
-      });
-      actions$ = of(action);
+      const aiSchedule = <any>{ id: '1', name: 'Schedule 1', drawingId: 'Test_1234' };
 
+      // Act — subscribe before emitting
       const subject = TestBed.inject(SchedulesEffects);
       const emits = [];
-      subject.checkListExistsComplete$.subscribe((result) => emits.push(result));
+      subject.getAiDesignationsReturned$.subscribe((result) => emits.push(result));
 
+      actionsSubject.next(AiDesignationsOrchestratorActions.getAiDesignationsReturned({
+        aiSchedule,
+        listCategories: ['Estimating:Schedules'],
+      }));
+      actionsSubject.next(ContentListManagementEvents.checkListExistsComplete({
+        description: 'Schedule 1', categories: ['Estimating:Schedules'], exists: false,
+        parentId: null, entityId: '0000000', requestId: 'Test_1234',
+      }));
+
+      // Assert — inner take(1) never fired (no matching entityId), so no emission
       expect(emits.length).toEqual(0);
     });
   });

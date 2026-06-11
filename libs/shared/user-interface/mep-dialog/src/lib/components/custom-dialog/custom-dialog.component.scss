@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .ngneat-dialog-content {
-  border-radius: 1px !important;
+  border-radius: 8px !important;
   box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3) !important;
 }
 
@@ -9,9 +9,16 @@
   z-index: 15000 !important;
 }
 
+#ModalHeaderAndBodyContainer{
+  padding: 16px 16px 8px 16px;
+}
+
 #modalFooter {
-  float: right;
-  margin: 16px 0 16px 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 16px 16px 16px;
+  width: 100%;
+  border-top: 1px solid #e0e1e9;
 
   // Apply styles when dont-show-again checkbox is enabled
   &.with-checkbox {
@@ -51,7 +58,7 @@
 }
 
 #modalContainer {
-  padding: 16px;
+  
 }
 
 #modalTitle {
@@ -78,8 +85,13 @@
   background-color: $col_neutral_white;
 }
 
+.button-container {
+  display: flex;
+  gap: 12px;
+}
+
 #modalCancel {
-  margin-right: 8px;
+  margin-right: 0;
 }
 
 #modalSubmit {
@@ -113,5 +125,6 @@
 
   .modal-message {
     width: 90%;
+    white-space: pre-line;
   }
 }

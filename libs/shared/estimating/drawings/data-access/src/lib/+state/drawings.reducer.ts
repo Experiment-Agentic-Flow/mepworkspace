@@ -6,7 +6,6 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
-  FileBoundingBoxResult,
   FileCountResult,
   FileSearchMatch,
   RenameDrawingContext,
@@ -134,11 +133,9 @@ export interface TextSearchState {
 
 export interface AllDrawingsTextSearchState {
   countStatus: 'idle' | 'loading' | 'success' | 'failure';
-  searchStatus: 'idle' | 'loading' | 'success' | 'failure';
   query: string | null;
   estimateId: string | null;
   counts: FileCountResult[];
-  results: FileBoundingBoxResult[];
   error: unknown;
 }
 
@@ -181,11 +178,9 @@ export const initialState: DrawingsState = {
 
   allDrawingsTextSearch: {
     countStatus: 'idle',
-    searchStatus: 'idle',
     query: null,
     estimateId: null,
     counts: [],
-    results: [],
     error: null,
   },
 };
@@ -901,44 +896,13 @@ const reducer = createReducer(
       error: action.error,
     },
   })),
-  on(AllDrawingsTextSearchActions.searchAllDrawings, (state, action) => ({
-    ...state,
-    allDrawingsTextSearch: {
-      ...state.allDrawingsTextSearch,
-      searchStatus: 'loading' as const,
-      estimateId: action.estimateId,
-      query: action.query,
-      results: [],
-      error: null,
-    },
-  })),
-  on(AllDrawingsTextSearchActions.searchAllDrawingsSuccess, (state, action) => ({
-    ...state,
-    allDrawingsTextSearch: {
-      ...state.allDrawingsTextSearch,
-      searchStatus: 'success' as const,
-      results: action.results,
-      error: null,
-    },
-  })),
-  on(AllDrawingsTextSearchActions.searchAllDrawingsFailure, (state, action) => ({
-    ...state,
-    allDrawingsTextSearch: {
-      ...state.allDrawingsTextSearch,
-      searchStatus: 'failure' as const,
-      results: [],
-      error: action.error,
-    },
-  })),
   on(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch, (state) => ({
     ...state,
     allDrawingsTextSearch: {
       countStatus: 'idle' as const,
-      searchStatus: 'idle' as const,
       query: null,
       estimateId: null,
       counts: [],
-      results: [],
       error: null,
     },
   }))

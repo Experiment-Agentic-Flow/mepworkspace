@@ -177,16 +177,17 @@ describe('Viewer3DComponent', () => {
       expect(component.contentWidth()).toBe('calc(100% - 40px)');
     });
 
-    it('should return bill-of-materials as activeToolId when panel is open', () => {
+    it('should return bill-of-materials as activeTool when panel is open', () => {
       createComponent();
       component.panelOpen.set(true);
-      expect(component.activeToolId()).toBe('bill-of-materials');
+      expect(component.activeTool()).toBe('bill-of-materials');
     });
 
-    it('should return null as activeToolId when panel is closed', () => {
+    it('should return null as activeTool when a non-bom tool is selected', () => {
       createComponent();
-      component.panelOpen.set(false);
-      expect(component.activeToolId()).toBeNull();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      component.onToolbarToolSelected({ id: 'refresh' as any });
+      expect(component.activeTool()).toBeNull();
     });
   });
 
@@ -290,19 +291,19 @@ describe('Viewer3DComponent', () => {
   });
 
   describe('onToolbarToolSelected', () => {
-    it('should toggle panel when bill-of-materials tool is selected', () => {
+    it('should open panel when bill-of-materials tool is selected', () => {
       createComponent();
-      component.panelOpen.set(true);
+      component.panelOpen.set(false);
       component.onToolbarToolSelected({ id: 'bill-of-materials' });
-      expect(component.panelOpen()).toBe(false);
+      expect(component.panelOpen()).toBe(true);
     });
 
-    it('should not change panel state when a different tool id is selected', () => {
+    it('should close panel when a different tool id is selected', () => {
       createComponent();
       component.panelOpen.set(true);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       component.onToolbarToolSelected({ id: 'refresh' as any });
-      expect(component.panelOpen()).toBe(true);
+      expect(component.panelOpen()).toBe(false);
     });
   });
 

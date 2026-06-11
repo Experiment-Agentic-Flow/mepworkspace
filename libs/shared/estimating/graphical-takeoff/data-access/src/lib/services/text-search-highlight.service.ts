@@ -24,13 +24,16 @@ export class TextSearchHighlightService {
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private readonly calculate: Calculate,
+    private readonly calculate: Calculate
   ) {
-    effect(() => {
-      const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
-      const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
-      this.applyHighlights(highlights, activeIndex);
-    }, { injector: this.injector });
+    effect(
+      () => {
+        const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
+        const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
+        this.applyHighlights(highlights, activeIndex);
+      },
+      { injector: this.injector }
+    );
   }
 
   private applyHighlights(highlights: TextSearchHighlight[], activeIndex: number): void {
@@ -57,26 +60,24 @@ export class TextSearchHighlightService {
   }
 
   private addHighlightRects(highlights: TextSearchHighlight[], activeIndex: number): void {
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    const rects: FabricSearchHighlight[] = highlights.map((highlight, index) => {
-      const [x1, y1, x2, y2] = highlight.boundingBox;
+    const polygons: FabricSearchHighlight[] = highlights.map((highlight, index) => {
+      const boundingBox = highlight.boundingBox;
       const isActive = index === activeIndex;
 
-      // Convert top-left and bottom-right from OCR coords to canvas coords, then derive the center.
-      const tl = this.calculate.getCanvasCoordsFromTextSearchCoords(x1, y1);
-      const br = this.calculate.getCanvasCoordsFromTextSearchCoords(x2, y2);
+      // Convert all 4 corners to canvas space.
+      // getCanvasCoordsFromTextSearchCoords already applies the drawing rotation,
+      // so no additional angle is needed on the shape — this correctly handles
+      // arbitrary rotation angles, not just multiples of 90°.
+      const points = [
+        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[0], boundingBox[1]),
+        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[2], boundingBox[3]),
+        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[4], boundingBox[5]),
+        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[6], boundingBox[7]),
+      ];
 
-      const rect = new fabric.Rect({
-        left: (tl.x + br.x) / 2,
-        top: (tl.y + br.y) / 2,
-        originX: 'center',
-        originY: 'center',
-        width: Math.abs(br.x - tl.x),
-        height: Math.abs(br.y - tl.y),
-        angle: img.angle ?? 0,
-        // Solid colors with multiply blend mode — blends against the drawing image pixels
-        // so text remains visible (black × yellow = black) while background turns yellow.
+      // Solid colors with multiply blend mode — blends against the drawing image pixels
+      // so text remains visible (black × yellow = black) while background turns yellow.
+      const polygon = new fabric.Polygon(points, {
         fill: isActive ? HIGHLIGHT_FILL_ACTIVE : HIGHLIGHT_FILL_DEFAULT,
         stroke: isActive ? HIGHLIGHT_STROKE_ACTIVE : HIGHLIGHT_STROKE_DEFAULT,
         strokeWidth: 1,
@@ -87,31 +88,20 @@ export class TextSearchHighlightService {
         hasBorders: false,
       }) as FabricSearchHighlight;
 
-      rect.groupType = MiscFabricGroupType.ocrSearchHighlight;
+      polygon.groupType = MiscFabricGroupType.textSearchHighlight;
 
-      return rect;
+      return polygon;
     });
 
-    ActiveCanvas.backgroundCanvas.add(...rects);
+    ActiveCanvas.backgroundCanvas.add(...polygons);
     ActiveCanvas.backgroundCanvas.requestRenderAll();
   }
 
-  private panToHighlight(
-    highlight: TextSearchHighlight,
-    previousHighlight: TextSearchHighlight | null,
-  ): void {
-    const [x1, y1, x2, y2] = highlight.boundingBox;
-    const tl = this.calculate.getCanvasCoordsFromTextSearchCoords(x1, y1);
-    const br = this.calculate.getCanvasCoordsFromTextSearchCoords(x2, y2);
-
-    const centerX = (tl.x + br.x) / 2;
-    const centerY = (tl.y + br.y) / 2;
+  private panToHighlight(highlight: TextSearchHighlight, previousHighlight: TextSearchHighlight | null): void {
+    const { x: centerX, y: centerY } = this.getHighlightCentroid(highlight);
 
     if (previousHighlight) {
-      const [px1, py1, px2, py2] = previousHighlight.boundingBox;
-      const ptl = this.calculate.getCanvasCoordsFromTextSearchCoords(px1, py1);
-      const pbr = this.calculate.getCanvasCoordsFromTextSearchCoords(px2, py2);
-      const prevCenterY = (ptl.y + pbr.y) / 2;
+      const { y: prevCenterY } = this.getHighlightCentroid(previousHighlight);
 
       const canvas = ActiveCanvas.backgroundCanvas;
       // Screen distance = canvas-coord delta × zoom (pan offset cancels out in the difference)
@@ -127,10 +117,25 @@ export class TextSearchHighlightService {
     const zoom = canvas.getZoom();
     const panPoint = new fabric.Point(
       centerX * zoom - (canvas.width ?? 0) / 2,
-      centerY * zoom - (canvas.height ?? 0) / 2,
+      centerY * zoom - (canvas.height ?? 0) / 2
     );
 
     ActiveCanvas.absolutePan(panPoint);
+  }
+
+  /** Returns the centroid of all 4 corners mapped to canvas space. */
+  private getHighlightCentroid(highlight: TextSearchHighlight): { x: number; y: number } {
+    const boundingBox = highlight.boundingBox;
+    const points = [
+      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[0], boundingBox[1]),
+      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[2], boundingBox[3]),
+      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[4], boundingBox[5]),
+      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[6], boundingBox[7]),
+    ];
+    return {
+      x: points.reduce((sum, p) => sum + p.x, 0) / 4,
+      y: points.reduce((sum, p) => sum + p.y, 0) / 4,
+    };
   }
 
   private clearHighlights(): void {
@@ -140,7 +145,7 @@ export class TextSearchHighlightService {
 
     const toRemove = ActiveCanvas.backgroundCanvas
       .getObjects()
-      .filter((obj) => 'groupType' in obj && (obj as any).groupType === MiscFabricGroupType.ocrSearchHighlight);
+      .filter((obj) => 'groupType' in obj && (obj as any).groupType === MiscFabricGroupType.textSearchHighlight);
 
     if (toRemove.length > 0) {
       ActiveCanvas.backgroundCanvas.remove(...toRemove);

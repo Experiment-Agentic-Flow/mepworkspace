@@ -1,4 +1,3 @@
-// 'path' removed – not available in the Karma/webpack browser bundle
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
