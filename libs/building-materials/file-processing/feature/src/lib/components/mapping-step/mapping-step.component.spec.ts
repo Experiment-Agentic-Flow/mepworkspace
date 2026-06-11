@@ -342,7 +342,7 @@ describe('MappingStepComponent', () => {
     });
   });
 
-  describe('rowDropdownItems', () => {
+  describe('rowDropdownItemsMap', () => {
     const defaultField: TargetField = { name: DEFAULT_FIELD, required: false };
     const requiredField: TargetField = { name: 'RequiredField', required: true };
     const aiSuggested: SuggestedTargetField = { name: AI_FIELD, confidence: 90 };
@@ -351,15 +351,15 @@ describe('MappingStepComponent', () => {
       targetFields$.next([defaultField, requiredField, { name: AI_FIELD, required: false }]);
     });
 
-    it('should return empty array when originalFileMapping is null', () => {
-      expect(component.rowDropdownItems()).toEqual([]);
+    it('should return an empty map when originalFileMapping is null', () => {
+      expect(component.rowDropdownItemsMap().size).toBe(0);
     });
 
     it('should include only ignore group and default group when row has no suggested fields', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
       fixture.detectChanges();
 
-      const groups = component.rowDropdownItems()[0];
+      const groups = component.rowDropdownItemsMap().get('Source');
 
       expect(groups).toHaveLength(2);
       expect(groups[0].items).toContainEqual(IGNORE_TARGET_FIELD);
@@ -370,7 +370,7 @@ describe('MappingStepComponent', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const groups = component.rowDropdownItems()[0];
+      const groups = component.rowDropdownItemsMap().get('Source');
 
       expect(groups).toHaveLength(3);
       expect(groups[1].key).toBe('Suggested');
@@ -381,7 +381,7 @@ describe('MappingStepComponent', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const remainingNames = component.rowDropdownItems()[0][2].items.map((i: TargetField) => i.name);
+      const remainingNames = component.rowDropdownItemsMap().get('Source')[2].items.map((i: TargetField) => i.name);
 
       expect(remainingNames).not.toContain(AI_FIELD);
       expect(remainingNames).toContain(DEFAULT_FIELD);
@@ -392,7 +392,7 @@ describe('MappingStepComponent', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [requiredSuggested] })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItems()[0][1].items[0].required).toBe(true);
+      expect(component.rowDropdownItemsMap().get('Source')[1].items[0].required).toBe(true);
     });
 
     it('should include ai suggested field even if not present in defaults', () => {
@@ -400,8 +400,8 @@ describe('MappingStepComponent', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [unknownSuggested] })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItems()[0]).toHaveLength(3);
-      const suggestedGroup = component.rowDropdownItems()[0][1];
+      expect(component.rowDropdownItemsMap().get('Source')).toHaveLength(3);
+      const suggestedGroup = component.rowDropdownItemsMap().get('Source')[1];
       expect(suggestedGroup.items[0].name).toBe('UnknownField');
       expect(suggestedGroup.items[0].required).toBe(false);
     });
@@ -410,17 +410,17 @@ describe('MappingStepComponent', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: null as any })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItems()[0]).toHaveLength(2);
+      expect(component.rowDropdownItemsMap().get('Source')).toHaveLength(2);
     });
 
     it('should compute independent groups per row', () => {
-      const row0 = makeRow({ suggestedTargetFields: [aiSuggested] });
-      const row1 = makeRow({ suggestedTargetFields: [] });
+      const row0 = makeRow({ sourceField: 'Row0', suggestedTargetFields: [aiSuggested] });
+      const row1 = makeRow({ sourceField: 'Row1', suggestedTargetFields: [] });
       originalFileMapping$.next({ fileId: 'f1', mappings: [row0, row1] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItems()[0]).toHaveLength(3);
-      expect(component.rowDropdownItems()[1]).toHaveLength(2);
+      expect(component.rowDropdownItemsMap().get('Row0')).toHaveLength(3);
+      expect(component.rowDropdownItemsMap().get('Row1')).toHaveLength(2);
     });
 
     it('should not recompute when fileMapping changes', () => {
@@ -428,11 +428,11 @@ describe('MappingStepComponent', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const itemsBefore = component.rowDropdownItems();
+      const itemsBefore = component.rowDropdownItemsMap().get('Source');
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['SomeChange'] })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItems()).toBe(itemsBefore);
+      expect(component.rowDropdownItemsMap().get('Source')).toBe(itemsBefore);
     });
   });
 
@@ -483,7 +483,7 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(0, 'TagB', event);
+      component.removeTag('Source', 'TagB', event);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
@@ -496,7 +496,7 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(0, 'TagA', event);
+      component.removeTag('Source', 'TagA', event);
 
       expect(event.stopPropagation).toHaveBeenCalled();
     });
@@ -506,7 +506,7 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(0, 'TagC', event);
+      component.removeTag('Source', 'TagC', event);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
@@ -522,7 +522,7 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(0, 'TagA', event);
+      component.removeTag('Source', 'TagA', event);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null, ignored: false });
     });
@@ -536,7 +536,7 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(0, 'TagC', event);
+      component.removeTag('Source', 'TagC', event);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
         targetFields: ['TagA', 'TagB'],
@@ -554,7 +554,7 @@ describe('MappingStepComponent', () => {
       fixture.detectChanges();
       const event = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.removeTag(0, 'ExtraTag', event);
+      component.removeTag('Source', 'ExtraTag', event);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
         targetFields: ['TagA'],
@@ -565,11 +565,11 @@ describe('MappingStepComponent', () => {
   });
 
   describe('onTargetFieldsChanged()', () => {
-    it('should dispatch updateMappingRow with updated targetFields for the given row index', () => {
+    it('should dispatch updateMappingRow with updated targetFields for the given row', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow(), makeRow()] });
       fixture.detectChanges();
 
-      component.onTargetFieldsChanged(0, ['FieldX', 'FieldY']);
+      component.onTargetFieldsChanged('Source', ['FieldX', 'FieldY']);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
@@ -577,11 +577,11 @@ describe('MappingStepComponent', () => {
       );
     });
 
-    it('should dispatch updateMappingRow only for the specified row index', () => {
-      fileMapping$.next({ fileId: 'f1', mappings: [makeRow(), makeRow({ targetFields: ['Row1Field'] })] });
+    it('should dispatch updateMappingRow only for the specified row', () => {
+      fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ sourceField: 'Row0' }), makeRow({ sourceField: 'Row1', targetFields: ['Row1Field'] })] });
       fixture.detectChanges();
 
-      component.onTargetFieldsChanged(0, ['OnlyForRow0']);
+      component.onTargetFieldsChanged('Row0', ['OnlyForRow0']);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
@@ -597,7 +597,7 @@ describe('MappingStepComponent', () => {
       });
       fixture.detectChanges();
 
-      component.onTargetFieldsChanged(0, []);
+      component.onTargetFieldsChanged('Source', []);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null, ignored: false });
     });
@@ -606,7 +606,7 @@ describe('MappingStepComponent', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['SomeField'] })] });
       fixture.detectChanges();
 
-      component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
+      component.onTargetFieldsChanged('Source', [IGNORE_TARGET_FIELD.name]);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
@@ -618,7 +618,7 @@ describe('MappingStepComponent', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: [IGNORE_TARGET_FIELD.name] })] });
       fixture.detectChanges();
 
-      component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name, 'NewField']);
+      component.onTargetFieldsChanged('Source', [IGNORE_TARGET_FIELD.name, 'NewField']);
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
@@ -635,7 +635,7 @@ describe('MappingStepComponent', () => {
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, [AI_FIELD]);
+        component.onTargetFieldsChanged('Source', [AI_FIELD]);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
@@ -651,7 +651,7 @@ describe('MappingStepComponent', () => {
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
+        component.onTargetFieldsChanged('Source', [DEFAULT_FIELD]);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
@@ -667,7 +667,7 @@ describe('MappingStepComponent', () => {
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, [DEFAULT_FIELD]);
+        component.onTargetFieldsChanged('Source', [DEFAULT_FIELD]);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
@@ -683,7 +683,7 @@ describe('MappingStepComponent', () => {
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, [AI_FIELD]);
+        component.onTargetFieldsChanged('Source', [AI_FIELD]);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
@@ -696,7 +696,7 @@ describe('MappingStepComponent', () => {
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, [IGNORE_TARGET_FIELD.name]);
+        component.onTargetFieldsChanged('Source', [IGNORE_TARGET_FIELD.name]);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
@@ -712,7 +712,7 @@ describe('MappingStepComponent', () => {
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: [AI_FIELD] })] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, []);
+        component.onTargetFieldsChanged('Source', []);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
@@ -720,12 +720,12 @@ describe('MappingStepComponent', () => {
         );
       });
 
-      it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given index', () => {
+      it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given sourceField', () => {
         originalFileMapping$.next(null);
         fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
         fixture.detectChanges();
 
-        component.onTargetFieldsChanged(0, [AI_FIELD]);
+        component.onTargetFieldsChanged('Source', [AI_FIELD]);
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
