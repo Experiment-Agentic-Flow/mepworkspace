@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -7,9 +7,9 @@ import {
 	FormGroup,
 	ReactiveFormsModule,
 } from '@angular/forms';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 

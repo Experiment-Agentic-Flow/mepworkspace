@@ -1,5 +1,5 @@
-// Canonical Corsa / FabUI project API types
-export type { Project as FabuiProject } from '@hcworkspace/fabui/projects/model';
+﻿// Canonical Corsa / FabUI project API types
+export type { Project as FabuiProject } from '@hcworkspace/fabui/projects';
 export {
   Location,
   TrimbleConnectInfo,
@@ -26,9 +26,9 @@ export {
   getProjectColorByHex,
   getProjectColors,
   isLightColor,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 
-export type { SortFieldKey, SortOrder, KeywordSearchField } from '@hcworkspace/fabui/projects/model';
+export type { SortFieldKey, SortOrder, KeywordSearchField } from '@hcworkspace/fabui/projects';
 
 export { ProjectStatus } from './lib/models/project-status.model';
 export { ProjectPriority } from './lib/models/project-priority.model';

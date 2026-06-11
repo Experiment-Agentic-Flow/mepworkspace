@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+﻿import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DetachedBOMPanelComponent } from './detached-bom-panel.component';
 

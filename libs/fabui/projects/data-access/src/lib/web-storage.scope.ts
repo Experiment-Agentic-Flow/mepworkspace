@@ -1,6 +1,6 @@
-import { Provider } from '@angular/core';
-import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage/model';
-import { KeywordSearchField, Project, SortFieldKey, SortOrder } from '@hcworkspace/fabui/projects/model';
+﻿import { Provider } from '@angular/core';
+import { WEB_STORAGE_SCOPE, WebStorageBehavior, WebStorageContext } from '@hcworkspace/fabui/shared/web-storage';
+import { KeywordSearchField, Project, SortFieldKey, SortOrder } from '@hcworkspace/fabui/projects';
 
 export interface ProjectListFilterState {
   viewMode: 'grid' | 'list' | 'table';

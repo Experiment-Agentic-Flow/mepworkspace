@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, InputSignal, output, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,7 +8,7 @@ import {
   ProjectColor,
   Project,
   TCProject,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 import {
   FabuiModusWcDate,
   FabuiModusWcText,
@@ -19,13 +19,13 @@ import {
 } from '@hcworkspace/fabui/shared/common/ui';
 import type { ISelectOption, IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist';
 import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings';
 import { GeneralContractorService } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
-import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
+import { TDateISODateTime } from '@hcworkspace/fabui/shared/common';
 
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';

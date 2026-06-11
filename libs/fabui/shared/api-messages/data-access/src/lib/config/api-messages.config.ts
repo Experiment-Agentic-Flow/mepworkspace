@@ -1,6 +1,6 @@
-import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
+﻿import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ApiMessage, ApiMessageDelivery } from '@hcworkspace/fabui/shared/api-messages/model';
+import { ApiMessage, ApiMessageDelivery } from '@hcworkspace/fabui/shared/api-messages';
 
 export interface ApiMessageHandlerRule {
   match: (message: ApiMessage) => boolean;

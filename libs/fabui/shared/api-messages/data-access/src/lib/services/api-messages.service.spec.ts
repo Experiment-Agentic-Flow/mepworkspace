@@ -1,6 +1,6 @@
-import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
+﻿import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages';
 import { ApiMessagesFacade } from '../+state/api-messages.facade';
 import { withApiMessagesContext } from '../config/api-messages.context';
 import { ApiMessagesDataAccessConfig } from '../config/api-messages.config';

@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+﻿import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages';
 import { ApiMessagesPresenterService } from '../../services/api-messages-presenter.service';
 import { ApiMessagesModalComponent } from './api-messages-modal.component';
 

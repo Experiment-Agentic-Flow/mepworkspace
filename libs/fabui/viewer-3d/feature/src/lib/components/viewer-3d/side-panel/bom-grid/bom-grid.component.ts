@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -12,7 +12,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import DevExpress from 'devextreme';

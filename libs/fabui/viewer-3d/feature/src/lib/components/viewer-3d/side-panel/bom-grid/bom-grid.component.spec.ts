@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { BomPartsDataSourceBuilderService } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D';
 import { TranslocoService } from '@jsverse/transloco';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';

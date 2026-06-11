@@ -1,4 +1,4 @@
-import { Project } from '@hcworkspace/fabui/projects/model';
+﻿import { Project } from '@hcworkspace/fabui/projects';
 import { describe, expect, it } from '@jest/globals';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsState, initialState, projectsReducer } from './projects.reducer';

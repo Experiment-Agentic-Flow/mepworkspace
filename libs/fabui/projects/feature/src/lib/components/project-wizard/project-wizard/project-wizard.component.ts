@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,7 +8,7 @@ import {
   CreateProjectRequest,
   Project,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';

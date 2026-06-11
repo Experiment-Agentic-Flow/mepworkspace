@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, effect, ElementRef, ViewChild, inject } from '@angular/core';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages';
 import { ApiMessagesPresenterService } from '../../services/api-messages-presenter.service';
 
 @Component({

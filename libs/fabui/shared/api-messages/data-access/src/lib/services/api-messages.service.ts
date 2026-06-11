@@ -1,11 +1,11 @@
-import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
+﻿import { HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
 	ApiMessage,
 	ApiMessageKind,
 	ApiMessageOptions,
 	ValidationProblemDetails,
-} from '@hcworkspace/fabui/shared/api-messages/model';
+} from '@hcworkspace/fabui/shared/api-messages';
 import { ApiMessagesFacade } from '../+state/api-messages.facade';
 import { API_MESSAGES_CONTEXT } from '../config/api-messages.context';
 import { ApiMessageHandlerRule, ApiMessagesDataAccessConfig } from '../config/api-messages.config';

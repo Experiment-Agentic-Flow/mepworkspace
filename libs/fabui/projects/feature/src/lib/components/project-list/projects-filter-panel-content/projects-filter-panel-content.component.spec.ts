@@ -1,7 +1,7 @@
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+﻿import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
-import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
+import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';

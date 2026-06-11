@@ -1,5 +1,5 @@
-import { inject, Injectable } from '@angular/core';
-import { Tag, TagQueryParams, TagType } from '@hcworkspace/fabui/shared/tags/model';
+﻿import { inject, Injectable } from '@angular/core';
+import { Tag, TagQueryParams, TagType } from '@hcworkspace/fabui/shared/tags';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as TagsActions from './tags.actions';

@@ -1,11 +1,11 @@
-import type {
+﻿import type {
   CreateProjectRequest,
   Location,
   Project as FabuiProject,
   SearchProjectsRequest,
   TrimbleConnectInfo,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 
 const DEFAULT_REGION = 'na';

@@ -1,11 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Actions } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Subject, firstValueFrom } from 'rxjs';
 
-import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages';
 import * as WorkPackagesActions from './work-packages.actions';
 import { WorkPackagesFacade } from './work-packages.facade';
 import { WORK_PACKAGES_FEATURE_KEY } from './work-packages.reducer';

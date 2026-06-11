@@ -1,4 +1,4 @@
-import type { Location } from '@hcworkspace/fabui/projects/model';
+﻿import type { Location } from '@hcworkspace/fabui/projects';
 import type { Project } from './models/project.model';
 
 function toIso(d: Date | string | undefined | null): string | undefined {

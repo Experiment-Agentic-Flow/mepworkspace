@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D';
 import { buildDxQueryParams } from '@hcworkspace/hcui/takeoff/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LoadOptions } from 'devextreme/data';

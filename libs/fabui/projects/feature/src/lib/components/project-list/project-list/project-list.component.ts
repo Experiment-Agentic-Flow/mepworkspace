@@ -1,8 +1,8 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist';
 import {
   isLightColor,
   FilterElement,
@@ -17,7 +17,7 @@ import {
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects';
 import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {

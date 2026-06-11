@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+﻿import { inject, Injectable } from '@angular/core';
 import {
   IWorkPackage,
   ICreateWorkPackageRequest,
@@ -6,7 +6,7 @@ import {
   SearchWorkPackagesRequest,
   WorkPackageCreationDefaults,
   PaginationMetadata,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
