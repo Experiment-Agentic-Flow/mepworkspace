@@ -34,7 +34,9 @@
 				[errorRowEnabled]="false"
 				keyExpr="id"
 				width="100%"
+				height="100%"
 				noDataText=""
+				(onRowPrepared)="onRowPrepared($event)"
 			>
 				<dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
 				<dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
@@ -61,8 +63,6 @@
 					[width]="8"
 					[minWidth]="8"
 					[maxWidth]="8"
-					[fixed]="true"
-					fixedPosition="left"
 					[allowSorting]="false"
 					[allowResizing]="false"
 					[allowReordering]="false"
@@ -120,6 +120,7 @@
 					[visibleIndex]="4"
 					[allowSorting]="true"
 					[calculateCellValue]="getWorkshopSlug"
+					cellTemplate="workshopCell"
 				></dxi-data-grid-column>
 
 				<dxi-data-grid-column
@@ -130,6 +131,7 @@
 					[visibleIndex]="5"
 					[allowSorting]="false"
 					[calculateCellValue]="getWorkAreaSlug"
+					cellTemplate="workAreaCell"
 				></dxi-data-grid-column>
 
 				<dxi-data-grid-column
@@ -184,6 +186,7 @@
 					[visibleIndex]="8"
 					[allowSorting]="false"
 					[calculateCellValue]="getMaterialTypes"
+					cellTemplate="materialsCell"
 				></dxi-data-grid-column>
 
 				<dxi-data-grid-column
@@ -212,18 +215,36 @@
 				</div>
 
 				<div *dxTemplate="let cellData of 'packageIdCell'">
-					<span class="package-id-link">{{ getPackageId(cellData.data) }}</span>
+					<span class="package-id-link truncated-text" [title]="getPackageId(cellData.data)">
+						{{ truncateText(getPackageId(cellData.data)) }}
+					</span>
 				</div>
 
 				<div *dxTemplate="let cellData of 'projectCell'">
 					<div class="project-cell">
 						<span class="project-dot" [style.backgroundColor]="getProjectColor(cellData.data)"></span>
-						<span>{{ getProjectName(cellData.data) }}</span>
+						<span class="truncated-text" [title]="getProjectName(cellData.data)">
+							{{ truncateText(getProjectName(cellData.data)) }}
+						</span>
 					</div>
 				</div>
 
 				<div *dxTemplate="let cellData of 'descriptionCell'">
-					<span class="wp-description-cell">{{ cellData.data.description || '\u2014' }}</span>
+					<span class="wp-description-cell truncated-text" [title]="cellData.data.description || '\u2014'">
+						{{ truncateText(cellData.data.description) }}
+					</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'workshopCell'">
+					<span class="truncated-text" [title]="getWorkshopSlug(cellData.data)">
+						{{ truncateText(getWorkshopSlug(cellData.data)) }}
+					</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'workAreaCell'">
+					<span class="truncated-text" [title]="getWorkAreaSlug(cellData.data)">
+						{{ truncateText(getWorkAreaSlug(cellData.data)) }}
+					</span>
 				</div>
 
 				<div *dxTemplate="let cellData of 'statusCell'">
@@ -231,6 +252,7 @@
 						<span
 							class="status-chip"
 							[style.--chip-bg]="getStatusBackgroundColor(cellData.data)"
+							[style.--chip-color]="getStatusTextColor(cellData.data)"
 						>
 							{{ getStatusLabel(cellData.data) }}
 						</span>
@@ -264,6 +286,12 @@
 					</div>
 				</div>
 
+				<div *dxTemplate="let cellData of 'materialsCell'">
+					<span class="truncated-text" [title]="getMaterialTypes(cellData.data)">
+						{{ truncateText(getMaterialTypes(cellData.data)) }}
+					</span>
+				</div>
+
 				<div *dxTemplate="let cellData of 'tagsCell'">
 					<div class="table-tags">
 						@for (tag of cellData.data.tags; track tag) {
@@ -279,8 +307,38 @@
 						}
 					</div>
 				</div>
+
 			</dx-data-grid>
 		</fabui-dx-data-grid-wrapper>
+
+		@if (hoveredRow()) {
+			<div
+				class="floating-actions"
+				[style.top.px]="hoveredRowTop()"
+				[style.height.px]="hoveredRowHeight()"
+				(mouseenter)="onFloatingActionsEnter()"
+				(mouseleave)="onFloatingActionsLeave()"
+			>
+				<button
+					class="action-icon-btn edit"
+					type="button"
+					[attr.aria-label]="t('actions.edit')"
+					[title]="t('actions.edit')"
+					(click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
+				>
+					<modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+				</button>
+				<button
+					class="action-icon-btn delete"
+					type="button"
+					[attr.aria-label]="t('actions.delete')"
+					[title]="t('actions.delete')"
+					(click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
+				>
+					<modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+				</button>
+			</div>
+		}
 
 		@if (error() && totalCount() === 0) {
 			<div class="error-state-overlay">
@@ -296,7 +354,7 @@
 			</div>
 		}
 
-		@if (!loading() && totalCount() === 0) {
+		@if (!loading() && !error() && totalCount() === 0) {
 			<div class="empty-state-overlay">
 				<h3>{{ t('emptyState.title') }}</h3>
 				<p>{{ t('emptyState.subtitle') }}</p>
@@ -310,4 +368,29 @@
 			</div>
 		}
 	</div>
+
+	<fabui-modus-wc-modal
+		position="center"
+		[fullscreen]="false"
+		[visible]="deleteConfirmOpen()"
+		(modalClose)="onDeleteCancel()"
+		backdrop="static"
+	>
+		<div slot="header">
+			<h1 class="modal-title">{{ t('deleteDialog.primaryText', { packageId: getPendingDeletePackageDisplayId() }) }}</h1>
+		</div>
+
+		<div slot="content" class="modal-body">
+			{{ t('deleteDialog.secondaryText') }}
+		</div>
+
+		<div slot="footer" class="modal-actions">
+			<modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (click)="onDeleteCancel()">
+				<span>{{ t('deleteDialog.cancelButton') }}</span>
+			</modus-wc-button>
+			<modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (click)="onDeleteConfirm()">
+				<span>{{ t('deleteDialog.confirmButton') }}</span>
+			</modus-wc-button>
+		</div>
+	</fabui-modus-wc-modal>
 </div>
