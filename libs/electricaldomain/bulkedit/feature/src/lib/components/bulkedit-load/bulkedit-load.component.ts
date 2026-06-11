@@ -615,6 +615,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     }
 
     // Design Current (which affects true power calculation)
+     //todo: this needs to befully implemented, it was added in order to check
+     //the behaviour of the true power column
     if ('designCurrent' in newData) {
       if (!patch.loading) {
         patch.loading = {};
