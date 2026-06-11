@@ -1,4 +1,4 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   CreateProjectRequest,
@@ -8,7 +8,7 @@ import {
   SearchProjectsRequest,
   SearchProjectsResponse,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects';
+} from '@hcworkspace/fabui/projects/models';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import { map, Observable } from 'rxjs';
 import { ProjectsDataAccessConfig } from '../config/projects.config';

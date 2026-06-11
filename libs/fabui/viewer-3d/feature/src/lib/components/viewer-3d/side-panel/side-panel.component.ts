@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -14,7 +14,7 @@
   ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';

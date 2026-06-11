@@ -1,11 +1,11 @@
-﻿import {
+import {
   CreateProjectRequest,
   PaginationMetadata,
   Project,
   SearchProjectsRequest,
   TCProject,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects';
+} from '@hcworkspace/fabui/projects/models';
 import { createAction, props } from '@ngrx/store';
 
 // Trimble Connect Projects

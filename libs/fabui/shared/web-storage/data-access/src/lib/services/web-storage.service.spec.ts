@@ -1,5 +1,5 @@
-ï»¿import { TestBed } from '@angular/core/testing';
-import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage';
+import { TestBed } from '@angular/core/testing';
+import { WebStorageBehavior, WebStorageContext, WEB_STORAGE_SCOPE } from '@hcworkspace/fabui/shared/web-storage/models';
 import { WebStorageDataAccessConfig } from '../config/web-storage.config';
 import { WebStorageService } from './web-storage.service';
 import { WebStorageIdentityService } from './web-storage-identity.service';
@@ -473,7 +473,7 @@ describe('WebStorageService', () => {
     const oversizedValue = { search: 'x'.repeat(51_000) };
     service.set(sessionContext, oversizedValue);
 
-    // Signal must not diverge from storage â€” oversized writes are silently dropped
+    // Signal must not diverge from storage — oversized writes are silently dropped
     expect(sig()).toEqual({ search: 'initial' });
     expect(sessionStorageMock.setItem).toHaveBeenCalledTimes(1);
   });
@@ -484,7 +484,7 @@ describe('WebStorageService', () => {
       identityService: WebStorageIdentityService;
       handler: (event: StorageEvent) => void;
     } {
-      // Reuse the outer beforeEach spy â€” record how many calls exist before the reset.
+      // Reuse the outer beforeEach spy — record how many calls exist before the reset.
       const listenerMock = window.addEventListener as jest.MockedFunction<typeof window.addEventListener>;
       const callCountBefore = listenerMock.mock.calls.length;
 

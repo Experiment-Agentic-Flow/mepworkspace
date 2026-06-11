@@ -1,4 +1,4 @@
-﻿import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesFacade } from './api-messages.facade';
 
 describe('ApiMessagesFacade', () => {

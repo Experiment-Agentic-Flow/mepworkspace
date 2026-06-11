@@ -1,4 +1,4 @@
-﻿import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import {
@@ -10,7 +10,7 @@ import {
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
-} from '@hcworkspace/fabui/projects';
+} from '@hcworkspace/fabui/projects/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -21,7 +21,7 @@ import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects
 
 import { PROJECT_LIST_FILTER_CONTEXT } from '@hcworkspace/fabui/projects/data-access';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 
 @Component({

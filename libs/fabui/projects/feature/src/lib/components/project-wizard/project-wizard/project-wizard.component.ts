@@ -1,4 +1,4 @@
-ï»¿import { CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -8,7 +8,7 @@ import {
   CreateProjectRequest,
   Project,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects';
+} from '@hcworkspace/fabui/projects/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -194,13 +194,13 @@ export class ProjectWizardComponent {
 
     const currentIndex = this.currentStepIndex();
 
-    // Backward navigation â€” just move without triggering submission
+    // Backward navigation — just move without triggering submission
     if (index <= currentIndex) {
       this.currentStepIndex.set(index);
       return;
     }
 
-    // Forward navigation â€” apply the same submission logic as next()
+    // Forward navigation — apply the same submission logic as next()
     const currentStepId = this.currentStep().id;
 
     if (!this.canAdvance()) {

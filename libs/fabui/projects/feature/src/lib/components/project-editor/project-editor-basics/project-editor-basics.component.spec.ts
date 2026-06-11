@@ -1,4 +1,4 @@
-﻿jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
   function makeStub(sel: string) {
     @Component({ selector: sel, standalone: true, template: '' })
@@ -25,7 +25,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Project } from '@hcworkspace/fabui/projects';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectWizardBasicsComponent } from '../../project-wizard/project-wizard-basics/project-wizard-basics.component';
 import { ProjectEditorBasicsComponent } from './project-editor-basics.component';
 

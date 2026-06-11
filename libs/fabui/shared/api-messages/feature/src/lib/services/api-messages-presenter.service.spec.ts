@@ -1,7 +1,7 @@
-﻿import { TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesFacade } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import { ApiMessagesPresenterService } from './api-messages-presenter.service';
 

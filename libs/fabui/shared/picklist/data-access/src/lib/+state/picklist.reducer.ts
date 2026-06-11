@@ -1,5 +1,5 @@
-﻿import { createReducer, on } from '@ngrx/store';
-import { PickList } from '@hcworkspace/fabui/shared/picklist';
+import { createReducer, on } from '@ngrx/store';
+import { PickList } from '@hcworkspace/fabui/shared/picklist/models';
 import * as PickListActions from './picklist.actions';
 
 export const PICKLIST_FEATURE_KEY = 'fabPickList';
