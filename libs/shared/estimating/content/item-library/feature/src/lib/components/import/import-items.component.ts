@@ -85,7 +85,7 @@ export class ImportItemsComponent implements OnChanges {
 
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
   readonly regularColumns = computed(() => {
-    const isNA = false;
+    const isNA = ImportItemsComponent.naRegions.has(this.applicationSettingsApi.region());
     return this.mepColumns.filter((c) => !c.levelFolder && (isNA || !ImportItemsComponent.necaColumnKeys.has(c.key)));
   });
 

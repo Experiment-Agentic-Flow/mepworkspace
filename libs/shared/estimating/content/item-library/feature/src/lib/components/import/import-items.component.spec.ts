@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
@@ -20,6 +20,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
+  let regionSignal: WritableSignal<string>;
 
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
@@ -56,7 +57,10 @@ describe('ImportItemsComponent', () => {
         },
         {
           provide: ApplicationSettingsApi,
-          useValue: { region: signal('US') },
+          useFactory: () => {
+            regionSignal = signal('US');
+            return { region: regionSignal };
+          },
         },
         provideZoneChangeDetection(),
       ],
@@ -1119,6 +1123,38 @@ describe('ImportItemsComponent', () => {
         jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
         const headers = await (component as any).extractCsvFileHeaders(file);
         expect(headers).toEqual([]);
+      });
+    });
+  });
+
+  describe('NECA columns visibility by region', () => {
+    const necaColumnKeys = ['NECA 1', 'NECA 2', 'NECA 3'];
+
+    beforeEach(() => {
+      initComponent();
+    });
+
+    ['US', 'CA'].forEach((region) => {
+      it(`should include NECA columns in regularColumns when region is ${region}`, () => {
+        regionSignal.set(region);
+
+        const columnKeys = component.regularColumns().map((c) => c.key);
+
+        necaColumnKeys.forEach((key) => {
+          expect(columnKeys).toContain(key);
+        });
+      });
+    });
+
+    ['UK', 'NL', 'BE'].forEach((region) => {
+      it(`should not include NECA columns in regularColumns when region is ${region}`, () => {
+        regionSignal.set(region);
+
+        const columnKeys = component.regularColumns().map((c) => c.key);
+
+        necaColumnKeys.forEach((key) => {
+          expect(columnKeys).not.toContain(key);
+        });
       });
     });
   });
