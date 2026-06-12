@@ -44,5 +44,19 @@
     "all": "Tous",
     "quantityProperties": "Propriétés de quantité",
     "descriptiveProperties": "Propriétés descriptives"
+  },
+  "mergeProperty": {
+    "mergePropertiesHeader": "Fusionner les propriétés",
+    "description": "Sélectionnez les propriétés ci-dessous que vous souhaitez fusionner. Seuls les types de propriétés correspondants peuvent être fusionnés.",
+    "mergedName": "Nom fusionné",
+    "cancel": "Annuler",
+    "merge": "Fusionner",
+    "propertyTypeLabels": {
+      "descriptive": "Descriptive",
+      "count": "Compter",
+      "length": "Longueur",
+      "area": "Zone",
+      "volume": "Volume"
+    }
   }
 }

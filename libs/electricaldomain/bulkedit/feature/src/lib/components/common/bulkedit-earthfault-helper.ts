@@ -34,16 +34,22 @@ export function getEarthFaultColumn(caption: string): BulkEditColumnOptions {
 /**
  * Handles editor options setup for the earthFaultValue field.
  * Configures the data source and search functionality for the lookup editor.
- * 
+ *
  * @param event The editor preparing event
- * @param createEarthFaultCustomStore Function to create the CustomStore
  * @param rowId The row identifier (cableId or loadId)
+ * @param autoLabel The translated "Auto" label
+ * @param getRowOptionsSignal A function returning the row options signal value (cached data)
+ * @param rowOptions$ An observable of all row options keyed by row ID (async data)
+ * @param extractEarthFaultOpts A function that extracts earth fault options from a row's cached data
  * @param searchEnabled Whether to enable search in the dropdown (default: true)
  */
 export function setupEarthFaultEditorOptions(
   event: any,
-  createEarthFaultCustomStore: (rowId: string, compositeValue: string | null, displayText: string) => any,
   rowId: string,
+  autoLabel: string,
+  getRowOptionsSignal: () => Record<string, any>,
+  rowOptions$: Observable<Record<string, any>>,
+  extractEarthFaultOpts: (rowOpt: any) => any | undefined,
   searchEnabled: boolean = true
 ): void {
   if (event.dataField === 'earthFaultValue') {
@@ -52,7 +58,10 @@ export function setupEarthFaultEditorOptions(
 
     event.editorOptions = {
       ...event.editorOptions,
-      dataSource: createEarthFaultCustomStore(rowId, currentCompositeValue, currentDisplayText),
+      dataSource: createEarthFaultCustomStore(
+        rowId, currentCompositeValue, currentDisplayText,
+        autoLabel, getRowOptionsSignal, rowOptions$, extractEarthFaultOpts
+      ),
       searchEnabled,
     };
   }
@@ -122,7 +131,7 @@ export function decodeEarthFaultValue(compositeValue: string): {
  * @param extractEarthFaultOpts A function that extracts earth fault options from a row's cached data
  * @return A DevExtreme CustomStore configured for the earth fault dropdown
  */
-export function createEarthFaultCustomStore(
+function createEarthFaultCustomStore(
   rowId: string,
   currentValue: string | null,
   currentDisplayText: string,
