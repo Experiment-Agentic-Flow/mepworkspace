@@ -164,6 +164,17 @@ describe('WbsHierarchyTableComponent', () => {
       expect(component.disableCreateButton).toBe(true);
     });
 
+    it('should call clearLoadHierarchiesFailed when load failure stream emits', () => {
+      // Covers the rename from clearLoadHierarchyFailed to clearLoadHierarchiesFailed
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const clearSpy = jest.spyOn(wbsLoadSaveStub, 'clearLoadHierarchiesFailed');
+      jest.spyOn(wbsLoadSaveStub, 'wbsHierarchiesLoadFailed$', 'get').mockReturnValue(of({ error: {} }) as any);
+
+      component.setupWbsLoadSave();
+
+      expect(clearSpy).toHaveBeenCalled();
+    });
+
     it('should call deleteSucceeded when the deleted stream emits', () => {
       component.allWbsHierarchies = [wh1, wh2];
       component.wbsHierarchyToDelete = wh1;

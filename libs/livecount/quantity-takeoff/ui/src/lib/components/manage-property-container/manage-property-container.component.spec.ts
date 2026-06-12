@@ -4,7 +4,7 @@ import { ManagePropertyContainerComponent } from './manage-property-container.co
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { MockComponent, MockModule } from 'ng-mocks';
-import { DxButtonModule, DxScrollViewComponent, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxScrollViewComponent, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
 import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
@@ -62,7 +62,8 @@ describe('ManagePropertyContainerComponent', () => {
             TranslocoModule,
             MockModule(AngularSplitModule),
             MockComponent(DxScrollViewComponent),
-            DxButtonModule,
+            MockModule(DxButtonModule),
+            MockModule(DxTooltipModule),
             MockComponent(ManagePropertyRowComponent),
             MockComponent(AddCustomPropertyComponent),
           ],
