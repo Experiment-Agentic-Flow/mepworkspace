@@ -12,7 +12,7 @@ import {
   IWorkPackage,
   PaginationMetadata,
   WorkPackageCreationDefaults,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages/models';
 import { map, Observable } from 'rxjs';
 import { WorkPackagesDataAccessConfig } from '../config/work-packages.config';
 
