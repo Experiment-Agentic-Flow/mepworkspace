@@ -331,9 +331,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
        // ── Loading
       { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: true, width: 150, minWidth: 130 },
+      { dataField: 'truePower', caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'readonly-column-header', width: 150, minWidth: 130 },
       { dataField: 'powerFactor',   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
       { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
-      { dataField: 'truePower', caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'readonly-column-header', width: 150, minWidth: 130 },
       // ── Earth Fault Disconnection
       getEarthFaultColumn(this.columnStrings.earthFaultValue),
       {

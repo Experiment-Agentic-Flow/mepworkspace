@@ -143,7 +143,7 @@
             "designCurrent": "Ontwerpstroom (A)",
             "powerFactor": "Vermogensfactor",
             "thirdHarmonic": "Derde harmonische (%)",
-            "truePower": "Werkelijk vermogen",
+            "truePower": "Werkelijk vermogen (W)",
             "earthFaultValue": "Aardfoutonderbrekingslimiet",
             "isDuty": "Dienst / Standby",
             "diversityFactor": "Diversiteitsfactor",
@@ -155,6 +155,11 @@
         "dutyOrStandby": {
             "duty": "Dienst",
             "standby": "Standby"
+        }
+    },
+    "truepower": {
+        "general": {
+            "notApplicable": "N.v.t."
         }
     }
 }
