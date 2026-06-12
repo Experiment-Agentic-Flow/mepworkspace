@@ -89,6 +89,9 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   setBreadcrumbs() {
+    if (!this.database || !this.crew) {
+      return;
+    }
     const routeToTables = '/labor/tables';
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
@@ -98,10 +101,10 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases/list')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.database?.name, routeToTables + '/' + this.crew?.databaseId)
+      BreadcrumbItem.createRouteItem(this.database.name, routeToTables + '/' + this.crew.databaseId)
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.crew?.code)
+      BreadcrumbItem.createLabelItem(this.crew.code)
     );
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
@@ -110,6 +113,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     let crew = crews.find(crew => crew.id == crewId);
     if (crew) {
       this.crew = crew as LabEqCrewDto;
+      this.labEqDbsFacade.setSelectedDbId(crew.databaseId);
       this.filterTrades();
       this.filterRateTable();
       this.setBreadcrumbs();
