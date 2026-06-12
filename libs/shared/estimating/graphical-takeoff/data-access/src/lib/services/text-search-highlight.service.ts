@@ -79,7 +79,7 @@ export class TextSearchHighlightService {
         hasBorders: false,
       }) as FabricSearchHighlight;
 
-      polygon.groupType = MiscFabricGroupType.ocrSearchHighlight;
+      polygon.groupType = MiscFabricGroupType.textSearchHighlight;
 
       return polygon;
     });
@@ -126,7 +126,7 @@ export class TextSearchHighlightService {
     };
   }
 
-  /** Converts all 4 OCR bounding-box corners to canvas-space points. */
+  /** Converts all 4 text bounding-box corners to canvas-space points. */
   private getHighlightCanvasPoints(highlight: TextSearchHighlight): { x: number; y: number }[] {
     const bb = highlight.boundingBox;
     return [

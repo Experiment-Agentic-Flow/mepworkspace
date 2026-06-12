@@ -124,10 +124,13 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
 
     this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
+
+    this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
   onCancel(): void {
     this.showPopup = false;
+    this.cellInfoIp().component?.cancelEditData(); // Manually cancel the edit and close the popup
   }
 
   // This method is similar to `onUpdateEuroClass` in `CableEuroClassUi`, but simplified for the bulk edit.
@@ -136,7 +139,6 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     euroClass: CableEuroClassification,
     options: CableEuroClassificationOptions | undefined
   ): void {
-    console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;
 
