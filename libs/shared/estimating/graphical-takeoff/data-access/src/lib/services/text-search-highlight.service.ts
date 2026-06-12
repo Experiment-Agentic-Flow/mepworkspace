@@ -144,7 +144,7 @@ export class TextSearchHighlightService {
 
     const toRemove = ActiveCanvas.backgroundCanvas
       .getObjects()
-      .filter((obj) => 'groupType' in obj && (obj as any).groupType === MiscFabricGroupType.ocrSearchHighlight);
+      .filter((obj) => 'groupType' in obj && (obj as any).groupType === MiscFabricGroupType.textSearchHighlight);
 
     if (toRemove.length > 0) {
       ActiveCanvas.backgroundCanvas.remove(...toRemove);
