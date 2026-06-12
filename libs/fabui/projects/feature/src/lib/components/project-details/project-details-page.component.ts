@@ -7,11 +7,11 @@ import { ProjectDetailsComponent } from './project-details/project-details.compo
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { ProjectSummaryComponent } from './project-summary/project-summary.component';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { getReturnUrlParam } from '../../return-url.helper';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 
 @Component({
   selector: 'fabui-project-details-page',
