@@ -277,7 +277,7 @@ describe('CustomItemGridColumnDefinition', () => {
       });
 
       expect(result).toBe(true);
-      expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'New Description', '14');
+      expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'New Description');
     });
 
     it('should call API when description has changed and fail validation when item already exists', async () => {
@@ -295,7 +295,7 @@ describe('CustomItemGridColumnDefinition', () => {
       });
 
       expect(result).toBe(false);
-      expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'Duplicate Description', '14');
+      expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'Duplicate Description');
     });
 
     it('should NOT call API and pass validation when sizes has not changed from original (un-edited) value', async () => {
