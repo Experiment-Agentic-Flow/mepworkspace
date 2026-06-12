@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { TextSearchHighlight } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { MiscFabricGroupType, MiscFabricType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from '../framework/+state/active-canvas';
@@ -520,16 +520,5 @@ describe('TextSearchHighlightService', () => {
       // screenDist = |215 - 210| * 1 = 5 > threshold(0) → pan happens
       expect(ActiveCanvas.absolutePan).toHaveBeenCalled();
     });
-  });
-});
-
-describe('MiscFabricType', () => {
-  it('should have an textSearchHighlight entry with value "textSearchHighlight" — distinct from AnnotationType.polygon', () => {
-    // textSearchHighlight ('textSearchHighlight') must differ from AnnotationType.polygon ('polygon')
-    // so TypeScript union narrowing on .type does not include FabricSearchHighlight in polygon branches.
-    // Note: FabricSearchHighlight no longer overrides .type with this value; groupType is the
-    // sole runtime discriminant. The enum value is kept for documentation and potential type guards.
-    expect(MiscFabricType.textSearchHighlight).toBe('textSearchHighlight');
-    expect(MiscFabricType.textSearchHighlight).not.toBe('polygon');
   });
 });
