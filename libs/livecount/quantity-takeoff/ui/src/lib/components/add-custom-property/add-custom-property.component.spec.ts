@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChangeDetectionStrategy, provideZoneChangeDetection } from '@angular/core';
 import { AddCustomPropertyComponent } from './add-custom-property.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 
 describe('AddCustomPropertyComponent', () => {
   let component: AddCustomPropertyComponent;
@@ -26,7 +29,10 @@ describe('AddCustomPropertyComponent', () => {
       providers: [provideZoneChangeDetection()],
     })
       .overrideComponent(AddCustomPropertyComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
+        set: {
+          changeDetection: ChangeDetectionStrategy.Default,
+          imports: [CommonModule, ReactiveFormsModule, TranslocoModule, MockModule(DxSelectBoxModule), MockModule(DxTemplateModule)],
+        },
       })
       .compileComponents();
 

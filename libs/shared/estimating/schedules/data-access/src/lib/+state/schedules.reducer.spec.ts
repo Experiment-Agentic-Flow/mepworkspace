@@ -91,7 +91,19 @@ describe('Assemblies Reducer', () => {
 
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.currentSchedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123', listCategories: ['Estimating:Schedules'] });
+    });
+
+    it('should merge listCategories from the action onto currentSchedule', () => {
+      initialState.currentSchedule = null;
+      const action = SchedulesActions.getAiDesignationsReturned({
+        aiSchedule: <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
+        listCategories: ['Estimating:Designations'],
+      });
+
+      const result: SchedulesState = reducer(initialState, action);
+
+      expect(result.currentSchedule.listCategories).toEqual(['Estimating:Designations']);
     });
   });
 
@@ -532,6 +544,46 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedulesPending).toEqual([{ id: '1', scheduleName: 'Schedule 1', drawingId: 'drawing-123' }]);
       expect(result.showAISchedulesPreviewPanel).toBe(false);
       expect(result.currentSchedule).toBeNull();
+    });
+  });
+
+  describe('createAiDesignationsAndContentList', () => {
+    it('should update listCategories on matching aiSchedulesPending entries to reflect the actual save category', () => {
+      // Arrange
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', name: 'Schedule A', drawingId: 'drawing-1', listCategories: ['Estimating:Schedules', 'Estimating:Designations'] },
+        { id: '2', name: 'Schedule B', drawingId: 'drawing-2', listCategories: ['Estimating:Schedules', 'Estimating:Designations'] },
+      ];
+      const action = SchedulesActions.createAiDesignationsAndContentList({
+        estimateId: 'est-1',
+        listCategories: 'Estimating:Schedules',
+        schedules: [{ contentList: { description: 'Schedule A', parentId: null, entityId: 'est-1' }, designations: [], drawingId: 'drawing-1' }],
+      });
+
+      // Act
+      const result: SchedulesState = reducer(initialState, action);
+
+      // Assert
+      expect(result.aiSchedulesPending[0].listCategories).toEqual(['Estimating:Schedules']);
+      expect(result.aiSchedulesPending[1].listCategories).toEqual(['Estimating:Schedules', 'Estimating:Designations']);
+    });
+
+    it('should update listCategories to Estimating:Designations when user creates designations', () => {
+      // Arrange
+      initialState.aiSchedulesPending = <any>[
+        { id: '1', name: 'Schedule A', drawingId: 'drawing-1', listCategories: ['Estimating:Schedules', 'Estimating:Designations'] },
+      ];
+      const action = SchedulesActions.createAiDesignationsAndContentList({
+        estimateId: 'est-1',
+        listCategories: 'Estimating:Designations',
+        schedules: [{ contentList: { description: 'Schedule A', parentId: null, entityId: 'est-1' }, designations: [], drawingId: 'drawing-1' }],
+      });
+
+      // Act
+      const result: SchedulesState = reducer(initialState, action);
+
+      // Assert
+      expect(result.aiSchedulesPending[0].listCategories).toEqual(['Estimating:Designations']);
     });
   });
 
