@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { ReplaySubject, of, throwError } from 'rxjs';
