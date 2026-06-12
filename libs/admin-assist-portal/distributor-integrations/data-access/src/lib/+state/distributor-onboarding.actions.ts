@@ -74,7 +74,7 @@ export class AddCommentFailure implements Action {
 
 export class ModifyComment implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyComment;
-  constructor(public commentId: string, public request: UpdateComment) {}
+  constructor(public commentId: string, public request: Array<UpdateComment>) {}
 }
 
 export class ModifyCommentSuccess implements Action {

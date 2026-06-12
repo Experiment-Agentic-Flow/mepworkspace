@@ -20,7 +20,7 @@ export class DistributorOnboardingService {
     return this.httpClient.post<CommentCreated>(`${this.baseUri}/comments`, request);
   }
 
-  updateComment(commentId: string, request: UpdateComment): Observable<HttpResponse<void>> {
+  updateComment(commentId: string, request: Array<UpdateComment>): Observable<HttpResponse<void>> {
     return this.httpClient.patch<void>(`${this.baseUri}/comments/${commentId}`, request, { observe: 'response' });
   }
 

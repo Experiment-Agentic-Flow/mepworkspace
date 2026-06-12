@@ -66,7 +66,7 @@
             </modus-wc-text-input>
 
             <div class="filter-container">
-              <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" type="button" variant="filled" (buttonClick)="onFilterClick()">
+              <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" variant="filled" (buttonClick)="onFilterClick()">
                 <modus-wc-icon name="filter" variant="solid" size="sm"></modus-wc-icon>
                 {{ t('filters') }}
                 <modus-wc-icon name="expand_more" variant="solid" size="sm"></modus-wc-icon>
@@ -176,7 +176,7 @@
           </mat-expansion-panel-header>
 
           <div class="d-flex flex-column gap-15 custom-padding">
-            <div *ngIf="!integrationDetails" class="spinner-container">
+            <div *ngIf="showInternalSpinner" class="spinner-container">
               <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
             </div>
 
@@ -250,7 +250,7 @@
               <div class="d-flex flex-space-between">
                 <span class="section-title">{{ t('comments', { count: integrationDetails?.comments?.length || 0 }) }}</span>
 
-                <modus-wc-button color="primary" variant="borderless" size="sm" (buttonClick)="addCommentClick()">
+                <modus-wc-button color="primary" variant="borderless" size="sm" (buttonClick)="addCommentClick(integrationDetails?.integrationId)">
                   <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
                   {{ t('addComment') }}
                 </modus-wc-button>
@@ -268,14 +268,14 @@
                       <span class="black-text">{{ comment.addedDateTimeUtc | date:'MMM d yyyy':'UTC':'en-US' }}</span>
 
                       <div class="d-flex flex-row">
-                        <modus-wc-tooltip [content]="t('editComment')" position="bottom">
-                          <modus-wc-button color="tertiary" shape="rectangle" size="xs" type="button" variant="borderless">
+                        <modus-wc-tooltip *ngIf="comment.allowActions" [content]="t('editComment')" position="bottom">
+                          <modus-wc-button color="tertiary" shape="rectangle" size="xs" variant="borderless" (buttonClick)="editCommentClick(comment)">
                             <modus-wc-icon name="pencil" variant="outlined" size="sm"></modus-wc-icon>
                           </modus-wc-button>
                         </modus-wc-tooltip>
 
-                        <modus-wc-tooltip [content]="t('deleteComment')" position="bottom">
-                          <modus-wc-button color="tertiary" shape="rectangle" size="xs" type="button" variant="borderless">
+                        <modus-wc-tooltip *ngIf="comment.allowActions" [content]="t('deleteComment')" position="bottom">
+                          <modus-wc-button color="tertiary" shape="rectangle" size="xs" variant="borderless" (buttonClick)="deleteCommentClick(comment.commentId)">
                             <modus-wc-icon name="delete" variant="outlined" size="sm"></modus-wc-icon>
                           </modus-wc-button>
                         </modus-wc-tooltip>
@@ -306,4 +306,4 @@
   </div>
 </div>
 
-<mep-manage-comment [openModalEvent]="openModalEvent"></mep-manage-comment>
+<mep-manage-comment [openModalEvent]="openModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
