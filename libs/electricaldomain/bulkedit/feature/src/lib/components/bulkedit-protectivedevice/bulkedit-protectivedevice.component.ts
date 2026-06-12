@@ -822,7 +822,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return null;
     }
 
-    if (rowData?.ocpd?.family === 'RCBO') {
+    if (rowData?.ocpd?.family.includes('RCBO')) {
       return ocpdEfsAvailable ? OCPD.toLowerCase() as EarthFaultSelectivityDeviceField : null;
     }
 
