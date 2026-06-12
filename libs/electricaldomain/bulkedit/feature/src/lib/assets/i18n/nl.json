@@ -15,7 +15,8 @@
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "N.v.t."
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
@@ -155,11 +156,6 @@
         "dutyOrStandby": {
             "duty": "Dienst",
             "standby": "Standby"
-        }
-    },
-    "truepower": {
-        "general": {
-            "notApplicable": "N.v.t."
         }
     }
 }

@@ -130,7 +130,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
         truePower: displayable.displayableTruePower?.available ? 
         (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) :  
-        this.translocoService.translate('bulkedit.truepower.general.notApplicable'),
+        this.translocoService.translate('bulkedit.common.notApplicable'),
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,

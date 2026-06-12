@@ -15,7 +15,8 @@
         "save": "Speichern",
         "cancel": "Abbrechen",
         "loadingEditor": "Editor wird geladen...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "n.z."
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -155,11 +156,6 @@
         "dutyOrStandby": {
             "duty": "Betrieb",
             "standby": "Bereitschaft"
-        }
-    },
-    "truepower": {
-        "general": {
-            "notApplicable": "n.z."
         }
     }
 }
