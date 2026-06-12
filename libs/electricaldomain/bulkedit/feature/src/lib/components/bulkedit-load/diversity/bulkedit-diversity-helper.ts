@@ -39,10 +39,10 @@ export function getDiversityFactorColumn(caption: string): BulkEditColumnOptions
   return {
     dataField: LOAD_COLUMNS.diversityFactor,
     caption,
+    cssClass: 'column-header',
     dataType: 'number',
     allowEditing: true,
     width: 120,
     minWidth: 100,
-    cssClass: 'column-header',
   };
 }
