@@ -86,6 +86,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     yes: this.translocoService.translate('bulkedit.common.yes'),
     no: this.translocoService.translate('bulkedit.common.no'),
     auto: this.translocoService.translate('bulkedit.common.auto'),
+    notApplicable : this.translocoService.translate('bulkedit.common.notApplicable'),
   } as const;
 
   private get projectId(): string {
@@ -129,8 +130,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         powerFactor: load.loading?.powerFactor ?? null,
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
         truePower: displayable.displayableTruePower?.available ? 
-        (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) :  
-        this.translocoService.translate('bulkedit.common.notApplicable'),
+        (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) :  this.columnStrings.notApplicable,
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,
