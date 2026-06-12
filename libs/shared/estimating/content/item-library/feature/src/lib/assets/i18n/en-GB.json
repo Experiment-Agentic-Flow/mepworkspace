@@ -36,7 +36,22 @@
       "NECA 3": "NECA 3",
       "laborUnit": "Labor Unit",
       "priceCode": "Price Code",
-      "fieldRequired": "{{field}} is required."
+      "fieldRequired": "{{field}} is required.",
+      "tooltip": {
+        "topLevelFolder": "Top level of the folder hierarchy for an item",
+        "secondLevelFolder": "Second level of the folder hierarchy for an item",
+        "thirdLevelFolder": "Third level of the folder hierarchy for an item",
+        "price": "List price not including any discount",
+        "netPrice": "Discounted price you actually pay for this item",
+        "discountMultiplier": "Typically this is a number between 0 and 1 (this is NOT a discount percentage) Discount multiplier is the ratio of Net price / Price",
+        "labor1": "Standard labour",
+        "labor2": "More difficult standard labour",
+        "labor3": "Most difficult standard labour",
+        "priceUnit": "For the \"Price\" for this item, how many of this item are being purchased (typical values are 1, 100, 1000)",
+        "laborUnit": "For the \"Labour\" for this item, how many of this item can be installed (typical values are 1, 100, 1000)",
+        "takeoffType": "How is the item measured? Enter \"Count based\" OR \"Length based\"",
+        "priceCode": "Unique Code that is attached to an item that suppliers use to look up its price"
+      }
     },
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",

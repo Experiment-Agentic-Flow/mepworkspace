@@ -6,7 +6,6 @@ import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selecto
 import { map, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
-import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
@@ -25,16 +24,6 @@ export class QuantityTakeoffManagerFacade {
   selectedRows$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRows);
   selectedRows = this.store.selectSignal(quantityTakeoffManagerQuery.getSelectedRows);
 
-  publishTakeoffDataResponse$ = merge(
-    this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
-      map(() => ({ isSuccess: true }))
-    ),
-    this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.publishTakeoffDataFailure),
-      map(() => ({ isSuccess: false }))
-    )
-  );
   addTakeoffEntryResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.addTakeoffEntrySuccess),
@@ -105,10 +94,6 @@ export class QuantityTakeoffManagerFacade {
 
   processModelUpdates(jobModelsList: Model3D[]) {
     this.store.dispatch(quantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
-  }
-
-  publishTakeoffData(takeoffDataPublishRequest: TakeoffDataPublishRequest) {
-    this.store.dispatch(quantityTakeoffManagerAction.publishTakeoffData({ takeoffDataPublishRequest }));
   }
 
   setFieldsToProject(value: (keyof ConnectFileItem)[]) {

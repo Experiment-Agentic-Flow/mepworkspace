@@ -108,11 +108,14 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   readonly mappingStepStatus = MappingStepStatus;
   readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  readonly rowDropdownItems = computed(() => {
+  readonly rowDropdownItemsMap = computed(() => {
     const defaults = this.defaultTargetFields();
     const defaultsByName = new Map(defaults.map((field) => [field.name, field]));
-    return (this.originalFileMapping()?.mappings ?? []).map((row) =>
-      this.buildRowDropdownGroups(row, defaults, defaultsByName)
+    return new Map(
+      (this.originalFileMapping()?.mappings ?? []).map((row) => [
+        row.sourceField,
+        this.buildRowDropdownGroups(row, defaults, defaultsByName),
+      ])
     );
   });
 
@@ -142,14 +145,12 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     this.fileProcessingFacade.getFileMapping(fileId);
 
     forkJoin([
-      race(
-        this.fileProcessingFacade.getTargetFieldsSuccess$,
-        this.fileProcessingFacade.getTargetFieldsFailure$
-      ).pipe(take(1)),
-      race(
-        this.fileProcessingFacade.getFileMappingSuccess$,
-        this.fileProcessingFacade.getFileMappingFailure$
-      ).pipe(take(1)),
+      race(this.fileProcessingFacade.getTargetFieldsSuccess$, this.fileProcessingFacade.getTargetFieldsFailure$).pipe(
+        take(1)
+      ),
+      race(this.fileProcessingFacade.getFileMappingSuccess$, this.fileProcessingFacade.getFileMappingFailure$).pipe(
+        take(1)
+      ),
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.stepLoadingService.markLoaded());
@@ -206,21 +207,29 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     return ConfidenceLevel.Low;
   }
 
-  removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {
+  removeTag(sourceField: string, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
+    const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
+    if (rowIndex === -1) {
+      return;
+    }
     const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
-    this.applyRowChanges(rowIndex, newTargetFields);
+    this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
-  onTargetFieldsChanged(rowIndex: number, value: string[]): void {
+  onTargetFieldsChanged(sourceField: string, value: string[]): void {
+    const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
+    if (rowIndex === -1) {
+      return;
+    }
     const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
-    this.applyRowChanges(rowIndex, newTargetFields);
+    this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
-  private applyRowChanges(rowIndex: number, newTargetFields: string[]): void {
+  private applyRowChanges(sourceField: string, rowIndex: number, newTargetFields: string[]): void {
     const changes = {
       targetFields: newTargetFields,
-      origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+      origin: this.getMappedByOrigin(sourceField, newTargetFields),
       ignored: newTargetFields.includes(IGNORE_TARGET_FIELD.name),
     };
     this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
@@ -255,7 +264,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     return [...newValue];
   }
 
-  private getMappedByOrigin(rowIndex: number, newTargetFields: string[]): MappingOrigin | null {
+  private getMappedByOrigin(sourceField: string, newTargetFields: string[]): MappingOrigin | null {
     if (newTargetFields.length === 0) {
       return null;
     }
@@ -264,7 +273,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       return MappingOrigin.Manual;
     }
 
-    const originalRow = this.originalFileMapping()?.mappings[rowIndex];
+    const originalRow = this.originalFileMapping()?.mappings.find((r) => r.sourceField === sourceField);
     const originalFields = originalRow?.targetFields ?? [];
     const originalOrigin = originalRow?.origin;
 
