@@ -11,6 +11,7 @@ describe('HcuiEstimatesApiService', () => {
       const hcuiEstimatesFacadeStub = {
         wbsTreeList$: [],
         currency$: EMPTY,
+        clearSelectedEstimate: jest.fn(),
       };
 
       TestBed.configureTestingModule({
@@ -69,6 +70,17 @@ describe('HcuiEstimatesApiService', () => {
       subject.alive = true;     
   
       expect(subject.estimateWbsTreeList()).toEqual(wbsTreeListExpected);
+    });
+
+    describe('clearSelectedEstimate', () => {
+      it('should delegate to the facade clearSelectedEstimate', () => {
+        const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const subject = TestBed.inject(HcuiEstimatesApiService);
+
+        subject.clearSelectedEstimate();
+
+        expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
+      });
     });
 
     describe('getEstimateWbsTreeByName', () => {
