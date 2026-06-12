@@ -465,12 +465,12 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.data?.id as string;
     if (!loadId) return;
 
+    this.ensureRowOptionsLoaded(loadId, event.data);
+
     if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data?.isDuty !== true) {
       event.cancel = true;
       return;
     }
-
-    this.ensureRowOptionsLoaded(loadId, event.data);
   }
 
   /**
@@ -521,6 +521,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // In Standby mode, the field is read-only and displays the calculated value from the backend
     if (event.dataField === LOAD_COLUMNS.diversityFactor && event.row?.data?.isDuty !== true) {
         event.cancel = true;
+        return;
     }
   }
 
@@ -597,15 +598,16 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       };
     }
 
+    // Connection Type
+    if (LOAD_COLUMNS.connectionType in newData) {
+      patch.connectionType = newData.connectionType;
+    }
+
     // Diversity
     if (LOAD_COLUMNS.isDuty in newData) {
       patch.diversity = { ...patch.diversity, isDuty: newData.isDuty };
     }
 
-    // Connection Type
-    if (LOAD_COLUMNS.connectionType in newData) {
-      patch.connectionType = newData.connectionType;
-    }
     // When the value changes, automatically set isDuty to true (Duty mode)
     // to ensure the new diversity value is applied (not overridden by calculated standby value)
     if (LOAD_COLUMNS.diversityFactor in newData) {
