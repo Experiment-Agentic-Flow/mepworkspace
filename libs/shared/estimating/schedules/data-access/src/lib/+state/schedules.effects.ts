@@ -298,12 +298,20 @@ export class SchedulesEffects {
             return this.actions$.pipe(
               ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
               filter((_): boolean => !!this.schedulesFacade.loadingInProgress()),
-              take(1)
+              take(1),
+              map((event) => ({ category, loadedLists: event.loadedLists || [] }))
             );
           }),
           takeUntil(failure$),
-          reduce((acc: any[], event) => [...acc, ...(event.loadedLists || [])], []),
-          switchMap((loadedLists) => {
+          reduce(
+            (acc: { list: any; category: string[] }[], { category, loadedLists }) => [
+              ...acc,
+              ...loadedLists.map((list) => ({ list, category })),
+            ],
+            []
+          ),
+          switchMap((loadedListsWithCategory) => {
+            const loadedLists = loadedListsWithCategory.map(({ list }) => list);
             if (!loadedLists.length) {
               return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
             }
@@ -311,9 +319,10 @@ export class SchedulesEffects {
             return this.schedulesService.getAiDesignationsByListIds(loadedLists.map((list) => list.id)).pipe(
               map((assemblies) =>
                 SchedulesActions.loadSchedulesSuccess({
-                  schedules: loadedLists.map((list) => ({
+                  schedules: loadedListsWithCategory.map(({ list, category }) => ({
                     id: list.id,
                     drawingId: '',
+                    listCategories: category,
                     designations: assemblies
                       .filter((assembly) => assembly.listId === list.id && !!assembly.key)
                       .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
-import { STATUS_CONFIG, IWorkPackage, SearchWorkPackagesRequest, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages/model';
+import { IWorkPackage, SearchWorkPackagesRequest, STATUS_CONFIG, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages/models';
 import { FabuiDxDataGridWrapperComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';

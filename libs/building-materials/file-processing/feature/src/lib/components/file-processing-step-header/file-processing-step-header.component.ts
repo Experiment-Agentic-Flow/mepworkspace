@@ -1,14 +1,4 @@
-import {
-  Component,
-  computed,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  ElementRef,
-  inject,
-  signal,
-  OnInit,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, signal, OnInit, viewChild } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -33,13 +23,22 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { ModusWcDropdownMenu, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-step-header',
-  imports: [DatePipe, DecimalPipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    RouterOutlet,
+    SharedUserInterfaceMepSpinnerModule,
+    FileStatusPopupContentComponent,
+    ModusWcDropdownMenu,
+    ModusWcIcon,
+    ModusWcTooltip,
+  ],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
