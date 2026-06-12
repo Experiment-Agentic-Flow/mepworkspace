@@ -1,6 +1,6 @@
 import { Component, signal, WritableSignal } from '@angular/core';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
-import { AgentNameService } from './agent-name.service';
+import { AgentNameService } from '../module-services/agent-name.service';
 
 @Component({
   selector: 'app-home',
