@@ -56,7 +56,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   });
 
   //Columns that support multi-edit propagation to other selected rows.
-  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'connectionType'] as const;
+  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'connectionType', 'designCurrent'] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -72,6 +72,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     designCurrent: this.translocoService.translate('bulkedit.load.columns.designCurrent'),
     powerFactor: this.translocoService.translate('bulkedit.load.columns.powerFactor'),
     thirdHarmonic: this.translocoService.translate('bulkedit.load.columns.thirdHarmonic'),
+    truePower: this.translocoService.translate('bulkedit.load.columns.truePower'),
     earthFaultValue: this.translocoService.translate('bulkedit.load.columns.earthFaultValue'),
     isDuty: this.translocoService.translate('bulkedit.load.columns.isDuty'),
     diversityFactor: this.translocoService.translate('bulkedit.load.columns.diversityFactor'),
@@ -84,6 +85,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     yes: this.translocoService.translate('bulkedit.common.yes'),
     no: this.translocoService.translate('bulkedit.common.no'),
     auto: this.translocoService.translate('bulkedit.common.auto'),
+    notApplicable : this.translocoService.translate('bulkedit.common.notApplicable'),
   } as const;
 
   private get projectId(): string {
@@ -126,6 +128,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         designCurrent: load.loading?.current ?? null,
         powerFactor: load.loading?.powerFactor ?? null,
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
+        truePower: displayable.displayableTruePower?.available ? 
+        (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) :  this.columnStrings.notApplicable,
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,
@@ -312,7 +316,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         minWidth: 90
       },
        // ── Loading
-      { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: true, width: 150, minWidth: 130 },
+      { dataField: 'truePower', caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
       { dataField: 'powerFactor',   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
       { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       // ── Earth Fault Disconnection
@@ -583,6 +588,16 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Connection Type
     if ('connectionType' in newData) {
       patch.connectionType = newData.connectionType;
+    }
+
+    // Design Current (which affects true power calculation)
+     //todo: this needs to befully implemented, it was added in order to check
+     //the behaviour of the true power column
+    if ('designCurrent' in newData) {
+      if (!patch.loading) {
+        patch.loading = {};
+      }
+      patch.loading.current = newData.designCurrent;
     }
 
     // Step 2. Determine which multi-edit column was changed
