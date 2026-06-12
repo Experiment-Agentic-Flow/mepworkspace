@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, effect } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { BidBreakdownDefinitionsGridComponent } from '../../components/bid-breakdown-definitions-grid/bid-breakdown-definitions-grid.component';
@@ -13,11 +13,22 @@ import { BidBreakdownDefinitionsGridComponent } from '../../components/bid-break
 })
 export class BidBreakdownDefinitionsComponent implements OnInit {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
-  
+
   readonly bidBreakdownDefinitionsLoaded = this.bidBreakdownFacade.bidBreakdownDefinitionsLoaded;
   readonly bidBreakdownDefinitions = this.bidBreakdownFacade.bidBreakdownDefinitions;
-  
+
+  constructor() {
+    effect(() => {
+      const status = this.bidBreakdownFacade.calculationStatus();
+      
+      if (status === 'Waiting') {
+        this.bidBreakdownFacade.startCalculation();
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.bidBreakdownFacade.loadBidBreakdownDefinitions();
+    this.bidBreakdownFacade.getCalculationStatus();
   }
 }

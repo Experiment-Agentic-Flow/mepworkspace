@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -92,6 +92,56 @@ describe('BidBreakdownEffects', () => {
       effects.loadBidBreakdowns$.subscribe((action) => {
         expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoadError({ error }));
         expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalledWith(bidBreakdownDefinitionId);
+        done();
+      });
+    });
+  });
+
+  describe('startCalculation$', () => {
+    it('should dispatch startCalculationSuccess on success', (done) => {
+      actions$ = of(BidBreakdownActions.startCalculation());
+      jest.spyOn(bidBreakdownService, 'startCalculation').mockReturnValue(of([]));
+
+      effects.startCalculation$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.startCalculationSuccess());
+        expect(bidBreakdownService.startCalculation).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should dispatch startCalculationFailed on failure', (done) => {
+      actions$ = of(BidBreakdownActions.startCalculation());
+      jest.spyOn(bidBreakdownService, 'startCalculation').mockReturnValue(throwError(() => new Error('error')));
+
+      effects.startCalculation$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.startCalculationFailed());
+        expect(bidBreakdownService.startCalculation).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('getCalculationStatus$', () => {
+    const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
+
+    it('should dispatch getCalculationStatusSuccess on success', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatus());
+      jest.spyOn(bidBreakdownService, 'getCalculationStatus').mockReturnValue(of(mockStatus));
+
+      effects.getCalculationStatus$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.getCalculationStatusSuccess({ status: mockStatus }));
+        expect(bidBreakdownService.getCalculationStatus).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should dispatch getCalculationStatusFailed on failure', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatus());
+      jest.spyOn(bidBreakdownService, 'getCalculationStatus').mockReturnValue(throwError(() => new Error('error')));
+
+      effects.getCalculationStatus$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.getCalculationStatusFailed());
+        expect(bidBreakdownService.getCalculationStatus).toHaveBeenCalled();
         done();
       });
     });

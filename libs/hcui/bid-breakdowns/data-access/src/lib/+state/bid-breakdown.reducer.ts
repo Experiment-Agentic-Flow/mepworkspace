@@ -10,6 +10,7 @@ export interface BidBreakdownState {
   bidBreakdownDefinitionsLoaded: boolean;
   bidBreakdowns: BidBreakdown[];
   bidBreakdownsLoaded: boolean;
+  calculationStatus: string;
 }
 
 export interface BidBreakdownPartialState {
@@ -22,6 +23,7 @@ export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdownDefinitionsLoaded: false,
   bidBreakdowns: [],
   bidBreakdownsLoaded: false,
+  calculationStatus: ''
 };
 
 export const bidBreakdownReducer = createReducer(
@@ -60,5 +62,18 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     bidBreakdowns: [],
     bidBreakdownsLoaded: false,
-  }))
+  })),
+
+ on(BidBreakdownActions.getCalculationStatus, (state) => ({
+    ...state,
+    calculationStatus: '',
+  })),
+  on(BidBreakdownActions.getCalculationStatusSuccess, (state, { status }) => ({
+    ...state,
+    calculationStatus: status.currentState,
+  })),
+  on(BidBreakdownActions.getCalculationStatusFailed, (state) => ({
+    ...state,
+    calculationStatus: '',
+  })),
 );

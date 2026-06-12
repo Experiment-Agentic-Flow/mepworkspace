@@ -39,4 +39,32 @@ export class BidBreakdownEffects {
       )
     )
   );
+
+  startCalculation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.startCalculation),
+      switchMap(() =>
+        this.bidBreakdownService.startCalculation().pipe(
+          map(() => BidBreakdownActions.startCalculationSuccess()),
+          catchError(() => {
+            return of(BidBreakdownActions.startCalculationFailed());
+          })
+        )
+      )
+    )
+  );
+
+  getCalculationStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.getCalculationStatus),
+      switchMap(() =>
+        this.bidBreakdownService.getCalculationStatus().pipe(
+          map((status) => BidBreakdownActions.getCalculationStatusSuccess({ status })),
+          catchError(() => {
+            return of(BidBreakdownActions.getCalculationStatusFailed());
+          })
+        )
+      )
+    )
+  )
 }
