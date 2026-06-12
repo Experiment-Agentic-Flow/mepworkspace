@@ -55,7 +55,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
   let estimateIdForCleanup: string | undefined;
 
   // Defensive reset at the start of each test — same rationale as the
-  // count-based spec (EstimateItemTakeoff.spec.ts). The `afterEach` below
+  // count-based spec (estimate-item-takeoff.spec.ts). The `afterEach` below
   // is the primary reset; the `beforeEach` is belt-and-braces so a
   // future test that throws before assigning these vars cannot inherit
   // a stale id from a previous run.
@@ -81,8 +81,8 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
         // failures are exactly the class of issue that should be
         // highly visible without becoming a test failure — they
         // accrue stale test data over time and only matter in
-        // aggregate. Aligned with `EstimateItemTakeoff.spec.ts` and
-        // `EstimateAssemblyTakeoff.spec.ts` (suite-wide convention).
+        // aggregate. Aligned with `estimate-item-takeoff.spec.ts` and
+        // `estimate-assembly-takeoff.spec.ts` (suite-wide convention).
         console.error(
           `[EstimateItemTakeoffLength] Failed to delete line item ${createdLineItemId} ` +
             `from estimate ${estimateIdForCleanup}: ${
@@ -110,7 +110,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
 
     // Step 2 — Land on /all-estimates and double-click the seeded estimate
     // to reach /estimate-takeoff. Same orchestration chain HON-38253
-    // documents at length; see EstimateItemTakeoff.spec.ts for the full
+    // documents at length; see estimate-item-takeoff.spec.ts for the full
     // resolver-cancel rationale.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
@@ -137,7 +137,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // generic 30 s timeout instead of the actual HTTP error returned by
     // the server. Asserting `response.ok()` AFTER the wait resolves
     // surfaces the real status + body in the failure message. Mirrors
-    // the hardening applied in `EstimateItemTakeoff.spec.ts`.
+    // the hardening applied in `estimate-item-takeoff.spec.ts`.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&

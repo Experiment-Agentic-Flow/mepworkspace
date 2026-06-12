@@ -218,7 +218,7 @@ export class ConfigurationHelper {
    *
    * Override rules (both fields respect JSON-level overrides):
    * - userName: skipped if the JSON value already contains "@" (i.e. it's a real
-   *   email, not an Azure App Config key). This lets DevEnv.json overrides take
+   *   email, not an Azure App Config key). This lets dev-env.json overrides take
    *   precedence without requiring useAzureAppConfig=false.
    * - password: skipped if the JSON value is already non-empty (explicit override).
    */
@@ -473,15 +473,15 @@ export class ConfigurationHelper {
     // environment without mutating app-execution-env.json.
     //
     // Accepted values (case-insensitive short names or full filenames):
-    //   dev / DevEnv.json
-    //   stg / StgEnv.json
-    //   local / LocalEnv.json
+    //   dev / dev-env.json
+    //   stg / stg-env.json
+    //   local / local-env.json
     const targetEnv = process.env["TARGET_ENV"];
     if (targetEnv) {
       const FILE_MAP: Record<string, string> = {
-        dev: "DevEnv.json",
-        stg: "StgEnv.json",
-        local: "LocalEnv.json",
+        dev: "dev-env.json",
+        stg: "stg-env.json",
+        local: "local-env.json",
       };
       const resolved =
         FILE_MAP[targetEnv.toLowerCase()] ??
@@ -489,7 +489,7 @@ export class ConfigurationHelper {
       if (!resolved) {
         throw new Error(
           `[ConfigurationHelper] TARGET_ENV="${targetEnv}" is not a recognised environment. ` +
-            `Use one of: dev, stg, local (or a full filename like DevEnv.json).`
+            `Use one of: dev, stg, local (or a full filename like dev-env.json).`
         );
       }
       console.log(

@@ -20,7 +20,7 @@ import type { FavoritesResultSource } from "../../pages/favorites-tab.page";
  * first item that surfaces at the first-child-chain's leaf, and verify
  * the audit-trail row(s).
  *
- * Distinct from HON-38428 (`FavoritesAssemblyTakeoff.spec.ts`), which
+ * Distinct from HON-38428 (`favorites-assembly-takeoff.spec.ts`), which
  * exercises the Favourites tab against a **user-owned** favourites
  * list created via API. HON-38431:
  *
@@ -49,7 +49,7 @@ import type { FavoritesResultSource } from "../../pages/favorites-tab.page";
  *   run against the wrong assembly.
  *
  * UI steps (full plan in
- * `specs/EstMep-TrimbleRecommendationsDrilldownTakeoff.md`):
+ * `specs/est-mep-trimble-recommendations-drilldown-takeoff.md`):
  *   2.  Navigate to Estimate detail.
  *   3.  Open the **Favourites** tab.
  *   4.  `drillToFirstLeafFromRoot("Trimble Recommendations - Electrical")`
@@ -70,7 +70,7 @@ import type { FavoritesResultSource } from "../../pages/favorites-tab.page";
  * Audit-trail verification depth
  *   Stable-subset on the parent row + positional children
  *   cardinality + per-child description match. Matches the
- *   HON-38428 (`FavoritesAssemblyTakeoff.spec.ts`) shape rather
+ *   HON-38428 (`favorites-assembly-takeoff.spec.ts`) shape rather
  *   than HON-38420's dynamic `verifyRowAgainstApi` — both passes
  *   are documented in the spec plan; HON-38431 uses the stable-
  *   subset path because the catalog item is **discovered at

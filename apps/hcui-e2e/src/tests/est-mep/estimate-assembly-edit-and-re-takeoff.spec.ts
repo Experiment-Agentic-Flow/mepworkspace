@@ -15,7 +15,7 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  * HON-38421 — Edit a count-based Trimble assembly takeoff and re-take it off
  * from the Estimate Assemblies tab (with audit-trail validation).
  *
- * Builds on HON-38340 (`EstimateAssemblyTakeoff.spec.ts`), which proved the
+ * Builds on HON-38340 (`estimate-assembly-takeoff.spec.ts`), which proved the
  * create-takeoff path (`POST …/v2/assemblylineitem`) and the dynamic
  * audit-trail verifier (`AuditTrailGridPage.verifyRowFromBackend`). This
  * scenario exercises the two adjacent flows that HON-38340 explicitly listed

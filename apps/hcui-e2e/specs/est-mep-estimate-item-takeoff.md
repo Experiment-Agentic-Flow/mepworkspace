@@ -41,9 +41,9 @@ for the NA Electrical region. Two additional column groups exist but are
 
 ### 1. Create estimate line item via UI and verify the resulting audit-trail row
 
-**Spec:** `src/tests/est-mep/EstimateItemTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-item-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed shared
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed shared
 by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in

@@ -116,7 +116,7 @@ export function extractBearerToken(storageStatePath: string): string {
  * ⚠ Token-type guidance for HCUI delete endpoints:
  *
  *   - `DELETE /estimatedata/estimate/{id}` — requires the **access token**
- *     (`token.accessToken`). Confirmed by the passing `CreateEstimate.spec.ts`
+ (`token.accessToken`). Confirmed by the passing `create-estimate.spec.ts`
  *     afterEach which uses `page.evaluate()` with `accessToken` and succeeds
  *     with HTTP 200. Use `extractBearerToken()` for this endpoint.
  *

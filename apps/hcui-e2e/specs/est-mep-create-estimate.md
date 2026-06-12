@@ -31,8 +31,8 @@ and Measurement Units fields are not visible as grid columns.
 
 ### 1. Create Estimate via UI — verify grid row and edit modal round-trip
 
-**Spec file:** `src/tests/est-mep/CreateEstimate.spec.ts`  
-**Seed:** `src/tests/est-mep/CreateEstimate.seed.spec.ts`
+**Spec file:** `src/tests/est-mep/create-estimate.spec.ts`  
+**Seed:** `src/tests/est-mep/create-estimate.seed.spec.ts`
 
 **Pre-conditions**
 

@@ -3,7 +3,7 @@
  */
 
 /**
- * @file Estimate.seed.spec.ts
+ * @file estimate.seed.spec.ts
  *
  * Page-level seed for the Playwright Agents loop (planner -> generator ->
  * healer). Bootstraps the browser into the canonical "Estimate detail page,
@@ -27,9 +27,9 @@
  * and future) reuses the same Project + Estimate, so the seed creates no
  * additional resources of its own.
  *
- * Why this seed lives under EstMep/
+ * Why this seed lives under est-mep/
  * ---------------------------------
- * Same reason as `CreateProject.seed.spec.ts`: matched by the
+ * Same reason as `create-project.seed.spec.ts`: matched by the
  * `EstMep-ProjectOwner` Playwright project, which uses the worker-scoped
  * `loggedInContext` fixture (see `src/fixtures/index.ts`) for its
  * authenticated session. `global-setup.ts` writes an initial storageState

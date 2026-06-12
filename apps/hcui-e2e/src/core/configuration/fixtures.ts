@@ -35,7 +35,7 @@ type WorkerFixtures = {
  * Test base with credential-resolution fixtures.
  *
  * @example
- *   import { test, expect } from "../../Core/Configuration/fixtures";
+ *   import { test, expect } from "../../core/configuration/fixtures";
  *
  *   test("user can log in", async ({ page, getLogin, envConfig }) => {
  *     const login = getLogin("ProjectOwner");

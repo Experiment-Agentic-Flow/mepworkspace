@@ -28,8 +28,8 @@
  * copy-pasted helpers as an idiom-consistency / DRY trap that bites
  * when the generation strategy needs to change.
  *
- * Used by: CreateProject.spec.ts, EstimateItemTakeoff.spec.ts,
- * EstimateItemTakeoffLength.spec.ts.
+ * Used by: create-project.spec.ts, estimate-item-takeoff.spec.ts,
+ * estimate-item-takeoff-length.spec.ts.
  */
 export function generateRunId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

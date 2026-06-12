@@ -69,7 +69,7 @@ export class Estimates {
   /**
    * Headers for DELETE requests. Mirrors the headers the HCUI app sends from
    * `EstimatesService.deleteEstimate` (and the `page.evaluate` call in
-   * `CreateEstimate.spec.ts`): a bare Authorization + `x-application` +
+   * `create-estimate.spec.ts`): a bare Authorization + `x-application` +
    * Accept, with NO Content-Type. DELETE has no request body, so omitting
    * Content-Type keeps the request shape identical to the production call —
    * if the gateway ever starts rejecting requests with a stray
@@ -428,7 +428,7 @@ export class Estimates {
    * **No in-class prod guard.** This is a bulk-destructive DELETE that
    * wipes an entire project's worth of estimates. The non-prod-host
    * check lives in the fixture layer (`assertNonProdHost` in
-   * `Fixtures/index`), not in this client. If you call this method
+   * `fixtures/index`), not in this client. If you call this method
    * from anywhere outside the fixture graph (utility scripts,
    * one-shot cleanup helpers, etc.) you MUST gate it on a non-prod
    * host check yourself — there is no backstop here.

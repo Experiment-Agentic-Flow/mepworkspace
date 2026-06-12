@@ -85,9 +85,9 @@ event as a new row.
 
 ### 1. Take off a Trade Service catalog item via drilldown and verify the audit-trail grid
 
-**Spec:** `src/tests/est-mep/EstimateTradeServiceItemDrilldownTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-trade-service-item-drilldown-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in

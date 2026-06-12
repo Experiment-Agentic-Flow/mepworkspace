@@ -8,7 +8,7 @@ This test plan extends the count-based and length-based Estimate **Item**
 takeoff scenarios documented in
 [`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md) (HON-38253)
 and
-[`EstMep-EstimateItemTakeoffLength.md`](./EstMep-EstimateItemTakeoffLength.md)
+[`est-mep-estimate-item-takeoff-length.md`](./est-mep-estimate-item-takeoff-length.md)
 (HON-38322) to cover the **Estimate Assembly** takeoff workflow. Where the
 HON-38253 / HON-38322 scenarios create a single custom item via the
 **Estimate Item** tab (`#estimateTakeoffCustomItem`), HON-38340 takes off
@@ -95,9 +95,9 @@ body that lacks the `id` we use for cleanup.
 
 ### 1. Take off a length+count assembly via UI and verify the audit-trail grid
 
-**Spec:** `src/tests/est-mep/EstimateAssemblyTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-assembly-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in

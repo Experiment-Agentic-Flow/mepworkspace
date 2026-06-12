@@ -303,9 +303,9 @@ body that lacks the `id` we use for cleanup.
 
 ### 1. Take off a length+count Trimble assembly from a favourites list and verify the audit trail
 
-**Spec:** `src/tests/est-mep/FavoritesAssemblyTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/favorites-assembly-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` provisions the
@@ -356,9 +356,9 @@ targeted and well-behaved).
    1. Call `favoritesApi.createList("FavouriteList-<runId>")`. The
       `runId` is sourced from the shared `Utils/run-id.ts`
       `generateRunId()` helper (matches the convention in
-      `CreateProject.spec.ts`, `EstimateItemTakeoff.spec.ts`,
-      `EstimateItemTakeoffLength.spec.ts`,
-      `EstimateCustomLibraryItemTakeoff.spec.ts`) so a residual list
+      `create-project.spec.ts`, `estimate-item-takeoff.spec.ts`,
+      `estimate-item-takeoff-length.spec.ts`,
+      `estimate-custom-library-item-takeoff.spec.ts`) so a residual list
       from a crashed prior run cannot collide on create.
    1. Call `favoritesApi.addAssemblyByDescription(list.id,
       '1 1/2" PVC in Slab - 3 #1 THHN Copper')`. The client

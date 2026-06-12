@@ -6,12 +6,12 @@ import { loginToSite } from "../../auth/login-helper";
  * Credential resolution priority (controlled by app-execution-env.json):
  *
  * 1. Azure Key Vault (default — useAzureAppConfig: true):
- *    UserName / CredentialsKey in DevEnv.json are Azure App Config keys.
+ *    UserName / CredentialsKey in dev-env.json are Azure App Config keys.
  *    global-setup.ts resolves them to real values before any test runs.
  *
  * 2. Direct override (useAzureAppConfig: false, or credentials pre-filled):
  *    Set real values for UserName + Password directly in the env JSON
- *    (e.g. DevEnv.json).  If Password is non-empty the vault lookup is
+ *    (e.g. dev-env.json).
  *    skipped automatically; UserName is used as-is if the key lookup returns
  *    nothing.  Useful for local runs without Azure access.
  */

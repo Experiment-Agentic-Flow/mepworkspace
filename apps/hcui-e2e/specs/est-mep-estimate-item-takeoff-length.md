@@ -36,9 +36,9 @@ not exercised here; verifying it is left to a follow-up ticket.
 
 ### 1. Create a length-based estimate line item via UI and verify the resulting audit-trail row
 
-**Spec:** `src/tests/est-mep/EstimateItemTakeoffLength.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-item-takeoff-length.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in

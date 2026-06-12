@@ -214,7 +214,7 @@ the spec **adapts its fill to the panel's actual input state**:
    or as numeric zero — the same coverage the previous "build a
    numeric-cells map dynamically" wording aimed at, but routed
    through a single uniform verifier instead of a parallel manual
-   map. See `TrimbleAssembliesDrilldownTakeoff.spec.ts` →
+   map. See `trimble-assemblies-drilldown-takeoff.spec.ts` →
    `parentLengthCountDerivations` for the canonical shape.
 
 If both inputs come back disabled, the spec fails fast with a clear
@@ -226,9 +226,9 @@ takeoff.
 
 ### 1. Take off a Trimble assembly (adaptive Count / Length / Count & Length) via the drilldown navigation
 
-**Spec:** `src/tests/est-mep/TrimbleAssembliesDrilldownTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/trimble-assemblies-drilldown-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in
@@ -319,7 +319,7 @@ present.
     WBS column. WBS is asserted as a separate negative-space check
     via `auditTrail.expectWbsCellsEmpty(created, ...)` immediately
     after the dynamic verifier — see *Silently NOT asserted* and
-    the call site in `TrimbleAssembliesDrilldownTakeoff.spec.ts`.
+    the call site in `trimble-assemblies-drilldown-takeoff.spec.ts`.
 15. **Child-row verification (master-detail expansion).** Register a
     `page.waitForResponse(...)` listener for the
     `GET .../v2/assemblylineitem/records/get-assembly-contents`

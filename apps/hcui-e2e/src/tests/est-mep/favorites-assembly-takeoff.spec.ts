@@ -67,7 +67,7 @@ import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from "../../apis/favorites/favorite
  *         description. Stable-subset assertion — same shape HON-38340
  *         uses for the Assemblies-tab flow; derived columns are skipped
  *         for the same regional-formula resilience reasons documented
- *         in `EstimateAssemblyTakeoff.spec.ts`.
+ *         in `estimate-assembly-takeoff.spec.ts`.
  *     7b. Expand the parent row and verify the assembly's CHILD
  *         components against the create POST's `children` payload —
  *         positional cardinality and per-row description match. This
@@ -132,7 +132,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
   const count = "5";
 
   // Per-test mutable state. Mirrors the pattern from
-  // `EstimateAssemblyTakeoff.spec.ts` / `EstimateAssemblyEditAndReTakeoff.spec.ts`
+  // `estimate-assembly-takeoff.spec.ts` / `estimate-assembly-edit-and-re-takeoff.spec.ts`
   // — declared at describe scope so `beforeEach` populates them and
   // `afterEach` can clean up regardless of where in the body the test
   // throws. Set to `undefined` at the top of each beforeEach so a
@@ -223,7 +223,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
           lineItemIdsForCleanup
         );
       } catch (e) {
-        // Match the log shape `EstimateAssemblyTakeoff.spec.ts` uses
+        // Match the log shape `estimate-assembly-takeoff.spec.ts` uses
         // so log-scraping tooling can dedupe identical failure modes
         // across the suite.
         console.error(
@@ -291,7 +291,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     // anchor pinned to end-of-path (`?` or end-of-string) to disqualify
     // the sibling `assemblylineitem/calculate-pricelabor` /
     // `assemblylineitem/update` POSTs that the panel may fire before
-    // the commit click. See `EstimateAssemblyTakeoff.spec.ts` for the
+    // the commit click. See `estimate-assembly-takeoff.spec.ts` for the
     // full rationale on the anchor.
     const commitResponse = page.waitForResponse(
       (resp) =>
@@ -399,7 +399,7 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
     //   `expandRowByDescription` call in Step 7b) bind to the FIRST
     //   exact text match. Without this guard, two real failure modes
     //   silently pass:
-    //     - HON-38340 (`EstimateAssemblyTakeoff.spec.ts`) uses the
+    //     - HON-38340 (`estimate-assembly-takeoff.spec.ts`) uses the
     //       SAME `assemblyName` and shares the SAME worker-scoped
     //       estimate (`sharedTakeoffEstimate` is `scope: "worker"`).
     //       If HON-38340 runs first in the worker and its afterEach
@@ -533,12 +533,12 @@ test.describe("HON-38428 — Favourites tab assembly takeoff", () => {
  *
  * Why we don't pull HON-38420's dynamic verifier
  *   That helper lives module-scoped in
- *   `TrimbleAssembliesDrilldownTakeoff.spec.ts` and is tightly coupled
+ *   `trimble-assemblies-drilldown-takeoff.spec.ts` and is tightly coupled
  *   to a `BACKEND_TO_GRID_FIELD` map authored against the drilldown
  *   scenario. Importing it here would create a cross-spec dependency
  *   that the suite has not yet adopted. The right move is to promote
- *   it to a shared helper (likely under `Pages/audit-trail-grid.page.ts`
- *   or a new `Helpers/audit-trail-verifier.ts`) and then have BOTH
+ *   it to a shared helper (likely under `pages/audit-trail-grid.page.ts`
+ *   or a new `helpers/audit-trail-verifier.ts`) and then have BOTH
  *   specs consume it — that promotion is its own ticket, out of scope
  *   here.
  */

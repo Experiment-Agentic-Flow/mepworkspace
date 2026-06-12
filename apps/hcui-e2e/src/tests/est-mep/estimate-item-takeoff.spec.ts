@@ -81,8 +81,8 @@ test.describe("Estimate Item Takeoff (UI)", () => {
         // are exactly the class of issue that should be highly visible
         // without becoming a test failure — they accrue stale test
         // data over time and only matter in aggregate. Aligned with
-        // `EstimateItemTakeoffLength.spec.ts` and
-        // `EstimateAssemblyTakeoff.spec.ts` (suite-wide convention).
+        // `estimate-item-takeoff-length.spec.ts` and
+        // `estimate-assembly-takeoff.spec.ts` (suite-wide convention).
         console.error(
           `[EstimateItemTakeoff] Failed to delete line item ${createdLineItemId} ` +
             `from estimate ${estimateIdForCleanup}: ${

@@ -7,13 +7,13 @@ import type { ILogin } from "../core/configuration/types";
  * The caller is responsible for providing a fully-resolved login object
  * (i.e. login.userName and login.password are real values, not Azure App
  * Config key names). Use the `getLogin` fixture from
- * `Core/Configuration/fixtures.ts` to obtain one.
+ * `core/configuration/fixtures.ts` to obtain one.
  *
  * Mirrors: LoginHelper.LoginToSite() + RegionHooks.BeforeScenario navigation.
  *
  * @example
- *   import { test } from "../Core/Configuration/fixtures";
- *   import { loginToSite } from "../Auth/login-helper";
+ *   import { test } from "../core/configuration/fixtures";
+ *   import { loginToSite } from "../auth/login-helper";
  *
  *   test("user can log in", async ({ page, getLogin, envConfig }) => {
  *     const login = getLogin("ProjectOwner");

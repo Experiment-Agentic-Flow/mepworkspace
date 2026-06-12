@@ -16,7 +16,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  *
  * Exercises the **category browse / drilldown** path of the Library / Item
  * Search tab — distinct from the **text-search** path covered by
- * `EstimateTradeServiceItemTakeoff.spec.ts` (HON-38344), which types a
+ * `estimate-trade-service-item-takeoff.spec.ts` (HON-38344), which types a
  * catalog number ("TP7102") directly into the search box.
  *
  * This spec navigates the Trade Service provider's hierarchical category

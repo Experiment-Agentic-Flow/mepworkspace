@@ -135,9 +135,9 @@ audit-trail Source column as the en-US string `"Custom Library"`.
 
 ### 1. Take off a count-based Custom Library item via UI and verify the audit-trail row
 
-**Spec:** `src/tests/est-mep/EstimateCustomLibraryItemTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-custom-library-item-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` provisions the
