@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AllocationMethod, BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { AllocationMethod, BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownFacade } from './bid-breakdown.facade';
@@ -150,6 +150,34 @@ describe('BidBreakdownFacade', () => {
       facade.loadBidBreakdowns(bidBreakdownDefinitionId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
+    });
+  });
+
+  describe('startCalculation', () => {
+    it('should dispatch startCalculation action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.startCalculation();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.startCalculation());
+    });
+  });
+
+  describe('getCalculationStatus', () => {
+    it('should dispatch getCalculationStatus action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getCalculationStatus();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.getCalculationStatus());
+    });
+
+    it('should select calculationStatus from store', () => {
+      const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
+      store.overrideSelector(bidBreakdownQuery.getCalculationStatus, mockStatus);
+      store.refreshState();
+
+      expect(facade.calculationStatus()).toEqual(mockStatus);
     });
   });
 });

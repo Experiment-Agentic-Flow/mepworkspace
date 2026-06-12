@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownService } from './bid-breakdown.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
@@ -123,6 +123,45 @@ describe('BidBreakdownService', () => {
 
       expect(result).toBeDefined();
       expect(result).toHaveLength(0);
+    });
+  });
+
+  describe('startCalculation()', () => {
+    it('should POST to start-calculation with the current estimateId', () => {
+      let result: BidBreakdown[] | undefined;
+      const mockResponse: BidBreakdown[] = [{ id: 'bb-1', description: 'Phase A' }];
+
+      service.startCalculation().subscribe((data) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdown/start-calculation`,
+        method: 'POST',
+      });
+      expect(req.request.body).toEqual({ estimateId: 'estimate1' });
+      req.flush(mockResponse);
+
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe('getCalculationStatus()', () => {
+    it('should GET the saga status for the current estimateId', () => {
+      let result: CalculationStatus | undefined;
+      const mockStatus: CalculationStatus = { estimateId: 'estimate1', currentState: 'Completed' };
+
+      service.getCalculationStatus().subscribe((data) => {
+        result = data;
+      });
+
+      const req = httpMock.expectOne({
+        url: `http://service/closeout/bidbreakdown/saga-status?estimateId=estimate1`,
+        method: 'GET',
+      });
+      req.flush(mockStatus);
+
+      expect(result).toEqual(mockStatus);
     });
   });
 });
