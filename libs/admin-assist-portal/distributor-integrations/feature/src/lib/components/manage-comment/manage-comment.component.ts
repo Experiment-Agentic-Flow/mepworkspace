@@ -50,6 +50,7 @@ export class ManageCommentComponent implements OnInit {
     this.setupForm();
 
     this.openModalEvent.subscribe((event: any) => {
+      this.resetModal();
       this.operation = event.operation;
 
       switch(this.operation) {
@@ -72,7 +73,6 @@ export class ManageCommentComponent implements OnInit {
   }
 
   cancelBtnClick() {
-    this.resetModal();
     document.querySelector<HTMLDialogElement>('#manageCommentModal')?.close();
   }
 
