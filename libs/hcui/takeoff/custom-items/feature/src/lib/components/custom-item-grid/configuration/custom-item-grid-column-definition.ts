@@ -151,16 +151,9 @@ export class CustomItemGridColumnDefinition {
     const originalDescription = event.data[`${this.itemDescription.dataField}Original`];
     const currentDescription = event.data[`${this.itemDescription.dataField}`];
 
-    const originalSizes = event.data[`${this.size.dataField}Original`];
-    const currentSizes = event.data[`${this.size.dataField}`];
-
     // We want to skip the API call if the description has not changed from the original (un-edited) value or it is empty (required validator covers this case),
     // as well as when sizes have not changed from original value, to avoid unnecessary validation calls.
     if (event.column.dataField === this.itemDescription.dataField && (currentDescription === originalDescription || currentDescription === '')) {
-      return Promise.resolve(true);
-    }
-    if (event.column.dataField === this.size.dataField &&
-        currentSizes.length === originalSizes.length && currentSizes.every((value: string, i: number) => value == originalSizes[i])) {
       return Promise.resolve(true);
     }
 
