@@ -13,11 +13,13 @@ import {
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { debounceTime, map, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 @Component({
   selector: 'mep-autocount-review-panel',
@@ -40,6 +42,7 @@ export class AutocountReviewPanelComponent {
 
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
+ 
 
   readonly close = output();
   readonly reviewInGrid = output<void>();
@@ -83,18 +86,39 @@ export class AutocountReviewPanelComponent {
   readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
   currentConfidence = 1;
   readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
+  readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
   private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, { initialValue: [] as MatchSelection[] });
   addToAILibrary = true;
+
+  private readonly linkedDesignation = computed(() => {
+    const search = this.primarySearch();
+    if (!search?.isAutoScheduleDetection) return undefined;
+    const searchName = search.name;
+    return this.schedulesApi
+      .loadedSchedules()
+      .filter((s) => s.listCategories?.includes('Estimating:Designations'))
+      .flatMap((s) => s.designations)
+      .find((d) => d.key === searchName);
+  });
+  readonly isLinkedItem = computed(() => !!this.linkedDesignation());
+  readonly linkedItemKey = computed(() => this.linkedDesignation()?.key);
+  readonly linkedItemDescription = computed(() => this.linkedDesignation()?.description);
+  readonly linkedItemLoading = computed(() => this.designationLinkAutocount() && !this.schedulesApi.schedulesLoaded());
+  readonly useTakeoffDesignation = linkedSignal(() => this.isLinkedItem());
 
   constructor(
     private autocountFacade: AutocountFacade,
     private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
     private layersFacade: LayersFacade,
     private logger: Logger,
     private mepDialogService: MepDialogService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private schedulesApi: SchedulesApi,
   ) {
+    this.loadSchedules();    
+
     effect(() => {
       // TODO: this effect is retrofitting the old "init" logic.
       // There's likely a better way to reason about this with signals.
@@ -126,6 +150,15 @@ export class AutocountReviewPanelComponent {
     
     if (layer.metadata?.styleReferenceId) {
       this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
+    }
+  }
+
+   private loadSchedules() {
+    if (!this.schedulesApi.schedulesLoaded() && this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()) {
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      const listCategories = [['Estimating:Schedules'], ['Estimating:Designations']];
+       
+      this.schedulesApi.loadSchedules(estimateId, listCategories);
     }
   }
 

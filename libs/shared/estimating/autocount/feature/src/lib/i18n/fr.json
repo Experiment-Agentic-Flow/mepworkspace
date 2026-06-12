@@ -44,7 +44,11 @@
     "addClassToAILibraryTooltip": "Ajoutez cette classe de symboles à la bibliothèque de symboles d'IA de votre entreprise dans la section Comptage automatique de la page Dessins. Vous pouvez gérer les classes de symboles dans les Paramètres.",
     "deleteSelectedResults": "Supprimer les résultats sélectionnés",
     "reviewInGridButtonTootltip": "Revue dans le tableau",
-    "reviewOnDrawingButtonTooltip": "Révision du dessin"
+    "reviewOnDrawingButtonTooltip": "Révision du dessin",
+    "takeoffDesignationLabel": "Effectuer le métré et l'ajouter au journal d'audit",
+    "designationLabel": "Designation",
+    "designationKeyHeader": "Identifiant",
+    "designationDescriptionHeader": "Description"
   },
   "search": {
     "cancelButton": "Annuler",
