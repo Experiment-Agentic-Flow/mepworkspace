@@ -100,7 +100,7 @@ await createModal.clickCreate();
 Use when a 4xx from the same endpoint is implausible for application
 reasons (e.g. infra-only failure modes). The status check filters out
 preflights and any unrelated 4xx that might satisfy URL + method.
-`CreateProject.spec.ts` uses this pattern.
+`create-project.spec.ts` uses this pattern.
 
 **Pattern B — status OUT of the predicate, checked after `await`**
 (preferred for endpoints whose 4xx body carries actionable error info,
@@ -129,9 +129,9 @@ if (!response.ok()) {
 }
 ```
 
-Every takeoff spec (`EstimateItemTakeoff`, `EstimateItemTakeoffLength`,
-`EstimateAssemblyTakeoff`, `EstimateTradeServiceItemTakeoff`,
-`EstimateCustomLibraryItemTakeoff`) uses Pattern B with that exact
+Every takeoff spec (`estimate-item-takeoff`, `estimate-item-takeoff-length`,
+`estimate-assembly-takeoff`, `estimate-trade-service-item-takeoff`,
+`estimate-custom-library-item-takeoff`) uses Pattern B with that exact
 rationale comment. The failure diagnostic is the difference: a 4xx
 under Pattern A becomes `waitForResponse: Timeout 30000ms exceeded`;
 the same 4xx under Pattern B becomes
@@ -194,7 +194,7 @@ style sanity check before filling a Create / Edit modal — but the
 HCUI dialog markup no longer propagates the heading text onto the
 `role="dialog"` element's accessible name (the heading still
 renders as a visible `<h2>`, just not via `aria-labelledby` on the
-dialog). The earlier check was removed from `CreateProject.spec.ts`
+dialog). The earlier check was removed from `create-project.spec.ts`
 for exactly that reason; see the comment block at the call site.
 
 Use the method that opened the modal as the implicit identity check
@@ -249,7 +249,7 @@ await expect.poll(async () => editModal.startDateInput.inputValue())
   .toBe(expectedServerStart);
 ```
 
-The `formatIsoDateAsMmDdYyyy` helper is in `CreateProject.spec.ts`.
+The `formatIsoDateAsMmDdYyyy` helper is in `create-project.spec.ts`.
 
 ## 8. Skip vs. fixme vs. fail
 
@@ -353,14 +353,14 @@ await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
 ```
 
 `verifyRowFromBackend(lineItem, opts?)` (in
-`src/Pages/audit-trail-grid.page.ts`) compares the audit-trail row
+`src/pages/audit-trail-grid.page.ts`) compares the audit-trail row
 against the `IEstimateLineItem` returned by the create-POST. It is
 the single entry point for row-level audit-trail assertions.
 
 ### What it asserts
 
 - **Coverage is driven by `BACKEND_TO_GRID_FIELD`** in
-  `src/Pages/audit-trail-fields.ts` — the single source of truth for
+  `src/pages/audit-trail-fields.ts` — the single source of truth for
   which backend fields the validator compares against which grid
   columns (~20 columns by default for HON-38344). To extend coverage,
   edit that map; do NOT add per-spec inline field lists.
