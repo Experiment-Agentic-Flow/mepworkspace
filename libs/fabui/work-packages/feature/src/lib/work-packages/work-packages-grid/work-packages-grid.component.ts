@@ -1,9 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, computed, inject, input, output, signal, ViewChild } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { IWorkPackage, SearchWorkPackagesRequest, STATUS_CONFIG, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages/models';
-import { FabuiDxDataGridWrapperComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiDxDataGridWrapperComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
@@ -14,7 +24,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 @Component({
   selector: 'fabui-work-packages-grid',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, FabuiDxDataGridWrapperComponent],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule, FabuiDxDataGridWrapperComponent, FabuiModusWcModal],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -30,7 +40,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 export class WorkPackagesGridComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly emptyValue = '\u2014';
-  private readonly statusLookup: Record<string, { label: string; color: string }> = Object.fromEntries(
+  private readonly statusLookup: Record<string, typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG]> = Object.fromEntries(
     Object.entries(STATUS_CONFIG).map(([k, v]) => [this.normalizeStatusKey(k), v])
   );
 
@@ -39,11 +49,15 @@ export class WorkPackagesGridComponent {
   @ViewChild(DxDataGridComponent) private dataGrid?: DxDataGridComponent;
 
   public readonly createClick = output<void>();
+  public readonly editClick = output<IWorkPackage>();
+  public readonly deleteClick = output<IWorkPackage>();
   public readonly showProjectColumn = input(true);
   public readonly projectId = input<string | null>(null);
   public readonly loading = signal(false);
   public readonly totalCount = signal(0);
   public readonly error = signal<string | null>(null);
+  public readonly deleteConfirmOpen = signal(false);
+  public readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
 
   public readonly remoteOperations = {
     paging: true,
@@ -64,6 +78,14 @@ export class WorkPackagesGridComponent {
     this.workPackagesFacade.error$
       .pipe(takeUntilDestroyed())
       .subscribe((err) => this.error.set(typeof err === 'string' ? err : null));
+
+    this.workPackagesFacade.deleteWorkPackageSuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.inFlightRequestKey = null;
+        this.inFlightPromise = null;
+        this.dataGrid?.instance?.refresh();
+      });
   }
 
   public readonly workPackagesDataSource = new CustomStore({
@@ -135,6 +157,43 @@ export class WorkPackagesGridComponent {
     this.dataGrid?.instance?.refresh();
   }
 
+  public onEditClick(workPackage: IWorkPackage): void {
+    this.editClick.emit(workPackage);
+  }
+
+  public onDeleteClick(workPackage: IWorkPackage): void {
+    if (!workPackage?.id) {
+      return;
+    }
+
+    this.pendingDeleteWorkPackage.set(workPackage);
+    this.deleteConfirmOpen.set(true);
+  }
+
+  public onDeleteCancel(): void {
+    this.deleteConfirmOpen.set(false);
+    this.pendingDeleteWorkPackage.set(null);
+  }
+
+  public onDeleteConfirm(): void {
+    const workPackage = this.pendingDeleteWorkPackage();
+    this.deleteConfirmOpen.set(false);
+
+    if (!workPackage?.id) {
+      this.pendingDeleteWorkPackage.set(null);
+      return;
+    }
+
+    this.workPackagesFacade.deleteWorkPackage(workPackage.id, 'work-packages.work-package-delete');
+    this.deleteClick.emit(workPackage);
+    this.pendingDeleteWorkPackage.set(null);
+  }
+
+  public getPendingDeletePackageDisplayId(): string {
+    const workPackage = this.pendingDeleteWorkPackage();
+    return workPackage?.name ?? workPackage?.id ?? '';
+  }
+
   public getStatusLabel(workPackage: IWorkPackage): string {
     const config = this.getStatusConfig(workPackage.status);
     return config?.label ?? workPackage.status ?? 'Unknown';
@@ -143,6 +202,11 @@ export class WorkPackagesGridComponent {
   public getStatusBackgroundColor(workPackage: IWorkPackage): string {
     const config = this.getStatusConfig(workPackage.status);
     return config?.color ?? 'var(--fab-color-text-secondary, #6a6e79)';
+  }
+
+  public getStatusTextColor(workPackage: IWorkPackage): string {
+    const config = this.getStatusConfig(workPackage.status);
+    return config?.textColor ?? 'var(--fab-color-text-secondary, #6a6e79)';
   }
 
   public readonly getProjectName = (workPackage: IWorkPackage | null | undefined): string =>
@@ -167,6 +231,14 @@ export class WorkPackagesGridComponent {
 
   public readonly getProgressPercent = (_workPackage: IWorkPackage | null | undefined): number => 0;
 
+  public truncateText(value: string | null | undefined, maxLength = 20): string {
+    if (!value) {
+      return this.emptyValue;
+    }
+
+    return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;
+  }
+
   public formatDate(date: string | null): string {
     const parsedDate = this.parseDate(date);
     if (!parsedDate) {
@@ -185,7 +257,7 @@ export class WorkPackagesGridComponent {
     return parsedDate.getTime() < Date.now();
   }
 
-  private getStatusConfig(status: string | null | undefined): { label: string; color: string } | null {
+  private getStatusConfig(status: string | null | undefined): typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG] | null {
     const key = this.normalizeStatusKey(status);
     return key ? (this.statusLookup[key] ?? null) : null;
   }
