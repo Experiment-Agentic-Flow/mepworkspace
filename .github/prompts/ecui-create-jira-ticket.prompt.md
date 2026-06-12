@@ -1,6 +1,6 @@
 ---
 description: 'Create a Jira ticket in MEPTW for the ECUI team (MEP - Atom)'
-tools: ['etools/jira_create-issue', 'etools/jira_search-issues', 'etools/jira_get-boards', 'etools/jira_get-sprints', 'ask']
+tools: ['etools/jira_create-issue', 'etools/jira_search-issues', 'etools/jira_get-board-sprints']
 argument-hint: '<title> [--description "<description>"]'
 ---
 
@@ -58,10 +58,8 @@ Wait for the user to confirm or override before continuing.
 
 ### Step 3 — Fetch available sprints
 
-1. Get the board for project MEPTW / team MEP - Atom:
-   - Use `jira_get-boards` with project key `MEPTW` (or search for the MEP - Atom board).
-2. Get active and future sprints for that board:
-   - Use `jira_get-sprints` with the board ID, filtering for `state=active,future`.
+1. Get the sprints for project MEPTW / team MEP - Atom:
+   - Use `jira_get-board-sprints` with project key `MEPTW` (or search for the MEP - Atom board) and board id 3588 (adjust if needed).
 3. Present the sprint list to the user and ask them to pick one.
 
 If sprint tools are unavailable, ask the user to type the sprint name or ID manually.
