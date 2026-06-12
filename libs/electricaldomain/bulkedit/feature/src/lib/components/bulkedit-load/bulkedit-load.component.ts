@@ -467,6 +467,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
     this.ensureRowOptionsLoaded(loadId, event.data);
 
+    // Diversity Factor — prevent editing when isDuty is false (Standby mode)
+    // In Standby mode, the field is read-only and displays the calculated value from the backend
     if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data?.isDuty !== true) {
       event.cancel = true;
       return;
@@ -516,13 +518,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       this.loadRowOptions$,
       (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
     );
-
-    // Diversity Factor — prevent editing when isDuty is false (Standby mode)
-    // In Standby mode, the field is read-only and displays the calculated value from the backend
-    if (event.dataField === LOAD_COLUMNS.diversityFactor && event.row?.data?.isDuty !== true) {
-        event.cancel = true;
-        return;
-    }
   }
 
   /**
