@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
+import { AgentNameService } from '../home/agent-name.service';
 
 @Injectable({
   providedIn: 'root',
@@ -10,9 +11,15 @@ import { ActivatedRouteSnapshot } from '@angular/router';
  */
 export class AgentNameGuard  {
   public window = window;
-  constructor() {}
+  constructor(private agentNameService: AgentNameService) {}
 
-  canActivate(_route: ActivatedRouteSnapshot): boolean {
+  canActivate(route: ActivatedRouteSnapshot): boolean {
+    const { agentname } = route.queryParams as { agentname?: string };
+
+    if (agentname) {
+      this.agentNameService.agentName.set(agentname);
+    }
+
     return true;
   }
 }
