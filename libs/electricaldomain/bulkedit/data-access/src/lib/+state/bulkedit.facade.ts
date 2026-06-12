@@ -29,6 +29,7 @@ export class BulkEditFacade {
 
   // Batch update
   batchUpdatingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdating);
+  batchUpdateErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdateError);
 
   // Batch apply
   batchApplyingSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplying);
