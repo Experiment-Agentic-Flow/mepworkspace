@@ -15,7 +15,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupFilterExpression } from '../common/helper';
+import { createLookupFilterExpression, createNumericFilterExpression } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -448,8 +448,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.depthOfLay,
         cssClass: 'column-header',
         allowEditing: true,
+        dataType: 'number',
         width: 120,
         minWidth: 80,
+        calculateFilterExpression: createNumericFilterExpression('depthOfLay'),
         calculateDisplayValue: (rowData: any) => {
           if (!rowData?.depthOfLayAvailable) return '';
           return rowData.depthOfLay != null ? rowData.depthOfLay : '';
@@ -491,6 +493,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             allowEditing: false,
             width: 110,
             minWidth: 80,
+            calculateFilterExpression: createLookupFilterExpression((rowData: any) => {
+              if (!rowData?.isThermalSettingsAvailable) return null;
+              return rowData.isInGroundDisplay ?? null;
+            }),
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalSettingsAvailable) return '';
               return rowData.isInGroundDisplay != null ? rowData.isInGroundDisplay : '';
@@ -501,8 +507,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.temperature,
             cssClass: 'column-header',
             allowEditing: true,
+            dataType: 'number',
             width: 110,
             minWidth: 80,
+            calculateFilterExpression: createNumericFilterExpression('temperature'),
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalSettingsAvailable) return '';
               return rowData.temperature != null ? rowData.temperature : '';
@@ -532,8 +540,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings .distance,
             cssClass: 'column-header',
             allowEditing: true,
+            dataType: 'number',
             width: 110,
             minWidth: 100,
+            calculateFilterExpression: createNumericFilterExpression('distance'),
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalInsulationAvailable) return '';
               return rowData.distance != null ? rowData.distance : '';
@@ -581,8 +591,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.ciOverride,
             cssClass: 'column-header',
             allowEditing: true,
+            dataType: 'number',
             width: 80,
             minWidth: 60,
+            calculateFilterExpression: createNumericFilterExpression('ciOverride'),
             calculateDisplayValue: (rowData: any) => {
               if (this.hideCiOverride(rowData?.isThermalInsulationAvailable, rowData?.ciMode)) return '';
               return rowData.ciOverride != null ? rowData.ciOverride : '';
@@ -635,6 +647,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => {
+          if (rowData?.compliesTo5226201Or5226204 == null) return null;
+          return rowData.compliesTo5226201Or5226204 ? this.columnStrings.yes : this.columnStrings.no;
+        }),
       },
       {
         dataField: 'compliesTo5226202Or5226203',
@@ -656,6 +672,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => {
+          if (rowData?.compliesTo5226202Or5226203 == null) return null;
+          return rowData.compliesTo5226202Or5226203 ? this.columnStrings.yes : this.columnStrings.no;
+        }),
       },
       {
         dataField: 'compliesTo5226204',
@@ -677,6 +697,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text'
         },
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => {
+          if (rowData?.compliesTo5226204 == null) return null;
+          return rowData.compliesTo5226204 ? this.columnStrings.yes : this.columnStrings.no;
+        }),
       },
       {
         dataField: 'complianceRulesResult',
@@ -685,6 +709,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: false,
         width: 130,
         minWidth: 120,
+        calculateFilterExpression: createLookupFilterExpression((rowData: any) => rowData.complianceRulesResult || null),
         calculateDisplayValue: (rowData: any) => rowData.complianceRulesResult ?? '',
       },
 

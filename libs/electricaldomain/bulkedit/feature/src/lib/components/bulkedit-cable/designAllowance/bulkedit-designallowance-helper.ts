@@ -24,6 +24,28 @@ export function getTotalLengthColumn(translocoService: TranslocoService): BulkEd
     dataType: 'number',
     width: 100,
     minWidth: 70,
+    calculateFilterExpression: (filterValue: any, selectedFilterOperation: string | null): any => {
+      if (filterValue == null || filterValue === '') return null;
+      if (selectedFilterOperation === 'between') {
+        const [from, to] = Array.isArray(filterValue) ? filterValue : [filterValue, filterValue];
+        return (rowData: any) => {
+          const v = parseTotalLength(rowData);
+          return v != null && v >= from && v <= to;
+        };
+      }
+      return (rowData: any) => {
+        const v = parseTotalLength(rowData);
+        if (v == null) return false;
+        switch (selectedFilterOperation) {
+          case '<': return v < filterValue;
+          case '<=': return v <= filterValue;
+          case '>': return v > filterValue;
+          case '>=': return v >= filterValue;
+          case '<>': return v !== filterValue;
+          default: return v === filterValue;
+        }
+      };
+    },
     calculateDisplayValue: (rowData: any) => resolveTotalLengthDisplayText(rowData),
   };
 }
@@ -44,23 +66,23 @@ export function resolveDesignAllowanceDisplayText(rowData: any): string {
 }
 
 export function resolveTotalLengthDisplayText(rowData: any): string {
-  if (!rowData.designAllowance || !rowData.length ) {
-    return '';
+  const v = parseTotalLength(rowData);
+  return v != null ? `${v}` : '';
+}
+
+function parseTotalLength(rowData: any): number | null {
+  if (!rowData.designAllowance || !rowData.length) {
+    return null;
   }
-  let displayText = '';
 
   const designAllowance = rowData.designAllowance as DesignAllowance;
 
   if (designAllowance.shouldOverrideDesignAllowance) {
     if (designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage) {
-      const calculatedDesignAllowance = (rowData.length * designAllowance.overrideDesignAllowance) / 100;
-      displayText = `${rowData.length + calculatedDesignAllowance}`;
-    } else {
-      displayText = `${rowData.length + designAllowance.overrideDesignAllowance}`;
+      return rowData.length + (rowData.length * designAllowance.overrideDesignAllowance) / 100;
     }
-  } else {
-    displayText = `${rowData.length}`;
+    return rowData.length + designAllowance.overrideDesignAllowance;
   }
 
-  return displayText;
+  return rowData.length;
 }

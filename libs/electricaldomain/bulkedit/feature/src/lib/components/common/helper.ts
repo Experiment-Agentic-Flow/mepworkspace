@@ -52,6 +52,18 @@ function calculateLookupTextFilterExpression(
   };
 }
 
+//Creates a calculateFilterExpression for numeric columns that also define calculateDisplayValue.
+export function createNumericFilterExpression(fieldName: string) {
+  return function (filterValue: any, selectedFilterOperation: string | null): any {
+    if (filterValue == null || filterValue === '') return null;
+    if (selectedFilterOperation === 'between') {
+      const [from, to] = Array.isArray(filterValue) ? filterValue : [filterValue, filterValue];
+      return [[fieldName, '>=', from], 'and', [fieldName, '<=', to]];
+    }
+    return [fieldName, selectedFilterOperation ?? '=', filterValue];
+  };
+}
+
 /**
  * Creates a DevExtreme CustomStore for a lookup dropdown with lazy-loaded options.
  * Provides fallback stub items while the API call is in-flight, and resolves
