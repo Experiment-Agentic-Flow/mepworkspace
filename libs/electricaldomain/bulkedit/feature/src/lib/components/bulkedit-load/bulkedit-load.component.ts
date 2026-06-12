@@ -466,13 +466,6 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     if (!loadId) return;
 
     this.ensureRowOptionsLoaded(loadId, event.data);
-
-    // Diversity Factor — prevent editing when isDuty is false (Standby mode)
-    // In Standby mode, the field is read-only and displays the calculated value from the backend
-    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data?.isDuty !== true) {
-      event.cancel = true;
-      return;
-    }
   }
 
   /**
@@ -518,6 +511,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       this.loadRowOptions$,
       (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
     );
+
   }
 
   /**
@@ -530,6 +524,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
     if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true) {
       event.cellElement.classList.add('readonly-column-header');
+      event.cellElement.style.pointerEvents = 'none';
     }
   }
 
