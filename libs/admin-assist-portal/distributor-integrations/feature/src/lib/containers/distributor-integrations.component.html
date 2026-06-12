@@ -281,14 +281,14 @@
                       <div class="d-flex flex-column gap-25">
                         <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d yyyy':'UTC':'en-US' }}</span>
 
-                        <div class="d-flex flex-row">
-                          <modus-wc-tooltip *ngIf="comment.allowActions" [content]="t('editComment')" position="bottom">
+                        <div *ngIf="comment.allowActions" class="d-flex flex-row justify-content-end">
+                          <modus-wc-tooltip [content]="t('editComment')" position="bottom">
                             <modus-wc-button color="tertiary" shape="rectangle" size="xs" variant="borderless" (buttonClick)="editCommentClick(comment)">
                               <modus-wc-icon name="pencil" variant="outlined" size="sm"></modus-wc-icon>
                             </modus-wc-button>
                           </modus-wc-tooltip>
 
-                          <modus-wc-tooltip *ngIf="comment.allowActions" [content]="t('deleteComment')" position="bottom">
+                          <modus-wc-tooltip [content]="t('deleteComment')" position="bottom">
                             <modus-wc-button color="tertiary" shape="rectangle" size="xs" variant="borderless" (buttonClick)="deleteCommentClick(comment.commentId)">
                               <modus-wc-icon name="delete" variant="outlined" size="sm"></modus-wc-icon>
                             </modus-wc-button>
