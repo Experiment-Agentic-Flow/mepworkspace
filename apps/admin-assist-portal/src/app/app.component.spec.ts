@@ -7,13 +7,19 @@ import jwt_decode from 'jwt-decode';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import * as env from '../environments/environment';
 
 jest.mock('jwt-decode', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
+
+(jwt_decode as jest.Mock).mockReturnValue({
+  picture: 'https://img.com/default.png',
+  email: ['default@trimble.com'],
+  name: 'Default User',
+});
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -47,9 +53,6 @@ describe('AppComponent', () => {
     sessionToken$: of({
       jwt: 'fake.jwt.token',
     }),
-  };
-
-  const mepAuthenticateFacadeStub = {
     logout: jest.fn(),
   };
 
@@ -63,7 +66,7 @@ describe('AppComponent', () => {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: SpinnerFacade, useValue: spinnerFacadeStub },
         { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
-        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeStub },
+        { provide: AuthenticateApi, useValue: authApiStub },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -176,7 +179,7 @@ describe('AppComponent', () => {
 
     component.onSignOutClick();
 
-    expect(mepAuthenticateFacadeStub.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
+    expect(authApiStub.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
     expect(removeSpy).toHaveBeenCalledWith('isInternalUser');
   });
 

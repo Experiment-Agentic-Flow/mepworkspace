@@ -1,7 +1,6 @@
 import { Component, signal, WritableSignal } from '@angular/core';
-import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
-import { Subject } from 'rxjs';
+import { AgentNameService } from './agent-name.service';
 
 @Component({
   selector: 'app-home',
@@ -13,11 +12,13 @@ import { Subject } from 'rxjs';
 export class HomeComponent {
   appAgentName: WritableSignal<string> = signal('');
   isReady: WritableSignal<boolean> = signal(false);
-  constructor(private chatBotApi: ChatBotApi) {}
+  constructor(private agentNameService: AgentNameService) {}
 
   ngOnInit(): void {
-    if (this.chatBotApi.agentName) {
-      this.appAgentName.set(this.chatBotApi.agentName);
+    const agentName = this.agentNameService.agentName();
+
+    if (agentName) {
+      this.appAgentName.set(agentName);
       this.isReady.set(true);
     }
   }

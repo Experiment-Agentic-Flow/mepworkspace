@@ -5,18 +5,21 @@ import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { signal } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
+import { AgentNameService } from '../home/agent-name.service';
 
 
 describe('AgentNameGuard', () => {
   let guard: AgentNameGuard;
+  let agentNameService: AgentNameService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [AgentNameGuard],
+      providers: [AgentNameGuard, AgentNameService],
     });
 
     guard = TestBed.inject(AgentNameGuard);
+    agentNameService = TestBed.inject(AgentNameService);
     guard.window = <any>{
       location: {
         _href: 'http://localhost/currentUrl',
@@ -39,6 +42,7 @@ describe('AgentNameGuard', () => {
       const agentname = 'test-agent-name';
      
       let result = guard.canActivate({ queryParams: { agentname } } as any);
+      expect(agentNameService.agentName()).toEqual(agentname);
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
     });
@@ -50,6 +54,7 @@ describe('AgentNameGuard', () => {
       const agentname = '';
      
       let result = guard.canActivate({ queryParams: { agentname } } as any);
+      expect(agentNameService.agentName()).toEqual('');
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
     });
@@ -60,6 +65,7 @@ describe('AgentNameGuard', () => {
     it('should activate the route if the agent name is null', () => {
      
       let result = guard.canActivate({ queryParams: { } } as any);
+      expect(agentNameService.agentName()).toEqual('');
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
     });
@@ -74,6 +80,7 @@ describe('AgentNameGuard', () => {
 
       const result = guard.canActivate(route);
 
+      expect(agentNameService.agentName()).toBe('new-agent');
       expect(result).toBe(true);
     });
   });
