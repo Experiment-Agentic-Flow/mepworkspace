@@ -6,21 +6,21 @@ import {
   IntegrationStatusEnum, 
   Report, 
   TransitionStatusEnum, 
-  UpdateComment 
+  UpdateComment, 
+  workflowByIntegrationType
 } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
 import { filter, Subject, take, takeUntil } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
-import * as dayjs from 'dayjs';
-import * as duration from 'dayjs/plugin/duration';
 import { IntegrationDetails } from 'libs/admin-assist-portal/distributor-integrations/data-access/src/lib/models/responses/integration-details.model';
 import { StepperItem } from 'libs/admin-assist-portal/shared/feature/src/lib/models/stepper-item.model';
 import { OperationEnum } from '../assets/enums/operation.enum';
 import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
-
-dayjs.extend(duration as any);
+import { StepperItemStatus } from 'libs/admin-assist-portal/shared/feature/src/lib/enums/stepper-item-status.enum';
+import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
+import { CustomTimeFormatPipe } from '../assets/pipes/date-time.pipe';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -35,6 +35,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   showFilterMenu = false;
   showInternalSpinner = false;
   searchTerm = '';
+  commentId: string = '';
   totalOfIntegrations = 0;
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
@@ -48,7 +49,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   integrationTypes = Object.keys(IntegrationTypeEnum);
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
-  openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
+  openInfoModalEvent: EventEmitter<void> = new EventEmitter();
+  openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
 
   constructor(
     private stateService: StateService,
@@ -58,18 +60,11 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.isLoading = true;
     this.loadIntegrations();
-
-    this.distributorOnboardingFacade.integrationDetails$
-      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
-      
-      this.integrationDetails = integration;
-      this.showInternalSpinner = false;
-    });
   }
   
   onSelectionChange(event: any) {
     const selectedButtons = event.detail.selectedButtons;
-    const buttonTexts = selectedButtons.map((btn) => btn.textContent.trim().split(':')[0].toLowerCase());
+    const buttonTexts = selectedButtons.map((btn: any) => btn.textContent.trim().split(':')[0].toLowerCase());
     
     this.selectedStatus = buttonTexts[0];
 
@@ -132,21 +127,45 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onPanelOpened(integration: Integration) {    
-    this.loadIntegrationDetails(integration.integrationId);
+  onPanelOpened(integrationId: string) {    
+    if(this.integrationDetails?.integrationId !== integrationId) {
+      this.stepperItems = [];
+      this.integrationDetails = null;
+
+      this.loadIntegrationDetails(integrationId);
+    }
+
+    this.distributorOnboardingFacade.integrationDetails$
+      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
+      
+      this.integrationDetails = integration;
+      const workflow = workflowByIntegrationType[integration.type];
+
+      this.stepperItems = workflow.map((stage) => ({
+        label: new WorkflowPipe().transform(stage),
+        status: integration.transitions.find((t) => t.transitionStatus === stage)?.finishedDateTimeUtc ? StepperItemStatus.Completed : StepperItemStatus.Pending,
+      }));
+      
+      this.showInternalSpinner = false;
+    });
   }
 
   addCommentClick(integrationId: string) {
     var event = { operation: OperationEnum.Add, integrationId: integrationId };
-    this.openModalEvent.emit(event);
+    this.openManageCommentModalEvent.emit(event);
   }
 
   editCommentClick(comment: Comment) {
     var event = { operation: OperationEnum.Edit, comment: comment };
-    this.openModalEvent.emit(event);
+    this.openManageCommentModalEvent.emit(event);
   }
 
   deleteCommentClick(commentId: string) {
+    this.commentId = commentId;
+    this.openInfoModalEvent.emit();
+  }
+
+  onSubmitEvent() {
     this.showInternalSpinner = true;
 
     const request = {
@@ -155,7 +174,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       value: true
     } as UpdateComment;
 
-    this.distributorOnboardingFacade.updateComment(commentId, [request]);
+    this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
 
     this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
       this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
@@ -167,6 +186,10 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
       this.showInternalSpinner = false;
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
     });
+  }
+
+  onCancelEvent() {
+    this.commentId = '';
   }
 
   onOperationCompleted() {
@@ -198,9 +221,9 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
         tsDistributorId: report.tsDistributorId,
         integrationType: report.integrationType,
         currentStage: report.currentStage,
-        totalActiveTime: this.formatTime(report.totalActiveTime),
-        totalHoldTime: this.formatTime(report.totalHoldTime),
-        totalElapsedTime: this.formatTime(report.totalElapsedTime),
+        totalActiveTime: new CustomTimeFormatPipe().transform(report.totalActiveTime),
+        totalHoldTime: new CustomTimeFormatPipe().transform(report.totalHoldTime),
+        totalElapsedTime: new CustomTimeFormatPipe().transform(report.totalElapsedTime),
         lastUpdateBy: report.lastUpdateBy
       });
     });
@@ -208,25 +231,11 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
     this.saveFile(workbook);
   }
 
-  private formatTime(seconds: number): string {
-    const time = dayjs.duration(seconds, "seconds");
-
-    const days = Math.floor(time.asDays());
-    const hours = time.hours();
-    const minutes = time.minutes();
-
-    return [
-      days > 0 ? `${days}d` : null,
-      hours > 0 ? `${hours}h` : null,
-      minutes > 0 ? `${minutes}m` : null,
-    ].filter(Boolean).join(" ");
-  };
-
   private saveFile(workbook: any) {
     const dateStr = formatDate(new Date(), 'MM-dd-yyyy', 'en');
     const fileName = `IntegrationsReport_${dateStr}.xlsx`;
 
-    workbook.xlsx.writeBuffer().then((buffer) => {
+    workbook.xlsx.writeBuffer().then((buffer: any) => {
       const blob = new Blob(
         [buffer], { type: 'application/octet-stream' }
       );
