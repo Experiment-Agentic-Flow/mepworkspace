@@ -46,6 +46,34 @@ describe('Estimate', () => {
     });
   });
 
+  describe('loadNetCostsFromItems', () => {
+    it('should aggregate the per-cost-code net costs into the estimate-wide netCosts totals', () => {
+      const est = new Estimate('agg', 'agg');
+      const ct = new CostType(est, 'lab', 'Labor', 'LAB', CostCategory.Labor);
+      est.costTypes.add(ct);
+      const ei = new EstimateItem(est, 'ei1');
+      est.estimateItems.add(ei);
+      const cost = ei.createCostItem(ct);
+      cost.totalAdjusted = 100;
+      cost.quantityAdjusted = 10;
+
+      est.loadNetCostsFromItems();
+
+      expect(est.netCosts).toBeDefined();
+      expect(est.netCosts.total).toBeCloseTo(100);
+      expect(est.netCosts.quantity).toBeCloseTo(10);
+      // the estimate-wide aggregate matches the per-cost-code entry for the single cost type
+      expect(est.netCosts.total).toBeCloseTo(est.netCostsByCostCode['LAB'].total);
+      expect(est.netCosts.quantity).toBeCloseTo(est.netCostsByCostCode['LAB'].quantity);
+    });
+
+    it('should reset the estimate-wide netCosts aggregate to zero on initNetCosts', () => {
+      estimate.initNetCosts();
+
+      expect(estimate.netCosts).toEqual({ total: 0, quantity: 0 });
+    });
+  });
+
   describe('ensureDefaultCostType', () => {
     it('should return false and fix to one default when multiple cost types are marked as default', () => {
       estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));

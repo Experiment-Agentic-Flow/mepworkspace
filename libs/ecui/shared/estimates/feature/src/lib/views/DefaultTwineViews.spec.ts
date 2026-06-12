@@ -13,7 +13,9 @@ import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { ViewColumnInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
+import { ViewColumnInfo, GroupMode, ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
+import { TotalsPageRowItemType } from '../data/totals-page-row-item';
+import { TypeId } from '../data/TypeId';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
@@ -161,6 +163,50 @@ describe('DefaultTwineViews', () => {
     it('should createAllDetailsView', () => { // COVERAGE_ONLY
       const lv = defaultTwineViews.createAllDetailsView();
       expect(lv).toBeTruthy();
+    });
+  });
+
+  describe('createLedgerTotalsPageView', () => {
+    it('should create the ledger view keyed as TotalsPageLedger', () => {
+      const view = defaultTwineViews.createLedgerTotalsPageView();
+
+      expect(view).toBeTruthy();
+      expect(view.key).toBe(ViewInfoKeys.TotalsPageLedger);
+      expect(view.id).toBe(ViewInfoKeys.TotalsPageLedger);
+      expect(view.viewRecTypeId).toBe(TypeId.TotalsPageRowItem);
+    });
+  });
+
+  describe('createTabularTotalsPageView', () => {
+    it('should create the tabular view keyed as TotalsPage', () => {
+      const view = defaultTwineViews.createTabularTotalsPageView();
+
+      expect(view).toBeTruthy();
+      expect(view.key).toBe(ViewInfoKeys.TotalsPage);
+      expect(view.id).toBe(ViewInfoKeys.TotalsPage);
+    });
+
+    it('should define one row-formatting rule per computed tabular row type with the expected formats', () => {
+      const view = defaultTwineViews.createTabularTotalsPageView();
+
+      expect(view.rowFormattingRules.length).toBe(5);
+
+      const formatFor = (type: TotalsPageRowItemType) =>
+        view.rowFormattingRules.find(r => r.conditions[0].value === type)?.format;
+
+      expect(formatFor(TotalsPageRowItemType.TabularPercentOfNetCosts)).toBe('P1:Z-');
+      expect(formatFor(TotalsPageRowItemType.TabularPercentOfGrandCosts)).toBe('P1:Z-');
+      expect(formatFor(TotalsPageRowItemType.TabularNetCostsPerUnit)).toBe('N2:Z-');
+      expect(formatFor(TotalsPageRowItemType.TabularGrandCostsPerUnit)).toBe('N2:Z-');
+      expect(formatFor(TotalsPageRowItemType.TabularHours)).toBe('N0:Z-');
+    });
+
+    it('should scope every row-formatting rule to the cost-type and total columns', () => {
+      const view = defaultTwineViews.createTabularTotalsPageView();
+
+      view.rowFormattingRules.forEach(rule => {
+        expect(rule.matchColumnFieldNames.length).toBe(2);
+      });
     });
   });
 

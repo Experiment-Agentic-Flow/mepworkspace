@@ -215,6 +215,22 @@ describe('ViewInfo', () => {
       expect(clone.grandTotalRowInfo instanceof GrandTotalRowInfo).toBeTruthy();
       expect(clone.grandTotalRowInfo.showGrandTotal).toBe(src.grandTotalRowInfo.showGrandTotal);
     });
+
+    it('should deep clone rowFormattingRules so the clone does not share references', () => {
+      const cond = new ViewConditionInfo("@", "type", "Type", DataType.Number, ConditionCriteria.EqualTo, 22);
+      const src = new ViewInfo("test", "test", "test");
+      src.rowFormattingRules = [{ conditions: [cond], matchColumnFieldNames: ["a.*.total"], format: "P1:Z-" }];
+
+      const clone = ViewInfo.deepCloneNoTransient(src);
+
+      expect(clone.rowFormattingRules).toBeDefined();
+      expect(clone.rowFormattingRules).not.toBe(src.rowFormattingRules);
+      expect(clone.rowFormattingRules[0]).not.toBe(src.rowFormattingRules[0]);
+      expect(clone.rowFormattingRules[0].conditions[0]).not.toBe(cond);
+      expect(clone.rowFormattingRules[0].format).toBe("P1:Z-");
+      expect(clone.rowFormattingRules[0].matchColumnFieldNames).toEqual(["a.*.total"]);
+      expect(clone.rowFormattingRules[0].conditions[0].fieldName).toBe("type");
+    });
   });
 
   describe('findInfosForWbsTypes', () => {
