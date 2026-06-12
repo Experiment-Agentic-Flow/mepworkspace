@@ -22,6 +22,7 @@
   "start": "Start {{nextStep}}",
   "advance": "Advance to {{nextStep}}",
   "lastUpdate": "Last Update",
+  "newIntegration":"New Integration started by {{user}} on {{date}}",
   "updateInfo": "Stage changed to {{step}} by {{user}} on {{date}}",
   "totalActiveTime": "Total Active Time",
   "excludesHoldTime": "Excludes hold time",
@@ -34,6 +35,7 @@
   "noComments": "No comments yet. Click \"Add Comment\" to start a conversation.",
   "editComment": "Edit Comment",
   "deleteComment": "Delete Comment",
+  "edited": "Edited",
   "commentModal": {
     "add": "Add Comment",
     "edit": "Edit Comment",
@@ -43,5 +45,11 @@
     "saveOperation": "Save Changes",
     "requiredMessage": "You must add a comment to submit",
     "maxLengthMessage": "Comment must not be longer than 500 characters"
+  },
+  "infoModal": {
+    "title": "Delete Comment",
+    "message": "Are you sure you want to delete your comment?",
+    "cancel": "Cancel",
+    "delete": "Delete Comment"
   }
 }

@@ -6,15 +6,15 @@
     <div *ngFor="let step of stepperItems;" class="step-item">
       <label class="step-top-label">{{ step.label }}</label>
 
-      <modus-wc-button *ngIf="step.status === 'completed'" color="primary" shape="circle" size="sm" variant="filled">
+      <modus-wc-button *ngIf="step.status === completedStatus" color="primary" shape="circle" size="sm" variant="filled">
         <modus-wc-icon name="check_heavy" size="xs"></modus-wc-icon>
       </modus-wc-button>
 
-      <modus-wc-button *ngIf="step.status === 'current'" color="primary" shape="circle" size="sm" variant="filled">
+      <modus-wc-button *ngIf="step.status === currentStatus" color="primary" shape="circle" size="sm" variant="filled">
         <modus-wc-icon name="hail" size="sm"></modus-wc-icon>
       </modus-wc-button>
 
-      <modus-wc-button *ngIf="step.status === 'pending'" color="tertiary" shape="circle" size="sm" variant="filled"></modus-wc-button>
+      <modus-wc-button *ngIf="step.status === pendingStatus" color="tertiary" shape="circle" size="sm" variant="filled"></modus-wc-button>
       
       <div class="step-bottom-content">
         <div *ngIf="!hasChildren(step)" class="step-duration-container">
@@ -33,11 +33,11 @@
           <span class="progress-line-vertical"></span>
           
           <div *ngFor="let childStep of step.children" class="sub-step-row">
-            <modus-wc-button *ngIf="childStep.status === 'completed'" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+            <modus-wc-button *ngIf="childStep.status === completedStatus" color="primary"  custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
               <modus-wc-icon custom-class="custom-icon-size" name="check_heavy" size="xs"></modus-wc-icon>
             </modus-wc-button>
 
-            <modus-wc-button *ngIf="childStep.status === 'current'" color="primary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
+            <modus-wc-button *ngIf="childStep.status === currentStatus" color="primary" custom-class="custom-button-size" shape="circle" size="xs" variant="filled">
               <modus-wc-icon custom-class="custom-icon-size" name="hail" size="sm"></modus-wc-icon>
             </modus-wc-button>
           </div>
