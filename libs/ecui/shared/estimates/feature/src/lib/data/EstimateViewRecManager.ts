@@ -51,7 +51,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     fieldName: string,
     dataType: DataType,
     format: string,
-    valueToTextMap: ValueToText[]
+    valueToTextMap: ValueToText[] | undefined
   ) => string;
 
   public fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
@@ -242,9 +242,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     fieldName: string,
     dataType: DataType,
     formatString: string,
-    valueToTextMap: ValueToText[]
+    valueToTextMap: ValueToText[] | undefined
   ): string {
-    let text: string = undefined;
+    let text: string | undefined = undefined;
 
     // if we get through these tests below and 'text' remains undefined, we know we can just take
     // the 'value' that was input to this method and format it normally
@@ -299,7 +299,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         text = "";
         if (dataItem.isMarkup) {
           if (valueToTextMap) {
-            const vtt = valueToTextMap?.find(vtt => vtt.value === value);
+            const vtt = valueToTextMap.find(vtt => vtt.value === value);
             if (vtt) {
               text = vtt.text;    
             }
