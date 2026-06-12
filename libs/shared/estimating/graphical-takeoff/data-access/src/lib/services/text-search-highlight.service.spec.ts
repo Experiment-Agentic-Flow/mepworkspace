@@ -257,7 +257,7 @@ describe('TextSearchHighlightService', () => {
       TestBed.flushEffects();
 
       const obj = ActiveCanvas.backgroundCanvas.getObjects()
-        .find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight);
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
       expect(obj).toBeInstanceOf(fabric.Polygon);
     });
 
@@ -268,7 +268,7 @@ describe('TextSearchHighlightService', () => {
       TestBed.flushEffects();
 
       const obj = ActiveCanvas.backgroundCanvas.getObjects()
-        .find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       expect(obj.type).toBe('polygon');
     });
 
@@ -277,7 +277,7 @@ describe('TextSearchHighlightService', () => {
       TestBed.flushEffects();
 
       const obj = ActiveCanvas.backgroundCanvas.getObjects()
-        .find((o: any) => o.groupType === MiscFabricGroupType.ocrSearchHighlight) as any;
+        .find((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight) as any;
       // fabric.Polygon default angle is 0; service must not override it with img.angle
       expect(obj.angle ?? 0).toBe(0);
     });
@@ -524,12 +524,12 @@ describe('TextSearchHighlightService', () => {
 });
 
 describe('MiscFabricType', () => {
-  it('should have an ocrSearchHighlight entry with value "ocrSearchHighlight" — distinct from AnnotationType.polygon', () => {
-    // ocrSearchHighlight ('ocrSearchHighlight') must differ from AnnotationType.polygon ('polygon')
+  it('should have an textSearchHighlight entry with value "textSearchHighlight" — distinct from AnnotationType.polygon', () => {
+    // textSearchHighlight ('textSearchHighlight') must differ from AnnotationType.polygon ('polygon')
     // so TypeScript union narrowing on .type does not include FabricSearchHighlight in polygon branches.
     // Note: FabricSearchHighlight no longer overrides .type with this value; groupType is the
     // sole runtime discriminant. The enum value is kept for documentation and potential type guards.
-    expect(MiscFabricType.ocrSearchHighlight).toBe('ocrSearchHighlight');
-    expect(MiscFabricType.ocrSearchHighlight).not.toBe('polygon');
+    expect(MiscFabricType.textSearchHighlight).toBe('textSearchHighlight');
+    expect(MiscFabricType.textSearchHighlight).not.toBe('polygon');
   });
 });
