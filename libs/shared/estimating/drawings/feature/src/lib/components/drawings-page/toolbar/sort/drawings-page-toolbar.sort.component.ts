@@ -56,7 +56,7 @@ const options = Object.freeze([
 type SortDropdownOption = (typeof options)[number];
 
 @Component({
-  selector: 'mep-drawings-sort-dropdown',
+  selector: 'mep-drawings-page-toolbar-sort',
   imports: [FormsModule, NgSelectModule, TranslocoPipe],
   template: `
     <ng-select
@@ -77,10 +77,10 @@ type SortDropdownOption = (typeof options)[number];
       </ng-template>
     </ng-select>
   `,
-  styleUrl: './drawings-sort-dropdown.component.scss',
+  styleUrl: './drawings-page-toolbar.sort.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DrawingsSortDropdownComponent {
+export class DrawingsPageToolbarSortComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
 
   readonly options = options;

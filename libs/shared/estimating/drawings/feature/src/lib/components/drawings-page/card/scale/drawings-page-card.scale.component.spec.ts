@@ -8,12 +8,12 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ScalesService } from '../../../../services/scales.service';
-import { ScaleSelectComponent } from './scale-select.component';
+import { DrawingsPageCardScaleComponent } from './drawings-page-card.scale.component';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('ScaleSelectComponent', () => {
-  let component: ScaleSelectComponent;
-  let fixture: ComponentFixture<ScaleSelectComponent>;
+  let component: DrawingsPageCardScaleComponent;
+  let fixture: ComponentFixture<DrawingsPageCardScaleComponent>;
 
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
@@ -21,7 +21,7 @@ describe('ScaleSelectComponent', () => {
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
-      allActiveDrawings: signal([])
+      allActiveDrawings: signal([]),
     });
     scalesService = MockService(ScalesService, { scales: signal([]) });
 
@@ -47,13 +47,13 @@ describe('ScaleSelectComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: ScalesService, useFactory: () => scalesService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
 
   function createComponent(inputs: { drawingId?: string } = {}) {
-    fixture = TestBed.createComponent(ScaleSelectComponent);
+    fixture = TestBed.createComponent(DrawingsPageCardScaleComponent);
     component = fixture.componentInstance;
     if ('drawingId' in inputs) {
       fixture.componentRef.setInput('drawingId', inputs.drawingId);
@@ -146,12 +146,27 @@ describe('ScaleSelectComponent', () => {
   describe('onValueChanged', () => {
     it('should call scaleChange with correct arguments when new scale is not NoScale', () => {
       drawingsFacade.allActiveDrawings = signal([
-        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
+        {
+          id: 'drawing1',
+          scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } },
+        },
       ] as Drawing[]);
 
       const sampleScales = [
-        { id: 'scale1-id', scaleType: ScaleType.Imperial, drawingLength: 1, screenLength: 20, drawingUoM: { isMetric: false } },
-        { id: 'scale2-id', scaleType: ScaleType.Imperial, drawingLength: 2, screenLength: 40, drawingUoM: { isMetric: false } },
+        {
+          id: 'scale1-id',
+          scaleType: ScaleType.Imperial,
+          drawingLength: 1,
+          screenLength: 20,
+          drawingUoM: { isMetric: false },
+        },
+        {
+          id: 'scale2-id',
+          scaleType: ScaleType.Imperial,
+          drawingLength: 2,
+          screenLength: 40,
+          drawingUoM: { isMetric: false },
+        },
       ] as Scale[];
 
       scalesService.scales = signal(sampleScales);
@@ -161,31 +176,78 @@ describe('ScaleSelectComponent', () => {
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
 
-      const expectedMultiplier = (2 / 40) / (2 / 10);
+      const expectedMultiplier = 2 / 40 / (2 / 10);
       expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(
         sampleScales[1],
-        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } } },
+        {
+          id: 'drawing1',
+          scale: { id: 'scale1-id', drawingLength: 2, screenLength: 10, drawingUoM: { isMetric: false } },
+        },
         expectedMultiplier
       );
     });
 
     it('should call scaleChange with NoScale and correct arguments', () => {
-      drawingsFacade.allActiveDrawings = signal([{ id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } }] as Drawing[]);
+      drawingsFacade.allActiveDrawings = signal([
+        {
+          id: 'drawing1',
+          scale: {
+            id: 'scale1-id',
+            drawingLength: 1,
+            screenLength: 10,
+            scaleType: ScaleType.Metric,
+            drawingUoM: { isMetric: true },
+          },
+        },
+      ] as Drawing[]);
 
       scalesService.scales = signal([
-        { id: 'scale1-id', scaleType: ScaleType.Metric, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
-        { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
+        {
+          id: 'scale1-id',
+          scaleType: ScaleType.Metric,
+          drawingLength: 1,
+          screenLength: 10,
+          drawingUoM: { isMetric: true },
+        },
+        {
+          id: 'scale2-id',
+          scaleType: ScaleType.NoScale,
+          drawingLength: 1,
+          screenLength: 10,
+          drawingUoM: { isMetric: true },
+        },
       ] as Scale[]);
 
       jest.spyOn(drawingsFacade, 'scaleChange');
 
       createComponent({ drawingId: 'drawing1' });
-      component.onValueChanged({ id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } } as Scale);
+      component.onValueChanged({
+        id: 'scale2-id',
+        scaleType: ScaleType.NoScale,
+        drawingLength: 1,
+        screenLength: 10,
+        drawingUoM: { isMetric: true },
+      } as Scale);
 
-      const expectedMultiplier = (1 / 10 * 2.54) / (1 / 10 * 2.54);
+      const expectedMultiplier = ((1 / 10) * 2.54) / ((1 / 10) * 2.54);
       expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(
-        { id: 'scale2-id', scaleType: ScaleType.NoScale, drawingLength: 1, screenLength: 10, drawingUoM: { isMetric: true } },
-        { id: 'drawing1', scale: { id: 'scale1-id', drawingLength: 1, screenLength: 10, scaleType: ScaleType.Metric, drawingUoM: { isMetric: true } } },
+        {
+          id: 'scale2-id',
+          scaleType: ScaleType.NoScale,
+          drawingLength: 1,
+          screenLength: 10,
+          drawingUoM: { isMetric: true },
+        },
+        {
+          id: 'drawing1',
+          scale: {
+            id: 'scale1-id',
+            drawingLength: 1,
+            screenLength: 10,
+            scaleType: ScaleType.Metric,
+            drawingUoM: { isMetric: true },
+          },
+        },
         expectedMultiplier
       );
     });
@@ -238,9 +300,7 @@ describe('ScaleSelectComponent', () => {
       });
 
       it('should return undefined if drawing has no scale id', () => {
-        const mockDrawings = [
-          { id: 'drawing1', scaleId: undefined },
-        ] as Drawing[];
+        const mockDrawings = [{ id: 'drawing1', scaleId: undefined }] as Drawing[];
 
         drawingsFacade.allActiveDrawings = signal(mockDrawings);
 
@@ -250,9 +310,7 @@ describe('ScaleSelectComponent', () => {
       });
 
       it('should return undefined if no drawing is found', () => {
-        const mockDrawings = [
-          { id: 'drawing1', scaleId: 'scale-A' },
-        ] as Drawing[];
+        const mockDrawings = [{ id: 'drawing1', scaleId: 'scale-A' }] as Drawing[];
 
         drawingsFacade.allActiveDrawings = signal(mockDrawings);
 

@@ -5,13 +5,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxContextMenuModule } from 'devextreme-angular';
-import { FeatureFlags } from '../../../../../drawings-flags';
-import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
-import { RestoreDrawingComponent } from '../restore-drawing/restore-drawing.component';
+import { FeatureFlags } from '../../../../../../../drawings-flags';
+import { ExportDrawingsComponent } from '../../../export-drawings/export-drawings.component';
+import { RestoreDrawingComponent } from '../../../restore-drawing/restore-drawing.component';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 
 @Component({
-  selector: 'mep-previous-drawings',
+  selector: 'mep-drawings-page-card-versions',
   imports: [
     DxContextMenuModule,
     ExportDrawingsComponent,
@@ -19,11 +19,11 @@ import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interfa
     RestoreDrawingComponent,
     TranslocoDirective,
   ],
-  templateUrl: './previous-drawings.component.html',
-  styleUrls: ['./previous-drawings.component.scss'],
+  templateUrl: './drawings-page-card.versions.component.html',
+  styleUrls: ['./drawings-page-card.versions.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PreviousDrawingsComponent {
+export class DrawingsPageCardVersionsComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);

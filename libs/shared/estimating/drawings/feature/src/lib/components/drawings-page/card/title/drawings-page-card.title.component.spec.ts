@@ -4,7 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { featureScopeFactory, featureScopeName, featureTranslationImporter } from '../../../transloco.scope';
+import { featureScopeFactory, featureScopeName, featureTranslationImporter } from '../../../../transloco.scope';
 import { DrawingsPageCardTitleComponent } from './drawings-page-card.title.component';
 
 describe('DrawingsPageCardTitleComponent', () => {

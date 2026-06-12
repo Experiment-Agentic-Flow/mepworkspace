@@ -5,7 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { DxContextMenuModule, DxPopupModule } from 'devextreme-angular';
 import { ItemClickEvent } from 'devextreme/ui/context_menu';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { ScalesService } from '../../../services/scales.service';
+import { ScalesService } from '../../../../services/scales.service';
 
 @Component({
   selector: 'mep-drawings-page-toolbar-set-scale',

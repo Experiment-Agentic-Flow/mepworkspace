@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
-import { DxPopupModule } from 'devextreme-angular';
-import { AutomateSearchCategoryComponent } from '../../automate-search-category/automate-search-category.component';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { DxPopupModule } from 'devextreme-angular';
+import { AutomateSearchCategoryComponent } from '../../../automate-search-category/automate-search-category.component';
 
 @Component({
   selector: 'mep-drawings-page-toolbar-ai',

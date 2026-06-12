@@ -10,12 +10,12 @@ import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../servi
 import { ScalesService } from '../../../../services/scales.service';
 
 @Component({
-  selector: 'mep-drawing-grid-scale-select',
-  templateUrl: './scale-select.component.html',
-  styleUrls: ['./scale-select.component.scss'],
+  selector: 'mep-drawings-page-card-scale',
+  templateUrl: './drawings-page-card.scale.component.html',
+  styleUrls: ['./drawings-page-card.scale.component.scss'],
   imports: [DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective, AngularSvgIconModule],
 })
-export class ScaleSelectComponent {
+export class DrawingsPageCardScaleComponent {
   readonly drawingId = input<string>(undefined);
   readonly drawing = computed(() => this.drawingsFacade.allActiveDrawings().find((x) => x.id === this.drawingId()));
   readonly scaleId = computed(() => this.drawing()?.scaleId);

@@ -2,23 +2,23 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { ScaleSelectComponent } from '../../drawing-grid/templates/scale-select/scale-select.component';
 import { DrawingStatusSelectComponent } from '../../drawing-status-select/drawing-status-select.component';
-import { PreviousDrawingsComponent } from '../../previous-drawings/previous-drawings.component';
-import { DrawingsPageCardFooterComponent } from './drawings-page-card.footer.component';
-import { DrawingsPageCardThumbnailComponent } from './drawings-page-card.thumbnail.component';
-import { DrawingsPageCardTitleComponent } from './drawings-page-card.title.component';
+import { DrawingsPageCardFooterComponent } from './footer/drawings-page-card.footer.component';
+import { DrawingsPageCardScaleComponent } from './scale/drawings-page-card.scale.component';
+import { DrawingsPageCardThumbnailComponent } from './thumbnail/drawings-page-card.thumbnail.component';
+import { DrawingsPageCardTitleComponent } from './title/drawings-page-card.title.component';
+import { DrawingsPageCardVersionsComponent } from './versions/drawings-page-card.versions.component';
 
 @Component({
   selector: 'mep-drawings-page-card',
   imports: [
     AngularSvgIconModule,
     DrawingsPageCardFooterComponent,
+    DrawingsPageCardScaleComponent,
     DrawingsPageCardThumbnailComponent,
     DrawingsPageCardTitleComponent,
+    DrawingsPageCardVersionsComponent,
     DrawingStatusSelectComponent,
-    PreviousDrawingsComponent,
-    ScaleSelectComponent,
     SharedUserInterfaceMepSpinnerModule,
   ],
   host: {
@@ -35,12 +35,12 @@ import { DrawingsPageCardTitleComponent } from './drawings-page-card.title.compo
       <section>
         <mep-drawings-page-card-title [drawingId]="drawingId()" />
         @if (isDigitalDrawing()) {
-          <mep-drawing-grid-scale-select [drawingId]="drawingId()" />
+          <mep-drawings-page-card-scale [drawingId]="drawingId()" />
         }
         <mep-drawing-status-select [drawingId]="drawingId()" variant="regular" />
       </section>
 
-      <mep-previous-drawings [activeVersionId]="drawingId()" />
+      <mep-drawings-page-card-versions [activeVersionId]="drawingId()" />
     </main>
 
     <mep-drawings-page-card-footer [drawingId]="drawingId()" />
