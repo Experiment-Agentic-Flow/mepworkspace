@@ -20,6 +20,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Batch update state
   batchUpdating: boolean;
+  batchUpdateError: string | null;
 
   // Batch apply state
   batchApplying: boolean;
@@ -96,6 +97,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkCablesLoaded: false,
   rowOptions: {},
   batchUpdating: false,
+  batchUpdateError: null,
   batchApplying: false,
   batchApplyError: null,
   batchApplyResponse: null,
@@ -210,6 +212,7 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdating: true,
+      batchUpdateError: null,
       modifiedCableIds: [...state.modifiedCableIds, ...batchIds],
     };
   }),
@@ -243,6 +246,7 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdating: false,
+      batchUpdateError: null,
       bulkCables: updatedCables,
       rowOptions: updatedRowOptions,
     };
@@ -250,6 +254,7 @@ const reducer = createReducer(
   on(BulkEditActions.batchUpdateCablesFailure, (state, { error }) => ({
     ...state,
     batchUpdating: false,
+    batchUpdateError: error,
   })),
 
   // Batch apply
