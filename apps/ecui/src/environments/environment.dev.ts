@@ -37,7 +37,7 @@ export const environment = {
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'estimates',
-  regionLocales: { US: 'en-US', CH: 'nl' },
+  regionLocales: { US: 'en-US', CA: 'en-US' },
   termsCommonTag: 'MEP-COMMON',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
