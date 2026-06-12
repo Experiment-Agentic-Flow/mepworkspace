@@ -16,10 +16,10 @@ import { DxPopupModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlags } from 'libs/shared/estimating/drawings/drawings-flags';
 import { Subject, takeUntil } from 'rxjs';
-import { VersionDrawingsFailuresDialogComponent } from '../../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
-import { VersionDrawingsLinkComponent } from '../../version-drawings-link/version-drawings-link.component';
-import { VersionDrawingsProgressDialogComponent } from '../../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
-import { VersionDrawingsComponent } from '../../version-drawings/version-drawings.component';
+import { VersionDrawingsFailuresDialogComponent } from '../../../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
+import { VersionDrawingsLinkComponent } from '../../../version-drawings-link/version-drawings-link.component';
+import { VersionDrawingsProgressDialogComponent } from '../../../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
+import { VersionDrawingsComponent } from '../../../version-drawings/version-drawings.component';
 
 @Component({
   selector: 'mep-drawings-page-toolbar-version',

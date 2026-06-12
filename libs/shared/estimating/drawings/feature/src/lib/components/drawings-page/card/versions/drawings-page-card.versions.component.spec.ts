@@ -11,16 +11,16 @@ import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
-import { RestoreDrawingComponent } from '../restore-drawing/restore-drawing.component';
-import { PreviousDrawingsComponent } from './previous-drawings.component';
+import { ExportDrawingsComponent } from '../../../export-drawings/export-drawings.component';
+import { RestoreDrawingComponent } from '../../../restore-drawing/restore-drawing.component';
+import { DrawingsPageCardVersionsComponent } from './drawings-page-card.versions.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 validateDevExtremeLicense();
 
 describe('PreviousDrawingsComponent', () => {
-  let component: PreviousDrawingsComponent;
-  let fixture: ComponentFixture<PreviousDrawingsComponent>;
+  let component: DrawingsPageCardVersionsComponent;
+  let fixture: ComponentFixture<DrawingsPageCardVersionsComponent>;
   let drawingsFacade: DrawingsFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
@@ -40,7 +40,7 @@ describe('PreviousDrawingsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        PreviousDrawingsComponent,
+        DrawingsPageCardVersionsComponent,
         MockComponent(ExportDrawingsComponent),
         MockComponent(RestoreDrawingComponent),
         MockComponent(DxPopupComponent),
@@ -67,7 +67,7 @@ describe('PreviousDrawingsComponent', () => {
   });
 
   function createComponent(activeVersionId: string = 'active-version-1') {
-    fixture = TestBed.createComponent(PreviousDrawingsComponent);
+    fixture = TestBed.createComponent(DrawingsPageCardVersionsComponent);
     fixture.componentRef.setInput('activeVersionId', activeVersionId);
     component = fixture.componentInstance;
     fixture.detectChanges();

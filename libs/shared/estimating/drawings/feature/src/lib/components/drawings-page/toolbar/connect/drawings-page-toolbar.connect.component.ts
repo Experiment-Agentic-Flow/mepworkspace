@@ -9,7 +9,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
 import { from, lastValueFrom, mergeMap } from 'rxjs';
-import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
+import { ExportDrawingsComponent } from '../../../export-drawings/export-drawings.component';
 
 @Component({
   selector: 'mep-drawings-page-toolbar-connect',
@@ -79,9 +79,9 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
       <mep-export-drawings [mode]="'publishToConnect'" [drawings]="selectedDrawings()" (done)="onPublishDialogDone()" />
     }
   `,
-  styleUrl: './connect-drawings-sync-menu.component.scss',
+  styleUrl: './drawings-page-toolbar.connect.component.scss',
 })
-export class ConnectDrawingsSyncMenuComponent {
+export class DrawingsPageToolbarConnectComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly logger = inject(Logger);
   private readonly mepToastService = inject(MepToastService);

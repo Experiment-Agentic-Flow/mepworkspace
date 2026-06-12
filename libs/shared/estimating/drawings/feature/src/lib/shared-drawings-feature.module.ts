@@ -35,7 +35,7 @@ import {
   DxTooltipModule,
   DxTreeViewModule,
 } from 'devextreme-angular';
-import { ConnectDrawingsSyncMenuComponent } from './components/connect-drawings-sync-menu/connect-drawings-sync-menu.component';
+import { DrawingsPageToolbarConnectComponent } from './components/drawings-page/toolbar/connect/drawings-page-toolbar.connect.component';
 import { DrawingFilterTextComponent } from './components/drawing-filter-text/drawing-filter-text.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
@@ -97,7 +97,7 @@ export const drawingRoutes: Route[] = [
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
-    ConnectDrawingsSyncMenuComponent,
+    DrawingsPageToolbarConnectComponent,
     ExportDrawingsComponent,
     DrawingFilterTextComponent,
     DrawingFolderOptionsComponent,

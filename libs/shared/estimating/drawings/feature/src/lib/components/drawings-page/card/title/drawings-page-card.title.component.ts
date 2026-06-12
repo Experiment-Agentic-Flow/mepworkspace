@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoService } from '@jsverse/transloco';
-import { featureScopeName } from '../../../transloco.scope';
+import { featureScopeName } from '../../../../transloco.scope';
 
 @Component({
   selector: 'mep-drawings-page-card-title',

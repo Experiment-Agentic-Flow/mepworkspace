@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
-import { ExportDrawingsComponent } from '../../export-drawings/export-drawings.component';
+import { ExportDrawingsComponent } from '../../../export-drawings/export-drawings.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({

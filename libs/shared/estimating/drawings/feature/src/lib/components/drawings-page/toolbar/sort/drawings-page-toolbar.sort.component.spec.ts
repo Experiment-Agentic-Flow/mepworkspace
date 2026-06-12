@@ -4,11 +4,11 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { DrawingsSortDropdownComponent } from './drawings-sort-dropdown.component';
+import { DrawingsPageToolbarSortComponent } from './drawings-page-toolbar.sort.component';
 
 describe('DrawingsSortDropdownComponent', () => {
-  let component: DrawingsSortDropdownComponent;
-  let fixture: ComponentFixture<DrawingsSortDropdownComponent>;
+  let component: DrawingsPageToolbarSortComponent;
+  let fixture: ComponentFixture<DrawingsPageToolbarSortComponent>;
   let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
@@ -23,7 +23,7 @@ describe('DrawingsSortDropdownComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        DrawingsSortDropdownComponent,
+        DrawingsPageToolbarSortComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -40,7 +40,7 @@ describe('DrawingsSortDropdownComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(DrawingsSortDropdownComponent);
+    fixture = TestBed.createComponent(DrawingsPageToolbarSortComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     return component;

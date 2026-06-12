@@ -5,22 +5,22 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ConnectDrawingsDropdownFoldersComponent } from '../../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
-import { ConnectDrawingsSyncMenuComponent } from '../../connect-drawings-sync-menu/connect-drawings-sync-menu.component';
+import { DrawingsPageToolbarConnectComponent } from './connect/drawings-page-toolbar.connect.component';
 import { DrawingFilterTextComponent } from '../../drawing-filter-text/drawing-filter-text.component';
-import { DrawingsPageToolbarAddComponent } from './drawings-page-toolbar.add.component';
-import { DrawingsPageToolbarAiComponent } from './drawings-page-toolbar.ai.component';
-import { DrawingsPageToolbarDeleteComponent } from './drawings-page-toolbar.delete.component';
-import { DrawingsPageToolbarDownloadComponent } from './drawings-page-toolbar.download.component';
-import { DrawingsPageToolbarSetScaleComponent } from './drawings-page-toolbar.set-scale.component';
-import { DrawingsPageToolbarVersionComponent } from './drawings-page-toolbar.version.component';
-import { DrawingsSortDropdownComponent } from './drawings-sort-dropdown.component';
-import { DrawingsPageToolbarSelectionComponent } from './drawings-page-toolbar.selection.component';
+import { DrawingsPageToolbarAddComponent } from './add/drawings-page-toolbar.add.component';
+import { DrawingsPageToolbarAiComponent } from './ai/drawings-page-toolbar.ai.component';
+import { DrawingsPageToolbarDeleteComponent } from './delete/drawings-page-toolbar.delete.component';
+import { DrawingsPageToolbarDownloadComponent } from './download/drawings-page-toolbar.download.component';
+import { DrawingsPageToolbarSelectionComponent } from './selection/drawings-page-toolbar.selection.component';
+import { DrawingsPageToolbarSetScaleComponent } from './set-scale/drawings-page-toolbar.set-scale.component';
+import { DrawingsPageToolbarSortComponent } from './sort/drawings-page-toolbar.sort.component';
+import { DrawingsPageToolbarVersionComponent } from './version/drawings-page-toolbar.version.component';
 
 @Component({
   selector: 'mep-drawings-page-toolbar',
   imports: [
     ConnectDrawingsDropdownFoldersComponent,
-    ConnectDrawingsSyncMenuComponent,
+    DrawingsPageToolbarConnectComponent,
     DrawingFilterTextComponent,
     DrawingsPageToolbarAddComponent,
     DrawingsPageToolbarAiComponent,
@@ -29,7 +29,7 @@ import { DrawingsPageToolbarSelectionComponent } from './drawings-page-toolbar.s
     DrawingsPageToolbarSelectionComponent,
     DrawingsPageToolbarSetScaleComponent,
     DrawingsPageToolbarVersionComponent,
-    DrawingsSortDropdownComponent,
+    DrawingsPageToolbarSortComponent,
     TranslocoPipe,
   ],
   template: `
@@ -41,7 +41,7 @@ import { DrawingsPageToolbarSelectionComponent } from './drawings-page-toolbar.s
           <mep-connect-drawings-folders-dropdown />
         }
 
-        <mep-drawings-sort-dropdown />
+        <mep-drawings-page-toolbar-sort />
       </section>
 
       <section>

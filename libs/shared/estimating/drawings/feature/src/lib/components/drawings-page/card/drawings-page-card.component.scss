@@ -61,7 +61,7 @@ main {
       flex: 1;
     }
 
-    mep-drawing-grid-scale-select {
+    mep-drawings-page-card-scale {
       flex: 0 0 190px; // to fit "Not To Scale / Isometric" + stars icon
       min-width: 0;
     }
@@ -71,7 +71,7 @@ main {
       min-width: 0;
     }
 
-    mep-drawing-grid-scale-select,
+    mep-drawings-page-card-scale,
     mep-drawing-status-select {
       &:not(:hover) {
         ::ng-deep .ng-select:not(.ng-select-opened) {

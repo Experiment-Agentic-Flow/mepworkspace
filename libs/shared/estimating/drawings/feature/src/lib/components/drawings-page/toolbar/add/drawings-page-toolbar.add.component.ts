@@ -3,10 +3,10 @@ import { AddDrawingsMode, DrawingsFacade } from '@hcworkspace/shared/estimating/
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { AddDrawingsWithoutConnectComponent } from '../../add-drawings-without-connect/add-drawings-without-connect.component';
-import { AddDrawingsComponent } from '../../add-drawings/add-drawings.component';
-import { DrawingsConvertedProgressComponent } from '../../drawings-converted-progress/drawings-converted-progress.component';
-import { RequestConnectAccessComponent } from '../../request-connect-access/request-connect-access.component';
+import { AddDrawingsWithoutConnectComponent } from '../../../add-drawings-without-connect/add-drawings-without-connect.component';
+import { AddDrawingsComponent } from '../../../add-drawings/add-drawings.component';
+import { DrawingsConvertedProgressComponent } from '../../../drawings-converted-progress/drawings-converted-progress.component';
+import { RequestConnectAccessComponent } from '../../../request-connect-access/request-connect-access.component';
 
 @Component({
   selector: 'mep-drawings-page-toolbar-add',
