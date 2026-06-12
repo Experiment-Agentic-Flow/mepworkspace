@@ -386,7 +386,12 @@ describe('ConditionUtils', () => {
       it('should return false when field value is in the set of values when using InSetOfValues criteria exept for the "not: true"', () => {
         const condition: ConditionInfo = {fieldName: "tag", fieldDisplayName: "Tag", dataType: DataType.String, criteria: ConditionCriteria.InSetOfValues, value: undefined, value2: undefined, compareToOtherFieldName: undefined, matchCase: false, booleanOr: false, not: true, setOfValues: ["hello", "goodbye"]};
         expect(ConditionUtils.recordMatchesConditions({tag: "help"}, [condition])).toBe(true);
-      });      
+      });
+
+      it('should return false when field value is in the set of values and not is true (inversion)', () => {
+        const condition: ConditionInfo = {fieldName: "tag", fieldDisplayName: "Tag", dataType: DataType.String, criteria: ConditionCriteria.InSetOfValues, value: undefined, value2: undefined, compareToOtherFieldName: undefined, matchCase: false, booleanOr: false, not: true, setOfValues: ["hello", "goodbye"]};
+        expect(ConditionUtils.recordMatchesConditions({tag: "hello"}, [condition])).toBe(false);
+      });
     });
 
     describe('Boolean OR logic', () => {

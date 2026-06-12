@@ -376,8 +376,8 @@ describe('TotalsPageRowItem', () => {
       expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
 
-    it('should return false when type is CostType', () => {
-      subject.type = TotalsPageRowItemType.CostType;
+    it('should return false when type is LedgerCostType', () => {
+      subject.type = TotalsPageRowItemType.LedgerCostType;
 
       expect(subject.recordDeleteAllowed(ChangeMethod.CellEdit)).toBe(false);
     });
@@ -678,6 +678,134 @@ describe('TotalsPageRowItem', () => {
       for (let i = 1; i < result.length; i++) {
         expect(result[i].order).toBeGreaterThan(result[i - 1].order);
       }
+    });
+  });
+
+  describe('getFieldValue (tabular row types)', () => {
+    const totalFieldPath = TotalsPageRowItem.totalFieldPath;
+    let estimate: Estimate;
+    let subject: TotalsPageRowItem;
+
+    beforeEach(() => {
+      estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      estimate.estimateInfo.sections.jobEstimate.jobSize = 100;
+      estimate.estimateInfo.sections.jobEstimate.jobUnit = 'sqft';
+      estimate.netCosts = { total: 1000, quantity: 40 };
+      estimate.total = 2000;
+
+      subject = new TotalsPageRowItem(estimate, 'id');
+      subject.calculatedTotals.total = 500;
+      subject.calculatedTotals.quantity = 25;
+    });
+
+    it('should return net cost per unit (total / jobSize) when type is TabularNetCostsPerUnit', () => {
+      subject.type = TotalsPageRowItemType.TabularNetCostsPerUnit;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(5); // 500 / 100
+    });
+
+    it('should return grand cost per unit (total / jobSize) when type is TabularGrandCostsPerUnit', () => {
+      subject.type = TotalsPageRowItemType.TabularGrandCostsPerUnit;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(5); // 500 / 100
+    });
+
+    it('should return 0 for per-unit rows when jobSize is 0', () => {
+      subject.type = TotalsPageRowItemType.TabularNetCostsPerUnit;
+      estimate.estimateInfo.sections.jobEstimate.jobSize = 0;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(0);
+    });
+
+    it('should return percent of net costs (100 * total / netCosts) when type is TabularPercentOfNetCosts', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(50); // 100 * 500 / 1000
+    });
+
+    it('should return 0 for percent of net costs when netCosts total is 0', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+      estimate.netCosts = { total: 0, quantity: 0 };
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(0);
+    });
+
+    it('should return percent of grand costs (100 * total / grandTotal) when type is TabularPercentOfGrandCosts', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfGrandCosts;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(25); // 100 * 500 / 2000
+    });
+
+    it('should return 0 for percent of grand costs when grand total is 0', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfGrandCosts;
+      estimate.total = 0;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(0);
+    });
+
+    it('should return the quantity value when type is TabularHours', () => {
+      subject.type = TotalsPageRowItemType.TabularHours;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(25); // calculatedTotals.quantity
+    });
+
+    it('should return the raw value when the field is not a cost-type or total path', () => {
+      subject.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+      subject.name = 'Percent of Net Costs';
+
+      expect(subject.getFieldValue(TotalsPageRowItem.nameof('name'))).toBe('Percent of Net Costs');
+    });
+
+    it('should return the raw value for non-tabular types', () => {
+      subject.type = TotalsPageRowItemType.NetCosts;
+
+      expect(subject.getFieldValue(totalFieldPath)).toBe(500);
+    });
+  });
+
+  describe('createTablularRowItem', () => {
+    it('should create a row item that copies calculated totals and sets the requested type', () => {
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      const source = new TotalsPageRowItem(estimate, 'src');
+      source.calculatedTotals.total = 123;
+      source.calculatedTotalsByCostTypeCode = { LAB: { total: 50, quantity: 5 } };
+
+      const result = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularHours, source);
+
+      expect(result.type).toBe(TotalsPageRowItemType.TabularHours);
+      expect(result.calculatedTotals).toBe(source.calculatedTotals);
+      expect(result.calculatedTotalsByCostTypeCode).toBe(source.calculatedTotalsByCostTypeCode);
+      expect(result.totalsPageItem).toBeDefined();
+      expect(result.estimate).toBe(estimate);
+      expect(result.id).toBeTruthy();
+    });
+  });
+
+  describe('generateFromEstimate (tabular summary rows)', () => {
+    it('should append tabular rows after the NetCosts and GrandTotal rows', () => {
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+
+      const netCosts = new TotalsPageItem(estimate, 'net-1');
+      netCosts.type = TotalsPageItemType.NetCosts;
+      estimate.totalsPageItems.add(netCosts);
+
+      const grandTotal = new TotalsPageItem(estimate, 'grand-1');
+      grandTotal.type = TotalsPageItemType.GrandTotal;
+      estimate.totalsPageItems.add(grandTotal);
+
+      const result = TotalsPageRowItem.generateFromEstimate(estimate);
+
+      expect(result.some(r => r.type === TotalsPageRowItemType.NetCosts)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularPercentOfNetCosts)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularNetCostsPerUnit)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularHours)).toBe(true);
+
+      expect(result.some(r => r.type === TotalsPageRowItemType.GrandTotal)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularPercentOfGrandCosts)).toBe(true);
+      expect(result.some(r => r.type === TotalsPageRowItemType.TabularGrandCostsPerUnit)).toBe(true);
     });
   });
 

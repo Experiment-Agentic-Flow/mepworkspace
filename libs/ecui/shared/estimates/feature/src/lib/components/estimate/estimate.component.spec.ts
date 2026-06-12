@@ -48,7 +48,7 @@ import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { MultiWindowMessage, MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, ChangeType, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, ChangeType, ConditionCriteria, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
@@ -83,6 +83,7 @@ import {
   ChooseBoxComponent,
   KeyboardEventKey,
   UserAppSettingManager,
+  ViewConditionInfo,
 } from '@hcworkspace/ecui/ui-common';
 
 import {
@@ -2932,6 +2933,58 @@ describe('EstimateComponent', () => {
       expect(spySave).toHaveBeenCalledWith([{ id: "id", name: "already", type: "type"}]);
     });
 
+  });
+
+  describe('totals page view helpers', () => {
+    it('should build tabular conditions that exclude the ledger row types (InSetOfValues + not)', () => {
+      const conditions = EstimateComponent.getTabularTotalsPageConditions();
+
+      expect(conditions.length).toBe(1);
+      const cond = conditions[0];
+      expect(cond instanceof ViewConditionInfo).toBe(true);
+      expect(cond.fieldName).toBe(TotalsPageRowItem.nameof('type'));
+      expect(cond.criteria).toBe(ConditionCriteria.InSetOfValues);
+      expect(cond.not).toBe(true);
+      expect(cond.setOfValues).toContain(TotalsPageRowItemType.LedgerCostType);
+      expect(cond.setOfValues).toContain(TotalsPageRowItemType.LedgerSpacer);
+    });
+
+    it('should build ledger conditions that exclude the tabular row types (InSetOfValues + not)', () => {
+      const conditions = EstimateComponent.getLedgerTotalsPageConditions();
+
+      expect(conditions.length).toBe(1);
+      const cond = conditions[0];
+      expect(cond.criteria).toBe(ConditionCriteria.InSetOfValues);
+      expect(cond.not).toBe(true);
+      expect(cond.setOfValues).toEqual(
+        expect.arrayContaining([
+          TotalsPageRowItemType.TabularPercentOfNetCosts,
+          TotalsPageRowItemType.TabularPercentOfGrandCosts,
+          TotalsPageRowItemType.TabularNetCostsPerUnit,
+          TotalsPageRowItemType.TabularGrandCostsPerUnit,
+          TotalsPageRowItemType.TabularHours,
+          TotalsPageRowItemType.TabularSpacer,
+        ])
+      );
+    });
+
+    it('should hide the calculated hours column from the tabular insert-column chooser', () => {
+      const names = component.getTabularTotalsPageNonInsertableFieldInfoNames();
+
+      expect(names).toEqual([
+        TotalsPageRowItem.nameof('calculatedTotals') + '.quantity',
+        TotalsPageRowItem.nameof('percent'),
+      ]);
+    });
+
+    it('should hide the per-cost-type total columns from the ledger insert-column chooser', () => {
+      const costType = new CostType(component.estimate, 'ctMatId', 'Material', 'MAT', CostCategory.Material);
+      component.estimate.costTypes.add(costType);
+
+      const names = component.getLedgerTotalsPageNonInsertableFieldInfoNames();
+
+      expect(names).toContain(TotalsPageRowItem.nameof('calculatedTotalsByCostTypeCode') + '.MAT.total');
+    });
   });
 
   afterEach(() => {
