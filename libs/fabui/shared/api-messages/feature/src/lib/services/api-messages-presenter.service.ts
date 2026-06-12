@@ -1,7 +1,7 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesFacade } from '@hcworkspace/fabui/shared/api-messages/data-access';
 
 @Injectable({
