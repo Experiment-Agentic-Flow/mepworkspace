@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ChangeDetectorRef, ElementRef, NgZone } from '@angular/core';
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -38,14 +37,8 @@ describe('WorkPackagesGridComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: WorkPackagesFacade, useValue: workPackagesFacadeMock },
-        { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
-        { provide: NgZone, useValue: new NgZone({ enableLongStackTrace: false }) },
-        { provide: ChangeDetectorRef, useValue: MockService(ChangeDetectorRef) },
       ],
     });
-
-      const changeDetectorRefMock = TestBed.inject(ChangeDetectorRef);
-      (changeDetectorRefMock as any).markForCheck = jest.fn();
 
     subject = TestBed.runInInjectionContext(() => new WorkPackagesGridComponent());
   });
@@ -367,111 +360,5 @@ describe('WorkPackagesGridComponent', () => {
 
     await firstPromise;
     await secondPromise;
-  });
-
-  it('should handle onRowPrepared for data rows with mouse events', () => {
-    const rowElement = document.createElement('div');
-    const workPackage = { id: 'wp-1', name: 'WP-001' } as any;
-
-    const event = {
-      rowType: 'data',
-      data: workPackage,
-      rowElement,
-    };
-
-    jest.useFakeTimers();
-    subject.onRowPrepared(event);
-
-    // Trigger mouseenter
-    rowElement.onmouseenter?.(new MouseEvent('mouseenter'));
-    expect(subject.hoveredRow()).toEqual(workPackage);
-
-    // Trigger mouseleave
-    rowElement.onmouseleave?.(new MouseEvent('mouseleave'));
-    jest.advanceTimersByTime(90);
-    expect(subject.hoveredRow()).toBeNull();
-
-    jest.useRealTimers();
-  });
-
-  it('should skip onRowPrepared for non-data rows', () => {
-    const rowElement = document.createElement('div');
-
-    subject.onRowPrepared({
-      rowType: 'header',
-      data: undefined,
-      rowElement,
-    });
-
-      expect(rowElement.onmouseenter).toBeFalsy();
-  });
-
-  it('should skip onRowPrepared when event data is missing', () => {
-    const rowElement = document.createElement('div');
-
-    subject.onRowPrepared({
-      rowType: 'data',
-      data: undefined,
-      rowElement,
-    });
-
-      expect(rowElement.onmouseenter).toBeFalsy();
-  });
-
-  it('should skip onRowPrepared when rowElement is missing', () => {
-    const workPackage = { id: 'wp-1', name: 'WP-001' } as any;
-
-    subject.onRowPrepared({
-      rowType: 'data',
-      data: workPackage,
-      rowElement: undefined,
-    });
-
-    expect(subject.hoveredRow()).toBeNull();
-  });
-
-  it('should keep floating actions visible when hovered', () => {
-    const rowElement = document.createElement('div');
-    const workPackage = { id: 'wp-1', name: 'WP-001' } as any;
-
-    jest.useFakeTimers();
-    subject.onRowPrepared({ rowType: 'data', data: workPackage, rowElement });
-
-    // Mouseenter on row
-    rowElement.onmouseenter?.(new MouseEvent('mouseenter'));
-    expect(subject.hoveredRow()).toEqual(workPackage);
-
-    // Mouseleave row
-    rowElement.onmouseleave?.(new MouseEvent('mouseleave'));
-
-    // Before timer fires, enter floating actions
-    subject.onFloatingActionsEnter();
-    jest.advanceTimersByTime(90);
-    expect(subject.hoveredRow()).toEqual(workPackage);
-
-    // Leave floating actions
-    subject.onFloatingActionsLeave();
-    jest.advanceTimersByTime(90);
-    expect(subject.hoveredRow()).toBeNull();
-
-    jest.useRealTimers();
-  });
-
-  it('should clear hide timer when entering floating actions', () => {
-    jest.useFakeTimers();
-    const clearSpy = jest.spyOn(global, 'clearTimeout');
-
-    const rowElement = document.createElement('div');
-    const workPackage = { id: 'wp-1', name: 'WP-001' } as any;
-
-    subject.onRowPrepared({ rowType: 'data', data: workPackage, rowElement });
-    rowElement.onmouseleave?.(new MouseEvent('mouseleave'));
-
-    const timerIdBeforeEnter = (subject as any).hideFloatingTimer;
-    subject.onFloatingActionsEnter();
-
-    expect(clearSpy).toHaveBeenCalledWith(timerIdBeforeEnter);
-
-    jest.useRealTimers();
   });
 });

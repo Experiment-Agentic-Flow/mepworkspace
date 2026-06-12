@@ -176,6 +176,30 @@
           }
         }
       }
+
+      >td.col-actions {
+        background-color: var(--fab-color-surface-primary, #ffffff);
+      }
+
+      &.dx-row-alt>td.col-actions {
+        // should be used but the color alows the data from the column behind to be visible, so we use the primary surface color instead to hide it
+        //background-color: var(--fab-color-row-alt, #f9fafb) !important; 
+        background-color: var(--fab-color-surface-secondary, #ffffff)!important;
+      }
+
+      &.dx-selection>td.col-actions {
+        background-color: var(--fab-color-selection, #dcedf9) !important;
+        
+      }
+
+      &.dx-selection.dx-row-alt>td.col-actions {
+        background-color: var(--fab-color-selection-strong, #dcedf9) !important;
+      }
+
+      &:hover>td.col-actions,
+      &.dx-state-hover>td.col-actions {
+        background-color: var(--fab-color-selection-strong, #f1f1f6) !important;
+      }
     }
 
   }

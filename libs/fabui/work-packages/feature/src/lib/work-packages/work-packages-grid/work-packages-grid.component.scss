@@ -136,18 +136,13 @@
   gap: 4px;
 }
 
-.floating-actions {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 10;
-  display: flex;
+.actions-cell {
+  display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
-  padding: 0 0.5rem;
-  background-color: var(--fab-color-surface-secondary, #f1f1f6);
-  border-left: 1px solid var(--fab-color-border-default, #e0e1e9);
-  pointer-events: auto;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0 0.75rem;
 }
 
 .action-icon-btn {

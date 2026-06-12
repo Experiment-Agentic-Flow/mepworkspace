@@ -2,11 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
-  ElementRef,
-  NgZone,
-  OnDestroy,
   computed,
   inject,
   input,
@@ -41,11 +37,8 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./work-packages-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackagesGridComponent implements OnDestroy {
+export class WorkPackagesGridComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
-  private readonly ngZone = inject(NgZone);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly emptyValue = '\u2014';
   private readonly statusLookup: Record<string, typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG]> = Object.fromEntries(
     Object.entries(STATUS_CONFIG).map(([k, v]) => [this.normalizeStatusKey(k), v])
@@ -54,10 +47,6 @@ export class WorkPackagesGridComponent implements OnDestroy {
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: IWorkPackage[]; totalCount: number }> | null = null;
   @ViewChild(DxDataGridComponent) private dataGrid?: DxDataGridComponent;
-  private hoveredRowElement: HTMLElement | null = null;
-  private floatingActionsHovered = false;
-  private hideFloatingTimer: ReturnType<typeof setTimeout> | null = null;
-  private floatingScrollTarget: HTMLElement | null = null;
 
   public readonly createClick = output<void>();
   public readonly editClick = output<IWorkPackage>();
@@ -67,9 +56,6 @@ export class WorkPackagesGridComponent implements OnDestroy {
   public readonly loading = signal(false);
   public readonly totalCount = signal(0);
   public readonly error = signal<string | null>(null);
-  public readonly hoveredRow = signal<IWorkPackage | null>(null);
-  public readonly hoveredRowTop = signal(0);
-  public readonly hoveredRowHeight = signal(0);
   public readonly deleteConfirmOpen = signal(false);
   public readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
 
@@ -87,7 +73,6 @@ export class WorkPackagesGridComponent implements OnDestroy {
   });
   private readonly pageSize = 25;
   private readonly maxPageSize = 5000;
-  private readonly onFloatingScroll = (): void => this.updateFloatingOverlayPosition();
 
   constructor() {
     this.workPackagesFacade.error$
@@ -101,16 +86,6 @@ export class WorkPackagesGridComponent implements OnDestroy {
         this.inFlightPromise = null;
         this.dataGrid?.instance?.refresh();
       });
-
-    // Setup floating overlay scroll sync after grid is rendered.
-    setTimeout(() => this.setupFloatingOverlayScrollSync(), 0);
-  }
-
-  ngOnDestroy(): void {
-    this.cleanupFloatingOverlayScrollSync();
-    if (this.hideFloatingTimer) {
-      clearTimeout(this.hideFloatingTimer);
-    }
   }
 
   public readonly workPackagesDataSource = new CustomStore({
@@ -219,47 +194,6 @@ export class WorkPackagesGridComponent implements OnDestroy {
     return workPackage?.name ?? workPackage?.id ?? '';
   }
 
-  public onRowPrepared(event: { rowType?: string; data?: IWorkPackage; rowElement?: HTMLElement }): void {
-    if (event.rowType !== 'data' || !event.data || !event.rowElement) {
-      return;
-    }
-
-    const rowElement = event.rowElement;
-    const workPackage = event.data;
-
-    this.ngZone.runOutsideAngular(() => {
-      rowElement.onmouseenter = () => {
-        if (this.hideFloatingTimer) {
-          clearTimeout(this.hideFloatingTimer);
-          this.hideFloatingTimer = null;
-        }
-
-        this.hoveredRowElement = rowElement;
-        this.ngZone.run(() => {
-          this.hoveredRow.set(workPackage);
-          this.updateFloatingOverlayPosition();
-        });
-      };
-
-      rowElement.onmouseleave = () => {
-        this.scheduleHideFloating();
-      };
-    });
-  }
-
-  public onFloatingActionsEnter(): void {
-    this.floatingActionsHovered = true;
-    if (this.hideFloatingTimer) {
-      clearTimeout(this.hideFloatingTimer);
-      this.hideFloatingTimer = null;
-    }
-  }
-
-  public onFloatingActionsLeave(): void {
-    this.floatingActionsHovered = false;
-    this.scheduleHideFloating();
-  }
-
   public getStatusLabel(workPackage: IWorkPackage): string {
     const config = this.getStatusConfig(workPackage.status);
     return config?.label ?? workPackage.status ?? 'Unknown';
@@ -326,57 +260,6 @@ export class WorkPackagesGridComponent implements OnDestroy {
   private getStatusConfig(status: string | null | undefined): typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG] | null {
     const key = this.normalizeStatusKey(status);
     return key ? (this.statusLookup[key] ?? null) : null;
-  }
-
-  private setupFloatingOverlayScrollSync(): void {
-    this.cleanupFloatingOverlayScrollSync();
-
-    const host = this.elementRef.nativeElement;
-    const scrollTarget = host.querySelector('.dx-datagrid-rowsview .dx-scrollable-container') as HTMLElement | null;
-
-    if (scrollTarget) {
-      this.floatingScrollTarget = scrollTarget;
-      this.floatingScrollTarget.addEventListener('scroll', this.onFloatingScroll, { passive: true });
-    }
-  }
-
-  private cleanupFloatingOverlayScrollSync(): void {
-    if (this.floatingScrollTarget) {
-      this.floatingScrollTarget.removeEventListener('scroll', this.onFloatingScroll);
-      this.floatingScrollTarget = null;
-    }
-  }
-
-  private updateFloatingOverlayPosition(): void {
-    const rowElement = this.hoveredRowElement;
-    const container = this.elementRef.nativeElement.querySelector('.work-packages-page__grid') as HTMLElement | null;
-
-    if (!rowElement || !container) {
-      return;
-    }
-
-    const rowRect = rowElement.getBoundingClientRect();
-    const containerRect = container.getBoundingClientRect();
-
-    this.hoveredRowTop.set(rowRect.top - containerRect.top);
-    this.hoveredRowHeight.set(rowRect.height);
-    this.changeDetectorRef.markForCheck();
-  }
-
-  private scheduleHideFloating(): void {
-    if (this.hideFloatingTimer) {
-      clearTimeout(this.hideFloatingTimer);
-      this.hideFloatingTimer = null;
-    }
-
-    this.hideFloatingTimer = setTimeout(() => {
-      if (!this.floatingActionsHovered) {
-        this.hoveredRow.set(null);
-        this.hoveredRowElement = null;
-        this.changeDetectorRef.markForCheck();
-      }
-      this.hideFloatingTimer = null;
-    }, 80);
   }
 
   private normalizeStatusKey(status: string | null | undefined): string {
