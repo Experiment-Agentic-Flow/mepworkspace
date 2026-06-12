@@ -12,7 +12,7 @@ import {
   SimpleChanges,
   Output,
 } from '@angular/core';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   TranslationLanguageChanged,
   FocusHelper,
@@ -62,7 +62,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     this.languageChanged();
   }
 
-  private translate(key: string, params?: HashMap): string {
+  private translate(key: string, params?: Record<string, any>): string {
     return this.translation.translate("costLibrary.createAssembly.itemLookupTable." + key, params);
   }
 
