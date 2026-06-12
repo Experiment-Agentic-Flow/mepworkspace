@@ -134,6 +134,7 @@ describe('FileProcessingFacade', () => {
             fileMapping: null,
             originalFileMapping: null,
             calculations: [],
+            primaryKeyTargetFields: [],
             comparisonResults: null,
           },
         })
@@ -689,47 +690,104 @@ describe('FileProcessingFacade', () => {
 
   describe('calculations$', () => {
     it('should emit empty array initially', async () => {
-      const calculations = await firstValueFrom(facade.calculations$);
-      expect(calculations).toEqual([]);
+      const rows = await firstValueFrom(facade.calculations$);
+      expect(rows).toEqual([]);
     });
 
-    it('should emit calculations after getCalculationsSuccess', async () => {
+    it('should annotate calculations with isPrimaryKey flag based on store state', async () => {
       const mockCalculations = [
-        {
-          targetField: 'UPC',
-          dataType: 'String',
-          formula: null,
-          sourceFields: [{ name: 'UPC', sampleValues: ['123', '456'] }],
-        },
+        { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'GTIN', dataType: 'String', formula: null, sourceFields: [] },
       ];
-      store.dispatch(FileProcessingActions.getCalculationsSuccess({ calculations: mockCalculations }));
+      store.dispatch(
+        FileProcessingActions.getCalculationsSuccess({
+          calculations: mockCalculations,
+          primaryKeyTargetFields: ['UPC'],
+        })
+      );
 
-      const calculations = await firstValueFrom(facade.calculations$);
-      expect(calculations).toEqual(mockCalculations);
+      const rows = await firstValueFrom(facade.calculations$);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({ targetField: 'UPC', isPrimaryKey: true });
+      expect(rows[1]).toMatchObject({ targetField: 'GTIN', isPrimaryKey: false });
     });
   });
 
-  describe('confirmCalculations()', () => {
-    it('should dispatch confirmCalculations action with the provided fileId', () => {
+  describe('saveAndConfirmCalculations()', () => {
+    it('should dispatch saveAndConfirmCalculations with current pk fields from store', async () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const fileId = 'test-file-456';
+      store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' }));
 
-      facade.confirmCalculations(fileId);
+      facade.saveAndConfirmCalculations('test-file-id');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.confirmCalculations({ fileId }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: [],
+          primaryKeyTargetFields: ['UPC'],
+        })
+      );
     });
 
-    it('should dispatch confirmCalculations action when called multiple times', () => {
+    it('should dispatch saveAndConfirmCalculations with empty pk fields when none are toggled', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const fileId1 = 'file-1';
-      const fileId2 = 'file-2';
 
-      facade.confirmCalculations(fileId1);
-      facade.confirmCalculations(fileId2);
+      facade.saveAndConfirmCalculations('test-file-id');
 
-      expect(dispatchSpy).toHaveBeenCalledTimes(2);
-      expect(dispatchSpy).toHaveBeenNthCalledWith(1, FileProcessingActions.confirmCalculations({ fileId: fileId1 }));
-      expect(dispatchSpy).toHaveBeenNthCalledWith(2, FileProcessingActions.confirmCalculations({ fileId: fileId2 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: [],
+          primaryKeyTargetFields: [],
+        })
+      );
+    });
+
+    it('should include calculations from store in the dispatched action', async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const mockCalculations = [
+        { targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] },
+        { targetField: 'GTIN', dataType: 'String', formula: null, sourceFields: [] },
+      ];
+      store.dispatch(
+        FileProcessingActions.getCalculationsSuccess({ calculations: mockCalculations, primaryKeyTargetFields: [] })
+      );
+
+      facade.saveAndConfirmCalculations('test-file-id');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.saveAndConfirmCalculations({
+          fileId: 'test-file-id',
+          calculations: mockCalculations,
+          primaryKeyTargetFields: [],
+        })
+      );
+    });
+  });
+
+  describe('primaryKeyTargetFields$', () => {
+    it('should emit empty array initially', async () => {
+      const pkFields = await firstValueFrom(facade.primaryKeyTargetFields$);
+      expect(pkFields).toEqual([]);
+    });
+
+    it('should emit pk fields after togglePrimaryKeyTargetField action', async () => {
+      store.dispatch(FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' }));
+
+      const pkFields = await firstValueFrom(facade.primaryKeyTargetFields$);
+      expect(pkFields).toEqual(['UPC']);
+    });
+  });
+
+  describe('togglePrimaryKey()', () => {
+    it('should dispatch togglePrimaryKeyTargetField action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.togglePrimaryKey('UPC');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.togglePrimaryKeyTargetField({ targetField: 'UPC' })
+      );
     });
   });
 
@@ -1044,25 +1102,25 @@ describe('FileProcessingFacade', () => {
     });
   });
 
-  describe('confirmCalculationsSuccess$', () => {
-    it('should emit when confirmCalculationsSuccess action is dispatched', async () => {
-      const emitPromise = firstValueFrom(facade.confirmCalculationsSuccess$);
+  describe('saveAndConfirmCalculationsSuccess$', () => {
+    it('should emit when saveAndConfirmCalculationsSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.saveAndConfirmCalculationsSuccess$);
 
-      store.dispatch(FileProcessingActions.confirmCalculationsSuccess());
+      store.dispatch(FileProcessingActions.saveAndConfirmCalculationsSuccess());
       const result = await emitPromise;
 
-      expect(result.type).toBe(FileProcessingActions.confirmCalculationsSuccess.type);
+      expect(result.type).toBe(FileProcessingActions.saveAndConfirmCalculationsSuccess.type);
     });
   });
 
-  describe('confirmCalculationsFailure$', () => {
-    it('should emit when confirmCalculationsFailure action is dispatched', async () => {
-      const emitPromise = firstValueFrom(facade.confirmCalculationsFailure$);
+  describe('saveAndConfirmCalculationsFailure$', () => {
+    it('should emit when saveAndConfirmCalculationsFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.saveAndConfirmCalculationsFailure$);
 
-      store.dispatch(FileProcessingActions.confirmCalculationsFailure({ error: 'Confirm failed' }));
+      store.dispatch(FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Confirm failed' }));
       const result = await emitPromise;
 
-      expect(result.type).toBe(FileProcessingActions.confirmCalculationsFailure.type);
+      expect(result.type).toBe(FileProcessingActions.saveAndConfirmCalculationsFailure.type);
       expect(result.error).toBe('Confirm failed');
     });
   });
