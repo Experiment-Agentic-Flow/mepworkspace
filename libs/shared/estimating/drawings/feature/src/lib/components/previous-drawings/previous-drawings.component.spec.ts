@@ -32,7 +32,6 @@ describe('PreviousDrawingsComponent', () => {
       busy$: of(false),
       currentActiveAndInactiveDrawings: signal([]),
       editDrawingNameAndNumber: jest.fn(),
-      editDrawingVersionText: jest.fn(),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -62,7 +61,7 @@ describe('PreviousDrawingsComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -78,12 +77,9 @@ describe('PreviousDrawingsComponent', () => {
   describe('currentDrawing', () => {
     it('should return the drawing whose id matches activeVersionId', () => {
       const targetDrawing = { id: 'active-version-1', versionNumber: 3 } as Drawing;
-      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-        signal([
-          { id: 'd2-v1', versionNumber: 1 },
-          targetDrawing,
-        ] as Drawing[])
-      );
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([{ id: 'd2-v1', versionNumber: 1 }, targetDrawing] as Drawing[]));
 
       createComponent('active-version-1');
 
@@ -91,9 +87,9 @@ describe('PreviousDrawingsComponent', () => {
     });
 
     it('should return undefined when no drawing matches activeVersionId', () => {
-      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-        signal([{ id: 'd1-v1', versionNumber: 1 }] as Drawing[])
-      );
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([{ id: 'd1-v1', versionNumber: 1 }] as Drawing[]));
 
       createComponent('non-existent-id');
 
@@ -122,11 +118,9 @@ describe('PreviousDrawingsComponent', () => {
     });
 
     it('should return an empty array when no previous drawings exist for the active version', () => {
-      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-        signal([
-          { id: 'd1-v1', versionNumber: 1, activeVersionId: undefined },
-        ] as Drawing[])
-      );
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([{ id: 'd1-v1', versionNumber: 1, activeVersionId: undefined }] as Drawing[]));
 
       createComponent('d1-v1');
 
@@ -143,9 +137,7 @@ describe('PreviousDrawingsComponent', () => {
 
       createComponent('d1-v2');
 
-      expect(component.previousDrawings()).toEqual([
-        { id: 'd1-v1', versionNumber: 1, activeVersionId: 'd1-v2' },
-      ]);
+      expect(component.previousDrawings()).toEqual([{ id: 'd1-v1', versionNumber: 1, activeVersionId: 'd1-v2' }]);
     });
   });
 
@@ -191,24 +183,6 @@ describe('PreviousDrawingsComponent', () => {
     });
   });
 
-  describe('setDrawingVersionText', () => {
-    it('should save new drawing version text', () => {
-      createComponent().setDrawingVersionText(
-        {
-          id: 'drawing-id',
-          versionText: 'old-version-text',
-        } as Drawing,
-        'new-version-text'
-      );
-
-      expect(drawingsFacade.editDrawingVersionText).toHaveBeenCalledWith(
-        'drawing-id',
-        'new-version-text',
-        'old-version-text'
-      );
-    });
-  });
-
   describe('restoreDrawing', () => {
     it('should set drawingToRestore to the given drawing', () => {
       const drawing = { id: 'drawing-id' } as Drawing;
@@ -237,9 +211,7 @@ describe('PreviousDrawingsComponent', () => {
     it('should bind currentDrawing and previousDrawing inputs to mep-restore-drawing', () => {
       const activeDrawing = { id: 'active-version-1' } as Drawing;
       const previousDrawing = { id: 'prev-drawing' } as Drawing;
-      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-        signal([activeDrawing])
-      );
+      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([activeDrawing]));
 
       createComponent('active-version-1');
       component.drawingToRestore.set(previousDrawing);
@@ -248,7 +220,7 @@ describe('PreviousDrawingsComponent', () => {
       const restoreEl = fixture.debugElement.query(By.css('mep-restore-drawing'));
       expect(ngMocks.input(restoreEl, 'currentDrawing')).toBe(activeDrawing);
       expect(ngMocks.input(restoreEl, 'previousDrawing')).toBe(previousDrawing);
-    });   
+    });
   });
 
   describe('onRestoreDrawingComplete', () => {
@@ -286,9 +258,7 @@ describe('PreviousDrawingsComponent', () => {
     const previousDrawing = { id: 'prev-drawing', versionNumber: 1, activeVersionId: 'active-version-1' } as Drawing;
 
     it('should not render restore button when restoreDrawingVersionEnabled is false', () => {
-      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-        signal([previousDrawing])
-      );
+      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([previousDrawing]));
 
       createComponent();
 
@@ -304,9 +274,7 @@ describe('PreviousDrawingsComponent', () => {
       });
 
       it('should render restore button when restoreDrawingVersionEnabled is true', () => {
-        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-          signal([previousDrawing])
-        );
+        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([previousDrawing]));
 
         createComponent();
 
@@ -314,9 +282,7 @@ describe('PreviousDrawingsComponent', () => {
       });
 
       it('should set drawingToRestore to the clicked drawing when restore button is clicked', () => {
-        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
-          signal([previousDrawing])
-        );
+        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([previousDrawing]));
 
         createComponent();
         fixture.debugElement.query(By.css('button.restore')).nativeElement.click();

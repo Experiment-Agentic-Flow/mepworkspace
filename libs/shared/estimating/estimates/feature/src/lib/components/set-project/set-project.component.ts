@@ -1,17 +1,22 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { Project, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DxPopupModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
 import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-set-project',
+  imports: [SharedPlatformProjectsFeatureModule, DxPopupModule, ScrollingModule, FormsModule, TranslocoDirective],
   templateUrl: './set-project.component.html',
   styleUrls: ['./set-project.component.scss'],
-  standalone: false,
 })
 export class SetProjectComponent implements OnDestroy {
   @Input() projectMode: 'create' | 'select';
@@ -19,7 +24,7 @@ export class SetProjectComponent implements OnDestroy {
 
   private unsubscribe$ = new Subject<void>();
   private existingProjects: Project[];
-  private selectedEstimate: Estimate;
+  protected selectedEstimate: Estimate;
 
   isDrawingsWithoutConnectEnabled = true;
   filterProjectsText: string;

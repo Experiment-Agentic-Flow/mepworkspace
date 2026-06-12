@@ -257,7 +257,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress: signal(false),
-      showSpinnerDuringScaleChange: true,
+      showSpinnerDuringScaleChange: signal(true),
       selectedDrawing$: of({} as Drawing),
     });
     spyOnAllFunctions(drawingsApi);

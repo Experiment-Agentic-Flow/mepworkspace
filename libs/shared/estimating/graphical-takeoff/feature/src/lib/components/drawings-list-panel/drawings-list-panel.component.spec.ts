@@ -1,12 +1,11 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
+import { Component, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectDrawingsDropdownFoldersComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -21,12 +20,19 @@ describe('DrawingsListPanelComponent', () => {
   let component: DrawingsListPanelComponent;
   let fixture: ComponentFixture<DrawingsListPanelComponent>;
 
+  @Component({
+    selector: 'mep-connect-drawings-folders-dropdown',
+    template: '',
+  })
+  class MockConnectDrawingsDropdownFoldersComponent {}
+
   let stateService: StateService;
   let router: Router;
   let currentActiveDrawings: Drawing[];
   let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     currentActiveDrawings = [
       {
         id: 'id:1',
@@ -99,14 +105,14 @@ describe('DrawingsListPanelComponent', () => {
       ],
       declarations: [
         DrawingsListPanelComponent,
-        MockComponent(ConnectDrawingsDropdownFoldersComponent),
+        MockConnectDrawingsDropdownFoldersComponent,
         MockComponent(DrawingsListPanelItemComponent),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
         { provide: DrawingsApi, useValue: drawingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -216,17 +222,6 @@ describe('DrawingsListPanelComponent', () => {
 
       expect(openSpy).toHaveBeenCalled();
       expect(detachedWindow['stateOptions']).toEqual({ isDetached: true, activeDrawingId: 'test' });
-    });
-  });
-
-  describe('onDrawingStatusChanged', () => {
-    it('should change the drawings status', () => {
-      createComponent();
-      jest.spyOn(drawingsApi, 'editDrawingStatus').mockImplementation(() => {});
-
-      component.onDrawingStatusChanged({ drawing: currentActiveDrawings[0], newStatus: 3 });
-
-      expect(drawingsApi.editDrawingStatus).toHaveBeenCalledWith('id:1', 3, 0);
     });
   });
 

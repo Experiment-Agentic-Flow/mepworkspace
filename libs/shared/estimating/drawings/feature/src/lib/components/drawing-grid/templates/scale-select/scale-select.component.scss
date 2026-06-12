@@ -1,15 +1,18 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .scale-label {
+  @include smallBody;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: $font-size-small !important;
+  gap: 3px;
 
-  .scale-detection-icon {
-    font-size: 22px;
-    color: $col_yellow;
-    margin-left: 8px;
+  > div {
+    line-height: 0;
+
+    svg-icon {
+      color: $col_neutral_gray_6;
+    }
   }
 }
 

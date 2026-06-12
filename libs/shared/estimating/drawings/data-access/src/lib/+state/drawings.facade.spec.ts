@@ -25,7 +25,6 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
-  clearSelectedDrawingIds,
   convertDrawings,
   deleteDrawing,
   deleteDrawingOverlay,
@@ -36,7 +35,6 @@ import {
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
-  editDrawingVersionText,
   editMultipleDrawingsScale,
   getDrawingOverlays,
   getDrawingsWithAnnotations,
@@ -450,7 +448,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         autoRenameDrawings: true,
         autoRenamePrefix: undefined,
-        autoRenameSuffix: undefined
+        autoRenameSuffix: undefined,
       });
 
       expect(result).toBe(promise);
@@ -477,7 +475,7 @@ describe('DrawingsFacade', () => {
 
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
-        autoRenameDrawings: true
+        autoRenameDrawings: true,
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -511,7 +509,7 @@ describe('DrawingsFacade', () => {
 
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
-        autoRenameDrawings: true
+        autoRenameDrawings: true,
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -545,7 +543,7 @@ describe('DrawingsFacade', () => {
 
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
-        autoRenameDrawings: true
+        autoRenameDrawings: true,
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -578,7 +576,7 @@ describe('DrawingsFacade', () => {
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
         autoRenameDrawings: true,
-        autoRenamePrefix: 'REV-A '
+        autoRenamePrefix: 'REV-A ',
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -611,7 +609,7 @@ describe('DrawingsFacade', () => {
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
         autoRenameDrawings: true,
-        autoRenameSuffix: ' -DRAFT'
+        autoRenameSuffix: ' -DRAFT',
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -645,7 +643,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         autoRenameDrawings: true,
         autoRenamePrefix: 'PROJECT_',
-        autoRenameSuffix: '_V2'
+        autoRenameSuffix: '_V2',
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -678,7 +676,7 @@ describe('DrawingsFacade', () => {
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
         autoRenameDrawings: false,
-        storeFileTextData: true
+        storeFileTextData: true,
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -712,7 +710,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         autoRenameDrawings: false,
         autoRenamePrefix: 'SHOULD_BE_IGNORED',
-        autoRenameSuffix: '_ALSO_IGNORED'
+        autoRenameSuffix: '_ALSO_IGNORED',
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -867,24 +865,6 @@ describe('DrawingsFacade', () => {
           oldName: 'old-name',
           newNumberText: 'new-number',
           oldNumberText: 'old-number',
-        })
-      );
-    });
-  });
-
-  describe('editDrawingVersionText', () => {
-    it('should dispatch an editDrawingVersionText action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jest.fn().mockName('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.editDrawingVersionText('drawing-id', 'versionText', 'old versionText');
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        editDrawingVersionText({
-          drawingId: 'drawing-id',
-          newVersionText: 'versionText',
-          oldVersionText: 'old versionText',
         })
       );
     });
@@ -1131,37 +1111,21 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.setSelectedDrawingIds(['drawing-id-1', 'drawing-id-2']);
+      const drawingIds = new Set(['drawing-id-1', 'drawing-id-2']);
+      subject.setSelectedDrawingIds(drawingIds);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        selectDrawingIds({ drawingIds: ['drawing-id-1', 'drawing-id-2'] })
-      );
-    });
-
-    describe('clearSelectedDrawingIds', () => {
-      it('should dispatch a clearSelectedDrawingIds action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jest.fn().mockName('dispatch');
-        const subject = TestBed.inject(DrawingsFacade);
-
-        subject.clearSelectedDrawingIds();
-
-        expect(mockStore.dispatch).toHaveBeenCalledWith(clearSelectedDrawingIds());
-      });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(selectDrawingIds({ drawingIds }));
     });
 
     it('should provide all drawing Ids', () => {
-      const drawingIds: string[] = Array<string>();
-      drawingIds.push('drawing-id-1');
+      const drawingIds = new Set(['drawing-id-1']);
 
       const store = TestBed.inject(MockStore);
 
       store.overrideSelector(drawingsQuery.getSelectedDrawingIds, drawingIds);
 
       const subject = TestBed.inject(DrawingsFacade);
-      const emits = [];
-      subject.selectedDrawingIds$.subscribe((ids) => emits.push(ids));
-      expect(emits[0]).toEqual(<string[]>drawingIds);
+      expect([...subject.selectedDrawingIds()]).toEqual([...drawingIds]);
     });
   });
 
@@ -1588,9 +1552,7 @@ describe('DrawingsFacade', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getAllActiveDrawings, []);
 
-      const mockFiles = [
-        { blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' },
-      ];
+      const mockFiles = [{ blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' }];
 
       const uploadCallbacks: any[] = [];
       jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation((files, callback) => {
@@ -1604,7 +1566,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         autoRenameDrawings: true,
         autoRenamePrefix: 'REV-A ',
-        autoRenameSuffix: ' -DRAFT'
+        autoRenameSuffix: ' -DRAFT',
       });
 
       // Execute the callback
@@ -1627,9 +1589,7 @@ describe('DrawingsFacade', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getAllActiveDrawings, []);
 
-      const mockFiles = [
-        { blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' },
-      ];
+      const mockFiles = [{ blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' }];
 
       const uploadCallbacks: any[] = [];
       jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation((files, callback) => {
@@ -1643,7 +1603,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         autoRenameDrawings: false,
         autoRenamePrefix: 'REV-A ',
-        autoRenameSuffix: ' -DRAFT'
+        autoRenameSuffix: ' -DRAFT',
       });
 
       // Execute the callback
@@ -1666,7 +1626,13 @@ describe('DrawingsFacade', () => {
     it('should dispatch searchDrawing action and return matches when status is success', (done) => {
       // Arrange
       const store = TestBed.inject(MockStore);
-      const matches = [{ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', boundingBox: [10, 20, 100, 40] as [number, number, number, number] }];
+      const matches = [
+        {
+          drawingId: 'drawing-1',
+          fileKey: 'path/to/drawing.png',
+          boundingBox: [10, 20, 100, 40] as [number, number, number, number],
+        },
+      ];
       store.overrideSelector(drawingsQuery.getTextSearchStatus, 'success' as any);
       store.overrideSelector(drawingsQuery.getTextSearchMatches, matches);
       const mockStore = TestBed.inject(MockStore);
@@ -1734,7 +1700,11 @@ describe('DrawingsFacade', () => {
       // Act & Assert
       subject.countAllDrawings('pipe').subscribe((result) => {
         expect(mockStore.dispatch).toHaveBeenCalledWith(
-          expect.objectContaining({ type: '[allDrawingsTextSearch] Count All Drawings', estimateId: 'estimate-id-1', query: 'pipe' })
+          expect.objectContaining({
+            type: '[allDrawingsTextSearch] Count All Drawings',
+            estimateId: 'estimate-id-1',
+            query: 'pipe',
+          })
         );
         expect(result).toEqual(counts);
         done();

@@ -110,7 +110,6 @@ export class CopyJobComponent {
 
       this.onCopyJobSuccess.emit(newJobId);
 
-      alert('Job copied successfully.');
       this.dialog().nativeElement.close();
     } catch (error) {
       console.error('Failed to copy job', error);

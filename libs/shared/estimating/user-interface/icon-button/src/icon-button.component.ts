@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, input, viewChild } from '@angular/core';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTooltipModule } from 'devextreme-angular';
 import { UpperCaseKeyboardShortcutPipe } from './upperCaseKeyboardShortcutPipe';
 
-export type IconButtonComponentStyle = 'secondary-ghost' | 'alt-ghost';
+export type IconButtonComponentVariant = 'secondary-ghost' | 'alt-ghost';
 export type IconButtonTooltipPosition = 'bottom' | 'left' | 'right' | 'top';
 
 /**
@@ -12,20 +12,30 @@ export type IconButtonTooltipPosition = 'bottom' | 'left' | 'right' | 'top';
 @Component({
   selector: 'mep-icon-button',
   imports: [AngularSvgIconModule, DxTooltipModule, UpperCaseKeyboardShortcutPipe],
+  host: {
+    '[style.--size]': 'size() + "px"',
+    '[style.--ticons-size]': 'ticonsSize() + "px"',
+  },
   template: `
     <button
-      #buttonEl
+      #buttonElement
       [disabled]="isDisabled()"
       [class.selected]="selected()"
-      [class.secondary-ghost]="style() === 'secondary-ghost'"
-      [class.alt-ghost]="style() === 'alt-ghost'"
+      [class.secondary-ghost]="variant() === 'secondary-ghost'"
+      [class.alt-ghost]="variant() === 'alt-ghost'"
       [attr.data-test-id]="dataTestId()"
       [attr.data-product-id]="dataProductId()"
     >
-      <svg-icon [src]="icon().svgSrc" />
+      @if (icon(); as ico) {
+        @if ('svgSrc' in ico) {
+          <svg-icon [src]="ico.svgSrc" [svgStyle]="{ width: svgIconSize() + 'px', height: svgIconSize() + 'px' }" />
+        } @else if ('ticons' in ico) {
+          <i class="ticons" [class]="ico.ticons"></i>
+        }
+      }
       @if (tooltip(); as _tooltip) {
         <dx-tooltip
-          [target]="buttonEl"
+          [target]="buttonElement"
           showEvent="dxhoverstart"
           hideEvent="dxhoverend"
           [position]="_tooltip.position || 'bottom'"
@@ -47,14 +57,32 @@ export type IconButtonTooltipPosition = 'bottom' | 'left' | 'right' | 'top';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IconButtonComponent {
-  readonly style = input<IconButtonComponentStyle>('secondary-ghost');
-  readonly size = input<32>(32);
+  readonly variant = input<IconButtonComponentVariant>('secondary-ghost');
+  readonly size = input<32 | 24>(32);
   readonly selected = input(false);
-  readonly icon = input.required<{
-    svgSrc: string;
-  }>();
+  readonly icon = input.required<{ svgSrc: string } | { ticons: string[] }>();
   readonly isDisabled = input(false);
   readonly dataTestId = input.required<string>();
   readonly dataProductId = input<string>();
   readonly tooltip = input<{ text: string; position?: IconButtonTooltipPosition; keybinding?: string }>();
+
+  readonly buttonElRef = viewChild.required<ElementRef<HTMLButtonElement>>('buttonElement');
+  readonly buttonEl = computed(() => this.buttonElRef().nativeElement);
+
+  readonly svgIconSize = computed(() => {
+    switch (this.size()) {
+      case 32:
+        return 24;
+      case 24:
+        return 18;
+    }
+  });
+  readonly ticonsSize = computed(() => {
+    switch (this.size()) {
+      case 32:
+        return 18;
+      case 24:
+        return 16;
+    }
+  });
 }

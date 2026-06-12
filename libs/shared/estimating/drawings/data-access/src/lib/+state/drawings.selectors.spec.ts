@@ -63,7 +63,7 @@ describe('Drawings Selectors', () => {
         currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
         error: ERROR_MSG,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
-        selectedDrawingIds: [],
+        selectedDrawingIds: new Set(),
         activeSort: [{ sortBy: 'scale', sortOrder: 'asc' }],
         drawingsListFilterText: '',
         drawingOverlayList: [],
@@ -505,10 +505,10 @@ describe('Drawings Selectors', () => {
     });
 
     it("getSelectedDrawingIds() should return the updated 'selectedDrawingIds' values", () => {
-      storeState.drawings.selectedDrawingIds = ['drawing-1', 'drawing2'];
+      storeState.drawings.selectedDrawingIds = new Set(['drawing-1', 'drawing2']);
       const results = drawingsQuery.getSelectedDrawingIds(storeState);
 
-      expect(results.length).toEqual(2);
+      expect(results.size).toEqual(2);
     });
   });
 

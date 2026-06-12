@@ -54,7 +54,6 @@ describe('SharedAnnotationStateService', () => {
     uploadDrawingBatch() {},
     queryDrawings() {},
     setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
     createDrawingVersion() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
@@ -126,7 +125,8 @@ describe('SharedAnnotationStateService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const subject = TestBed.inject(SharedAnnotationStateService);
       expect(subject).toBeTruthy();
     });

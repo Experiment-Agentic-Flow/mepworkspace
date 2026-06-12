@@ -1,8 +1,8 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 button {
-  width: 32px;
-  height: 32px;
+  width: var(--size);
+  height: var(--size);
   padding: 0;
   border: none;
   border-radius: 4px;
@@ -23,9 +23,21 @@ button {
     --active-fg: #{$col_purple_dark};
   }
 
+  color: var(--fg);
+
   ::ng-deep svg-icon {
+    color: var(--fg);
     --fill: var(--fg);
     --stroke: var(--fg);
+  }
+
+  svg-icon {
+    line-height: 0;
+  }
+
+  > i.ticons {
+    font-size: var(--ticons-size);
+    line-height: var(--size);
   }
 
   &.selected {
@@ -33,6 +45,7 @@ button {
     background: var(--selected-bg);
 
     ::ng-deep svg-icon {
+      color: var(--selected-fg);
       --fill: var(--selected-fg);
       --stroke: var(--selected-fg);
     }
@@ -42,6 +55,7 @@ button {
     background: var(--hover-bg);
 
     ::ng-deep svg-icon {
+      color: var(--fg);
       --fill: var(--fg);
       --stroke: var(--fg);
     }
@@ -51,6 +65,7 @@ button {
     background: var(--active-bg);
 
     ::ng-deep svg-icon {
+      color: var(--active-fg);
       --fill: var(--active-fg);
       --stroke: var(--active-fg);
     }

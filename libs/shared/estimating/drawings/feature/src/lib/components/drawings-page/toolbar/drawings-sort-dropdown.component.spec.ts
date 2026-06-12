@@ -1,0 +1,77 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
+import { DrawingsSortDropdownComponent } from './drawings-sort-dropdown.component';
+
+describe('DrawingsSortDropdownComponent', () => {
+  let component: DrawingsSortDropdownComponent;
+  let fixture: ComponentFixture<DrawingsSortDropdownComponent>;
+  let drawingsFacade: DrawingsFacade;
+
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    drawingsFacade = MockService(DrawingsFacade, {
+      activeSort: signal([{ sortBy: 'numberText', sortOrder: 'asc' }] as {
+        sortBy: keyof Drawing;
+        sortOrder: 'asc' | 'desc';
+      }[]),
+      sortDrawings: jest.fn(),
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [
+        DrawingsSortDropdownComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade }],
+    }).compileComponents();
+
+    component = undefined;
+    fixture = undefined;
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(DrawingsSortDropdownComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    return component;
+  }
+
+  it('should select the matching option when active sort matches a dropdown option', () => {
+    // Arrange
+    drawingsFacade.activeSort = signal([{ sortBy: 'createdDate', sortOrder: 'desc' }] as {
+      sortBy: keyof Drawing;
+      sortOrder: 'asc' | 'desc';
+    }[]);
+
+    // Act
+    const subject = createComponent();
+
+    // Assert
+    expect(subject.selectedOption().key).toBe('uploadedMostRecentFirst');
+    expect(fixture.nativeElement.querySelector('ng-select')).toBeTruthy();
+  });
+
+  it('should dispatch the selected sort when the dropdown value changes', () => {
+    // Arrange
+    const subject = createComponent();
+
+    // Act
+    subject.onSelectChange({
+      key: 'status',
+      value: { sortBy: 'status', sortOrder: 'asc' },
+    });
+
+    // Assert
+    expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'status', sortOrder: 'asc' }]);
+  });
+});

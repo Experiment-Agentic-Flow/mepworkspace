@@ -61,7 +61,6 @@ describe('SharedAnnotationStateService', () => {
     uploadDrawingBatch() {},
     queryDrawings() {},
     setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
     createDrawingVersion() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},

@@ -3,7 +3,7 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 import dxCheckBox, { InitializedEvent, ValueChangedEvent } from 'devextreme/ui/check_box';
 import dxDataGrid, { EditorPreparingEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { Observable, Subject, combineLatest, of } from 'rxjs';
-import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, map, switchMap, take, takeUntil } from 'rxjs/operators';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -200,7 +200,25 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   }
 
   private checkIfNameAndNumberExistsInEstimate(name: string, numberText: string): Observable<boolean> {
-    return this.drawingsApi.checkDrawingNameAndNumberExists(this.currentEditedCell.id, name, numberText);
+    const normalizedName = this.normalizeInputValue(name);
+    const normalizedNumberText = this.normalizeInputValue(numberText);
+
+    return this.drawingsApi.allActiveAndInactiveDrawings$.pipe(
+      take(1),
+      map((drawings) => {
+        return drawings.some((drawing) => {
+          return (
+            drawing.id !== this.currentEditedCell.id &&
+            this.normalizeInputValue(drawing.name) === normalizedName &&
+            this.normalizeInputValue(drawing.numberText) === normalizedNumberText
+          );
+        });
+      })
+    );
+  }
+
+  private normalizeInputValue(value?: string) {
+    return value?.trim() ?? '';
   }
 
   ngOnDestroy(): void {
