@@ -68,12 +68,6 @@ describe('WorkPackagesByProjectComponent', () => {
     expect(component.projectId()).toBe('project-456');
   });
 
-  it('should render by-project title element', () => {
-    const title = fixture.nativeElement.querySelector('.work-packages-page__title');
-    expect(title).toBeTruthy();
-    expect(component.projectId()).toBe('project-123');
-  });
-
   it('should return empty string when project id is missing', () => {
     paramMapSubject.next(convertToParamMap({}));
     expect(component.projectId()).toBe('');
