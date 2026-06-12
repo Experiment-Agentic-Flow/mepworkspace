@@ -18,7 +18,7 @@ a left sidebar of takeoff sources:
   enters here.
 - **Favourites** — `#favoritesTakeoff`.
 - **Assemblies** — `#assembliesTakeoff` (covered separately by
-  `EstimateAssemblyTakeoff.spec.ts`, landed on develop via HON-38340).
+  `estimate-assembly-takeoff.spec.ts`, landed on develop via HON-38340).
 - **Estimate Assemblies** — `#estimateAssembliesTakeoff`.
 - **Estimate Items** (local items grid) — `#estimateTakeoffCustomItem`,
   labeled `estimateItemText` → "Estimate Items". This is the
@@ -105,9 +105,9 @@ rather than from the test code.
 
 ### 1. Take off a count-based Trade Service item via UI and verify the audit-trail row
 
-**Spec:** `src/tests/est-mep/EstimateTradeServiceItemTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-trade-service-item-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in
@@ -137,7 +137,7 @@ UI test starts from a deterministic blank Estimate.
 2. Double-click the seeded Estimate's row to reach `/estimate-takeoff`
    (the resilient `BasePage.resilientDblClickRow` handles the
    `loadAndSelectEstimate` → router-navigate orchestration; see
-   `EstimateItemTakeoff.spec.ts` for the full resolver-cancel
+   `estimate-item-takeoff.spec.ts` for the full resolver-cancel
    rationale).
 3. Click the **Items** tab (`#estimateTakeoffSearch`) on the left
    sidebar. The `<mep-library-takeoff>` content mounts in
@@ -337,6 +337,6 @@ UI test starts from a deterministic blank Estimate.
   `TODO(HON-XXXXX)` on the DevExtreme input-container selector) have
   been pre-applied in the new code on this branch. When HON-38340
   merges into develop the same fixes can be cherry-picked into the
-  existing `EstimateItemTakeoff.spec.ts` /
-  `EstimateItemTakeoffLength.spec.ts` and the existing
+  existing `estimate-item-takeoff.spec.ts` /
+  `estimate-item-takeoff-length.spec.ts` and the existing
   `create-takeoff-item-panel.page.ts` / `takeoff-panel.page.ts`.

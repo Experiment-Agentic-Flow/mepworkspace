@@ -8,7 +8,7 @@ import type { IProject, ICreateProjectRequest } from "../../core/configuration/t
  * the test's network isolation boundary (retries, tracing, HAR capture, etc.).
  *
  * Authentication is performed via a Bearer token extracted from the saved
- * Cognito storageState — see `src/Auth/token-helper.ts`.
+ * Cognito storageState — see `src/auth/token-helper.ts`.
  */
 export class Projects {
   private readonly request: APIRequestContext;

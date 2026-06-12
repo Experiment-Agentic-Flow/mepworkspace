@@ -9,7 +9,7 @@ import { ConfigurationHelper } from './src/core/configuration/configuration-help
  * Playwright configuration for hcui-e2e.
  *
  * To switch environments, change "executionEnvironment" in config/app-execution-env.json.
- * Each environment JSON (DevEnv.json, StgEnv.json, LocalEnv.json) contains the correct
+ * Each environment JSON (dev-env.json, stg-env.json, local-env.json) contains the correct
  * BaseUrl and credential keys for that environment — no environment variables are required.
  *
  * Run all tests:        npx playwright test

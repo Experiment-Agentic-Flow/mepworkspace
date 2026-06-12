@@ -425,7 +425,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               "localStorage within 10s after the WBS bootstrap chain " +
               "completed. These values are required by the API fixtures " +
               "to build orchestrator payloads (see " +
-              "readUserApplicationSettings in Auth/token-helper). Most " +
+              "readUserApplicationSettings in auth/token-helper). Most " +
               "likely the platform-services applicationSettings call " +
               "failed for this user, or the WBS chain raced ahead of " +
               "the settings write. Underlying error: " +

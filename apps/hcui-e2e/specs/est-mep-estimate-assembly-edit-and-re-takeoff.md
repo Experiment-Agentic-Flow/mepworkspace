@@ -192,9 +192,9 @@ settled on: `length`, `count`, `origin`, `drawingId`.
 
 ### 1. Edit a count assembly takeoff and re-take it off from Estimate Assemblies tab
 
-**Spec:** `src/tests/est-mep/EstimateAssemblyEditAndReTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/estimate-assembly-edit-and-re-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (page-level seed
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (page-level seed
 shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` provisions the

@@ -97,8 +97,8 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
         // are exactly the class of issue that should be highly visible
         // without becoming a test failure — they accrue stale test
         // data over time and only matter in aggregate. Aligned with
-        // `EstimateItemTakeoff.spec.ts` and
-        // `EstimateItemTakeoffLength.spec.ts` (suite-wide convention).
+        // `estimate-item-takeoff.spec.ts` and
+        // `estimate-item-takeoff-length.spec.ts` (suite-wide convention).
         console.error(
           `[EstimateAssemblyTakeoff] Failed to delete line items ` +
             `${JSON.stringify(createdLineItemIds)} from estimate ` +
@@ -181,8 +181,8 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
     // of the actual HTTP error returned by the server. We assert
     // `response.ok()` AFTER the wait resolves to surface the real
     // status + body in the failure message. Mirrors the hardening
-    // applied in `EstimateItemTakeoff.spec.ts` /
-    // `EstimateItemTakeoffLength.spec.ts`.
+    // applied in `estimate-item-takeoff.spec.ts` /
+    // `estimate-item-takeoff-length.spec.ts`.
     //
     // URL anchor — the create endpoint is the bare path
     // `…/v2/assemblylineitem` (POST). The `assembly-takeoff.service.ts`

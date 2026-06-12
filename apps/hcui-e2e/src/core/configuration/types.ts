@@ -47,7 +47,7 @@ export interface ILogin {
    *
    * This field is intentionally **not read** by test assertions. The canonical
    * source for the authenticated user's display name is the auth token file —
-   * use `extractDisplayName(AUTH_FILE)` from `src/Auth/token-helper.ts` instead.
+   * use `extractDisplayName(AUTH_FILE)` from `src/auth/token-helper.ts` instead.
    * That function reads `mepauthenticate.token.name` from the Playwright
    * storageState, which always reflects the actual account regardless of who
    * runs the automation.
@@ -516,7 +516,7 @@ export interface ITopazAssemblySearchResponse {
 }
 
 /**
- * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
+ * Mirrors the environment JSON (dev-env.json, stg-env.json, etc.)
  */
 export interface IEnvironmentConfiguration {
   /**
@@ -535,7 +535,7 @@ export interface IEnvironmentConfiguration {
    * When true, the login URL is suffixed with `?automation=true` to bypass the
    * interactive SSO redirect. Enable on any environment where the bypass endpoint
    * is provisioned. The correct value is set per environment in the respective
-   * JSON file (DevEnv.json, StgEnv.json, LocalEnv.json).
+   * JSON file (dev-env.json, stg-env.json, local-env.json).
    */
   automationLogin?: boolean;
   /**
@@ -618,7 +618,7 @@ export interface IEnvironmentConfiguration {
  * Mirrors: app-execution-env.json
  */
 export interface IAppExecutionEnv {
-  /** File name of the target environment JSON, e.g. "DevEnv.json" */
+  /** File name of the target environment JSON, e.g. "dev-env.json" */
   executionEnvironment: string;
   /**
    * When true, credentials are resolved from Azure App Configuration

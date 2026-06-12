@@ -152,9 +152,9 @@ takeoff quantities across the assembly takeoff suite.
 
 ### 1. Drill into Trimble Recommendations - Electrical, take off the first leaf's first item
 
-**Spec:** `src/tests/est-mep/TrimbleRecommendationsDrilldownTakeoff.spec.ts`
+**Spec:** `src/tests/est-mep/trimble-recommendations-drilldown-takeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/Estimate.seed.spec.ts` (worker-scoped
+**Seed:** `src/tests/est-mep/estimate.seed.spec.ts` (worker-scoped
 `sharedTakeoffEstimate` fixture provisions the Trimble Connect
 project + Estimate once per worker).
 

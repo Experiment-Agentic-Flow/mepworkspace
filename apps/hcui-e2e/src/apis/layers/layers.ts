@@ -163,7 +163,7 @@ export class Layers {
    * server returns 4xx and this method throws. Callers that want
    * idempotent behaviour should probe via {@link getLayersTree} first
    * and skip this call when it returns non-null. The
-   * `sharedTakeoffEstimate` fixture in `Fixtures/index` follows that
+   * `sharedTakeoffEstimate` fixture in `fixtures/index` follows that
    * probe-then-create pattern explicitly.
    */
   async createLayersTree(

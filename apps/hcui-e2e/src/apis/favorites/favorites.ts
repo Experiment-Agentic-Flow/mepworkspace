@@ -510,7 +510,7 @@ export class Favorites {
    * **No in-class prod guard.** Same architecture decision as
    * `Estimates.deleteAllEstimatesForProject` / `CustomLibraries.deleteList`
    * — the non-prod-host check lives in the fixture layer
-   * (`assertNonProdHost` in `Fixtures/index.ts`). If you call this
+   * (`assertNonProdHost` in `fixtures/index.ts`). If you call this
    * method from a utility script outside the fixture graph you MUST
    * gate it on the host check yourself.
    */

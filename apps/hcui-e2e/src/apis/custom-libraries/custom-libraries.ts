@@ -442,7 +442,7 @@ export class CustomLibraries {
    * **No in-class prod guard.** Same architecture decision as
    * `Estimates.deleteAllEstimatesForProject` — the non-prod-host check
    * lives in the fixture layer (`assertNonProdHost` in
-   * `Fixtures/index.ts`). If you call this method from a utility script
+   * `fixtures/index.ts`). If you call this method from a utility script
    * outside the fixture graph you MUST gate it on the host check yourself.
    */
   async deleteList(listId: string): Promise<void> {

@@ -92,7 +92,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  *   `scope` parameter.
  *
  *   Sibling assembly spec on develop
- *     `EstimateAssemblyTakeoff.spec.ts` (HON-38340) uses the
+ *     `estimate-assembly-takeoff.spec.ts` (HON-38340) uses the
  *     manual `getCellValuesForRow` + `expect.poll().toEqual` shape
  *     with a small curated field set (length, count, origin,
  *     drawingId) — i.e. neither the develop validator nor this
@@ -525,7 +525,7 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
 /**
  * HON-38420 — Takeoff a Trimble Assemblies using Drilldowns.
  *
- * Sibling of HON-38340 (`EstimateAssemblyTakeoff.spec.ts`). The estimate
+ * Sibling of HON-38340 (`estimate-assembly-takeoff.spec.ts`). The estimate
  * fixture, the provider, the takeoff side panel, the Commit POST, and
  * the audit-trail verification are all the same — the differentiator is
  * **how the right-side results grid is populated**: HON-38340 types a
@@ -571,7 +571,7 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
  *     from the canonical pattern IS preserved — see the call after
  *     the parent verification below.
  *
- * UI steps (full plan in `specs/EstMep-TrimbleAssembliesDrilldownTakeoff.md`):
+ * UI steps (full plan in `specs/est-mep-trimble-assemblies-drilldown-takeoff.md`):
  *   2. Double-click the estimate (lands on `/estimate-takeoff`).
  *   3. Open the **Assemblies** tab.
  *   4. Ensure the **Trimble Assemblies** provider is selected.

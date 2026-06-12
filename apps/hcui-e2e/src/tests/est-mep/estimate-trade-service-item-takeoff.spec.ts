@@ -18,8 +18,8 @@ import { EstimatePage } from "../../pages/estimate.page";
  * (the `sharedTakeoffEstimate` worker-scoped estimate, `EstimatePage`,
  * `AllEstimatesPage`, `AuditTrailGridPage`) and exercises the **catalog
  * search** path of the takeoff flow — distinct from the **custom item
- * create** path covered by `EstimateItemTakeoff.spec.ts` and the
- * **assembly takeoff** path covered by `EstimateAssemblyTakeoff.spec.ts`
+ * create** path covered by `estimate-item-takeoff.spec.ts` and the
+ * **assembly takeoff** path covered by `estimate-assembly-takeoff.spec.ts`
  * (landed on develop via HON-38340).
  *
  * Why the same `/v1/.../components/create` endpoint as HON-38253
@@ -113,8 +113,8 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
         // Logging at error level makes them visible in the same triage
         // pass developers use for genuine test failures. Matches the
         // pattern now in place on every sibling takeoff spec —
-        // `EstimateItemTakeoff.spec.ts`, `EstimateItemTakeoffLength.spec.ts`,
-        // and `EstimateAssemblyTakeoff.spec.ts` (the latter landed on
+        // `estimate-item-takeoff.spec.ts`, `estimate-item-takeoff-length.spec.ts`,
+        // and `estimate-assembly-takeoff.spec.ts` (the latter landed on
         // develop via HON-38340, which also rolled the hardening into
         // the two custom-item specs).
         console.error(
@@ -149,7 +149,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
 
     // Step 2 — Land on /all-estimates, wait for the seeded estimate
     // row, and double-click into it. Same orchestration chain HON-38253
-    // documents in depth; see `EstimateItemTakeoff.spec.ts` for the
+    // documents in depth; see `estimate-item-takeoff.spec.ts` for the
     // full resolver-cancel rationale and the
     // /all-estimates-vs-/projects choice.
     const allEstimatesPage = new AllEstimatesPage(page);

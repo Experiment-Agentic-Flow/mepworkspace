@@ -37,9 +37,9 @@ export type MeasureType = "count" | "length";
  *   as backstops against `as any` callers but are otherwise dead
  *   under normal TypeScript usage.
  *
- * Both the count-based scenario (`EstimateItemTakeoff.spec.ts`,
+ * Both the count-based scenario (`estimate-item-takeoff.spec.ts`,
  * HON-38253) and the length-based scenario
- * (`EstimateItemTakeoffLength.spec.ts`, HON-38322) drive the panel
+ * (`estimate-item-takeoff-length.spec.ts`, HON-38322) drive the panel
  * through `fillForm` with the same shared base fields: `description`
  * + pricing (`price`, `priceUnit`) + labor (`labor`, `laborUnit`).
  * Only the measure mode (and its matching quantity field) differs

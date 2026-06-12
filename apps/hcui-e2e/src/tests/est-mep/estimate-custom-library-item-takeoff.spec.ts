@@ -33,7 +33,7 @@ import { generateRunId } from "../../utils/run-id";
  *   (`POST /contentlistmanager/contentlist/lists`) rather than driving
  *   the Item Library UI to add a list manually — keeping the UI test
  *   focused on the takeoff flow under test, not on Item Library
- *   authoring. See `EstMep-EstimateCustomLibraryItemTakeoff.md` for
+ *   authoring. See `est-mep-estimate-custom-library-item-takeoff.md` for
  *   the full provisioning sequence and the residual-cleanup pattern
  *   that compensates for prior failed runs.
  *

@@ -29,7 +29,7 @@ assert they were persisted.
 
 ### 1. Create Project (UI) and verify round-trip via Edit modal
 
-**Seed:** `src/tests/est-mep/CreateProject.seed.spec.ts`
+**Seed:** `src/tests/est-mep/create-project.seed.spec.ts`
 
 **Pre-conditions**
 

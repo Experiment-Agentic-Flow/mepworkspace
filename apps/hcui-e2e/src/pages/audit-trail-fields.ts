@@ -93,10 +93,10 @@
  * item `TP7102` (Trade Service). Reproduce by re-adding the temporary
  * `console.log(JSON.stringify(created, null, 2))` immediately after the
  * `createResponse.json()` call in
- * `EstimateTradeServiceItemTakeoff.spec.ts` and running the spec once.
+ * `estimate-trade-service-item-takeoff.spec.ts` and running the spec once.
  *
  * @see audit-trail-grid.page.ts — `verifyRowFromBackend` consumes this map.
- * @see EstimateTradeServiceItemTakeoff.spec.ts — sole caller as of this PR.
+ * @see estimate-trade-service-item-takeoff.spec.ts — sole caller as of this PR.
  */
 export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // Identity mappings — same name on both sides.

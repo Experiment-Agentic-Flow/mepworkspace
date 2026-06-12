@@ -15,7 +15,7 @@
  * explore from a realistic starting point; the generator includes the seed
  * file as context in the generated `.spec.ts` (`// seed: <path>` comment).
  *
- * Why this seed lives under EstMep/
+ * Why this seed lives under est-mep/
  * ---------------------------------
  * The file is matched by the `EstMep-ProjectOwner` Playwright project in
  * `playwright.config.ts`, which:
