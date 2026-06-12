@@ -1264,7 +1264,7 @@ export class CloseoutEffects {
       console.error('Response body:', error.message);
     } else {
       //A client-side or network error occurred.
-      console.error('A client-side or network error occurred: ', error.message);
+      console.error(`A client-side or network error occurred in action: ${action}.`, error.message);
     }
     this.mepToastService.error('Something went wrong. Please try again later.');
   }

@@ -36,6 +36,7 @@ describe('CloseoutEffects', () => {
   let closeoutService: CloseoutService;
   let closeoutFacade: CloseoutFacade;
   let mepToastService: MepToastService;
+  let mepToastErrorSpy: jest.SpyInstance;
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -79,9 +80,6 @@ describe('CloseoutEffects', () => {
     closeoutService = MockService(CloseoutService);
     spyOnAllFunctions(closeoutService);
 
-    mepToastService = MockService(MepToastService);
-    spyOnAllFunctions(mepToastService);
-
     const closeoutFacadeStub: CloseoutFacade = <any>{
       closeoutState$: of(<any>{}),
       raiseApiError: jest.fn(),
@@ -110,7 +108,6 @@ describe('CloseoutEffects', () => {
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: MepToastService, useValue: mepToastService },
         provideMockActions(() => actions),
         provideMockStore({ initialState }),
       ],
@@ -118,7 +115,9 @@ describe('CloseoutEffects', () => {
 
     effects = TestBed.inject(CloseoutEffects);
     closeoutFacade = TestBed.inject(CloseoutFacade);
-    mepToastService = TestBed.inject(MepToastService);
+    mepToastService = (effects as any)['mepToastService'] as MepToastService;
+    mepToastService.error = jest.fn() as any;
+    mepToastErrorSpy = mepToastService.error as jest.Mock;
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -1712,9 +1711,9 @@ describe('CloseoutEffects', () => {
     expect(effects.startReview$).toBeObservable(
       hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
     );
-    setTimeout(() => {
-      expect(mepToastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
-    }, 0);
+    expect(cold('|')).toSatisfyOnFlush(() => {
+      expect(mepToastErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+    });
   });
 
   [
@@ -1735,9 +1734,9 @@ describe('CloseoutEffects', () => {
         hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
       );
 
-      setTimeout(() => {
-        expect(mepToastService.error).not.toHaveBeenCalled();
-      }, 0);
+      expect(cold('|')).toSatisfyOnFlush(() => {
+        expect(mepToastErrorSpy).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -1750,9 +1749,9 @@ describe('CloseoutEffects', () => {
     expect(effects.startReview$).toBeObservable(
       hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
     );
-    setTimeout(() => {
-      expect(mepToastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
-    }, 0);
+    expect(cold('|')).toSatisfyOnFlush(() => {
+      expect(mepToastErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+    });
   });
 
   describe('loadCostAllocation$', () => {
@@ -1919,9 +1918,34 @@ describe('CloseoutEffects', () => {
         hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocationFailure({ error }) })
       );
 
-      setTimeout(() => {
-        expect(mepToastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
-      }, 0);
+      expect(cold('|')).toSatisfyOnFlush(() => {
+        expect(mepToastErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+      });
+    });
+
+    [
+      { status: 400, statusText: 'Bad Request' },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    ].forEach(({ status, statusText }) => {
+      it(`should not show error toast for validation HttpErrorResponse status ${status} from deleteWbsCostAllocation$`, () => {
+        const request: DeleteWbsCostAllocationRequest = {
+          estimateId: 'est-1',
+          costAllocationIds: ['ca-1'],
+          tagIds: ['t1'],
+        };
+        const errorResponse = new HttpErrorResponse({ error: 'validation error', status, statusText });
+        jest.spyOn(closeoutService, 'deleteCostAllocation').mockReturnValue(throwError(() => errorResponse));
+
+        actions = hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocation({ request }) });
+
+        expect(effects.deleteWbsCostAllocation$).toBeObservable(
+          hot('-a-|', { a: CloseoutActions.deleteWbsCostAllocationFailure({ error: errorResponse }) })
+        );
+
+        expect(cold('|')).toSatisfyOnFlush(() => {
+          expect(mepToastErrorSpy).not.toHaveBeenCalled();
+        });
+      });
     });
   });
 });
