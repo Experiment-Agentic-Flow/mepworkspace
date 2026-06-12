@@ -15,7 +15,8 @@
         "save": "Save",
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
-        "auto": "Auto"
+        "auto": "Auto",
+        "notApplicable": "N/A"
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
@@ -155,11 +156,6 @@
         "dutyOrStandby": {
             "duty": "Duty",
             "standby": "Standby"
-        }
-    },
-    "truepower": {
-        "general": {
-            "notApplicable": "N/A"
         }
     }
 }
