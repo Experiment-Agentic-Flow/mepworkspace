@@ -1,61 +1,58 @@
-<ng-container *transloco="let t; read: 'drawingsFeature.newDrawingList'">
-  @for (drawing of previousDrawings(); track drawing.id) {
-    <div class="row">
-      <section>
-        <input
-          #drawingNumberInput
-          type="text"
-          name="drawingNumberText"
-          max="250"
-          [value]="drawing.numberText"
-          (change)="setDrawingNumberText(drawing, drawingNumberInput.value)"
-        />
-        <input
-          #drawingNameInput
-          type="text"
-          name="drawingName"
-          min="1"
-          max="250"
-          [value]="drawing.name"
-          (change)="setDrawingName(drawing, drawingNameInput.value)"
-        />
-        <input
-          #drawingVersionInput
-          type="text"
-          name="drawingVersionText"
-          [value]="drawing.versionText || 'v' + drawing.versionNumber"
-          (change)="setDrawingVersionText(drawing, drawingVersionInput.value)"
-        />
-      </section>
+@if (currentDrawing().versionNumber > 1) {
+  <div class="version-dropdown" *transloco="let t; read: 'drawingsFeature.newDrawingList'">
+    <button #versionButton data-test-id="drawing-page-card-version-toggle">
+      <span>v{{ currentDrawing().versionNumber }}</span>
+      <i class="modus-icons">caret_down</i>
+    </button>
 
-      <section>
-        <span class="drawingScaleName">{{ drawing.scale?.name || '' }}</span>
-        <span class="drawingCreatedDate">{{ drawing.createdDate | date: 'shortDate' }}</span>
-      </section>
+    <dx-context-menu
+      data-test-id="drawing-page-card-version-menu"
+      width="auto"
+      [dataSource]="versionOptions()"
+      [target]="versionButton"
+      [position]="{ my: 'left top', at: 'left bottom', offset: '0 2' }"
+      showEvent="click"
+    >
+      <div *dxTemplate="let version of 'item'">
+        <div class="menu-item" data-test-id="drawing-page-card-version-option" (click)="$event.stopPropagation()">
+          <span class="option-label" data-test-id="drawing-page-card-version-option-label">
+            v{{ version.versionNumber }}
+          </span>
 
-      <section>
-        @if (restoreDrawingVersionEnabled()) {
-          <button class="theme-button-outline restore" (click)="restoreDrawing(drawing)" [title]="t('restoreVersion')">
-            <img src="/assets/estimation/images/restore.svg" [attr.alt]="t('restoreVersion')" aria-hidden="true"/>
-          </button>
-        }
-        <button class="btn download" (click)="drawingToDownload.set(drawing)">
-          <i class="ticons ticons-file_download"></i> {{ t('download') }}
-        </button>
-      </section>
-    </div>
-  }
-</ng-container>
+          <span class="option-actions">
+            @if (version.id !== currentDrawing().id && restoreDrawingVersionEnabled()) {
+              <mep-icon-button
+                [size]="24"
+                [icon]="{ svgSrc: '/assets/estimation/images/restore.svg' }"
+                [dataTestId]="'restore-version-' + version.versionNumber"
+                [tooltip]="{ text: t('restoreVersion'), position: 'bottom' }"
+                (click)="drawingToRestore.set(version)"
+              />
+            }
+
+            <mep-icon-button
+              [size]="24"
+              [icon]="{ svgSrc: '/assets/estimation/images/download-drawing.svg' }"
+              [dataTestId]="'download-version-' + version.versionNumber"
+              [tooltip]="{ text: t('download'), position: 'bottom' }"
+              (click)="drawingToDownload.set(version)"
+            />
+          </span>
+        </div>
+      </div>
+    </dx-context-menu>
+  </div>
+}
 
 @if (drawingToDownload(); as _drawingToDownload) {
   <mep-export-drawings [drawings]="[_drawingToDownload]" (done)="drawingToDownload.set(undefined)" />
 }
 
 @if (drawingToRestore(); as _drawingToRestore) {
-  <mep-restore-drawing 
-    [currentDrawing]="currentDrawing()" 
+  <mep-restore-drawing
+    [currentDrawing]="currentDrawing()"
     [previousDrawing]="_drawingToRestore"
-    (cancel)="onCancelRestoreDrawing()" 
-    (complete)="onRestoreDrawingComplete()" 
+    (cancel)="onCancelRestoreDrawing()"
+    (complete)="onRestoreDrawingComplete()"
   />
 }

@@ -9,9 +9,7 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
-import {
-  HcuiMcaaFeatureModule,
-} from '@hcworkspace/hcui/mcaa/feature';
+import { HcuiMcaaFeatureModule } from '@hcworkspace/hcui/mcaa/feature';
 import {
   HcuiProjectsFeatureModule,
 } from '@hcworkspace/hcui/projects/feature';
@@ -99,7 +97,11 @@ import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/d
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
-import { SharedEstimatingGridViewsDataAccessModule, GRID_VIEWS_CONFIG, GridViewsConfig } from '@hcworkspace/shared/estimating/grid-views/data-access';
+import {
+  SharedEstimatingGridViewsDataAccessModule,
+  GRID_VIEWS_CONFIG,
+  GridViewsConfig,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import {
@@ -340,7 +342,7 @@ const providers: EnvironmentProviders | Provider = [
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
       ),
       //When this is enabled for all users in hcui, set this flag to signal(true)
-      feature_ai_takeoff_designations: featureFlagsApi.getFlagStatus('TruEst_DesignationLinkAutocount'),      
+      feature_ai_takeoff_designations: featureFlagsApi.getFlagStatus('TruEst_DesignationLinkAutocount'),
     };
   }),
 
@@ -418,7 +420,7 @@ const providers: EnvironmentProviders | Provider = [
     // Provide a no-op to indicate delegation is configured without dispatching actions.
     return {
       delegateScaleChangeHandling: true,
-      showSpinnerDuringScaleChange: true,
+      showSpinnerDuringScaleChange: signal(true),
     };
   }),
   provideUserProfileConfig((): UserProfileConfig => {

@@ -1,70 +1,77 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.row {
-  background: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+:host {
+  display: block;
+  width: fit-content;
+}
 
-  border: 1px solid #b7b9c3;
-  border-radius: 8px;
+.version-dropdown {
+  width: fit-content;
 
-  padding: 16px;
-  margin-bottom: 8px;
-  margin-left: 170px;
-  margin-right: 16px;
+  > button {
+    min-width: 72px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    appearance: none;
 
-  section {
-    background: white;
+    line-height: 24px;
+    padding: 4px 8px;
+
     display: flex;
     align-items: center;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 12px;
 
-    input {
-      padding: 8px;
-      border-color: transparent;
+    span {
+      @include h5text;
     }
 
-    input[name='drawingNumberText'] {
-      width: 78px;
-    }
-
-    input[name='drawingName'] {
-      width: 272px;
-    }
-
-    input[name='drawingVersionText'] {
-      width: 80px;
-    }
-
-    .drawingScaleName {
-      width: 205px;
-    }
-
-    .drawingCreatedDate {
-      width: 80px;
-    }
-
-    button.download {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
+    .modus-icons {
+      opacity: 0;
       color: $col_trimble_brand_neutral_gray;
-      background-color: #ffffff;
-      border: 1px solid $col_trimble_brand_neutral_gray;
-      border-radius: 2px;
-      line-height: 20px;
-      font-size: 13px;
+      font-size: 12px;
     }
 
-    button.restore {
-      border: none;
-      &:focus {
-        outline: none;
+    &:hover {
+      background: $col_neutral_white;
+      border: 1px solid $col_neutral_gray_6;
+
+      .modus-icons {
+        opacity: 1;
       }
     }
   }
 }
 
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 128px;
+
+  .option-label {
+    color: $col_trimble_brand_neutral_gray;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .option-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    min-width: 52px;
+    justify-content: flex-end;
+  }
+
+  &:hover,
+  &:focus-within {
+    .option-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}

@@ -1,25 +1,36 @@
-import { Component, computed, inject, input, signal, Signal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Signal, computed, inject, input, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { DxContextMenuModule } from 'devextreme-angular';
 import { FeatureFlags } from '../../../../../drawings-flags';
+import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
+import { RestoreDrawingComponent } from '../restore-drawing/restore-drawing.component';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 
 @Component({
   selector: 'mep-previous-drawings',
+  imports: [
+    DxContextMenuModule,
+    ExportDrawingsComponent,
+    IconButtonComponent,
+    RestoreDrawingComponent,
+    TranslocoDirective,
+  ],
   templateUrl: './previous-drawings.component.html',
   styleUrls: ['./previous-drawings.component.scss'],
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PreviousDrawingsComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
-
-  readonly previousDrawingRestored = output<void>();
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
   readonly activeVersionId = input.required<string>();
   readonly currentDrawing = computed(() => {
-    return this.drawingsFacade
-      .currentActiveAndInactiveDrawings()
-      .find((d) => d.id === this.activeVersionId());
+    return this.drawingsFacade.currentActiveAndInactiveDrawings().find((d) => d.id === this.activeVersionId());
   });
 
   readonly previousDrawings = computed(() => {
@@ -29,46 +40,22 @@ export class PreviousDrawingsComponent {
       .sort((a, b) => b.versionNumber - a.versionNumber);
   });
 
+  readonly versionOptions = computed(() => {
+    return this.currentDrawing().versionNumber ? [this.currentDrawing(), ...this.previousDrawings()] : [];
+  });
+
   readonly drawingToDownload = signal<Drawing>(undefined);
   readonly drawingToRestore = signal<Drawing>(undefined);
-  readonly restoreDrawingVersionEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_RestoreVersion);
-
-  constructor(private featureFlagsApi: FeatureFlagsApi ) {}
-
-  setDrawingNumberText(drawing: Drawing, newDrawingNumberText: string) {
-    this.drawingsFacade.editDrawingNameAndNumber(
-      drawing.id,
-      drawing.name,
-      drawing.name,
-      newDrawingNumberText,
-      drawing.numberText
-    );
-  }
-
-  setDrawingName(drawing: Drawing, newDrawingName: string) {
-    this.drawingsFacade.editDrawingNameAndNumber(
-      drawing.id,
-      newDrawingName,
-      drawing.name,
-      drawing.numberText,
-      drawing.numberText
-    );
-  }
-
-  setDrawingVersionText(drawing: Drawing, newVersionText: string) {
-    this.drawingsFacade.editDrawingVersionText(drawing.id, newVersionText, drawing.versionText);
-  }
-
-  restoreDrawing(drawing: Drawing) {
-    this.drawingToRestore.set(drawing);
-  }
+  readonly restoreDrawingVersionEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_RestoreVersion
+  );
 
   onRestoreDrawingComplete() {
     this.drawingToRestore.set(undefined);
-    this.previousDrawingRestored.emit();
+    this.drawingsFacade.refreshDrawings(this.estimatesApi.selectedEstimateId());
   }
 
-  onCancelRestoreDrawing(){
+  onCancelRestoreDrawing() {
     this.drawingToRestore.set(undefined);
   }
 }

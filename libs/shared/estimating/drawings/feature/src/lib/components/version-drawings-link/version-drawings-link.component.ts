@@ -1,18 +1,27 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject, takeUntil } from 'rxjs';
-import { ExtendedDrawing } from '../../models/extended-drawing';
-import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { Guid } from 'guid-typescript';
+import { Subject, takeUntil } from 'rxjs';
 import { FeatureFlags } from '../../../../../drawings-flags';
+import { ExtendedDrawing } from '../../models/extended-drawing';
+import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
+import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 
 @Component({
   selector: 'mep-version-drawings-link',
+  imports: [
+    TranslocoDirective,
+    VersionDrawingsSelectionGridComponent,
+    NewVersionDrawingsGridComponent,
+    VersionDrawingsLinkedGridComponent,
+  ],
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
-  standalone: false,
 })
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -90,7 +99,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       }
     });
   }
-
 
   cancelClicked() {
     this.close.emit();

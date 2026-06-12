@@ -1,14 +1,18 @@
-import { Component, OnInit, EventEmitter, Output, ViewChild, Input } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { VersionDrawingsConfig } from './configuration/version-drawings.config';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoService } from '@jsverse/transloco';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 
 @Component({
   selector: 'mep-version-drawings',
+  imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './version-drawings.component.html',
   styleUrls: ['./version-drawings.component.scss'],
-  standalone: false,
 })
 export class VersionDrawingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

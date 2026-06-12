@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { AddDrawingsMode, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -11,15 +12,23 @@ import { from, lastValueFrom, mergeMap } from 'rxjs';
 import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
 
 @Component({
-  selector: 'mep-connect-drawings-sync-menu',
-  imports: [DxContextMenuModule, DxTooltipModule, TranslocoDirective, ExportDrawingsComponent],
+  selector: 'mep-drawings-page-toolbar-connect',
+  imports: [DxContextMenuModule, DxTooltipModule, TranslocoDirective, ExportDrawingsComponent, IconButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <mep-icon-button
+      #iconButton
+      [isDisabled]="isDisabled()"
+      dataTestId="connectDrawingsSyncMenuButton"
+      dataProductId="connectDrawingsSyncMenuButton"
+      [icon]="{ svgSrc: 'assets/estimation/images/connect-square-icon.svg' }"
+    />
+
     <dx-context-menu
       *transloco="let t; prefix: 'drawingsFeature.newDrawingList.connectSync'"
       width="auto"
-      [target]="target()"
-      [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
+      [target]="iconButton.buttonEl()"
+      [position]="{ my: 'left top', at: 'left bottom', offset: '0 2' }"
       showEvent="click"
       [visible]="menuOpen()"
       (onShown)="menuOpen.set(true)"
@@ -80,12 +89,11 @@ export class ConnectDrawingsSyncMenuComponent {
   private readonly projectsApi = inject(ProjectsApi);
   private readonly translocoService = inject(TranslocoService);
 
-  /** The target element that the menu is attached to. */
-  readonly target = input.required<string | Element>();
+  readonly isDisabled = computed(() => this.drawingsFacade.addDrawingsMode() !== AddDrawingsMode.AddDrawings);
 
   readonly menuOpen = signal(false);
 
-  readonly selectedDrawings = input.required<Drawing[]>();
+  readonly selectedDrawings = this.drawingsFacade.selectedDigitalDrawings;
   readonly hasSelectedDrawings = computed(() => this.selectedDrawings().length > 0);
   readonly showPublishDialog = signal(false);
 

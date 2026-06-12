@@ -16,7 +16,9 @@
       <span>{{ item.name || t('newDrawingList.noScaleSelected') }}</span>
 
       @if (isDetectedScaleInUse()) {
-        <i #scaleDetectionIcon class="modus-icons scale-detection-icon">stars</i>
+        <div #scaleDetectionIcon>
+          <svg-icon src="assets/shared/images/ai-stars.svg" [svgStyle]="{ width: '16px', height: '16px' }" />
+        </div>
         <dx-tooltip [target]="scaleDetectionIcon" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('drawings.scaleDetected') }}</p>

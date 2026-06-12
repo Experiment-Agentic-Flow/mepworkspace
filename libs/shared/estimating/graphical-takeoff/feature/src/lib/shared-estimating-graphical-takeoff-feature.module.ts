@@ -11,11 +11,17 @@ import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/est
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import {
+  ConnectDrawingsDropdownFoldersComponent,
+  DrawingFilterTextComponent,
   DrawingScaleSelectComponent,
+  DrawingStatusSelectComponent,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
-import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  LinkEstimateWithoutProjectComponent,
+  SharedEstimatingEstimatesFeatureModule,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
@@ -108,8 +114,12 @@ import { featureScopeFactory } from './transloco.scope';
     SharedEstimatingAutoRenameFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
+    ConnectDrawingsDropdownFoldersComponent,
+    DrawingFilterTextComponent,
     DrawingScaleSelectComponent,
+    DrawingStatusSelectComponent,
     DrawingFullNamePipe,
+    LinkEstimateWithoutProjectComponent,
     LinkToEstimatingComponent,
     AutoBranchingRouteSelectorComponent,
     IconButtonComponent,
