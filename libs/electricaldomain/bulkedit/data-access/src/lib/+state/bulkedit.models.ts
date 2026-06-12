@@ -163,6 +163,7 @@ export interface BulkEditGridOptions {
   onCellValueChanged?: (event: any) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
+  onCellPrepared?: (event: any) => void;
   onRowClick?: (event: any) => void;
   onCellClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;

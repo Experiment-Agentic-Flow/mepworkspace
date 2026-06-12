@@ -31,7 +31,7 @@ export function getIsDutyColumn(caption: string, dutyText: string, standbyText: 
  * 
  * When isDuty is true (Duty mode), the column is editable and shows the user-entered diversity factor.
  * When isDuty is false (Standby mode), the column is read-only and shows the calculated diversity factor
- * from the backend options.
+ * from the backend options. Read-only styling is applied dynamically in onCellPrepared based on row data.
  * 
  * @param caption The translated caption for the column header.
  */
@@ -43,5 +43,6 @@ export function getDiversityFactorColumn(caption: string): BulkEditColumnOptions
     allowEditing: true,
     width: 120,
     minWidth: 100,
+    cssClass: 'column-header',
   };
 }
