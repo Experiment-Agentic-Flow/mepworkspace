@@ -4,14 +4,14 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditColumnOptions, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableViewLoad, ViewLoadPatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
+import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { createEarthFaultCustomStore, decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../common/helper';
-import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
+import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
+import { getLoadTypeColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -56,7 +56,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   });
 
   //Columns that support multi-edit propagation to other selected rows.
-  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue'] as const;
+  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'connectionType'] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -158,6 +158,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
+    columnFixing: {
+      enabled: true,
+    },
     paging: {
       enabled: true,
     },
@@ -169,7 +172,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never',
     },
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
     onRowClick: (event: any) => this.onRowClick(event),
@@ -180,38 +183,29 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       {
         dataField: 'name',
         caption: this.columnStrings.name,
+        cssClass: 'column-header',
         dataType: 'string',
         allowEditing: true,
         width: 120,
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'description',
         caption: this.columnStrings.description,
+        cssClass: 'column-header',
         dataType: 'string',
         allowEditing: true,
         width: 130,
         minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left',
       },
       // ── Load Type
-      {
-        dataField: 'loadTypeId',
-        caption: this.columnStrings.loadType,
-        allowEditing: true,
-        allowFiltering: true,
-        allowHeaderFiltering: true,
-        width: 200,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveLoadTypeDisplayText(rowData)),
-        calculateDisplayValue: (rowData: any) => this.resolveLoadTypeDisplayText(rowData),
-      },
+      getLoadTypeColumn(this.columnStrings.loadType),
       {
         dataField: 'isDomesticLighting',
         caption: this.columnStrings.isDomesticLighting,
@@ -341,19 +335,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       { dataField: 'diversityFactor', caption: this.columnStrings.diversityFactor, dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
       // ── Connection type
-      {
-        dataField: 'connectionType',
-        caption: this.columnStrings.connectionType,
-        allowEditing: false,
-        width: 200,
-        minWidth: 150,
-        lookup: {
-          dataSource: [],
-          valueExpr: 'value',
-          displayExpr: 'description',
-        },
-        calculateDisplayValue: (rowData: any) => rowData.connectionTypeDisplay || '',
-      },
+      getConnectionTypeColumn(this.columnStrings.connectionType),
       // ── Voltage Drop
       { dataField: 'maxCableSize', caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       {
@@ -514,26 +496,28 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const loadId = event.row?.data?.id as string | undefined;
     if (!loadId) return;
 
-    if (event.dataField === 'loadTypeId') {
-      const currentLoadTypeId = event.row?.data?.loadTypeId as number | null;
-      const currentDisplayText = this.resolveLoadTypeDisplayText(event.row?.data);
+    setupLoadTypeEditorOptions(
+      event, loadId,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.loadType?.id?.availableOptions
+    );
 
-      event.editorOptions = {
-        ...event.editorOptions,
-        dataSource: this.createLoadTypeCustomStore(loadId, currentLoadTypeId, currentDisplayText),
-        searchEnabled: true,
-        itemTemplate: (itemData: any, _itemIndex: number, itemElement: any) => {
-          const line1 = document.createElement('div');
-          line1.textContent = itemData.description ?? '';
-          line1.style.whiteSpace = 'normal';  // Allow wrapping
-          itemElement.appendChild(line1);
-        },
-      };
-    }
+    setupEarthFaultEditorOptions(
+      event, loadId,
+      this.columnStrings.auto,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.disconnection,
+      false
+    );
 
-    // Remark: .bind(this) ensures that when the helper internally calls it later, 'this' still refers to the component instance. 
-    // Without .bind(this), 'this' would be undefined inside the method.
-    setupEarthFaultEditorOptions(event, this.createEarthFaultCustomStore.bind(this), loadId, false);
+    setupConnectionTypeEditorOptions(
+      event, loadId,
+      () => this.bulkEditFacade.loadRowOptionsSignal(),
+      this.loadRowOptions$,
+      (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
+    );
   }
 
   /**
@@ -594,6 +578,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
         disconnectionTime: decoded.disconnectionTime,
       };
+    }
+
+    // Connection Type
+    if ('connectionType' in newData) {
+      patch.connectionType = newData.connectionType;
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -768,54 +757,14 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // TODO
     const relevantFields = {
       loadTypeId: rowData['loadTypeId'] ?? null,
+      connectionType: rowData['connectionType'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
 
   //
-  // LoadType Method helper
-  //
-
-  /**
-   * Resolves the display text for load type from the row data.
-   */
-  private resolveLoadTypeDisplayText(rowData: any): string {
-    if (!rowData) return '';
-    return rowData.loadTypeDisplayName || '';
-  }
-
-  //
   // CustomStores
   //
-
-  private createLoadTypeCustomStore(
-    loadId: string, currentValue: number | null, currentDisplayText: string
-  ): CustomStore {
-    return createLookupCustomStore<number>(
-      loadId, currentValue, currentDisplayText,
-      () => this.bulkEditFacade.loadRowOptionsSignal(),
-      this.loadRowOptions$,
-      (rowOpt) => rowOpt?.options?.loadType?.id?.availableOptions,
-      (opts) => mapSelectionOptions(opts)
-    );
-  }
-
-  /**
-   * Creates a DevExtreme CustomStore for the earth fault dropdown.
-   * Falls back to a stub item while the API call is in-flight.
-   */
-  private createEarthFaultCustomStore(
-    loadId: string, currentValue: string | null, currentDisplayText: string
-  ): CustomStore {
-    return createEarthFaultCustomStore(
-      loadId, currentValue, currentDisplayText,
-      this.columnStrings.auto,
-      () => this.bulkEditFacade.loadRowOptionsSignal(),
-      this.loadRowOptions$,
-      (rowOpt) => rowOpt?.options?.disconnection
-    )
-  }
-
 
   /**
    * Collects all current states of the loads that were modified (as ViewLoad[])

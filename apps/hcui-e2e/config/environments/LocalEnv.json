@@ -19,6 +19,9 @@
   "_estimatesApiBaseUrl_note": "Intentionally points to the dev platform-services backend — no separate local endpoint exists. Hosts /estimatedata, /estimatelineitem, /takeofforchestrators. See libs/shared/platform/tokens.ts > platformServicesNaTokenFactory for resolution. DO NOT change to a production URL.",
   "LayersApiBaseUrl": "https://org-api.us-east-1.stage.connect.trimble.com",
   "_layersApiBaseUrl_note": "Intentionally points to the US-East-1 stage Trimble Connect Organisation API — no separate local endpoint exists. Used by the test framework to provision LayersTree documents for API-seeded estimates. If the local test user is in a different region, change this to the matching org-api host (e.g. eu-west-1, ap-southeast-1).",
+  "SharedDrawingTakeoffProjectId": "",
+  "SharedDrawingTakeoffEstimateId": "",
+  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test (HON-38503). Local runs typically reuse the dev seed (this env JSON's EstimatesApiBaseUrl points at dev anyway), so paste the same ids that DevEnv.json carries once they are populated.",
   "Users": {
     "UserList": [
       {

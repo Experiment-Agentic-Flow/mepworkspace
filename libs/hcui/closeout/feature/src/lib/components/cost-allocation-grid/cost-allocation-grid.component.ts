@@ -10,6 +10,7 @@ import {
   input,
   ElementRef,
   effect,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -32,6 +33,7 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
   standalone: true,
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule],
   providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;

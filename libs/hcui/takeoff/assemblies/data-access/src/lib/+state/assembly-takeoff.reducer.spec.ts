@@ -5,14 +5,14 @@ import {
   Catalog,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Action } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
+import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
+import * as AssemblyAction from './assembly/assembly.actions';
+import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 
 describe('AssemblyTakeoffReducer ', () => {
   let state: AssemblyTakeoffState;
@@ -127,7 +127,7 @@ describe('AssemblyTakeoffReducer ', () => {
         })
       );
 
-      expect(result.assemblyParallelRuns).toEqual(4);
+      expect(result.numberOfRuns).toEqual(4);
     });
 
     it('should default the assembly parallel runs to 1 when not provided', () => {
@@ -141,7 +141,7 @@ describe('AssemblyTakeoffReducer ', () => {
         })
       );
 
-      expect(result.assemblyParallelRuns).toEqual(1);
+      expect(result.numberOfRuns).toEqual(1);
     });
 
     [AssemblyCategory.Assembly, AssemblyCategory.Designation].forEach((assemblyCategory) => {
@@ -551,13 +551,13 @@ describe('AssemblyTakeoffReducer ', () => {
     });
   });
 
-  describe('assemblyParallelRunsChanged', () => {
-    it('should set assembly items totalQuantity based on parallel runs', () => {
+  describe('numberOfRunsChanged', () => {
+    it('should set assembly items totalQuantity based on number of runs', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 2,
         assemblyLength: 3,
-        assemblyParallelRuns: 1,
+        numberOfRuns: 1,
         assemblyItems: [
           <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 2, frequency: 1 },
           <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 3 },
@@ -567,7 +567,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(testState, AssemblyAction.assemblyParallelRunsChanged({ parallelRuns: 4 }));
 
-      expect(result.assemblyParallelRuns).toEqual(4);
+      expect(result.numberOfRuns).toEqual(4);
       expect(result.assemblyItems).toEqual([
         <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 2, totalQuantity: 16, frequency: 1 },
         <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 3, totalQuantity: 12, frequency: 3 },
@@ -781,13 +781,13 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header numberOfRuns instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 3,
         assemblyLength: 0,
-        assemblyParallelRuns: 2,
+        numberOfRuns: 2,
         selectedStageHeaderKey: headerKey,
         selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
         assemblyItems: [
@@ -807,7 +807,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 0,
-              runsToFill: 4,
+              numberOfRuns: 4,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -823,7 +823,7 @@ describe('AssemblyTakeoffReducer ', () => {
         AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 2 })
       );
 
-      // count: 3, quantity: 2, frequency: 1, runsToFill: 4 => 3 * 2 * 4 = 24
+      // count: 3, quantity: 2, frequency: 1, numberOfRuns: 4 => 3 * 2 * 4 = 24
       expect(result.assemblyItems[0].totalQuantity).toBe(24);
     });
   });
@@ -1035,12 +1035,12 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header numberOfRuns instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyLength: 10,
-        assemblyParallelRuns: 2,
+        numberOfRuns: 2,
         selectedStageHeaderKey: headerKey,
         selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
         assemblyItems: [
@@ -1060,7 +1060,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 0,
               length: 10,
-              runsToFill: 3,
+              numberOfRuns: 3,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Length,
               totalPrice: 0,
@@ -1076,7 +1076,7 @@ describe('AssemblyTakeoffReducer ', () => {
         AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 2 })
       );
 
-      // length: 10, quantity: 4, frequency: 2, runsToFill: 3 => 10 * (4/2) * 3 = 60
+      // length: 10, quantity: 4, frequency: 2, numberOfRuns: 3 => 10 * (4/2) * 3 = 60
       expect(result.assemblyItems[0].totalQuantity).toBe(60);
     });
   });
@@ -1487,13 +1487,13 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header numberOfRuns instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyLength: 0,
         assemblyCount: 4,
-        assemblyParallelRuns: 2,
+        numberOfRuns: 2,
         selectedStageHeaderKey: headerKey,
         selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
         assemblyItems: [
@@ -1513,7 +1513,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 4,
               length: 0,
-              runsToFill: 5,
+              numberOfRuns: 5,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -1532,7 +1532,7 @@ describe('AssemblyTakeoffReducer ', () => {
         })
       );
 
-      // count: 4, quantity: 3, frequency: 1, runsToFill: 5 => 4 * 3 * 5 = 60
+      // count: 4, quantity: 3, frequency: 1, numberOfRuns: 5 => 4 * 3 * 5 = 60
       expect(result.assemblyItems[0].totalQuantity).toBe(60);
     });
   });
@@ -1919,13 +1919,13 @@ describe('AssemblyTakeoffReducer ', () => {
       });
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header numberOfRuns instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyLength: 0,
         assemblyCount: 2,
-        assemblyParallelRuns: 3,
+        numberOfRuns: 3,
         selectedStageHeaderKey: headerKey,
         selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
         assemblyItems: [],
@@ -1938,7 +1938,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 2,
               length: 0,
-              runsToFill: 4,
+              numberOfRuns: 4,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -1960,7 +1960,7 @@ describe('AssemblyTakeoffReducer ', () => {
         })
       );
 
-      // count: 2, quantity: 1, frequency: 1, runsToFill: 4 => 2 * 1 * 4 = 8
+      // count: 2, quantity: 1, frequency: 1, numberOfRuns: 4 => 2 * 1 * 4 = 8
       expect(result.assemblyItems[0].totalQuantity).toBe(8);
     });
 
@@ -1970,7 +1970,7 @@ describe('AssemblyTakeoffReducer ', () => {
         assemblyCategory: AssemblyCategory.SpecializedAccessories,
         assemblyCount: 6,
         assemblyLength: 12,
-        assemblyParallelRuns: 3,
+        numberOfRuns: 3,
         assemblyChanges: {
           headerUpdates: {},
           newComponents: {},
@@ -2009,7 +2009,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(createdHeader.description).toBe('New Stage Header Description');
       expect(createdHeader.count).toBe(0);
       expect(createdHeader.length).toBe(0);
-      expect(createdHeader.runsToFill).toBe(3);
+      expect(createdHeader.numberOfRuns).toBe(3);
       expect(createdHeader.assemblyType).toBe(AssemblyType.LengthAndCount);
       expect(result.assemblyCount).toBeUndefined();
       expect(result.assemblyLength).toBeUndefined();
@@ -2025,7 +2025,7 @@ describe('AssemblyTakeoffReducer ', () => {
         description: 'Existing Header',
         count: 2,
         length: 10,
-        runsToFill: 4,
+        numberOfRuns: 4,
         category: AssemblyCategory.SpecializedAccessories,
         assemblyType: AssemblyType.Length,
         totalPrice: 0,
@@ -2739,13 +2739,13 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
 
-    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+    it('should use stage header numberOfRuns instead of numberOfRuns when in stage context', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyLength: 0,
         assemblyCount: 3,
-        assemblyParallelRuns: 2,
+        numberOfRuns: 2,
         selectedStageHeaderKey: headerKey,
         selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
         assemblyItems: [],
@@ -2759,7 +2759,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 0,
-              runsToFill: 5,
+              numberOfRuns: 5,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -2788,7 +2788,7 @@ describe('AssemblyTakeoffReducer ', () => {
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItems })
       );
 
-      // count: 3, quantity: 1, frequency: 1, runsToFill: 5 => 3 * 1 * 5 = 15
+      // count: 3, quantity: 1, frequency: 1, numberOfRuns: 5 => 3 * 1 * 5 = 15
       expect(result.assemblyItems[0].totalQuantity).toBe(15);
     });
   });
@@ -3290,6 +3290,66 @@ describe('AssemblyTakeoffReducer ', () => {
 
       expect(result.assemblyCategory).toBe(AssemblyCategory.SpecializedAccessories);
     });
+
+    it('should restore numberOfRuns from existing SpecializedBase header when category changes to SpecializedBase', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 6,
+        stageHeaders: {
+          [AssemblyCategory.SpecializedBase]: [
+            {
+              headerKey: 'base-header-1',
+              assemblyHeaderId: 'base-item-1',
+              description: 'Base 1',
+              count: 1,
+              length: 1,
+              numberOfRuns: 4,
+              category: AssemblyCategory.SpecializedBase,
+              assemblyType: AssemblyType.LengthAndCount,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: false,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.assemblyCategoryChanged({ category: AssemblyCategory.SpecializedBase })
+      );
+
+      expect(result.numberOfRuns).toBe(4);
+    });
+
+    it('should preserve numberOfRuns when changing to SpecializedBase without base headers', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 6,
+        stageHeaders: {},
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.assemblyCategoryChanged({ category: AssemblyCategory.SpecializedBase })
+      );
+
+      expect(result.numberOfRuns).toBe(6);
+    });
+
+    it('should preserve numberOfRuns when category changes within Step 2', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 6,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.assemblyCategoryChanged({ category: AssemblyCategory.SpecializedWiring })
+      );
+
+      expect(result.numberOfRuns).toBe(6);
+    });
   });
 
   describe('assemblyCountChanged guard', () => {
@@ -3403,7 +3463,7 @@ describe('AssemblyTakeoffReducer ', () => {
           category: AssemblyCategory.SpecializedAccessories,
           description: 'Accessory',
         } as any,
-        assemblyParallelRuns: 1,
+        numberOfRuns: 1,
       };
       const items = [<AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 2, frequency: 1 }];
 
@@ -3475,7 +3535,7 @@ describe('AssemblyTakeoffReducer ', () => {
           category: AssemblyCategory.SpecializedAccessories,
           description: 'A',
         } as any,
-        assemblyParallelRuns: 1,
+        numberOfRuns: 1,
       };
       const items = [
         <AssemblyItem>{
@@ -3503,7 +3563,7 @@ describe('AssemblyTakeoffReducer ', () => {
         } as any,
         assemblyItems: [],
         stageHeaders: {},
-        assemblyParallelRuns: 1,
+        numberOfRuns: 1,
       };
 
       const result = assemblyTakeoffReducer(
@@ -3531,7 +3591,7 @@ describe('AssemblyTakeoffReducer ', () => {
         selectedStageItem: undefined,
         assemblyItems: [],
         stageHeaders: {},
-        assemblyParallelRuns: 1,
+        numberOfRuns: 1,
       };
 
       const result = assemblyTakeoffReducer(
@@ -3542,6 +3602,48 @@ describe('AssemblyTakeoffReducer ', () => {
       );
 
       expect(result).toBe(testState);
+    });
+
+    it('should initialize new stage header numberOfRuns from numberOfRuns when present', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: {
+          id: 'stage-item-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          description: 'A',
+        } as any,
+        numberOfRuns: 7,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items: [] }));
+
+      expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].numberOfRuns).toBe(7);
+    });
+
+    it('should initialize absolute item totalQuantity to 0 when stage item details are loaded', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: {
+          id: 'stage-item-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          description: 'A',
+        } as any,
+        numberOfRuns: 1,
+      };
+
+      const items = [
+        <AssemblyItem>{
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 2,
+          frequency: 1,
+          priceQuantity: 1,
+          laborQuantity: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.specializedStageItemDetailsLoaded({ items }));
+
+      expect(result.assemblyItems[0].totalQuantity).toBe(0);
     });
   });
 
@@ -3577,7 +3679,10 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.assemblyItems).toHaveLength(2);
       expect(result.assemblyItems[0].frequency).toBe(1);
@@ -3601,7 +3706,10 @@ describe('AssemblyTakeoffReducer ', () => {
         <AssemblyItem>{ calculationBase: CalculationBaseType.Count, quantity: 1, itemDescription: 'Lib Item' },
       ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.selectedStageHeaderKey).toBeTruthy();
       expect(result.assemblyCount).toBeUndefined();
@@ -3630,7 +3738,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'Existing Header',
               count: 2,
               length: 4,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedWiring,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -3640,9 +3748,14 @@ describe('AssemblyTakeoffReducer ', () => {
           ],
         },
       };
-      const newItems = [<AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'Wire' }];
+      const newItems = [
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'Wire' },
+      ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.selectedStageHeaderKey).toBe(headerKey);
       expect(result.stageHeaders[AssemblyCategory.SpecializedWiring][0].assemblyType).toBe(AssemblyType.Length);
@@ -3666,7 +3779,10 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.assemblyItems[0].priceQuantity).toBe(5);
       expect(result.assemblyItems[0].laborQuantity).toBe(3);
@@ -3679,9 +3795,14 @@ describe('AssemblyTakeoffReducer ', () => {
         assemblyItems: [],
         stageHeaders: {},
       };
-      const newItems = [<AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'X' }];
+      const newItems = [
+        <AssemblyItem>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemDescription: 'X' },
+      ];
 
-      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems }));
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedStageItemDetailsLoaded({ items: newItems })
+      );
 
       expect(result.assemblyType).toBe(AssemblyType.Length);
     });
@@ -3717,7 +3838,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'Lib Item',
               count: 0,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -3750,7 +3871,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 0,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -3781,7 +3902,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 0,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -3815,7 +3936,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 0,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.LengthAndCount,
               totalPrice: 0,
@@ -3878,7 +3999,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'Lib Item',
               count: 5,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Length,
               totalPrice: 0,
@@ -3911,7 +4032,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Length,
               totalPrice: 0,
@@ -3942,7 +4063,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Length,
               totalPrice: 0,
@@ -3976,7 +4097,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.LengthAndCount,
               totalPrice: 0,
@@ -4009,11 +4130,12 @@ describe('AssemblyTakeoffReducer ', () => {
     });
   });
 
-  describe('stageRunsToFillChanged', () => {
-    it('should update runsToFill in the selected stageHeader', () => {
+  describe('numberOfRunsChanged', () => {
+    it('should update both canonical numberOfRuns and numberOfRuns in the selected stageHeader', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
+        numberOfRuns: 6,
         selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
         selectedStageHeaderKey: headerKey,
         assemblyItems: [],
@@ -4025,7 +4147,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 2,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4036,12 +4158,27 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageRunsToFillChanged({ runsToFill: 3 }));
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 3 }));
 
-      expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].runsToFill).toBe(3);
+      expect(result.numberOfRuns).toBe(3);
+      expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].numberOfRuns).toBe(3);
     });
 
-    it('should recalculate totalQuantity for all items using new runsToFill', () => {
+    it('should update base numberOfRuns when not in stage context', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        numberOfRuns: 1,
+        selectedStageHeaderKey: undefined,
+        stageHeaders: {},
+        assemblyItems: [],
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 4 }));
+
+      expect(result.numberOfRuns).toBe(4);
+    });
+
+    it('should recalculate totalQuantity for all items using new numberOfRuns', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -4059,7 +4196,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 2,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.LengthAndCount,
               totalPrice: 0,
@@ -4070,11 +4207,11 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageRunsToFillChanged({ runsToFill: 2 }));
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 2 }));
 
-      // count: 2, quantity: 2, frequency: 1, runsToFill: 2 => 2 * 2 * 2 = 8
+      // count: 2, quantity: 2, frequency: 1, numberOfRuns: 2 => 2 * 2 * 2 = 8
       expect(result.assemblyItems[0].totalQuantity).toBe(8);
-      // length: 5, quantity: 3, frequency: 1, runsToFill: 2 => 5 * 3 * 2 = 30
+      // length: 5, quantity: 3, frequency: 1, numberOfRuns: 2 => 5 * 3 * 2 = 30
       expect(result.assemblyItems[1].totalQuantity).toBe(30);
     });
 
@@ -4087,7 +4224,7 @@ describe('AssemblyTakeoffReducer ', () => {
         stageHeaders: {},
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageRunsToFillChanged({ runsToFill: 2 }));
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 2 }));
 
       expect(result.stageHeaders).toEqual({});
     });
@@ -4109,7 +4246,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4120,7 +4257,7 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageRunsToFillChanged({ runsToFill: 0 }));
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 0 }));
 
       // safeParallelRuns = 1 (since 0 is not > 0), count: 3, ratio: 4/1 = 4, total = 3 * 4 * 1 = 12
       expect(result.assemblyItems[0].totalQuantity).toBe(12);
@@ -4143,7 +4280,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 2,
               length: 0,
-              runsToFill: 2,
+              numberOfRuns: 2,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4154,7 +4291,7 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageRunsToFillChanged({ runsToFill: 2 }));
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.numberOfRunsChanged({ numberOfRuns: 2 }));
 
       // safeFrequency = 1 (since 0 is not > 0), ratio = 4/1 = 4, count: 2, runs: 2, total = 2 * 4 * 2 = 16
       expect(result.assemblyItems[0].totalQuantity).toBe(16);
@@ -4178,7 +4315,7 @@ describe('AssemblyTakeoffReducer ', () => {
                 description: 'A',
                 count: 2,
                 length: 5,
-                runsToFill: 1,
+                numberOfRuns: 1,
                 category: AssemblyCategory.SpecializedAccessories,
                 assemblyType: AssemblyType.Count,
                 totalPrice: 100,
@@ -4214,7 +4351,7 @@ describe('AssemblyTakeoffReducer ', () => {
                 description: 'A',
                 count: 3,
                 length: 5,
-                runsToFill: 1,
+                numberOfRuns: 1,
                 category: AssemblyCategory.SpecializedAccessories,
                 assemblyType: AssemblyType.Count,
                 totalPrice: 100,
@@ -4251,7 +4388,7 @@ describe('AssemblyTakeoffReducer ', () => {
                 description: 'A',
                 count: 2,
                 length: 5,
-                runsToFill: 1,
+                numberOfRuns: 1,
                 category: AssemblyCategory.SpecializedAccessories,
                 assemblyType: AssemblyType.Count,
                 totalPrice: 100,
@@ -4349,7 +4486,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 2,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4384,7 +4521,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 2,
               length: 0,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4438,7 +4575,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 7,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4473,7 +4610,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 7,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4511,7 +4648,7 @@ describe('AssemblyTakeoffReducer ', () => {
         description: 'B',
         count: 1,
         length: 0,
-        runsToFill: 1,
+        numberOfRuns: 1,
         category: AssemblyCategory.SpecializedAccessories,
         assemblyType: AssemblyType.Count,
         totalPrice: 50,
@@ -4531,7 +4668,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 7,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4571,7 +4708,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Count,
               totalPrice: 0,
@@ -4610,7 +4747,7 @@ describe('AssemblyTakeoffReducer ', () => {
               description: 'A',
               count: 3,
               length: 5,
-              runsToFill: 1,
+              numberOfRuns: 1,
               category: AssemblyCategory.SpecializedAccessories,
               assemblyType: AssemblyType.Length,
               totalPrice: 0,
@@ -4629,3 +4766,4 @@ describe('AssemblyTakeoffReducer ', () => {
     });
   });
 });
+
