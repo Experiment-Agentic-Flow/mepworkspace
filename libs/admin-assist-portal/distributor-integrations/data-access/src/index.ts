@@ -8,3 +8,5 @@ export * from './lib/models/enums/integration-status.enum';
 export * from './lib/models/enums/transition-status.enum';
 export * from './lib/models/enums/workflow.enum';
 export * from './lib/models/requests/create-comment.model';
+export * from './lib/models/responses/comment.model';
+export * from './lib/models/requests/update-comment.model';

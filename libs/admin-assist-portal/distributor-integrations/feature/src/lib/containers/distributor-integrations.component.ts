@@ -1,7 +1,15 @@
-import { Component, OnInit, EventEmitter } from '@angular/core';
-import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum, workflowByIntegrationType } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { Component, OnInit, EventEmitter, OnDestroy } from '@angular/core';
+import { 
+  DistributorOnboardingFacade, 
+  GenerateReport, 
+  Integration, 
+  IntegrationStatusEnum, 
+  Report, 
+  TransitionStatusEnum, 
+  UpdateComment 
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
-import { filter, take } from 'rxjs';
+import { filter, Subject, take, takeUntil } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
@@ -10,6 +18,7 @@ import * as duration from 'dayjs/plugin/duration';
 import { IntegrationDetails } from 'libs/admin-assist-portal/distributor-integrations/data-access/src/lib/models/responses/integration-details.model';
 import { StepperItem } from 'libs/admin-assist-portal/shared/feature/src/lib/models/stepper-item.model';
 import { OperationEnum } from '../assets/enums/operation.enum';
+import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
 
 dayjs.extend(duration as any);
 
@@ -19,9 +28,12 @@ dayjs.extend(duration as any);
   styleUrl: './distributor-integrations.component.scss',
   standalone: false,
 })
-export class DistributorIntegrationsComponent implements OnInit {
+export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+  
   isLoading = false;
   showFilterMenu = false;
+  showInternalSpinner = false;
   searchTerm = '';
   totalOfIntegrations = 0;
   totalOfActiveIntegrations = 0;
@@ -36,7 +48,7 @@ export class DistributorIntegrationsComponent implements OnInit {
   integrationTypes = Object.keys(IntegrationTypeEnum);
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
-  openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId: string }> = new EventEmitter();
+  openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
 
   constructor(
     private stateService: StateService,
@@ -46,6 +58,13 @@ export class DistributorIntegrationsComponent implements OnInit {
   ngOnInit() {
     this.isLoading = true;
     this.loadIntegrations();
+
+    this.distributorOnboardingFacade.integrationDetails$
+      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
+      
+      this.integrationDetails = integration;
+      this.showInternalSpinner = false;
+    });
   }
   
   onSelectionChange(event: any) {
@@ -117,9 +136,42 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.loadIntegrationDetails(integration.integrationId);
   }
 
-  addCommentClick() {
+  addCommentClick(integrationId: string) {
+    var event = { operation: OperationEnum.Add, integrationId: integrationId };
+    this.openModalEvent.emit(event);
+  }
+
+  editCommentClick(comment: Comment) {
+    var event = { operation: OperationEnum.Edit, comment: comment };
+    this.openModalEvent.emit(event);
+  }
+
+  deleteCommentClick(commentId: string) {
+    this.showInternalSpinner = true;
+
+    const request = {
+      op: "add",
+      path: "/IsDeleted",
+      value: true
+    } as UpdateComment;
+
+    this.distributorOnboardingFacade.updateComment(commentId, [request]);
+
+    this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
+      this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
+
+      this.loadIntegrationDetails(this.integrationDetails.integrationId);
+    });
+
+    this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
+    });
+  }
+
+  onOperationCompleted() {
     if(this.integrationDetails) {
-      this.openModalEvent.emit({ operation: OperationEnum.Add, integrationId: this.integrationDetails.integrationId });
+      this.loadIntegrationDetails(this.integrationDetails.integrationId);
     }
   }
 
@@ -232,34 +284,38 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.stateService.showSpinner();
     this.distributorOnboardingFacade.getIntegrations();
 
-    this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
+    this.distributorOnboardingFacade.isLoadIntegrationsFailure$.pipe(take(1)).subscribe((_) => {
       this.isLoading = false;
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
 
-    this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
-      this.isLoading = false;
-      this.stateService.hideSpinner();
-
-      this.allIntegrations = integrations;
-      this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
-
-      this.totalOfIntegrations = integrations.length;
-      this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
-      this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
-    });
+    this.distributorOnboardingFacade.integrations$
+      .pipe(filter((integrations): integrations is Array<Integration> => !!integrations), takeUntil(this.destroy$)).subscribe((integrations) => {
+        this.isLoading = false;
+        this.stateService.hideSpinner();
+        
+        this.allIntegrations = integrations;
+        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+        
+        this.totalOfIntegrations = integrations.length;
+        this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
+        this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
+      });
   }
 
   private loadIntegrationDetails(integrationId: string) {
+    this.showInternalSpinner = true;
     this.distributorOnboardingFacade.getIntegrationDetails(integrationId);
 
-    this.distributorOnboardingFacade.isLoadIntegrationDetailsFailure$.subscribe((_) => {
+    this.distributorOnboardingFacade.isLoadIntegrationDetailsFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integration details.', 'error'));
     });
+  }
 
-    this.distributorOnboardingFacade.integrationDetails$.pipe(filter((integration): integration is IntegrationDetails => !!integration)).subscribe((integration) => {
-      this.integrationDetails = integration;
-    });
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

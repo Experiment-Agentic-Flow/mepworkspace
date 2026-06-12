@@ -42,7 +42,7 @@ export class DistributorOnboardingFacade {
     this.store.dispatch(new AddComment(request));
   }
 
-  updateComment(commentId: string, request: UpdateComment) {
+  updateComment(commentId: string, request: Array<UpdateComment>) {
     this.store.dispatch(new ModifyComment(commentId, request));
   }
 

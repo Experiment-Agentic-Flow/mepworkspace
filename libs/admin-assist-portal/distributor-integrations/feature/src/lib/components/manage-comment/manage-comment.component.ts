@@ -1,10 +1,11 @@
-import { Component, Input, OnInit, EventEmitter } from "@angular/core";
+import { Component, Input, OnInit, EventEmitter, Output } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { OperationEnum } from "../../assets/enums/operation.enum";
 import { TranslocoService } from "@jsverse/transloco";
-import { CreateComment, DistributorOnboardingFacade } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
+import { CreateComment, DistributorOnboardingFacade, UpdateComment } from "@hcworkspace/admin-assist-portal/distributor-integrations/data-access";
 import { StateService } from "../../application-services/state.service";
 import { ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { take } from "rxjs";
 
 @Component({
   standalone: false,
@@ -15,13 +16,15 @@ import { ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 export class ManageCommentComponent implements OnInit {
   readonly translationBaseSelector = 'distributorIntegrations.commentModal';
 
-  @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId: string }> = new EventEmitter();
+  @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
+  @Output() operationCompleted = new EventEmitter<void>();
   
   formGroup: FormGroup;
   title: string = '';
   submitBtnText: string = '';
   isBusy: boolean = false;
   integrationId: string = '';
+  commentId: string = '';
   isFormSubmitted: boolean = false;
   operation: OperationEnum = OperationEnum.Add;
 
@@ -48,15 +51,17 @@ export class ManageCommentComponent implements OnInit {
 
     this.openModalEvent.subscribe((event: any) => {
       this.operation = event.operation;
-      this.integrationId = event.integrationId;
 
       switch(this.operation) {
         case OperationEnum.Add:
+          this.integrationId = event.integrationId || '';
           this.title = this.translocoService.translate(`${this.translationBaseSelector}.add`);
           this.submitBtnText = this.translocoService.translate(`${this.translationBaseSelector}.addOperation`);
           break;
         
         case OperationEnum.Edit:
+          this.commentId = event.comment?.commentId || '';
+          this.commentControl?.setValue(event.comment?.commentText);
           this.title = this.translocoService.translate(`${this.translationBaseSelector}.edit`);
           this.submitBtnText = this.translocoService.translate(`${this.translationBaseSelector}.saveOperation`);
           break;
@@ -80,7 +85,7 @@ export class ManageCommentComponent implements OnInit {
         this.addComment();
         break;
       case OperationEnum.Edit:
-        // To be implemented in future when Edit Comment functionality is added
+        this.editComment();
         break;
     }
   }
@@ -90,24 +95,56 @@ export class ManageCommentComponent implements OnInit {
       this.isBusy = true;
 
       const request = {
-        comment: this.commentControl?.value,
+        comment: this.commentControl?.value.trim(),
         integrationId: this.integrationId
       } as CreateComment;
 
       this.distributorOnboardingFacade.createComment(request);
 
-      this.distributorOnboardingFacade.isAddCommentSuccess$.subscribe((_) => {
+      this.distributorOnboardingFacade.isAddCommentSuccess$.pipe(take(1)).subscribe((_) => {
         this.isBusy = false;
 
         this.resetModal();
         document.querySelector<HTMLDialogElement>('#manageCommentModal')?.close();
         this.stateService.showToastMessage(new ToastMessageConfig('Comment added successfully.', 'success'));
+
+        this.operationCompleted.emit();
       });
 
-      this.distributorOnboardingFacade.isAddCommentFailure$.subscribe((_) => {
+      this.distributorOnboardingFacade.isAddCommentFailure$.pipe(take(1)).subscribe((_) => {
         this.isBusy = false;
 
         this.stateService.showToastMessage(new ToastMessageConfig('Failed to add comment.', 'error'));
+      });
+    }
+  }
+
+  private editComment() {
+    if(this.formGroup.valid) {
+      this.isBusy = true;
+
+      const request = {
+        op: "add",
+        path: "/CommentText",
+        value: this.commentControl?.value.trim()
+      } as UpdateComment;
+
+      this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
+
+      this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
+        this.isBusy = false;
+
+        this.resetModal();
+        document.querySelector<HTMLDialogElement>('#manageCommentModal')?.close();
+        this.stateService.showToastMessage(new ToastMessageConfig('Comment updated successfully.', 'success'));
+
+        this.operationCompleted.emit();
+      });
+
+      this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
+        this.isBusy = false;
+
+        this.stateService.showToastMessage(new ToastMessageConfig('Failed to update comment.', 'error'));
       });
     }
   }
@@ -123,6 +160,7 @@ export class ManageCommentComponent implements OnInit {
   }
 
   private resetModal() {
+    this.commentId = '';
     this.integrationId = '';
     this.title = '';
     this.submitBtnText = '';
