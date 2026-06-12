@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HomeComponent } from './home.component';
-import { AgentNameService } from './agent-name.service';
+import { AgentNameService } from '../module-services/agent-name.service';
 import { MockModule } from 'ng-mocks';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 

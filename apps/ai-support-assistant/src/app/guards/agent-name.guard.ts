@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import { AgentNameService } from '../home/agent-name.service';
+import { AgentNameService } from '../module-services/agent-name.service';
 
 @Injectable({
   providedIn: 'root',
