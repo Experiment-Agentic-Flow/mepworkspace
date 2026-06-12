@@ -77,3 +77,18 @@
     }
   }
 }
+
+//--- modus bug fix: normalize border radius values for grouped buttons
+:host ::ng-deep modus-wc-button-group.modus-wc-button-group {
+  & modus-wc-button .modus-wc-btn.modus-wc-btn-md {
+    border-radius: 0;
+  }
+  & modus-wc-button:first-child .modus-wc-btn.modus-wc-btn-md {
+    border-end-start-radius: var(--modus-wc-border-radius-md, 0.5rem);
+    border-start-start-radius: var(--modus-wc-border-radius-md, 0.5rem);
+  }
+  & modus-wc-button:last-child .modus-wc-btn.modus-wc-btn-md {
+    border-end-end-radius: var(--modus-wc-border-radius-md, 0.5rem);
+    border-start-end-radius: var(--modus-wc-border-radius-md, 0.5rem);
+  }
+}
