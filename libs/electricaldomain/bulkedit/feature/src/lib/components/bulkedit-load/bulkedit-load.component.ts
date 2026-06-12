@@ -185,6 +185,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     onEditingStart: (event: any) => this.onEditingStart(event),
     onRowUpdating: (event: any) => this.onRowUpdating(event),
     onSelectionChanged: (event: any) => this.onSelectionChanged(event),
+    onCellPrepared: (event: any) => this.onCellPrepared(event),
     columns: [
       {
         dataField: LOAD_COLUMNS.name,
@@ -520,6 +521,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // In Standby mode, the field is read-only and displays the calculated value from the backend
     if (event.dataField === LOAD_COLUMNS.diversityFactor && event.row?.data?.isDuty !== true) {
         event.cancel = true;
+    }
+  }
+
+  /**
+   * Fired for every prepared cell. Applies conditional CSS classes based on row data.
+   * For the diversityFactor column in Standby mode (isDuty === false), applies readonly styling.
+   */
+  private onCellPrepared(event: any): void {
+    if (event.rowType !== 'data' || !event.data) return;
+
+    // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
+    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true) {
+      event.cellElement.classList.add('readonly-column-header');
     }
   }
 
