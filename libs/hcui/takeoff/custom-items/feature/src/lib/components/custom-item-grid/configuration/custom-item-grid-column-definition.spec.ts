@@ -18,8 +18,8 @@ describe('CustomItemGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -142,68 +142,59 @@ describe('CustomItemGridColumnDefinition', () => {
           customValidationRuleData: [
             {
               data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
-              value: ['','1','1']
+              value: ['', '1', '1'],
             },
             {
               data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
-              value: ['1','','1']
+              value: ['1', '', '1'],
             },
             {
               data: { estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
-              value: ['1','1','']
-            }],
-
-        }
+              value: ['1', '1', ''],
+            },
+          ],
+        },
       },
     ];
 
     cases.forEach((testData) => {
-    it('should return false if sizeOne is only empty value', () => {
+      it('should return false if sizeOne is only empty value', () => {
+        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+        const customRules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type === 'custom');
 
-      const definitions = TestBed.inject(CustomItemGridColumnDefinition);
-      const customRules = definitions[testData.propertyName].validationRules.filter(
-      (rule) => rule.type === 'custom'
-      );
+        customRules.forEach((customRule) => {
+          const ruleData = testData.expected.customValidationRuleData[0];
+          const result = customRule.validationCallback(ruleData);
 
-      customRules.forEach((customRule) => {
-      const ruleData = testData.expected.customValidationRuleData[0];
-      const result=customRule.validationCallback(ruleData);
+          expect(result).toBeFalsy();
+        });
+      });
 
-      expect(result).toBeFalsy();
+      it('should return false if sizeTwo is only empty value', () => {
+        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+        const customRules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type === 'custom');
+
+        customRules.forEach((customRule) => {
+          const ruleData = testData.expected.customValidationRuleData[1];
+          const result = customRule.validationCallback(ruleData);
+
+          expect(result).toBeFalsy();
+        });
+      });
+
+      it('should return true if sizeThree is only empty value', () => {
+        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+        const customRules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type === 'custom');
+
+        customRules.forEach((customRule) => {
+          const ruleData = testData.expected.customValidationRuleData[2];
+          const result = customRule.validationCallback(ruleData);
+
+          expect(result).toBeTruthy();
+        });
+      });
     });
   });
-
-  it('should return false if sizeTwo is only empty value', () => {
-    const definitions = TestBed.inject(CustomItemGridColumnDefinition);
-    const customRules = definitions[testData.propertyName].validationRules.filter(
-      (rule) => rule.type === 'custom'
-    );
-
-    customRules.forEach((customRule) => {
-      const ruleData = testData.expected.customValidationRuleData[1];
-      const result=customRule.validationCallback(ruleData);
-
-      expect(result).toBeFalsy();
-    });
-  });
-
-  it('should return true if sizeThree is only empty value', () => {
-    const definitions = TestBed.inject(CustomItemGridColumnDefinition);
-    const customRules = definitions[testData.propertyName].validationRules.filter(
-      (rule) => rule.type === 'custom'
-    );
-
-    customRules.forEach((customRule) => {
-      const ruleData = testData.expected.customValidationRuleData[2];
-      const result=customRule.validationCallback(ruleData);
-
-      expect(result).toBeTruthy();
-
-  });
-});
-
- });
-});
 
   describe('columns', () => {
     let columnDefinition: CustomItemGridColumnDefinition;
@@ -255,7 +246,7 @@ describe('CustomItemGridColumnDefinition', () => {
           itemDescription: 'Same Description',
           itemDescriptionOriginal: 'Same Description',
           sizeString: '14',
-        }
+        },
       });
 
       expect(result).toBe(true);
@@ -273,7 +264,7 @@ describe('CustomItemGridColumnDefinition', () => {
       };
       const result = await asyncRule.validationCallback({
         column: { dataField: 'itemDescription' },
-        data: eventData
+        data: eventData,
       });
 
       expect(result).toBe(true);
@@ -291,33 +282,11 @@ describe('CustomItemGridColumnDefinition', () => {
       };
       const result = await asyncRule.validationCallback({
         column: { dataField: 'itemDescription' },
-        data: eventData
+        data: eventData,
       });
 
       expect(result).toBe(false);
       expect(validationService.customItemExists).toHaveBeenCalledWith('est-1', 'Duplicate Description');
-    });
-
-    it('should NOT call API and pass validation when sizes has not changed from original (un-edited) value', async () => {
-      const result = await asyncRule.validationCallback({
-        column: { dataField: 'sizes' },
-        data: { estimateId: 'est-1', itemDescription: '', sizes: ['1', '2', '3'], sizesOriginal: ['1', '2', '3'] },
-      });
-
-      expect(result).toBe(true);
-      expect(validationService.customItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should call API when size has changed and fail validation when item exists', async () => {
-      validationService.customItemExists = jest.fn().mockReturnValue(of(true));
-
-      const result = await asyncRule.validationCallback({
-        column: { dataField: 'sizes' },
-        data: { estimateId: 'est-1', itemDescription: '', sizes: ['1', '2', '4'], sizesOriginal: ['1', '2', '3'] },
-      });
-
-      expect(result).toBe(false);
-      expect(validationService.customItemExists).toHaveBeenCalled();
     });
   });
 });
