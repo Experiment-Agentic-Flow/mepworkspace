@@ -176,3 +176,15 @@
     color: var(--fab-color-text-secondary, #6a6e79);
   }
 }
+
+.actions-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-actions {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
