@@ -98,5 +98,35 @@
     "countPlural": "work packages",
     "newButton": "New Work Package",
     "columnChooser": "Show/Hide Columns"
+  },
+  "editor": {
+    "project": {
+      "label": "Project"
+    },
+    "details": {
+      "prefix": "Prefix",
+      "number": "Number",
+      "status": "Status",
+      "workshop": "Workshop",
+      "description": "Description"
+    },
+    "dates": {
+      "dueDate": "Due Date",
+      "fabricationStartDate": "Fabrication Start",
+      "vdcDueDate": "VDC Due Date"
+    },
+    "tags": {
+      "addTag": "Add Tag",
+      "addTagPlaceholder": "Type to search or add a tag",
+      "maxTagsPlaceholder": "Max {{max}} tags reached",
+      "loadingTags": "Loading...",
+      "availableTags": "Available Tags",
+      "noAvailableTags": "No matching tags",
+      "create": "Create",
+      "noTagsYet": "No tags added yet",
+      "removeTagAriaLabel": "Remove tag {{tag}}",
+      "of": "of",
+      "tags": "tags"
+    }
   }
 }
