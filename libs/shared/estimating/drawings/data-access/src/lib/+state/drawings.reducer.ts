@@ -355,17 +355,21 @@ const reducer = createReducer(
     };
   }),
   on(drawingsLoaded, (state, action) => {
-    //filter the drawings that are already added from converting drawings
-    const drawingPaths = action.drawings.map((drawing) => drawing.imagePath || drawing.pngPath);
+    const drawingsList = action.drawings.map((drawing) => {
+      return { ...drawing, hasAnnotations: state.idsOfDrawingsWithAnnotations?.includes(drawing.id) };
+    });
+
+    const drawingPaths = drawingsList.map((drawing) => drawing.imagePath || drawing.pngPath);
     const convertingList = state.convertingList.filter((c) =>
       drawingPaths.every((imgPath) => !imgPath?.includes(c.id))
     );
-    const selectedIdExists = action.drawings.find((d) => d.id === state.selectedId);
+
+    const selectedIdExists = drawingsList.find((d) => d.id === state.selectedId);
     const noDrawingId = null;
-    const drawingIds = action.drawings.map((x) => x.id);
+    const drawingIds = drawingsList.map((x) => x.id);
     const selectedId =
       noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
-        ? getDigitalDrawingIdOrDefault(action.drawings)
+        ? getDigitalDrawingIdOrDefault(drawingsList)
         : state.selectedId;
     const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
       state.selectedId,
@@ -373,10 +377,11 @@ const reducer = createReducer(
       state.previousSelectedIds,
       state.nextSelectedIds
     );
+
     return {
       ...state,
-      convertingList: convertingList,
-      drawingsList: action.drawings,
+      convertingList,
+      drawingsList,
       previousSelectedIds: previousSelectedIds.filter((d) => drawingIds.includes(d)),
       nextSelectedIds: nextSelectedIds.filter((d) => drawingIds.includes(d)),
       selectedId,

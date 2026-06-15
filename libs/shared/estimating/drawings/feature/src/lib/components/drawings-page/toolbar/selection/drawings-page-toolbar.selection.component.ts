@@ -9,6 +9,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     <label>
       <input
         type="checkbox"
+        data-test-id="select-all-drawings-checkbox"
         [checked]="selectedDrawingIds().size === allDrawingIds().length"
         [indeterminate]="selectedDrawingIds().size > 0 && selectedDrawingIds().size < allDrawingIds().length"
         (change)="toggleAllDrawingsSelection()"

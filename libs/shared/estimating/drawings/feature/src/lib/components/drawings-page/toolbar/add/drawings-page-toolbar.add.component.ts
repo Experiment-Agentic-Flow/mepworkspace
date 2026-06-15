@@ -22,22 +22,27 @@ import { RequestConnectAccessComponent } from '../../../request-connect-access/r
     <section>
       <mep-drawings-converted-progress />
 
+      <!-- file input is always present so that automated tests can upload directly -->
+      <input
+        #fileInput
+        data-test-id="upload-drawing-input"
+        type="file"
+        accept=".pdf,.png,.tif,.tiff,.jpeg,.jpg"
+        multiple
+        style="display: none"
+        (change)="uploadDrawings($event.target.files!)"
+      />
+
       @if (addDrawingsMode() === AddDrawingsMode.UploadDrawings) {
         <button class="theme-button-primary btn-primary" (click)="fileInput.click()">
           {{ 'drawingsFeature.newDrawingList.uploadDrawing' | transloco }}
         </button>
-
-        <input
-          #fileInput
-          id="upload-drawings"
-          type="file"
-          accept=".pdf,.png,.tif,.tiff,.jpeg,.jpg"
-          multiple
-          style="display: none"
-          (change)="uploadDrawings($event.target.files!)"
-        />
       } @else {
-        <button class="theme-button-primary btn-primary" (click)="isAddDrawingsOpen.set(true)">
+        <button
+          data-test-id="add-drawings-button"
+          class="theme-button-primary btn-primary"
+          (click)="isAddDrawingsOpen.set(true)"
+        >
           {{ 'drawingsFeature.newDrawingList.addDrawings' | transloco }}
         </button>
       }
