@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { Store } from '@ngrx/store';
@@ -19,6 +20,7 @@ export class CloseoutEffects {
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
     private closeoutService: CloseoutService,
+    private mepToastService: MepToastService,
   ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
@@ -1248,8 +1250,6 @@ export class CloseoutEffects {
     )
   );
 
-  errorMessage = { customText: '', error: '' };
-
   private isValidationError(error: HttpErrorResponse): boolean {
     return error.status === 400 || error.status === 422;
   }
@@ -1262,14 +1262,10 @@ export class CloseoutEffects {
       //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
-      this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
-      this.errorMessage.error = JSON.stringify(error.message);
     } else {
       //A client-side or network error occurred.
-      console.error('A client-side or network error occurred: ', error.message);
-      this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
-      this.errorMessage.error = JSON.stringify(error.message);
+      console.error(`A client-side or network error occurred in action: ${action}.`, error.message);
     }
-    this.closeoutFacade.raiseApiError(this.errorMessage);
+    this.mepToastService.error('Something went wrong. Please try again later.');
   }
 }

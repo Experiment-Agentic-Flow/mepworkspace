@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { GeneralContractor } from '@hcworkspace/fabui/shared/settings';
+import { GeneralContractor } from '@hcworkspace/fabui/shared/settings/models';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { SettingsDataAccessConfig } from '../..';

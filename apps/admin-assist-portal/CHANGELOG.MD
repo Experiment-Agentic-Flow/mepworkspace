@@ -71,3 +71,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [2026.16.2] [06/02/2026]
 - Add collapsable top section with caret toggle on Integrated Distributors page [CONHI-70862](https://jira.trimble.tools/browse/CONHI-70862)
 - Add active filters section on Integrated Distributors page [CONHI-71022](https://jira.trimble.tools/browse/CONHI-71022)
+
+## [2026.17.0] [06/08/2026]
+- AA UI: "Distributor Integrations in Progress" Dashboard & Empty State [CONHI-68043](https://jira.trimble.tools/browse/CONHI-68043)
+
+## [2026.17.1] [06/11/2026]
+- AA UI: Fixed filtering to check for exact match for ids in filter panel on Integrated Distributors page [CONHI-71270](https://jira.trimble.tools/browse/CONHI-71270)
+- AA UI: Removed filters from the filter panel on Integrated Distributors page [CONHI-71264](https://jira.trimble.tools/browse/CONHI-71264)
+- AA UI: Renamed the label 'Count' to 'Equals' in the filter panel on Integrated Distributors page [CONHI-71267](https://jira.trimble.tools/browse/CONHI-71267)
+- AA UI: Centered navigation panel icons [CONHI-71273](https://jira.trimble.tools/browse/CONHI-71273)
+
+## [2026.18.0] [06/15/2026]
+- "Distributor Integrations In Progress" dashboard with populated states. [CONHI-70086](https://jira.trimble.tools/browse/CONHI-70086)

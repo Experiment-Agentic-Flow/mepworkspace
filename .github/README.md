@@ -121,9 +121,10 @@ Skills are domain knowledge modules loaded on demand by agents.
 - **[prompts/start-implementation.prompt.md](prompts/start-implementation.prompt.md)** — Implementation workflow entry point.
 - **[prompts/accept-spec.prompt.md](prompts/accept-spec.prompt.md)** — Accept a Spec and log to METRICS.md.
 - **[prompts/reject-spec.prompt.md](prompts/reject-spec.prompt.md)** — Reject a Spec with a categorized reason.
+- **[prompts/feedback-spec.prompt.md](prompts/feedback-spec.prompt.md)** — Record developer implementation feedback; logs to METRICS.md.
 - **[prompts/review-harness-health.prompt.md](prompts/review-harness-health.prompt.md)** — Analyze spec quality metrics and propose improvements.
 
 ---
 
-**Last Updated**: May 2026
+**Last Updated**: June 2026
 **Maintainer**: MEP Workspace Team

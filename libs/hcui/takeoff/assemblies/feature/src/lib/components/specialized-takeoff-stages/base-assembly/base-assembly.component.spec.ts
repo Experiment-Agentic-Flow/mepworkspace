@@ -182,11 +182,11 @@ describe('BaseAssemblyComponent', () => {
         expect(facadeSpy).toHaveBeenCalledWith(5);
       });
 
-      it('should NOT call parallelRunsChanged when syncing value changes from facade', () => {
+      it('should NOT call numberOfRunsChanged when syncing value changes from facade', () => {
         const parallelRunsSignal = signal(5) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyParallelRuns = parallelRunsSignal;
+        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
 
-        const facadeSpy = jest.spyOn(assemblyFacadeMock, 'parallelRunsChanged');
+        const facadeSpy = jest.spyOn(assemblyFacadeMock, 'numberOfRunsChanged');
         createComponent();
 
         parallelRunsSignal.set(10);
@@ -198,7 +198,7 @@ describe('BaseAssemblyComponent', () => {
     describe('syncing value changes from facade to control', () => {
       it('should update control value when facade value changes', () => {
         const parallelRunsSignal = signal(1) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyParallelRuns = parallelRunsSignal;
+        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
         createComponent();
 
         parallelRunsSignal.set(5);
@@ -209,7 +209,7 @@ describe('BaseAssemblyComponent', () => {
 
       it('should NOT update control value when facade value is null', () => {
         const parallelRunsSignal = signal(1) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyParallelRuns = parallelRunsSignal;
+        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
         createComponent();
 
         parallelRunsSignal.set(null);
@@ -220,7 +220,7 @@ describe('BaseAssemblyComponent', () => {
 
       it('should NOT update conttrol value when facade value equals current control value', () => {
         const parallelRunsSignal = signal(5) as WritableSignal<number>;
-        assemblyFacadeMock.assemblyParallelRuns = parallelRunsSignal;
+        assemblyFacadeMock.assemblyNumberOfRuns = parallelRunsSignal;
         createComponent();
 
         const setValueSpy = jest.spyOn(component.parallelRunsControl, 'setValue');
