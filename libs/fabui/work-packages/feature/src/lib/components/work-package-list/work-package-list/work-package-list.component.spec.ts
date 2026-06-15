@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { WorkPackageListComponent } from './work-package-list.component';
@@ -13,6 +13,7 @@ describe('WorkPackageListComponent', () => {
   let workPackagesSubject: BehaviorSubject<any[]>;
   let paginationSubject: BehaviorSubject<{ totalItems?: number }>;
   let errorSubject: BehaviorSubject<string | null>;
+  let deleteSuccessSubject: Subject<{ id: string }>;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -21,18 +22,23 @@ describe('WorkPackageListComponent', () => {
     workPackagesSubject = new BehaviorSubject<any[]>([]);
     paginationSubject = new BehaviorSubject<{ totalItems?: number }>({ totalItems: 0 });
     errorSubject = new BehaviorSubject<string | null>(null);
+    deleteSuccessSubject = new Subject<{ id: string }>();
 
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
       loading$: loadingSubject.asObservable(),
       workPackages$: workPackagesSubject.asObservable(),
       pagination$: paginationSubject.asObservable(),
       error$: errorSubject.asObservable(),
+      deleteWorkPackageSuccess$: deleteSuccessSubject.asObservable(),
       getAllWorkPackages: jest.fn(),
       getWorkPackagesByProject: jest.fn(),
+      deleteWorkPackage: jest.fn(),
     });
 
     TestBed.configureTestingModule({
-      providers: [{ provide: WorkPackagesFacade, useValue: workPackagesFacadeMock }],
+      providers: [
+        { provide: WorkPackagesFacade, useValue: workPackagesFacadeMock },
+      ],
     });
 
     subject = TestBed.runInInjectionContext(() => new WorkPackageListComponent());
@@ -46,6 +52,98 @@ describe('WorkPackageListComponent', () => {
     const emitSpy = jest.spyOn(subject.createClick, 'emit');
     subject.onCreateClick();
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should emit edit click on row edit click', () => {
+    const emitSpy = jest.spyOn(subject.editClick, 'emit');
+    const workPackage = { id: 'wp-1', name: 'WP-001' } as any;
+
+    subject.onEditClick(workPackage);
+
+    expect(emitSpy).toHaveBeenCalledWith(workPackage);
+  });
+
+  it('should open delete confirmation state on delete click', () => {
+    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
+
+    expect(subject.deleteConfirmOpen()).toBe(true);
+    expect(subject.pendingDeleteWorkPackage()).toEqual({ id: 'wp-1', name: 'WP-001' });
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
+  });
+
+  it('should not open delete modal when work package has no id', () => {
+    const workPackage = { name: 'WP-001' } as any;
+
+    subject.onDeleteClick(workPackage);
+
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should delete when confirmation is accepted', () => {
+    const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
+
+    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
+    subject.onDeleteConfirm();
+
+    expect(workPackagesFacadeMock.deleteWorkPackage).toHaveBeenCalledWith('wp-1', 'work-packages.work-package-delete');
+    expect(emitSpy).toHaveBeenCalledWith({ id: 'wp-1', name: 'WP-001' });
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should not delete when confirmation is canceled', () => {
+    const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
+
+    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
+    subject.onDeleteCancel();
+
+    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+    expect(emitSpy).not.toHaveBeenCalled();
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should delete with null work package in onDeleteConfirm', () => {
+    subject.pendingDeleteWorkPackage.set(null);
+    subject.deleteConfirmOpen.set(true);
+
+    subject.onDeleteConfirm();
+
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+  });
+
+  it('should delete with invalid id in onDeleteConfirm', () => {
+    subject.pendingDeleteWorkPackage.set({ name: 'WP-001' } as any);
+    subject.deleteConfirmOpen.set(true);
+
+    subject.onDeleteConfirm();
+
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+  });
+
+  it('should handle onDeleteClick with null id gracefully', () => {
+    const workPackage = { name: 'WP-001', id: null } as any;
+
+    subject.onDeleteClick(workPackage);
+
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should return display id for pending delete package', () => {
+    subject.pendingDeleteWorkPackage.set({ id: 'wp-1', name: 'WP-001' } as any);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
+
+    subject.pendingDeleteWorkPackage.set({ id: 'wp-2' } as any);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('wp-2');
+
+    subject.pendingDeleteWorkPackage.set(null);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('');
   });
 
   it('should clear retry state and refresh grid when present', () => {

@@ -189,6 +189,17 @@
         cellTemplate="tagsCell"
       ></dxi-data-grid-column>
 
+      <dxi-data-grid-column
+        [fixed]="true"
+        [allowFixing]="false"
+        [fixedPosition]="'right'"
+        [allowSorting]="false"
+        [allowResizing]="false"
+        [allowReordering]="false"
+        [showInColumnChooser]="false"
+        [cellTemplate]="'actionsCell'"
+      ></dxi-data-grid-column>
+
       <div *dxTemplate="let cellData of 'projectColorStripeCell'">
         <div class="project-color-stripe" [style.backgroundColor]="getProjectColor(cellData.data)"></div>
       </div>
@@ -210,7 +221,11 @@
 
       <div *dxTemplate="let cellData of 'statusCell'">
         <div class="status-cell">
-          <span class="status-chip" [style.--chip-bg]="getStatusBackgroundColor(cellData.data)">
+          <span
+            class="status-chip"
+            [style.--chip-bg]="getStatusBackgroundColor(cellData.data)"
+            [style.--chip-color]="getStatusTextColor(cellData.data)"
+          >
             {{ getStatusLabel(cellData.data) }}
           </span>
         </div>
@@ -258,7 +273,55 @@
           }
         </div>
       </div>
+
+      <div *dxTemplate="let cellData of 'actionsCell'">
+        <div class="actions-cell">
+          <modus-wc-button
+            [color]="'primary'"
+            [size]="'sm'"
+            [title]="t('actions.edit')"
+            (buttonClick)="onEditClick(cellData.data)"
+          >
+            <modus-wc-icon [name]="'pencil'" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button
+            [color]="'danger'"
+            [size]="'sm'"
+            [title]="t('actions.delete')"
+            (buttonClick)="onDeleteClick(cellData.data)"
+          >
+            <modus-wc-icon [name]="'delete'" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
+      </div>
     </dx-data-grid>
+
+    <fabui-modus-wc-modal
+      position="center"
+      [fullscreen]="false"
+      [visible]="deleteConfirmOpen()"
+      (modalClose)="onDeleteCancel()"
+      backdrop="static"
+    >
+      <div slot="header">
+        <h1 class="modal-title">
+          {{ t('deleteDialog.primaryText', { packageId: getPendingDeletePackageDisplayId() }) }}
+        </h1>
+      </div>
+
+      <div slot="content" class="modal-body">
+        {{ t('deleteDialog.secondaryText') }}
+      </div>
+
+      <div slot="footer" class="modal-actions">
+        <modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (buttonClick)="onDeleteCancel()">
+          <span>{{ t('deleteDialog.cancelButton') }}</span>
+        </modus-wc-button>
+        <modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (buttonClick)="onDeleteConfirm()">
+          <span>{{ t('deleteDialog.confirmButton') }}</span>
+        </modus-wc-button>
+      </div>
+    </fabui-modus-wc-modal>
 
     @if (error() && totalCount() === 0) {
       <div class="error-state-overlay">
