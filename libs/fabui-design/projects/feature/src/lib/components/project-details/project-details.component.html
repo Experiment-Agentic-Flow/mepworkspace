@@ -189,7 +189,6 @@
             [tcProjectId]="resolvedTcProjectId()"
             (openViewer)="onOpenViewerFromDashboard()"
             (openModel)="onOpenModelFromDashboard($event)"
-            (openWorkPackageInViewer)="onOpenWorkPackageFromDashboard($event)"
             (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"
           />
         </div>
@@ -507,7 +506,6 @@
         <fabui-work-packages
           [projectId]="proj.id"
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
-          [focusParentProject]="wpFocusParentRef(proj)"
           [embedded]="true"
           (createRequested)="onWpCreateRequested(proj)"
           (editRequested)="onWpEditRequested(proj, $event)"
@@ -554,6 +552,7 @@
       [teamMembers]="teamMembers()"
       [projectManager]="projectManager()"
       [foreman]="foreman()"
+      [priority]="priority()"
       [projectTags]="projectTags()"
       [createdDate]="createdDate()"
       [lastModifiedDate]="lastModifiedDate()"

@@ -8,6 +8,14 @@ import type {
 } from '@hcworkspace/fabui/projects/model';
 import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 
+/** Demo Corsa write fields not yet on canonical `CreateProjectRequest` */
+type CorsaDemoProjectWriteRequest = CreateProjectRequest & {
+  assignedShop?: string | null;
+  materialType?: string;
+  priority?: string;
+  primaryMaterial?: string | null;
+};
+
 const DEFAULT_REGION = 'na';
 
 /**
@@ -34,12 +42,21 @@ export function clampPageSize(pageSize: number): number {
   return Math.min(safe, 500);
 }
 
+function clampPage(page: number): number {
+  if (!Number.isFinite(page)) {
+    return 1;
+  }
+  return Math.max(1, Math.trunc(page));
+}
+
 /**
  * Search request matching {@link libs/fabui/projects/data-access/src/lib/+state/projects.effects.ts} `buildSearchRequest`.
  * `page` is **1-based** (same as `DataAccessService.getProjects`).
+ * Request defaults are kept in parity with `fabui` to avoid contract drift.
  */
 export function buildProjectListSearchRequest(page = 1, pageSize = 100): SearchProjectsRequest {
-  const pageIndex = Math.max(0, page - 1);
+  const safePage = clampPage(page);
+  const pageIndex = Math.max(0, safePage - 1);
   return {
     search: undefined,
     sort: [
@@ -134,22 +151,26 @@ export function toProjectViewModel(api: FabuiProject, extras?: Partial<ProjectVi
   return v;
 }
 
-export function toCreateRequest(vm: ProjectViewModel): CreateProjectRequest {
+export function toCreateRequest(vm: ProjectViewModel): CorsaDemoProjectWriteRequest {
   const jobsiteAddress = buildLocationFromViewModel(vm);
   const trimbleConnect = buildTrimbleForWrite(vm);
 
   return {
     description: (vm.description ?? 'No description') as string,
+    materialType: (vm.materialType ?? 'mixed') as string,
     name: (vm.name ?? '') as string,
+    priority: (vm.priority ?? 'medium') as string,
     projectType: (vm.projectType ?? 'Mechanical') as string,
     startDate: toIsoString(vm.startDate as string | Date | undefined),
     status: defaultStatusForCorsaWire(vm.status as string) as string,
+    assignedShop: vm.assignedShop ?? null,
     color: vm.color ?? null,
     company: vm.company ?? null,
     jobsiteAddress: jobsiteAddress ?? null,
     notes: vm.notes ?? null,
     number: vm.number ?? null,
     prefix: vm.prefix ?? null,
+    primaryMaterial: vm.primaryMaterial ?? null,
     projectPhoto: vm.projectPhoto ?? null,
     sequence: vm.sequence ?? null,
     estimatedCompletion: vm.estimatedCompletion != null ? toIsoString(vm.estimatedCompletion as string) : null,

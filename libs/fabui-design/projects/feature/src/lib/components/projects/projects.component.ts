@@ -43,6 +43,7 @@ import {
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import { projectMatchesSearch } from './projects-search.util';
 
 // Select options interfaces
 interface SelectOption {
@@ -800,53 +801,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Apply search filter
     if (filterState.searchTerm) {
-      filtered = filtered.filter((p) => {
-        const search = filterState.searchTerm.toLowerCase();
-        const matchesBasic =
-          p.name.toLowerCase().includes(search) ||
-          p.location.toLowerCase().includes(search) ||
-          p.description.toLowerCase().includes(search);
-
-        const matchesAddress =
-          (p.shippingStreetAddress && p.shippingStreetAddress.toLowerCase().includes(search)) ||
-          (p.shippingCity && p.shippingCity.toLowerCase().includes(search)) ||
-          (p.shippingProvinceState && p.shippingProvinceState.toLowerCase().includes(search)) ||
-          (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
-
-        const matchesDetails =
-          (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
-          (p.company && p.company.toLowerCase().includes(search)) ||
-          (p.generalContractor && p.generalContractor.toLowerCase().includes(search)) ||
-          (p.projectType && p.projectType.toLowerCase().includes(search));
-
-        const matchesContacts =
-          (p.foreman && p.foreman.toLowerCase().includes(search)) ||
-          (p.projectManager && p.projectManager.toLowerCase().includes(search)) ||
-          (p.architect && p.architect.toLowerCase().includes(search)) ||
-          (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
-
-        const matchesStatusPriority =
-          (p.status && p.status.toLowerCase().includes(search));
-
-        const matchesProjectNumber =
-          (p.number && p.number.toLowerCase().includes(search)) ||
-          (p.prefix && p.prefix.toLowerCase().includes(search)) ||
-          (p.sequence && p.sequence.toLowerCase().includes(search)) ||
-          (p.suffix && p.suffix.toLowerCase().includes(search));
-
-        // Search through tags
-        const matchesTags = p.tags && Array.isArray(p.tags) && p.tags.some((tag) => tag.toLowerCase().includes(search));
-
-        return (
-          matchesBasic ||
-          matchesAddress ||
-          matchesDetails ||
-          matchesContacts ||
-          matchesStatusPriority ||
-          matchesProjectNumber ||
-          matchesTags
-        );
-      });
+      filtered = filtered.filter((p) => projectMatchesSearch(p, filterState.searchTerm));
     }
 
     // Apply sorting
@@ -855,7 +810,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         case 'number':
           return (a.number || '').localeCompare(b.number || '');
         case 'name':
-          return a.name.localeCompare(b.name);
+          return (a.name || '').localeCompare(b.name || '');
         case 'dueDate':
           if (!a.estimatedCompletion || !b.estimatedCompletion) return 0;
           return new Date(a.estimatedCompletion).getTime() - new Date(b.estimatedCompletion).getTime();

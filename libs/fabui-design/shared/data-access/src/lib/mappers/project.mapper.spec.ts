@@ -11,6 +11,12 @@ describe('project.mapper', () => {
     expect(req.sort?.[0]).toEqual({ field: 'name', order: 'asc' });
   });
 
+  it('buildProjectListSearchRequest clamps invalid page and page size values', () => {
+    const req = buildProjectListSearchRequest(-2, Number.NaN);
+    expect(req.pagination.pageIndex).toBe(0);
+    expect(req.pagination.pageSize).toBe(100);
+  });
+
   it('toProjectViewModel preserves nested audit + trimble from Corsa and does not populate legacy flat fields', () => {
     const api: FabuiProject = {
       id: '1',
