@@ -70,14 +70,15 @@ describe('DrawingsPageToolbarAddComponent', () => {
 
     createComponent();
 
-    expect(fixture.debugElement.query(By.css('#upload-drawings'))).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('[data-test-id="upload-drawing-input"]'))).toBeTruthy();
   });
 
-  it('should render the add drawings button when the mode is not upload drawings', () => {
+  it('should render the upload input when the mode is not upload drawings (for e2e tests)', () => {
+    addDrawingsMode.set(AddDrawingsMode.AddDrawings);
+
     createComponent();
 
-    expect(fixture.debugElement.query(By.css('#upload-drawings'))).toBeNull();
-    expect(fixture.debugElement.query(By.css('button'))).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('[data-test-id="upload-drawing-input"]'))).toBeTruthy();
   });
 
   it('should upload the selected files when files are chosen', () => {
