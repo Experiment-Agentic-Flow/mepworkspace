@@ -74,3 +74,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.17.0] [06/08/2026]
 - AA UI: "Distributor Integrations in Progress" Dashboard & Empty State [CONHI-68043](https://jira.trimble.tools/browse/CONHI-68043)
+
+## [2026.18.0] [06/15/2026]
+- "Distributor Integrations In Progress" dashboard with populated states. [CONHI-70086](https://jira.trimble.tools/browse/CONHI-70086)

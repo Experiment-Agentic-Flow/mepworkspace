@@ -75,7 +75,9 @@ export class AppComponent implements OnInit {
     this.stateService.sessionToken$.subscribe((sessionToken) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
-        this.setUserCard(claims.picture, claims.email[0], claims.name);
+        if (claims) {
+          this.setUserCard(claims.picture, claims.email[0], claims.name);
+        }
       }
     });
   }
