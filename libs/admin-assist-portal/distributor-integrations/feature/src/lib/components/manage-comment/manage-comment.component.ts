@@ -29,13 +29,13 @@ export class ManageCommentComponent implements OnInit {
   operation: OperationEnum = OperationEnum.Add;
 
   get commentControl() {
-    return this.formGroup.get('comment');
+    return this.formGroup?.get('comment');
   }
 
   get isInvalid(): boolean {
     return (
-      (this.commentControl.errors?.required && this.isFormSubmitted) ||
-      this.commentControl.errors?.maxlength
+      (this.commentControl?.hasError('required') && this.isFormSubmitted) ||
+      this.commentControl?.hasError('maxlength')
     );
   }
 

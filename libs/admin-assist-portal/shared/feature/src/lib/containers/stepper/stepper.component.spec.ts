@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { StepperComponent } from "./stepper.component";
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
 import { StepperItem } from "../../models/stepper-item.model";
+import { StepperItemStatus } from "../../enums/stepper-item-status.enum";
 
 describe("StepperComponent", () => {
   let component: StepperComponent;
@@ -26,9 +27,9 @@ describe("StepperComponent", () => {
 
   it("should calculate progress offset correctly", () => {
     const stepperItems = [
-      { label: "Step 1", status: "completed" },
-      { label: "Step 2", status: "current" },
-      { label: "Step 3", status: "upcoming" }
+      { label: "Step 1", status: StepperItemStatus.Completed },
+      { label: "Step 2", status: StepperItemStatus.Current },
+      { label: "Step 3", status: StepperItemStatus.Pending }
     ] as Array<StepperItem>;
 
     component.stepperItems = stepperItems;
@@ -38,7 +39,7 @@ describe("StepperComponent", () => {
   });
 
   it("should return false when step does not have children", () => {
-    const step = { label: "Step 1", status: "completed" } as StepperItem;
+    const step = { label: "Step 1", status: StepperItemStatus.Completed } as StepperItem;
 
     const result = component.hasChildren(step);
 
@@ -48,8 +49,8 @@ describe("StepperComponent", () => {
   it("should return true when step has children", () => {
     const step = {
       label: "Step 1",
-      status: "completed",
-      children: [{ status: "completed" }, { status: "current" }]
+      status: StepperItemStatus.Completed,
+      children: [{ status: StepperItemStatus.Completed }, { status: StepperItemStatus.Current }]
     } as StepperItem;
 
     const result = component.hasChildren(step);
@@ -59,9 +60,9 @@ describe("StepperComponent", () => {
 
   it("should calculate progress width correctly", () => {
     const stepperItems = [
-      { label: "Step 1", status: "completed" },
-      { label: "Step 2", status: "current" },
-      { label: "Step 3", status: "upcoming" }
+      { label: "Step 1", status: StepperItemStatus.Completed },
+      { label: "Step 2", status: StepperItemStatus.Current },
+      { label: "Step 3", status: StepperItemStatus.Pending }
     ] as Array<StepperItem>;
 
     component.stepperItems = stepperItems;
@@ -72,9 +73,9 @@ describe("StepperComponent", () => {
 
   it("should return 0 progress width when no current step is in progress and not all completed", () => {
     const stepperItems = [
-      { label: "Step 1", status: "completed" },
-      { label: "Step 2", status: "upcoming" },
-      { label: "Step 3", status: "upcoming" }
+      { label: "Step 1", status: StepperItemStatus.Completed },
+      { label: "Step 2", status: StepperItemStatus.Pending },
+      { label: "Step 3", status: StepperItemStatus.Pending }
     ] as Array<StepperItem>;
 
     component.stepperItems = stepperItems;
@@ -85,9 +86,9 @@ describe("StepperComponent", () => {
 
   it("should return full progress width when all steps are completed", () => {
     const stepperItems = [
-      { label: "Step 1", status: "completed" },
-      { label: "Step 2", status: "completed" },
-      { label: "Step 3", status: "completed" }
+      { label: "Step 1", status: StepperItemStatus.Completed },
+      { label: "Step 2", status: StepperItemStatus.Completed },
+      { label: "Step 3", status: StepperItemStatus.Completed }
     ] as Array<StepperItem>;
 
     component.stepperItems = stepperItems;
