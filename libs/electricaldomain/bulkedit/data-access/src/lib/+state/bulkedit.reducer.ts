@@ -499,6 +499,7 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdatingLoads: true,
+      batchUpdateError: null,
       modifiedLoadIds: [...state.modifiedLoadIds, ...batchIds],
     };
   }),
@@ -530,13 +531,15 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdatingLoads: false,
+      batchUpdateError: null,
       bulkLoads: updatedLoads,
       loadRowOptions: updatedLoadRowOptions,
     };
   }),
-  on(BulkEditActions.batchUpdateLoadsFailure, (state) => ({
+  on(BulkEditActions.batchUpdateLoadsFailure, (state, { error }) => ({
     ...state,
     batchUpdatingLoads: false,
+    batchUpdateError: error,
   })),
 
   // Batch apply for loads
