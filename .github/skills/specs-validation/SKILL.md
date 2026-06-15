@@ -69,7 +69,7 @@ Failure action: log metrics only.
 
 - **No additional files** may be created under `docs/specs/{JIRA_KEY}/` (e.g., no `NOTES-*.md`, `RESEARCH-*.md`, `DRAFT-*.md`, `PLAN-*.md`).
 - **No files outside `docs/specs/`** may be created, modified, or deleted by any Specs workflow agent (e.g., no changes to `libs/`, `apps/`, `tools/`, workspace config files).
-- Agents must use `create_file` only for the three approved paths above. Any `edit` or `create` operation targeting a path outside `docs/specs/{JIRA_KEY}/` is a boundary violation.
+- Agents must use `edit/createFile` only for the three approved paths above. Any `edit` or `create` operation targeting a path outside `docs/specs/{JIRA_KEY}/` is a boundary violation.
 - **Regression Analysis** and all other sections (Implementation Plan, Nx commands, code snippets, etc.) must be embedded inside the approved files — **not** written to separate files.
 
 ### Validation Check
@@ -92,17 +92,9 @@ Artifact boundary violation is a **Critical Gate failure**. The orchestrator mus
 
 ---
 
-## Backend Validation Rules
+## Backend Validation
 
-If `backendServicesRequired == true`:
-- Must have `backendValidationPassed == true` OR (override enabled AND user decision == continue)
-- Must NOT have `backendValidationDecision == pending`
-- Must NOT have `backendValidationDecision == stop`
-
-If `backendServicesRequired == false`:
-- Backend validation is skipped
-
-Reference for backend validation procedure: `.github/skills/specs-backend-validation-gate/SKILL.md`.
+See `.github/skills/specs-backend-validation-gate/SKILL.md` — single source of truth for the gate logic, four-branch decision, state fields, and unavailability policy.
 
 ## Quality Gate Scoring (Decision Logic)
 
@@ -113,7 +105,7 @@ Reference for backend validation procedure: `.github/skills/specs-backend-valida
 
 ## Validation Summary Format
 
-Return a validation summary block in Technical Context output:
+Return the validation summary to the **orchestrator only** — do NOT embed it in the CONTEXT file. The only gate-related content in the CONTEXT is the `Backend services required: Yes/No` declaration near the top.
 
 ```markdown
 ## Quality Validation Summary

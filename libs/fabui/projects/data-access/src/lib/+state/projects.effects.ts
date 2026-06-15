@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { SearchProjectsRequest, SortField } from '@hcworkspace/fabui/projects/model';
+import { SearchProjectsRequest, SortField } from '@hcworkspace/fabui/projects/models';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
 import { ProjectsService } from '../services/projects.service';

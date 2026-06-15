@@ -15,7 +15,8 @@
         "save": "Speichern",
         "cancel": "Abbrechen",
         "loadingEditor": "Editor wird geladen...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "n.z."
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -143,6 +144,7 @@
             "designCurrent": "Bemessungsstrom (A)",
             "powerFactor": "Leistungsfaktor",
             "thirdHarmonic": "Dritte Harmonische (%)",
+            "truePower": "Wirkleistung (W)",
             "earthFaultValue": "Fehlerstrom-Auslöseschwelle",
             "isDuty": "Betrieb / Bereitschaft",
             "diversityFactor": "Diversitätsfaktor",
