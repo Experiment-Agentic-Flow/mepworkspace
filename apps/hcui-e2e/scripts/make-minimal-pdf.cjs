@@ -1,6 +1,6 @@
 /*
  * One-shot helper: writes a minimal valid single-page PDF to
- * `src/Assets/drawings/foundation-grid.pdf` so the Drawing.seed.spec.ts
+ * `src/assets/drawings/foundation-grid.pdf` so the Drawing.seed.spec.ts
  * has a PDF asset to upload. The PDF is intentionally trivial — a
  * blank Letter-sized page with a tiny "foundation grid" text label
  * just so the file passes the seed's >100-byte sanity check and any
@@ -19,7 +19,7 @@ const target = path.resolve(
   __dirname,
   "..",
   "src",
-  "Assets",
+  "assets",
   "drawings",
   "foundation-grid.pdf"
 );

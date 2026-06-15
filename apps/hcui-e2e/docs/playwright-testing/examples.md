@@ -5,18 +5,18 @@ nearest-neighbour template when generating a new spec.
 
 ## Feature seed (bootstrap a canonical starting state)
 
-`src/Tests/EstMep/Estimate.seed.spec.ts` — bootstraps the canonical
+`src/tests/est-mep/estimate.seed.spec.ts` — bootstraps the canonical
 "Estimate detail page, Estimate Item tab" starting state every
 takeoff-type UI scenario operates against. Reuse this seed for any
 future UI scenario that starts on `/estimate-takeoff` against the
 worker-shared estimate. Other seeds in the suite:
-`CreateProject.seed.spec.ts` (lands on `/projects` ready to open the
-Create Project modal) and `CreateEstimate.seed.spec.ts`.
+`create-project.seed.spec.ts` (lands on `/projects` ready to open the
+Create Project modal) and `create-estimate.seed.spec.ts`.
 
 ```ts
-import { test } from "../../Fixtures/index";
-import { AllEstimatesPage } from "../../Pages/all-estimates.page";
-import { EstimatePage } from "../../Pages/estimate.page";
+import { test } from "../../fixtures/index";
+import { AllEstimatesPage } from "../../pages/all-estimates.page";
+import { EstimatePage } from "../../pages/estimate.page";
 
 test.describe("Estimate detail page seed", () => {
   test("lands on the Estimate Item tab of the shared takeoff Estimate", async ({
@@ -45,21 +45,21 @@ Key ideas:
 - "The act of `waitForEstimateRow` returning IS the assertion" — when
   a POM helper's post-condition is `cell.waitFor({ state: "visible" })`,
   a follow-up `expect(...).toBeVisible()` is a no-op and is deliberately
-  omitted (see `Estimate.seed.spec.ts` JSDoc).
+  omitted (see `estimate.seed.spec.ts` JSDoc).
 - Worker-scoped resources (Project + Estimate here) come from
   `sharedTakeoffEstimate` — the seed creates no additional state of
   its own.
 
 ## API-only lifecycle
 
-`src/Tests/EstMep/Project.spec.ts` — beforeEach POST → afterEach DELETE
+`src/tests/est-mep/project.spec.ts` — beforeEach POST → afterEach DELETE
 guarantees cleanup even on test failure.
 
 ```ts
-import { test, expect } from "../../Fixtures/index";
-import type { ICreateProjectRequest } from "../../Core/Configuration/types";
-import { readConnectLicenseId } from "../../Auth/token-helper";
-import { AUTH_FILE } from "../../Auth/constants";
+import { test, expect } from "../../fixtures/index";
+import type { ICreateProjectRequest } from "../../core/configuration/types";
+import { readConnectLicenseId } from "../../auth/token-helper";
+import { AUTH_FILE } from "../../auth/constants";
 
 let PROJECT_PAYLOAD: ICreateProjectRequest;
 const RUN_ID = Date.now().toString(36);
@@ -114,7 +114,7 @@ Notes:
 
 ## UI test with API capture for cleanup
 
-`src/Tests/EstMep/CreateProject.spec.ts` (excerpt) — UI drives the
+`src/tests/est-mep/create-project.spec.ts` (excerpt) — UI drives the
 gesture, network capture provides the resource ID for guaranteed
 cleanup.
 
@@ -172,7 +172,7 @@ test("Create Project via UI and verify round-trip", async ({ page }) => {
 
 ## Worker-scoped resource fixture
 
-`src/Fixtures/index.ts` — `sharedTakeoffEstimate` creates a Project +
+`src/fixtures/index.ts` — `sharedTakeoffEstimate` creates a Project +
 Estimate via API once per worker, every takeoff-type test reuses them,
 both are torn down at worker close.
 
@@ -234,7 +234,7 @@ sharedTakeoffEstimate: [
 
 ## API client with orchestrator-saga polling
 
-`src/APIs/Estimates/Estimates.ts` (excerpt) — orchestrator endpoints
+`src/apis/estimates/estimates.ts` (excerpt) — orchestrator endpoints
 return `202 Accepted` immediately and the resource appears later. The
 client absorbs the polling so tests stay simple.
 
@@ -263,9 +263,9 @@ async createEstimate(data: ICreateEstimateRequest): Promise<IEstimate> {
 | New thing | Look at |
 |-----------|---------|
 | New POM | `projects.page.ts` (full grid + modal interactions) or `project-modal.page.ts` (modal-only) |
-| New API client | `Projects.ts` (canonical) or `Estimates.ts` (with saga polling) |
-| New worker fixture | `sharedTakeoffEstimate` in `Fixtures/index.ts` |
-| New UI test | `CreateProject.spec.ts` |
-| New API test | `Project.spec.ts` |
-| New seed | `Estimate.seed.spec.ts` (page-level seed for takeoff scenarios) or `CreateProject.seed.spec.ts` (modal-entry seed) |
+| New API client | `projects.ts` (canonical) or `estimates.ts` (with saga polling) |
+| New worker fixture | `sharedTakeoffEstimate` in `fixtures/index.ts` |
+| New UI test | `create-project.spec.ts` |
+| New API test | `project.spec.ts` |
+| New seed | `estimate.seed.spec.ts` (page-level seed for takeoff scenarios) or `create-project.seed.spec.ts` (modal-entry seed) |
 | Grid dblclick → navigation gesture | `BasePage.resilientDblClickRow` (in `base.page.ts`) — call it from your POM as in `all-estimates.page.ts::goToEstimate`. See [assertions.md §10](assertions.md) for the failure modes it defends against. |

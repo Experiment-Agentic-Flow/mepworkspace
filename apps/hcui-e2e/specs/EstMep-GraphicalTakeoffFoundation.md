@@ -76,7 +76,7 @@ shared-estimate model for three reasons:
 ### Trade-off: multi-worker scaling
 
 Today the suite pins `workers: 1` (see the guard in `loggedInContext`'s
-factory in `Fixtures/index.ts`), so reusing a single estimate is safe.
+factory in `fixtures/index.ts`), so reusing a single estimate is safe.
 If a future change lifts that pin, two workers annotating the same
 shared estimate concurrently WOULD collide. The path forward at that
 point mirrors what the non-graphical fixture would also need: a
@@ -314,11 +314,11 @@ server-side.
 
 - The seed spec is tagged `@seed` and is excluded from normal Playwright
   runs. It runs explicitly via
-  `npx playwright test src/Tests/EstMep/Drawing.seed.spec.ts`. It
+  `npx playwright test src/tests/est-mep/Drawing.seed.spec.ts`. It
   is **idempotent**: if `SharedDrawingTakeoffEstimateId` is already set
   in env config AND the estimate is reachable, the seed logs the
   existing IDs and exits without creating a duplicate.
-- The placeholder PDF at `src/Assets/drawings/foundation-grid.pdf` is
+- The placeholder PDF at `src/assets/drawings/foundation-grid.pdf` is
   intentionally minimal (a blank single page). Downstream tests pick
   annotation coordinates as static constants in the POM — the
   coordinates are NOT derived from PDF content, so the PDF's geometry is
@@ -346,7 +346,7 @@ server-side.
 
 ## Runtime blocker (2026-06-04)
 
-The seed (`src/Tests/EstMep/Drawing.seed.spec.ts`) was executed against
+The seed (`src/tests/est-mep/Drawing.seed.spec.ts`) was executed against
 Dev four times in succession across two input formats (PNG and PDF).
 **Every run reached step 5/7 — convert/begin dispatched — and then
 stalled at the polling phase for the full 5-minute deadline.** The

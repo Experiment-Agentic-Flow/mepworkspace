@@ -10,7 +10,7 @@ import {
   ProjectsFilterState,
   ProjectStatus,
   SearchCriteria,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,
@@ -104,13 +104,13 @@ export class ProjectsFilterPanelContentComponent {
   // Section expanded state - tracks which sections are expanded
   private readonly sectionExpandedStates = signal<Record<string, boolean>>({});
 
-  // Options fetched from the API per unique section â€” populated lazily on first accordion open
+  // Options fetched from the API per unique section — populated lazily on first accordion open
   private readonly uniqueSectionOptionsCache = signal<
     Record<string, { value: string; label: string; count: number }[]>
   >({});
 
-  // Counts fetched from the API per picklist section â€” populated lazily on first accordion open.
-  // Inner record maps option value â†’ count. All picklist options are shown even if their count is 0.
+  // Counts fetched from the API per picklist section — populated lazily on first accordion open.
+  // Inner record maps option value ? count. All picklist options are shown even if their count is 0.
   private readonly picklistCountsCache = signal<Record<string, Record<string, number>>>({});
 
   // Date range state for Due Date filter
@@ -120,7 +120,7 @@ export class ProjectsFilterPanelContentComponent {
   // Main search term
   readonly mainSearchTerm = signal<string>('');
 
-  // Search criteria passed down from the page â€” keyword + fields used for grouped-project API calls
+  // Search criteria passed down from the page — keyword + fields used for grouped-project API calls
   readonly searchCriteria = input<SearchCriteria | undefined>();
 
   // Picklists
@@ -374,7 +374,7 @@ export class ProjectsFilterPanelContentComponent {
         // Unique section counts are sourced from uniqueSectionOptionsCache refreshes.
         return cached;
       }
-      // Not yet loaded â€” return placeholder so section is visible and clickable.
+      // Not yet loaded — return placeholder so section is visible and clickable.
       // When the accordion is expanded, fetchUniqueOptions will be called to fetch from the API,
       // and the cache will be updated, causing filterConfig to recompute automatically.
       return [{ value: '', label: '', count: 0 }];
@@ -549,7 +549,7 @@ export class ProjectsFilterPanelContentComponent {
 
   /**
    * Builds a SearchCriteria that combines the current keyword search with all active filter
-   * selections EXCEPT the given section. This gives each section cascading counts â€” i.e.,
+   * selections EXCEPT the given section. This gives each section cascading counts — i.e.,
    * "how many projects match all other active filters" for each of its own options.
    */
   private buildSearchCriteriaExcluding(excludeSectionId: string): SearchCriteria | undefined {
