@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   effect,
   inject,
@@ -31,6 +30,13 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { firstValueFrom, map, race } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  ModusWcButton,
+  ModusWcIcon,
+  ModusWcSwitch,
+  ModusWcTooltip,
+  ModusWcUtilityPanel,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 interface ComparisonGridRow {
   status: ComparisonProductStatus;
@@ -43,10 +49,19 @@ interface ComparisonGridRow {
 
 @Component({
   selector: 'mep-matching-comparison-step',
-  imports: [DxDataGridModule, DxTooltipModule, LowerCasePipe, TextOverflowDirective],
+  imports: [
+    DxDataGridModule,
+    DxTooltipModule,
+    LowerCasePipe,
+    TextOverflowDirective,
+    ModusWcButton,
+    ModusWcIcon,
+    ModusWcSwitch,
+    ModusWcTooltip,
+    ModusWcUtilityPanel,
+  ],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MatchingComparisonStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { map, Observable } from 'rxjs';
 import { SettingsDataAccessConfig } from '../config/settings.config';
 import { createReplaceJsonPatchOperation, JSON_PATCH_CONTENT_TYPE } from '../utils/json-patch.util';

@@ -15,6 +15,16 @@
     "project": "Project",
     "actions": "Actions"
   },
+  "actions": {
+    "edit": "Edit work package",
+    "delete": "Delete work package"
+  },
+  "deleteDialog": {
+    "primaryText": "Delete work package {{packageId}}?",
+    "secondaryText": "This action cannot be undone.",
+    "confirmButton": "Delete",
+    "cancelButton": "Cancel"
+  },
   "form": {
     "sections": {
       "overview": "Overview",

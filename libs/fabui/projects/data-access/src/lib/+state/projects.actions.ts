@@ -5,7 +5,7 @@ import {
   SearchProjectsRequest,
   TCProject,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { createAction, props } from '@ngrx/store';
 
 // Trimble Connect Projects
