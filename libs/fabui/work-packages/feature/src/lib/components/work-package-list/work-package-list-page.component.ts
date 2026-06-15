@@ -1,5 +1,6 @@
 import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
@@ -41,6 +42,11 @@ export class WorkPackageListPageComponent {
 
   closePanel(): void {
     this.isPanelOpen.set(false);
+  }
+
+  onEditClick(_workPackage: IWorkPackage): void {
+    this.activeTool.set('add');
+    this.openPanel();
   }
 
   onToolbarToolSelected(tool: { id: ToolbarToolId } | null): void {
