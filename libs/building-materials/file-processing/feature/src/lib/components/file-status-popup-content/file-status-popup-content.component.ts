@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import {
   FileJob,
   FileJobStep,
@@ -7,12 +7,13 @@ import {
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_STATUS_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
+import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-status-popup-content',
+  imports: [ModusWcIcon, ModusWcTooltip],
   templateUrl: './file-status-popup-content.component.html',
   styleUrls: ['./file-status-popup-content.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileStatusPopupContentComponent {
   readonly file = input.required<FileJob>();

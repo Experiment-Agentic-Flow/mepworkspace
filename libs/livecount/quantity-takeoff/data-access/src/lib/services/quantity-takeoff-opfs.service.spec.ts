@@ -2250,7 +2250,7 @@ describe('QuantityTakeoffOPFSService', () => {
           changeSetChecksum: expect.any(String),
           manualTakeoffChecksum: expect.any(String),
           modelChecksums: expect.objectContaining({
-            'model-1': expect.any(String),
+            '1': expect.any(String),
           }),
         });
       });

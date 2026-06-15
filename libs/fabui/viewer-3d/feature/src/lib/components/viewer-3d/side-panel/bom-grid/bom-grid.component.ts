@@ -12,7 +12,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import DevExpress from 'devextreme';
@@ -107,7 +107,7 @@ export class BomGridComponent implements OnInit {
       try {
         localStorage.setItem(STORAGE_KEYS.GRID_STATE, JSON.stringify(stateToSave));
       } catch {
-        // Quota exceeded or private-browsing restriction â€” silently ignore
+        // Quota exceeded or private-browsing restriction — silently ignore
       }
     },
     customLoad: (): Promise<object | null> => {
@@ -322,7 +322,7 @@ export class BomGridComponent implements OnInit {
     const selectionFilter = grid.option('selectionFilter') as unknown[] | null;
 
     if (selectionFilter === null) {
-      // Select All path: getSelectedRowsData() sends no id filter to Corsa â€” safe to call.
+      // Select All path: getSelectedRowsData() sends no id filter to Corsa — safe to call.
       const result = grid.getSelectedRowsData() as Promise<BOMItem[]>;
       result.then((items) => {
         const selected = items ?? [];
@@ -336,7 +336,7 @@ export class BomGridComponent implements OnInit {
       this.emitSelectedItems([]);
     } else {
       // Individual row selection/deselection path.
-      // Sync currently visible rows into the map using in-memory isRowSelected(data) â€”
+      // Sync currently visible rows into the map using in-memory isRowSelected(data) —
       // this avoids calling getSelectedRowsData() which would send an id-based filter
       // to the Corsa API and cause a 400 error.
       // Rows pre-populated via onRowClick (row-click path) are already in the map.

@@ -34,9 +34,11 @@
 				[errorRowEnabled]="false"
 				keyExpr="id"
 				width="100%"
+				height="100%"
 				noDataText=""
 			>
 				<dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
+				<dxo-data-grid-column-fixing [enabled]="true"></dxo-data-grid-column-fixing>
 				<dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 				<dxo-data-grid-selection
 					mode="multiple"
@@ -56,13 +58,21 @@
 				<dxo-data-grid-header-filter [visible]="false"></dxo-data-grid-header-filter>
 
 				<dxi-data-grid-column
+					type="selection"
+					[width]="50"
+					[minWidth]="50"
+					[visibleIndex]="0"
+					[fixed]="false"
+					[allowFixing]="false"
+					[showInColumnChooser]="false"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
 					caption=""
 					dataField="project.color"
 					[width]="8"
 					[minWidth]="8"
 					[maxWidth]="8"
-					[fixed]="true"
-					fixedPosition="left"
 					[allowSorting]="false"
 					[allowResizing]="false"
 					[allowReordering]="false"
@@ -74,7 +84,7 @@
 					dataField="name"
 					[caption]="t('columns.packageId')"
 					[minWidth]="120"
-					[visibleIndex]="0"
+					[visibleIndex]="1"
 					[allowSorting]="true"
 					[calculateCellValue]="getPackageId"
 					cellTemplate="packageIdCell"
@@ -86,7 +96,7 @@
 					[minWidth]="150"
 					[visible]="showProjectColumn()"
 					[showInColumnChooser]="showProjectColumn()"
-					[visibleIndex]="1"
+					[visibleIndex]="2"
 					[allowSorting]="true"
 					[calculateCellValue]="getProjectName"
 					cellTemplate="projectCell"
@@ -96,7 +106,7 @@
 					dataField="description"
 					[caption]="t('columns.description')"
 					[minWidth]="150"
-					[visibleIndex]="2"
+					[visibleIndex]="3"
 					[allowSorting]="false"
 					cellTemplate="descriptionCell"
 				></dxi-data-grid-column>
@@ -106,7 +116,7 @@
 					[caption]="t('columns.status')"
 					[width]="120"
 					[minWidth]="100"
-					[visibleIndex]="3"
+					[visibleIndex]="4"
 					[allowSorting]="true"
 					cssClass="col-status"
 					cellTemplate="statusCell"
@@ -117,9 +127,10 @@
 					[caption]="t('columns.workshop')"
 					[width]="140"
 					[minWidth]="100"
-					[visibleIndex]="4"
+					[visibleIndex]="5"
 					[allowSorting]="true"
 					[calculateCellValue]="getWorkshopSlug"
+					cellTemplate="workshopCell"
 				></dxi-data-grid-column>
 
 				<dxi-data-grid-column
@@ -127,9 +138,10 @@
 					[caption]="t('columns.workArea')"
 					[width]="130"
 					[minWidth]="100"
-					[visibleIndex]="5"
+					[visibleIndex]="6"
 					[allowSorting]="false"
 					[calculateCellValue]="getWorkAreaSlug"
+					cellTemplate="workAreaCell"
 				></dxi-data-grid-column>
 
 				<dxi-data-grid-column
@@ -137,7 +149,7 @@
 					[caption]="t('columns.dueDate')"
 					[width]="120"
 					[minWidth]="100"
-					[visibleIndex]="6"
+					[visibleIndex]="7"
 					sortOrder="asc"
 					[sortIndex]="0"
 					dataType="date"
@@ -170,7 +182,7 @@
 					[caption]="t('columns.progress')"
 					[width]="150"
 					[minWidth]="120"
-					[visibleIndex]="7"
+					[visibleIndex]="8"
 					[allowSorting]="false"
 					[calculateCellValue]="getProgressPercent"
 					cellTemplate="progressCell"
@@ -181,9 +193,10 @@
 					[caption]="t('columns.materials')"
 					[width]="140"
 					[minWidth]="100"
-					[visibleIndex]="8"
+					[visibleIndex]="9"
 					[allowSorting]="false"
 					[calculateCellValue]="getMaterialTypes"
+					cellTemplate="materialsCell"
 				></dxi-data-grid-column>
 
 				<dxi-data-grid-column
@@ -191,7 +204,7 @@
 					[caption]="t('columns.quantity')"
 					[width]="110"
 					[minWidth]="80"
-					[visibleIndex]="9"
+					[visibleIndex]="10"
 					alignment="center"
 					[allowSorting]="false"
 					[calculateCellValue]="getQuantity"
@@ -202,9 +215,23 @@
 					[caption]="t('columns.tags')"
 					[width]="220"
 					[minWidth]="180"
-					[visibleIndex]="10"
+					[visibleIndex]="11"
 					[allowSorting]="false"
 					cellTemplate="tagsCell"
+				></dxi-data-grid-column>
+
+				<dxi-data-grid-column
+					[width]="96"
+					[minWidth]="96"
+					[fixed]="true"
+          [allowFixing]="false"
+					fixedPosition="right"
+					[allowSorting]="false"
+					[allowResizing]="false"
+					[allowReordering]="false"
+					[showInColumnChooser]="false"
+					cellTemplate="actionsCell"
+					cssClass="col-actions"
 				></dxi-data-grid-column>
 
 				<div *dxTemplate="let cellData of 'projectColorStripeCell'">
@@ -212,18 +239,36 @@
 				</div>
 
 				<div *dxTemplate="let cellData of 'packageIdCell'">
-					<span class="package-id-link">{{ getPackageId(cellData.data) }}</span>
+					<span class="package-id-link truncated-text" [title]="getPackageId(cellData.data)">
+						{{ truncateText(getPackageId(cellData.data)) }}
+					</span>
 				</div>
 
 				<div *dxTemplate="let cellData of 'projectCell'">
 					<div class="project-cell">
 						<span class="project-dot" [style.backgroundColor]="getProjectColor(cellData.data)"></span>
-						<span>{{ getProjectName(cellData.data) }}</span>
+						<span class="truncated-text" [title]="getProjectName(cellData.data)">
+							{{ truncateText(getProjectName(cellData.data)) }}
+						</span>
 					</div>
 				</div>
 
 				<div *dxTemplate="let cellData of 'descriptionCell'">
-					<span class="wp-description-cell">{{ cellData.data.description || '\u2014' }}</span>
+					<span class="wp-description-cell truncated-text" [title]="cellData.data.description || '\u2014'">
+						{{ truncateText(cellData.data.description) }}
+					</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'workshopCell'">
+					<span class="truncated-text" [title]="getWorkshopSlug(cellData.data)">
+						{{ truncateText(getWorkshopSlug(cellData.data)) }}
+					</span>
+				</div>
+
+				<div *dxTemplate="let cellData of 'workAreaCell'">
+					<span class="truncated-text" [title]="getWorkAreaSlug(cellData.data)">
+						{{ truncateText(getWorkAreaSlug(cellData.data)) }}
+					</span>
 				</div>
 
 				<div *dxTemplate="let cellData of 'statusCell'">
@@ -231,6 +276,7 @@
 						<span
 							class="status-chip"
 							[style.--chip-bg]="getStatusBackgroundColor(cellData.data)"
+							[style.--chip-color]="getStatusTextColor(cellData.data)"
 						>
 							{{ getStatusLabel(cellData.data) }}
 						</span>
@@ -264,6 +310,12 @@
 					</div>
 				</div>
 
+				<div *dxTemplate="let cellData of 'materialsCell'">
+					<span class="truncated-text" [title]="getMaterialTypes(cellData.data)">
+						{{ truncateText(getMaterialTypes(cellData.data)) }}
+					</span>
+				</div>
+
 				<div *dxTemplate="let cellData of 'tagsCell'">
 					<div class="table-tags">
 						@for (tag of cellData.data.tags; track tag) {
@@ -279,6 +331,30 @@
 						}
 					</div>
 				</div>
+
+				<div *dxTemplate="let cellData of 'actionsCell'">
+					<div class="actions-cell">
+						<button
+							class="action-icon-btn edit"
+							type="button"
+							[attr.aria-label]="t('actions.edit')"
+							[title]="t('actions.edit')"
+							(click)="onEditClick(cellData.data); $event.stopPropagation()"
+						>
+							<modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+						</button>
+						<button
+							class="action-icon-btn delete"
+							type="button"
+							[attr.aria-label]="t('actions.delete')"
+							[title]="t('actions.delete')"
+							(click)="onDeleteClick(cellData.data); $event.stopPropagation()"
+						>
+							<modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+						</button>
+					</div>
+				</div>
+
 			</dx-data-grid>
 		</fabui-dx-data-grid-wrapper>
 
@@ -296,7 +372,7 @@
 			</div>
 		}
 
-		@if (!loading() && totalCount() === 0) {
+		@if (!loading() && !error() && totalCount() === 0) {
 			<div class="empty-state-overlay">
 				<h3>{{ t('emptyState.title') }}</h3>
 				<p>{{ t('emptyState.subtitle') }}</p>
@@ -310,4 +386,29 @@
 			</div>
 		}
 	</div>
+
+	<fabui-modus-wc-modal
+		position="center"
+		[fullscreen]="false"
+		[visible]="deleteConfirmOpen()"
+		(modalClose)="onDeleteCancel()"
+		backdrop="static"
+	>
+		<div slot="header">
+			<h1 class="modal-title">{{ t('deleteDialog.primaryText', { packageId: getPendingDeletePackageDisplayId() }) }}</h1>
+		</div>
+
+		<div slot="content" class="modal-body">
+			{{ t('deleteDialog.secondaryText') }}
+		</div>
+
+		<div slot="footer" class="modal-actions">
+			<modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (click)="onDeleteCancel()">
+				<span>{{ t('deleteDialog.cancelButton') }}</span>
+			</modus-wc-button>
+			<modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (click)="onDeleteConfirm()">
+				<span>{{ t('deleteDialog.confirmButton') }}</span>
+			</modus-wc-button>
+		</div>
+	</fabui-modus-wc-modal>
 </div>

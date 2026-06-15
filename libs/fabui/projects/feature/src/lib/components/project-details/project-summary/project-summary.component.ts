@@ -3,10 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
-import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 
 @Component({
   selector: 'fabui-project-summary',

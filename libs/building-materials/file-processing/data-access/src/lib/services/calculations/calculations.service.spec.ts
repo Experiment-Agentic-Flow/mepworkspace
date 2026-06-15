@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CalculationsService } from './calculations.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
-import { FileCalculation, FileCalculationResponse } from '@hcworkspace/building-materials/file-processing/model';
+import { FileCalculationResponse, FileCalculation } from '@hcworkspace/building-materials/file-processing/model';
 
 describe('CalculationsService', () => {
   let service: CalculationsService;
@@ -12,10 +12,7 @@ describe('CalculationsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        CalculationsService,
-        { provide: CONTENT_BASE_URI, useValue: baseUri }
-      ]
+      providers: [CalculationsService, { provide: CONTENT_BASE_URI, useValue: baseUri }],
     });
 
     service = TestBed.inject(CalculationsService);
@@ -41,9 +38,9 @@ describe('CalculationsService', () => {
           sourceFields: [
             {
               name: 'UPC',
-              sampleValues: ['69029108774', '69029108763']
-            }
-          ]
+              sampleValues: ['69029108774', '69029108763'],
+            },
+          ],
         },
         {
           targetField: 'Price',
@@ -52,16 +49,20 @@ describe('CalculationsService', () => {
           sourceFields: [
             {
               name: 'Quantity',
-              sampleValues: ['10', '20']
+              sampleValues: ['10', '20'],
             },
             {
               name: 'UnitPrice',
-              sampleValues: ['5.99', '12.50']
-            }
-          ]
-        }
+              sampleValues: ['5.99', '12.50'],
+            },
+          ],
+        },
       ];
-      const mockResponse: FileCalculationResponse = { fileId, calculations: mockCalculations };
+      const mockResponse: FileCalculationResponse = {
+        fileId,
+        calculations: mockCalculations,
+        primaryKeyTargetFields: ['UPC'],
+      };
 
       service.getCalculations(fileId).subscribe((response) => {
         expect(response).toEqual(mockResponse);
@@ -83,11 +84,11 @@ describe('CalculationsService', () => {
         next: () => fail('should have failed with 500 error'),
         error: (error) => {
           expect(error.status).toBe(500);
-        }
+        },
       });
 
       const req = httpMock.expectOne(`${baseUri}/Calculations?fileId=${fileId}`);
-      
+
       req.flush(errorMessage, { status: 500, statusText: 'Internal Server Error' });
     });
   });
@@ -117,13 +118,52 @@ describe('CalculationsService', () => {
         next: () => fail('should have failed with 400 error'),
         error: (error) => {
           expect(error.status).toBe(400);
-        }
+        },
       });
 
       const req = httpMock.expectOne(`${baseUri}/Calculations/Confirm`);
       expect(req.request.method).toBe('POST');
-      
+
       req.flush(errorMessage, { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('saveCalculations', () => {
+    it('should PUT the request body to /Calculations', () => {
+      const request: FileCalculationResponse = {
+        fileId: 'test-file-123',
+        calculations: [],
+        primaryKeyTargetFields: ['UPC', 'GTIN'],
+      };
+      let completed = false;
+
+      service.saveCalculations(request).subscribe(() => {
+        completed = true;
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual(request);
+
+      req.flush(null);
+      expect(completed).toBe(true);
+    });
+
+    it('should handle HTTP errors on save', () => {
+      const request: FileCalculationResponse = { fileId: 'error-file', calculations: [], primaryKeyTargetFields: [] };
+      const errorMessage = 'Save failed';
+
+      service.saveCalculations(request).subscribe({
+        next: () => fail('should have failed with 500 error'),
+        error: (error) => {
+          expect(error.status).toBe(500);
+        },
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations`);
+      expect(req.request.method).toBe('PUT');
+
+      req.flush(errorMessage, { status: 500, statusText: 'Internal Server Error' });
     });
   });
 });
