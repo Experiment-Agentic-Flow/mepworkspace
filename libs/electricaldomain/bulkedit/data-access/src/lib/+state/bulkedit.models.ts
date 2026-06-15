@@ -13,7 +13,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -80,10 +80,15 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  fixed?: boolean; 
+  fixedPosition?: 'left' | 'right';
   visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
+  columnFixing?: {
+    enabled: boolean;
+  };
   columns: BulkEditColumnOptions[];
   keyExpr?: string;
   dataSource?: any[];
@@ -158,6 +163,7 @@ export interface BulkEditGridOptions {
   onCellValueChanged?: (event: any) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
+  onCellPrepared?: (event: any) => void;
   onRowClick?: (event: any) => void;
   onCellClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
@@ -334,7 +340,7 @@ export interface BulkEditCableRowOptions {
 export interface ViewCablePatch {
   name?: string | null;
   description?: string | null;
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   cableType?: { id?: number | null } | null;
   size?: { id?: number | null; isAuto?: boolean | null } | null;
   installationMethod?: { id?: number | null } | null;
@@ -531,7 +537,17 @@ export interface DisplayableViewLoad extends ViewLoad {
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
+  displayableDiversityFactor?: DisplayableDiversityFactor | null;
+  displayableTruePower?: DisplayableTruePower | null;
 }
+
+export interface DisplayableTruePower {
+  calculatedTruePowerDisplayValue?: number | null;
+  available?: boolean | null;
+}
+export interface DisplayableDiversityFactor {
+  calculatedDiversityFactor?: number | null;
+  }
 
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
@@ -574,7 +590,7 @@ export interface BulkEditExtraInfo {
 
 // Patch object for ViewLoad — all properties nullable for partial updates.
 export interface ViewLoadPatch {
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   loadType?: {
     id?: number | null;
     isDomesticLighting?: boolean | null;

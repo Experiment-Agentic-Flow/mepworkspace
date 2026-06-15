@@ -15,7 +15,8 @@
         "save": "Save",
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
-        "auto": "Auto"
+        "auto": "Auto",
+        "notApplicable": "N/A"
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
@@ -143,6 +144,7 @@
             "designCurrent": "Design Current (A)",
             "powerFactor": "Power Factor",
             "thirdHarmonic": "Third Harmonic (%)",
+            "truePower": "True Power (W)",
             "earthFaultValue": "Earth Fault Disconnection Limit",
             "isDuty": "Duty / Standby",
             "diversityFactor": "Diversity",

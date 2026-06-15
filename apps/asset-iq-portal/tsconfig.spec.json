@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/apps/asset-iq-portal",
+    "types": ["jest"],
+    "target": "ES2022",
+    "useDefineForClassFields": false,
+    "isolatedModules": true
+  },
+  "files": ["src/test.ts", "src/polyfills.ts"],
+  "include": ["jest.config.ts", "**/*.spec.ts", "**/*.d.ts"]
+}

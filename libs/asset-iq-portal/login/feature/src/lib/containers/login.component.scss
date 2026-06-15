@@ -1,0 +1,111 @@
+.page-container {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  background: 
+    url("/assets/images/gradient.png") no-repeat center/cover,
+    url("/assets/images/login-background.png") no-repeat center/cover;
+}
+
+.trimble-logo {
+  height: 35px;
+  position: absolute;
+  top: 25px;
+  left: 25px;
+}
+
+.container-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 46%;
+  height: 100%;
+}
+
+.container-left {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+}
+
+.copyright {
+  font-weight: 600;
+  font-size: 16px;
+  position: absolute;
+  top: 95%;
+  color: #004f83;
+
+  &:hover {
+    color: #0063a3;
+    text-decoration: underline;
+  }
+}
+
+.title {
+  font-weight: 400;
+  font-size: 24px;
+  color: black;
+}
+
+.medium-bold {
+  font-weight: 700 !important;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+}
+
+#loginErrorMessage {
+  display: block !important;
+  margin-top: 10px;
+}
+
+@media (max-width: 985px) {
+  .container-left {
+    width: 0%;
+    height: 100%;
+  }
+
+  .container-right {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+  }
+
+  .copyright {
+    color: white;
+
+    &:hover {
+      color: #dcedf9;
+    }
+  }
+}
+
+:host ::ng-deep {
+  .modus-wc-card-actions {
+    margin-top: 15px;
+  }
+
+  .modus-wc-modal-content {
+    padding: 0;
+  }
+
+  .modus-wc-modal-content span {
+    padding-top: 0;
+  }
+
+  .modus-wc-modal-box {
+    width: 450px;
+  }
+
+  .modus-wc-card-body {
+    gap: 15px !important;
+    padding: 2rem;
+  }
+}
