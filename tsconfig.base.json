@@ -980,6 +980,12 @@
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants": [
         "apps/admin-assist-portal/src/settings/admin-assist-portal-constants.ts"
       ],
+      "@hcworkspace/asset-iq-portal/home/feature": ["libs/asset-iq-portal/home/feature/src/index.ts"],
+      "@hcworkspace/asset-iq-portal/login/feature": ["libs/asset-iq-portal/login/feature/src/index.ts"],
+      "@hcworkspace/asset-iq-portal/transition/feature": ["libs/asset-iq-portal/transition/feature/src/index.ts"],
+      "@hcworkspace/asset-iq-portal/settings/asset-iq-portal-routes": [
+        "apps/asset-iq-portal/src/settings/asset-iq-portal-routes.ts"
+      ],
       "@hcworkspace/hcui/bid-breakdowns/data-access": ["libs/hcui/bid-breakdowns/data-access/src/index.ts"],
       "@hcworkspace/hcui/bid-breakdowns/feature": ["libs/hcui/bid-breakdowns/feature/src/index.ts"],
       "@hcworkspace/hcui/bid-breakdowns/model": ["libs/hcui/bid-breakdowns/model/src/index.ts"],
