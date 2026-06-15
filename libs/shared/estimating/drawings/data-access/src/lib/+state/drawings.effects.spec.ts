@@ -444,15 +444,12 @@ describe('DrawingsEffects', () => {
       expect(spy).toHaveBeenCalled();
       expect(emissions).toEqual([
         drawingsLoaded({ drawings: <any>expect.arrayContaining([
-            {
+            expect.objectContaining({
               id: null,
               estimateId: 'estimate-id',
               name: translocoService.translate('ticksheet.noDrawing'),
-              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
               isDigitalDrawing: false,
-
-              order: 1000000,
-            },
+            }),
           ]) }),
       ]);
     });

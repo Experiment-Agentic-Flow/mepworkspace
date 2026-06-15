@@ -339,18 +339,6 @@ describe('SharedAnnotationStateService', () => {
     expect(emit[0]).toEqual(456);
   });
 
-  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-    const searchText = 'searchText';
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.drawingsListFilterText$ = of(searchText);
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.drawingsListFilterText$.subscribe((text) => {
-      expect(text).toEqual(searchText);
-      done();
-    });
-  });
-
   describe('showFlyoutForCurrentRun$', () => {
     it('should emit true when takeoff panel is closed', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);

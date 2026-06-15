@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingCommands, DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -13,15 +13,18 @@ import {
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -40,6 +43,7 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
+  patchDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -65,7 +69,7 @@ import {
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
-import { DrawingsFacade } from './drawings.facade';
+import { AddDrawingsMode, DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('DrawingsFacade', () => {
@@ -75,6 +79,10 @@ describe('DrawingsFacade', () => {
   let estimatesApi: EstimatesApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let drawingsConfigService: Partial<DrawingsConfigService>;
+  let projectsApi: ProjectsApi;
+  let config: { enableTrimbleConnectProjects$: Observable<boolean> };
+  let selectedEstimateSignal: WritableSignal<Estimate>;
+  let selectedProjectSignal: WritableSignal<Project>;
 
   beforeEach(() => {
     actions$ = new Subject<any>();
@@ -86,12 +94,13 @@ describe('DrawingsFacade', () => {
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id-1'),
       selectedEstimate$: of({ measurementSystem: MeasurementSystem.UsScale } as Estimate),
+      selectedEstimate: (selectedEstimateSignal = signal(undefined as unknown as Estimate)),
     });
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
     drawingsConfigService = {
-      showSpinnerDuringScaleChange: true,
+      showSpinnerDuringScaleChange: signal(true),
     };
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
@@ -99,16 +108,26 @@ describe('DrawingsFacade', () => {
       aiRename: signal(false),
     });
 
+    projectsApi = MockService(ProjectsApi, {
+      selectedProject: (selectedProjectSignal = signal(undefined as unknown as Project)),
+    });
+
+    config = {
+      enableTrimbleConnectProjects$: EMPTY,
+    };
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
-        provideMockStore(),
+        provideMockStore({ selectors: [{ selector: drawingsQuery.getBusy, value: false }] }),
         provideMockActions(() => actions$),
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: DrawingsConfigService, useValue: drawingsConfigService },
+        { provide: ProjectsApi, useValue: projectsApi },
+        { provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, useValue: config },
       ],
     });
   });
@@ -339,6 +358,99 @@ describe('DrawingsFacade', () => {
         expect(text).toEqual('searchText');
         done();
       });
+    });
+  });
+
+  describe('selectedDigitalDrawings', () => {
+    it('should only include selected drawings that have an image or PNG path', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, [
+        { id: 'digital-1', estimateId: 'estimate-id-1', pngPath: 'drawing.png' },
+        { id: 'image-1', estimateId: 'estimate-id-1', imagePath: 'image.png' },
+        { id: 'physical-1', estimateId: 'estimate-id-1' },
+      ] as Drawing[]);
+      store.overrideSelector(drawingsQuery.getSelectedDrawingIds, new Set(['digital-1', 'image-1', 'physical-1']));
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.selectedDigitalDrawings().map((d) => d.id)).toEqual(['digital-1', 'image-1']);
+    });
+  });
+
+  describe('noDrawings', () => {
+    it('should be true when there are no drawings with an id', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, [
+        { id: null, estimateId: 'estimate-id-1' },
+      ] as Drawing[]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.noDrawings()).toBe(true);
+    });
+
+    it('should be false when at least one drawing has an id', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, [
+        { id: 'drawing-1', estimateId: 'estimate-id-1' },
+      ] as Drawing[]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.noDrawings()).toBe(false);
+    });
+  });
+
+  describe('addDrawingsMode', () => {
+    it('should be UploadDrawings when trimble connect projects are disabled', () => {
+      config.enableTrimbleConnectProjects$ = of(false);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.addDrawingsMode()).toBe(AddDrawingsMode.UploadDrawings);
+    });
+
+    it('should be AddDrawingsWithoutConnect when the estimate has no project', () => {
+      config.enableTrimbleConnectProjects$ = of(true);
+      selectedEstimateSignal.set({ projectId: NO_PROJECT } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.addDrawingsMode()).toBe(AddDrawingsMode.AddDrawingsWithoutConnect);
+    });
+
+    it('should be RequestProjectAccess when the estimate has a project but no project is selected', () => {
+      config.enableTrimbleConnectProjects$ = of(true);
+      selectedEstimateSignal.set({ projectId: 'project-1' } as Estimate);
+      selectedProjectSignal.set(undefined as unknown as Project);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.addDrawingsMode()).toBe(AddDrawingsMode.RequestProjectAccess);
+    });
+
+    it('should be AddDrawings when the estimate has a project and a project is selected', () => {
+      config.enableTrimbleConnectProjects$ = of(true);
+      selectedEstimateSignal.set({ projectId: 'project-1' } as Estimate);
+      selectedProjectSignal.set({ id: 'project-1' } as Project);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.addDrawingsMode()).toBe(AddDrawingsMode.AddDrawings);
+    });
+  });
+
+  describe('patchDrawing', () => {
+    it('should dispatch a patch drawing action with the drawing id and patch', () => {
+      const mockStore = TestBed.inject(MockStore);
+      mockStore.dispatch = jest.fn();
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.patchDrawing('drawing-1', { name: 'New name' });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        patchDrawing({ drawingId: 'drawing-1', patch: { name: 'New name' } })
+      );
     });
   });
 
@@ -1449,22 +1561,6 @@ describe('DrawingsFacade', () => {
     }));
   });
 
-  describe('showSpinnerDuringScaleChange', () => {
-    it('should reflect the value of drawingsConfigService.showSpinnerDuringScaleChange', () => {
-      const mockDrawingsConfigService = { showSpinnerDuringScaleChange: true };
-      TestBed.overrideProvider(DrawingsConfigService, {
-        useValue: mockDrawingsConfigService,
-      });
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      expect(subject.showSpinnerDuringScaleChange).toBe(mockDrawingsConfigService.showSpinnerDuringScaleChange);
-
-      mockDrawingsConfigService.showSpinnerDuringScaleChange = false;
-      expect(subject.showSpinnerDuringScaleChange).toBe(false);
-    });
-  });
-
   describe('runTitleBlockExtraction', () => {
     [false, undefined, null].forEach((optOutFlag) => {
       it('should return true when extract title block flag is true and opt-out flag is false or undefined', async () => {
@@ -1624,13 +1720,21 @@ describe('DrawingsFacade', () => {
 
   describe('searchDrawing', () => {
     it('should dispatch searchDrawing action and return matches when status is success', (done) => {
-      // Arrange
       const store = TestBed.inject(MockStore);
       const matches = [
         {
           drawingId: 'drawing-1',
           fileKey: 'path/to/drawing.png',
-          boundingBox: [10, 20, 100, 40] as [number, number, number, number],
+          boundingBox: [10, 20, 100, 20, 100, 40, 10, 40] as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ],
         },
       ];
       store.overrideSelector(drawingsQuery.getTextSearchStatus, 'success' as any);
@@ -1640,7 +1744,6 @@ describe('DrawingsFacade', () => {
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      // Act & Assert
       subject.searchDrawing('drawing-1', 'path/to/drawing.png', 'pipe').subscribe((result) => {
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           expect.objectContaining({ type: '[textSearch] Search Drawing' })
@@ -1651,14 +1754,12 @@ describe('DrawingsFacade', () => {
     });
 
     it('should throw when status is failure', (done) => {
-      // Arrange
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getTextSearchStatus, 'failure' as any);
       store.overrideSelector(drawingsQuery.getTextSearchMatches, []);
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      // Act & Assert
       subject.searchDrawing('drawing-1', 'path/to/drawing.png', 'pipe').subscribe({
         error: (err) => {
           expect(err.message).toBe('OCR search failed');
@@ -1670,15 +1771,12 @@ describe('DrawingsFacade', () => {
 
   describe('clearTextSearch', () => {
     it('should dispatch clearTextSearch action', () => {
-      // Arrange
       const mockStore = TestBed.inject(MockStore);
       mockStore.dispatch = jest.fn();
       const subject = TestBed.inject(DrawingsFacade);
 
-      // Act
       subject.clearTextSearch();
 
-      // Assert
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         expect.objectContaining({ type: '[textSearch] Clear Text Search' })
       );
@@ -1687,7 +1785,6 @@ describe('DrawingsFacade', () => {
 
   describe('countAllDrawings', () => {
     it('should dispatch countAllDrawings with estimateId and return counts when status is success', (done) => {
-      // Arrange
       const store = TestBed.inject(MockStore);
       const counts = [{ fileKey: 'path/to/drawing-1.png', count: 3 }];
       store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'success' as any);
@@ -1697,7 +1794,6 @@ describe('DrawingsFacade', () => {
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      // Act & Assert
       subject.countAllDrawings('pipe').subscribe((result) => {
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -1712,14 +1808,12 @@ describe('DrawingsFacade', () => {
     });
 
     it('should throw when count status is failure', (done) => {
-      // Arrange
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCountStatus, 'failure' as any);
       store.overrideSelector(drawingsQuery.getAllDrawingsTextSearchCounts, []);
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      // Act & Assert
       subject.countAllDrawings('pipe').subscribe({
         error: (err) => {
           expect(err.message).toBe('OCR all-drawings count search failed');
@@ -1731,15 +1825,12 @@ describe('DrawingsFacade', () => {
 
   describe('clearAllDrawingsTextSearch', () => {
     it('should dispatch clearAllDrawingsTextSearch action', () => {
-      // Arrange
       const mockStore = TestBed.inject(MockStore);
       mockStore.dispatch = jest.fn();
       const subject = TestBed.inject(DrawingsFacade);
 
-      // Act
       subject.clearAllDrawingsTextSearch();
 
-      // Assert
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         expect.objectContaining({ type: '[allDrawingsTextSearch] Clear All Drawings Text Search' })
       );

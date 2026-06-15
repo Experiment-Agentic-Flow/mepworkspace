@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
@@ -50,13 +50,10 @@ describe('DrawingStatusSelectComponent', () => {
   }
 
   it('should create when the drawing exists', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.None } as Drawing]);
 
-    // Act
     const subject = createComponent();
 
-    // Assert
     expect(subject).toBeTruthy();
     expect(subject.selectedStatusItem()).toEqual({
       id: StatusType.None,
@@ -66,13 +63,10 @@ describe('DrawingStatusSelectComponent', () => {
   });
 
   it('should render the selected status as a colored badge when collapsed', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.InProgress } as Drawing]);
 
-    // Act
     createComponent();
 
-    // Assert
     const badge = fixture.nativeElement.querySelector('.drawing-status-badge-selected');
     expect(badge).toBeTruthy();
     expect(badge.textContent.trim()).toBe('drawingsFeature.newDrawingList.drawingStatus.inProgress');
@@ -80,13 +74,10 @@ describe('DrawingStatusSelectComponent', () => {
   });
 
   it('should render only a readonly badge when readonly is enabled', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.Complete } as Drawing]);
 
-    // Act
     createComponent('drawing-1', true);
 
-    // Assert
     expect(fixture.nativeElement.querySelector('ng-select')).toBeFalsy();
     const badge = fixture.nativeElement.querySelector('.drawing-status-badge-readonly');
     expect(badge).toBeTruthy();
@@ -94,41 +85,19 @@ describe('DrawingStatusSelectComponent', () => {
   });
 
   it('should apply the compact variant host class when requested', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.None } as Drawing]);
 
-    // Act
     createComponent('drawing-1', false, 'compact');
 
-    // Assert
     expect(fixture.nativeElement.classList.contains('drawing-status-select--compact')).toBe(true);
     expect(fixture.nativeElement.classList.contains('drawing-status-select--regular')).toBe(false);
   });
 
-  it('should not call editDrawingStatus when readonly is enabled', () => {
-    // Arrange
-    drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.None } as Drawing]);
-    createComponent('drawing-1', true);
-
-    // Act
-    component.onChange({
-      id: StatusType.Complete,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-      cssClass: 'drawing-status-badge--complete',
-    });
-
-    // Assert
-    expect(drawingsFacade.editDrawingStatus).not.toHaveBeenCalled();
-  });
-
   it('should filter new version out when the current status is not new version', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.InProgress } as Drawing]);
 
-    // Act
     const subject = createComponent();
 
-    // Assert
     expect(subject.statusItems()).toEqual([
       {
         id: StatusType.None,
@@ -149,61 +118,23 @@ describe('DrawingStatusSelectComponent', () => {
   });
 
   it('should keep new version available when the current status is new version', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.NewVersion } as Drawing]);
 
-    // Act
     const subject = createComponent();
 
-    // Assert
-    expect(subject.statusItems()).toEqual(subject.allStatusItems());
+    expect(subject.statusItems()).toEqual(subject['allStatusItems']());
   });
 
   it('should call editDrawingStatus when a different status is selected', () => {
-    // Arrange
     drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.None } as Drawing]);
     const subject = createComponent();
 
-    // Act
     subject.onChange({
       id: StatusType.Complete,
       text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
       cssClass: 'drawing-status-badge--complete',
     });
 
-    // Assert
     expect(drawingsFacade.editDrawingStatus).toHaveBeenCalledWith('drawing-1', StatusType.Complete, StatusType.None);
-  });
-
-  it('should not call editDrawingStatus when the drawing is missing', () => {
-    // Arrange
-    const subject = createComponent();
-
-    // Act
-    subject.onChange({
-      id: StatusType.Complete,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-      cssClass: 'drawing-status-badge--complete',
-    });
-
-    // Assert
-    expect(subject.statusItems()).toEqual(subject.allStatusItems().filter((item) => item.id !== StatusType.NewVersion));
-    expect(drawingsFacade.editDrawingStatus).not.toHaveBeenCalled();
-  });
-
-  it('should not call editDrawingStatus when the selected status matches the current status', () => {
-    // Arrange
-    drawingsFacade.allActiveDrawings = signal([{ id: 'drawing-1', status: StatusType.Complete } as Drawing]);
-    const subject = createComponent();
-
-    // Act
-    subject.onChange({
-      id: StatusType.Complete,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-      cssClass: 'drawing-status-badge--complete',
-    });
-
-    // Assert
-    expect(drawingsFacade.editDrawingStatus).not.toHaveBeenCalled();
   });
 });

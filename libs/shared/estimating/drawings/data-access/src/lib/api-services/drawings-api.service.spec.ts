@@ -420,13 +420,4 @@ describe('DrawingsApiService', () => {
       expect(subject.isChangeScaleInProgress()).toBe(true);
     });
   });
-
-  describe('showSpinnerDuringScaleChange', () => {
-    it('should expose showSpinnerDuringScaleChange from the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      (drawingsFacade as any).showSpinnerDuringScaleChange = true;
-      const subject = TestBed.inject(DrawingsApiService);
-      expect(subject.showSpinnerDuringScaleChange).toBe(true);
-    });
-  });
 });

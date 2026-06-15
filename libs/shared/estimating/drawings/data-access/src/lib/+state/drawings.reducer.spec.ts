@@ -70,6 +70,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -1007,11 +1008,12 @@ describe('Drawings Reducer', () => {
           totalDrawingsToConvert: 2,
           convertingList: convertingList,
           drawingsConverted: [{ name: 'drawing-1', completedSuccessfully: true }],
+          selectedDrawingIds: new Set(['drawing-1']),
         };
         const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id' }));
 
         expect(result.drawingsList).toEqual(drawings);
-        expect(result.selectedDrawingIds).toEqual([]);
+        expect(result.selectedDrawingIds).toEqual(new Set(['drawing-1']));
         expect(result.totalDrawingsToConvert).toEqual(2);
         expect(result.convertingList).toEqual(convertingList);
         expect(result.drawingsConverted).toEqual([{ name: 'drawing-1', completedSuccessfully: true }]);
@@ -1033,12 +1035,13 @@ describe('Drawings Reducer', () => {
           totalDrawingsToConvert: 2,
           convertingList: convertingList,
           drawingsConverted: [{ name: 'drawing-1', completedSuccessfully: true }],
+          selectedDrawingIds: new Set(['drawing-1']),
         };
         const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id2' }));
 
         expect(result.estimateId).toEqual('estimate-id2');
         expect(result.drawingsList).toEqual([]);
-        expect(result.selectedDrawingIds).toEqual([]);
+        expect(result.selectedDrawingIds).toEqual(new Set(['drawing-1']));
         expect(result.totalDrawingsToConvert).toEqual(0);
         expect(result.convertingList).toEqual([]);
         expect(result.drawingsConverted).toEqual([]);
@@ -1109,7 +1112,7 @@ describe('Drawings Reducer', () => {
       const state = {
         drawingList: drawings,
         selectedDrawingScaleId: 'abc',
-        selectedDrawingIds: ['123', 'abc'],
+        selectedDrawingIds: new Set(['123', 'abc']),
         previousSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'],
         nextSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'],
         loaded: true,
@@ -1121,7 +1124,7 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList).toEqual([]);
       expect(result.nextSelectedIds).toEqual([]);
       expect(result.previousSelectedIds).toEqual([]);
-      expect(result.selectedDrawingIds).toEqual([]);
+      expect(result.selectedDrawingIds).toEqual(new Set(['123', 'abc']));
       expect(result.selectedId).toBeNull();
     });
 
@@ -1728,17 +1731,13 @@ describe('Drawings Reducer', () => {
   describe('TextSearchActions', () => {
     describe('searchDrawing', () => {
       it('should set status to loading and store drawingId and query', () => {
-        // Arrange
-        const { TextSearchActions } = require('./text-search.actions');
         const state = { ...initialState };
 
-        // Act
         const result = drawingsReducer(
           state,
           TextSearchActions.searchDrawing({ drawingId: 'drawing-1', fileKey: 'path/to/drawing.png', query: 'pipe' })
         );
 
-        // Assert
         expect(result.textSearch.status).toBe('loading');
         expect(result.textSearch.drawingId).toBe('drawing-1');
         expect(result.textSearch.query).toBe('pipe');
@@ -1749,13 +1748,20 @@ describe('Drawings Reducer', () => {
 
     describe('searchDrawingSuccess', () => {
       it('should set status to success and store matches', () => {
-        // Arrange
-        const { TextSearchActions } = require('./text-search.actions');
         const matches = [
           {
             drawingId: 'drawing-1',
             fileKey: 'path/to/drawing.png',
-            boundingBox: [10, 20, 100, 40] as [number, number, number, number],
+            boundingBox: [10, 20, 100, 20, 100, 40, 10, 40] as [
+              number,
+              number,
+              number,
+              number,
+              number,
+              number,
+              number,
+              number,
+            ],
           },
         ];
         const state = {
@@ -1763,13 +1769,11 @@ describe('Drawings Reducer', () => {
           textSearch: { ...initialState.textSearch, status: 'loading' as const, drawingId: 'drawing-1', query: 'pipe' },
         };
 
-        // Act
         const result = drawingsReducer(
           state,
           TextSearchActions.searchDrawingSuccess({ drawingId: 'drawing-1', matches })
         );
 
-        // Assert
         expect(result.textSearch.status).toBe('success');
         expect(result.textSearch.matches).toEqual(matches);
         expect(result.textSearch.error).toBeNull();
@@ -1778,15 +1782,11 @@ describe('Drawings Reducer', () => {
 
     describe('searchDrawingFailure', () => {
       it('should set status to failure, clear matches, and store error', () => {
-        // Arrange
-        const { TextSearchActions } = require('./text-search.actions');
         const error = new Error('network error');
         const state = { ...initialState, textSearch: { ...initialState.textSearch, status: 'loading' as const } };
 
-        // Act
         const result = drawingsReducer(state, TextSearchActions.searchDrawingFailure({ error }));
 
-        // Assert
         expect(result.textSearch.status).toBe('failure');
         expect(result.textSearch.matches).toEqual([]);
         expect(result.textSearch.error).toBe(error);
@@ -1795,13 +1795,20 @@ describe('Drawings Reducer', () => {
 
     describe('clearTextSearch', () => {
       it('should reset textSearch to idle initial state', () => {
-        // Arrange
-        const { TextSearchActions } = require('./text-search.actions');
         const matches = [
           {
             drawingId: 'drawing-1',
             fileKey: 'path/to/drawing.png',
-            boundingBox: [10, 20, 100, 40] as [number, number, number, number],
+            boundingBox: [10, 20, 100, 20, 100, 40, 10, 40] as [
+              number,
+              number,
+              number,
+              number,
+              number,
+              number,
+              number,
+              number,
+            ],
           },
         ];
         const state = {
@@ -1809,10 +1816,8 @@ describe('Drawings Reducer', () => {
           textSearch: { status: 'success' as const, drawingId: 'drawing-1', query: 'pipe', matches, error: null },
         };
 
-        // Act
         const result = drawingsReducer(state, TextSearchActions.clearTextSearch());
 
-        // Assert
         expect(result.textSearch.status).toBe('idle');
         expect(result.textSearch.drawingId).toBeNull();
         expect(result.textSearch.query).toBeNull();
@@ -1825,17 +1830,13 @@ describe('Drawings Reducer', () => {
   describe('AllDrawingsTextSearchActions', () => {
     describe('countAllDrawings', () => {
       it('should set countStatus to loading and store estimateId and query', () => {
-        // Arrange
-        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
         const state = { ...initialState };
 
-        // Act
         const result = drawingsReducer(
           state,
           AllDrawingsTextSearchActions.countAllDrawings({ estimateId: 'estimate-1', query: 'duct' })
         );
 
-        // Assert
         expect(result.allDrawingsTextSearch.countStatus).toBe('loading');
         expect(result.allDrawingsTextSearch.estimateId).toBe('estimate-1');
         expect(result.allDrawingsTextSearch.query).toBe('duct');
@@ -1846,18 +1847,14 @@ describe('Drawings Reducer', () => {
 
     describe('countAllDrawingsSuccess', () => {
       it('should set countStatus to success and store counts', () => {
-        // Arrange
-        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
         const counts = [{ fileKey: 'path/to/drawing-1.png', count: 5 }];
         const state = {
           ...initialState,
           allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, countStatus: 'loading' as const },
         };
 
-        // Act
         const result = drawingsReducer(state, AllDrawingsTextSearchActions.countAllDrawingsSuccess({ counts }));
 
-        // Assert
         expect(result.allDrawingsTextSearch.countStatus).toBe('success');
         expect(result.allDrawingsTextSearch.counts).toEqual(counts);
         expect(result.allDrawingsTextSearch.error).toBeNull();
@@ -1866,18 +1863,14 @@ describe('Drawings Reducer', () => {
 
     describe('countAllDrawingsFailure', () => {
       it('should set countStatus to failure, clear counts, and store error', () => {
-        // Arrange
-        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
         const error = new Error('timeout');
         const state = {
           ...initialState,
           allDrawingsTextSearch: { ...initialState.allDrawingsTextSearch, countStatus: 'loading' as const },
         };
 
-        // Act
         const result = drawingsReducer(state, AllDrawingsTextSearchActions.countAllDrawingsFailure({ error }));
 
-        // Assert
         expect(result.allDrawingsTextSearch.countStatus).toBe('failure');
         expect(result.allDrawingsTextSearch.counts).toEqual([]);
         expect(result.allDrawingsTextSearch.error).toBe(error);
@@ -1886,8 +1879,6 @@ describe('Drawings Reducer', () => {
 
     describe('clearAllDrawingsTextSearch', () => {
       it('should reset allDrawingsTextSearch to idle initial state', () => {
-        // Arrange
-        const { AllDrawingsTextSearchActions } = require('./text-search.actions');
         const state = {
           ...initialState,
           allDrawingsTextSearch: {
@@ -1899,10 +1890,8 @@ describe('Drawings Reducer', () => {
           },
         };
 
-        // Act
         const result = drawingsReducer(state, AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
 
-        // Assert
         expect(result.allDrawingsTextSearch).toEqual({
           countStatus: 'idle',
           query: null,

@@ -1,27 +1,27 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { DxContextMenuModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
+import { FeatureFlags } from '../../../../../../../drawings-flags';
 import { ExportDrawingsComponent } from '../../../export-drawings/export-drawings.component';
 import { RestoreDrawingComponent } from '../../../restore-drawing/restore-drawing.component';
 import { DrawingsPageCardVersionsComponent } from './drawings-page-card.versions.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 validateDevExtremeLicense();
 
-describe('PreviousDrawingsComponent', () => {
+describe('DrawingsPageCardVersionsComponent', () => {
   let component: DrawingsPageCardVersionsComponent;
   let fixture: ComponentFixture<DrawingsPageCardVersionsComponent>;
   let drawingsFacade: DrawingsFacade;
+  let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
@@ -29,9 +29,12 @@ describe('PreviousDrawingsComponent', () => {
     fixture = undefined;
 
     drawingsFacade = MockService(DrawingsFacade, {
-      busy$: of(false),
-      currentActiveAndInactiveDrawings: signal([]),
-      editDrawingNameAndNumber: jest.fn(),
+      currentActiveAndInactiveDrawings: signal([{ id: 'active-version-1', versionNumber: 1 }] as Drawing[]),
+      refreshDrawings: jest.fn(),
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimate-1'),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -39,17 +42,8 @@ describe('PreviousDrawingsComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [
-        DrawingsPageCardVersionsComponent,
-        MockComponent(ExportDrawingsComponent),
-        MockComponent(RestoreDrawingComponent),
-        MockComponent(DxPopupComponent),
-        MockComponent(DxScrollViewComponent),
-        MockComponent(MEPGridComponent),
-        MockComponent(ProjectFilesSelectorComponent),
-      ],
       imports: [
-        MockModule(SharedUserInterfaceMepSpinnerModule),
+        DrawingsPageCardVersionsComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -60,17 +54,32 @@ describe('PreviousDrawingsComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(DrawingsPageCardVersionsComponent, {
+        set: {
+          imports: [
+            MockModule(DxContextMenuModule),
+            MockComponent(ExportDrawingsComponent),
+            IconButtonComponent,
+            MockComponent(RestoreDrawingComponent),
+            TranslocoDirective,
+          ],
+        },
+      })
+      .compileComponents();
   });
 
-  function createComponent(activeVersionId: string = 'active-version-1') {
+  function createComponent(activeVersionId: string = 'active-version-1', detectChanges = true) {
     fixture = TestBed.createComponent(DrawingsPageCardVersionsComponent);
     fixture.componentRef.setInput('activeVersionId', activeVersionId);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    if (detectChanges) {
+      fixture.detectChanges();
+    }
     return component;
   }
 
@@ -91,7 +100,7 @@ describe('PreviousDrawingsComponent', () => {
         .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
         .mockImplementation(signal([{ id: 'd1-v1', versionNumber: 1 }] as Drawing[]));
 
-      createComponent('non-existent-id');
+      createComponent('non-existent-id', false);
 
       expect(component.currentDrawing()).toBeUndefined();
     });
@@ -131,6 +140,7 @@ describe('PreviousDrawingsComponent', () => {
       jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
         signal([
           { id: 'd1-v1', versionNumber: 1, activeVersionId: 'd1-v2' },
+          { id: 'd1-v2', versionNumber: 2, activeVersionId: undefined },
           { id: 'd2-v1', versionNumber: 1, activeVersionId: 'd2-v2' },
         ] as Drawing[])
       );
@@ -141,55 +151,98 @@ describe('PreviousDrawingsComponent', () => {
     });
   });
 
-  describe('setDrawingNumberText', () => {
-    it('should save new drawing number text', () => {
-      createComponent().setDrawingNumberText(
-        {
-          id: 'drawing-id',
-          name: 'old drawing name',
-          numberText: 'old-number-text',
-        } as Drawing,
-        'new-number-text'
-      );
+  describe('versionOptions', () => {
+    it('should return the current drawing followed by previous drawings when current drawing has a version number', () => {
+      const currentDrawing = { id: 'd1-v2', versionNumber: 2, activeVersionId: undefined } as Drawing;
+      const previousDrawing = { id: 'd1-v1', versionNumber: 1, activeVersionId: 'd1-v2' } as Drawing;
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([previousDrawing, currentDrawing]));
 
-      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledWith(
-        'drawing-id',
-        'old drawing name',
-        'old drawing name',
-        'new-number-text',
-        'old-number-text'
-      );
+      createComponent('d1-v2');
+
+      expect(component.versionOptions()).toEqual([currentDrawing, previousDrawing]);
+    });
+
+    it('should return an empty array when the current drawing has no version number', () => {
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([{ id: 'd1-v1', versionNumber: undefined }] as Drawing[]));
+
+      createComponent('d1-v1');
+
+      expect(component.versionOptions()).toEqual([]);
     });
   });
 
-  describe('setDrawingName', () => {
-    it('should save new drawing name', () => {
-      createComponent().setDrawingName(
-        {
-          id: 'drawing-id',
-          name: 'old drawing name',
-          numberText: 'old-number-text',
-        } as Drawing,
-        'new drawing name'
-      );
+  describe('version dropdown', () => {
+    it('should render the version dropdown when the current drawing has more than one version', () => {
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([{ id: 'active-version-1', versionNumber: 2 }] as Drawing[]));
 
-      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledWith(
-        'drawing-id',
-        'new drawing name',
-        'old drawing name',
-        'old-number-text',
-        'old-number-text'
-      );
+      createComponent('active-version-1');
+
+      expect(fixture.debugElement.query(By.css('[data-test-id="drawing-page-card-version-toggle"]'))).not.toBeNull();
+    });
+
+    it('should not render the version dropdown when the current drawing only has one version', () => {
+      jest
+        .spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings')
+        .mockImplementation(signal([{ id: 'active-version-1', versionNumber: 1 }] as Drawing[]));
+
+      createComponent('active-version-1');
+
+      expect(fixture.debugElement.query(By.css('[data-test-id="drawing-page-card-version-toggle"]'))).toBeNull();
     });
   });
 
-  describe('restoreDrawing', () => {
-    it('should set drawingToRestore to the given drawing', () => {
-      const drawing = { id: 'drawing-id' } as Drawing;
+  describe('restoreDrawingVersionEnabled', () => {
+    it('should read the restore version feature flag', () => {
+      createComponent();
 
-      createComponent().restoreDrawing(drawing);
+      expect(featureFlagsApi.getFlagStatus).toHaveBeenCalledWith(FeatureFlags.TruEst_LC_2DCanvas_RestoreVersion);
+      expect(component.restoreDrawingVersionEnabled()).toBe(false);
+    });
 
-      expect(component.drawingToRestore()).toBe(drawing);
+    it('should be true when the feature flag is enabled', () => {
+      featureFlagsApi = MockService(FeatureFlagsApi, {
+        getFlagStatus: jest.fn().mockReturnValue(signal(true)),
+      });
+      TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApi });
+
+      createComponent();
+
+      expect(component.restoreDrawingVersionEnabled()).toBe(true);
+    });
+  });
+
+  describe('download drawing panel', () => {
+    it('should not render mep-export-drawings when drawingToDownload is undefined', () => {
+      createComponent();
+
+      expect(fixture.debugElement.query(By.css('mep-export-drawings'))).toBeNull();
+    });
+
+    it('should render mep-export-drawings for the drawing to download when drawingToDownload is set', () => {
+      const drawing = { id: 'prev-drawing' } as Drawing;
+      createComponent();
+      component.drawingToDownload.set(drawing);
+      fixture.detectChanges();
+
+      const exportEl = fixture.debugElement.query(By.css('mep-export-drawings'));
+      expect(exportEl).not.toBeNull();
+      expect(ngMocks.input(exportEl, 'drawings')).toEqual([drawing]);
+    });
+
+    it('should clear drawingToDownload when the export dialog is done', () => {
+      createComponent();
+      component.drawingToDownload.set({ id: 'prev-drawing' } as Drawing);
+      fixture.detectChanges();
+
+      ngMocks.output(fixture.debugElement.query(By.css('mep-export-drawings')), 'done').emit();
+
+      expect(component.drawingToDownload()).toBeUndefined();
     });
   });
 
@@ -209,7 +262,7 @@ describe('PreviousDrawingsComponent', () => {
     });
 
     it('should bind currentDrawing and previousDrawing inputs to mep-restore-drawing', () => {
-      const activeDrawing = { id: 'active-version-1' } as Drawing;
+      const activeDrawing = { id: 'active-version-1', versionNumber: 1 } as Drawing;
       const previousDrawing = { id: 'prev-drawing' } as Drawing;
       jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([activeDrawing]));
 
@@ -233,13 +286,12 @@ describe('PreviousDrawingsComponent', () => {
       expect(component.drawingToRestore()).toBeUndefined();
     });
 
-    it('should emit previousDrawingRestored', () => {
+    it('should refresh drawings for the selected estimate', () => {
       createComponent();
-      const emitSpy = jest.spyOn(component.previousDrawingRestored, 'emit');
 
       component.onRestoreDrawingComplete();
 
-      expect(emitSpy).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-1');
     });
   });
 
@@ -251,45 +303,6 @@ describe('PreviousDrawingsComponent', () => {
       component.onCancelRestoreDrawing();
 
       expect(component.drawingToRestore()).toBeUndefined();
-    });
-  });
-
-  describe('restore button', () => {
-    const previousDrawing = { id: 'prev-drawing', versionNumber: 1, activeVersionId: 'active-version-1' } as Drawing;
-
-    it('should not render restore button when restoreDrawingVersionEnabled is false', () => {
-      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([previousDrawing]));
-
-      createComponent();
-
-      expect(fixture.debugElement.query(By.css('button.restore'))).toBeNull();
-    });
-
-    describe('when restoreDrawingVersionEnabled is true', () => {
-      beforeEach(() => {
-        featureFlagsApi = MockService(FeatureFlagsApi, {
-          getFlagStatus: jest.fn().mockReturnValue(signal(true)),
-        });
-        TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApi });
-      });
-
-      it('should render restore button when restoreDrawingVersionEnabled is true', () => {
-        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([previousDrawing]));
-
-        createComponent();
-
-        expect(fixture.debugElement.query(By.css('button.restore'))).not.toBeNull();
-      });
-
-      it('should set drawingToRestore to the clicked drawing when restore button is clicked', () => {
-        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(signal([previousDrawing]));
-
-        createComponent();
-        fixture.debugElement.query(By.css('button.restore')).nativeElement.click();
-        fixture.detectChanges();
-
-        expect(component.drawingToRestore()).toBe(previousDrawing);
-      });
     });
   });
 });

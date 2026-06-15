@@ -34,7 +34,7 @@ export class DrawingsPageToolbarDownloadComponent {
 
   readonly isDisabled = computed(() => this.selectedDigitalDrawings().length < 1);
 
-  readonly drawingsToDownload = signal<Drawing[]>(undefined);
+  readonly drawingsToDownload = signal<Drawing[] | undefined>(undefined);
 
   downloadSelectedDrawings() {
     this.drawingsToDownload.set(this.selectedDigitalDrawings());

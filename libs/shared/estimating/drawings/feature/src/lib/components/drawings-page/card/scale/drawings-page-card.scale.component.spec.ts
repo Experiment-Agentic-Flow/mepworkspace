@@ -1,15 +1,15 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ScalesService } from '../../../../services/scales.service';
 import { DrawingsPageCardScaleComponent } from './drawings-page-card.scale.component';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('ScaleSelectComponent', () => {
   let component: DrawingsPageCardScaleComponent;
@@ -98,7 +98,7 @@ describe('ScaleSelectComponent', () => {
   });
 
   describe('isDisabled', () => {
-    it('should be disabled when drawing has no image path and no PNG path', () => {
+    it('should not be disabled when drawing has a scale even without image path and PNG path', () => {
       drawingsFacade.allActiveDrawings = signal([
         {
           id: 'drawing1',
@@ -110,7 +110,7 @@ describe('ScaleSelectComponent', () => {
       ] as Drawing[]);
 
       createComponent({ drawingId: 'drawing1' });
-      expect(component.isDisabled()).toBe(true);
+      expect(component.isDisabled()).toBe(false);
     });
 
     it('should be disabled when drawing has no scale and has annotations (Not To Scale/Isometric)', () => {
