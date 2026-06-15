@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { BehaviorSubject } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -95,6 +96,75 @@ describe('WorkPackageListComponent', () => {
     expect((subject as any).getPageSize({ take: 0 })).toBe(1);
     expect((subject as any).getPageIndex({}, 25)).toBe(0);
     expect((subject as any).getPageIndex({ skip: 50 }, 25)).toBe(2);
+  });
+
+  it('storageKey: returns main-grid when showProjectColumn is true', () => {
+    (subject as any).showProjectColumn = () => true;
+    (subject as any).projectId = () => 'p1';
+    expect(subject.storageKey()).toBe('fabui-wp-main-grid');
+  });
+
+  it('storageKey: returns main-grid when projectId is null', () => {
+    (subject as any).showProjectColumn = () => false;
+    (subject as any).projectId = () => null;
+    expect(subject.storageKey()).toBe('fabui-wp-main-grid');
+  });
+
+  it('storageKey: returns project-specific key when projectId is set', () => {
+    (subject as any).showProjectColumn = () => false;
+    (subject as any).projectId = () => 'p2';
+    expect(subject.storageKey()).toBe('fabui-wp-project-grid-p2');
+  });
+
+  it('should set error to null when error$ emits a non-string value', () => {
+    subject.error.set('previous error');
+    errorSubject.next(null);
+    expect(subject.error()).toBeNull();
+  });
+
+  it('should set error string when error$ emits a string', () => {
+    errorSubject.next('something failed');
+    expect(subject.error()).toBe('something failed');
+  });
+
+  it('should cover getSort branches: empty sort, string sort, object sort, function sort, no selector', () => {
+    expect((subject as any).getSort({})).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: ['name'] })).toEqual([{ field: 'name', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: ['invalid'] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [null] })).toBeUndefined();
+    expect((subject as any).getSort({ sort: [() => {}] })).toBeUndefined();
+    expect((subject as any).getSort({ sort: [{ selector: null }] })).toBeUndefined();
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: false }] })).toEqual([{ field: 'status', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([{ field: 'status', order: 'desc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'dueDate', desc: false }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'bad.field.path' }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+  });
+
+  it('should cover normalizeSortField all mappings and invalid fields', () => {
+    expect((subject as any).normalizeSortField('name')).toBe('name');
+    expect((subject as any).normalizeSortField('project.name')).toBe('project.name');
+    expect((subject as any).normalizeSortField('status')).toBe('status');
+    expect((subject as any).normalizeSortField('workshop.name')).toBe('workshop.name');
+    expect((subject as any).normalizeSortField('dueDate')).toBe('duedate');
+    expect((subject as any).normalizeSortField('vdcDueDate')).toBe('vdcduedate');
+    expect((subject as any).normalizeSortField('fabricationStartDate')).toBe('fabricationstartdate');
+    expect((subject as any).normalizeSortField('  dueDate  ')).toBe('duedate');
+    expect((subject as any).normalizeSortField('notafield')).toBeNull();
+  });
+
+  it('should run showColumnChooser effect and call instance when dataGrid is set', () => {
+    const showFn = jest.fn();
+    (subject as any).dataGrid = { instance: { showColumnChooser: showFn } };
+    (subject as any).showColumnChooser = signal(true);
+    TestBed.flushEffects();
+    expect(showFn).toHaveBeenCalled();
+  });
+
+  it('should run showColumnChooser effect safely when dataGrid is absent', () => {
+    (subject as any).showColumnChooser = signal(true);
+    TestBed.flushEffects();
+    expect(subject).toBeTruthy();
   });
 
   it('should load via getAllWorkPackages and resolve with pagination data', async () => {
