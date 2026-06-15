@@ -38,8 +38,8 @@
           <div class="col-auto">
             <secondary-button
               id="choose-item-button"
-              [text]="tl('general.' + (memberTypeIsPickItem ? 'chooseInitialMemberItem' : 'chooseMemberItem'))"
-              [title]="tl('general.' + (memberTypeIsPickItem ? 'chooseInitialMemberItemTooltip' : 'chooseMemberItemTooltip'))"
+              [text]="tl('general.' + (isMemberTypePickItem() ? 'chooseInitialMemberItem' : 'chooseMemberItem'))"
+              [title]="tl('general.' + (isMemberTypePickItem() ? 'chooseInitialMemberItemTooltip' : 'chooseMemberItemTooltip'))"
               height="3em"
               [darkGreyBgColor]="true"
               [isButtonMedium]="true"
@@ -51,7 +51,7 @@
             <icon-button 
               id="clear-item-button"
               icon="clear" 
-              [title]="tl('general.' + (memberTypeIsPickItem ? 'clearInitialMemberItemTooltip' : 'clearMemberItemTooltip'))" 
+              [title]="tl('general.' + (isMemberTypePickItem() ? 'clearInitialMemberItemTooltip' : 'clearMemberItemTooltip'))" 
               [disabled]="isAssemblyNameHasError"
               (onButton)="onClearMemberItem()" 
               iconColor="#0063A3">
@@ -65,7 +65,7 @@
               id="item"
               [textInput]="itemLogic"
               [includeMagicLabel]="true"
-              [label]="tl('general.' + (memberTypeIsPickItem ? 'defaultItemLabel' : 'itemLabel'))"
+              [label]="tl('general.' + (isMemberTypePickItem() ? 'defaultItemLabel' : 'itemLabel'))"
               [placeHolder]="tl('general.itemPlaceholder')"
               [title]="toolTipItem"
               [isBubbleErrorToolTip]="true"
