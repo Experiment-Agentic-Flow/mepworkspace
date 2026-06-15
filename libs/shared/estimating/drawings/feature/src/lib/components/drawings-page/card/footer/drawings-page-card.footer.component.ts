@@ -55,7 +55,11 @@ import { DxTooltipModule } from 'devextreme-angular';
         <svg-icon src="assets/shared/images/ai-stars.svg" [svgStyle]="{ width: '16px', height: '16px' }" />
       }
     </div>
-    <div #annotationIconContainer class="icon">
+    <div
+      #annotationIconContainer
+      class="icon"
+      [attr.data-test-id]="drawing().hasAnnotations ? 'has-annotations-icon' : 'no-annotations-icon'"
+    >
       @if (drawing().hasAnnotations) {
         <svg-icon src="assets/estimation/images/has-annotations.svg" [svgStyle]="{ width: '16px', height: '16px' }" />
       }

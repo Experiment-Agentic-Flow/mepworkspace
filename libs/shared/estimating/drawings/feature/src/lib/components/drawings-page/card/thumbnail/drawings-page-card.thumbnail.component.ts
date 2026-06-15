@@ -19,7 +19,7 @@ import { TranslocoService } from '@jsverse/transloco';
     '[class.selected]': 'selectedDrawingIds().has(drawingId())',
   },
   template: `
-    <figure (click)="openDrawing()">
+    <figure data-test-id="drawing-thumbnail" (click)="openDrawing()">
       <canvas #thumbnailCanvas></canvas>
       <figcaption>
         <span>{{ 'Open' }}</span>

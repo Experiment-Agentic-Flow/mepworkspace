@@ -31,7 +31,7 @@ import { DrawingsPageToolbarComponent } from './toolbar/drawings-page-toolbar.co
         <mep-drawings-page-card
           *cdkVirtualFor="let drawingId of filteredDrawingIds(); let i = index"
           [drawingId]="drawingId"
-          [attr.data-testId]="'drawing-card-' + i"
+          [attr.data-test-id]="'drawing-card-' + i"
         />
         <hr style="border: 4px solid transparent; margin: 0;" />
       </cdk-virtual-scroll-viewport>

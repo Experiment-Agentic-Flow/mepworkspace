@@ -62,7 +62,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
         d="M10.389 62.512c0 4.674 3.6 8.462 8.04 8.462h10.665l-4.68-14.03a.7.7 0 0 0-.138-.241c-1.466-1.634-3.543-2.653-5.847-2.653-4.44 0-8.04 3.789-8.04 8.462"
       />
     </svg>
-    <h3>{{ 'drawingsFeature.drawings.noDrawingsAdded' | transloco }}</h3>
+    <h3 data-test-id="no-drawings">{{ 'drawingsFeature.drawings.noDrawingsAdded' | transloco }}</h3>
   `,
   styleUrl: './no-drawings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
