@@ -288,7 +288,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     }
   }
 
-  closeAddPickListMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
+  closeAddPickListMemberBrowserPopup(event: { takeoffItems?: BrowserListItem[] }, confirmClicked: boolean) {
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = false;
       this.addPickListMemberPopup.hide();
