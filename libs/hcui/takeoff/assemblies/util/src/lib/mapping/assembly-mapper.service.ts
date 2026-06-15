@@ -371,7 +371,7 @@ export class AssemblyMapperService {
       annotationGroupId: assemblyView.header.annotationGroupId,
       assemblyProperties: {
         itemFrequency: component.itemFrequency,
-        itemQuantity: component.quantity,
+        itemQuantity: component.itemQuantity,
         calculationBase: component.calculationBase,
       },
       assemblyCount: assemblyView.header.count,
