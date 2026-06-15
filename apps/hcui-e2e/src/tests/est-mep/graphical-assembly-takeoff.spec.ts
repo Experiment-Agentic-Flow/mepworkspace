@@ -3,9 +3,9 @@
  */
 
 // spec: HON-38494 — Drawing-backed assembly takeoff using the shared
-//       drawing-bearing estimate provisioned by Drawing.seed.spec.ts
+//       drawing-bearing estimate provisioned by drawing-seed.spec.ts
 //       (HON-38503).
-// seed: src/Tests/EstMep/Drawing.seed.spec.ts
+// seed: src/tests/est-mep/drawing-seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
 import type { IEstimateLineItem } from "../../core/configuration/types";
@@ -261,7 +261,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         );
       } catch (error) {
         console.error(
-          `[GraphicalAssemblyTakeoff] afterEach cleanup failed — ` +
+          `[graphical-assembly-takeoff] afterEach cleanup failed — `
             `deleteLineItems(${createdLineItemId}) from estimate ${sharedEstimateId}: ${
               error instanceof Error ? error.message : String(error)
             }`
@@ -342,7 +342,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     const bbox = await canvasContainer.boundingBox();
     if (!bbox) {
       throw new Error(
-        "[GraphicalAssemblyTakeoff] #canvasContainer bounding box not found"
+        "[graphical-assembly-takeoff] #canvasContainer bounding box not found"
       );
     }
 
@@ -378,7 +378,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     const commitBbox = await commitMenuItem.boundingBox();
     if (!commitBbox) {
       throw new Error(
-        "[GraphicalAssemblyTakeoff] #commitRunMenuItem has no bounding box"
+        "[graphical-assembly-takeoff] #commitRunMenuItem has no bounding box"
       );
     }
     await page.mouse.click(
@@ -391,7 +391,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     if (orchResp.status() !== 202 && !orchResp.ok()) {
       const body = await orchResp.text().catch(() => "<unreadable body>");
       throw new Error(
-        `[GraphicalAssemblyTakeoff] Assembly-line-item orchestrator returned ` +
+        `[graphical-assembly-takeoff] Assembly-line-item orchestrator returned ` +
           `${orchResp.status()} ${orchResp.statusText()} — ${body}`
       );
     }
@@ -431,7 +431,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         {
           timeout: 60_000,
           message:
-            `[GraphicalAssemblyTakeoff] Audit trail parent row for ` +
+            `[graphical-assembly-takeoff] Audit trail parent row for ` +
             `"${SEARCH_TERM}" never appeared within 60 s after graphical commit.`,
         }
       )
@@ -500,7 +500,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     const parentRowIndex = await findParentRowIndex();
     expect(
       parentRowIndex,
-      `[GraphicalAssemblyTakeoff] Could not find a row matching ` +
+      `[graphical-assembly-takeoff] Could not find a row matching ` +
         `description="${SEARCH_TERM}", catalog="Trimble Assemblies", ` +
         `count=2, drawingId!="No drawing".`
     ).toBeGreaterThanOrEqual(0);
@@ -536,7 +536,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         .text()
         .catch(() => "<unreadable body>");
       throw new Error(
-        `[GraphicalAssemblyTakeoff] GET get-assembly-contents returned ` +
+        `[graphical-assembly-takeoff] GET get-assembly-contents returned ` +
           `${expansionResponse.status()} ${expansionResponse.statusText()} — ${body}`
       );
     }
@@ -565,13 +565,13 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
 
     expect(
       Array.isArray(expansionChildren),
-      `[GraphicalAssemblyTakeoff] Expansion GET response was not an array. ` +
+      `[graphical-assembly-takeoff] Expansion GET response was not an array. ` +
         `Body: ${JSON.stringify(expansionChildren).slice(0, 2000)}`
     ).toBe(true);
 
     expect(
       expansionChildren.length,
-      `[GraphicalAssemblyTakeoff] Expansion GET returned zero children — ` +
+      `[graphical-assembly-takeoff] Expansion GET returned zero children — ` +
         `every Trimble assembly in the catalog has at least one component.`
     ).toBeGreaterThan(0);
 
@@ -608,7 +608,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // Positional cardinality — DOM rows must match API expansion count.
     expect(
       detailSnapshot.length,
-      `[GraphicalAssemblyTakeoff] Cardinality mismatch — expansion GET returned ` +
+      `[graphical-assembly-takeoff] Cardinality mismatch — expansion GET returned ` +
         `${expansionChildren.length} children but the detail grid rendered ` +
         `${detailSnapshot.length} rows.`
     ).toBe(expansionChildren.length);
@@ -622,7 +622,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         typeof child.itemDescription === "string" ? child.itemDescription : "";
       expect(
         childDescription,
-        `[GraphicalAssemblyTakeoff] Expansion GET item at index ${i} is missing ` +
+        `[graphical-assembly-takeoff] Expansion GET item at index ${i} is missing ` +
           `an itemDescription. id=${JSON.stringify(child.id)}`
       ).toBeTruthy();
 
@@ -631,7 +631,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         AuditTrailGridPage.normalizeCellText(childDescription);
       expect(
         domRow.itemDescription,
-        `[GraphicalAssemblyTakeoff:child[${i}]] Positional description mismatch — ` +
+        `[graphical-assembly-takeoff:child[${i}]] Positional description mismatch — ` +
           `grid row ${i} renders "${domRow.itemDescription}" but API child ${i} has ` +
           `"${expectedDescription}". Sort-order drift between API and grid.`
       ).toBe(expectedDescription);
@@ -644,7 +644,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         preSnapshotCells: domRow.cells,
         skipFields: detailSkipFields,
         derivedFields: lengthCountDerivations,
-        contextLabel: `GraphicalAssemblyTakeoff:child[index=${i},id=${
+        contextLabel: `graphical-assembly-takeoff:child[index=${i},id=${
           typeof child.id === "string" ? child.id : "?"
         }]`,
       });
