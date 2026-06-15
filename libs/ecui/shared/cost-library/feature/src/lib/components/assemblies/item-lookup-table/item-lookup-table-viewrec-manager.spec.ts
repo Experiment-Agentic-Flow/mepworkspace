@@ -1,0 +1,153 @@
+import { FieldPath, TrackableChangeUpdate, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ChangeType, UndoableChangeAddRecord, UndoableChangeDeleteRecord, UndoableChangeField } from "@hcworkspace/ecui/utils-common-model";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ViewState } from "@hcworkspace/ecui/ui-common";
+import { ItemLookupTableViewRecManager } from "./item-lookup-table-viewrec-manager";
+import { ItemLookupTable } from "./item-lookup-table";
+import { ItemLookupTableRow } from "./item-lookup-table-row";
+import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
+import { ItemLookupTableItemCell } from "./item-lookup-table-item-cell";
+
+describe(ItemLookupTableViewRecManager.name, () => {
+  let itemLookupTableViewRecManager: ItemLookupTableViewRecManager;
+  let itemLookupTable: ItemLookupTable;
+  let viewState = new ViewState();
+  let undoRedoStack = new UndoRedoStack()
+  let translation;
+  let row0 = new ItemLookupTableRow();
+  let row1 = new ItemLookupTableRow();
+  
+  beforeEach(() => {
+    row0.id = "0";
+    row1.id = "1";
+    row0.itemCell = new ItemLookupTableItemCell('item1', 'code 1', 'Item 1');
+    row0.variableCells = [];
+    row0.variableCells[0] = new ItemLookupTableVariableCell(123.456, 'choice name', 'variable 1');
+    itemLookupTable = new ItemLookupTable();
+    itemLookupTable.tableRows.push(row0);
+    itemLookupTable.tableRows.push(row1);
+    itemLookupTableViewRecManager = new ItemLookupTableViewRecManager(viewState, ItemLookupTableRow.typeId, translation, undoRedoStack);
+    itemLookupTableViewRecManager.viewRecParent = itemLookupTable;
+  });
+
+  describe("created", () => {  
+    it("should be created", () => {
+      expect(itemLookupTableViewRecManager).toBeTruthy();
+    });
+  });
+
+  describe("createBlankItem", () => {  
+    it("should returned undefined for createBlankItem", () => {
+      let blank = itemLookupTableViewRecManager.createBlankItem(ItemLookupTableRow.typeId);
+      expect(blank).toBeFalsy();
+    });
+  });
+
+  describe("resolveToRecsAndField", () => {  
+    it("should resolveToRecsAndField", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const item = recs[0];
+
+      let resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", ItemLookupTableRow.typeId);
+      expect(resolved.viewRecs.length).toBeGreaterThan(0);
+
+      resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+      expect(resolved.viewRecs.length).toBe(0);
+    });
+  });
+
+  describe("formatFieldValue", () => {  
+    it("should formatFieldValue", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const item = recs[0];
+
+      let resolved = itemLookupTableViewRecManager.fieldValueSetter(item, "name", "hello");
+      expect(resolved).toBeTruthy();
+    });
+
+    it("should formatFieldValue a simple value", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const item = recs[0];
+
+      let path = FieldPath.nameof<ItemLookupTableRow>("variableCells") + "[0]";
+      let text = itemLookupTableViewRecManager.fieldValueFormatter(item, item.variableCells[0], path, DataType.Object, '', []);
+      expect(text).toBe('123.456 - choice name');
+    });    
+  });
+
+  describe("setFieldvalue", () => {  
+    it("should setFieldvalue", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const item = recs[0];
+
+      let resolved = itemLookupTableViewRecManager.fieldValueSetter(item, "name", "hello");
+      expect(resolved).toBeTruthy();
+    });
+  });
+
+  describe("copyFieldValue", () => {  
+    it("should copyFieldValue", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const itemFrom = recs[0];
+      const itemTo = recs[1];
+
+      let something = itemLookupTableViewRecManager.fieldValueCopier(itemFrom, itemTo, "id");
+      expect(something).toBeTruthy();
+      expect(something.id).toBe(itemFrom.id);
+    });
+  });
+
+  describe("fieldWasChanged", () => {  
+    it("should fieldWasChanged", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      let item = recs[0];
+      let resolved = itemLookupTableViewRecManager.fieldWasChanged(
+        item,
+        FieldPath.nameof<ItemLookupTableRow>("id"),
+        "hello",
+        ChangeMethod.CellEdit
+      );
+      expect(resolved).toBeTruthy();
+    });
+  });
+
+  describe("fieldWasChangedTrackableChange", () => {  
+    it("should fieldWasChangedTrackableChange", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      let item = recs[0];
+      const trackableChangeUpdate = new TrackableChangeUpdate(item.id, item.id, ItemLookupTableRow.typeId, "code", "CARP", "CARP2");
+      trackableChangeUpdate.changeMethod = ChangeMethod.CellEdit;
+
+      let change = itemLookupTableViewRecManager.fieldWasChangedTrackableChange(item, trackableChangeUpdate, undefined);
+      expect(change).toBeTruthy();
+    });
+  });
+
+  describe("resolveToRecsAndField", () => {  
+    it("should resolveToRecsAndField", () => {
+      const recs = itemLookupTableViewRecManager.getViewRecs() as ItemLookupTableRow[];
+      const item = recs[0];
+
+      let resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", ItemLookupTableRow.typeId);
+      expect(resolved.viewRecs.length).toBeGreaterThan(0);
+
+      resolved = itemLookupTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+      expect(resolved.viewRecs.length).toBe(0);
+    });
+  });
+
+  describe("Coverage", () => {  
+    it("Coverage", () => {
+      const rec = itemLookupTable.tableRows[0];
+
+      itemLookupTableViewRecManager.rowWasDeleted(rec, ChangeMethod.RowDelete)
+      itemLookupTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.Edit)    
+      itemLookupTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Edit);
+      
+      //itemLookupTableViewRecManager.fieldValueStyler(undefined, "", "", DataType.String);
+      itemLookupTableViewRecManager.doUndoRedoFieldChange({idOfRecord: rec.id, toValues: {}, fromValues: {}, baseChangeFieldName: "id:"} as UndoableChangeField, false, undefined);
+      itemLookupTableViewRecManager.doUndoRedoAddChange({} as UndoableChangeAddRecord, false, undefined);
+      itemLookupTableViewRecManager.doUndoRedoDeleteChange({idOfRecord: rec.id} as UndoableChangeDeleteRecord, false, undefined);
+    });
+  });
+});

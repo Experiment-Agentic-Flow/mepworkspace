@@ -78,22 +78,11 @@ describe(ItemLookupTable.name, () => {
   });
 
   describe('loadFromAssemblyMember', () => {
-    const variable1 = new Variable("id1", "twoChoices", "ft", [new VariableChoice(), new VariableChoice()]);
-    const variable2 = new Variable("id2", "threeChoices", "ft", [new VariableChoice(), new VariableChoice(), new VariableChoice()]);
+    const variable1 = new Variable("id1", "twoChoices", "ft", [new VariableChoice(11, "one 1"), new VariableChoice(12, "one 2")]);
+    const variable2 = new Variable("id2", "threeChoices", "ft", [new VariableChoice(21, "two 1"), new VariableChoice(22, "two 2"), new VariableChoice(23, "two 3")]);
     const variable3 = new Variable("id3", "zeroChoices", "ft");
     const variables = [variable1, variable2, variable3];
     const costLibraryItem = { id: "itemId1", code: "abc", description: "descr"};
-    variable1.choices[0].code = 11;
-    variable1.choices[0].name = "one 1";
-    variable1.choices[1].code = 12;
-    variable1.choices[1].name = "one 2";
-
-    variable2.choices[0].code = 21;
-    variable2.choices[0].name = "two 1";
-    variable2.choices[1].code = 22;
-    variable2.choices[1].name = "two 2";
-    variable2.choices[2].code = 23;
-    variable2.choices[2].name = "two 3";
 
     it('should build the table rows based on the two variables in the lookupVariables of the assembly member', () => {
       const assemblyMember = new AssemblyMember();

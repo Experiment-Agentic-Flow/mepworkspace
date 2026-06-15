@@ -30,6 +30,7 @@ import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip
 import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
 import { EditFormulaDefinitionComponent } from './components/assemblies/edit-formula-definition/edit-formula-definition.component';
 import { ItemLookupTableComponent } from './components/assemblies/item-lookup-table/item-lookup-table.component';
+import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 const authGuards: any[] = [canActivateWithValidAuthentication];
 
