@@ -10,7 +10,7 @@ import type { APIRequestContext } from "@playwright/test";
 
 import { Projects } from "../apis/projects/projects";
 import { Estimates } from "../apis/estimates/estimates";
-import { Drawings } from "../apis/drawings/drawings";
+import { Drawings } from "../apis/drawings/drawing";
 import {
   NOT_SET_SCALE_ID,
   SCALE_TYPE_IMPERIAL,
@@ -88,6 +88,7 @@ const SEED_SCALE = {
  *
  * Returns the provisioned project and estimate IDs, auto-saved to config.
  *
+ * @internal — Experimental alternative to subprocess provisioning. Not yet wired into fixtures.
  * @throws {Error} If provisioning fails at any step.
  */
 export async function provisionDrawingEstimateDirectly(
@@ -117,6 +118,10 @@ export async function provisionDrawingEstimateDirectly(
   const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
 
   try {
+    const envPath = resolveActiveEnvPath();
+    const envJson = JSON.parse(fs.readFileSync(envPath, "utf-8")) as { Environment?: string };
+    const environment = envJson.Environment ?? "dev";
+
     const runId = `${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 6)}`;
@@ -125,7 +130,7 @@ export async function provisionDrawingEstimateDirectly(
     const today = new Date();
     const dueDate = new Date(today);
     dueDate.setFullYear(dueDate.getFullYear() + 1);
-    const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${userSettings.environment}`;
+    const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${environment}`;
 
     // Step 1: Create project
     console.log(`[provisionDrawingEstimateDirectly] Creating project...`);
@@ -183,7 +188,8 @@ export async function provisionDrawingEstimateDirectly(
     console.log(
       `[provisionDrawingEstimateDirectly] Uploading drawing "${asset.filename}"...`
     );
-    const slotId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
+    await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
+    console.log(`[provisionDrawingEstimateDirectly] Upload complete. Waiting for conversion...`);
     const nameFragment = asset.filename.substring(
       0,
       asset.filename.lastIndexOf(".")

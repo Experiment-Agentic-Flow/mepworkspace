@@ -33,11 +33,11 @@ import { generateRunId } from "../../utils/run-id";
  *      Commit is the takeoff event — the audit trail is hydrated as part
  *      of the create transaction, so no separate "Takeoff → count →
  *      Commit" cycle is needed.
- *   4. Verify the audit trail grid was updated. Every Expected value comes
- *      directly from the create-POST response body (no hard-coded
- *      literals). Formula-derived columns (netPrice, priceTotal,
- *      laborTotal, discountMultiplier) are excluded via skipFields because
- *      they shift between pricing regions and locale formats.
+ *   4. Verify the audit trail grid was updated. All Expected values come
+ *      directly from the create-POST response body (no hard-coded literals),
+ *      including formula-derived columns (netPrice, priceTotal, laborTotal,
+ *      discountMultiplier). These are verified because the backend supplies
+ *      them in the response.
  */
 test.describe("Estimate Item Takeoff on Drawing-Bearing Estimate (UI)", () => {
   // 300 s: covers the sharedDrawingTakeoffEstimate fixture's reachability
@@ -169,19 +169,7 @@ test.describe("Estimate Item Takeoff on Drawing-Bearing Estimate (UI)", () => {
     // visible inside #customItemsTakeoffContainer) before returning.
     const itemsTab = await estimatePage.openEstimateItemsTab();
 
-    // Step 3 — Capture the create-POST listener BEFORE clicking Create
-    // Item so the listener cannot miss the request regardless of how fast
-    // the panel submits (HON-38228 race-prevention pattern).
-    // Predicate matches URL + method only — NOT status — so a server-side
-    // 4xx surfaces through the explicit response.ok() check below instead
-    // of leaving waitForResponse blocked indefinitely.
-    const createLineItemResponse = page.waitForResponse(
-      (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
-      { timeout: 30_000 }
-    );
-
+    // Step 3 — Open the Create Item panel and fill the form.
     const createPanel = await itemsTab.clickCreateItem();
 
     // Step 3b — Fill description + count + price + price unit + labor +
@@ -194,6 +182,19 @@ test.describe("Estimate Item Takeoff on Drawing-Bearing Estimate (UI)", () => {
       labor,
       laborUnit,
     });
+
+    // Step 3c — Capture the create-POST listener immediately before clickCommit,
+    // following HON-38228 race-prevention pattern. This ensures the full 30-second
+    // timeout applies to the POST itself, not to preceding UI interactions.
+    // Predicate matches URL + method only — NOT status — so a server-side
+    // 4xx surfaces through the explicit response.ok() check below instead
+    // of leaving waitForResponse blocked indefinitely.
+    const createLineItemResponse = page.waitForResponse(
+      (resp) =>
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
+        resp.request().method() === "POST",
+      { timeout: 30_000 }
+    );
     await createPanel.clickCommit();
 
     // Unpack in two steps for readability — matches the HON-38253 /
@@ -254,11 +255,9 @@ test.describe("Estimate Item Takeoff on Drawing-Bearing Estimate (UI)", () => {
 
     // Backend-driven cell verification. Every Expected value comes from
     // the `created` POST response; no test-side literals or formulas.
-    //
-    // skipFields — formula-derived columns excluded because they shift
-    //   between pricing regions and locale formats. The inputs that feed
-    //   the formulas (unitPrice, labor, priceQuantity, laborQuantity,
-    //   count) ARE verified via the BACKEND_TO_GRID_FIELD mapping.
+    // All formula-derived columns (netPrice, priceTotal, laborTotal,
+    // discountMultiplier) are verified because the backend supplies them
+    // in the response (audit-trail-fields.ts, HON-38344).
     //
     // extraInvariants — catalog: "Estimate Items":
     //   BACKEND_TO_GRID_FIELD intentionally excludes `catalog` because
@@ -281,7 +280,6 @@ test.describe("Estimate Item Takeoff on Drawing-Bearing Estimate (UI)", () => {
         catalog: "Estimate Items",
         drawingId: sharedDrawingTakeoffEstimate.drawingName,
       },
-      skipFields: ["netPrice", "priceTotal", "laborTotal", "discountMultiplier"],
     });
 
     // WBS stop-gap — probe which workBreakdown1…workBreakdown6 columns

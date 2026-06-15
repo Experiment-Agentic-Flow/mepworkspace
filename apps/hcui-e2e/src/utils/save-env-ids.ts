@@ -63,7 +63,10 @@ export async function saveDrawingEstimateIds(
  */
 export function resolveActiveEnvPath(): string {
   const configDir = path.resolve(process.cwd(), "config", "environments");
-  const candidates = ["dev-env.json", "stg-env.json", "prod-env.json"];
+  // prod-env.json is intentionally excluded to prevent auto-save from writing test IDs
+  // into production config. If prod support is needed in the future, gate it behind an
+  // explicit ALLOW_PROD_AUTOSAVE environment variable.
+  const candidates = ["dev-env.json", "stg-env.json"];
 
   for (const candidate of candidates) {
     const fullPath = path.resolve(configDir, candidate);

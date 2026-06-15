@@ -21,7 +21,7 @@ import { Projects } from "../apis/projects/projects";
 import { Estimates } from "../apis/estimates/estimates";
 import { Layers } from "../apis/layers/layers";
 import { CustomLibraries } from "../apis/custom-libraries/custom-libraries";
-import { Drawings } from "../apis/drawings/drawings";
+import { Drawings } from "../apis/drawings/drawing";
 import { Favorites } from "../apis/favorites/favorites";
 import type { IDrawing, IScale } from "../core/configuration/types";
 import { SCALE_TYPE_IMPERIAL } from "../core/configuration/types";
@@ -1219,6 +1219,10 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          // Patch in-memory config so downstream fixtures in the same worker session
+          // see the newly provisioned IDs (not the stale empty values from env JSON).
+          envConfig.sharedDrawingTakeoffEstimateId = estimateId;
+          envConfig.sharedDrawingTakeoffProjectId = projectId;
         }
 
         // Step 1: confirm the shared estimate is reachable.
