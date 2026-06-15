@@ -10,8 +10,8 @@ import { take } from "rxjs";
 @Component({
   standalone: false,
   selector: 'mep-manage-comment',
-  templateUrl: './manage-comment.component.html',
-  styleUrls: ['./manage-comment.component.scss']
+  templateUrl: './manage-comment-modal.component.html',
+  styleUrls: ['./manage-comment-modal.component.scss']
 })
 export class ManageCommentComponent implements OnInit {
   readonly translationBaseSelector = 'distributorIntegrations.commentModal';

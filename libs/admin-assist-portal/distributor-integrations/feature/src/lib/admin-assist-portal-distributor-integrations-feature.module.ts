@@ -9,7 +9,7 @@ import { DistributorIntegrationsComponent } from './containers/distributor-integ
 import { AdminAssistPortalDistributorIntegrationsDataAccessModule } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { WorkflowPipe } from './assets/pipes/workflow.pipe';
-import { ManageCommentComponent } from './components/manage-comment/manage-comment.component';
+import { ManageCommentComponent } from './components/manage-comment-modal/manage-comment-modal.component';
 import { CustomTimeFormatPipe } from './assets/pipes/date-time.pipe';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
