@@ -107,10 +107,11 @@ describe('SchedulesFacade', () => {
         AiDesignationsActions.createAiDesignationsSuccess({
           drawingId: 'drawing-123',
           description: 'Test Description',
+          listId: 'list-123',
         })
       );
 
-      expect(emits[0]).toEqual({ drawingId: 'drawing-123', description: 'Test Description', type: '[AI Designations] Create AI Designations Success' });
+      expect(emits[0]).toEqual({ drawingId: 'drawing-123', description: 'Test Description', listId: 'list-123', type: '[AI Designations] Create AI Designations Success' });
     });
   });
 
@@ -372,9 +373,9 @@ describe('SchedulesFacade', () => {
   describe('loadSchedules', () => {
     it('should dispatch a loadSchedules action', () => {
       const subject = TestBed.inject(SchedulesFacade);
-      subject.loadSchedules("est_1234", ["Category1", "Category2"]);
+      subject.loadSchedules("est_1234", [["Category1"], ["Category2"]]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: ["Category1", "Category2"], estimateId:"est_1234" }));
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: [["Category1"], ["Category2"]], estimateId:"est_1234" }));
     });
   });
 

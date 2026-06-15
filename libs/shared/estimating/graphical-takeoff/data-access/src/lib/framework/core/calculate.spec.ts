@@ -365,7 +365,7 @@ describe('Calculate', () => {
     });
   });
 
-  describe('getCanvasCoordsFromOcrCoords', () => {
+  describe('getCanvasCoordsFromTextSearchCoords', () => {
     it('should calculate canvas coordinates from OCR coordinates if origin is center and drawing is not rotated', () => {
       jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);
 
@@ -385,7 +385,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       // OCR Y is NOT flipped (top-left origin), unlike pattern coords (bottom-left origin)
       expect(result).toEqual({ x: -1859.6, y: -1358.6 });
@@ -410,7 +410,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       expect(result).toEqual({ x: -5891.6, y: -4238.6 });
     });
@@ -434,7 +434,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       expect(result).toEqual({ x: 4924.6, y: -1273.6 });
     });
@@ -458,7 +458,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       // No half-width/height offset applied; result = ocrCoord / ratio + img.left/top
       expect(result.x).toBeCloseTo(156.4);
@@ -485,7 +485,7 @@ describe('Calculate', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
-      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+      const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
       // dpi = 150 → vectorRasterDpiRatio = PNG_CONVERSION_DPI(150) / 150 = 1.0
       // x = 10 / 1.0 - (4032 / 2) + 150 = -1856

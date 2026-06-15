@@ -1,0 +1,7 @@
+{
+  "executionEnvironment": "devEnv.json",
+  "useAzureAppConfig": true,
+  "azureAppConfigEnvironment": "dev",
+  "azureAppConfigDomains": ["Estimating"],
+  "azureAppConfigNamespaces": ["EcuiAuthorization", "EcuiAuthentication", "EstimationConstruct"] 
+}

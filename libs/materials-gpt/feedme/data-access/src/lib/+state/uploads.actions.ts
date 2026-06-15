@@ -1,12 +1,12 @@
 import { createAction, props } from '@ngrx/store';
 import { UploadsState } from './uploads.reducer';
-import { CatalogSupplier, Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
+import { Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 
 export const uploadsEffectsInit = createAction('[Uploads] Init');
 export const updateUploadsState = createAction('[Uploads] Update State', props<{ restoredState: UploadsState }>());
 export const resetState = createAction('[Uploads] Reset Uploads State');
 
-export const uploadFiles = createAction('[Uploads] Upload Files', props<{ files: File[]; documentType: string, catalogSupplierId?: string }>());
+export const uploadFiles = createAction('[Uploads] Upload Files', props<{ files: File[]; documentType: string }>());
 export const uploadFilesComplete = createAction(
   '[Uploads] Upload Files Complete',
   props<{ results: { fileName: string; success: boolean }[] }>()
@@ -36,22 +36,6 @@ export const deleteFile = createAction('[Uploads] Delete File', props<{ fileId: 
 export const deleteFileSuccess = createAction('[Uploads] Delete File Success');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const deleteFileFailure = createAction('[Uploads] Delete File Failure', props<{ errorMessage: any }>());
-
-export const loadCatalogSuppliers = createAction(
-  '[Uploads] Load Catalog Suppliers',
-  props<{ pageSize: number; pageNumber: number }>()
-);
-export const loadCatalogSuppliersSuccess = createAction(
-  '[Uploads] Load Catalog Suppliers Success',
-  props<{ catalogSuppliers: Paginated<CatalogSupplier> }>()
-);
-export const loadCatalogSuppliersFailure = createAction(
-  '[Uploads] Load Catalog Suppliers Failure',
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  props<{ errorMessage: any }>()
-);
-
-export const clearCatalogSuppliers = createAction('[Uploads] Clear Catalog Suppliers');
 
 export const toggleUploadsGridSearch = createAction('[Uploads] Toggle Uploads Grid Search');
 export const resetUploadsGridSearch = createAction('[Uploads] Reset Uploads Grid Search');

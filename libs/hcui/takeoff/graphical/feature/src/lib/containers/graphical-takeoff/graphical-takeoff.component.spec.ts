@@ -3,7 +3,6 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -64,11 +63,6 @@ class DrawingCompareAlignV2ContainerStubComponent {
   @Output() toggleSpinner = new EventEmitter();
 }
 
-@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
-class DrawingCompareAlignContainerStubComponent {
-  @Output() deactivateDrawingCompare = new EventEmitter();
-  @Output() toggleSpinner = new EventEmitter();
-}
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -89,7 +83,6 @@ describe('GraphicalTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let linkedViewService: LinkedViewService;
   let mepDialogService: MepDialogService;
@@ -183,11 +176,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(drawingCompareApi);
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-    spyOnAllFunctions(featureFlagsApi);
-
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal(null),
     });
@@ -243,7 +231,7 @@ describe('GraphicalTakeoffComponent', () => {
         return signal(false);
       },
       toggleSearchText: jest.fn(),
-      clearOcrSearchHighlights: jest.fn(),
+      clearTextSearchHighlights: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -300,7 +288,6 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(TakeoffReplaceItemComponent),
         DrawingCompareAlignV2ContainerStubComponent,
-        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
@@ -312,7 +299,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: LocalStorageService, useValue: localStorageService },
@@ -1360,33 +1346,20 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('drawing compare container rendering', () => {
-    it('should not render either drawing compare container when alignment is not in progress', () => {
+    it('should not render the drawing compare container when alignment is not in progress', () => {
       (drawingCompareApi as any).isAlignmentInProgress = signal(false);
 
       createComponent();
 
       expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
     });
 
-    it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+    it('should render mep-drawing-compare-align-v2-container when alignment is in progress', () => {
       (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       createComponent();
 
       expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
-    });
-
-    it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
-      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      createComponent();
-
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
     });
   });
 
@@ -2280,11 +2253,11 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
         expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
       });
 
-      it('should not call clearOcrSearchHighlights or toggleSearchText when search is not visible on split', () => {
+      it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible on split', () => {
         sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
         const mockWindow = { stateOptions: {} };
         jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
@@ -2296,7 +2269,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
         expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });

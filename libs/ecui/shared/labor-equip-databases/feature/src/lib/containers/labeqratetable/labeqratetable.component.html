@@ -65,12 +65,10 @@
           </icon-button>
         }
       }
-      <div class="row" style="position: absolute; right: 5px;">
-        <icon-button
-          [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="disabled"
-          (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
-        </icon-button>
-      </div>
+      <icon-button
+        [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="disabled"
+        (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
+      </icon-button>
 
     </div>
 
@@ -150,7 +148,6 @@
                           <twineworkspace-labeq-base-rate-column-row
                             [row]="baseRateColumnRow"
                             [allRows]="baseRateColumnRows"
-                            [isDisabled]="isDisabledBaseRateRow(indexOfRow)"
                             (rowUpdated)="updateBaseRateColumnRow($event)"
                             (rowDeleted)="deleteBaseRateColumnRow($event)"
                           ></twineworkspace-labeq-base-rate-column-row>
@@ -189,7 +186,6 @@
                           <twineworkspace-labeq-user-rate-column-row
                             [allRows]="userRateColumnRows"
                             [allBaseRateRows]="baseRateColumnRows"
-                            [isDisabled]="isDisabledUserRateRow(indexOfRow)"
                             (rowUpdated)="updateUserRateColumnRow($event)"
                             (rowDeleted)="deleteUserRateColumnRow($event)"
                             [row]="userRateColumnRow"

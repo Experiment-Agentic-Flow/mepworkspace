@@ -1,7 +1,7 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, PatternSymbolCategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContext, AutocountContextType, Match, PatternSymbolCategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -21,6 +21,7 @@ import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
+import { AutocountReviewOnDrawingComponent } from '../autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutoCountSidePanelComponent', () => {
@@ -143,6 +144,7 @@ describe('AutoCountSidePanelComponent', () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeDrawingSearches = signal([]);
+    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockImplementation(() => signal(true)),
@@ -183,6 +185,7 @@ describe('AutoCountSidePanelComponent', () => {
       declarations: [
         AutoCountSidePanelComponent,
         MockComponent(AutoCountEditableNameComponent),
+        MockComponent(AutocountReviewOnDrawingComponent),
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
@@ -591,6 +594,18 @@ describe('AutoCountSidePanelComponent', () => {
 
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith({ searchId: searchResult.searchId });
     }));
+
+    it('should set reviewPrimarySearchId and clear reviewSubSearchId when search is done', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onShowSearchResult(searchResult);
+
+      // Assert
+      expect(component.reviewPrimarySearchId()).toBe(searchResult.searchId);
+      expect(component.reviewSubSearchId()).toBeUndefined();
+    });
   });
 
   describe('deleteSearchResult()', () => {
@@ -741,6 +756,15 @@ describe('AutoCountSidePanelComponent', () => {
         subSearchId: subSearchResult.searchId,
       });
     }));
+
+    it('should set reviewPrimarySearchId and reviewSubSearchId signals when sub-search is done', () => {
+      // Act
+      component.onShowSubSearchResult('searchId', subSearchResult);
+
+      // Assert
+      expect(component.reviewPrimarySearchId()).toBe('searchId');
+      expect(component.reviewSubSearchId()).toBe(subSearchResult.searchId);
+    });
   });
 
   describe('onToggleEditingSearchName', () => {
@@ -1427,6 +1451,106 @@ describe('AutoCountSidePanelComponent', () => {
       // FireAlarm should be second
       expect(results[1].category).toBe(PatternSymbolCategory.FireAlarm);
       expect(results[1].searches).toEqual([fireAlarm_Green, fireAlarm_Yellow]);
+    });
+  });
+
+  describe('showReviewPanel', () => {
+    it('should return true when context is ReviewingOnDrawing', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(true);
+    });
+
+    it('should return true when context is AddingMissedSymbols', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(true);
+    });
+
+    it('should return false when context is ListingResults', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.ListingResults } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(false);
+    });
+
+    it('should return false when context is None', () => {
+      // Arrange
+      autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(component.showReviewPanel()).toBe(false);
+    });
+  });
+
+  describe('onCloseReviewPanel', () => {
+    it('should call closeContext on the facade', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onCloseReviewPanel();
+
+      // Assert
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReviewInGrid', () => {
+    it('should emit reviewInGridClicked with the provided event', () => {
+      // Arrange
+      createComponent();
+      jest.spyOn(component.reviewInGridClicked, 'emit');
+      const event = { searchId: 'search-123', subSearchId: 'sub-456' };
+
+      // Act
+      component.onReviewInGrid(event);
+
+      // Assert
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith(event);
+    });
+
+    it('should emit reviewInGridClicked with undefined subSearchId when not provided', () => {
+      // Arrange
+      createComponent();
+      jest.spyOn(component.reviewInGridClicked, 'emit');
+      const event = { searchId: 'search-123', subSearchId: undefined };
+
+      // Act
+      component.onReviewInGrid(event);
+
+      // Assert
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: undefined });
+    });
+  });
+
+  describe('onReviewOnDrawing', () => {
+    it('should call reviewOnDrawing on the facade', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onReviewOnDrawing();
+
+      // Assert
+      expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
     });
   });
 

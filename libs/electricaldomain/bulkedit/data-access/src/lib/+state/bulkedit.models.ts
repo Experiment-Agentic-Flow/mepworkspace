@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
@@ -13,13 +13,22 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
   name: string;
 }
+
+export type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
+
+export type EarthFaultSelectivityRowData = Pick<
+  DisplayableDeviceCombination,
+  'ownerId' | 'ocpd' | 'rcd' | 'ocpdOptions' | 'rcdOptions'
+>;
+
+export type RcdSelectionRowData = Pick<DisplayableDeviceCombination, 'hasRcd'>;
+
 
 export type BulkEditFilterOperation =
   | '='
@@ -59,7 +68,7 @@ export interface BulkEditColumnOptions {
   };
   headerFilter?: {
     dataSource?: any;
-    search?: { enabled?: boolean };
+    search?: { enabled?: boolean, searchExpr?: string | string[] };
   };
   validationRules?: any[];
   columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
@@ -71,10 +80,15 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  fixed?: boolean; 
+  fixedPosition?: 'left' | 'right';
   visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
+  columnFixing?: {
+    enabled: boolean;
+  };
   columns: BulkEditColumnOptions[];
   keyExpr?: string;
   dataSource?: any[];
@@ -149,6 +163,7 @@ export interface BulkEditGridOptions {
   onCellValueChanged?: (event: any) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
+  onCellPrepared?: (event: any) => void;
   onRowClick?: (event: any) => void;
   onCellClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
@@ -325,7 +340,7 @@ export interface BulkEditCableRowOptions {
 export interface ViewCablePatch {
   name?: string | null;
   description?: string | null;
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   cableType?: { id?: number | null } | null;
   size?: { id?: number | null; isAuto?: boolean | null } | null;
   installationMethod?: { id?: number | null } | null;
@@ -368,7 +383,7 @@ export interface BatchUpdateCablesRequest {
 // Request body for PATCH batchupdate/{projectId}
 export interface BatchUpdateDeviceCombinationRequest {
   devicesToUpdate: DisplayableDeviceCombination[];
-  appliedState: DisplayableDeviceCombination;
+  appliedStates: DisplayableDeviceCombination[];
 }
 
 export interface BatchUpdateDeviceCombinationResult {
@@ -422,6 +437,29 @@ export interface ApplyResponseForMultipleCables {
   eventIds: string[];
 }
 
+export interface ApplyResponseForMultipleLoads {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by load ID.
+  warningsByLoadId: { [loadId: string]: string[] };
+
+  // Errors keyed by load ID.
+  errorsByLoadId: { [loadId: string]: string[] };
+
+  // Load IDs that were successfully updated.
+  updatedLoadIds: string[];
+
+  // Load IDs that failed to update.
+  failedLoadIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
+}
+
 // The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
 export interface BulkEditFilter {
   include? : any;
@@ -444,6 +482,9 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   protectedComponentName? : string;
   hasRcd? : boolean;
   hasAfdd? : boolean;
+  ocpdOptions?: DeviceOptions | null;
+  afddOptions?: DeviceOptions | null;
+  rcdOptions?: DeviceOptions | null;
 }
 
 export interface BulkEditProtectiveDeviceRowOptions {
@@ -496,7 +537,17 @@ export interface DisplayableViewLoad extends ViewLoad {
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
+  displayableDiversityFactor?: DisplayableDiversityFactor | null;
+  displayableTruePower?: DisplayableTruePower | null;
 }
+
+export interface DisplayableTruePower {
+  calculatedTruePowerDisplayValue?: number | null;
+  available?: boolean | null;
+}
+export interface DisplayableDiversityFactor {
+  calculatedDiversityFactor?: number | null;
+  }
 
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
@@ -533,3 +584,48 @@ export interface BulkEditExtraInfo {
   Columns?: BulkEditExtraColumnInfo[];
 }
 
+//
+// Batch Update Models for Loads
+//
+
+// Patch object for ViewLoad — all properties nullable for partial updates.
+export interface ViewLoadPatch {
+  connectionType?: ElectricalConnectionType | null;
+  loadType?: {
+    id?: number | null;
+    isDomesticLighting?: boolean | null;
+    lengthToFirstFitting?: number | null;
+    installedInLocationWhichRequiresAfdd?: boolean | null;
+    socketIsForSpecificEquipment?: boolean | null;
+    socketUsedByInstructedOrSkilledPerson?: boolean | null;
+    socketUsedUnderSupervision?: boolean | null;
+    socketNotInDwelling?: boolean | null;
+  } | null;
+  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
+  cableSizing?: { maxCableSize?: number | null } | null;
+  voltageDrop?: { limitPercentage?: number | null; useGlobalLimit?: boolean | null } | null;
+}
+
+// Request body for PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsRequest {
+  loads: ViewLoad[];
+  activeLoadId: string | null;
+  patch: ViewLoadPatch;
+}
+
+// A single load result inside the batch response.
+export interface BatchUpdateLoadResult {
+  loadId: string;
+  currentState: DisplayableViewLoad | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[] | null;
+}
+
+// Response from PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsResponse {
+  results: BatchUpdateLoadResult[];
+  activeLoadOptions: LoadOptions | null;
+}

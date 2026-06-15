@@ -59,7 +59,15 @@
 
     <mep-calibrate-scale #calibratePane (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()" />
 
-    <mep-search-text-popup />
+    <div class="canvas-top-overlay">
+      <mep-takeoff-in-progress />
+      <div class="canvas-top-right">
+        <mep-search-text-popup />
+        <div id="annotation-flyout-container">
+          <mep-annotation-flyout />
+        </div>
+      </div>
+    </div>
 
     <mep-adder-elevation-pane />
 
@@ -72,12 +80,6 @@
     @if (isManualDrawingRenamePopupOpen()) {
       <mep-rename-drawing />
     }
-
-    <mep-takeoff-in-progress />
-
-    <div id="annotation-flyout-container">
-      <mep-annotation-flyout />
-    </div>
 
     @if (!isPhysicalDrawing) {
       <mep-canvas

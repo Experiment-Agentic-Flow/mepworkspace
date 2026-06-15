@@ -35,9 +35,9 @@ describe('SchedulesApiService', () => {
     it('should load all schedules', () => {
       jest.spyOn(schedulesFacade, 'loadSchedules');
 
-      service.loadSchedules("est_id_123", ['Category1', 'Category2']);
+      service.loadSchedules("est_id_123", [['Category1'], ['Category2']]);
 
-      expect(schedulesFacade.loadSchedules).toHaveBeenCalledWith("est_id_123", ['Category1', 'Category2']);
+      expect(schedulesFacade.loadSchedules).toHaveBeenCalledWith("est_id_123",  [['Category1'], ['Category2']]);
     });
   });
 

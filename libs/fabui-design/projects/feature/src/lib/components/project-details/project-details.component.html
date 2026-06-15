@@ -509,6 +509,8 @@
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
           [focusParentProject]="wpFocusParentRef(proj)"
           [embedded]="true"
+          (createRequested)="onWpCreateRequested(proj)"
+          (editRequested)="onWpEditRequested(proj, $event)"
         />
       }
 
@@ -543,6 +545,7 @@
       [project]="proj"
       position="right"
       mode="docked"
+      [activeTab]="activeTab()"
       [totalModels]="totalModels()"
       [totalWorkPackages]="totalWorkPackages()"
       [completedWorkPackages]="completedWorkPackages()"
@@ -554,10 +557,19 @@
       [projectTags]="projectTags()"
       [createdDate]="createdDate()"
       [lastModifiedDate]="lastModifiedDate()"
+      [wpProjectId]="proj.id"
+      [wpTrimbleConnectProjectId]="proj.trimbleConnect?.projectId"
+      [wpCreateMode]="wpEditTarget() ? 'edit' : 'create'"
+      [wpEditWorkPackage]="wpEditTarget()"
       (opened)="onToolbarPanelOpened()"
       (closing)="onToolbarPanelClosing()"
       (closed)="onToolbarPanelClosed()"
-      (resizeChanged)="onToolbarPanelResizeChanged($event)">
-    </fabui-project-details-toolbar-panel>
+      (resizeChanged)="onToolbarPanelResizeChanged($event)"
+      (wpCreated)="onEmbeddedWpCreated($event)"
+      (wpUpdated)="onEmbeddedWpUpdated($event)"
+      (wpCreatedFor3D)="onEmbeddedWpCreatedFor3D($event)"
+      (wpCancelled)="onEmbeddedWpCancelled()"
+    />
+    
   }
 </div>

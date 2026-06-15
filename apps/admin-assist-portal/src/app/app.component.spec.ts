@@ -102,14 +102,30 @@ describe('AppComponent', () => {
   });
 
   it('should display toastMessages based on ToastMessageFacade observable', () => {
+    jest.useFakeTimers();
     const toastMessageFacade = TestBed.inject(ToastMessageFacade) as any;
-    toastMessageFacade.toastMessage$ = of([{ message: 'Test message', type: 'info' }]);
+
+    jest.spyOn(toastMessageFacade, 'resetToastMessageConfig');
+
+    toastMessageFacade.toastMessage$ = of({
+      message: 'Test message',
+      type: 'info',
+      delay: 3000
+    });
 
     const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges()
 
-    expect(component.toastMessageConfig).toEqual([{ message: 'Test message', type: 'info' }]);
+    fixture.detectChanges();
+
+    expect(component.toastMessageConfig).toEqual({
+      message: 'Test message',
+      type: 'info',
+      delay: 3000
+    });
+
+    jest.advanceTimersByTime(3000);
+
     expect(toastMessageFacade.resetToastMessageConfig).toHaveBeenCalled();
   });
 

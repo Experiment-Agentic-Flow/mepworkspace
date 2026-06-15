@@ -156,11 +156,13 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
 
 #### Configuration Files
 
+- `.github/copilot-instructions.md` - Main configuration file (tech stack versions, naming, workspace paths)
 - `.github/instructions/`
-  - `workspace-context.instructions.md` - Monorepo structure and conventions
-  - `security.instructions.md` - Security practices and patterns
-  - `nx.instructions.md` - NX-specific patterns and commands
-  - `copilot-instructions.md` - Main configuration file
+  - `security.instructions.md` - Security practices and patterns (applied to all `.ts`/`.html` files)
+  - `testing.instructions.md` - Jest conventions and 100% coverage mandate (applied to all `.spec.ts` files)
+  - `fabui.instructions.md` - FabUI-specific rules (applied to `apps/fabui/**` and `libs/fabui/**`)
+
+For a full reference of agents, skills, and prompts, see [`.github/README.md`](.github/README.md).
 
 #### Special Instructions
 
@@ -232,18 +234,6 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
    }
    ```
 
-#### Quick Commands
-
-When working with Copilot, use these comment triggers:
-
-```typescript
-// @copilot suggest-test - Generate test template
-// @copilot suggest-component - Generate component template
-// @copilot suggest-service - Generate service template
-// @copilot suggest-effect - Generate NgRx effect
-// @copilot suggest-facade - Generate facade pattern
-```
-
 #### Slash Prompt Commands
 
 Use repository prompt commands for guided workflows:
@@ -254,8 +244,14 @@ Use repository prompt commands for guided workflows:
 | `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map |
 | `/create-specs <JIRA-KEY>` | Generate Story/Epic/Spike specs via multi-agent workflow |
 | `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
+| `/start-implementation [JIRA_KEY]` | Implement a validated Spec via PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline |
+| `/accept-spec <JIRA_KEY>` | Mark a Spec as accepted; logs quality signal to `docs/specs/METRICS.md` |
+| `/reject-spec <JIRA_KEY> --reason <code>` | Mark a Spec as rejected with categorized reason; logs to METRICS.md |
+| `/review-harness-health` | Analyze spec accept/reject metrics and propose workflow improvements |
 | `/review pr <ID>` | Run PR review workflow |
 | `/fix pr <ID>` | Apply PR review fixes workflow |
+| `/review branch` | Compare current branch vs develop |
+| `/snippet [component\|service\|test]` | Generate Angular code templates |
 
 #### Customization
 
@@ -288,17 +284,22 @@ Example `.copilotrc`:
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
 
-### eTools MCP Setup (Bitbucket)
+### eTools MCP Setup (Jira, Bitbucket, Confluence)
 
-The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) eTools server.
+The workspace uses the Model Context Protocol (MCP) eTools server to integrate with Trimble tools (Jira, Bitbucket, Confluence).
 
 #### Setup Instructions
 
-The eTools MCP server is pre-configured in `.vscode/mcp.json` and provides Bitbucket access (as well as Jira and Confluence). No additional configuration is required.
+**For Claude Code (CLI/Desktop):**
 
-**Configuration Example:**
+- The eTools MCP server is pre-configured in `.vscode/mcp.json`
+- Claude Code automatically loads MCP servers from this file (when `enableAllProjectMcpServers: true` in global settings)
+- MCP tools are available with the `mcp__etools__*` prefix (e.g., `mcp__etools__jira_get-issue`)
+- No additional configuration required
 
-The eTools MCP server should be configured in `.vscode/mcp.json` as follows:
+**For GitHub Copilot (VS Code Extension):**
+
+- The eTools MCP server should be configured in `.vscode/mcp.json` as follows:
 
 ```json
 {
@@ -311,13 +312,8 @@ The eTools MCP server should be configured in `.vscode/mcp.json` as follows:
 }
 ```
 
-To verify the setup works, in GitHub Copilot Chat try:
-
-```text
-/review pr <id>
-```
-
-If the MCP server is not responding, restart VS Code to ensure the configuration is loaded.
+- To verify the setup works, try: `/review pr <id>` in GitHub Copilot Chat
+- If the MCP server is not responding, restart VS Code to reload the configuration
 
 #### Available Review Commands
 

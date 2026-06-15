@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AISymbolsPatch,
@@ -18,9 +19,13 @@ import {
   SecondarySearchArea,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -30,10 +35,21 @@ describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
   let actions$: Observable<Action>;
   let store: MockStore<AutocountPartialState>;
+  let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
+    drawingsApi = MockService(DrawingsApi, { selectedDrawing: signal(undefined) });
+    featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(false)) });
+
     TestBed.configureTestingModule({
-      providers: [AutocountFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [
+        AutocountFacade,
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$),
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+      ],
     });
 
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
@@ -49,7 +65,15 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('closeContext', () => {
+  describe('resetContext', () => {
+    it('should dispatch resetContext', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.resetContext();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.resetContext());
+    });
+  });
+
+   describe('closeContext', () => {
     it('should dispatch closeContext', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.closeContext();
@@ -66,13 +90,55 @@ describe('AutocountFacade', () => {
   });
 
   describe('definePrimarySearch', () => {
-    it('should dispatch definePrimarySearch', () => {
+    it('should dispatch definePrimarySearch when autocountAI flag is off', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
       autocountFacade = TestBed.inject(AutocountFacade);
 
       const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
       autocountFacade.definePrimarySearch(area);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.definePrimarySearch(area));
+    });
+
+    it('should dispatch createPatternSearch when autocountAI flag is on', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
+      autocountFacade.definePrimarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.createPatternSearch({
+          x: 3,
+          y: 4,
+          height: 1,
+          width: 2,
+          confidence: 0.01,
+          rotations: [0],
+          url: 'test-png-url',
+          name: '',
+          points: undefined,
+          delta: 0,
+        } as SearchTemplate)
+      );
+    });
+
+    it('should include points in the template when area has points and autocountAI flag is on', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const points = [
+        { x: 10, y: 20 },
+        { x: 30, y: 40 },
+      ];
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4, points } as PatternSearchArea;
+      autocountFacade.definePrimarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.createPatternSearch(expect.objectContaining({ points }))
+      );
     });
   });
 

@@ -168,6 +168,38 @@ describe('MepEditableFieldComponent', () => {
       expect(component.inputFieldWidth()).toBe(280); // minimum of 280, no update
     });
 
+    it('should use maxWidth directly when it is provided, ignoring element width', () => {
+      // Arrange
+      fixture.componentRef.setInput('maxWidth', 500);
+      fixture.detectChanges();
+      const mockDiv = document.createElement('div');
+      jest.spyOn(mockDiv, 'getBoundingClientRect').mockReturnValue({ width: 400 } as DOMRect);
+      component.fieldValueElementRef = { nativeElement: mockDiv };
+
+      // Act
+      component.onEditButtonClick();
+
+      // Assert: maxWidth (500) is used, element measurement is never consulted
+      expect(component.inputFieldWidth()).toBe(500);
+      expect(mockDiv.getBoundingClientRect).not.toHaveBeenCalled();
+    });
+
+    it('should not fall back to element measurement when maxWidth is provided and smaller than element', () => {
+      // Arrange — maxWidth smaller than what getBoundingClientRect would return
+      fixture.componentRef.setInput('maxWidth', 100);
+      fixture.detectChanges();
+      const mockDiv = document.createElement('div');
+      jest.spyOn(mockDiv, 'getBoundingClientRect').mockReturnValue({ width: 600 } as DOMRect);
+      component.fieldValueElementRef = { nativeElement: mockDiv };
+
+      // Act
+      component.onEditButtonClick();
+
+      // Assert: explicit maxWidth (100) wins, no element measurement
+      expect(component.inputFieldWidth()).toBe(100);
+      expect(mockDiv.getBoundingClientRect).not.toHaveBeenCalled();
+    });
+
     it('should select input text after a delay when starting editing', () => {
       jest.useFakeTimers();
       const mockInput = document.createElement('input');

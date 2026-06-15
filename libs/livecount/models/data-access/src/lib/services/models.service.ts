@@ -7,6 +7,7 @@ import {
   ConnectFileVersion,
   FileProcessingStatus,
   Model3D,
+  ModelVersionConfig,
   PresentationLayersPsetProperties,
   ProductPsetProperties,
   PropertyInfo,
@@ -122,14 +123,14 @@ export class ModelsService {
    * Updates the active version for a single model.
    * Used when switching model versions in the UI.
    */
-  updateModelVersionField(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
+  updateModelVersionField(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<ModelVersionConfig> {
     const updateRequest = {
       fieldName: updateModelVersionRequest.fieldName,
       updatedValue: updateModelVersionRequest.updatedValue,
       versionNumber: updateModelVersionRequest.versionNumber,
     };
 
-    return this.httpClient.patch<boolean>(
+    return this.httpClient.patch<ModelVersionConfig>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${updateModelVersionRequest.modelId}/version`,
       updateRequest
     );

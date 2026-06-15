@@ -1,35 +1,23 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, MatchExtended, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import {
-  DxoTooltipTestDoubleComponent,
-  DxSliderTestDoubleComponent,
-  DxTooltipTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
-import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
-import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
+import { EMPTY, of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
+import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
 import { AutoCountReviewInGridComponent } from './autocount-review-in-grid.component';
 
 describe('AutoCountReviewInGridComponent', () => {
   let component: AutoCountReviewInGridComponent;
   let fixture: ComponentFixture<AutoCountReviewInGridComponent>;
   let autocountFacade: AutocountFacade;
-  let searchResultService: SearchResultService;
-  let mepDialogService: MepDialogService;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     autocountFacade = MockService(AutocountFacade, {
       uncountedMatches$: EMPTY,
       areAllUncountedMatchesSelected$: EMPTY,
@@ -40,11 +28,6 @@ describe('AutoCountReviewInGridComponent', () => {
     });
     spyOnAllFunctions(autocountFacade);
 
-    searchResultService = MockService(SearchResultService);
-    spyOnAllFunctions(searchResultService);
-
-    mepDialogService = MockService(MepDialogService);
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -54,31 +37,20 @@ describe('AutoCountReviewInGridComponent', () => {
             defaultLang: 'en',
           },
         }),
-        FormsModule,
       ],
       declarations: [
         AutoCountReviewInGridComponent,
         MockComponent(AutocountResultMatchesComponent),
-        MockComponent(StyleSelectorComponent),
-        MockComponent(LayerSelectorComponent),
-        MockComponent(AutocountDrawComponent),
-        MockComponent(AutoCountEditableCategoryComponent),
-        MockComponent(AutoCountEditableNameComponent),
-        DxSliderTestDoubleComponent,
-        DxoTooltipTestDoubleComponent,
-        DxTooltipTestDoubleComponent,
+        MockComponent(AutocountReviewPanelComponent),
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: SearchResultService, useValue: searchResultService },
-        { provide: MepDialogService, useValue: mepDialogService },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    // making sure we don't reuse values from a previous test
     fixture = undefined;
     component = undefined;
   });
@@ -94,26 +66,8 @@ describe('AutoCountReviewInGridComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  describe('init', () => {
-    it('should init', () => {
-      autocountFacade.selectedSearchId = signal('selected-search-id');
-      autocountFacade.areAllUncountedMatchesSelected$ = of(true);
-      autocountFacade.isAnyUncountedMatchSelected$ = of(true);
-      autocountFacade.remainingSelectionCount$ = of(4);
-
-      createComponent();
-
-      component.init('search-id', 'sub-search-id', 90);
-      fixture.detectChanges();
-
-      expect(component.primarySearchId).toEqual('search-id');
-      expect(component.subSearchId).toEqual('sub-search-id');
-      expect(component.drawingRotation).toEqual(90);
-    });
-  });
-
   describe('isAutomatedSearch', () => {
-    it('should be true if search is automated', () => {
+    it('should be true when selected search is automated', () => {
       autocountFacade.selectedSearch = signal({ isAutomated: true } as SearchResult);
 
       createComponent();
@@ -121,8 +75,16 @@ describe('AutoCountReviewInGridComponent', () => {
       expect(component.isAutomatedSearch()).toBeTrue();
     });
 
-    it('should be false if search is NOT automated', () => {
+    it('should be false when selected search is not automated', () => {
       autocountFacade.selectedSearch = signal({ isAutomated: false } as SearchResult);
+
+      createComponent();
+
+      expect(component.isAutomatedSearch()).toBeFalse();
+    });
+
+    it('should be false when selected search is undefined', () => {
+      autocountFacade.selectedSearch = signal(undefined);
 
       createComponent();
 
@@ -170,7 +132,7 @@ describe('AutoCountReviewInGridComponent', () => {
   });
 
   describe('uncountedMatches', () => {
-    it('should have the correct value', () => {
+    it('should reflect the current uncounted matches', () => {
       const matches = [
         {
           innerX: 20,
@@ -226,19 +188,8 @@ describe('AutoCountReviewInGridComponent', () => {
     });
   });
 
-  describe('selectAll', () => {
-    it('should select all matches based on the state', () => {
-      createComponent();
-      jest.spyOn(component.autoDrawComponent, 'selectAll');
-
-      component.selectAll(true);
-
-      expect(component.autoDrawComponent.selectAll).toHaveBeenCalledWith(true);
-    });
-  });
-
   describe('onReviewOnDrawing', () => {
-    it('should activate review on drawing mode', () => {
+    it('should call reviewOnDrawing on the facade', () => {
       createComponent();
 
       component.onReviewOnDrawing();
@@ -247,175 +198,67 @@ describe('AutoCountReviewInGridComponent', () => {
     });
   });
 
+  describe('ngOnDestroy', () => {
+    it('should complete without errors', () => {
+      // Arrange
+      createComponent();
+
+      // Act & Assert
+      expect(() => component.ngOnDestroy()).not.toThrow();
+    });
+  });
+
   describe('onClose', () => {
     it('should emit close', () => {
       createComponent();
-      const closedSpy = jest.spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       component.onClose();
 
-      expect(closedSpy).toHaveBeenCalled();
+      expect(component.close.emit).toHaveBeenCalled();
     });
   });
 
-  describe('deleteSelectedMatches', () => {
-    it('should delete the selected matches', () => {
-      const afterClosedS = new BehaviorSubject<boolean>(false);
-      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: afterClosedS });
-
-      createComponent().deleteSelectedMatches();
-
-      expect(autocountFacade.deleteSelectedMatches).not.toHaveBeenCalled();
-      afterClosedS.next(true);
-      expect(autocountFacade.deleteSelectedMatches).toHaveBeenCalled();
-    });
-  });
-
-  describe('onEditSearch', () => {
-    it('should emit editSearch', () => {
-      createComponent();
-
-      component.onEditSearch();
-
-      expect(autocountFacade.editSearch).toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteSelectedMatches', () => {
-    it('should delete selected matches, if delete is confirmed in dialog', () => {
-      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
-      createComponent().deleteSelectedMatches();
-      expect(autocountFacade.deleteSelectedMatches).toHaveBeenCalled();
-    });
-
-    it('should NOT delete selected matches, if delete is NOT confirmed in dialog', () => {
-      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
-      createComponent().deleteSelectedMatches();
-      expect(autocountFacade.deleteSelectedMatches).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('autoCountSelectAllResultsInput', () => {
-    const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
-
-    it('should be checked if all matches are selected', fakeAsync(() => {
-      autocountFacade.areAllUncountedMatchesSelected$ = of(true);
-
-      createComponent().init('test-search-id');
-      fixture.detectChanges();
-      tick();
-
-      expect(getInput().checked).toBe(true);
-    }));
-
-    it('should be unchecked if NOT all matches are selected', fakeAsync(() => {
-      autocountFacade.areAllUncountedMatchesSelected$ = of(false);
-
-      createComponent().init('test-search-id');
-      tick();
-
-      expect(getInput().checked).toBe(false);
-    }));
-
-    it('unchecking should deselect all', () => {
-      createComponent();
-      jest.spyOn(component, 'selectAll');
-      const input = getInput();
-      input.checked = true;
-
-      input.click(); // uncheck
-
-      expect((component.selectAll as jest.Mock).mock.lastCall[0]).toBeFalse();
-    });
-
-    it('checking should select all', async () => {
-      createComponent();
-      jest.spyOn(component, 'selectAll');
-      const input = getInput();
-      input.checked = false;
-
-      await fixture.whenStable();
-
-      input.click(); // check
-
-      expect((component.selectAll as jest.Mock).mock.lastCall[0]).toBeTrue();
-    });
-  });
-
-  describe('onDefineSecondarySearchArea()', () => {
-    let searchResult: SearchResult;
-    let matches: Match[];
-
-    beforeEach(() => {
-      matches = [
-        {
-          innerX: 20,
-          innerY: 20,
-          levelName: '',
-          className: '',
-          centerX: 10,
-          centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
-          hasSubMatch: false,
-          minX: 10,
-          minY: 10,
-          maxX: 10,
-          maxY: 10,
-          confidence: 0.8,
-          orientation: 10,
-          height: 10,
-          width: 10,
-          counted: false,
-        },
-      ];
-
-      searchResult = {
-        searchId: '_searchId_',
-        userId: '_userId_',
-        url: '_url_',
-        name: '_name_',
-        workspaceName: '_workspaceName_',
-        isAutomated: false,
-        isAutoScheduleDetection: false,
-        isAbandoned: false,
-        isDone: true,
-        isRepeatable: true,
-        startDate: '11/02/2021 07:20',
+  describe('onDefineSecondarySearchArea', () => {
+    it('should emit defineSecondarySearchArea with match data and emit close', () => {
+      const match: Match = {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
         confidence: 0.8,
-        delta: 1,
-        height: 1,
-        width: 1,
-        matches: matches,
-        rotations: [],
-        styleId: '_styleId_',
-        layerId: 'layerId',
-        subSearches: [],
-        totalCounted: 0,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: false,
       };
-    });
-
-    it('should emit defineSecondarySearchArea and close modal window', async () => {
-      const match = matches[0];
-      autocountFacade.selectedSearchId = signal(searchResult.searchId);
+      autocountFacade.selectedSearchId = signal('_searchId_');
 
       createComponent();
 
-      const closedSpy = jest.spyOn(component.close, 'emit');
-      const defineSecondarySearchAreaSpy = jest.spyOn(component.defineSecondarySearchArea, 'emit');
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component.defineSecondarySearchArea, 'emit');
 
-      component.init(searchResult.searchId);
-      await component.onDefineSecondarySearchArea(match);
+      component.onDefineSecondarySearchArea(match);
 
-      expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith({
+      expect(component.defineSecondarySearchArea.emit).toHaveBeenCalledWith({
         centerX: match.centerX,
         centerY: match.centerY,
         height: match.height,
-        searchId: searchResult.searchId,
+        searchId: '_searchId_',
         width: match.width,
         orientation: match.orientation,
       });
-      expect(closedSpy).toHaveBeenCalled();
+      expect(component.close.emit).toHaveBeenCalled();
     });
   });
 });

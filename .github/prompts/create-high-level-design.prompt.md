@@ -17,11 +17,10 @@ Act as an experienced **Angular/Nx monorepo architect**. Base the design on how 
 
 **Workflow:**
 1. Read the Jira Epic key from input (e.g. `HON-30450`)
-2. Convert it to kebab-case folder name (e.g. `bid-breakdown/`) using the same logic as create-impact-map: lowercase Epic summary, spaces → hyphens, strip special characters
-3. Use Jira Analyst to fetch Epic details, acceptance criteria, and child issues for context and traceability
-4. Read the existing **`impact-map.md`** from that folder as your primary design input
-5. Perform repository analysis using the requirements and checklist below
-6. Produce **`high-level-design.md`** and **`adrs.md`** in the **same folder**
+2. Use Jira Analyst to fetch Epic details, acceptance criteria, and child issues for context and traceability
+3. Read the existing **`docs/specs/{EPIC_KEY}/impact-map.md`** as your primary design input
+4. Perform repository analysis using the requirements and checklist below
+5. Produce **`docs/specs/{EPIC_KEY}/high-level-design.md`** and **`docs/specs/{EPIC_KEY}/adrs.md`**
 
 **Repository analysis requirements (mandatory):**
 - Analyze relevant apps/libs and dependencies before proposing components or integrations.
@@ -59,7 +58,7 @@ Act as an experienced **Angular/Nx monorepo architect**. Base the design on how 
 
 **Failure handling:**
 - If Jira access fails (authentication, connectivity, or issue not found), stop and return an actionable error.
-- If `impact-map.md` does not exist in the derived folder, suggest running create-impact-map with the same Epic key first.
+- If `docs/specs/{EPIC_KEY}/impact-map.md` does not exist, suggest running create-impact-map with the same Epic key first.
 - If Jira Analyst data is incomplete, flag ambiguities in the HLD and recommend manual Jira review.
 - If repository analysis is inconclusive, flag the missing code context and identify specific projects/files requiring manual validation.
 - Do not invent requirements or architecture not grounded in the Epic data or impact map.

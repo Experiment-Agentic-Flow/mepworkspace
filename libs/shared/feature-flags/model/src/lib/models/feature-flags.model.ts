@@ -29,12 +29,10 @@ export interface IFeatureToggle {
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
   C2F_Repair: boolean;
-  TruEst_ReplaceAssembly: boolean;
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
-  TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
   TruEst_DesignationLinkAutocount: boolean;
 }
@@ -77,12 +75,10 @@ export class FeatureToggleData implements IFeatureToggle {
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
   C2F_Repair: boolean;
-  TruEst_ReplaceAssembly: boolean;
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
-  TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
   TruEst_DesignationLinkAutocount: boolean;
 }
@@ -124,12 +120,10 @@ export const initialFeatureData: FeatureToggleData = {
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
   C2F_Repair: false,
-  TruEst_ReplaceAssembly: false,
   Corsa_Sandbox: false,
   TruEst_SupplierPricing_CustomItems: false,
   TruEst_CostAllocation: false,
   TruEst_LC_ProfilePanelUpdate: false,
-  TruEst_LC_2DCanvas_ManualDrawingAlignment: false,
   TruEst_LC_2DCanvas_RestoreVersion: false,
   TruEst_DesignationLinkAutocount: false,
 };

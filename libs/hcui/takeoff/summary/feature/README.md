@@ -18,7 +18,7 @@ After building your library with `ng build summary`, go to the dist folder `cd d
 
 ## Running unit tests
 
-Run `ng test hcui-takeoff-summary-feature` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npx nx test hcui-takeoff-summary-feature` to execute the unit tests.
 
 ## Further help
 

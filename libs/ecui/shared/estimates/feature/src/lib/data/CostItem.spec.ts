@@ -258,7 +258,14 @@ describe('CostItem', () => {
   });
 
   describe('recalcCostItemValueChange', () => {
+    const verboseLogging = false;
     let ei: EstimateItem;
+
+    function logToConsole(message: string): void {
+      if (verboseLogging) {
+        console.log(message);
+      }
+    }
 
     beforeEach(() => {
       ei = new EstimateItem('est-id', 'item-id');
@@ -438,10 +445,10 @@ describe('CostItem', () => {
           const value: number = fv[fieldName];
           const oldValue = ei.getFieldValue(fieldName);
           if (value == undefined) {
-            console.log("setEstItemValues value '" + fieldName + "' is undefined");
+            logToConsole("setEstItemValues value '" + fieldName + "' is undefined");
           }
           if (oldValue == undefined) {
-            console.log("setEstItemValues oldValue '" + fieldName + "' is undefined");
+            logToConsole("setEstItemValues oldValue '" + fieldName + "' is undefined");
           }
 
           ei.setFieldValue(fieldName, value);
@@ -463,7 +470,7 @@ describe('CostItem', () => {
       }
 
       if (invalid.length) {
-        console.log("!!!!!!!InvalidKeys to checkCostItemValues:  " + consoleTag + " " + JSON.stringify(invalid));
+        logToConsole("!!!!!!!InvalidKeys to checkCostItemValues:  " + consoleTag + " " + JSON.stringify(invalid));
       }
     }
 
@@ -479,10 +486,10 @@ describe('CostItem', () => {
           const value: number = fv[fieldName];
           const oldValue = costItem.getFieldValue(fieldName);
           if (value == undefined) {
-            console.log("setCostItemValues value '" + fieldName + "' is undefined");
+            logToConsole("setCostItemValues value '" + fieldName + "' is undefined");
           }
           if (oldValue == undefined) {
-            console.log("setCostItemValues oldValue '" + fieldName + "' is undefined");
+            logToConsole("setCostItemValues oldValue '" + fieldName + "' is undefined");
           }
 
           costItem.setFieldValue(fieldName, value);
@@ -494,22 +501,22 @@ describe('CostItem', () => {
 
     function checkCostItemValues(consoleTag: string, ei: EstimateItem, costItem: CostItem, fvs: object[]) {
       checkCostItemFieldNames(consoleTag, fvs);
-      console.log("checkCostItemValues " + consoleTag + JSON.stringify(fvs));
+      logToConsole("checkCostItemValues " + consoleTag + JSON.stringify(fvs));
       for (let ix = 0; ix < fvs.length; ix++) {
         const fv = fvs[ix];
         Object.keys(fv).forEach(fieldName => {
           const value: number = fv[fieldName];
           const expectedValue = costItem.getFieldValue(fieldName);
           if (value == undefined) {
-            console.log("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues value '" + fieldName + "' is undefined");
+            logToConsole("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues value '" + fieldName + "' is undefined");
           }
           if (expectedValue == undefined) {
-            console.log("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues oldValue '" + fieldName + "' is undefined");
+            logToConsole("--------" + (consoleTag ? consoleTag + ": " : "") + "checkCostItemValues oldValue '" + fieldName + "' is undefined");
           }
 
 
           if ( ! CostItem.isNearlyEqual(expectedValue, value)) {
-            console.log("--------" + (consoleTag ? consoleTag + ": " : "") + "Expected '" + fieldName + "' to be " + (value ?? "undefined") + " but was '" + (expectedValue ?? "undefined") + "'");
+            logToConsole("--------" + (consoleTag ? consoleTag + ": " : "") + "Expected '" + fieldName + "' to be " + (value ?? "undefined") + " but was '" + (expectedValue ?? "undefined") + "'");
           }
           expect(value).toBeCloseTo(expectedValue, 6);
         });

@@ -18,7 +18,7 @@ After building your library with `ng build ui-common`, go to the dist folder `cd
 
 ## Running unit tests
 
-Run `ng test ecui-ui-common` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npx nx test ecui-ui-common` to execute the unit tests.
 
 ## Further help
 

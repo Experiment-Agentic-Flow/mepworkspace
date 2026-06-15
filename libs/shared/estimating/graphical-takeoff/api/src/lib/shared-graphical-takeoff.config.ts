@@ -10,11 +10,13 @@ interface ISharedGraphicalTakeoffConfig {
   readonly feature_touch?: Signal<boolean>;
   readonly feature_ai_takeoff_receptacles?: Signal<boolean>;
   readonly feature_ai_takeoff_schedules?: Signal<boolean>;
+  readonly feature_ai_takeoff_designations?: Signal<boolean>;
   readonly feature_ai_scales?: Signal<boolean>;
   readonly feature_ai_takeoff_all?: Signal<boolean>;
   readonly feature_ai_symbol_library?: Signal<boolean>;
   readonly feature_ai_rename?: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
+  readonly feature_showAutoOpenAnnotationDetails?: Signal<boolean>;
   readonly customWorkflowToolbarButtons?: Signal<ToolbarButtonData[]>;
 }
 
@@ -40,11 +42,13 @@ export class SharedGraphicalTakeoffFeatures {
   readonly touch = this.config?.feature_touch || signal(false);
   readonly aiTakeoffReceptacles = this.config?.feature_ai_takeoff_receptacles || signal(false);
   readonly aiTakeoffSchedules = this.config?.feature_ai_takeoff_schedules || signal(false);
+  readonly aiTakeoffDesignations = this.config?.feature_ai_takeoff_designations || signal(false);
   readonly aiScales = this.config?.feature_ai_scales || signal(false);
   readonly aiTakeoffAll = this.config?.feature_ai_takeoff_all || signal(false);
   readonly aiSymbolLibrary = this.config?.feature_ai_symbol_library || signal(false);
   readonly aiRename = this.config?.feature_ai_rename || signal(false);
   readonly autoBranching = this.config?.feature_autoBranching || signal(false);
+  readonly showAutoOpenAnnotationDetails = this.config?.feature_showAutoOpenAnnotationDetails || signal(true);
 }
 
 @Injectable({

@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  inject,
+  input,
+  OnDestroy,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
@@ -29,7 +39,7 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class FilesGridComponent {
+export class FilesGridComponent implements AfterViewInit, OnDestroy {
   @ViewChild(DxDataGridComponent) private readonly dataGrid: DxDataGridComponent;
 
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
@@ -92,6 +102,19 @@ export class FilesGridComponent {
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 
+  ngAfterViewInit(): void {
+    document.addEventListener('mouseover', this.onHeaderFilterItemHover, true);
+  }
+
+  private readonly onHeaderFilterItemHover = (event: MouseEvent): void => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('.dx-item-content.dx-list-item-content');
+    if (!target) {
+      return;
+    }
+
+    target.title = target.scrollWidth > target.offsetWidth ? target.innerText.trim() : '';
+  };
+
   protected sortByChanges(rowData: Export): number {
     if (!rowData.changes) {
       return 0;
@@ -104,5 +127,9 @@ export class FilesGridComponent {
     const pageValue = parseInt(rowData.page);
 
     return isNaN(pageValue) ? Infinity : pageValue;
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('mouseover', this.onHeaderFilterItemHover, true);
   }
 }

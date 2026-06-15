@@ -15,20 +15,19 @@
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "N.v.t."
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
         "loadingState": "Beveiligingsapparaten laden...",
         "columns": {
-            "ownerName": "Naam eigenaar",
-            "protectedComponentName": "Naam beschermd onderdeel",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD",
-      "ocpdEarthFaultSelectivity": "OCPD aardlekselectiviteit",
-      "rcdEarthFaultSelectivity": "RCD aardlekselectiviteit",
-      "afddEarthFaultSelectivity": "AFDD aardlekselectiviteit"
+          "ownerName": "Naam eigenaar",
+          "protectedComponentName": "Naam beschermd onderdeel",
+          "ocpd": "OCPD",
+          "rcd": "RCD",
+          "afdd": "AFDD",
+          "earthFaultSelectivity": "Aardlekselectiviteit"
         }
     },
     "cable": {
@@ -145,6 +144,7 @@
             "designCurrent": "Ontwerpstroom (A)",
             "powerFactor": "Vermogensfactor",
             "thirdHarmonic": "Derde harmonische (%)",
+            "truePower": "Werkelijk vermogen (W)",
             "earthFaultValue": "Aardfoutonderbrekingslimiet",
             "isDuty": "Dienst / Standby",
             "diversityFactor": "Diversiteitsfactor",

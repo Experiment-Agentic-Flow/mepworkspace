@@ -6,6 +6,8 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
+  FileCountResult,
+  FileSearchMatch,
   RenameDrawingContext,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -74,6 +76,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
+import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -115,6 +118,25 @@ export interface DrawingsState {
   previousScale: Scale;
 
   isAutoRenameEnabled: boolean;
+
+  textSearch: TextSearchState;
+  allDrawingsTextSearch: AllDrawingsTextSearchState;
+}
+
+export interface TextSearchState {
+  status: 'idle' | 'loading' | 'success' | 'failure';
+  drawingId: string | null;
+  query: string | null;
+  matches: FileSearchMatch[];
+  error: unknown;
+}
+
+export interface AllDrawingsTextSearchState {
+  countStatus: 'idle' | 'loading' | 'success' | 'failure';
+  query: string | null;
+  estimateId: string | null;
+  counts: FileCountResult[];
+  error: unknown;
 }
 
 export const initialState: DrawingsState = {
@@ -145,6 +167,22 @@ export const initialState: DrawingsState = {
   drawingsRealigned: false,
   previousScale: null,
   isAutoRenameEnabled: true,
+
+  textSearch: {
+    status: 'idle',
+    drawingId: null,
+    query: null,
+    matches: [],
+    error: null,
+  },
+
+  allDrawingsTextSearch: {
+    countStatus: 'idle',
+    query: null,
+    estimateId: null,
+    counts: [],
+    error: null,
+  },
 };
 
 const reducer = createReducer(
@@ -790,6 +828,83 @@ const reducer = createReducer(
   on(setDrawingsAutoRenameCheckbox, (state, action) => ({
     ...state,
     isAutoRenameEnabled: action.isAutoRenameEnabled,
+  })),
+  on(TextSearchActions.searchDrawing, (state, action) => ({
+    ...state,
+    textSearch: {
+      status: 'loading' as const,
+      drawingId: action.drawingId,
+      query: action.query,
+      matches: [],
+      error: null,
+    },
+  })),
+  on(TextSearchActions.searchDrawingSuccess, (state, action) => ({
+    ...state,
+    textSearch: {
+      ...state.textSearch,
+      status: 'success' as const,
+      matches: action.matches,
+      error: null,
+    },
+  })),
+  on(TextSearchActions.searchDrawingFailure, (state, action) => ({
+    ...state,
+    textSearch: {
+      ...state.textSearch,
+      status: 'failure' as const,
+      matches: [],
+      error: action.error,
+    },
+  })),
+  on(TextSearchActions.clearTextSearch, (state) => ({
+    ...state,
+    textSearch: {
+      status: 'idle' as const,
+      drawingId: null,
+      query: null,
+      matches: [],
+      error: null,
+    },
+  })),
+  on(AllDrawingsTextSearchActions.countAllDrawings, (state, action) => ({
+    ...state,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
+      countStatus: 'loading' as const,
+      estimateId: action.estimateId,
+      query: action.query,
+      counts: [],
+      error: null,
+    },
+  })),
+  on(AllDrawingsTextSearchActions.countAllDrawingsSuccess, (state, action) => ({
+    ...state,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
+      countStatus: 'success' as const,
+      counts: action.counts,
+      error: null,
+    },
+  })),
+  on(AllDrawingsTextSearchActions.countAllDrawingsFailure, (state, action) => ({
+    ...state,
+    allDrawingsTextSearch: {
+      ...state.allDrawingsTextSearch,
+      countStatus: 'failure' as const,
+      counts: [],
+      error: action.error,
+    },
+  })),
+  on(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch, (state) => ({
+    ...state,
+    allDrawingsTextSearch: {
+      countStatus: 'idle' as const,
+      query: null,
+      estimateId: null,
+      counts: [],
+      error: null,
+    },
   }))
 );
 

@@ -5,13 +5,13 @@ import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { SplitWindowDrawingFacade, SplitWindowTakeoffFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject, combineLatest, distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -25,9 +25,9 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
   private readonly destroy = inject(DestroyRef);
   private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private readonly estimatesApi = inject(EstimatesApi);
   private readonly router = inject(Router);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
-  private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
   private readonly splitWindowTakeoffFacade = inject(SplitWindowTakeoffFacade);
 
@@ -65,7 +65,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])
+    combineLatest([this.estimatesApi.selectedEstimateId$, this.authenticateApi.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.selectedEstimateId = selectedEstimateId;

@@ -6,7 +6,6 @@ import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { DxDropDownButtonModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
-import { SupplierNamePopupComponent } from '../supplier-name-popup/supplier-name-popup.component';
 
 describe('UploadDocumentsComponent', () => {
   let component: UploadDocumentsComponent;
@@ -18,14 +17,12 @@ describe('UploadDocumentsComponent', () => {
   beforeEach(async () => {
     uploadsFacadeMock = {
       uploadFiles: jest.fn(),
-      catalogSuppliers$: of({ items: [] }),
       getGridDataSource: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [
         UploadDocumentsComponent,
-        SupplierNamePopupComponent,
         CommonModule,
         DxDropDownButtonModule
       ],
@@ -71,22 +68,6 @@ describe('UploadDocumentsComponent', () => {
     expect(clickSpy).toHaveBeenCalled();
   });
 
-  it('should remove multiple attribute when Catalog is selected', () => {
-    const event = {
-      itemData: {
-        acceptType: '.csv,text/csv',
-        id: DocumentType.Catalog,
-        name: 'Catalogs',
-        icon: '',
-      },
-    };
-
-    component.onUploadOptionSelected(event);
-
-    expect(component.selectedDocumentType).toBe(DocumentType.Catalog);
-    expect(mockInputEl.getAttribute('multiple')).toBeNull();
-  });
-
   it('should upload non-catalog files immediately', () => {
     component.selectedDocumentType = DocumentType.Invoice;
 
@@ -104,10 +85,11 @@ describe('UploadDocumentsComponent', () => {
     expect(uploadsFacadeMock.uploadFiles).toHaveBeenCalledWith([file], DocumentType.Invoice);
   });
 
-  it('should store catalog files and open the popup', () => {
-    component.selectedDocumentType = DocumentType.Catalog;
+  it('should not upload when selectedDocumentType is not set', () => {
+    uploadsFacadeMock.uploadFiles.mockClear();
+    component.selectedDocumentType = null;
 
-    const file = new File(['csv'], 'catalog.csv', { type: 'text/csv' });
+    const file = new File(['content'], 'invoice.pdf', { type: 'application/pdf' });
 
     const event = {
       target: {
@@ -118,40 +100,6 @@ describe('UploadDocumentsComponent', () => {
 
     component.onFileSelected(event);
 
-    expect(component.catalogFiles.length).toBe(1);
-    expect(component.showSupplierNamePopup).toBe(true);
     expect(uploadsFacadeMock.uploadFiles).not.toHaveBeenCalled();
-  });
-
-  it('should upload catalog files with supplierId and reset catalogFiles', () => {
-    const file = new File(['csv'], 'catalog.csv');
-    component.catalogFiles = [file];
-    component.showSupplierNamePopup = true;
-
-    component.catalogSupplierSelected('SUPPLIER123');
-
-    expect(component.showSupplierNamePopup).toBe(false);
-
-    expect(uploadsFacadeMock.uploadFiles).toHaveBeenCalledWith([file], DocumentType.Catalog, 'SUPPLIER123');
-
-    expect(component.catalogFiles.length).toBe(0);
-  });
-
-  it('should simply close popup if no catalog files', () => {
-    component.catalogFiles = [];
-    component.showSupplierNamePopup = true;
-
-    component.catalogSupplierSelected('ABC');
-
-    expect(uploadsFacadeMock.uploadFiles).not.toHaveBeenCalled();
-    expect(component.showSupplierNamePopup).toBe(false);
-  });
-
-  it('should close the popup', () => {
-    component.showSupplierNamePopup = true;
-
-    component.closeSupplierNamePopup();
-
-    expect(component.showSupplierNamePopup).toBe(false);
   });
 });

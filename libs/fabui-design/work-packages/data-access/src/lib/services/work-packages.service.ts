@@ -752,6 +752,35 @@ export class WorkPackagesService {
   }
 
   /**
+   * Update fabrication scope counts after a placeholder WP is assigned to a model in the viewer.
+   */
+  syncWorkPackageFabricationScope(
+    id: string,
+    scope: { assemblyCount: number; totalItems: number }
+  ): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const existing = packages[index];
+    const updated: WorkPackage = {
+      ...existing,
+      assemblyCount: scope.assemblyCount,
+      totalItems: scope.totalItems,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated, 300);
+  }
+
+  /**
    * Delete a work package by ID.
    */
   deleteWorkPackage(id: string): Observable<boolean> {
