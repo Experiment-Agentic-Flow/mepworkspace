@@ -1,4 +1,4 @@
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import * as SettingsActions from './settings.actions';
 import { initialState, settingsReducer } from './settings.reducer';
 

@@ -59,7 +59,7 @@
         }
       </div>
       <div class="mapping-column-rows">
-        @for (column of regularColumns; track column.key) {
+        @for (column of regularColumns(); track column.key) {
           <div class="mapping-column-row">
             <ng-container
               [ngTemplateOutlet]="mappingRow"

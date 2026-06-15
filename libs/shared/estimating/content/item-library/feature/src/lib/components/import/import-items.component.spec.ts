@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
@@ -15,10 +15,12 @@ import {
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ImportItemsComponent } from './import-items.component';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
+  let isNALicenseSignal: WritableSignal<boolean>;
 
   beforeEach(waitForAsync(() => {
     jest.resetAllMocks();
@@ -52,6 +54,13 @@ describe('ImportItemsComponent', () => {
         {
           provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
           useValue: 'importItemsExportToolLink',
+        },
+        {
+          provide: FeatureFlagsApi,
+          useFactory: () => {
+            isNALicenseSignal = signal(false);
+            return { isNALicense: isNALicenseSignal, getFlagStatus: () => signal(false) };
+          },
         },
         provideZoneChangeDetection(),
       ],
@@ -1159,6 +1168,34 @@ describe('ImportItemsComponent', () => {
         jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
         const headers = await (component as any).extractCsvFileHeaders(file);
         expect(headers).toEqual([]);
+      });
+    });
+  });
+
+  describe('NECA columns visibility by region', () => {
+    const necaColumnKeys = ['NECA 1', 'NECA 2', 'NECA 3'];
+
+    beforeEach(() => {
+      initComponent();
+    });
+
+    it('should NOT include NECA columns in regularColumns when user is not NA licensed', () => {
+      isNALicenseSignal.set(false);
+
+      const columnKeys = component.regularColumns().map((c) => c.key);
+
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).not.toContain(key);
+      });
+    });
+
+    it('should include NECA columns in regularColumns when user is NA licensed', () => {
+      isNALicenseSignal.set(true);
+
+      const columnKeys = component.regularColumns().map((c) => c.key);
+
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).toContain(key);
       });
     });
   });

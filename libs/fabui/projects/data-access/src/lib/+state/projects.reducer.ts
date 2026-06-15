@@ -1,4 +1,4 @@
-import { PaginationMetadata, Project, TCProject } from '@hcworkspace/fabui/projects/model';
+import { PaginationMetadata, Project, TCProject } from '@hcworkspace/fabui/projects/models';
 import { createReducer, on } from '@ngrx/store';
 import * as ProjectsActions from './projects.actions';
 
