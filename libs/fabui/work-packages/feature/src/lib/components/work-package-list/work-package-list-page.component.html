@@ -30,6 +30,7 @@
             <fabui-work-package-list
               [showColumnChooser]="showColumnChooser()"
               [viewMode]="viewMode()"
+              (editClick)="onEditClick($event)"
             ></fabui-work-package-list>
           </div>
         </fabui-layout>
