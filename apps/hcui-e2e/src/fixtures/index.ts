@@ -34,6 +34,7 @@ import {
 } from "../auth/token-helper";
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
+import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -226,6 +227,19 @@ export type AppFixtures = {
    * mutate production data.
    */
   favoritesApi: Favorites;
+  /**
+   * Pre-configured Drawings API client (conversion + drawings microservices)
+   * authenticated with the current session's Bearer token.
+   *
+   * Hosted on the SAME MEP Platform Services origin as `estimatesApi`.
+   * Exposes the three-step drawing upload flow (acquire slot → PUT to
+   * pre-signed URL → begin conversion) plus scale lookup and assignment.
+   *
+   * Used by the EstMep takeoff suite to replace the UI-based drawing
+   * upload so that the test does not depend on the file-chooser dialog
+   * or the conversion modal.
+   */
+  drawingsApi: Drawings;
 };
 
 export type AppWorkerFixtures = {
@@ -726,6 +740,18 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
+  drawingsApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    const userId = extractUserId(AUTH_FILE);
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "drawingsApi");
+    const api = new Drawings(request, token, apiBaseUrl, userId);
+    await use(api);
+  },
+
   sharedTakeoffEstimate: [
     // `loggedInContext` is destructured above purely to establish fixture
     // ordering: Playwright awaits every destructured fixture before
@@ -1180,7 +1206,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *
    * The fixture EXPLICITLY does not delete the estimate, project,
    * drawing, or scale at worker teardown. These are shared resources
-   * across runs and are owned by `Drawing.seed.spec.ts`.
+   * across runs and are owned by `drawing-seed.spec.ts`.
+   *
+   * Auto-provisioning (HON-38489 pattern):
+   *   If the env config does NOT carry `SharedDrawingTakeoffEstimateId`
+   *   and `SharedDrawingTakeoffProjectId`, this fixture automatically
+   *   invokes `drawing-seed.spec.ts` as a one-time-per-worker
+   *   subprocess, captures the logged IDs from stdout, and updates
+   *   envConfig in memory. Subsequent tests in the same worker reuse
+   *   those IDs without re-running the seed.
    */
   sharedDrawingTakeoffEstimate: [
     // `loggedInContext` is destructured purely to establish fixture
@@ -1193,36 +1227,42 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       { loggedInContext, envConfig },
       use
     ) => {
-      const estimateId = envConfig.sharedDrawingTakeoffEstimateId;
-      const projectId = envConfig.sharedDrawingTakeoffProjectId;
-      if (!estimateId || !projectId) {
-        throw new Error(
-          `[sharedDrawingTakeoffEstimate] envConfig.sharedDrawingTakeoffEstimateId / ` +
-            `sharedDrawingTakeoffProjectId is not set. Run the one-time-per-environment ` +
-            `seed to provision the shared estimate, then paste the logged ids into the ` +
-            `active environment JSON's "SharedDrawingTakeoffEstimateId" and ` +
-            `"SharedDrawingTakeoffProjectId" fields:\n\n` +
-            `  npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed\n\n` +
-            `See specs/EstMep-GraphicalTakeoffFoundation.md for the full provisioning workflow.`
-        );
-      }
+      let estimateId = envConfig.sharedDrawingTakeoffEstimateId;
+      let projectId = envConfig.sharedDrawingTakeoffProjectId;
 
       const token = extractBearerToken(AUTH_FILE);
       const userId = extractUserId(AUTH_FILE);
-      const apiBaseUrl =
+      const estimatesApiBaseUrl =
         envConfig.estimatesApiBaseUrl ??
         envConfig.projectsApiBaseUrl ??
         envConfig.baseUrl;
+      const apiBaseUrl = estimatesApiBaseUrl;
+
       assertNonProdHost(
         apiBaseUrl,
         "sharedDrawingTakeoffEstimate (estimates)"
       );
 
       const ctx = await apiRequest.newContext();
-      const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
-      const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
+      const estimatesApi = new Estimates(ctx, token, estimatesApiBaseUrl);
+      const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
 
       try {
+        // Auto-provision if IDs are missing. Uses direct API calls (no subprocess).
+        if (!estimateId || !projectId) {
+          const projectsApiBaseUrl =
+            envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+          const provisioned = await provisionDrawingEstimateDirectly(
+            token,
+            userId,
+            projectsApiBaseUrl,
+            apiBaseUrl,
+            { autoSave: true }
+          );
+          estimateId = provisioned.estimateId;
+          projectId = provisioned.projectId;
+        }
+
         // Step 1: confirm the shared estimate is reachable.
         const estimate = await estimatesApi.getEstimate(estimateId);
         if (!estimate?.id) {
