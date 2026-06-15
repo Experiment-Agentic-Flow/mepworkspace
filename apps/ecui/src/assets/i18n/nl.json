@@ -652,7 +652,7 @@
       "generalTab": "nl - General",
       "formulaTab": "nl - Formula",
       "formulaTestTab": "nl - Test Calculation",
-      "dimensional": "nl - Dimensional",
+      "itemLookupTableTab": "nl - Lookup",
       "emptyCard": {
         "noWbs1": "nl - No WBS Assigned",
         "noWbs2": "nl - WBS assigned to this cost library will appear here. Return to the Cost Library to assign WBS.",
@@ -660,6 +660,8 @@
         "noVariable2": "nl - Click the Add Variable button at the top right of this card to start adding to your assembly.",
         "noMembers1": "nl - Add Members",
         "noMembers2": "nl - Click the Add Member button at the top right of this card to start adding to your assembly.",
+        "noPickListMembers": "nl - There are no Pick List members",
+        "noPickListMembersGuide": "nl - Click the Add to List button to add Cost Library Items to your Pick List.", 
         "noDialogue": "nl - Details Panel",
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
