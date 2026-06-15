@@ -7,11 +7,11 @@
 //       (HON-38503).
 // seed: src/Tests/EstMep/Drawing.seed.spec.ts
 
-import { test, expect } from "../../Fixtures/index";
-import type { IEstimateLineItem } from "../../Core/Configuration/types";
-import { AllEstimatesPage } from "../../Pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../Pages/audit-trail-grid.page";
-import { EstimatePage } from "../../Pages/estimate.page";
+import { test, expect } from "../../fixtures/index";
+import type { IEstimateLineItem } from "../../core/configuration/types";
+import { AllEstimatesPage } from "../../pages/all-estimates.page";
+import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
+import { EstimatePage } from "../../pages/estimate.page";
 
 /**
  * The count-based Trimble Assembly to search and take off.
