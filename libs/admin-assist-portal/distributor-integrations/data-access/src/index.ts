@@ -10,3 +10,5 @@ export * from './lib/models/enums/workflow.enum';
 export * from './lib/models/requests/create-comment.model';
 export * from './lib/models/responses/comment.model';
 export * from './lib/models/requests/update-comment.model';
+export * from './lib/models/responses/transition.model';
+export * from './lib/models/responses/integration-details.model';

@@ -3,6 +3,7 @@ import {
   DistributorOnboardingFacade, 
   GenerateReport, 
   Integration, 
+  IntegrationDetails, 
   IntegrationStatusEnum, 
   Report, 
   TransitionStatusEnum, 
@@ -14,13 +15,12 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
-import { IntegrationDetails } from 'libs/admin-assist-portal/distributor-integrations/data-access/src/lib/models/responses/integration-details.model';
-import { StepperItem } from 'libs/admin-assist-portal/shared/feature/src/lib/models/stepper-item.model';
 import { OperationEnum } from '../assets/enums/operation.enum';
 import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
-import { StepperItemStatus } from 'libs/admin-assist-portal/shared/feature/src/lib/enums/stepper-item-status.enum';
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
 import { CustomTimeFormatPipe } from '../assets/pipes/date-time.pipe';
+import { StepperItem } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -54,8 +54,21 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
   constructor(
     private stateService: StateService,
+    private translocoService: TranslocoService,
     private distributorOnboardingFacade: DistributorOnboardingFacade
   ) {}
+
+  get noIntegrationsMessage(): string {
+    if (this.searchTerm || this.appliedFilters.length) {
+      return this.translocoService.translate('distributorIntegrations.noIntegrations');
+    }
+
+    if (this.selectedStatus === 'inactive' && this.integrations.length === 0) {
+      return  this.translocoService.translate('distributorIntegrations.inactiveIntegrations');
+    }
+
+    return this.translocoService.translate('distributorIntegrations.infoMessage');
+  }
 
   ngOnInit() {
     this.isLoading = true;
@@ -143,7 +156,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
       this.stepperItems = workflow.map((stage) => ({
         label: new WorkflowPipe().transform(stage),
-        status: integration.transitions.find((t) => t.transitionStatus === stage)?.finishedDateTimeUtc ? StepperItemStatus.Completed : StepperItemStatus.Pending,
+        status: integration.transitions.find((t) => t.transitionStatus === stage)?.finishedDateTimeUtc ? 'Completed' : 'Pending',
       }));
       
       this.showInternalSpinner = false;

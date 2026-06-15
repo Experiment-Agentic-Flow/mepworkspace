@@ -211,9 +211,14 @@
                 <div class="d-flex flex-column gap-20">
                   <div class="d-flex flex-column gap-5">
                     <span class="bold-text">{{ t('lastUpdate') }}</span>
-                    <span class="update-info">
-                      {{ t('newIntegration', { user: integrationDetails.lastActionBy | shortName, date: integrationDetails.createdDateTimeUtc | date:'MM/dd/yyyy':'UTC':'en-US' }) }}
-                    </span>
+
+                    <div class="d-flex flex-column">
+                      <span class="update-info">
+                        {{ t('newIntegration', { user: integrationDetails.lastActionBy | shortName }) }}
+                      </span>
+
+                      <span class="update-info">{{ integrationDetails.createdDateTimeUtc | date:'MMM d y, hh:mm a':'UTC':'en-US' }} PST</span>
+                    </div>
                   </div>
 
                   <modus-wc-button color="primary" variant="outlined" size="sm">
@@ -262,7 +267,7 @@
 
                 <div *ngIf="integrationDetails?.comments?.length > 0; else noComments" class="comments-container">
                   <div *ngFor="let comment of integrationDetails?.comments; let isFirst = first; let isLast = last" class="padding-15">
-                    <div class="d-flex flex-row flex-space-between" [ngClass]="{ 'margin-top-20': isFirst, 'margin-bottom-20': isLast }">
+                    <div class="d-flex flex-row flex-space-between gap-30" [ngClass]="{ 'margin-top-20': isFirst, 'margin-bottom-20': isLast }">
                       <div class="d-flex flex-column gap-5">
                         <div class="d-flex flex-row gap-10">
                           <span class="bold-text">{{ comment.addedBy | shortName }}</span>
@@ -279,7 +284,7 @@
                       </div>
 
                       <div class="d-flex flex-column gap-25">
-                        <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d yyyy':'UTC':'en-US' }}</span>
+                        <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d, yyyy':'UTC':'en-US' }}</span>
 
                         <div *ngIf="comment.allowActions" class="d-flex flex-row justify-content-end">
                           <modus-wc-tooltip [content]="t('editComment')" position="bottom">
@@ -315,7 +320,7 @@
 
     <ng-template #noIntegrations>
       <div class="d-flex justify-content-center margin-top-25">
-         <span class="info-message" [innerHTML]="searchTerm || appliedFilters.length ? t('noIntegrations') : t('infoMessage')"></span>
+        <span class="info-message" [innerHTML]="noIntegrationsMessage"></span>
       </div>
     </ng-template>
 

@@ -1,9 +1,7 @@
-import { StepperItemStatus } from "../enums/stepper-item-status.enum";
-
 export interface StepperItem {
   label: string;
-  status: StepperItemStatus;
+  status: string;
   activeTime?: string;  
   holdTime?: string;
-  children?: { status: StepperItemStatus }[];
+  children?: { status: string }[];
 }
