@@ -11,7 +11,7 @@ import {
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 
 @Component({
   selector: 'fabui-project-list-controls',

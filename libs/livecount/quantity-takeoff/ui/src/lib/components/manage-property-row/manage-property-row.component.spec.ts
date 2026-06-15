@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import { QueryList } from '@angular/core';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { DxListModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
 
 describe('ManagePropertyRowComponent', () => {
   let component: ManagePropertyRowComponent;
@@ -24,7 +27,20 @@ describe('ManagePropertyRowComponent', () => {
         }),
       ],
       providers: [provideZoneChangeDetection()],
-    }).compileComponents();
+    })
+      .overrideComponent(ManagePropertyRowComponent, {
+        set: {
+          imports: [
+            CommonModule,
+            TranslocoModule,
+            MockModule(DxListModule),
+            MockModule(DxScrollViewModule),
+            MockModule(DxTooltipModule),
+            MockComponent(MultiSelectDropdownComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyRowComponent);
     component = fixture.componentInstance;

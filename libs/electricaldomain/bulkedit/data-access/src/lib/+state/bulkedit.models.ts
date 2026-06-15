@@ -538,11 +538,16 @@ export interface DisplayableViewLoad extends ViewLoad {
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
   displayableDiversityFactor?: DisplayableDiversityFactor | null;
+  displayableTruePower?: DisplayableTruePower | null;
 }
 
+export interface DisplayableTruePower {
+  calculatedTruePowerDisplayValue?: number | null;
+  available?: boolean | null;
+}
 export interface DisplayableDiversityFactor {
   calculatedDiversityFactor?: number | null;
-}
+  }
 
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;

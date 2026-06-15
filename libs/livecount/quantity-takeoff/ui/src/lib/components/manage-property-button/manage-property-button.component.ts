@@ -1,17 +1,18 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxPopupModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { ItemClickEvent } from 'devextreme/ui/drop_down_button';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ManagePropertyContainerComponent } from '../manage-property-container/manage-property-container.component';
+import { MergePropertiesModalComponent } from '../merge-properties-modal/merge-properties-modal.component';
 
 @Component({
   selector: 'mep-manage-property-button',
   templateUrl: './manage-property-button.component.html',
   styleUrls: ['./manage-property-button.component.scss'],
   standalone: true,
-  imports: [TranslocoModule, DxPopupModule, DxDropDownButtonModule, ManagePropertyContainerComponent],
+  imports: [TranslocoModule, DxPopupModule, DxDropDownButtonModule, ManagePropertyContainerComponent, MergePropertiesModalComponent],
 })
 export class ManagePropertyButtonComponent {
   @Input() activeColumnsList: PropertyInfo[];
@@ -30,26 +31,35 @@ export class ManagePropertyButtonComponent {
     { key: 'merge', translationKey: 'quantityTakeoffUi.manageProperty.dropdownOptions.mergeProperties' },
   ];
 
-  showManagePropertyModal = false;
+  activePropertiesModal = signal<'Manage' | 'Merge' | undefined>(undefined);
 
   showManagePropertyPopup() {
-    this.showManagePropertyModal = true;
+    this.activePropertiesModal.set('Manage');
   }
 
   hideManagePropertyPopup() {
-    this.showManagePropertyModal = false;
+    this.activePropertiesModal.set(undefined);
     this.managePropertyPopupClosed.emit();
   }
 
+  showMergePropertiesPopup() {
+    this.activePropertiesModal.set('Merge');
+  }
+
+  hideMergePropertiesPopup() {
+    this.activePropertiesModal.set(undefined);
+  }
+
   applyAndClosePropertyPopup(activeList: PropertyInfo[]) {
-    this.showManagePropertyModal = false;
+    this.activePropertiesModal.set(undefined);
     this.columnConfigApplied.emit(activeList);
   }
 
   onPropertyDropdownItemClick(event: ItemClickEvent): void {
     if (event.itemData?.key === 'manage') {
       this.showManagePropertyPopup();
+    } else if (event.itemData?.key === 'merge') {
+      this.showMergePropertiesPopup();
     }
-    // 'merge' is no-op — follow-up story will add logic
   }
 }

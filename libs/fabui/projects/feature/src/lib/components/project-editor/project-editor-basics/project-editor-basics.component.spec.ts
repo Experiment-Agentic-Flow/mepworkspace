@@ -25,7 +25,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectWizardBasicsComponent } from '../../project-wizard/project-wizard-basics/project-wizard-basics.component';
 import { ProjectEditorBasicsComponent } from './project-editor-basics.component';
 
