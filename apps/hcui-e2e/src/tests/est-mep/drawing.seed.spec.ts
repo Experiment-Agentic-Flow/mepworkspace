@@ -3,7 +3,7 @@
  */
 
 /**
- * @file Drawing.seed.spec.ts
+ * @file drawing.seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
  * foundation (HON-38503). Creates the single, persistent
@@ -20,7 +20,7 @@
  * ----------------------------------
  * This spec is tagged `@seed` and skipped by default. Run it explicitly:
  *
- *     npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed
+ *     npx playwright test src/tests/est-mep/drawing.seed.spec.ts --grep @seed
  *
  * After it completes successfully, the **SHARED ESTIMATE IDS section
  * of the console output** carries the values you must paste into the
@@ -308,7 +308,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         id: null,
         name: projectName,
         description:
-          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by Drawing.seed.spec.ts. Safe to delete once env JSON is updated.",
+          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing.seed.spec.ts. Safe to delete once env JSON is updated.",
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,

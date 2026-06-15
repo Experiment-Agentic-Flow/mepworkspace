@@ -37,7 +37,7 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 
 **Spec file:** `src/tests/est-mep/estimate-item-takeoff-with-drawing.spec.ts`
 
-**Seed:** `src/tests/est-mep/Drawing.seed.spec.ts`  
+**Seed:** `src/tests/est-mep/drawing.seed.spec.ts`  
 - Creates project → estimate → uploads drawing → calibrates scale
 - Auto-saves IDs to dev-env.json on first run
 - Subsequent runs reuse the saved estimate (idempotent)
@@ -210,5 +210,5 @@ sharedDrawingTakeoffEstimate: {
 ## Related Test Scenarios
 
 - `est-mep-estimate-item-takeoff.spec.ts` — Standard takeoff (no drawing)
-- `Drawing.seed.spec.ts` — Standalone provisioning tool
+- `drawing.seed.spec.ts` — Standalone provisioning tool
 - `est-mep-*-takeoff.spec.ts` — Other takeoff sources (assemblies, favorites, etc.)

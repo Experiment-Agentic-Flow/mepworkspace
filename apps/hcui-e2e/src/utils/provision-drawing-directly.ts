@@ -84,7 +84,7 @@ const SEED_SCALE = {
 /**
  * Directly provisions a shared drawing-bearing estimate using API calls.
  * This is called by the fixture when IDs are missing — same logic as
- * Drawing.seed.spec.ts but invoked directly without subprocess.
+ * drawing.seed.spec.ts but invoked directly without subprocess.
  *
  * Returns the provisioned project and estimate IDs, auto-saved to config.
  *

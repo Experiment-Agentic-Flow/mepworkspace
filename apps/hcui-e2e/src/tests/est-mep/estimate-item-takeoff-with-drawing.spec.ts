@@ -3,7 +3,7 @@
  */
 
 // spec: specs/est-mep-estimate-item-takeoff-with-drawing.md
-// seed: src/tests/est-mep/Drawing.seed.spec.ts
+// seed: src/tests/est-mep/drawing.seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
 import type { IEstimateLineItem } from "../../core/configuration/types";
@@ -17,7 +17,7 @@ import { generateRunId } from "../../utils/run-id";
  *
  * Step 1 (Create Estimate via API) is handled by the worker-scoped
  * `sharedDrawingTakeoffEstimate` fixture. The estimate is persistent —
- * provisioned once per environment by Drawing.seed.spec.ts (HON-38503) —
+ * provisioned once per environment by drawing.seed.spec.ts (HON-38503) —
  * so the converted drawing and calibrated scale are guaranteed to be in
  * place before this test runs. Step 5 (Delete the line item via API) runs
  * in `afterEach` so cleanup happens even on test failure.
