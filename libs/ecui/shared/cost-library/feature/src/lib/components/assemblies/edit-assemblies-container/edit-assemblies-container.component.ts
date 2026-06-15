@@ -227,7 +227,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             variable.choices = [];
         });
 
-        this.assemblyVariables = [...this.assembly.variables].sort(item => item.order);
+        this.assemblyVariables = [...this.assembly.variables].sort((a, b) => a.order - b.order);
 
         if (currentVariableId) {
           const currentVariable = this.assemblyVariables.find(v => v.id === currentVariableId);
@@ -1234,7 +1234,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     if (this.assembly && this.assembly.members) {
       this.assemblyMembers = this.assembly.members
         .map(m => new AssemblyMember(m.toDto(), this.library?.items))
-        .sort(item => item.order);
+        .sort((a, b) => a.order - b.order);
 
       this.assemblyMembers.forEach(assemblyMember => {
         if (assemblyMember.formulaDefinition === undefined) {
@@ -1250,8 +1250,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
           assemblyMember.memberType = AssemblyMemberType.Item;
         }
       });
-
-      this.assemblyMembers = [...this.assembly.members.sort(item => item.order)];
     }
   }
 
