@@ -17,7 +17,7 @@ import { DrawingsPageToolbarComponent } from './toolbar/drawings-page-toolbar.co
     SharedUserInterfaceMepSpinnerModule,
   ],
   template: `
-    <div [mepSpinner]="isBusy()" mepSpinnerSize="large"></div>
+    <div [mepSpinner]="isBusy()!" mepSpinnerSize="large"></div>
 
     <mep-drawings-page-toolbar />
 

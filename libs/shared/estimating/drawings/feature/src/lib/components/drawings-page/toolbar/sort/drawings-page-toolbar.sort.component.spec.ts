@@ -47,31 +47,30 @@ describe('DrawingsSortDropdownComponent', () => {
   }
 
   it('should select the matching option when active sort matches a dropdown option', () => {
-    // Arrange
-    drawingsFacade.activeSort = signal([{ sortBy: 'createdDate', sortOrder: 'desc' }] as {
+    drawingsFacade.activeSort = signal([
+      { sortBy: 'createdDate', sortOrder: 'desc' },
+      { sortBy: 'numberText', sortOrder: 'asc' },
+      { sortBy: 'name', sortOrder: 'asc' },
+    ] as {
       sortBy: keyof Drawing;
       sortOrder: 'asc' | 'desc';
     }[]);
 
-    // Act
     const subject = createComponent();
 
-    // Assert
     expect(subject.selectedOption().key).toBe('uploadedMostRecentFirst');
     expect(fixture.nativeElement.querySelector('ng-select')).toBeTruthy();
   });
 
   it('should dispatch the selected sort when the dropdown value changes', () => {
-    // Arrange
     const subject = createComponent();
 
-    // Act
-    subject.onSelectChange({
-      key: 'status',
-      value: { sortBy: 'status', sortOrder: 'asc' },
-    });
+    subject.onSelectChange(subject.options.find((option) => option.key === 'status'));
 
-    // Assert
-    expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'status', sortOrder: 'asc' }]);
+    expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+      { sortBy: 'status', sortOrder: 'asc' },
+      { sortBy: 'numberText', sortOrder: 'asc' },
+      { sortBy: 'name', sortOrder: 'asc' },
+    ]);
   });
 });

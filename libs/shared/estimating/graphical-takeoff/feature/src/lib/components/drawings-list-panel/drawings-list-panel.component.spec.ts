@@ -1,18 +1,21 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { Component, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  provideZoneChangeDetection,
+  signal,
+  SimpleChange,
+  SimpleChanges,
+  WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { DrawingsListPanelItemComponent } from '../drawings-list-panel-item/drawings-list-panel-item.component';
 import { DrawingsListPanelComponent } from './drawings-list-panel.component';
 
@@ -26,9 +29,17 @@ describe('DrawingsListPanelComponent', () => {
   })
   class MockConnectDrawingsDropdownFoldersComponent {}
 
-  let stateService: StateService;
+  @Component({
+    selector: 'mep-drawing-filter-text',
+    template: '',
+  })
+  class MockDrawingFilterTextComponent {}
+
   let router: Router;
   let currentActiveDrawings: Drawing[];
+  let allActiveDrawings: WritableSignal<Drawing[]>;
+  let filteredActiveDrawings: WritableSignal<Drawing[]>;
+  let drawingsFacade: DrawingsFacade;
   let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
@@ -67,31 +78,31 @@ describe('DrawingsListPanelComponent', () => {
       } as Drawing,
     ];
 
-    drawingsApi = MockService(DrawingsApiService);
-
-    stateService = MockService(StateService, {
-      drawingsListFilterText$: of(''),
-      setDrawingsListFilterText: () => {},
-      currentActiveDrawings$: of(currentActiveDrawings),
-      allActiveDrawings$: of([
-        ...currentActiveDrawings,
-        <Drawing>{
-          id: 'id:5',
-          name: 'drawing-name-5',
-          hasAnnotations: false,
-          isDigitalDrawing: false,
-          status: 0,
-        },
-      ]),
+    allActiveDrawings = signal([
+      ...currentActiveDrawings,
+      <Drawing>{
+        id: 'id:5',
+        name: 'drawing-name-5',
+        hasAnnotations: false,
+        isDigitalDrawing: false,
+        status: 0,
+      },
+    ]);
+    filteredActiveDrawings = signal(currentActiveDrawings);
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveDrawings,
+      filteredActiveDrawings,
     });
-    spyOnAllFunctions(stateService);
 
     router = MockService(Router);
     spyOnAllFunctions(router);
+    router.createUrlTree = jest.fn().mockReturnValue({});
+    router.serializeUrl = jest.fn().mockReturnValue('/drawing-viewer?drawingId=test');
+
+    drawingsApi = MockService(DrawingsApi, { selectDrawing: jest.fn() });
 
     await TestBed.configureTestingModule({
       imports: [
-        FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -100,16 +111,16 @@ describe('DrawingsListPanelComponent', () => {
           },
         }),
         RouterTestingModule,
-        FormsModule,
         MockModule(ScrollingModule),
       ],
       declarations: [
         DrawingsListPanelComponent,
         MockConnectDrawingsDropdownFoldersComponent,
+        MockDrawingFilterTextComponent,
         MockComponent(DrawingsListPanelItemComponent),
       ],
       providers: [
-        { provide: StateService, useValue: stateService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: Router, useValue: router },
         { provide: DrawingsApi, useValue: drawingsApi },
         provideZoneChangeDetection(),
@@ -137,28 +148,25 @@ describe('DrawingsListPanelComponent', () => {
     it('default values', () => {
       createComponent();
       expect(component.activeDrawing).toBeFalsy();
-      expect(component.allDrawingsCount).toEqual(5);
+      expect(component.allDrawingsCount()).toEqual(5);
       expect(component.detachedMode).toEqual(false);
-      expect(component.drawingSearchText).toEqual('');
-      expect(component.filteredDrawings).toEqual(currentActiveDrawings);
+      expect(component.filteredDrawings()).toEqual(currentActiveDrawings);
     });
 
     it('should filter drawings list', () => {
-      stateService.drawingsListFilterText$ = of('name-3');
+      filteredActiveDrawings.set([currentActiveDrawings[2]]);
 
       createComponent();
 
-      expect(component.drawingSearchText).toEqual('name-3');
-      expect(component.filteredDrawings).toEqual([currentActiveDrawings[2]]);
+      expect(component.filteredDrawings()).toEqual([currentActiveDrawings[2]]);
     });
 
     it('should filter drawings list when search key are found on number text', () => {
-      stateService.drawingsListFilterText$ = of('3');
+      filteredActiveDrawings.set([currentActiveDrawings[2], currentActiveDrawings[3]]);
 
       createComponent();
 
-      expect(component.drawingSearchText).toEqual('3');
-      expect(component.filteredDrawings).toEqual([currentActiveDrawings[2], currentActiveDrawings[3]]);
+      expect(component.filteredDrawings()).toEqual([currentActiveDrawings[2], currentActiveDrawings[3]]);
     });
   });
 
@@ -222,15 +230,6 @@ describe('DrawingsListPanelComponent', () => {
 
       expect(openSpy).toHaveBeenCalled();
       expect(detachedWindow['stateOptions']).toEqual({ isDetached: true, activeDrawingId: 'test' });
-    });
-  });
-
-  describe('handleDrawingSearch', () => {
-    it('should change drawings filter', () => {
-      createComponent();
-      component.handleDrawingSearch('new-filter');
-
-      expect(stateService.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith('new-filter');
     });
   });
 

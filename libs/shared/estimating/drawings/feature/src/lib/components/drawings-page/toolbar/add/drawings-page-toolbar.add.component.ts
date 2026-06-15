@@ -34,7 +34,7 @@ import { RequestConnectAccessComponent } from '../../../request-connect-access/r
           accept=".pdf,.png,.tif,.tiff,.jpeg,.jpg"
           multiple
           style="display: none"
-          (change)="uploadDrawings($event.target.files)"
+          (change)="uploadDrawings($event.target.files!)"
         />
       } @else {
         <button class="theme-button-primary btn-primary" (click)="isAddDrawingsOpen.set(true)">

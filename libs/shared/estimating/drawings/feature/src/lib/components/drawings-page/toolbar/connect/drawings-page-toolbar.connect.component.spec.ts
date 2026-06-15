@@ -1,28 +1,35 @@
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { AddDrawingsMode, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FSObject } from 'trimble-connect-sdk';
-import { ConnectDrawingsSyncMenuComponent } from './connect-drawings-sync-menu.component';
+import { ExportDrawingsComponent } from '../../../export-drawings/export-drawings.component';
+import { DrawingsPageToolbarConnectComponent } from './drawings-page-toolbar.connect.component';
 
-describe('ConnectDrawingsSyncMenuComponent', () => {
+describe('DrawingsPageToolbarConnectComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let mepToastService: MepToastService;
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
+  let selectedDigitalDrawings: WritableSignal<Drawing[]>;
 
   beforeEach(async () => {
+    selectedDigitalDrawings = signal<Drawing[]>([]);
+
     drawingsFacade = MockService(DrawingsFacade, {
+      addDrawingsMode: signal(AddDrawingsMode.AddDrawings),
       allActiveDrawings: signal([]),
       patchDrawing: jest.fn(),
+      selectedDigitalDrawings,
     });
 
     mepToastService = MockService(MepToastService, {
@@ -43,7 +50,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ConnectDrawingsSyncMenuComponent,
+        DrawingsPageToolbarConnectComponent,
         TranslocoTestingModule.forRoot({
           langs: {
             en: {
@@ -65,8 +72,6 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxContextMenuModule),
-        MockModule(DxTooltipModule),
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
@@ -75,11 +80,23 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
         { provide: ProjectsApi, useValue: projectsApi },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(DrawingsPageToolbarConnectComponent, {
+        set: {
+          imports: [
+            MockModule(DxContextMenuModule),
+            MockModule(DxTooltipModule),
+            TranslocoDirective,
+            MockComponent(ExportDrawingsComponent),
+            IconButtonComponent,
+          ],
+        },
+      })
+      .compileComponents();
   });
 
-  let component: ConnectDrawingsSyncMenuComponent;
-  let fixture: ComponentFixture<ConnectDrawingsSyncMenuComponent>;
+  let component: DrawingsPageToolbarConnectComponent;
+  let fixture: ComponentFixture<DrawingsPageToolbarConnectComponent>;
 
   beforeEach(() => {
     fixture = undefined;
@@ -87,9 +104,8 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
   });
 
   function createComponent(inputs: { target: string | Element; selectedDrawings?: Drawing[] }) {
-    fixture = TestBed.createComponent(ConnectDrawingsSyncMenuComponent);
-    fixture.componentRef.setInput('target', inputs.target);
-    fixture.componentRef.setInput('selectedDrawings', inputs.selectedDrawings ?? []);
+    selectedDigitalDrawings.set(inputs.selectedDrawings ?? []);
+    fixture = TestBed.createComponent(DrawingsPageToolbarConnectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -98,7 +114,6 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
 
   describe('uploadIndividualDrawingsToTrimbleConnect', () => {
     it('happy', async () => {
-      // ARRANGE
       const selectedProject = {
         rootId: 'test-project-root-id',
       } as Project;
@@ -157,11 +172,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
         return { connectFileIdPromise: Promise.resolve(connectFileId) };
       });
 
-      // ACT
       createComponent({ target: '#testTargetId' });
       await component.uploadIndividualDrawingsToTrimbleConnect();
 
-      // ASSERT
       expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
       expect(mepToastService.error).not.toHaveBeenCalled();
 
@@ -190,7 +203,6 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
 
     it('should show success toast and return early if there are no drawings to sync', async () => {
-      // ARRANGE
       const selectedProject = {} as Project;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [{ id: 'connect-file-id_1', tp: FILE_TYPE }] as FSObject[];
@@ -205,11 +217,9 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       ] as Drawing[];
       jest.spyOn(drawingsFacade, 'allActiveDrawings').mockReturnValue(allActiveDrawings);
 
-      // ACT
       createComponent({ target: '#testTargetId', selectedDrawings: [] });
       await component.uploadIndividualDrawingsToTrimbleConnect();
 
-      // ASSERT
       expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
       expect(mepToastService.error).not.toHaveBeenCalled();
       expect(mepToastService.info).not.toHaveBeenCalled();

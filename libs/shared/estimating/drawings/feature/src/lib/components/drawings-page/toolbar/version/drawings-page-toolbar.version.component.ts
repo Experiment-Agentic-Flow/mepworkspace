@@ -14,8 +14,8 @@ import { SharedUserInterfaceMepSnackbarModule, SnackbarConfig } from '@hcworkspa
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { FeatureFlags } from 'libs/shared/estimating/drawings/drawings-flags';
 import { Subject, takeUntil } from 'rxjs';
+import { FeatureFlags } from '../../../../../../../drawings-flags';
 import { VersionDrawingsFailuresDialogComponent } from '../../../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsLinkComponent } from '../../../version-drawings-link/version-drawings-link.component';
 import { VersionDrawingsProgressDialogComponent } from '../../../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
@@ -137,7 +137,7 @@ export class DrawingsPageToolbarVersionComponent implements OnDestroy {
     FeatureFlags.TruEst_DrawingCompareServiceChange
   );
 
-  readonly snackbarConfig = signal<SnackbarConfig>(undefined);
+  readonly snackbarConfig = signal<SnackbarConfig | undefined>(undefined);
   readonly progressText = signal('');
   cancellingInProgress = false;
   drawingVersioningResults: DrawingVersioningResults;
