@@ -34,6 +34,7 @@ import {
 } from "../auth/token-helper";
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
+import { provisionDrawingEstimateIfMissing } from "../utils/provision-drawing-estimate";
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -1183,46 +1184,43 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * across runs and are owned by `Drawing.seed.spec.ts`.
    */
   sharedDrawingTakeoffEstimate: [
-    // `loggedInContext` is destructured purely to establish fixture
-    // ordering: Playwright awaits every destructured fixture before
-    // invoking this factory, so by listing it here we guarantee the
-    // worker-scoped UI login has already run (and written AUTH_FILE)
-    // before we read the bearer token from disk below.
+    // `loggedInContext` is destructured to establish fixture ordering.
     async (
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       { loggedInContext, envConfig },
       use
     ) => {
-      const estimateId = envConfig.sharedDrawingTakeoffEstimateId;
-      const projectId = envConfig.sharedDrawingTakeoffProjectId;
-      if (!estimateId || !projectId) {
-        throw new Error(
-          `[sharedDrawingTakeoffEstimate] envConfig.sharedDrawingTakeoffEstimateId / ` +
-            `sharedDrawingTakeoffProjectId is not set. Run the one-time-per-environment ` +
-            `seed to provision the shared estimate, then paste the logged ids into the ` +
-            `active environment JSON's "SharedDrawingTakeoffEstimateId" and ` +
-            `"SharedDrawingTakeoffProjectId" fields:\n\n` +
-            `  npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed\n\n` +
-            `See specs/EstMep-GraphicalTakeoffFoundation.md for the full provisioning workflow.`
-        );
-      }
+      let estimateId = envConfig.sharedDrawingTakeoffEstimateId;
+      let projectId = envConfig.sharedDrawingTakeoffProjectId;
 
       const token = extractBearerToken(AUTH_FILE);
       const userId = extractUserId(AUTH_FILE);
-      const apiBaseUrl =
+      const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+      const estimatesApiBaseUrl =
         envConfig.estimatesApiBaseUrl ??
         envConfig.projectsApiBaseUrl ??
         envConfig.baseUrl;
+      const apiBaseUrl = estimatesApiBaseUrl;
+      
       assertNonProdHost(
         apiBaseUrl,
         "sharedDrawingTakeoffEstimate (estimates)"
       );
 
       const ctx = await apiRequest.newContext();
-      const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
-      const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
+      const estimatesApi = new Estimates(ctx, token, estimatesApiBaseUrl);
+      const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
 
       try {
+        // Auto-provision if IDs are missing. Runs the seed via subprocess.
+        if (!estimateId || !projectId) {
+          const provisioned = await provisionDrawingEstimateIfMissing(
+            estimateId,
+            projectId
+          );
+          estimateId = provisioned.estimateId;
+          projectId = provisioned.projectId;
+        }
+
         // Step 1: confirm the shared estimate is reachable.
         const estimate = await estimatesApi.getEstimate(estimateId);
         if (!estimate?.id) {
@@ -1233,10 +1231,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
         }
 
-        // Step 2: confirm at least one converted, scaled drawing is
-        // present. The whole foundation hinges on this — fail loudly
-        // at fixture setup rather than a "canvas not visible" timeout
-        // 60 seconds into a test.
+        // Step 2: confirm at least one converted, scaled drawing is present.
         const drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
         if (drawings.length === 0) {
           throw new Error(
@@ -1245,10 +1240,6 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               `deleted out-of-band — re-run Drawing.seed.spec.ts.`
           );
         }
-        // We currently expect one drawing on the shared estimate (set
-        // by Drawing.seed.spec.ts). Future scenarios needing multiple
-        // drawings should extend ISharedDrawingTakeoffEstimate to
-        // carry the list instead of a single id.
         const [drawing] = drawings;
         if (!drawing.scaleId || !drawing.scale) {
           throw new Error(
@@ -1270,8 +1261,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         });
       } finally {
         // No estimate / project / drawing / scale teardown — the
-        // shared estimate persists across runs. Only the per-fixture
-        // APIRequestContext is disposed.
+        // shared estimate persists across runs.
         await ctx.dispose();
       }
     },
