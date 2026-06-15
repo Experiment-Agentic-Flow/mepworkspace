@@ -1,7 +1,7 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
-import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui/shared/data-access';
+import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui/shared/tags/data-access';
 
 /**
  * Automatic tag badge component
