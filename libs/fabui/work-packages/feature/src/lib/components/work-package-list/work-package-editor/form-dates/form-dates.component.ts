@@ -3,7 +3,7 @@ import { Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
-import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../../transloco.scope';
 

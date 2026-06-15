@@ -10,7 +10,7 @@ import {
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { map } from 'rxjs';
-import { IProjectAssociation } from '@hcworkspace/fabui/work-packages/model';
+import { IProjectAssociation } from '@hcworkspace/fabui/work-packages/models';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 export interface ProjectFormValue {

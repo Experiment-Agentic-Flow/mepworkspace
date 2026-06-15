@@ -5,7 +5,7 @@ import {
   ICreateWorkPackageRequest,
   IUpdateWorkPackageRequest,
   IWorkPackage,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { ModusWcAccordion, ModusWcCollapse, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
