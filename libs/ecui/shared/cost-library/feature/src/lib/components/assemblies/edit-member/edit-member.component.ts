@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -8,10 +9,7 @@ import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, M
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
@@ -24,7 +22,6 @@ import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
   @ViewChild("addPickListMemberPopup") addPickListMemberPopup: BsComponentModalComponent;
-  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
   }
@@ -84,17 +81,11 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
 
   private translationLanguageChanged: TranslationLanguageChanged;
   private testCalculationLabel = "";
-  private unsubscribe = new Subject<void>();
 
-  allowLookupMemberType = false;
-  allowPickItemMemberType = true;
-  allowPickListMemberType = true;
-
-  get showMemberTypeDropList(): boolean { return this.allowLookupMemberType || this.allowPickItemMemberType  || this.allowPickListMemberType; };
-  get memberTypeIsItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Item; };
-  get memberTypeIsPickItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickItem; };
-  get memberTypeIsPickList(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickList; };
-  get memberTypeIsLookup(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Lookup; };
+  protected isMemberTypeItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Item; };
+  protected isMemberTypePickItem(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickItem; };
+  protected isMemberTypePickList(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.PickList; };
+  protected isMemberTypeLookup(): boolean { return this.assemblyMember?.memberType === AssemblyMemberType.Lookup; };
   
   get lookupTableIsPopulated(): boolean{
     return this.assemblyMember.lookupVariables?.length > 0;
@@ -106,21 +97,14 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   
   get id() { return this.assemblyMember?.id ?? ""};
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private translation: TranslocoService,
     private readonly snackbarService: SnackbarService,    
     private formulaEngineManager: FormulaEngineManager,
-    private featureFlagsApi: FeatureFlagsApi,    
     private readonly unitRepository: UnitRepository
   ) {
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-        if (flagLoaded && data != undefined) {
-          this.allowLookupMemberType = true;//data["Twine_AssemblySpecTables"] ?? false;
-        }
-      });
-    });
-
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.itemDescriptionLogic.validatorBlur = () => this.validateItemDescriptionBlur();
     this.itemDescriptionLogic.validatorKey = () => this.validateItemDescriptionKey();
@@ -194,18 +178,10 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.memberTypeSource = [
       { id: AssemblyMemberType.Item.toString(), name: this.translation.translate('costLibrary.createAssembly.general.normalMemberType') }
     ];
-    
-    if (this.allowPickItemMemberType) {     
-      this.memberTypeSource.push({ id: AssemblyMemberType.PickItem.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickItemMemberType') });
-    }
-
-    if (this.allowPickListMemberType) {     
-      this.memberTypeSource.push({ id: AssemblyMemberType.PickList.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickListMemberType') });
-    }
-
-    if (this.allowLookupMemberType) {     
-      this.memberTypeSource.push({ id: AssemblyMemberType.Lookup.toString(), name: this.translation.translate('costLibrary.createAssembly.general.lookupMemberType') });
-    }
+        
+    this.memberTypeSource.push({ id: AssemblyMemberType.PickItem.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickItemMemberType') });
+    this.memberTypeSource.push({ id: AssemblyMemberType.PickList.toString(), name: this.translation.translate('costLibrary.createAssembly.general.pickListMemberType') });
+    this.memberTypeSource.push({ id: AssemblyMemberType.Lookup.toString(), name: this.translation.translate('costLibrary.createAssembly.general.lookupMemberType') });
   }
 
   languageChanged() {
@@ -224,7 +200,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   ngOnInit() {
-    this.unitRepository.getUnits().subscribe(units => {
+    this.unitRepository.getUnits().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(units => {
       this.units = units;
       this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       this.updatePickListErrorText();
@@ -506,7 +482,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   get isItemDescriptionDisabled(): boolean {
-    if (this.memberTypeIsItem && !this.itemLogic.hasValue && !this.itemDescriptionLogic.value) {
+    if (this.isMemberTypeItem() && !this.itemLogic.hasValue && !this.itemDescriptionLogic.value) {
       return true;
     }
 
@@ -515,24 +491,24 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
 
   get itemDescriptionLabel(): string {
     let key = "costLibrary.createAssembly.general.itemDescriptionLabel";
-    if (this.memberTypeIsPickItem) {
+    if (this.isMemberTypePickItem()) {
       key = "costLibrary.createAssembly.general.itemDescriptionPickItemLabel";
-    } else if (this.memberTypeIsPickList) {
+    } else if (this.isMemberTypePickList()) {
       key = "costLibrary.createAssembly.general.itemDescriptionPickListLabel";
-    } else if (this.memberTypeIsLookup) {
+    } else if (this.isMemberTypeLookup()) {
       key = "costLibrary.createAssembly.general.itemDescriptionLookupLabel";
     }
 
     return this.translation.translate(key);
   }
 
-  get itemDescriptionPlaceholder(): string {
+  protected getItemDescriptionPlaceholder(): string {
     let key = "costLibrary.createAssembly.general.itemDescriptionPlaceholder";
-    if (this.memberTypeIsPickItem) {
+    if (this.isMemberTypePickItem()) {
       key = "costLibrary.createAssembly.general.itemDescriptionPickItemPlaceholder";
-    } else if (this.memberTypeIsPickList) {
+    } else if (this.isMemberTypePickList()) {
       key = "costLibrary.createAssembly.general.itemDescriptionPickListPlaceholder";
-    } else if (this.memberTypeIsLookup) {
+    } else if (this.isMemberTypeLookup()) {
       key = "costLibrary.createAssembly.general.itemDescriptionLookupPlaceholder";
     }
 

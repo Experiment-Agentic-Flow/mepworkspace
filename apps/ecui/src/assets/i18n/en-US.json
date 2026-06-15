@@ -662,7 +662,6 @@
       "lookupTableIsPopulated": "The Lookup table for this member is not empty, so switching member types would lose data.",
       "generalTab": "General",
       "formulaTab": "Formula",
-      "formulaEditTab": "Edit",
       "formulaTestTab": "Test Calculation",
       "itemLookupTableTab": "Lookup",
       "emptyCard": {

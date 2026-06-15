@@ -349,19 +349,19 @@ describe('EditAssemblyMemberComponent', () => {
     });
   });
 
-  describe('itemDescriptionPlaceholder', () => {
+  describe('getItemDescriptionPlaceholder', () => {
     it('should return the correct itemDescriptionPlaceholder', () => {
       component.assemblyMember.memberType = AssemblyMemberType.Item;
-      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.general.itemDescriptionPlaceholder');
+      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionPlaceholder');
 
       component.assemblyMember.memberType = AssemblyMemberType.PickItem;
-      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.general.itemDescriptionPickItemPlaceholder');
+      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionPickItemPlaceholder');
 
       component.assemblyMember.memberType = AssemblyMemberType.PickList;
-      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.general.itemDescriptionPickListPlaceholder');
+      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionPickListPlaceholder');
 
       component.assemblyMember.memberType = AssemblyMemberType.Lookup;
-      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.general.itemDescriptionLookupPlaceholder');
+      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionLookupPlaceholder');
     });
   });
 
