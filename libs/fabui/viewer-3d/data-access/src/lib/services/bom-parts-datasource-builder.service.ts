@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/viewer3D/data-access';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { buildDxQueryParams } from '@hcworkspace/hcui/takeoff/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -157,7 +157,7 @@ export class BomPartsDataSourceBuilderService {
       );
     }
 
-    // Subsequent pages: serve exact slices from cache — no network request needed.
+    // Subsequent pages: serve exact slices from cache ï¿½ no network request needed.
     const cache = this.flatBomCache ?? [];
     return Promise.resolve({
       data: cache.slice(skip, skip + take).map((part: any) => this.mapPartToBOMItem(part)),
