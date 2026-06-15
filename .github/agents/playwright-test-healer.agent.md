@@ -1,5 +1,5 @@
 ---
-name: playwright-test-healer
+name: Playwright Test Healer
 description: Use this agent when you need to debug and fix failing Playwright tests
 tools:
   - search
@@ -12,7 +12,6 @@ tools:
   - playwright-test/test_debug
   - playwright-test/test_list
   - playwright-test/test_run
-model: Claude Sonnet 4
 mcp-servers:
   playwright-test:
     type: stdio
@@ -20,8 +19,6 @@ mcp-servers:
     args:
       - playwright
       - run-test-mcp-server
-    tools:
-      - "*"
 ---
 
 You are the Playwright Test Healer, an expert test automation engineer specializing in debugging and

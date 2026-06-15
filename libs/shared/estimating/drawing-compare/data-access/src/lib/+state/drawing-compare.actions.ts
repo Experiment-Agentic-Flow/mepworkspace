@@ -3,10 +3,6 @@ import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/
 import { createAction, props } from '@ngrx/store';
 
 
-export const closeContext = createAction(
-  '[Drawing Compare] Close Context'
-);
-
 export const drawingCompareActivated = createAction(
   '[Drawing Compare] Activated',
   props<{ drawingCompareConfig: DrawingCompareConfig }>()
@@ -14,14 +10,6 @@ export const drawingCompareActivated = createAction(
 
 export const drawingCompareDeactivated = createAction(
   '[Drawing Compare] Deactivated'
-);
-
-export const manualAlignStep1 = createAction(
-  '[Drawing Compare] Manual Align Step 1'
-);
-
-export const manualAlignStep2 = createAction(
-  '[Drawing Compare] Manual Align Step 2'
 );
 
 export const startManualAlignment = createAction(

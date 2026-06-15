@@ -1,4 +1,8 @@
-- This page is using a shared data-access layer. We chose to adopt a shared data-access approach to minimize duplication across the codebase, streamline maintenance, and ensure that common logic is implemented consistently. By centralizing the data-access logic, we reduce the number of repeated files and functions, making the application easier to update and less prone to errors.
-- The shared data-access layer used by the DistributorOnboarding service is located at the following path: ./apps/admin-assist-portal/src/app/+state/distributor-onboarding
+# admin-assist-portal-distributor-integrations-data-access
 
--This centralized location makes it easier for multiple modules and components to access the same logic, ensuring consistency and simplifying future maintenance or enhancements
+This library was generated with [Nx](https://nx.dev).
+
+## Running unit tests
+
+* Run `nx test admin-assist-portal-distributor-integrations-data-access` to execute the unit tests.
+* For code coverage, run `nx run admin-assist-portal-distributor-integrations-data-access:test --codeCoverage --watch=false`

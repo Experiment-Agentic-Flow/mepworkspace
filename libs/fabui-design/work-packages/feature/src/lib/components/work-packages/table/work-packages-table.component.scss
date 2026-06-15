@@ -176,8 +176,13 @@
     }
 
     .dx-datagrid-headers .dx-header-row td {
-      border-right: none !important;
+      border-right: 1px solid var(--fab-color-border-default, #e0e1e9) !important;
       border-left: none !important;
+
+      &.col-color-stripe,
+      &.dx-command-select {
+        border-right: none !important;
+      }
     }
 
     // Color stripe column — zero padding, relative for absolute child

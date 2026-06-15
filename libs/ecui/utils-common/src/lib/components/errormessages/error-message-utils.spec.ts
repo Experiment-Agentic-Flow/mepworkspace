@@ -11,6 +11,20 @@ describe('ErrorMessageUtils', () => {
   });
 
   describe('getStatusTextFromHttpErrorResponse', () => {
+    it('should return undefined when error is null', () => {
+      const result = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translationMock, null);
+
+      expect(result).toBeUndefined();
+      expect(translationMock.translate).not.toHaveBeenCalled();
+    });
+
+    it('should return undefined when error is undefined', () => {
+      const result = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translationMock, undefined);
+
+      expect(result).toBeUndefined();
+      expect(translationMock.translate).not.toHaveBeenCalled();
+    });
+
     it('should return undefined when error has no status', () => {
       const error = {} as HttpErrorResponse;
 

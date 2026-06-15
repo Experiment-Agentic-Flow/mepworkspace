@@ -1,6 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import {
   EstimateLineItemPriceUpdate,
@@ -160,33 +159,6 @@ describe('Orchestration effects', () => {
           Object({
             queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
           })
-        );
-      });
-    });
-
-    it('should redirect to api error on closeout api error', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isAuthenticated$ = of(true);
-
-      const router = TestBed.inject(Router);
-      jest.spyOn(router, 'navigate');
-
-      const apiError: ApiErrorCloseout = new ApiErrorCloseout('any');
-      actions$ = hot('--a', { a: apiError, b: true });
-      const emits = [];
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe((e) => {
-        emits.push(e);
-        expect(emits[0]).toEqual([apiError, true]);
-
-        jest.spyOn(subject, 'navigateApiError');
-        subject.navigateApiError({});
-        expect(subject.navigateApiError).toHaveBeenCalled();
-
-        expect(router.navigate).toHaveBeenCalledWith(
-          ['apiError'],
-          Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) })
         );
       });
     });

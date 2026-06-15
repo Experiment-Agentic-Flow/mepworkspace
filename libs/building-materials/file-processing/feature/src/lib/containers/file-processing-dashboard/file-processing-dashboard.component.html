@@ -25,6 +25,7 @@
         <mep-file-processing-dashboard-grid
           [files]="files()!"
           (metadataChange)="onMetadataChange($event)"
+          (downloadFile)="onDownloadFile($event)"
         ></mep-file-processing-dashboard-grid>
       } @else {
         <mep-empty-file-processing-screen (uploadClicked)="openModal()"></mep-empty-file-processing-screen>
