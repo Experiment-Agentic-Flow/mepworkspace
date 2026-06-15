@@ -14,7 +14,7 @@ import {
 import { HostListener } from '@angular/core';
 import { SelectionMode } from '@mescius/wijmo.grid';
 import { Subject, Subscription } from 'rxjs';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { IsChoosable, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
@@ -210,7 +210,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     this.languageChanged();
   }
 
-  private translate(key: string, params?: HashMap): string {
+  private translate(key: string, params?: Record<string, any>): string {
     return this.translation.translate("costLibrary.createAssembly.itemLookupTable." + key, params);
   }
 
