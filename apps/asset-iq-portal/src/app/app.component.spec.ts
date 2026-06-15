@@ -2,7 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Router, NavigationEnd, Event, RouterOutlet } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { AppComponent } from './app.component';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -13,7 +13,7 @@ describe('AppComponent', () => {
   let isAuthenticated$: BehaviorSubject<boolean>;
 
   let mockRouter: any;
-  let mockStateService: any;
+  let mockApi: any;
 
  beforeEach(() => {
     routerEvents$ = new Subject<Event>();
@@ -25,7 +25,7 @@ describe('AppComponent', () => {
       navigate: jest.fn()
     };
 
-    mockStateService = {
+    mockApi = {
       isAuthenticated$: isAuthenticated$.asObservable()
     };
 
@@ -34,7 +34,7 @@ describe('AppComponent', () => {
       imports: [RouterOutlet], // 💡 2. Add RouterOutlet here to recognize <router-outlet>
       providers: [
         { provide: Router, useValue: mockRouter },
-        { provide: LoginOrchestrationStateService, useValue: mockStateService }
+        { provide: AuthenticateApi, useValue: mockApi }
       ]
     });
   });
@@ -62,6 +62,13 @@ describe('AppComponent', () => {
 
     it('should parse an empty string if the URL is just root root ("/")', () => {
       mockRouter.url = '/';
+      setupComponent();
+
+      expect(component.selectedPath).toBe('');
+    });
+
+    it('should fall back to an empty string if the URL has no segment', () => {
+      mockRouter.url = '';
       setupComponent();
 
       expect(component.selectedPath).toBe('');

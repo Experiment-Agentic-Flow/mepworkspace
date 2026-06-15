@@ -191,7 +191,7 @@ describe('AppComponent', () => {
   });
 
    it('should call logout and remove localStorage item on signOut', () => {
-    const removeSpy = jest.spyOn(localStorage.__proto__, 'removeItem');
+    const removeSpy = jest.spyOn(Storage.prototype, 'removeItem');
 
     component.onSignOutClick();
 
