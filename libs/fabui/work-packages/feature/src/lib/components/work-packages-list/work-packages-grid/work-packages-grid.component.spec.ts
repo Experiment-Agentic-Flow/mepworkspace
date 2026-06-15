@@ -21,13 +21,17 @@ describe('WorkPackagesGridComponent', () => {
     paginationSubject = new BehaviorSubject<{ totalItems?: number }>({ totalItems: 0 });
     errorSubject = new BehaviorSubject<string | null>(null);
 
+    const deleteWorkPackageSuccessSubject = new BehaviorSubject<{ id: string } | null>(null);
+
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
       loading$: loadingSubject.asObservable(),
       workPackages$: workPackagesSubject.asObservable(),
       pagination$: paginationSubject.asObservable(),
       error$: errorSubject.asObservable(),
+      deleteWorkPackageSuccess$: deleteWorkPackageSuccessSubject.asObservable(),
       getAllWorkPackages: jest.fn(),
       getWorkPackagesByProject: jest.fn(),
+      deleteWorkPackage: jest.fn(),
     });
 
     TestBed.configureTestingModule({
