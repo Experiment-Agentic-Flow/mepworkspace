@@ -32,6 +32,7 @@ export type { SortFieldKey, SortOrder, KeywordSearchField } from '@hcworkspace/f
 
 export { ProjectStatus } from './lib/models/project-status.model';
 export { ProjectPriority } from './lib/models/project-priority.model';
+export type { MaterialType } from './lib/models/project-material-type.model';
 
 export { ProjectViewModel } from './lib/models/project-view.model';
 /** App primary type — same as historical fabui-design `Project` */

@@ -32,6 +32,13 @@ export interface ProjectAggregateStats {
   totalAvgCompletion: number;
 }
 
+export class ProjectSearchContractError extends Error {
+  constructor(message: string, readonly payload?: unknown) {
+    super(message);
+    this.name = 'ProjectSearchContractError';
+  }
+}
+
 interface PicklistItemDto {
   value: string;
   displayName: string;
@@ -44,6 +51,77 @@ interface PicklistTypeDto {
 
 interface PicklistsResponseDto {
   picklistTypes: PicklistTypeDto[];
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return null;
+  }
+  return value as Record<string, unknown>;
+}
+
+function normalizeProjectSearchResult(result: unknown, requestedPage: number, requestedPageSize: number) {
+  const pageIndex = Math.max(0, requestedPage - 1);
+  const totalItemsFromRows = (rows: ProjectViewModel[]) => rows.length;
+
+  if (Array.isArray(result)) {
+    // eslint-disable-next-line no-console
+    console.warn('[fabui-design] /project/search returned array payload; expected envelope.');
+    const data = result.map((p) => toProjectViewModel(p as FabuiProject)) as Project[];
+    const totalItems = totalItemsFromRows(data);
+    const totalPages = requestedPageSize > 0 ? Math.ceil(totalItems / requestedPageSize) : 0;
+    return {
+      data,
+      pagination: {
+        pageIndex,
+        pageSize: requestedPageSize,
+        totalItems,
+        totalPages,
+        hasPrevious: pageIndex > 0,
+        hasNext: pageIndex < totalPages - 1,
+      },
+      meta: {
+        totalActiveProjects: 0,
+        totalAvgCompletion: 0,
+      },
+    } as SearchResponse<Project, ProjectAggregateStats>;
+  }
+
+  const envelope = asRecord(result);
+  if (!envelope) {
+    throw new ProjectSearchContractError('Invalid /project/search response: expected object envelope or array.', result);
+  }
+
+  const dataValue = envelope['data'];
+  if (dataValue != null && !Array.isArray(dataValue)) {
+    throw new ProjectSearchContractError('Invalid /project/search response: `data` must be an array when present.', result);
+  }
+
+  const rows = (dataValue ?? []) as FabuiProject[];
+  const data = rows.map((p) => toProjectViewModel(p)) as Project[];
+  const pagination = asRecord(envelope['pagination']);
+  const totalItems = typeof pagination?.['totalItems'] === 'number' ? Number(pagination['totalItems']) : data.length;
+  const totalPages = requestedPageSize > 0 ? Math.ceil(totalItems / requestedPageSize) : 0;
+  const totalActiveProjects =
+    typeof envelope['totalActiveProjects'] === 'number' ? Number(envelope['totalActiveProjects']) : 0;
+  const totalAvgCompletion =
+    typeof envelope['totalAvgCompletion'] === 'number' ? Number(envelope['totalAvgCompletion']) : 0;
+
+  return {
+    data,
+    pagination: {
+      pageIndex,
+      pageSize: requestedPageSize,
+      totalItems,
+      totalPages,
+      hasPrevious: pageIndex > 0,
+      hasNext: pageIndex < totalPages - 1,
+    },
+    meta: {
+      totalActiveProjects,
+      totalAvgCompletion,
+    },
+  } as SearchResponse<Project, ProjectAggregateStats>;
 }
 
 function toIso(value: string | Date | undefined): string {
@@ -131,31 +209,9 @@ export class DataAccessService {
     const safeSize = clampPageSize(pageSize);
     const req = buildProjectListSearchRequest(page, safeSize);
 
-    return this.httpClient.post<SearchProjectsResponse>(`${this.corsaApiUri}/project/search`, req).pipe(
-      map((result) => {
-        const rows = result.data ?? [];
-        const data = rows.map((p) => toProjectViewModel(p)) as Project[];
-        const totalItems = result.pagination?.totalItems ?? 0;
-        const pageIndex = Math.max(0, page - 1);
-        const totalPages = safeSize > 0 ? Math.ceil(totalItems / safeSize) : 0;
-
-        return {
-          data,
-          pagination: {
-            pageIndex,
-            pageSize: safeSize,
-            totalItems,
-            totalPages,
-            hasPrevious: pageIndex > 0,
-            hasNext: pageIndex < totalPages - 1,
-          },
-          meta: {
-            totalActiveProjects: result.totalActiveProjects ?? 0,
-            totalAvgCompletion: result.totalAvgCompletion ?? 0,
-          },
-        } as SearchResponse<Project, ProjectAggregateStats>;
-      })
-    );
+    return this.httpClient
+      .post<SearchProjectsResponse | FabuiProject[] | unknown>(`${this.corsaApiUri}/project/search`, req)
+      .pipe(map((result) => normalizeProjectSearchResult(result, page, safeSize)));
   }
 
   getProjectById(id: string): Observable<Project> {
