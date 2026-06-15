@@ -101,7 +101,7 @@ it. Never log its contents.
 ```
 @playwright/test base
    └─ src/core/configuration/fixtures.ts   ← envConfig + getLogin (worker-scoped)
-        └─ src/fixtures/index.ts           ← homePage, projectsApi, estimatesApi,
+        └─ src/fixtures/index.ts           ← projectsApi, estimatesApi,
                                               sharedTakeoffEstimate (worker-scoped)
 ```
 
