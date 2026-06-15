@@ -38,6 +38,17 @@
       <dxo-data-grid-header-filter [visible]="false"></dxo-data-grid-header-filter>
 
       <dxi-data-grid-column
+        type="selection"
+        [width]="50"
+        [minWidth]="50"
+        [visibleIndex]="0"
+        [fixed]="true"
+        [allowFixing]="false"
+        [showInColumnChooser]="false"
+      ></dxi-data-grid-column>
+
+      <!--
+      <dxi-data-grid-column
         caption=""
         dataField="project.color"
         [width]="8"
@@ -51,12 +62,13 @@
         [showInColumnChooser]="false"
         cellTemplate="projectColorStripeCell"
       ></dxi-data-grid-column>
+      -->
 
       <dxi-data-grid-column
         dataField="name"
         [caption]="t('columns.packageId')"
         [minWidth]="120"
-        [visibleIndex]="0"
+        [visibleIndex]="1"
         [allowSorting]="true"
         [calculateCellValue]="getPackageId"
         cellTemplate="packageIdCell"
@@ -68,7 +80,7 @@
         [minWidth]="150"
         [visible]="showProjectColumn()"
         [showInColumnChooser]="showProjectColumn()"
-        [visibleIndex]="1"
+        [visibleIndex]="2"
         [allowSorting]="true"
         [calculateCellValue]="getProjectName"
         cellTemplate="projectCell"
@@ -78,7 +90,7 @@
         dataField="description"
         [caption]="t('columns.description')"
         [minWidth]="150"
-        [visibleIndex]="2"
+        [visibleIndex]="3"
         [allowSorting]="false"
         cellTemplate="descriptionCell"
       ></dxi-data-grid-column>
@@ -88,7 +100,7 @@
         [caption]="t('columns.status')"
         [width]="120"
         [minWidth]="100"
-        [visibleIndex]="3"
+        [visibleIndex]="4"
         [allowSorting]="true"
         cssClass="col-status"
         cellTemplate="statusCell"
@@ -99,9 +111,10 @@
         [caption]="t('columns.workshop')"
         [width]="140"
         [minWidth]="100"
-        [visibleIndex]="4"
+        [visibleIndex]="5"
         [allowSorting]="true"
         [calculateCellValue]="getWorkshopSlug"
+        [cellTemplate]="'workshopCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -109,9 +122,10 @@
         [caption]="t('columns.workArea')"
         [width]="130"
         [minWidth]="100"
-        [visibleIndex]="5"
+        [visibleIndex]="6"
         [allowSorting]="false"
         [calculateCellValue]="getWorkAreaSlug"
+        [cellTemplate]="'workAreaCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -119,12 +133,12 @@
         [caption]="t('columns.dueDate')"
         [width]="120"
         [minWidth]="100"
-        [visibleIndex]="6"
+        [visibleIndex]="7"
         sortOrder="asc"
         [sortIndex]="0"
         dataType="date"
         [allowSorting]="true"
-        cellTemplate="dueDateCell"
+        [cellTemplate]="'dueDateCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -134,7 +148,7 @@
         [minWidth]="100"
         [allowSorting]="true"
         [visible]="false"
-        cellTemplate="vdcDueDateCell"
+        [cellTemplate]="'vdcDueDateCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -144,7 +158,7 @@
         [minWidth]="100"
         [allowSorting]="true"
         [visible]="false"
-        cellTemplate="fabricationStartDateCell"
+        [cellTemplate]="'fabricationStartDateCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -152,10 +166,10 @@
         [caption]="t('columns.progress')"
         [width]="150"
         [minWidth]="120"
-        [visibleIndex]="7"
+        [visibleIndex]="8"
         [allowSorting]="false"
         [calculateCellValue]="getProgressPercent"
-        cellTemplate="progressCell"
+        [cellTemplate]="'progressCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -163,9 +177,10 @@
         [caption]="t('columns.materials')"
         [width]="140"
         [minWidth]="100"
-        [visibleIndex]="8"
+        [visibleIndex]="9"
         [allowSorting]="false"
         [calculateCellValue]="getMaterialTypes"
+        [cellTemplate]="'materialsCell'"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -173,7 +188,7 @@
         [caption]="t('columns.quantity')"
         [width]="110"
         [minWidth]="80"
-        [visibleIndex]="9"
+        [visibleIndex]="10"
         alignment="center"
         [allowSorting]="false"
         [calculateCellValue]="getQuantity"
@@ -184,7 +199,7 @@
         [caption]="t('columns.tags')"
         [width]="220"
         [minWidth]="180"
-        [visibleIndex]="10"
+        [visibleIndex]="11"
         [allowSorting]="false"
         cellTemplate="tagsCell"
       ></dxi-data-grid-column>
@@ -200,9 +215,11 @@
         [cellTemplate]="'actionsCell'"
       ></dxi-data-grid-column>
 
+      <!--
       <div *dxTemplate="let cellData of 'projectColorStripeCell'">
         <div class="project-color-stripe" [style.backgroundColor]="getProjectColor(cellData.data)"></div>
       </div>
+      -->
 
       <div *dxTemplate="let cellData of 'packageIdCell'">
         <span class="package-id-link">{{ getPackageId(cellData.data) }}</span>
@@ -217,6 +234,18 @@
 
       <div *dxTemplate="let cellData of 'descriptionCell'">
         <span class="wp-description-cell">{{ cellData.data.description || '\u2014' }}</span>
+      </div>
+
+      <div *dxTemplate="let cellData of 'workshopCell'">
+        <span class="truncated-text" [title]="getWorkshopSlug(cellData.data)">
+          {{ getWorkshopSlug(cellData.data) }}
+        </span>
+      </div>
+
+      <div *dxTemplate="let cellData of 'workAreaCell'">
+        <span class="truncated-text" [title]="getWorkAreaSlug(cellData.data)">
+          {{ getWorkAreaSlug(cellData.data) }}
+        </span>
       </div>
 
       <div *dxTemplate="let cellData of 'statusCell'">
@@ -258,6 +287,12 @@
         </div>
       </div>
 
+      <div *dxTemplate="let cellData of 'materialsCell'">
+        <span class="truncated-text" [title]="getMaterialTypes(cellData.data)">
+          {{ getMaterialTypes(cellData.data) }}
+        </span>
+      </div>
+
       <div *dxTemplate="let cellData of 'tagsCell'">
         <div class="table-tags">
           @for (tag of cellData.data.tags; track tag) {
@@ -279,6 +314,8 @@
           <modus-wc-button
             [color]="'primary'"
             [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
             [title]="t('actions.edit')"
             (buttonClick)="onEditClick(cellData.data)"
           >
@@ -287,6 +324,8 @@
           <modus-wc-button
             [color]="'danger'"
             [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
             [title]="t('actions.delete')"
             (buttonClick)="onDeleteClick(cellData.data)"
           >
@@ -314,10 +353,20 @@
       </div>
 
       <div slot="footer" class="modal-actions">
-        <modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (buttonClick)="onDeleteCancel()">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'outlined'"
+          [color]="'secondary'"
+          (buttonClick)="onDeleteCancel()"
+        >
           <span>{{ t('deleteDialog.cancelButton') }}</span>
         </modus-wc-button>
-        <modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (buttonClick)="onDeleteConfirm()">
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'filled'"
+          [color]="'danger'"
+          (buttonClick)="onDeleteConfirm()"
+        >
           <span>{{ t('deleteDialog.confirmButton') }}</span>
         </modus-wc-button>
       </div>
@@ -333,7 +382,7 @@
       </div>
     }
 
-    @if (!loading() && totalCount() === 0) {
+    @if (!loading() && !error() && totalCount() === 0) {
       <div class="empty-state-overlay">
         <h3>{{ t('emptyState.title') }}</h3>
         <p>{{ t('emptyState.subtitle') }}</p>
