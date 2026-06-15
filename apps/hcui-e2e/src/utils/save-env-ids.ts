@@ -7,7 +7,7 @@ import * as path from "path";
 
 /**
  * Auto-saves provisioned drawing-bearing estimate IDs to the active environment JSON.
- * Called after Drawing.seed.spec.ts successfully provisions the estimate and drawing.
+ * Called after drawing.seed.spec.ts successfully provisions the estimate and drawing.
  *
  * The seed does NOT mandate this — operators can still copy/paste manually if preferred.
  * But auto-saving eliminates the "manual config step" friction.

@@ -30,7 +30,7 @@ export async function provisionDrawingEstimateIfMissing(
     // Run the seed test with grep filter to isolate the @seed test.
     // Capture stdout/stderr to extract the IDs from the console output.
     const output = execSync(
-      `npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed`,
+      `npx playwright test src/tests/est-mep/drawing.seed.spec.ts --grep @seed`,
       {
         cwd: process.cwd(),
         encoding: "utf-8",
@@ -76,7 +76,7 @@ export async function provisionDrawingEstimateIfMissing(
     throw new Error(
       `[provision-drawing-estimate] Failed to auto-provision drawing estimate: ${errorMsg}\n` +
         `Check the seed log above for details. You can also run the seed manually:\n` +
-        `  npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed`
+        `  npx playwright test src/tests/est-mep/drawing.seed.spec.ts --grep @seed`
     );
   }
 }
