@@ -442,7 +442,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(
         `\n` +
           `===============================================================\n` +
-          `[Drawing.seed] SHARED ESTIMATE IDS\n` +
+          `[drawing-seed] SHARED ESTIMATE IDS\n` +
           `===============================================================\n` +
           `Paste these into the active environment JSON\n` +
           `(apps/hcui-e2e/config/environments/*.json):\n` +
@@ -460,7 +460,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // can visually confirm the drawing appears in headed mode.
       // -----------------------------------------------------------------------
       console.log(
-        `[Drawing.seed] step 8 — navigating to drawings page in the UI...`
+        `[drawing-seed] step 8 — navigating to drawings page in the UI...`
       );
       const allEstimates = new AllEstimatesPage(page);
       await allEstimates.goto();
@@ -474,41 +474,41 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         .waitFor({ state: "visible", timeout: 60_000 });
 
       console.log(
-        `[Drawing.seed] Drawings page loaded. Drawing visible in the grid.`
+        `[drawing-seed] Drawings page loaded. Drawing visible in the grid.`
       );
 
     } catch (e) {
       // Best-effort cleanup so a partial run doesn't litter the tenant.
       // Defensive ordering: drawing → scale → estimate → project.
       console.error(
-        `[Drawing.seed] FAILED — attempting cleanup. Cause: ` +
+        `[drawing-seed] FAILED — attempting cleanup. Cause: ` +
           (e instanceof Error ? e.message : String(e))
       );
       if (drawingId) {
         await drawingsApi.deleteDrawing(drawingId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`
           )
         );
       }
       if (scaleId) {
         await drawingsApi.deleteScale(scaleId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteScale(${scaleId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteScale(${scaleId}) failed: ${err}`
           )
         );
       }
       if (estimateId) {
         await estimatesApi.deleteEstimate(estimateId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`
           )
         );
       }
       if (projectId) {
         await projectsApi.deleteProject(projectId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteProject(${projectId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteProject(${projectId}) failed: ${err}`
           )
         );
       }
