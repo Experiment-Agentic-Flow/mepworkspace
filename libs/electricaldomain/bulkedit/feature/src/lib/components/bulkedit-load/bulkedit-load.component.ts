@@ -12,6 +12,8 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
 import { getLoadTypeColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
+import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
+import { LOAD_COLUMNS } from './bulkedit-load.constants';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -56,7 +58,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   });
 
   //Columns that support multi-edit propagation to other selected rows.
-  private readonly multiEditColumns = ['name', 'description', 'loadTypeId', 'earthFaultValue', 'connectionType', 'designCurrent'] as const;
+  private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
+     LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -138,7 +141,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           ? (displayable.earthFaultDisconnectionTimeDisplayName?.maxDisconnectionTimeModeDisplayName ?? '')
           : (displayable.earthFaultDisconnectionTimeDisplayName?.disconnectionTimeDisplayNameValue ?? ''),
 
-        diversityFactor: load.diversity?.diversityFactor ?? null,
+        diversityFactor: (load.diversity?.isDuty ?? false)
+        ? (load.diversity?.diversityFactor ?? null)
+        : (displayable.displayableDiversityFactor?.calculatedDiversityFactor ?? null),
+
         isDuty: load.diversity?.isDuty ?? null,
 
         maxCableSize: load.cableSizing?.maxCableSize ?? null,
@@ -161,7 +167,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   private extraGridColumns = computed<BulkEditColumnOptions[]>(() => mapExtraColumnsToGridOptions(this.extraColumnsSignal()));
 
   private readonly baseGridOptions: BulkEditGridOptions = {
-    keyExpr: 'id',
+    keyExpr: LOAD_COLUMNS.id,
     columnFixing: {
       enabled: true,
     },
@@ -183,9 +189,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     onEditingStart: (event: any) => this.onEditingStart(event),
     onRowUpdating: (event: any) => this.onRowUpdating(event),
     onSelectionChanged: (event: any) => this.onSelectionChanged(event),
+    onCellPrepared: (event: any) => this.onCellPrepared(event),
     columns: [
       {
-        dataField: 'name',
+        dataField: LOAD_COLUMNS.name,
         caption: this.columnStrings.name,
         cssClass: 'column-header',
         dataType: 'string',
@@ -198,7 +205,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         fixedPosition: 'left',
       },
       {
-        dataField: 'description',
+        dataField: LOAD_COLUMNS.description,
         caption: this.columnStrings.description,
         cssClass: 'column-header',
         dataType: 'string',
@@ -211,7 +218,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       // ── Load Type
       getLoadTypeColumn(this.columnStrings.loadType),
       {
-        dataField: 'isDomesticLighting',
+        dataField: LOAD_COLUMNS.isDomesticLighting,
         caption: this.columnStrings.isDomesticLighting,
         allowEditing: false,
         cssClass: 'narrow-column-header',
@@ -227,7 +234,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         },
       },
       {
-        dataField: 'socketUsedByInstructedOrSkilledPerson',
+        dataField: LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson,
         caption: this.columnStrings.socketUsedByInstructedOrSkilledPerson,
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -243,7 +250,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         },
       },
       {
-        dataField: 'socketNotInDwelling',
+        dataField: LOAD_COLUMNS.socketNotInDwelling,
         caption: this.columnStrings.socketNotInDwelling,
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -259,7 +266,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         },
       },
       {
-        dataField: 'socketUsedUnderSupervision',
+        dataField: LOAD_COLUMNS.socketUsedUnderSupervision,
         caption: this.columnStrings.socketUsedUnderSupervision,
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -275,7 +282,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         },
       },
       {
-        dataField: 'socketIsForSpecificEquipment',
+        dataField: LOAD_COLUMNS.socketIsForSpecificEquipment,
         caption: this.columnStrings.socketIsForSpecificEquipment,
         allowEditing: false,
         cssClass: 'narrow-column-header',
@@ -291,7 +298,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         },
       },
       {
-        dataField: 'installedInLocationWhichRequiresAfdd',
+        dataField: LOAD_COLUMNS.installedInLocationWhichRequiresAfdd,
         caption: this.columnStrings.installedInLocationWhichRequiresAfdd,
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -307,7 +314,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         },
       },
       {
-        dataField: 'lengthToFirstFitting',
+        dataField: LOAD_COLUMNS.lengthToFirstFitting,
         caption: this.columnStrings.lengthToFirstFitting,
         dataType: 'number',
         cssClass: 'narrow-column-header',
@@ -316,35 +323,21 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         minWidth: 90
       },
        // ── Loading
-      { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: true, width: 150, minWidth: 130 },
-      { dataField: 'truePower', caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
-      { dataField: 'powerFactor',   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
-      { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      { dataField: LOAD_COLUMNS.designCurrent, caption: this.columnStrings.designCurrent, dataType: 'number',  allowEditing: true, width: 150, minWidth: 130},
+      { dataField: LOAD_COLUMNS.truePower, caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
+      { dataField: LOAD_COLUMNS.powerFactor,   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
+      { dataField: LOAD_COLUMNS.thirdHarmonic, caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       // ── Earth Fault Disconnection
       getEarthFaultColumn(this.columnStrings.earthFaultValue),
-      {
-        dataField: 'isDuty',
-        caption: this.columnStrings.isDuty,
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.duty },
-            { value: false, text: this.columnStrings.standby },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      { dataField: 'diversityFactor', caption: this.columnStrings.diversityFactor, dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
+      // ── Diversity
+      getIsDutyColumn(this.columnStrings.isDuty, this.columnStrings.duty, this.columnStrings.standby),
+      getDiversityFactorColumn(this.columnStrings.diversityFactor),
       // ── Connection type
       getConnectionTypeColumn(this.columnStrings.connectionType),
       // ── Voltage Drop
-      { dataField: 'maxCableSize', caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      { dataField: LOAD_COLUMNS.maxCableSize, caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       {
-        dataField: 'useGlobalVoltageDropLimit',
+        dataField: LOAD_COLUMNS.useGlobalVoltageDropLimit,
         caption: this.columnStrings.useGlobalVoltageDropLimit,
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -359,7 +352,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           displayExpr: 'text',
         },
       },
-      { dataField: 'voltageDropLimitPercentage', caption: this.columnStrings.voltageDropLimitPercentage, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      { dataField: LOAD_COLUMNS.voltageDropLimitPercentage, caption: this.columnStrings.voltageDropLimitPercentage, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
     ],
   };
 
@@ -523,6 +516,21 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       this.loadRowOptions$,
       (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
     );
+
+  }
+
+  /**
+   * Fired for every prepared cell. Applies conditional CSS classes based on row data.
+   * For the diversityFactor column in Standby mode (isDuty === false), applies readonly styling.
+   */
+  private onCellPrepared(event: any): void {
+    if (event.rowType !== 'data' || !event.data) return;
+
+    // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
+    if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true) {
+      event.cellElement.classList.add('readonly-column-header');
+      event.cellElement.style.pointerEvents = 'none';
+    }
   }
 
   /**
@@ -538,17 +546,17 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const localChanges: Record<string, any> = {};
 
     // Name
-    if ('name' in newData) {
+    if (LOAD_COLUMNS.name in newData) {
       // No need to patch the name using the batchUpdateLoads endpoint
       // (calling "bulkEditFacade.updateBulkLoadRow" is sufficient)
-      localChanges['name'] = newData.name;
+      localChanges[LOAD_COLUMNS.name] = newData.name;
     }
 
     // Description
-    if ('description' in newData) {
+    if (LOAD_COLUMNS.description in newData) {
       // No need to patch the description using the batchUpdateLoads endpoint
       // (calling "bulkEditFacade.updateBulkLoadRow" is sufficient)
-      localChanges['description'] = newData.description;
+      localChanges[LOAD_COLUMNS.description] = newData.description;
     }
 
     // Step 1. Optimistic local update so the grid reflects the change immediately
@@ -558,7 +566,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
     const patch: ViewLoadPatch = {};
 
-    const fieldsToAvoidForBatchUpdate = ['name', 'description'];
+    const fieldsToAvoidForBatchUpdate = [LOAD_COLUMNS.name, LOAD_COLUMNS.description];
     const changedFieldToAvoidForBatchUpdate = fieldsToAvoidForBatchUpdate.some((f) => f in newData);
 
     let preEditViewLoad: ViewLoad | null = null;
@@ -570,12 +578,12 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     }
 
     // Load Type
-    if ('loadTypeId' in newData) {
+    if (LOAD_COLUMNS.loadTypeId in newData) {
       patch.loadType = { id: newData.loadTypeId };
     }
 
     // Earth Fault Disconnection Time
-    if ('earthFaultValue' in newData) {
+    if (LOAD_COLUMNS.earthFaultValue in newData) {
       const compositeValue = newData.earthFaultValue as string;
       const decoded = decodeEarthFaultValue(compositeValue);
 
@@ -586,7 +594,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     }
 
     // Connection Type
-    if ('connectionType' in newData) {
+    if (LOAD_COLUMNS.connectionType in newData) {
       patch.connectionType = newData.connectionType;
     }
 
@@ -598,6 +606,21 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         patch.loading = {};
       }
       patch.loading.current = newData.designCurrent;
+    }
+
+    // Diversity
+    if (LOAD_COLUMNS.isDuty in newData) {
+      patch.diversity = { ...patch.diversity, isDuty: newData.isDuty };
+    }
+
+    // When the value changes, automatically set isDuty to true (Duty mode)
+    // to ensure the new diversity value is applied (not overridden by calculated standby value)
+    if (LOAD_COLUMNS.diversityFactor in newData) {
+      patch.diversity = {
+        ...patch.diversity,
+        isDuty: true,  // Auto-set to Duty when changing diversity factor
+        diversityFactor: newData.diversityFactor,
+      };
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -630,13 +653,13 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           const otherLocalChanges: Record<string, any> = {};
 
           // Name
-          if ('name' in newData) {
-            otherLocalChanges['name'] = newData.name;
+          if (LOAD_COLUMNS.name in newData) {
+            otherLocalChanges[LOAD_COLUMNS.name] = newData.name;
           }
 
           // Description
-          if ('description' in newData) {
-            otherLocalChanges['description'] = newData.description;
+          if (LOAD_COLUMNS.description in newData) {
+            otherLocalChanges[LOAD_COLUMNS.description] = newData.description;
           }
 
           // Step 4.1. Optimistic local update so the grid reflects the change immediately
@@ -673,45 +696,45 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   }
 
   private buildViewLoadFromRow(rowData: any): ViewLoad {
-    const loadId = rowData['id'] as string;
+    const loadId = rowData[LOAD_COLUMNS.id] as string;
 
     // Find the original load from the bulk loads list to get the full ViewLoad structure
     const originalLoad = this.bulkLoadsSignal().find((c) => c.id === loadId);
 
     const viewLoad: ViewLoad = {
       id: loadId,
-      name: rowData['name'] ?? originalLoad?.name,
-      description: rowData['description'] ?? originalLoad?.description,
-      connectionType: rowData['connectionType'] != null
-        ? rowData['connectionType']
+      name: rowData[LOAD_COLUMNS.name] ?? originalLoad?.name,
+      description: rowData[LOAD_COLUMNS.description] ?? originalLoad?.description,
+      connectionType: rowData[LOAD_COLUMNS.connectionType] != null
+        ? rowData[LOAD_COLUMNS.connectionType]
         : originalLoad?.connectionType,
-      loadType: (rowData['loadTypeId'] != null || rowData['isDomesticLighting'] != null ||
-        rowData['lengthToFirstFitting'] != null || rowData['installedInLocationWhichRequiresAfdd'] != null ||
-        rowData['socketIsForSpecificEquipment'] != null || rowData['socketUsedByInstructedOrSkilledPerson'] != null ||
-        rowData['socketUsedUnderSupervision'] != null || rowData['socketNotInDwelling'] != null)
+      loadType: (rowData[LOAD_COLUMNS.loadTypeId] != null || rowData[LOAD_COLUMNS.isDomesticLighting] != null ||
+        rowData[LOAD_COLUMNS.lengthToFirstFitting] != null || rowData[LOAD_COLUMNS.installedInLocationWhichRequiresAfdd] != null ||
+        rowData[LOAD_COLUMNS.socketIsForSpecificEquipment] != null || rowData[LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson] != null ||
+        rowData[LOAD_COLUMNS.socketUsedUnderSupervision] != null || rowData[LOAD_COLUMNS.socketNotInDwelling] != null)
         ? {
           ...originalLoad?.loadType,
-          ...(rowData['loadTypeId'] != null && { id: rowData['loadTypeId'] }),
-          ...(rowData['isDomesticLighting'] != null && { isDomesticLighting: rowData['isDomesticLighting'] }),
-          ...(rowData['lengthToFirstFitting'] != null && { lengthToFirstFitting: rowData['lengthToFirstFitting'] }),
-          ...(rowData['installedInLocationWhichRequiresAfdd'] != null && { installedInLocationWhichRequiresAfdd: rowData['installedInLocationWhichRequiresAfdd'] }),
-          ...(rowData['socketIsForSpecificEquipment'] != null && { socketIsForSpecificEquipment: rowData['socketIsForSpecificEquipment'] }),
-          ...(rowData['socketUsedByInstructedOrSkilledPerson'] != null && { socketUsedByInstructedOrSkilledPerson: rowData['socketUsedByInstructedOrSkilledPerson'] }),
-          ...(rowData['socketUsedUnderSupervision'] != null && { socketUsedUnderSupervision: rowData['socketUsedUnderSupervision'] }),
-          ...(rowData['socketNotInDwelling'] != null && { socketNotInDwelling: rowData['socketNotInDwelling'] }),
+          ...(rowData[LOAD_COLUMNS.loadTypeId] != null && { id: rowData[LOAD_COLUMNS.loadTypeId] }),
+          ...(rowData[LOAD_COLUMNS.isDomesticLighting] != null && { isDomesticLighting: rowData[LOAD_COLUMNS.isDomesticLighting] }),
+          ...(rowData[LOAD_COLUMNS.lengthToFirstFitting] != null && { lengthToFirstFitting: rowData[LOAD_COLUMNS.lengthToFirstFitting] }),
+          ...(rowData[LOAD_COLUMNS.installedInLocationWhichRequiresAfdd] != null && { installedInLocationWhichRequiresAfdd: rowData[LOAD_COLUMNS.installedInLocationWhichRequiresAfdd] }),
+          ...(rowData[LOAD_COLUMNS.socketIsForSpecificEquipment] != null && { socketIsForSpecificEquipment: rowData[LOAD_COLUMNS.socketIsForSpecificEquipment] }),
+          ...(rowData[LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson] != null && { socketUsedByInstructedOrSkilledPerson: rowData[LOAD_COLUMNS.socketUsedByInstructedOrSkilledPerson] }),
+          ...(rowData[LOAD_COLUMNS.socketUsedUnderSupervision] != null && { socketUsedUnderSupervision: rowData[LOAD_COLUMNS.socketUsedUnderSupervision] }),
+          ...(rowData[LOAD_COLUMNS.socketNotInDwelling] != null && { socketNotInDwelling: rowData[LOAD_COLUMNS.socketNotInDwelling] }),
         }
         : originalLoad?.loadType,
-      loading: (rowData['designCurrent'] != null || rowData['powerFactor'] != null || rowData['thirdHarmonic'] != null)
+      loading: (rowData[LOAD_COLUMNS.designCurrent] != null || rowData[LOAD_COLUMNS.powerFactor] != null || rowData[LOAD_COLUMNS.thirdHarmonic] != null)
         ? {
           ...originalLoad?.loading,
-          ...(rowData['designCurrent'] != null && { current: rowData['designCurrent'] }),
-          ...(rowData['powerFactor'] != null && { powerFactor: rowData['powerFactor'] }),
-          ...(rowData['thirdHarmonic'] != null && { thirdHarmonic: rowData['thirdHarmonic'] }),
+          ...(rowData[LOAD_COLUMNS.designCurrent] != null && { current: rowData[LOAD_COLUMNS.designCurrent] }),
+          ...(rowData[LOAD_COLUMNS.powerFactor] != null && { powerFactor: rowData[LOAD_COLUMNS.powerFactor] }),
+          ...(rowData[LOAD_COLUMNS.thirdHarmonic] != null && { thirdHarmonic: rowData[LOAD_COLUMNS.thirdHarmonic] }),
         }
         : originalLoad?.loading,
-      disconnection: rowData['earthFaultValue'] != null
+      disconnection: rowData[LOAD_COLUMNS.earthFaultValue] != null
         ? (() => {
-          const decoded = decodeEarthFaultValue(rowData['earthFaultValue']);
+          const decoded = decodeEarthFaultValue(rowData[LOAD_COLUMNS.earthFaultValue]);
           return {
             maxDisconnectionTimeMode: decoded.maxDisconnectionTimeMode,
             disconnectionTime: decoded.disconnectionTime
@@ -719,21 +742,21 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           };
         })()
         : originalLoad?.disconnection,
-      diversity: (rowData['diversityFactor'] != null || rowData['isDuty'] != null)
+      diversity: (rowData[LOAD_COLUMNS.diversityFactor] != null || rowData[LOAD_COLUMNS.isDuty] != null)
         ? {
           ...originalLoad?.diversity,
-          ...(rowData['diversityFactor'] != null && { diversityFactor: rowData['diversityFactor'] }),
-          ...(rowData['isDuty'] != null && { isDuty: rowData['isDuty'] }),
+          ...(rowData[LOAD_COLUMNS.diversityFactor] != null && { diversityFactor: rowData[LOAD_COLUMNS.diversityFactor] }),
+          ...(rowData[LOAD_COLUMNS.isDuty] != null && { isDuty: rowData[LOAD_COLUMNS.isDuty] }),
         }
         : originalLoad?.diversity,
-      cableSizing: rowData['maxCableSize'] != null
-        ? { ...originalLoad?.cableSizing, maxCableSize: rowData['maxCableSize'] }
+      cableSizing: rowData[LOAD_COLUMNS.maxCableSize] != null
+        ? { ...originalLoad?.cableSizing, maxCableSize: rowData[LOAD_COLUMNS.maxCableSize] }
         : originalLoad?.cableSizing,
-      voltageDrop: (rowData['useGlobalVoltageDropLimit'] != null || rowData['voltageDropLimitPercentage'] != null)
+      voltageDrop: (rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] != null || rowData[LOAD_COLUMNS.voltageDropLimitPercentage] != null)
         ? {
           ...originalLoad?.voltageDrop,
-          ...(rowData['useGlobalVoltageDropLimit'] != null && { useGlobalLimit: rowData['useGlobalVoltageDropLimit'] }),
-          ...(rowData['voltageDropLimitPercentage'] != null && { limitPercentage: rowData['voltageDropLimitPercentage'] }),
+          ...(rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] != null && { useGlobalLimit: rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] }),
+          ...(rowData[LOAD_COLUMNS.voltageDropLimitPercentage] != null && { limitPercentage: rowData[LOAD_COLUMNS.voltageDropLimitPercentage] }),
         }
         : originalLoad?.voltageDrop,
     };
@@ -755,6 +778,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       connectionTypeDisplayName,
       earthFaultDisconnectionTimeDisplayName,
       displayableLoadType,
+      displayableDiversityFactor,
       ...viewLoad
     } = load;
 
@@ -771,8 +795,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // TODO: Add more properties if required in the future
     // TODO
     const relevantFields = {
-      loadTypeId: rowData['loadTypeId'] ?? null,
-      connectionType: rowData['connectionType'] ?? null,
+      loadTypeId: rowData[LOAD_COLUMNS.loadTypeId] ?? null,
+      connectionType: rowData[LOAD_COLUMNS.connectionType] ?? null,
     };
     return JSON.stringify(relevantFields);
   }

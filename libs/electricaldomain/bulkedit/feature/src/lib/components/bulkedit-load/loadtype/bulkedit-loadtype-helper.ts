@@ -2,6 +2,7 @@ import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/da
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
 import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../../common/helper';
+import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
  * Helper function to generate the BulkEditColumnOptions for the Load Type column in the Bulk Edit grid.
@@ -10,7 +11,7 @@ import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOpti
  */
 export function getLoadTypeColumn(caption: string): BulkEditColumnOptions {
   return {
-    dataField: 'loadTypeId',
+    dataField: LOAD_COLUMNS.loadTypeId,
     caption: caption,
     allowEditing: true,
     allowFiltering: true,
@@ -46,7 +47,7 @@ export function setupLoadTypeEditorOptions(
   extractLoadTypeOpts: (rowOpt: any) => any | undefined,
   searchEnabled: boolean = true
 ): void {
-  if (event.dataField === 'loadTypeId') {
+  if (event.dataField === LOAD_COLUMNS.loadTypeId) {
     const currentValue = event.row?.data?.loadTypeId as number | null;
     const currentDisplayText = resolveLoadTypeDisplayText(event.row?.data);
 
