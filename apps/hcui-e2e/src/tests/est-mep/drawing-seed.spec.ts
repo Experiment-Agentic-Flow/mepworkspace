@@ -3,7 +3,7 @@
  */
 
 /**
- * @file Drawing.seed.spec.ts
+ * @file drawing-seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
  * foundation (HON-38503). Creates the single, persistent
@@ -20,7 +20,7 @@
  * ----------------------------------
  * This spec is tagged `@seed` and skipped by default. Run it explicitly:
  *
- *     npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed
+ *     npx playwright test src/tests/est-mep/drawing-seed.spec.ts --grep @seed
  *
  * After it completes successfully, the **SHARED ESTIMATE IDS section
  * of the console output** carries the values you must paste into the
@@ -143,7 +143,7 @@ function resolveDrawingAsset(): {
     }
   }
   throw new Error(
-    `[Drawing.seed] No drawing asset found in "${DRAWING_ASSETS_DIR}".\n` +
+    `[drawing-seed] No drawing asset found in "${DRAWING_ASSETS_DIR}".\n` +
       `Drop ONE of these files (single-page, any visual content; ` +
       `downstream tests don't inspect the visuals):\n` +
       CANDIDATE_FILENAMES.map((f) => `  - ${f}`).join("\n") +
@@ -210,7 +210,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
           envConfig.sharedDrawingTakeoffEstimateId
         );
         console.log(
-          `\n[Drawing.seed] Shared estimate already configured and reachable.\n` +
+          `\n[drawing-seed] Shared estimate already configured and reachable.\n` +
             `  sharedDrawingTakeoffEstimateId = "${envConfig.sharedDrawingTakeoffEstimateId}"\n` +
             `  sharedDrawingTakeoffProjectId  = "${envConfig.sharedDrawingTakeoffProjectId}"\n` +
             `  existing estimate name         = "${existing.name}"\n` +
@@ -221,7 +221,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         return;
       } catch (e) {
         console.warn(
-          `[Drawing.seed] Env config carries sharedDrawingTakeoffEstimateId="${envConfig.sharedDrawingTakeoffEstimateId}" ` +
+          `[drawing-seed] Env config carries sharedDrawingTakeoffEstimateId="${envConfig.sharedDrawingTakeoffEstimateId}" ` +
             `but GET /estimate/${envConfig.sharedDrawingTakeoffEstimateId} failed (` +
             `${e instanceof Error ? e.message : String(e)}). ` +
             `Falling through to provision a fresh shared estimate.`
@@ -236,13 +236,13 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     const drawingBytes = fs.readFileSync(asset.absolutePath);
     if (drawingBytes.length < 100) {
       throw new Error(
-        `[Drawing.seed] Drawing asset at "${asset.absolutePath}" is suspiciously ` +
+        `[drawing-seed] Drawing asset at "${asset.absolutePath}" is suspiciously ` +
           `small (${drawingBytes.length} bytes). Real PDFs / PNGs are at least a ` +
           `few KB. Replace the placeholder before re-running.`
       );
     }
     console.log(
-      `[Drawing.seed] Using drawing asset "${asset.filename}" ` +
+      `[drawing-seed] Using drawing asset "${asset.filename}" ` +
         `(${asset.extension.toUpperCase()}, ${drawingBytes.length} bytes, ` +
         `mime=${asset.mimeType}).`
     );
@@ -260,7 +260,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       envConfig.baseUrl;
     if (!apiBaseUrl) {
       throw new Error(
-        `[Drawing.seed] No API base URL resolvable from envConfig. Set ` +
+        `[drawing-seed] No API base URL resolvable from envConfig. Set ` +
           `EstimatesApiBaseUrl in the active environment JSON.`
       );
     }
@@ -307,18 +307,18 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         id: null,
         name: projectName,
         description:
-          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by Drawing.seed.spec.ts. Safe to delete once env JSON is updated.",
+          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.",
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,
       });
       if (!createdProject.id) {
         throw new Error(
-          `[Drawing.seed] projectsApi.createProject succeeded but returned no id.`
+          `[drawing-seed] projectsApi.createProject succeeded but returned no id.`
         );
       }
       projectId = createdProject.id;
-      console.log(`[Drawing.seed] step 1/7 — created project ${projectId}`);
+      console.log(`[drawing-seed] step 1/7 — created project ${projectId}`);
 
       // -----------------------------------------------------------------------
       // Step 2: Create the estimate inside the project.
@@ -355,12 +355,12 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       });
       if (!estimate?.id) {
         throw new Error(
-          `[Drawing.seed] estimatesApi.createEstimate succeeded but returned no id. ` +
+          `[drawing-seed] estimatesApi.createEstimate succeeded but returned no id. ` +
             `Payload: ${JSON.stringify(estimate)}`
         );
       }
       estimateId = estimate.id;
-      console.log(`[Drawing.seed] step 2/7 — created estimate ${estimateId}`);
+      console.log(`[drawing-seed] step 2/7 — created estimate ${estimateId}`);
 
       // -----------------------------------------------------------------------
       // Steps 3–5: Pure-API upload + conversion pipeline.
@@ -368,11 +368,11 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // Pipeline: uploadDrawing (4-step) → waitForDrawing (polls pngPath)
       // -----------------------------------------------------------------------
       console.log(
-        `[Drawing.seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
+        `[drawing-seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
       );
       const slotId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
-        `[Drawing.seed] step 4/7 — upload complete, slotId="${slotId}". ` +
+        `[drawing-seed] step 4/7 — upload complete, slotId="${slotId}". ` +
           `Waiting for conversion (polls pngPath, up to 5 min)...`
       );
 
@@ -387,7 +387,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       );
       drawingId = convertedDrawing.id;
       console.log(
-        `[Drawing.seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`
+        `[drawing-seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`
       );
 
       // -----------------------------------------------------------------------
@@ -403,13 +403,13 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         name: `${SEED_SCALE.name}-${runId}`,
       };
       console.log(
-        `[Drawing.seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`
+        `[drawing-seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`
       );
       const scale = await drawingsApi.createScale(scalePayload);
       scaleId = scale.id;
       await drawingsApi.patchDrawingScale(drawingId, scale);
       console.log(
-        `[Drawing.seed] step 6/7 — created scale ${scaleId} (` +
+        `[drawing-seed] step 6/7 — created scale ${scaleId} (` +
           `1 ${SEED_SCALE.screenUoM.abbreviation} = ${SEED_SCALE.drawingLength} ${SEED_SCALE.drawingUoM.abbreviation}) ` +
           `and applied to drawing ${drawingId}.`
       );
@@ -423,18 +423,18 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       const finalDrawing = finalDrawings.find((d) => d.id === drawingId);
       if (!finalDrawing) {
         throw new Error(
-          `[Drawing.seed] Drawing ${drawingId} disappeared from the list ` +
+          `[drawing-seed] Drawing ${drawingId} disappeared from the list ` +
             `after scale was applied. Aborting before logging template ids.`
         );
       }
       if (!finalDrawing.scaleId || finalDrawing.scaleId === NOT_SET_SCALE_ID) {
         throw new Error(
-          `[Drawing.seed] Drawing ${drawingId} still has scaleId="${finalDrawing.scaleId}" ` +
+          `[drawing-seed] Drawing ${drawingId} still has scaleId="${finalDrawing.scaleId}" ` +
             `after patchDrawingScale succeeded. The PATCH may have raced ` +
             `the projection — try a manual GET /drawing/list to inspect.`
         );
       }
-      console.log(`[Drawing.seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
+      console.log(`[drawing-seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
 
       // -----------------------------------------------------------------------
       // Success: log the ids the operator must paste into env config.
