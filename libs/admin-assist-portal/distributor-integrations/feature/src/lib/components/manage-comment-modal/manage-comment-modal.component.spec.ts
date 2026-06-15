@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ManageCommentComponent } from './manage-comment.component';
+import { ManageCommentComponent } from './manage-comment-modal.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, Subject } from 'rxjs';
 import { TranslocoService } from "@jsverse/transloco";
