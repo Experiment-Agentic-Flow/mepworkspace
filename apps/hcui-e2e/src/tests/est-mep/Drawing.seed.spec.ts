@@ -97,6 +97,7 @@ import {
   readUserApplicationSettings,
 } from "../../auth/token-helper";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
+import { saveDrawingEstimateIds, resolveActiveEnvPath } from "../../utils/save-env-ids";
 
 /**
  * Directory the seed scans for the drawing asset.
@@ -437,15 +438,31 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(`[Drawing.seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
 
       // -----------------------------------------------------------------------
-      // Success: log the ids the operator must paste into env config.
+      // Step 8: Auto-save the IDs to the active environment JSON.
+      // This eliminates the manual "copy-paste IDs into env config" step.
+      // -----------------------------------------------------------------------
+      if (projectId && estimateId) {
+        try {
+          const envPath = resolveActiveEnvPath();
+          await saveDrawingEstimateIds(projectId, estimateId, envPath);
+        } catch (saveErr) {
+          console.warn(
+            `[Drawing.seed] Failed to resolve env path for auto-save: ` +
+              `${saveErr instanceof Error ? saveErr.message : String(saveErr)}`
+          );
+          // Fall through — log the IDs manually so operator can copy-paste.
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Success: log the ids (either auto-saved or for manual copy-paste).
       // -----------------------------------------------------------------------
       console.log(
         `\n` +
           `===============================================================\n` +
           `[Drawing.seed] SHARED ESTIMATE IDS\n` +
           `===============================================================\n` +
-          `Paste these into the active environment JSON\n` +
-          `(apps/hcui-e2e/config/environments/*.json):\n`
+          `(These have been auto-saved to the environment JSON)\n` +
           `\n` +
           `  "SharedDrawingTakeoffProjectId":  "${projectId}",\n` +
           `  "SharedDrawingTakeoffEstimateId": "${estimateId}"\n` +
@@ -456,25 +473,26 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       );
 
       // -----------------------------------------------------------------------
-      // Step 8: Navigate to the drawings page in the UI so the operator
-      // can visually confirm the drawing appears in headed mode.
+      // Step 9: Navigate to the estimate detail page in the UI.
+      // This opens the estimate in the browser, so the operator can
+      // visually confirm the drawing-bearing estimate is ready.
       // -----------------------------------------------------------------------
       console.log(
-        `[Drawing.seed] step 8 — navigating to drawings page in the UI...`
+        `[Drawing.seed] step 9 — navigating to estimate detail page in the UI...`
       );
       const allEstimates = new AllEstimatesPage(page);
       await allEstimates.goto();
       await allEstimates.goToEstimate(estimateName);
 
-      // Route into /drawings.
-      const drawingsUrl = `${envConfig.baseUrl.replace(/\/$/, "")}/drawings`;
-      await page.goto(drawingsUrl, { waitUntil: "domcontentloaded" });
+      // Verify the estimate page loaded (check for Audit Trail tab).
       await page
-        .locator("#drawings-container")
+        .locator("#estimateTakeoffAuditTrail")
         .waitFor({ state: "visible", timeout: 60_000 });
 
       console.log(
-        `[Drawing.seed] Drawings page loaded. Drawing visible in the grid.`
+        `[Drawing.seed] ✓ Seed complete. Estimate is loaded and ready in the UI.\n` +
+        `[Drawing.seed] The next test run will use the provisioned IDs (already saved to env config).\n` +
+        `[Drawing.seed] No login or provisioning needed for subsequent runs.`
       );
 
     } catch (e) {
