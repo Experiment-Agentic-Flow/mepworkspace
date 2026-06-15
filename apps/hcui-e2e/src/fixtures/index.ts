@@ -134,7 +134,7 @@ export interface ISharedTakeoffEstimate {
  * groups at teardown (`Estimates.deleteLineItems` accepts both lists
  * in one atomic saga POST).
  *
- * Provisioned ONCE per environment by `Drawing.seed.spec.ts`; the
+ * Provisioned ONCE per environment by `drawing-seed.spec.ts`; the
  * resulting ids are pasted into the env JSON under
  * `SharedDrawingTakeoffEstimateId` / `SharedDrawingTakeoffProjectId`.
  *
@@ -200,7 +200,7 @@ export type AppFixtures = {
    * prod-host guard.
    *
    * Used by:
-   *   - `Drawing.seed.spec.ts` — drives the full upload + convert +
+   *   - `drawing-seed.spec.ts` — drives the full upload + convert +
    *     calibrate pipeline once per environment.
    *   - `sharedDrawingTakeoffEstimate` (worker fixture below) — reads
    *     the drawings list after the orchestrator-copy completes, to
@@ -308,7 +308,7 @@ export type AppWorkerFixtures = {
    * How it's resolved:
    *   1. Read `envConfig.sharedDrawingTakeoffEstimateId` /
    *      `envConfig.sharedDrawingTakeoffProjectId` (provisioned ONCE
-   *      per environment by `Drawing.seed.spec.ts` — if either is
+   *      per environment by `drawing-seed.spec.ts` — if either is
    *      missing the fixture throws with a remediation pointer to the
    *      seed instructions).
    *   2. GET the estimate to confirm it is still reachable for the
@@ -986,7 +986,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // The pure-API upload path does NOT work on dev (conversion
         // worker never advances past status=None). The UI path via
         // dx-file-uploader is the only reliable route (same constraint
-        // as Drawing.seed.spec.ts and the legacy Selenium framework).
+        // as drawing-seed.spec.ts and the legacy Selenium framework).
         //
         // If no drawing asset file exists on disk, this step is
         // SKIPPED (not an error) — the fixture still provisions a
@@ -1191,7 +1191,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * than the earlier copy-per-worker design. The shared estimate
    * lives in the env config (`SharedDrawingTakeoffEstimateId` /
    * `SharedDrawingTakeoffProjectId`) and is provisioned ONCE per
-   * environment by `Drawing.seed.spec.ts`.
+   * environment by `drawing-seed.spec.ts`.
    *
    * Per-test cleanup is the test's responsibility:
    *   await estimatesApi.deleteLineItems(
@@ -1269,7 +1269,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate. The SharedDrawingTakeoffEstimateId in env config may ` +
-              `point at a deleted estimate — re-run Drawing.seed.spec.ts.`
+              `point at a deleted estimate — re-run drawing-seed.spec.ts.`
           );
         }
 
@@ -1282,11 +1282,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           throw new Error(
             `[sharedDrawingTakeoffEstimate] Estimate ${estimateId} has zero drawings. ` +
               `The shared estimate was created without a drawing, or the drawing was ` +
-              `deleted out-of-band — re-run Drawing.seed.spec.ts.`
+              `deleted out-of-band — re-run drawing-seed.spec.ts.`
           );
         }
         // We currently expect one drawing on the shared estimate (set
-        // by Drawing.seed.spec.ts). Future scenarios needing multiple
+        // by drawing-seed.spec.ts). Future scenarios needing multiple
         // drawings should extend ISharedDrawingTakeoffEstimate to
         // carry the list instead of a single id.
         const [drawing] = drawings;
@@ -1295,7 +1295,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             `[sharedDrawingTakeoffEstimate] Drawing ${drawing.id} on the shared ` +
               `estimate has no calibrated scale (scaleId="${drawing.scaleId}"). ` +
               `The seed's scale calibration may have been lost — re-run ` +
-              `Drawing.seed.spec.ts.`
+              `drawing-seed.spec.ts.`
           );
         }
 
