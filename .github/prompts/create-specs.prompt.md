@@ -1,6 +1,6 @@
 ---
 agent: 'Specs Workflow Orchestrator'
-tools: ['agent', 'read/readFile', 'edit/createFile', 'etools/jira_get-issue', 'nx-mcp-server/*', 'execute']
+tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'etools/jira_get-issue', 'nx-mcp-server/*', 'execute', 'web/fetch']
 description: 'Generate implementation-ready Specs from Jira tickets using the multi-agent orchestrator'
 ---
 
@@ -11,43 +11,33 @@ Generate a comprehensive Specification (Spec) document from a Jira ticket using 
 ## Command Usage
 
 ```
-/create-specs <JIRA_TICKET_KEY> [flags]
+/create-specs <JIRA_TICKET_KEY>
 ```
 
-**Examples**:
+**Example**:
 
 ```bash
-# Standard usage - creates and validates spec locally
 /create-specs HON-123
-
-# Epic with suggested child tickets
-/create-specs HON-456 --create-children
 ```
 
 ## Workflow Overview
 
-The orchestrator coordinates a team of specialized agents to transform a Jira ticket into a validated Spec file:
+The orchestrator coordinates a team of specialized agents to transform a Jira ticket into a validated Spec document:
 
 ```
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│    Jira     │───▶│   Route &   │───▶│    Tech     │───▶│   Specs     │───▶│   Angular   │
+│    Jira     │───▶│   Route &   │───▶│    Tech     │───▶│   Specs     │───▶│    Spec     │
 │   Analyst   │    │   Validate  │    │  Researcher │    │   Writer    │    │  Reviewer   │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
        │                  │                  │                  │                  │
        ▼                  ▼                  ▼                  ▼                  ▼
-  Requirement        Issue Type         Technical            Spec File       Reviewer Decision
+  Requirement        Issue Type         Technical          Spec Document     Reviewer Decision
     Brief              Routing           Context                              + Score
 ```
 
 **Documentation**:
 - Full workflow implementation: [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md)
 - State machine & validation gates: [specs-workflow-state-machine/SKILL.md](../skills/specs-workflow-state-machine/SKILL.md)
-
-## Flags & Options
-
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--create-children` | (Epics only) Include machine-readable child ticket suggestions | `false` |
 
 ## Output Files & Routing
 
@@ -91,7 +81,11 @@ Backend and Technical Context validation gate policy is canonical in:
 
 | Agent | Purpose |
 |-------|---------|
-| [jira-analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
-| [tech-researcher](../agents/tech-researcher.agent.md) | Polymorphic: Technical planning for Story/Task/Bug/Epic/Spike |
-| [specs-writer](../agents/specs-writer.agent.md) | Polymorphic: Generate Spec for Story/Task/Bug/Epic/Spike |
-| [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation |
+| [Jira Analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
+| [Tech Researcher (Story)](../agents/tech-researcher-story.agent.md) | Technical planning for Story/Task/Bug/Regression Bug |
+| [Tech Researcher (Epic)](../agents/tech-researcher-epic.agent.md) | Technical planning for Epic (milestone planning, child ticket aggregation) |
+| [Tech Researcher (Spike)](../agents/tech-researcher-spike.agent.md) | Technical planning for Spike (experiment design, timebox) |
+| [Specs Writer (Story)](../agents/specs-writer-story.agent.md) | Generate Spec for Story/Task/Bug/Regression Bug |
+| [Specs Writer (Epic)](../agents/specs-writer-epic.agent.md) | Generate Spec for Epic |
+| [Specs Writer (Spike)](../agents/specs-writer-spike.agent.md) | Generate Spec for Spike |
+| [Spec Reviewer](../agents/spec-reviewer.agent.md) | Spec document quality validation |

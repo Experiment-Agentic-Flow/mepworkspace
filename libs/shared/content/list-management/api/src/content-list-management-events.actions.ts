@@ -17,3 +17,8 @@ export const expandedListsLoadedSuccess = createAction(
 );
 
 export const listsLoadedFailure = createAction('[Content List Management API] Lists Loaded Failure');
+
+export const listDeletedSuccess = createAction(
+  '[Content List Management API] List Deleted Success',
+  props<{ listId: string }>()
+);

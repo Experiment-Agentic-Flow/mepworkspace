@@ -24,10 +24,6 @@ describe('DocumentTypeIconPipe', () => {
     expect(pipe.transform(DocumentType.Quote)).toBe('/assets/images/icons/quotes-grid-icon.svg');
   });
 
-  it('should return correct icon for "Catalog"', () => {
-    expect(pipe.transform(DocumentType.Catalog)).toBe('/assets/images/icons/catalogs-grid-icon.svg');
-  });
-
   it('should return null for empty string', () => {
     expect(pipe.transform('')).toBeNull();
   });

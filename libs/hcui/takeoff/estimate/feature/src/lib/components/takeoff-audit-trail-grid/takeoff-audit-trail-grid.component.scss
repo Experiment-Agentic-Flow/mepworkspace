@@ -28,7 +28,7 @@
 }
 
 :host ::ng-deep #auditTrailGrid {
-  .dx-command-select {
+  .dx-command-select, .dx-command-expand {
     width: $spacing-06;
     min-width: $spacing-06;
   }

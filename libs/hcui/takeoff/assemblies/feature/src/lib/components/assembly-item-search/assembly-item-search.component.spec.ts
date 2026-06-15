@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
@@ -31,15 +31,27 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 class SliderPanelTestDoubleModule {}
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
-  let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
-  let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
-  let assembliesTakeoffSearchConfigFactoryServiceStub = MockService(AssembliesTakeoffSearchConfigFactoryService);
+  let libraryTakeoffSearchConfigFactoryServiceStub: LibraryTakeoffSearchConfigFactoryService;
+  let favoriteListsSearchConfigFactoryServiceStub: FavoriteListsSearchConfigFactoryService;
+  let assembliesTakeoffSearchConfigFactoryServiceStub: AssembliesTakeoffSearchConfigFactoryService;
+  let assemblyMapperServiceStub: AssemblyMapperService;
+  let itemsFacadeStub: AssemblyItemsFacade;
+  let assemblyFacadeStub: AssemblyFacade;
   let authenticateApi: AuthenticateApi;
-  const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
+    libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
+    favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
+    assembliesTakeoffSearchConfigFactoryServiceStub = MockService(AssembliesTakeoffSearchConfigFactoryService);
+    assemblyMapperServiceStub = MockService(AssemblyMapperService);
+    itemsFacadeStub = MockService(AssemblyItemsFacade);
+    assemblyFacadeStub = MockService(AssemblyFacade, {
+      assemblyCategory: signal(AssemblyCategory.Designation),
+    });
+
     const toastServiceStub = MockService(MepToastService);
-    itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Assembly);
 
     libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(<any>[{ provideName: 'library' }]);
     favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(<any>[
@@ -79,8 +91,10 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           provide: AssembliesTakeoffSearchConfigFactoryService,
           useFactory: () => assembliesTakeoffSearchConfigFactoryServiceStub,
         },
-        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: AssemblyMapperService, useFactory: () => assemblyMapperServiceStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
+        { provide: AssemblyFacade, useFactory: () => assemblyFacadeStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: AuthenticateApi, useValue: authenticateApi },
         provideZoneChangeDetection(),
       ],
@@ -105,6 +119,12 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
     TestBed.overrideProvider(AssemblyItemsFacade, {
       useFactory: () => itemsFacadeStub,
+    });
+    TestBed.overrideProvider(AssemblyFacade, {
+      useFactory: () => assemblyFacadeStub,
+    });
+    TestBed.overrideProvider(AssemblyMapperService, {
+      useFactory: () => assemblyMapperServiceStub,
     });
 
     await TestBed.compileComponents();
@@ -497,7 +517,13 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onAssembliesContentSearchReady', () => {
-    it('should show the assemblies content search and set the providers for assembliesContentSearchOptions', () => {
+    it.each([
+      AssemblyCategory.SpecializedBase,
+      AssemblyCategory.SpecializedAccessories,
+      AssemblyCategory.SpecializedWiring,
+    ])('should return true for isSpecializedTakeoff when assembly category is %s', (category) => {
+      assemblyFacadeStub.assemblyCategory = signal(category);
+
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       const contentSearchOptions = <any>{
@@ -507,7 +533,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           },
         },
       };
-      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.SpecializedBase);
 
       component.onAssembliesContentSearchReady(contentSearchOptions);
 

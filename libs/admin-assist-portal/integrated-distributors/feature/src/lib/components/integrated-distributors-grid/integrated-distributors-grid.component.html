@@ -11,7 +11,7 @@
   </div>
 
   <div class="grid-wrapper">
-    <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
+    <mep-grid class="grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
 
     @if (isLoading) {
       <div class="spinner-container">
@@ -28,16 +28,16 @@
       </div>
     }
   </div>
-</div>
 
-<mep-grid-pagination
-  [totalItems]="totalItems"
-  [totalPages]="totalPages"
-  [currentPage]="currentPage"
-  [currentPageSize]="currentPageSize"
-  (paginationChangeEvent)="onPaginationChangeEvent($event)"
->
-</mep-grid-pagination>
+  <mep-grid-pagination
+    [totalItems]="totalItems"
+    [totalPages]="totalPages"
+    [currentPage]="currentPage"
+    [currentPageSize]="currentPageSize"
+    (paginationChangeEvent)="onPaginationChangeEvent($event)"
+  >
+  </mep-grid-pagination>
+</div>
 
 <!-- Column Chooser -->
 <mep-column-chooser [openModalEvent]="openColumnChooserEvent"></mep-column-chooser>

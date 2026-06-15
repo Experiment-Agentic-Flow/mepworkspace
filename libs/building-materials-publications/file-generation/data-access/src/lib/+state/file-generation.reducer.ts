@@ -80,10 +80,12 @@ const reducer = createReducer(
   })),
   on(FileGenerationActions.loadExportsSuccess, (state, { exports }) => {
     const lastCreatedExport = exports?.find((item) => item.id === state.createdExportId);
-
+    const isСompleted = ![ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(
+      lastCreatedExport?.status as ExportFileStatus
+    );
     return {
       ...state,
-      lastProcessedExport: lastCreatedExport ?? null,
+      lastProcessedExport: lastCreatedExport && !isСompleted ? lastCreatedExport : null,
       exports,
     };
   }),

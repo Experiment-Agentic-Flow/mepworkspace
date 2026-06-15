@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { combineLatest, filter, map, startWith } from 'rxjs';
+import { combineLatest, delay, filter, map, startWith } from 'rxjs';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/shared/user-card.model';
@@ -65,17 +65,21 @@ export class AppComponent implements OnInit {
       this.cd.detectChanges();
     });
 
-    this.toastMessageFacade.toastMessage$.pipe(filter(toastMessage => !!toastMessage)).subscribe((toastMessage) => {
+    this.toastMessageFacade.toastMessage$.subscribe((toastMessage) => {
       this.toastMessageConfig = toastMessage;
       this.cd.detectChanges();
 
-      this.toastMessageFacade.resetToastMessageConfig();
+      setTimeout(() => {
+        this.toastMessageFacade.resetToastMessageConfig();
+      }, this.toastMessageConfig.delay);
     });
 
     this.AuthenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
-        this.setUserCard(claims.picture, claims.email[0], claims.name);
+        if (claims) {
+          this.setUserCard(claims.picture, claims.email[0], claims.name);
+        }
       }
     });
   }
@@ -102,7 +106,7 @@ export class AppComponent implements OnInit {
   }
 
   onSignOutClick() {
-    this.AuthenticateApi.logout(AdminAssistPortalRoutes.Transition);
+    this.AuthenticateApi.logout();
     localStorage.removeItem('isInternalUser');
   }
 

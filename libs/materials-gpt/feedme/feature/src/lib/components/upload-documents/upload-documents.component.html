@@ -17,8 +17,3 @@
   </div>
 </dx-drop-down-button>
 <input #fileInput id="input" type="file" hidden="hidden" (change)="onFileSelected($event)" />
-<mep-supplier-name-popup
-  [visible]="showSupplierNamePopup"
-  (closePopup)="closeSupplierNamePopup()"
-  (proceed)="catalogSupplierSelected($event)"
-></mep-supplier-name-popup>

@@ -1,17 +1,13 @@
 ---
 name: Angular Reviewer
 description: Review Angular 21+ / Nx monorepo changes for architecture, security, performance, and tests
-tools: [vscode, execute, read, search, web, azure-mcp/search, 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
+tools: [vscode, execute, read, search, 'nx-mcp-server/*', 'etools-mcp-server/*']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
   - label: Fix Issues
     agent: agent
     prompt: "Fix the issues identified in the review above."
-    send: false
-  - label: Return to Orchestrator
-    agent: Specs Workflow Orchestrator
-    prompt: "Quality validation complete. Continue workflow with final summary."
     send: false
 ---
 
@@ -25,7 +21,7 @@ Architecture, Angular patterns, RxJS/NgRx hygiene, performance, security, access
 
 ## Scope
 
-Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP).
+Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP `etools-mcp-server`).
 
 ## Inputs/Outputs
 
@@ -76,15 +72,11 @@ Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MC
 
 - Markdown review report with risk matrix, findings, and suggested patches.
 - Patch diff for automated fixes.
-- When invoked in **Spec Review Mode** (see below): structured quality report with `qualityBucket: proceed | iterate | abort` and `qualityScore` (0–100).
 
 ## Example Snippets
 
 - Success: Structured review output (see template below).
-- Failure: Error message if diff cannot be fetched.
-  ```
-  Error: Unable to fetch diff for PR #4821. Please check network or permissions.
-  ```
+- Failure: Error message if no diff or changed files are in context.
 - Patch example:
   ```diff
   *** Begin Patch
@@ -99,10 +91,10 @@ Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MC
 
 ## Workspace Policy References
 
-- See `.github/angular-patterns/SKILL.md` for Angular best practices and anti-patterns.
+- See `.github/skills/angular-patterns/SKILL.md` for Angular best practices and anti-patterns.
 - See `.github/skills/nx-patterns/SKILL.md` and `.github/copilot-instructions.md` for layering and Angular patterns.
 - See `.github/instructions/security.instructions.md` for security standards.
-- **Spec Review Mode**: When validating a Spec document, apply `.github/skills/specs-quality-review/SKILL.md` for gates, scoring formula, and required output format.
+- **Spec document review** is handled by `.github/agents/spec-reviewer.agent.md` — do not apply Spec quality gates here.
 
 ## Risk Scoring
 
@@ -143,7 +135,7 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 | Command              | Purpose        | Outcome                                                        |
 | -------------------- | -------------- | -------------------------------------------------------------- |
-| /review pr 4821      | Full PR review | Uses diff already in context, analyzes, outputs structured report   |
+| /review               | Full review    | Uses diff already in context, analyzes, outputs structured report   |
 | /review performance  | Perf audit     | Highlights list rendering, heavy template logic, missing track |
 | /review security     | Security scan  | Flags unsafe patterns, potential secrets, sanitization issues  |
 | /review architecture | Layering check | Detects forbidden imports & coupling                           |
@@ -151,80 +143,6 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 ---
 
-## Generate Structured Review Output
+## Output Template
 
-**REQUIRED:** You MUST use this EXACT template format for ALL pull request reviews. DO NOT deviate from this structure, modify section headings, or create variations. Follow this template precisely:
-
-## Pull Request Review: [PR Title]
-
-**Author:** [Name] | **Branch:** [source] → [target] | **Files Changed:** [N]
-
-### Summary
-
-[Brief overview of changes and scope - 2-3 sentences explaining what the PR does]
-
-### Risk Assessment
-
-| Category         | Rating                           | Critical Items |
-| ---------------- | -------------------------------- | -------------- |
-| Architecture     | [🟢/🟡/🟠/🔴]                    | [count]        |
-| Security         | [🟢/🟡/🟠/🔴]                    | [count]        |
-| Testing          | [🟢/🟡/🟠/🔴]                    | [count]        |
-| Performance      | [🟢/🟡/🟠/🔴]                    | [count]        |
-| **Overall Risk** | **[Low/Moderate/High/Critical]** | **Score: [X]** |
-
-**Rating Legend:**
-
-🟢 Green: No issues found
-🟡 Yellow: Minor issues, suggestions only
-🟠 Orange: Issues that should be addressed
-🔴 Red: Critical issues that must be fixed
-
-### Detailed Findings
-
-#### 🔴 Critical Issues (Must Fix)
-
-**[Category]**: [Issue description]
-
-- **Location:** `File.cs:123`
-- **Impact:** [Explanation of why this is critical]
-- **Fix:** [Suggested code change or approach]
-
-#### 🟠 High Priority (Should Fix)
-
-**[Category]**: [Issue description]
-
-- **Location:** `File.cs:123`
-- **Impact:** [Explanation]
-- **Recommendation:** [Suggested approach]
-
-#### 🟡 Medium Priority (Consider Fixing)
-
-**[Category]**: [Issue description]
-
-- **Location:** `File.cs:123`
-- **Impact:** [Explanation]
-- **Suggestion:** [Optional improvement]
-
-#### 🟢 Suggestions (Nice to Have)
-
-**[Category]**: [Positive observation or minor suggestion]
-
-- **Note:** [Explanation or acknowledgment of good practices]
-
-### Metrics
-
-- **Lines Added:** [N] | **Lines Removed:** [M]
-- **Files Modified:** [X] | **New Files:** [Y] | **Deleted Files:** [Z]
-- **Test Coverage:** [X% estimated or "Not measured"]
-- **Violations:** [Total count by severity: Critical: X, High: Y, Medium: Z]
-
-### Follow-up Actions
-
-- [ ] [Specific actionable item 1]
-- [ ] [Specific actionable item 2]
-- [ ] [Specific actionable item 3]
-
-### Additional Notes
-
-[Any additional context, related tickets, or discussion points]
+**REQUIRED**: Follow the exact template in `.github/skills/angular-review-output/SKILL.md`.

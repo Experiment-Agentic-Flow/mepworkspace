@@ -15,21 +15,20 @@
         "save": "Save",
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
-        "auto": "Auto"
+        "auto": "Auto",
+        "notApplicable": "N/A"
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
         "loadingState": "Loading protective devices...",
         "columns": {
-            "ownerName": "Owner Name",
-            "protectedComponentName": "Protected Component Name",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD",
-      "ocpdEarthFaultSelectivity": "OCPD Earth Fault Selectivity",
-      "rcdEarthFaultSelectivity": "RCD Earth Fault Selectivity",
-      "afddEarthFaultSelectivity": "AFDD Earth Fault Selectivity"
-        }
+          "ownerName": "Owner Name",
+          "protectedComponentName": "Protected Component Name",
+          "ocpd": "OCPD",
+          "rcd": "RCD",
+          "afdd": "AFDD",
+          "earthFaultSelectivity": "Earth Fault Selectivity"
+      }
     },
     "cable": {
         "emptyState": "No cables found for this project.",
@@ -145,6 +144,7 @@
             "designCurrent": "Design Current (A)",
             "powerFactor": "Power Factor",
             "thirdHarmonic": "Third Harmonic (%)",
+            "truePower": "True Power (W)",
             "earthFaultValue": "Earth Fault Disconnection Limit",
             "isDuty": "Duty / Standby",
             "diversityFactor": "Diversity",

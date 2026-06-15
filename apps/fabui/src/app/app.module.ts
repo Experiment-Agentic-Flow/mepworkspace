@@ -40,7 +40,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { webStorageConfig } from './module-configs/web-storage.config';
 
-import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
 import {
   PROJECTS_FEATURE_KEY,
   ProjectsConfig,
@@ -93,7 +92,6 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     StoreModule.forRoot(reducers, { metaReducers }),
 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
-    FabuiDataAccessModule,
 
     EffectsModule.forRoot([
       MepAuthenticateEffects,

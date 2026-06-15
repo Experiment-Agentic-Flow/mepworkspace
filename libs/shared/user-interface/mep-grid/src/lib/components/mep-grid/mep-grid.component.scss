@@ -11,6 +11,13 @@
   pointer-events: none;
 }
 
+// The row-selector column (showRowSelector: true) renders a div.dx-template-wrapper
+// that inherits a white background from dx-datagrid-overrides. Making it transparent
+// lets the parent td's background show through — including hover and selection states.
+:host ::ng-deep #mepGrid .dx-datagrid-content .dx-data-row > td.row-selector > div.dx-template-wrapper {
+  background-color: transparent !important;
+}
+
 :host ::ng-deep #mepGrid .dx-datagrid-group-text-content {
   margin-right: 8px;
   color: $col_trimble_brand_neutral_gray;

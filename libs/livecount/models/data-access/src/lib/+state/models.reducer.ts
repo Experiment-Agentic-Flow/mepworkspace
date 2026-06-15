@@ -85,6 +85,10 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ...state,
     isModelsOperationInProgress: false,
   })),
+  on(ModelsActions.updateModels, (state) => ({
+    ...state,
+    isModelsOperationInProgress: true,
+  })),
   on(ModelsActions.updateModelsSuccess, (state, action) => {
     let updatedModelsList = [...state.modelsList];
 
@@ -98,28 +102,44 @@ export const partialModelsReducer = createReducer<ModelsState>(
     return {
       ...state,
       modelsList: updatedModelsList,
+      isModelsOperationInProgress: false,
     };
   }),
-  on(ModelsActions.updateModelFieldSuccess, (state, action) => {
-    const { modelId, fieldName, updatedValue, versionNumber } = action.request;
+  on(ModelsActions.updateModelsError, (state) => ({
+    ...state,
+    isModelsOperationInProgress: false,
+  })),
+  on(ModelsActions.updateModelVersionField, (state) => ({
+    ...state,
+    isModelsOperationInProgress: true,
+  })),
+  on(ModelsActions.updateModelVersionFieldSuccess, (state, action) => {
+    const { modelId, version } = action;
     return {
       ...state,
+      isModelsOperationInProgress: false,
       modelsList: state.modelsList.map((model) => {
         if (model.id !== modelId) return model;
 
-        const isActiveVersion = model.activeVersion?.versionNumber === versionNumber;
+        const isActiveVersion = model.activeVersion?.versionNumber === version.versionNumber;
         return {
           ...model,
           activeVersion: isActiveVersion
-            ? { ...model.activeVersion, [fieldName]: updatedValue }
+            ? { ...model.activeVersion, ...version, isModelConverted: model.activeVersion.isModelConverted }
             : model.activeVersion,
           versions: model.versions.map((v) =>
-            v.versionNumber === versionNumber ? { ...v, [fieldName]: updatedValue } : v
+            v.versionNumber === version.versionNumber
+              ? { ...v, ...version, isModelConverted: v.isModelConverted }
+              : v
           ),
         };
       }),
     };
   }),
+  on(ModelsActions.updateModelVersionFieldError, (state) => ({
+    ...state,
+    isModelsOperationInProgress: false,
+  })),
   on(ModelsActions.handleModelConversionSuccess, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: true,

@@ -201,10 +201,6 @@ export class BulkEditGridComponent implements OnDestroy {
     return items;
   }
 
-  private columnHasBlankValues(column: BulkEditColumnOptions): boolean {
-    return (this.dataSource() ?? []).some((row) => this.isBlankValue(this.resolveColumnDisplayValue(row, column)));
-  }
-
   private resolveColumnDisplayValue(rowData: any, column: BulkEditColumnOptions): any {
     if (!rowData || !column.dataField) return '';
 
@@ -245,6 +241,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onCellValueChanged = output<any>();
   onEditingStart = output<EditingStartEvent>();
   onEditorPreparing = output<EditorPreparingEvent>();
+  onCellPrepared = output<any>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
   onCellClick = output<CellClickEvent>();
@@ -333,6 +330,11 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onEditorPreparing.emit(event);
   }
 
+  handleCellPrepared(event: any): void {
+    this.gridOptions()?.onCellPrepared?.(event);
+    this.onCellPrepared.emit(event);
+  }
+
   handleRowUpdating(event: RowUpdatingEvent): void {
     this.gridOptions()?.onRowUpdating?.(event);
     this.onRowUpdating.emit(event);
@@ -362,19 +364,10 @@ export class BulkEditGridComponent implements OnDestroy {
     const instance = this.dataGrid?.instance;
     if (!instance) return;
 
-    const scrollingBefore = instance.option('scrolling.useNative');
-
-    if (scrollingBefore !== false) {
-      instance.option('scrolling.useNative', false);
-
-      setTimeout(() => {
-        instance.updateDimensions();
-      }, 0);
-    }
-
     this.gridOptions()?.onContentReady?.(event);
     this.onContentReady.emit(event);
   }
+
 
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {

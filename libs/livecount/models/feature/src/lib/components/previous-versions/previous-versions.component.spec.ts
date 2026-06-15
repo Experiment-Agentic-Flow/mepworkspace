@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ComponentRef, provideZoneChangeDetection } from '@angular/core';
-import { By } from '@angular/platform-browser';
 import { PreviousVersionsComponent } from './previous-versions.component';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
@@ -360,26 +359,28 @@ describe('PreviousVersionsComponent', () => {
       expect(modelsFacade.updateModelVersionField).not.toHaveBeenCalled();
     });
 
-    it('should reset versionText to original value when empty value is submitted on blur', () => {
+    it('should call facade with versionText when value is changed and blur fires', () => {
       // Arrange
       const version = makeVersion({ versionNumber: 2, versionText: 'alpha' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
       const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
 
       // Act
-      input.value = '';
+      input.value = 'beta';
       input.dispatchEvent(new Event('input'));
       input.dispatchEvent(new Event('blur', { bubbles: true }));
       fixture.detectChanges();
 
       // Assert
-      expect(component.getVersionTextControl(0).value).toBe('alpha');
-      expect(modelsFacade.updateModelVersionField).not.toHaveBeenCalled();
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledTimes(1);
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith(
+        expect.objectContaining({ fieldName: 'versionText', updatedValue: 'beta' })
+      );
     });
 
-    it('should reset versionText to empty string when version has no versionText and field is cleared on blur', () => {
-      // Arrange — makeVersion() without versionText leaves it undefined, so originalValue ?? '' evaluates to ''
-      const version = makeVersion({ versionNumber: 2 });
+    it('should call facade when versionText is cleared', () => {
+      // Arrange - backend will return v{N} default
+      const version = makeVersion({ versionNumber: 2, versionText: 'custom' });
       createComponent(makeModel({ id: 'model-1', versions: [version] }));
       const input: HTMLInputElement = fixture.debugElement.queryAll(By.css('[data-testid="version-text-input"]'))[0].nativeElement;
 
@@ -389,9 +390,14 @@ describe('PreviousVersionsComponent', () => {
       input.dispatchEvent(new Event('blur', { bubbles: true }));
       fixture.detectChanges();
 
-      // Assert — resets to '' (the ?? '' fallback) and does not dispatch
-      expect(component.getVersionTextControl(0).value).toBe('');
-      expect(modelsFacade.updateModelVersionField).not.toHaveBeenCalled();
+      // Assert - dispatches empty string, backend returns 'v2'
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledTimes(1);
+      expect(modelsFacade.updateModelVersionField).toHaveBeenCalledWith({
+        modelId: 'model-1',
+        versionNumber: 2,
+        fieldName: 'versionText',
+        updatedValue: '',
+      });
     });
   });
 

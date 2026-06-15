@@ -1,10 +1,12 @@
 import {
+  AfterViewInit,
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
   effect,
   inject,
   input,
+  OnDestroy,
   output,
   signal,
   ViewChild,
@@ -24,7 +26,7 @@ import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
   styleUrls: ['./select-manufacturer.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SelectManufacturerComponent {
+export class SelectManufacturerComponent implements AfterViewInit, OnDestroy {
   @ViewChild(DxDataGridComponent) private readonly dataGrid: DxDataGridComponent;
 
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
@@ -62,5 +64,20 @@ export class SelectManufacturerComponent {
     const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
     const hasSorting = DevextremeDatagridUtils.hasSortingApplied(this.dataGrid);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
+  }
+
+  ngAfterViewInit(): void {
+    document.addEventListener('mouseover', this.onHeaderFilterItemHover, true);
+  }
+
+  private readonly onHeaderFilterItemHover = (event: MouseEvent): void => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>('.dx-item-content.dx-list-item-content');
+    if (!target) return;
+
+    target.title = target.scrollWidth > target.offsetWidth ? target.innerText.trim() : '';
+  };
+
+  ngOnDestroy(): void {
+    document.removeEventListener('mouseover', this.onHeaderFilterItemHover, true);
   }
 }

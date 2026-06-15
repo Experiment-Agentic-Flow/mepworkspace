@@ -1,14 +1,4 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  effect,
-  inject,
-  linkedSignal,
-  OnInit,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, effect, inject, linkedSignal, OnInit, signal, viewChild } from '@angular/core';
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -20,13 +10,27 @@ import {
 import * as moment from 'moment';
 import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import {
+  ModusWcButton,
+  ModusWcFileDropzone,
+  ModusWcIcon,
+  ModusWcInputLabel,
+  ModusWcModal,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-upload-file-modal',
-  imports: [UploadedFileInfoComponent, UploadedFileMetadataComponent],
+  imports: [
+    UploadedFileInfoComponent,
+    UploadedFileMetadataComponent,
+    ModusWcButton,
+    ModusWcFileDropzone,
+    ModusWcIcon,
+    ModusWcInputLabel,
+    ModusWcModal,
+  ],
   templateUrl: './upload-file-modal.component.html',
   styleUrls: ['./upload-file-modal.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class UploadFileModalComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
@@ -150,7 +154,7 @@ export class UploadFileModalComponent implements OnInit {
     if (form.valid) {
       const rawValue = form.getRawValue() as FileMetadata;
       const isoDate = rawValue.priceEffectiveAt
-        ? moment.utc(rawValue.priceEffectiveAt, 'MM/DD/YYYY').format('YYYY-MM-DD HH:mm:ss[Z]')
+        ? moment.utc(rawValue.priceEffectiveAt, 'YYYY-MM-DD').format('YYYY-MM-DD HH:mm:ss[Z]')
         : rawValue.priceEffectiveAt;
       const metadata: FileMetadata = { ...rawValue, priceEffectiveAt: isoDate };
       this.fileProcessingFacade.uploadFile(file, metadata);

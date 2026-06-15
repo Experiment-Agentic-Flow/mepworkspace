@@ -59,13 +59,17 @@ Failure action: log metrics only.
 |------|----------|---------|
 | `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` | Jira Analyst | Requirement Brief |
 | `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Tech Researcher | Technical Context |
-| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` | Specs Writer | Final Spec document |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` | Specs Writer | Final Spec (Story/Task/Bug/Regression Bug) |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md` | Specs Writer | Final Spec (Epic variant) |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md` | Specs Writer | Final Spec (Spike variant) |
+
+> **Note**: Only ONE Spec document is produced per ticket. The variant depends on issue type (see `.github/skills/specs-workflow-routing/SKILL.md`).
 
 ### Enforcement Rules
 
 - **No additional files** may be created under `docs/specs/{JIRA_KEY}/` (e.g., no `NOTES-*.md`, `RESEARCH-*.md`, `DRAFT-*.md`, `PLAN-*.md`).
 - **No files outside `docs/specs/`** may be created, modified, or deleted by any Specs workflow agent (e.g., no changes to `libs/`, `apps/`, `tools/`, workspace config files).
-- Agents must use `create_file` only for the three approved paths above. Any `edit` or `create` operation targeting a path outside `docs/specs/{JIRA_KEY}/` is a boundary violation.
+- Agents must use `edit/createFile` only for the three approved paths above. Any `edit` or `create` operation targeting a path outside `docs/specs/{JIRA_KEY}/` is a boundary violation.
 - **Regression Analysis** and all other sections (Implementation Plan, Nx commands, code snippets, etc.) must be embedded inside the approved files — **not** written to separate files.
 
 ### Validation Check
@@ -73,7 +77,7 @@ Failure action: log metrics only.
 Before the orchestrator advances from RESEARCH → GENERATE or GENERATE → REVIEW, it MUST verify:
 
 1. Count files created under `docs/specs/{JIRA_KEY}/` — must be ≤ 3.
-2. Verify each file matches an approved name pattern (`BRIEF-*.md`, `CONTEXT-*.md`, `SPEC-*.md`).
+2. Verify each file matches an approved name pattern (`BRIEF-{KEY}.md`, `CONTEXT-{KEY}.md`, `SPEC-{KEY}.md`, `SPEC-{KEY}-Epic.md`, or `SPEC-{KEY}-Spike.md`).
 3. Verify no files were written outside `docs/specs/{JIRA_KEY}/`.
 
 If any violation is detected:
@@ -88,17 +92,9 @@ Artifact boundary violation is a **Critical Gate failure**. The orchestrator mus
 
 ---
 
-## Backend Validation Rules
+## Backend Validation
 
-If `backendServicesRequired == true`:
-- Must have `backendValidationPassed == true` OR (override enabled AND user decision == continue)
-- Must NOT have `backendValidationDecision == pending`
-- Must NOT have `backendValidationDecision == stop`
-
-If `backendServicesRequired == false`:
-- Backend validation is skipped
-
-Reference for backend validation procedure: `.github/skills/specs-backend-validation-gate/SKILL.md`.
+See `.github/skills/specs-backend-validation-gate/SKILL.md` — single source of truth for the gate logic, four-branch decision, state fields, and unavailability policy.
 
 ## Quality Gate Scoring (Decision Logic)
 
@@ -109,7 +105,7 @@ Reference for backend validation procedure: `.github/skills/specs-backend-valida
 
 ## Validation Summary Format
 
-Return a validation summary block in Technical Context output:
+Return the validation summary to the **orchestrator only** — do NOT embed it in the CONTEXT file. The only gate-related content in the CONTEXT is the `Backend services required: Yes/No` declaration near the top.
 
 ```markdown
 ## Quality Validation Summary

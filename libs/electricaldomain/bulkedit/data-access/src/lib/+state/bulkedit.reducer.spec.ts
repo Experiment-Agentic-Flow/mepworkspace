@@ -189,22 +189,6 @@ describe('BulkEdit Reducer', () => {
       expect(result.modifiedProtectiveDeviceKeys).toEqual(['owner-1|loc-1']);
     });
 
-    it('should set bulkChangingDevices to true on bulkChangeDevice', () => {
-      const result = bulkEditReducer(
-        initialBulkEditState,
-        BulkEditActions.bulkChangeDevice({
-          projectId: 'proj-1',
-          targetRows: [{ ownerId: 'owner-1', locationId: 'loc-1' }],
-          deviceType: 0,
-          deviceDataId: { manufacturer: 'm', family: 'f', type: 't', protection: 'p' },
-          isAutoRating: false,
-          rating: 16,
-        })
-      );
-
-      expect(result.bulkChangingDevices).toBe(true);
-    });
-
     it('should update device state and track modified key on bulkChangeDeviceRowSuccess', () => {
       const state: BulkEditState = {
         ...initialBulkEditState,
@@ -253,41 +237,6 @@ describe('BulkEdit Reducer', () => {
       expect((result.bulkProtectiveDevices[0] as DisplayableDeviceCombination & { error?: string | null }).error).toBeNull();
     });
 
-    it('should reset bulkChangingDevices on bulkChangeDeviceRowSuccess', () => {
-      const state: BulkEditState = {
-        ...initialBulkEditState,
-        bulkChangingDevices: true,
-        bulkProtectiveDevices: [
-          createProtectiveDeviceCombination('owner-1', 'loc-1'),
-        ],
-      };
-
-      const result = bulkEditReducer(
-        state,
-        BulkEditActions.bulkChangeDeviceRowSuccess({
-          ownerId: 'owner-1',
-          locationId: 'loc-1',
-          deviceCombinationEntity: createDeviceCombinationEntity(createProtectiveDeviceCombination('owner-1', 'loc-1')),
-        })
-      );
-
-      expect(result.bulkChangingDevices).toBe(false);
-    });
-
-    it('should set bulkChangingDevices to false on bulkChangeDeviceRowFailure', () => {
-      const state: BulkEditState = {
-        ...initialBulkEditState,
-        bulkChangingDevices: true,
-      };
-
-      const result = bulkEditReducer(
-        state,
-        BulkEditActions.bulkChangeDeviceRowFailure({ ownerId: 'owner-1', locationId: 'loc-1', error: 'failed' })
-      );
-
-      expect(result.bulkChangingDevices).toBe(false);
-    });
-
     it('should set batchUpdatingProtectiveDevices and append new keys on batchUpdateProtectiveDevices', () => {
       const state: BulkEditState = {
         ...initialBulkEditState,
@@ -300,14 +249,18 @@ describe('BulkEdit Reducer', () => {
 
       const result = bulkEditReducer(
         state,
-        BulkEditActions.batchUpdateProtectiveDevices({ projectId: 'proj-1', devices, patch: {} })
+        BulkEditActions.batchUpdateProtectiveDevices({
+          projectId: 'proj-1',
+          devices,
+          toBeAppliedStates: [createProtectiveDeviceCombination('owner-1', 'loc-1')],
+        })
       );
 
       expect(result.batchUpdatingProtectiveDevices).toBe(true);
       expect(result.modifiedProtectiveDeviceKeys).toEqual(['owner-1|loc-1', 'owner-2|loc-2']);
     });
 
-    it('should update device rows and invalidate row options on batchUpdateProtectiveDevicesSuccess', () => {
+    it('should update device rows and keep existing row options on batchUpdateProtectiveDevicesSuccess', () => {
       const state: BulkEditState = {
         ...initialBulkEditState,
         batchUpdatingProtectiveDevices: true,
@@ -328,12 +281,7 @@ describe('BulkEdit Reducer', () => {
       expect(result.batchUpdatingProtectiveDevices).toBe(false);
       expect(result.bulkProtectiveDevices[0].protectedComponentName).toBe('after');
       expect(result.bulkProtectiveDevices[1].protectedComponentName).toBe('untouched');
-      expect(result.protectiveDeviceRowOptions['owner-1|loc-1']).toEqual({
-        ownerId: 'owner-1',
-        stateHash: null,
-        options: null,
-        loading: false,
-      });
+      expect(result.protectiveDeviceRowOptions['owner-1|loc-1']).toEqual(state.protectiveDeviceRowOptions['owner-1|loc-1']);
     });
 
     it('should set batchUpdatingProtectiveDevices to false on batchUpdateProtectiveDevicesFailure', () => {
@@ -375,7 +323,10 @@ describe('BulkEdit Reducer', () => {
         modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
       };
 
-      const result = bulkEditReducer(state, BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }));
+      const result = bulkEditReducer(
+        state,
+        BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })
+      );
 
       expect(result.batchApplyingProtectiveDevices).toBe(false);
       expect(result.batchApplyResponseProtectiveDevices).toEqual(response);
@@ -423,7 +374,7 @@ describe('BulkEdit Reducer', () => {
       // Assert
       expect(result.bulkLoads).toEqual(loads);
       expect(result.bulkLoadsLoaded).toBe(true);
-      expect(result.bulkLoadsError).toBeUndefined();
+      expect(result.bulkLoadsError).toBeNull();
     });
 
     it('getBulkLoadsFailure should set bulkLoadsLoaded to true and store the error', () => {
@@ -508,5 +459,23 @@ describe('BulkEdit Reducer', () => {
       expect(result.loadRowOptions['load-1'].error).toBe('options error');
       expect(result.loadRowOptions['load-1'].stateHash).toBe('hash-1'); // preserved
     });
+
+    it('should keep options from previous row when server omits them on batchUpdateProtectiveDevicesSuccess', () => {
+      const rcdOptions = { isExemptFromEarthFaultSelectivityChecks: { available: true } } as DisplayableDeviceCombination['rcdOptions'];
+      const ocpdOptions = { isExemptFromEarthFaultSelectivityChecks: { available: false } } as DisplayableDeviceCombination['ocpdOptions'];
+      const state: BulkEditState = {
+              ...initialBulkEditState,
+              batchUpdatingProtectiveDevices: true,
+              bulkProtectiveDevices: [
+                createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions, ocpdOptions }),
+              ],
+            };
+      const response = createBatchUpdateProtectiveDevicesResponse({
+              currentState: createProtectiveDeviceCombination('owner-1', 'loc-1', { rcdOptions: null, ocpdOptions: null }),
+            });
+      const result = bulkEditReducer(state, BulkEditActions.batchUpdateProtectiveDevicesSuccess({ response }));
+      expect(result.bulkProtectiveDevices[0].rcdOptions).toEqual(rcdOptions);
+      expect(result.bulkProtectiveDevices[0].ocpdOptions).toEqual(ocpdOptions);
+      });
   });
 });

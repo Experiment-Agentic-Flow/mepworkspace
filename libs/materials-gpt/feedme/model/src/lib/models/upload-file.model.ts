@@ -5,5 +5,4 @@ export interface UploadFile {
   status: string;
   statusDetail?: string;
   documentType?: DocumentType;
-  catalogSupplierName?: string;
 }

@@ -86,7 +86,7 @@ export class GridViewsEffects {
   persistSelectedView$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GridViewsActions.setSelectedView),
+        ofType(GridViewsActions.setSelectedView, GridViewsActions.saveGridViewSuccess),
         mergeMap((action) =>
           this.buildSelectedViewStorageKey(action.gridId).pipe(
             take(1),

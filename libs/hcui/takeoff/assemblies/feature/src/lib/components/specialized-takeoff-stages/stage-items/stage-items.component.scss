@@ -54,3 +54,24 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+.stage-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.stage-title {
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.add-from-library-button {
+  font-weight: 500;
+  white-space: nowrap;
+
+  i {
+    margin-right: 4px;
+  }
+}

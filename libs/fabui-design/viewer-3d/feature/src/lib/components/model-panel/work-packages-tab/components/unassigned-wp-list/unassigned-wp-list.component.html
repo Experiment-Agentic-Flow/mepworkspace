@@ -1,0 +1,54 @@
+@if (count() > 0) {
+  <section class="unassigned-section" [class.disabled]="disabled()">
+    <button
+      type="button"
+      class="unassigned-header"
+      [attr.aria-expanded]="expanded()"
+      aria-controls="unassigned-wp-list"
+      (click)="toggleExpanded()"
+    >
+      <span class="unassigned-title">Unassigned ({{ count() }})</span>
+      <modus-wc-icon
+        [name]="expanded() ? 'expand_less' : 'expand_more'"
+        decorative
+        size="sm"
+      ></modus-wc-icon>
+    </button>
+
+    @if (expanded()) {
+      <div id="unassigned-wp-list" class="unassigned-list">
+        <p class="unassigned-hint">Not linked to this model yet. Edit to assign elements.</p>
+        @for (wp of workPackages(); track wp.id) {
+          <div class="unassigned-item">
+            <div class="color-indicator"></div>
+            <div class="unassigned-info">
+              <div class="unassigned-name-row">
+                <span class="unassigned-name">{{ wp.name }}</span>
+                @if (statusConfig(wp); as config) {
+                  <span
+                    class="unassigned-status"
+                    [style.background-color]="config.bgColor"
+                    [style.color]="config.textColor"
+                  >{{ config.label }}</span>
+                }
+              </div>
+              <span class="unassigned-meta">No model scope</span>
+            </div>
+            <modus-wc-button
+              variant="borderless"
+              color="tertiary"
+              size="xs"
+              icon-only
+              aria-label="Assign work package to model"
+              title="Assign to model"
+              [disabled]="disabled()"
+              (buttonClick)="onEdit($event, wp)"
+            >
+              <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+            </modus-wc-button>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

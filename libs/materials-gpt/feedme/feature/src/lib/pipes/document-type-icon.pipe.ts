@@ -14,8 +14,6 @@ export class DocumentTypeIconPipe implements PipeTransform {
         return '/assets/images/icons/pos-grid-icon.svg';
       case DocumentType.Quote:
         return '/assets/images/icons/quotes-grid-icon.svg';
-      case DocumentType.Catalog:
-        return '/assets/images/icons/catalogs-grid-icon.svg';
       default:
         return null;
     }

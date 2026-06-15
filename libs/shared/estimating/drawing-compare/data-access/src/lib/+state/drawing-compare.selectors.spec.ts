@@ -2,7 +2,6 @@ import { initialDrawingCompareState } from './drawing-compare.reducer';
 import * as DrawingCompareSelectors from './drawing-compare.selectors';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 describe('DrawingCompare Selectors', () => {
   let state;
@@ -140,23 +139,6 @@ describe('DrawingCompare Selectors', () => {
 
       const result2 = DrawingCompareSelectors.getRealignDrawingOverlay(state2);
       expect(result2).toEqual(realignDrawingOverlay2);
-    });
-  });
-
-  describe('getActiveContext()', () => {
-    it('should return the current getActiveContext state', () => {
-      const result = DrawingCompareSelectors.getActiveContext(state);
-      expect(result).toEqual({ type: DrawingCompareContextType.None });
-
-      const state2 = {
-        drawingCompare: {
-          ...initialDrawingCompareState,
-          activeContext: { type: DrawingCompareContextType.AlignmentManualStep1 },
-        },
-      };
-
-      const result2 = DrawingCompareSelectors.getActiveContext(state2);
-      expect(result2).toEqual({ type: DrawingCompareContextType.AlignmentManualStep1 });
     });
   });
 

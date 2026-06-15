@@ -45,6 +45,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { FabuiModusWcSlider } from './fabui-modus-wc-slider.component';
@@ -224,6 +225,19 @@ describe('FabuiModusWcSlider', () => {
     expect(onChange).toHaveBeenCalledWith(0);
   });
 
+  it('should return 0 when event.target.value is non-numeric', () => {
+    const onChange = jest.fn();
+    component.registerOnChange(onChange);
+
+    const event = new Event('inputChange');
+    Object.defineProperty(event, 'composedPath', { configurable: true, value: () => [] });
+    Object.defineProperty(event, 'target', { configurable: true, value: { value: 'not-a-number' } });
+
+    component.onInputChange(event);
+
+    expect(onChange).toHaveBeenCalledWith(0);
+  });
+
   it('should call default onTouched no-op when no callback is registered', () => {
     expect(() => component.onInputBlur()).not.toThrow();
   });
@@ -252,5 +266,15 @@ describe('FabuiModusWcSlider', () => {
     component.onInputChange(event);
 
     expect(emitSpy).toHaveBeenCalledWith(0);
+  });
+
+  // ---------------------------------------------------------------------------
+  // ControlValueAccessor — NG_VALUE_ACCESSOR token
+  // ---------------------------------------------------------------------------
+
+  it('should register itself as ControlValueAccessor via NG_VALUE_ACCESSOR token', () => {
+    const accessor = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
+
+    expect(accessor).toBeTruthy();
   });
 });

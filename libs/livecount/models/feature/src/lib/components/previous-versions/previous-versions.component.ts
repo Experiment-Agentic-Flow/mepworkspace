@@ -84,10 +84,6 @@ export class PreviousVersionsComponent {
   onVersionTextBlur(i: number): void {
     const control = this.getVersionTextControl(i);
     const originalValue = this.previousVersions()[i].versionText;
-    if (!control.value) {
-      control.setValue(originalValue ?? '', { emitEvent: false });
-      return;
-    }
     if (control.value !== originalValue) {
       this.dispatchUpdate(i, 'versionText', control.value);
     }

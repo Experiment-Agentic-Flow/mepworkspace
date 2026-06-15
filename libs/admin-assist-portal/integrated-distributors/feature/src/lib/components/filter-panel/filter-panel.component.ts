@@ -94,30 +94,35 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const keys = Object.keys(this.filters) as Array<keyof IntegratedDistributorsFilters>;
+    const keys = (Object.keys(this.filters) as Array<keyof IntegratedDistributorsFilters>)
+      .filter(key => key !== 'generalCompanyFilter' && this.filters![key] !== null);
+
+    keys.sort((a, b) => {
+      const labelA = this.translocoService.translate(`integratedDistributors.grid.${a}`);
+      const labelB = this.translocoService.translate(`integratedDistributors.grid.${b}`);
+      return labelA.localeCompare(labelB);
+    });
 
     keys.forEach(key => {
-      if (key !== 'generalCompanyFilter' && this.filters![key] !== null) {
-        let filterValue = this.filters![key];
+      let filterValue = this.filters![key];
 
-        if (this.filterTypePipe.transform(key) === 'date') {
-          const startTime = this.dateTimePipe.transform((filterValue as any).startDate, 'HH:mm');
-          const endTime = this.dateTimePipe.transform((filterValue as any).endDate, 'HH:mm');
-          filterValue = {
-            startDate: this.dateTimePipe.transform((filterValue as any).startDate, 'MMM dd, yyyy'),
-            endDate: this.dateTimePipe.transform((filterValue as any).endDate, 'MMM dd, yyyy'),
-            startTime: this.timeOptions.includes(startTime!) && this.timeOptions[0] != startTime ? startTime : null,
-            endTime: this.timeOptions.includes(endTime!) ? endTime : null
-          } as any;
-        }
-
-        this.activeFilters.push(
-          this.formBuilder.group({
-            id: [key],
-            value: [filterValue, [this.dateRangeValidator()]]
-          })
-        );
+      if (this.filterTypePipe.transform(key) === 'date') {
+        const startTime = this.dateTimePipe.transform((filterValue as any).startDate, 'HH:mm');
+        const endTime = this.dateTimePipe.transform((filterValue as any).endDate, 'HH:mm');
+        filterValue = {
+          startDate: this.dateTimePipe.transform((filterValue as any).startDate, 'MMM dd, yyyy'),
+          endDate: this.dateTimePipe.transform((filterValue as any).endDate, 'MMM dd, yyyy'),
+          startTime: this.timeOptions.includes(startTime!) && this.timeOptions[0] != startTime ? startTime : null,
+          endTime: this.timeOptions.includes(endTime!) ? endTime : null
+        } as any;
       }
+
+      this.activeFilters.push(
+        this.formBuilder.group({
+          id: [key],
+          value: [filterValue, [this.dateRangeValidator()]]
+        })
+      );
     });
 
     if (this.activeFilters.length === 0) {

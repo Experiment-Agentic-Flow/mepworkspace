@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
 import { catchError, concatMap, map, mergeMap, switchMap, tap, toArray, withLatestFrom } from 'rxjs/operators';
 import * as UploadsActions from './uploads.actions';
 import { UPLOADS_FEATURE_KEY, UploadsState, initialState } from './uploads.reducer';
 import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
-import { from, Observable, of } from 'rxjs';
-import { CatalogSupplier, Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
+import { from, of } from 'rxjs';
+import { Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
 import { saveAs } from 'file-saver';
 
 const mockUploadsResponse = {
@@ -24,7 +23,6 @@ const mockUploadsResponse = {
 export class MaterialsGptUploadsEffects {
   constructor(
     protected actions$: Actions,
-    protected uploadsFacade: MaterialsGptUploadsFacade,
     protected store: Store<{ uploads: UploadsState }>,
     protected uploadsService: UploadsService,
     protected stateRestoreService: StateRestoreService
@@ -49,16 +47,13 @@ export class MaterialsGptUploadsEffects {
   uploadFiles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.uploadFiles),
-      mergeMap(({ files, documentType, catalogSupplierId }) =>
+      mergeMap(({ files, documentType }) =>
         from(files).pipe(
           concatMap((file) => {
             const formData = new FormData();
             formData.append('FileName', file.name);
             formData.append('DocumentType', documentType);
             formData.append('Attachment', file);
-            if (documentType === 'Catalog' && catalogSupplierId) {
-              formData.append('CatalogSupplierId', catalogSupplierId);
-            }
             return this.uploadsService.uploadFiles(formData).pipe(
               map(() => ({ fileName: file.name, success: true })),
               catchError(() => of({ fileName: file.name, success: false }))
@@ -121,19 +116,6 @@ export class MaterialsGptUploadsEffects {
     )
   );
 
-  loadCatalogSuppliers$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(UploadsActions.loadCatalogSuppliers),
-      tap(() => this.uploadsFacade.clearCatalogSuppliers()),
-      switchMap((action) =>
-        this.fetchCatalogSuppliersRecursively(action.pageSize, 1).pipe(
-          mergeMap((catalogSuppliers) => of(UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers }))),
-          catchError((error) => of(UploadsActions.loadCatalogSuppliersFailure({ errorMessage: error.message })))
-        )
-      )
-    )
-  );
-
   downloadFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UploadsActions.downloadFile),
@@ -161,24 +143,4 @@ export class MaterialsGptUploadsEffects {
       )
     )
   );
-
-  private fetchCatalogSuppliersRecursively(
-    pageSize: number,
-    currentPage: number,
-    accumulatedData?: Paginated<CatalogSupplier>
-  ): Observable<Paginated<CatalogSupplier>> {
-    return this.uploadsService.getCatalogSuppliers(pageSize, currentPage).pipe(
-      switchMap((response: Paginated<CatalogSupplier>) => {
-        const allData = {
-          ...response,
-          items: accumulatedData ? [...accumulatedData.items, ...response.items] : [...response.items],
-        };
-        if (currentPage >= response.totalPages) {
-          return of(allData);
-        } else {
-          return this.fetchCatalogSuppliersRecursively(pageSize, currentPage + 1, allData);
-        }
-      })
-    );
-  }
 }

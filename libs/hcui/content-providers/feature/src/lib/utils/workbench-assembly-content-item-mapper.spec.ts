@@ -21,9 +21,7 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
         {
           provide: LaborHelperService,
           useValue: {
-            getCustomItemLaborValueFromLaborValues: jasmine
-              .createSpy('getCustomItemLaborValueFromLaborValues')
-              .and.returnValue(11),
+            getCustomItemLaborValueFromLaborValues: jest.fn(() => 11),
           },
         },
       ],
@@ -39,8 +37,8 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
     it('should map assembly details and default assembly category and item id', () => {
       const subject = TestBed.inject(WorkbenchAssemblyContentItemMapper);
       const laborHelperService = TestBed.inject(LaborHelperService);
-      const customLaborSpy = laborHelperService.getCustomItemLaborValueFromLaborValues as jasmine.Spy;
-      const discoveryLaborSpy = spyOn(discoveryItemMapper, 'laborHoursFromLaborValue').and.returnValue(22);
+      const customLaborSpy = laborHelperService.getCustomItemLaborValueFromLaborValues as jest.Mock;
+      const discoveryLaborSpy = jest.spyOn(discoveryItemMapper, 'laborHoursFromLaborValue').mockReturnValue(22);
 
       const assembly = {
         name: 'Assembly A',
@@ -107,7 +105,7 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
       expect(result.measureType).toBe(ItemMeasureType.Length);
       expect(result.children.length).toBe(2);
       expect(result.children[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           itemId: 'cmp-1',
           itemDescription: 'Component 1',
           size: 'No Size',
@@ -118,7 +116,7 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
         })
       );
       expect(result.children[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           itemId: 'cmp-2',
           size: 'No Size',
           unitPrice: 8,
@@ -133,7 +131,7 @@ describe('WorkbenchAssemblyContentItemMapper', () => {
 
     it('should use assemblyId from assembly object and map from items when components is missing', () => {
       const subject = TestBed.inject(WorkbenchAssemblyContentItemMapper);
-      spyOn(discoveryItemMapper, 'laborHoursFromLaborValue').and.returnValue(3);
+      jest.spyOn(discoveryItemMapper, 'laborHoursFromLaborValue').mockReturnValue(3);
 
       const assembly = {
         assemblyId: 'assembly-id-from-object',

@@ -5,7 +5,7 @@ description: Nx monorepo architecture, library layering, naming conventions, and
 
 # Nx Monorepo Patterns & Architecture
 
-This skill provides comprehensive architectural guidance for the MEP workspace Nx 21+ monorepo.
+This skill provides comprehensive architectural guidance for the MEP workspace Nx 22+ monorepo.
 
 **Canonical Source**: Keep all Nx architecture, layering, naming, and command guidance here. Avoid duplicating this content in instruction files.
 
@@ -21,15 +21,18 @@ This skill provides comprehensive architectural guidance for the MEP workspace N
 
 ### Core Types
 
-| Type        | Directory Pattern           | Purpose                                                | Allowed Dependencies           |
-| ----------- | --------------------------- | ------------------------------------------------------ | ------------------------------ |
-| feature     | `.../{feature}/feature`     | Orchestrating (smart) components & feature composition | ui, data-access, util, api     |
-| ui          | `.../{feature}/ui`          | Presentational / dumb components                       | util                           |
-| data-access | `.../{feature}/data-access` | State (NgRx), facades, services, queries, effects      | util, api                      |
-| util        | `.../{feature}/util`        | Pure functions, mappers, lightweight helpers           | util (same or lower), std libs |
-| api         | `.../{feature}/api`         | Typed API contracts (interfaces, DTOs), adapters       | util                           |
+Enforced by eslint `@nx/enforce-module-boundaries` depConstraints in `.eslintrc.json`.
 
-**Optional types** (only if already in use): `model`, `testing`, `config`. Keep minimal to avoid taxonomy bloat.
+| Type        | Directory Pattern           | Purpose                                                | Allowed Dependencies                  |
+| ----------- | --------------------------- | ------------------------------------------------------ | ------------------------------------- |
+| feature     | `.../{feature}/feature`     | Orchestrating (smart) components & feature composition | ui, data-access, util, model, api     |
+| ui          | `.../{feature}/ui`          | Presentational / dumb components                       | ui, util, model                       |
+| data-access | `.../{feature}/data-access` | State (NgRx), facades, services, queries, effects      | data-access, util, model, api         |
+| util        | `.../{feature}/util`        | Pure functions, mappers, lightweight helpers           | util, model                           |
+| api         | `.../{feature}/api`         | Typed API contracts (interfaces, DTOs), adapters       | model                                 |
+| model       | `.../{feature}/model`       | Domain interfaces and types (no logic)                 | nothing                               |
+
+**Optional types** (only if already in use): `testing`, `config`. Keep minimal to avoid taxonomy bloat.
 
 ### Layering Diagram
 
@@ -128,7 +131,7 @@ npx nx g @nx/angular:lib estimate/feature --directory libs/livecount --prefix li
 | `npx nx graph --file=<project-name-graph>.json` | Visualize full dependency graph |
 | `npx nx graph --focus=<project-name> --file=<focused-project-name-graph>.json` | Focus on single project dependencies |
 | `npx nx build <app>` | Production build |
-| `npx nx test <project>` | Run Jest/Karma tests |
+| `npx nx test <project>` | Run Jest tests |
 | `npx nx lint <project>` | Lint project |
 | `npx nx affected:test --base=origin/develop` | Test only changed projects |
 | `npx nx affected --target=build --parallel` | Build changed projects in parallel |
