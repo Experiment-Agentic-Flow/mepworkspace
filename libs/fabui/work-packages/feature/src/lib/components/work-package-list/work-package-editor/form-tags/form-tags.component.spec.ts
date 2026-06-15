@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { BehaviorSubject } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -6,20 +7,174 @@ import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
 import { WpFormTagsComponent } from './form-tags.component';
 
 describe('WpFormTagsComponent', () => {
+  let subject: WpFormTagsComponent;
+  let tagsFacadeMock: TagsFacade;
+
   beforeEach(() => {
-    const tagsFacadeMock = MockService(TagsFacade, {
+    jest.resetAllMocks();
+    tagsFacadeMock = MockService(TagsFacade, {
       loading$: new BehaviorSubject(false).asObservable(),
       tags$: new BehaviorSubject([]).asObservable(),
       getTags: jest.fn(),
     });
-
     TestBed.configureTestingModule({
       providers: [{ provide: TagsFacade, useValue: tagsFacadeMock }],
     });
+    subject = TestBed.runInInjectionContext(() => new WpFormTagsComponent());
   });
 
   it('should create', () => {
-    const subject = TestBed.runInInjectionContext(() => new WpFormTagsComponent());
     expect(subject).toBeTruthy();
+  });
+
+  it('should add a new tag via addTag', () => {
+    subject.form.controls.tag.setValue('MyTag');
+    subject.addTag();
+    expect(subject.tags()).toContain('MyTag');
+    expect(subject.form.controls.tag.value).toBe('');
+  });
+
+  it('should not add duplicate tag (case-insensitive)', () => {
+    subject.form.controls.tag.setValue('mytag');
+    subject.addTag();
+    subject.form.controls.tag.setValue('MyTag');
+    subject.addTag();
+    expect(subject.tags()).toHaveLength(1);
+  });
+
+  it('should not add empty tag', () => {
+    subject.form.controls.tag.setValue('');
+    subject.addTag();
+    expect(subject.tags()).toHaveLength(0);
+  });
+
+  it('should remove a tag via removeTag', () => {
+    subject.form.controls.tag.setValue('tag1');
+    subject.addTag();
+    subject.form.controls.tag.setValue('tag2');
+    subject.addTag();
+    subject.removeTag('tag1');
+    expect(subject.tags()).toEqual(['tag2']);
+  });
+
+  it('should add tag from suggestion via selectSuggestion', () => {
+    subject.selectSuggestion('suggested-tag');
+    expect(subject.tags()).toContain('suggested-tag');
+  });
+
+  it('should set isTagInputFocused via onTagInputFocusChange', () => {
+    subject.onTagInputFocusChange(true);
+    expect(subject.isTagInputFocused()).toBe(true);
+    subject.onTagInputFocusChange(false);
+    expect(subject.isTagInputFocused()).toBe(false);
+  });
+
+  it('should call addTag on Enter keydown', () => {
+    subject.form.controls.tag.setValue('enterTag');
+    const event = { key: 'Enter', preventDefault: jest.fn() } as any;
+    subject.onTagInputKeydown(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(subject.tags()).toContain('enterTag');
+  });
+
+  it('should not call addTag on non-Enter keydown', () => {
+    subject.form.controls.tag.setValue('SpaceTag');
+    const event = { key: ' ', preventDefault: jest.fn() } as any;
+    subject.onTagInputKeydown(event);
+    expect(subject.tags()).toHaveLength(0);
+  });
+
+  it('should not add tag when tag limit is reached', () => {
+    const maxTags = (subject as any).maxTags as number;
+    for (let i = 0; i < maxTags; i++) {
+      subject.form.controls.tag.setValue(`tag${i}`);
+      subject.addTag();
+    }
+    subject.form.controls.tag.setValue('extra');
+    subject.addTag();
+    expect(subject.tags()).toHaveLength(maxTags);
+  });
+
+  it('isTagLimitReached should be true when tags are at max', () => {
+    const maxTags = (subject as any).maxTags as number;
+    for (let i = 0; i < maxTags; i++) {
+      subject.tags.set([...subject.tags(), `tag${i}`]);
+    }
+    expect(subject.isTagLimitReached()).toBe(true);
+  });
+
+  it('should return empty suggestions when tagQuery is empty', () => {
+    expect(subject.suggestions()).toEqual([]);
+  });
+
+  it('should compute suggestions when tagQuery has a value', () => {
+    subject.tagQuery.set('search');
+    const result = subject.suggestions();
+    expect(Array.isArray(result)).toBe(true);
+  });
+
+  it('should return empty suggestions when tag limit is reached', () => {
+    const maxTags = (subject as any).maxTags as number;
+    subject.tags.set(Array.from({ length: maxTags }, (_, i) => `t${i}`));
+    subject.tagQuery.set('search');
+    expect(subject.suggestions()).toEqual([]);
+  });
+
+  it('should update tagQuery and call getTags after debounce', () => {
+    jest.useFakeTimers();
+    subject.form.controls.tag.setValue('search-query');
+    jest.advanceTimersByTime(300);
+    expect((subject as any).tagQuery()).toBe('search-query');
+    expect(tagsFacadeMock.getTags).toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('should clear tagQuery when at tag limit after debounce fires', () => {
+    jest.useFakeTimers();
+    const maxTags = (subject as any).maxTags as number;
+    subject.tags.set(Array.from({ length: maxTags }, (_, i) => `t${i}`));
+    subject.form.controls.tag.setValue('extra');
+    jest.advanceTimersByTime(300);
+    expect((subject as any).tagQuery()).toBe('');
+    jest.useRealTimers();
+  });
+
+  it('should sync tags from workPackage input via effect', () => {
+    (subject as any).workPackage = signal({ tags: ['wp-tag-1', 'wp-tag-2'] });
+    TestBed.flushEffects();
+    expect(subject.tags()).toContain('wp-tag-1');
+    expect(subject.tags()).toContain('wp-tag-2');
+  });
+
+  it('should disable tag control via effect when tag limit is reached', () => {
+    const maxTags = (subject as any).maxTags as number;
+    const maxTagValues = Array.from({ length: maxTags }, (_, i) => `t${i}`);
+    // Set workPackage.tags to match so effect 1 does not overwrite the tags signal
+    subject.tags.set(maxTagValues);
+    (subject as any).workPackage = signal({ tags: maxTagValues });
+    TestBed.flushEffects();
+    expect(subject.form.controls.tag.disabled).toBe(true);
+  });
+
+  it('should re-enable tag control via effect when limit drops below max', () => {
+    const maxTags = (subject as any).maxTags as number;
+    const maxTagValues = Array.from({ length: maxTags }, (_, i) => `t${i}`);
+    const wpSignal = signal({ tags: maxTagValues });
+    subject.tags.set(maxTagValues);
+    (subject as any).workPackage = wpSignal;
+    TestBed.flushEffects(); // first flush → limit reached → disables control
+
+    const fewerTags = maxTagValues.slice(0, maxTags - 1);
+    subject.tags.set(fewerTags);
+    wpSignal.set({ tags: fewerTags });
+    TestBed.flushEffects(); // second flush → limit not reached → re-enables control
+    expect(subject.form.controls.tag.disabled).toBe(false);
+  });
+
+  it('should detect tag equality and inequality in areTagsEqual', () => {
+    expect((subject as any).areTagsEqual(['a', 'b'], ['a', 'b'])).toBe(true);
+    expect((subject as any).areTagsEqual(['a', 'b'], ['b', 'a'])).toBe(false);
+    expect((subject as any).areTagsEqual(['a'], ['a', 'b'])).toBe(false);
+    expect((subject as any).areTagsEqual([], [])).toBe(true);
   });
 });
