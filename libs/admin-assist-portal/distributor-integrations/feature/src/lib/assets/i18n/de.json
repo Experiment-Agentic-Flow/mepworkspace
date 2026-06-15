@@ -37,7 +37,7 @@
   "editComment": "Edit Comment",
   "deleteComment": "Delete Comment",
   "edited": "Edited",
-  "commentModal": {
+  "manageCommentModal": {
     "add": "Add Comment",
     "edit": "Edit Comment",
     "comment": "Comment",
@@ -52,5 +52,12 @@
     "message": "Are you sure you want to delete your comment?",
     "cancel": "Cancel",
     "delete": "Delete Comment"
+  },
+  "historyGrid": {
+    "stage": "Stage",
+    "status": "Status",
+    "action": "Action",
+    "editedBy": "Edited By",
+    "date": "Date"
   }
 }

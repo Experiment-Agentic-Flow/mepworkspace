@@ -14,7 +14,7 @@ import { take } from "rxjs";
   styleUrls: ['./manage-comment-modal.component.scss']
 })
 export class ManageCommentComponent implements OnInit {
-  readonly translationBaseSelector = 'distributorIntegrations.commentModal';
+  readonly translationBaseSelector = 'distributorIntegrations.manageCommentModal';
 
   @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
   @Output() operationCompleted = new EventEmitter<void>();
