@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { combineLatest, filter, map, startWith } from 'rxjs';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { combineLatest, filter, startWith } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-root',
@@ -9,31 +10,28 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
   styleUrls: ['./app.component.scss'],
   standalone: false,
 })
-export class AppComponent implements OnInit {
-  selectedPath: string = undefined;
+export class AppComponent {
+  selectedPath = '';
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private router: Router,
-    private stateService: LoginOrchestrationStateService
+    private authenticateApi: AuthenticateApi
   ) {
     const navigationEnd$ = this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
-      startWith(this.router.url)
+      startWith(null)
     );
 
-    combineLatest([navigationEnd$, this.stateService.isAuthenticated$])
-      .pipe(
-        map(([_, isAuthenticated]) => {
-          this.selectedPath = this.router.url.split('/')[1];
-          return isAuthenticated;
-        })
-      )
-      .subscribe((isAuthenticated) => {
+    combineLatest([navigationEnd$, this.authenticateApi.isAuthenticated$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([_, isAuthenticated]) => {
+        this.selectedPath = this.router.url.split('/')[1] ?? '';
+
         if (isAuthenticated) {
           this.router.navigate(['/', this.selectedPath]);
         }
       });
   }
 
-  ngOnInit(): void {}
 }

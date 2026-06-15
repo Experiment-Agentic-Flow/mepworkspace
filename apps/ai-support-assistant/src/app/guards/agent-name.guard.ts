@@ -16,7 +16,7 @@ export class AgentNameGuard  {
   canActivate(route: ActivatedRouteSnapshot): boolean {
     const { agentname } = route.queryParams as { agentname?: string };
 
-    if (agentname) {
+    if (agentname && !this.agentNameService.agentName()) {
       this.agentNameService.agentName.set(agentname);
     }
 

@@ -78,10 +78,14 @@ describe('AgentNameGuard', () => {
         queryParams: { agentname: 'new-agent' },
       } as unknown as ActivatedRouteSnapshot;
 
+      agentNameService.agentName.set('existing-agent');
+      const setSpy = jest.spyOn(agentNameService.agentName, 'set');
+
       const result = guard.canActivate(route);
 
-      expect(agentNameService.agentName()).toBe('new-agent');
+      expect(agentNameService.agentName()).toBe('existing-agent');
       expect(result).toBe(true);
+      expect(setSpy).not.toHaveBeenCalled();
     });
   });
 
