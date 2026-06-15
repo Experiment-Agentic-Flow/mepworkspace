@@ -975,9 +975,9 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should save column mapping when user selects a column to map', () => {
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
       fixture.detectChanges();
-      expect(component.columnMappings['itemDescription']).toEqual('Description');
+      expect(component.columnMappings['description']).toEqual('Description');
     });
 
     it('should disable column options that have already been mapped', () => {
@@ -986,7 +986,7 @@ describe('ImportItemsComponent', () => {
         { label: 'Description', value: 'Description', isDefault: false, disabled: false },
         { label: 'Supplier', value: 'Supplier', isDefault: false, disabled: false },
       ];
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
       fixture.detectChanges();
 
       const descriptionOption = component.csvFileHeaderOptions.find((o) => o.value === 'Description');
@@ -1013,16 +1013,16 @@ describe('ImportItemsComponent', () => {
         { label: 'Total price', value: 'Total price', isDefault: false, disabled: true },
       ];
       component.columnMappings = {
-        itemDescription: 'Description',
+        description: 'Description',
       };
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: '' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: '' });
       fixture.detectChanges();
-      expect(component.columnMappings['itemDescription']).toBeUndefined();
+      expect(component.columnMappings['description']).toBeUndefined();
     });
 
     it('should show validation error if "dont import column" option is selected for a required column', () => {
       component.showColumnsMapping = true;
-      component.invalidMappingKeys = new Set(['itemDescription']);
+      component.invalidMappingKeys = new Set(['description']);
       fixture.detectChanges();
       const errorMessage = fixture.debugElement.query(By.css(`[data-test-text='mappingErrorMessage']`))
         .nativeElement as HTMLDivElement;
@@ -1030,9 +1030,9 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should record invalid mapping keys when no valid option is selected for a required column', () => {
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: null });
+      component.onMappingChanged({ key: 'description', required: true }, { value: null });
       fixture.detectChanges();
-      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
+      expect(component.invalidMappingKeys.has('description')).toBe(true);
     });
 
     it('should record invalid mapping keys for all required columns that are not mapped when user clicks continue button', () => {
@@ -1040,8 +1040,8 @@ describe('ImportItemsComponent', () => {
       component.onColumnsMappingConfirmed();
 
       expect(component.invalidMappingKeys.has('topLevelFolder')).toBe(true);
-      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
-      expect(component.invalidMappingKeys.has('takeoffType')).toBe(true);
+      expect(component.invalidMappingKeys.has('description')).toBe(true);
+      expect(component.invalidMappingKeys.has('measureType')).toBe(true);
     });
 
     it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {
@@ -1057,8 +1057,8 @@ describe('ImportItemsComponent', () => {
       const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
       component.pendingFile = file;
       component.onMappingChanged({ key: 'topLevelFolder', required: true }, { value: 'Top Level Folder' });
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: 'Description' });
-      component.onMappingChanged({ key: 'takeoffType', required: true }, { value: 'Total price' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'measureType', required: true }, { value: 'Total price' });
       fixture.detectChanges();
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'startImport');
