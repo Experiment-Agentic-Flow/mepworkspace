@@ -18,8 +18,8 @@ import { EstimateModalPage } from "./estimate-modal.page";
  * emit a value (otherwise the resolver completes silently and Angular
  * cancels the navigation — see HON-38253 healer notes).
  *
- * This page is also used as the post-login assertion target in Login.spec.ts
- * and global-setup.ts to confirm the Cognito authentication flow completed.
+ * This page is also used as the post-login assertion target in
+ * global-setup.ts to confirm the Cognito authentication flow completed.
  *
  * Markup landmarks (sourced from
  * `libs/hcui/estimates/feature/src/lib/components/all-estimate-grid/`):
@@ -242,7 +242,7 @@ export class AllEstimatesPage extends BasePage {
    * defaults to the actionTimeout (10s), which is too tight for the Angular
    * app's async bootstrapping and NgRx store hydration on the first cold load.
    *
-   * Used by global-setup.ts and Login.spec.ts to confirm successful login.
+   * Used by global-setup.ts to confirm successful login.
    */
   async waitForGrid(): Promise<void> {
     await this.breadcrumb.waitFor({ state: "visible", timeout: 60_000 });
