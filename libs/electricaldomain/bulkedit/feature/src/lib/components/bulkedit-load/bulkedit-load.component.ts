@@ -59,7 +59,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   //Columns that support multi-edit propagation to other selected rows.
   private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
-     LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType] as const;
+     LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -324,7 +324,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
        // ── Loading
       { dataField: LOAD_COLUMNS.designCurrent, caption: this.columnStrings.designCurrent, dataType: 'number',  allowEditing: true, width: 150, minWidth: 130},
-      { dataField: 'truePower', caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
+      { dataField: LOAD_COLUMNS.truePower, caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
       { dataField: LOAD_COLUMNS.powerFactor,   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
       { dataField: LOAD_COLUMNS.thirdHarmonic, caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       // ── Earth Fault Disconnection
