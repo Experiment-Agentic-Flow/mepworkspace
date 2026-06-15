@@ -9,6 +9,7 @@ import { UserAppSettingsReprice } from './user-app-settings-reprice';
 import { UserAppChooseWbsItem } from './user-app-choose-wbs-item';
 import { UserAppSettingsEstimates } from './user-app-settings-estimates';
 import { UserAppSettingsGraphicalTakeoff } from './user-app-settings-graphical-takeoff';
+import { UserAppSettingsItemLookupTable } from './user-app-settings-item-lookup-table';
 
 export interface UserDataModelValue {
   labEqRateTablePage: UserAppSettingsLabEqRateTablePage;
@@ -22,4 +23,5 @@ export interface UserDataModelValue {
   reprice: UserAppSettingsReprice;
   chooseWbsItem: UserAppChooseWbsItem;
   graphicalTakeoff: UserAppSettingsGraphicalTakeoff;
+  itemLookupTable: UserAppSettingsItemLookupTable;  
 }

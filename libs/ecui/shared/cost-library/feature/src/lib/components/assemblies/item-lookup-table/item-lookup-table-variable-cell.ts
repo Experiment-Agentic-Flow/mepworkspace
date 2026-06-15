@@ -26,7 +26,10 @@ export class ItemLookupTableVariableCell {
     return title;
   }
 
-  constructor() {
+  constructor(choiceCode?: number, choiceName?: string, variableName?: string) {
+    this.variableName = variableName;
+    this.choiceName = choiceName;
+    this.choiceCode = choiceCode;
   }
 
   static isTitleFieldName(fieldName: string): boolean {

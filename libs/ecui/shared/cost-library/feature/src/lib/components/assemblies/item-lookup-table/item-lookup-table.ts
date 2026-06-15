@@ -5,7 +5,7 @@ import { ItemLookupTableRow } from "./item-lookup-table-row";
 import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
 
 export class ItemLookupTable {
-  static typeId = "itemSpecTableTypeId";
+  static typeId = "itemLookupTableTypeId";
   public typeId = ItemLookupTable.typeId;
   public id : string; // satisfy ViewRecParent
   public name : string; // satisfy ViewRecParent
@@ -15,7 +15,7 @@ export class ItemLookupTable {
   public variables: Variable[];
   
   constructor() {
-    this.id = "itemSpecTableId";
+    this.id = "itemLookupTableId";
     this.name = ItemLookupTable.name;     
     this.tableRows = [];
     this.variables = [];    
@@ -30,17 +30,19 @@ export class ItemLookupTable {
     return value;
   }
 
-  public same(itemSpecTableOther: ItemLookupTable): boolean {
-    if (JSON.stringify(itemSpecTableOther.variables) !== JSON.stringify(this.variables)) {
-      return false;
+  public same(itemLookupTableOther: ItemLookupTable): boolean {
+    for (let ix = 0; ix < this.variables.length; ++ix) {
+      if (!itemLookupTableOther.variables[ix].same(this.variables[ix])) {
+        return false;
+      }
     }
 
-    if (itemSpecTableOther.tableRows.length !== this.tableRows.length) {
+    if (itemLookupTableOther.tableRows.length !== this.tableRows.length) {
       return false;
     }
 
     for (let ix = 0; ix < this.tableRows.length; ++ix) {
-      if (!itemSpecTableOther.tableRows[ix].same(this.tableRows[ix])) {
+      if (!itemLookupTableOther.tableRows[ix].same(this.tableRows[ix])) {
         return false;
       }
     }
@@ -51,12 +53,10 @@ export class ItemLookupTable {
   public loadIntoAssemblyMember(
     assemblyMember: AssemblyMember
   ) {
-    const itemLookupTable = this;
-
     assemblyMember.items = [];
 
     // for each row, convert the assigned cost library items to an AssemblyMemberItem to put into the AssemblyMember
-    itemLookupTable.tableRows.forEach((row) => {
+    this.tableRows.forEach((row) => {
       const itemId = row.itemCell.itemId;
       if (itemId) {
         let item = new AssemblyMemberItem();
@@ -81,43 +81,42 @@ export class ItemLookupTable {
     variables: Variable[], 
     costLibraryItems: { id: string, code: string, description: string }[]
   ) {
-    const itemLookupTable = this;
     const allVariablesWithChoices = variables.filter((variable) => variable.choices?.length > 0);
 
     // load variables that have been assigned to this assemblyMember as specVars into the itemLookupTable
-    itemLookupTable.variables = [];
+    this.variables = [];
     if (assemblyMember.lookupVariables) {
       assemblyMember.lookupVariables.forEach((variableName) => {
         const variable = allVariablesWithChoices.find((v) => v.name === variableName);
         if (variable) {
-          itemLookupTable.variables.push(variable);      
+          this.variables.push(variable);      
         }
       });
     }
 
     // calculate the number of rows we will need given the variables that have been assigned
     let totalNumberOrRows = 0;
-    if (itemLookupTable.variables.length) {
+    if (this.variables.length) {
       totalNumberOrRows = 1;
-      itemLookupTable.variables.forEach((variable) => {
+      this.variables.forEach((variable) => {
         totalNumberOrRows *= variable.choices.length;
       });
     }
 
     // generate the rows
-    itemLookupTable.tableRows = [];
+    this.tableRows = [];
     for (let ix = 0; ix < totalNumberOrRows; ++ix) {
       const row = new ItemLookupTableRow();
-      itemLookupTable.variables.forEach((sv) => {
+      this.variables.forEach((sv) => {
         const cell = new ItemLookupTableVariableCell();
         row.variableCells.push(cell);
       });
       
-      itemLookupTable.tableRows.push(row);
+      this.tableRows.push(row);
     }
 
     // copy the variables, and reverse
-    const specVariablesReversed = [...itemLookupTable.variables].reverse();
+    const specVariablesReversed = [...this.variables].reverse();
 
     // fill in the variable cells for each row
     let rowIndex = 0;
@@ -128,7 +127,7 @@ export class ItemLookupTable {
       while (rowIndex < totalNumberOrRows) {
         sv.choices.forEach((svc) => {
           for (let ix = 0; ix < repeatcount; ++ix) {
-            const row = itemLookupTable.tableRows[rowIndex];
+            const row = this.tableRows[rowIndex];
             row.variableCells[cellIndex].variableName = sv.name;
             row.variableCells[cellIndex].choiceName = svc.name;
             row.variableCells[cellIndex].choiceCode = svc.code;
@@ -143,7 +142,7 @@ export class ItemLookupTable {
     assemblyMember.items?.forEach((item) => {
       let rows: ItemLookupTableRow[] = [];
       if (item.specifications?.length) {
-        rows = itemLookupTable.tableRows;
+        rows = this.tableRows;
         item.specifications.forEach((spec) => {
           const rowsThatMatch: ItemLookupTableRow[] = [];
           rows.forEach((row) => {
@@ -156,7 +155,7 @@ export class ItemLookupTable {
             }
           });
           
-          // if there is more than one specification variable, we will loop through on the resticted set of rows
+          // if there is more than one specification variable, we will loop through on the restricted set of rows
           rows = rowsThatMatch;
         });
       }

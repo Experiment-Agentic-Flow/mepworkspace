@@ -407,8 +407,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     return columnInfo;
   }
 
-  onChoiceRowClick(event: {row: VariableChoiceRow, textInputFieldName: string} ) {
-    this.selectedVariableChoiceRow = event.row;
+  onChoiceRowClick(event: { row: { id: string }, textInputFieldName: string | undefined} ) {
+    const choiceRow = event.row as VariableChoiceRow;
+    this.selectedVariableChoiceRow = choiceRow;
   }
 
   onNonChoiceRowClick() {
@@ -540,18 +541,15 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.createVariableChoice(dupChoice);
   }
 
-  invokeCommandOnChoice(event: { row: VariableChoiceRow, menuItem: string }) {
-    if (event) {
-      this.selectedVariableChoiceRow = event.row;
+  invokeCommandOnChoice(event: { row: {id: string}, menuItem: string }) {
+    if (event?.row) {
+      const choiceRow =  event.row as VariableChoiceRow;
+      this.selectedVariableChoiceRow = choiceRow;
       const command = event.menuItem;
-      if (event.row) {
-        const choiceRow = event.row;
-
-        if (command === MoreKeys.Duplicate) {
-          this.duplicateChoice(choiceRow);
-        } else if (command === MoreKeys.Delete) {
-          this.deleteChoice(choiceRow);
-        }
+      if (command === MoreKeys.Duplicate) {
+        this.duplicateChoice(choiceRow);
+      } else if (command === MoreKeys.Delete) {
+        this.deleteChoice(choiceRow);
       }
     }
   }
