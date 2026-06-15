@@ -1,4 +1,7 @@
+import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { Integration } from "../models/responses/integration.model";
+import { Transition } from "../models/responses/transition.model";
+import { Comment } from "../models/responses/comment.model";
 import { DistributorOnboardingState } from "./distributor-onboarding.reducer";
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
 
@@ -6,6 +9,24 @@ describe('Distributor Onboarding Selectors', () => {
   let storeState: {
     distributorOnboarding: DistributorOnboardingState;
   };
+
+  let mockIntegrationDetails = {
+    integrationId: 'integration-123',
+    distributorId: '123',
+    distributorName: 'Test Distributor 1',
+    tsDistributorId: 123,
+    status: 'Active',
+    type: 'Type A',
+    currentTransitionStatus: 'Completed',
+    lastAction: 'Integration Completed',
+    lastActionBy: 'Admin User',
+    lastActionDateTimeUtc: '2024-01-01T12:00:00Z',
+    createdDateTimeUtc: '2023-12-01T08:00:00Z',
+    isPending: false,
+    isPaused: false,
+    comments: [] as Array<Comment>,
+    transitions: [] as Array<Transition>
+  } as IntegrationDetails;
 
   let mockIntegrations = [
     {
@@ -32,6 +53,7 @@ describe('Distributor Onboarding Selectors', () => {
     storeState = {
       distributorOnboarding: {
         integrations: mockIntegrations,
+        integrationDetails: mockIntegrationDetails,
       }
     };
   });
@@ -43,10 +65,26 @@ describe('Distributor Onboarding Selectors', () => {
     });
 
     [undefined, null].forEach((value) => {
-      it(`should return ${value} if getIntegrations is ${value} in store`, () => {
+      it(`should return ${value} if integrations is ${value} in store`, () => {
         storeState.distributorOnboarding.integrations = value as any;
 
         const result = distributorOnboardingQuery.getIntegrations(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getIntegrationDetails()', () => {
+    it('should return the integration details object from store', () => {
+      const result = distributorOnboardingQuery.getIntegrationDetails(storeState);
+      expect(result).toEqual(mockIntegrationDetails);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if integrationDetails is ${value} in store`, () => {
+        storeState.distributorOnboarding.integrationDetails = value as any;
+
+        const result = distributorOnboardingQuery.getIntegrationDetails(storeState);
         expect(result).toEqual(value);
       });
     });
