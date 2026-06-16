@@ -33,6 +33,7 @@
               [showColumnChooser]="showColumnChooser()"
               [viewMode]="viewMode()"
               [searchCriteria]="searchCriteria()"
+              (createClick)="onCreateClick()"
               (editClick)="onEditClick($event)"
             ></fabui-work-package-list>
           </div>
@@ -52,7 +53,12 @@
       load settings component...
     }
     @if (activeTool() === 'add') {
-      <fabui-work-package-editor [editorStyle]="'accordion'"></fabui-work-package-editor>
+      <fabui-work-package-editor
+        [editorStyle]="'accordion'"
+        [workPackage]="selectedWorkPackage()"
+        (saved)="onEditorSaved()"
+        (cancel)="onEditorCancel()"
+      ></fabui-work-package-editor>
     }
   </ng-container>
 </fabui-panel-toolbar-layout>

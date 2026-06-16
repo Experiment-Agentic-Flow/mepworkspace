@@ -99,6 +99,18 @@ export class WorkPackageListComponent {
       this.dataGrid?.instance?.refresh();
     });
 
+    this.workPackagesFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      this.dataGrid?.instance?.refresh();
+    });
+
+    this.workPackagesFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      this.dataGrid?.instance?.refresh();
+    });
+
     effect(() => {
       // Re-read searchCriteria so Angular tracks it as a dependency,
       // then reset caches and reload whenever it changes.
