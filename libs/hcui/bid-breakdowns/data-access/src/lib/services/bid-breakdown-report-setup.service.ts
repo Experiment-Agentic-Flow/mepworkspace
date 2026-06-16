@@ -34,6 +34,7 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
     take(1),
     map((config) => {
       const estimate = this.estimatesApi.selectedEstimate();
+      const definition = this.bidBreakdownFacade.selectedBidBreakdownDefinition();
       const language = this.translocoService.getActiveLang();
       const currencySymbol = this.buildCurrencySymbol(language, estimate.currency);
 
@@ -41,9 +42,7 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
       const customerId = this.applicationSettingsApi.applicationSettings().tenant;
 
       //ToDo will be done in another way for future reports-spike will also include this in investigation
-      const wbsGrouping = this.bidBreakdownFacade
-        .selectedBidBreakdownDefinition()
-        ?.groupedBy.find((g) => g.isWBSGrouping);
+      const wbsGrouping = definition?.groupedBy.find((g) => g.isWBSGrouping);
 
       const parameterValues = [
         { name: 'Language', value: language },
@@ -53,7 +52,7 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
         { name: 'UserEstimateId', value: estimate.estimateid },
         { name: 'EstimateName', value: estimate.name },
         { name: 'CustomerId', value: customerId },
-        { name: 'BidBreakdownDefinitionId', value: this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.id },
+        { name: 'BidBreakdownDefinitionId', value: definition?.id },
         { name: 'WbsForestId', value: this.hcuiWbsApi.customerForestId() },
         { name: 'WbsCategoryId', value: wbsGrouping?.categoryId ?? null },
       ];
