@@ -1,13 +1,4 @@
-import {
-  Component,
-  computed,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  inject,
-  OnInit,
-  OnDestroy,
-  signal,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -25,13 +16,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-raw-data-transformation-step',
-  imports: [DecimalPipe, SharedUserInterfaceMepSpinnerModule],
+  imports: [DecimalPipe, SharedUserInterfaceMepSpinnerModule, ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast],
   templateUrl: './raw-data-transformation-step.component.html',
   styleUrls: ['./raw-data-transformation-step.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class RawDataTransformationStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
