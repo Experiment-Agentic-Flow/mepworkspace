@@ -54,7 +54,7 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
         { name: 'CustomerId', value: customerId },
         { name: 'BidBreakdownDefinitionId', value: definition?.id },
         { name: 'WbsForestId', value: this.hcuiWbsApi.customerForestId() },
-        { name: 'WbsCategoryId', value: wbsGrouping?.categoryId ?? null },
+        { name: 'WbsCategoryId', value: wbsGrouping?.categoryId },
       ];
 
       return {
