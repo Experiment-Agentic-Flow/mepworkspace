@@ -41,86 +41,80 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 });
 
 import { TestBed } from '@angular/core/testing';
-import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { BehaviorSubject, EMPTY } from 'rxjs';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule } from 'ng-mocks';
 import { DxSplitterModule } from 'devextreme-angular';
 import { FabuiPanelToolbarLayoutComponent } from './panel-toolbar-layout.component';
 import { FabuiLayoutComponent } from '../../layout.component';
 import { FabuiToolbarComponent } from '../../../toolbar/toolbar.component';
 import type { ToolbarToolId } from '../../../toolbar/toolbar.component';
 
-describe('FabuiPanelToolbarLayoutComponent', () => {
-  let breakpointObserverMock: BreakpointObserver;
+class ResizeObserverMock {
+  static instances: ResizeObserverMock[] = [];
 
+  readonly observe = jest.fn();
+  readonly unobserve = jest.fn();
+  readonly disconnect = jest.fn();
+
+  constructor(private readonly callback: ResizeObserverCallback) {
+    ResizeObserverMock.instances.push(this);
+  }
+
+  emit(width: number, height: number): void {
+    this.callback(
+      [{ contentRect: { width, height } } as ResizeObserverEntry],
+      this as unknown as ResizeObserver
+    );
+  }
+
+  static emitLatest(width: number, height: number): void {
+    ResizeObserverMock.instances.at(-1)?.emit(width, height);
+  }
+}
+
+describe('FabuiPanelToolbarLayoutComponent', () => {
   function createComponent() {
     return TestBed.createComponent(FabuiPanelToolbarLayoutComponent);
   }
 
+  function breakpointSize(breakpoint: 'sm' | 'md' | 'lg' | 'xl'): number {
+    if (breakpoint === 'sm') return 700;
+    if (breakpoint === 'md') return 800;
+    if (breakpoint === 'lg') return 1000;
+    return 1300;
+  }
+
+  function emitHostSize(fixture: ReturnType<typeof createComponent>, width: number, height: number): void {
+    ResizeObserverMock.emitLatest(width, height);
+    fixture.detectChanges();
+  }
+
   /**
-   * Configures BreakpointObserver to emit specific breakpoint states before
-   * creating the component. BehaviorSubjects are scoped to the calling `it` block.
+   * Configures host dimensions before assertions.
    *
-   * @param isSmallHorizontal - controls `isSmallHorizontal` signal (drives orientation)
-   * @param horizontal - active horizontal breakpoint seen by `allBreakpoints`
-   * @param vertical - active vertical breakpoint seen by `allBreakpoints`
+   * @param isSmallHorizontal - drives vertical panel orientation when true
+   * @param horizontal - active width breakpoint when the panel stays horizontal
+   * @param vertical - active height breakpoint when the panel becomes vertical
    */
   function setupWithBreakpoints(
     isSmallHorizontal: boolean,
     horizontal: 'sm' | 'md' | 'lg' | 'xl' = 'xl',
     vertical: 'sm' | 'md' | 'lg' | 'xl' = 'xl'
   ) {
-    const smallSubject = new BehaviorSubject<BreakpointState>({
-      matches: isSmallHorizontal,
-      breakpoints: { '(max-width: 768px)': isSmallHorizontal },
-    });
-
-    const allBreakpointValues: Record<string, boolean> = {
-      '(max-width: 768px)': false,
-      '(min-width: 769px) and (max-width: 992px)': false,
-      '(min-width: 993px) and (max-width: 1200px)': false,
-      '(min-width: 1201px)': false,
-      '(max-height: 768px)': false,
-      '(min-height: 769px) and (max-height: 992px)': false,
-      '(min-height: 993px) and (max-height: 1200px)': false,
-      '(min-height: 1201px)': false,
-    };
-
-    const horizontalQueryMap: Record<string, string> = {
-      sm: '(max-width: 768px)',
-      md: '(min-width: 769px) and (max-width: 992px)',
-      lg: '(min-width: 993px) and (max-width: 1200px)',
-    };
-    const verticalQueryMap: Record<string, string> = {
-      sm: '(max-height: 768px)',
-      md: '(min-height: 769px) and (max-height: 992px)',
-      lg: '(min-height: 993px) and (max-height: 1200px)',
-    };
-
-    if (horizontal !== 'xl') allBreakpointValues[horizontalQueryMap[horizontal]] = true;
-    if (vertical !== 'xl') allBreakpointValues[verticalQueryMap[vertical]] = true;
-
-    const allSubject = new BehaviorSubject<BreakpointState>({
-      matches: false,
-      breakpoints: allBreakpointValues,
-    });
-
-    jest.spyOn(breakpointObserverMock, 'observe').mockImplementation((queries) =>
-      (queries as string[]).length === 1
-        ? smallSubject.asObservable()
-        : allSubject.asObservable()
+    const fixture = createComponent();
+    emitHostSize(
+      fixture,
+      isSmallHorizontal ? breakpointSize('sm') : breakpointSize(horizontal),
+      breakpointSize(vertical)
     );
-
-    return createComponent();
+    return fixture;
   }
 
   beforeEach(() => {
     jest.resetAllMocks();
-    breakpointObserverMock = MockService(BreakpointObserver, {
-      observe: jest.fn().mockReturnValue(EMPTY),
-    });
+    ResizeObserverMock.instances = [];
+    global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+
     TestBed.configureTestingModule({
-      providers: [{ provide: BreakpointObserver, useValue: breakpointObserverMock }],
     });
     TestBed.overrideComponent(FabuiPanelToolbarLayoutComponent, {
       set: {
@@ -136,6 +130,7 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
   describe('isPanelOpen', () => {
     it('should default to false', () => {
       const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
 
       expect(fixture.componentInstance.isPanelOpen()).toBe(false);
     });
@@ -162,15 +157,16 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
   describe('panelSize', () => {
     it('should return 0% when isPanelOpen is false', () => {
       const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
 
       expect(fixture.componentInstance.panelSize()).toBe('0%');
     });
 
-    it('should return 75% when isPanelOpen is true and breakpoint is sm', () => {
-      const fixture = setupWithBreakpoints(false, 'sm');
+    it('should return 70% when isPanelOpen is true and breakpoint is sm', () => {
+      const fixture = setupWithBreakpoints(true, 'xl', 'sm');
       fixture.componentInstance.isPanelOpen.set(true);
 
-      expect(fixture.componentInstance.panelSize()).toBe('75%');
+      expect(fixture.componentInstance.panelSize()).toBe('70%');
     });
 
     it('should return 50% when isPanelOpen is true and breakpoint is md', () => {
@@ -180,19 +176,20 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
       expect(fixture.componentInstance.panelSize()).toBe('50%');
     });
 
-    it('should return 25% when isPanelOpen is true and breakpoint is lg', () => {
+    it('should return 40% when isPanelOpen is true and breakpoint is lg', () => {
       // Also covers resolveBreakpoint lg branch (horizontal=lg) and xl branch (vertical=xl)
       const fixture = setupWithBreakpoints(false, 'lg');
       fixture.componentInstance.isPanelOpen.set(true);
 
-      expect(fixture.componentInstance.panelSize()).toBe('25%');
+      expect(fixture.componentInstance.panelSize()).toBe('40%');
     });
 
-    it('should return 25% when isPanelOpen is true and breakpoint is xl', () => {
+    it('should return 30% when isPanelOpen is true and breakpoint is xl', () => {
       const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
       fixture.componentInstance.isPanelOpen.set(true);
 
-      expect(fixture.componentInstance.panelSize()).toBe('25%');
+      expect(fixture.componentInstance.panelSize()).toBe('30%');
     });
 
     it('should use the vertical breakpoint for sizing when panel orientation is vertical', () => {
@@ -200,47 +197,61 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
       const fixture = setupWithBreakpoints(true, 'xl', 'sm');
       fixture.componentInstance.isPanelOpen.set(true);
 
-      expect(fixture.componentInstance.panelSize()).toBe('75%');
+      expect(fixture.componentInstance.panelSize()).toBe('70%');
     });
   });
 
   describe('panelMinSize', () => {
-    it('should return 50% when breakpoint is sm', () => {
-      const fixture = setupWithBreakpoints(false, 'sm');
+    it('should return 70% when breakpoint is sm', () => {
+      const fixture = setupWithBreakpoints(true, 'xl', 'sm');
+
+      expect(fixture.componentInstance.panelMinSize()).toBe('70%');
+    });
+
+    it('should return 50% when breakpoint is md', () => {
+      const fixture = setupWithBreakpoints(false, 'md');
 
       expect(fixture.componentInstance.panelMinSize()).toBe('50%');
     });
 
-    it('should return 30% when breakpoint is md', () => {
-      const fixture = setupWithBreakpoints(false, 'md');
+    it('should return 40% when breakpoint is lg', () => {
+      const fixture = setupWithBreakpoints(false, 'lg');
 
-      expect(fixture.componentInstance.panelMinSize()).toBe('30%');
+      expect(fixture.componentInstance.panelMinSize()).toBe('40%');
     });
 
-    it('should return 20% when breakpoint is lg or xl', () => {
+    it('should return 30% when breakpoint is xl', () => {
       const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
 
-      expect(fixture.componentInstance.panelMinSize()).toBe('20%');
+      expect(fixture.componentInstance.panelMinSize()).toBe('30%');
     });
   });
 
   describe('panelMaxSize', () => {
     it('should return 90% when breakpoint is sm', () => {
-      const fixture = setupWithBreakpoints(false, 'sm');
+      const fixture = setupWithBreakpoints(true, 'xl', 'sm');
 
       expect(fixture.componentInstance.panelMaxSize()).toBe('90%');
     });
 
-    it('should return 75% when breakpoint is md', () => {
+    it('should return 80% when breakpoint is md', () => {
       const fixture = setupWithBreakpoints(false, 'md');
 
-      expect(fixture.componentInstance.panelMaxSize()).toBe('75%');
+      expect(fixture.componentInstance.panelMaxSize()).toBe('80%');
     });
 
-    it('should return 50% when breakpoint is lg or xl', () => {
-      const fixture = createComponent();
+    it('should return 70% when breakpoint is lg', () => {
+      const fixture = setupWithBreakpoints(false, 'lg');
 
-      expect(fixture.componentInstance.panelMaxSize()).toBe('50%');
+      expect(fixture.componentInstance.panelMaxSize()).toBe('70%');
+    });
+
+    it('should return 60% when breakpoint is xl', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+
+      expect(fixture.componentInstance.panelMaxSize()).toBe('60%');
     });
   });
 
@@ -248,6 +259,7 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
     it('should emit toolSelected event when called', () => {
       // Arrange
       const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
       const emitted: { id: ToolbarToolId }[] = [];
       fixture.componentInstance.toolSelected.subscribe((event) => emitted.push(event));
 
