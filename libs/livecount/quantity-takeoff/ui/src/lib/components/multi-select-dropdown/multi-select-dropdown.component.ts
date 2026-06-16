@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxButtonModule, DxScrollViewModule } from 'devextreme-angular';
@@ -14,6 +14,7 @@ import {
   styleUrls: ['./multi-select-dropdown.component.scss'],
   standalone: true,
   imports: [CommonModule, TranslocoModule, DxButtonModule, DxScrollViewModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MultiSelectDropdownComponent {
   @Input() dataSource: FilterableItem[] = [];

@@ -104,4 +104,9 @@ angular.json
 # specs artifacts
 /docs/specs
 
+# MCP registry
+.mcp.json
 
+#claude
+.claude/settings.json
+.claude/settings.local.json

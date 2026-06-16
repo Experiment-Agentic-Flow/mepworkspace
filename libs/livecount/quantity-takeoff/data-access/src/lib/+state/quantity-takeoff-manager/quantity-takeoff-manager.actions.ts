@@ -2,7 +2,6 @@ import { createAction, props } from '@ngrx/store';
 import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
-import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
@@ -31,9 +30,6 @@ export enum QuantityTakeoffManagerActionTypes {
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
   ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
-  PublishTakeoffData = '[Quantity Takeoff Manager] Publish Takeoff Data',
-  PublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Publish Takeoff Data Success',
-  PublishTakeoffDataFailure = '[Quantity Takeoff Manager] Publish Takeoff Data Failure',
   SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid',
   AddTakeoffEntry = '[Quantity Takeoff Manager] Add Takeoff Entry',
   AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
@@ -151,21 +147,6 @@ export const downloadConnectModelsFailure = createAction(
 export const processModelUpdates = createAction(
   QuantityTakeoffManagerActionTypes.ProcessModelUpdates,
   props<{ jobModelsList: Model3D[] }>()
-);
-
-export const publishTakeoffData = createAction(
-  QuantityTakeoffManagerActionTypes.PublishTakeoffData,
-  props<{ takeoffDataPublishRequest: TakeoffDataPublishRequest }>()
-);
-
-export const publishTakeoffDataSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.PublishTakeoffDataSuccess,
-  props<{ result: boolean }>()
-);
-
-export const publishTakeoffDataFailure = createAction(
-  QuantityTakeoffManagerActionTypes.PublishTakeoffDataFailure,
-  props<{ error: any }>()
 );
 
 export const setFieldsToProject = createAction(
