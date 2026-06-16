@@ -1,3 +1,4 @@
+//TODO remove dependency from closeout data access library and  make a shared model
 import { CloseoutQuoteResponse, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Row, Workbook, Worksheet } from 'exceljs';
@@ -22,7 +23,7 @@ export class FinalPricingWorksheet {
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
   ) { }
-  
+
   export(
     workbook: Workbook,
     closeoutState: CloseoutState,
@@ -30,7 +31,7 @@ export class FinalPricingWorksheet {
     quotes: CloseoutQuoteResponse[]
   ): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('Final Pricing');
-    
+
     //get estimate and final pricing information for estimate export
     const finalPricingData = this.getFinalPricingData(closeoutState, estimate, quotes);
 
@@ -45,7 +46,7 @@ export class FinalPricingWorksheet {
       if (headerCell.name != null) {
         const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
-        if (dataCell != null) {          
+        if (dataCell != null) {
           if (dataCell.deleteRow){
             rowsToDelete.push(rowNumber);
           }
@@ -80,7 +81,7 @@ export class FinalPricingWorksheet {
             //remove the header cell name which was used as a property key for value mapping
             if (removeName){
                headerCell.removeName(headerCell.name);
-            }           
+            }
           }
         }
         row.commit();
@@ -99,7 +100,7 @@ export class FinalPricingWorksheet {
         ++extra;
       }
     });
-    
+
     Object.keys(insert).forEach(key => {
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
       //Remove named ranged from cell
@@ -122,7 +123,7 @@ export class FinalPricingWorksheet {
     worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
     worksheet.getRow('1').height = 41;
-   
+
     worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
 
     return worksheet;

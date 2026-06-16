@@ -54,6 +54,10 @@ jest.mock('jquery', () => {
   };
 });
 
+jest.mock('exceljs', () => ({
+  Workbook: jest.fn(),
+}));
+
 let fixture: ComponentFixture<TakeoffItemGridComponent>;
 let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
@@ -1408,6 +1412,20 @@ describe(TakeoffItemGridComponent.name, () => {
 
         describe('downloadTakeoffItems', () => {
           it('should download the takeoff data', fakeAsync(() => {
+            const { Workbook } = jest.requireMock('exceljs');
+            const mockWriteBuffer = jest.fn().mockResolvedValue(new Uint8Array([1, 2, 3]));
+            const mockWorksheet = {
+              spliceRows: jest.fn(),
+              getCell: jest.fn().mockReturnValue({ alignment: undefined, font: undefined }),
+              mergeCells: jest.fn(),
+              columnCount: 5,
+              views: [],
+            };
+            Workbook.mockImplementation(() => ({
+              addWorksheet: jest.fn().mockReturnValue(mockWorksheet),
+              xlsx: { writeBuffer: mockWriteBuffer },
+            }));
+
             const saveAsSpy = jest.fn();
             component.fileSaver.saveAs = saveAsSpy;
             const exportDataGridSpy = jest
