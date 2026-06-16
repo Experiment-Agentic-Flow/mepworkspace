@@ -2,6 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -21,10 +22,12 @@ describe('BidBreakdownReportSetupService', () => {
   let applicationSettingsApi: ApplicationSettingsApi;
   let translocoService: TranslocoService;
   let bidBreakdownFacade: BidBreakdownFacade;
+  let hcuiWbsApi: HcuiWbsApi;
 
   let reportConfiguration$: BehaviorSubject<ReportConfiguration | null>;
   let selectedEstimateSignal: WritableSignal<Estimate | null>;
   let selectedBidBreakdownDefinitionSignal: WritableSignal<BidBreakdownDefinition | null>;
+  let customerForestIdSignal: WritableSignal<string>;
 
   const mockReportConfig = {
     id: 'report-id',
@@ -39,15 +42,22 @@ describe('BidBreakdownReportSetupService', () => {
     currency: 'USD',
   } as Estimate;
 
-  const mockBidBreakdownDefinition = {
+  const mockBidBreakdownDefinition: BidBreakdownDefinition = {
     id: 'def-1',
     name: 'Test Breakdown',
-  } as BidBreakdownDefinition;
+    estimateId: 'est-1',
+    roundTotal: 0,
+    autoAllocationMethod: 'None',
+    groupedBy: [
+      { fieldName: 'Phase', categoryId: 'wbs-cat-1', isWBSGrouping: true, order: 0 },
+    ],
+  };
 
   beforeEach(() => {
     reportConfiguration$ = new BehaviorSubject<ReportConfiguration | null>(null);
     selectedEstimateSignal = signal<Estimate | null>(null);
     selectedBidBreakdownDefinitionSignal = signal<BidBreakdownDefinition | null>(null);
+    customerForestIdSignal = signal<string>('forest-123');
 
     reportsFacade = MockService(ReportsFacade, {
       reportConfiguration$: reportConfiguration$.asObservable(),
@@ -68,6 +78,9 @@ describe('BidBreakdownReportSetupService', () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       selectedBidBreakdownDefinition: selectedBidBreakdownDefinitionSignal,
     });
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      customerForestId: customerForestIdSignal,
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -79,6 +92,7 @@ describe('BidBreakdownReportSetupService', () => {
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: TranslocoService, useValue: translocoService },
         { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
       ],
     });
 
@@ -126,6 +140,8 @@ describe('BidBreakdownReportSetupService', () => {
         expect(names).toContain('EstimateName');
         expect(names).toContain('CustomerId');
         expect(names).toContain('BidBreakdownDefinitionId');
+        expect(names).toContain('WbsForestId');
+        expect(names).toContain('WbsCategoryId');
         done();
       });
 
@@ -145,6 +161,37 @@ describe('BidBreakdownReportSetupService', () => {
         expect(find('CustomerId')).toEqual('tenant-123');
         expect(find('Language')).toEqual('en');
         expect(find('BidBreakdownDefinitionId')).toEqual('def-1');
+        done();
+      });
+
+      reportConfiguration$.next(mockReportConfig);
+    });
+
+    it('should set WbsForestId and WbsCategoryId from WBS grouping', (done) => {
+      selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
+
+      service.embedConfig$.subscribe((config) => {
+        const find = (name: string) => config.parameterValues?.find((p) => p.name === name)?.value;
+        expect(find('WbsForestId')).toEqual('forest-123');
+        expect(find('WbsCategoryId')).toEqual('wbs-cat-1');
+        done();
+      });
+
+      reportConfiguration$.next(mockReportConfig);
+    });
+
+    it('should set WbsCategoryId to null when no isWBSGrouping entry exists', (done) => {
+      const definitionWithoutWbsGrouping: BidBreakdownDefinition = {
+        ...mockBidBreakdownDefinition,
+        groupedBy: [{ fieldName: 'Phase', categoryId: null, isWBSGrouping: false, order: 0 }],
+      };
+      selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(definitionWithoutWbsGrouping);
+
+      service.embedConfig$.subscribe((config) => {
+        const find = (name: string) => config.parameterValues?.find((p) => p.name === name)?.value;
+        expect(find('WbsCategoryId')).toBeNull();
         done();
       });
 
