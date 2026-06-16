@@ -253,7 +253,8 @@ describe('WorkPackageListComponent', () => {
 
   it('should run showColumnChooser effect and call instance when dataGrid is set', () => {
     const showFn = jest.fn();
-    (subject as any).dataGrid = { instance: { showColumnChooser: showFn } };
+    const refreshFn = jest.fn();
+    (subject as any).dataGrid = { instance: { showColumnChooser: showFn, refresh: refreshFn } };
     (subject as any).showColumnChooser = signal(true);
     TestBed.flushEffects();
     expect(showFn).toHaveBeenCalled();
@@ -263,6 +264,31 @@ describe('WorkPackageListComponent', () => {
     (subject as any).showColumnChooser = signal(true);
     TestBed.flushEffects();
     expect(subject).toBeTruthy();
+  });
+
+  it('searchCriteria effect should reset in-flight state and refresh grid when dataGrid is set', () => {
+    const refreshFn = jest.fn();
+    (subject as any).dataGrid = { instance: { showColumnChooser: jest.fn(), refresh: refreshFn } };
+    (subject as any).inFlightRequestKey = 'abc';
+    (subject as any).inFlightPromise = Promise.resolve({ data: [], totalCount: 0 });
+
+    // Changing a signal that the searchCriteria effect depends on triggers it
+    (subject as any).searchCriteria = signal({ keyword: { value: 'test' } });
+    TestBed.flushEffects();
+
+    expect((subject as any).inFlightRequestKey).toBeNull();
+    expect((subject as any).inFlightPromise).toBeNull();
+    expect(refreshFn).toHaveBeenCalled();
+  });
+
+  it('searchCriteria effect should not throw when dataGrid is absent', () => {
+    (subject as any).dataGrid = undefined;
+    expect(() => TestBed.flushEffects()).not.toThrow();
+  });
+
+  it('searchCriteria effect should not throw when dataGrid instance is null', () => {
+    (subject as any).dataGrid = { instance: null };
+    expect(() => TestBed.flushEffects()).not.toThrow();
   });
 
   it('should load via getAllWorkPackages and resolve with pagination data', async () => {
@@ -337,5 +363,24 @@ describe('WorkPackageListComponent', () => {
 
     await firstPromise;
     await secondPromise;
+  });
+
+  it('buildSearchRequest should include search criteria when searchCriteria input is set', () => {
+    const criteria = { keyword: { value: 'pipe', fields: ['name'] } };
+    (subject as any).searchCriteria = () => criteria;
+
+    const request = (subject as any).buildSearchRequest({ skip: 0, take: 25 });
+
+    expect(request.search).toEqual(criteria);
+    expect(request.pagination).toEqual({ pageIndex: 0, pageSize: 25 });
+  });
+
+  it('buildSearchRequest should omit search when searchCriteria is undefined', () => {
+    (subject as any).searchCriteria = () => undefined;
+
+    const request = (subject as any).buildSearchRequest({ skip: 0, take: 25 });
+
+    expect(request.search).toBeUndefined();
+    expect(request.pagination).toEqual({ pageIndex: 0, pageSize: 25 });
   });
 });
