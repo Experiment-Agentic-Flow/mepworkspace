@@ -340,11 +340,6 @@ export class CloseoutFacade {
   }
   //END CLOSEOUT USING LINE ITEM
 
-  //used by all closeout effects when api call fails
-  raiseApiError(errorMessage: any) {
-    this.store.dispatch(new CloseoutActions.ApiErrorCloseout(errorMessage));
-  }
-
   setCloseoutNavModel(closeoutNavModel: {}) {
     this.closeoutNavModel.next(closeoutNavModel);
   }

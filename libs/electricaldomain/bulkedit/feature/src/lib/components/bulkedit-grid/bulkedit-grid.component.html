@@ -3,6 +3,7 @@
   bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
   [keyExpr]="gridOptions().keyExpr ?? 'id'"
+  [repaintChangesOnly]="true"
   [columns]="columns()"
   [showBorders]="gridOptions().showBorders ?? true"
   [showColumnLines]="gridOptions().showColumnLines ?? true"
@@ -18,6 +19,7 @@
   [width]="gridOptions().width ?? '100%'"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
+  (onCellPrepared)="handleCellPrepared($event)"
   (onRowUpdating)="handleRowUpdating($event)"
   (onRowClick)="handleRowClick($event)"
   (onCellClick)="handleCellClick($event)"
@@ -27,6 +29,7 @@
   (onSaved)="handleSaved($event)"
   (onRowValidating)="handleRowValidating($event)"
   (onEditCanceled)="handleEditCanceled($event)"
+  [class.grid-selection-disabled]="locked()"
  >
   <dxo-data-grid-editing
     [mode]="gridOptions().editing?.mode ?? 'cell'"
@@ -39,7 +42,8 @@
     [mode]="gridOptions().selection?.mode ?? 'multiple'"
     [showCheckBoxesMode]="gridOptions().selection?.showCheckBoxesMode ?? 'always'"
     [allowSelectAll]="gridOptions().selection?.allowSelectAll ?? true"
-  ></dxo-data-grid-selection>
+  >
+  </dxo-data-grid-selection>
 
   <dxo-data-grid-scrolling
     [mode]="gridOptions().scrolling?.mode ?? 'standard'"

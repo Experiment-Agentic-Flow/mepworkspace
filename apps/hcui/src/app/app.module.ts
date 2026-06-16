@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/hcui/mcaa/feature';
 import {
   HcuiProjectsFeatureModule,
-  StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { HcuiSharedUtilBreadcrumbsModule } from '@hcworkspace/hcui/shared/util/breadcrumbs';
@@ -203,7 +202,6 @@ import { ItemLibraryFeatureStateService } from './module-services/item-library-f
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -351,10 +349,6 @@ const providers: EnvironmentProviders | Provider = [
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
     };
   }),
-  {
-    provide: ProjectsHcuiFeatureStateServiceInterface,
-    useExisting: ProjectsFeatureStateService,
-  },
   {
     provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
     useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
