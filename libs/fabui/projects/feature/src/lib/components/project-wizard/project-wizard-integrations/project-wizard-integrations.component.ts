@@ -3,7 +3,7 @@ import { Component, computed, effect, inject, input, InputSignal, output, signal
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project, TCProject } from '@hcworkspace/fabui/projects/model';
+import { Project, TCProject } from '@hcworkspace/fabui/projects/models';
 //import { ProjectsFacade as TcProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 //import { Project as TcProject } from '@hcworkspace/shared/platform/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -96,7 +96,7 @@ export class ProjectWizardIntegrationsComponent {
       this.emitValidityChange();
     });
 
-    // Side effects on mode changes â€” keep validators in sync when using formControlName.
+    // Side effects on mode changes — keep validators in sync when using formControlName.
     this.form.controls.trimbleConnectMode.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((mode) => this.syncTrimbleConnectLinkingState(mode));

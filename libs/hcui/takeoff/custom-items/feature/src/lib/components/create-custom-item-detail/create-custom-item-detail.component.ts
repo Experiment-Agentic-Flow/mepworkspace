@@ -55,10 +55,9 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   private itemUniqueAsyncValidator(control: AbstractControl) {
     if (control.dirty) {
       const description = this.takeoffForm.controls.description.value;
-      const sizeString = this.takeoffForm.controls.sizeDimensions.value.filter(Boolean).join('x');
 
       return this.customItemValidationService
-        .customItemExists(this.estimateId, description, sizeString)
+        .customItemExists(this.estimateId, description)
         .pipe(map((result: boolean) => (result ? { notUniqueDescriptionSize: true } : null)));
     }
     return of(null);

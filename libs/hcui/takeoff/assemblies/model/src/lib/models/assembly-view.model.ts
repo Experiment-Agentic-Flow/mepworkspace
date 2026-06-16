@@ -49,6 +49,7 @@ export interface AssemblyViewComponent {
   manufacturer?: string;
   calculationBase?: string;
   itemFrequency?: number;
+  itemQuantity?: number;
   installationType?: string;
   material?: string;
   color?: string;

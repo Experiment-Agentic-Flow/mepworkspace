@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectSummaryComponent } from './project-summary.component';
 
 describe('ProjectSummaryComponent', () => {
@@ -10,6 +10,13 @@ describe('ProjectSummaryComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+
+    // Mock ResizeObserver for testing (must be after resetAllMocks)
+    global.ResizeObserver = jest.fn().mockImplementation(() => ({
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
 
     await TestBed.configureTestingModule({
       imports: [
