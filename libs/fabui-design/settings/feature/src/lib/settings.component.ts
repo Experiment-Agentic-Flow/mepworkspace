@@ -289,6 +289,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // localStorage on first inject). Do not call `setMockDataMode` here; that would duplicate
     // writes and can race the facade constructor.
     this.useMockData.set(this.dataAccessFacade.mockDataMode());
+    this.useExtraMockProjects.set(this.dataAccessFacade.extraMockProjectsMode());
 
     // Initialize viewer mode from localStorage
     const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
@@ -418,6 +419,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   autoSave = true;
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
+  useExtraMockProjects = signal<boolean>(false); // Default to hidden to preserve current prototype behavior
   useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
   /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
 
@@ -1466,6 +1468,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useMockData.set(newValue);
     this.dataAccessFacade.setMockDataMode(newValue);
     this.toastService.info(`Switched to ${newValue ? 'mock' : 'database'} data mode`);
+  }
+
+  onExtraMockProjectsToggle(): void {
+    const newValue = !this.useExtraMockProjects();
+    this.useExtraMockProjects.set(newValue);
+    this.dataAccessFacade.setExtraMockProjectsMode(newValue);
+    this.toastService.info(`${newValue ? 'Enabled' : 'Disabled'} extra mock projects`);
   }
 
   onViewerModeToggle(): void {

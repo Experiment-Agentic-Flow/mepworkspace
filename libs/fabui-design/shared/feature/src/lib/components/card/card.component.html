@@ -279,14 +279,30 @@
                     {{ formatDate(card.actualCompletion || card.estimatedCompletion) }}</span
                   >
                 </div>
+              } @else if (card.statusText === 'Planning') {
+                <div class="delivery-badge planning-badge">
+                  <modus-wc-icon name="calendar_clock" size="sm"></modus-wc-icon>
+                  <span>Project is being planned</span>
+                </div>
               } @else {
                 <div class="progress-section">
                   <div class="progress-header">
                     <span class="progress-label">Progress</span>
                     <span class="progress-percentage">{{ card.completion }}%</span>
                   </div>
-                  <modus-wc-progress [minValue]="0" [maxValue]="100" [value]="card.completion" size="default">
-                  </modus-wc-progress>
+                  @if (card.statusText === 'On Hold') {
+                    <modus-wc-progress [minValue]="0" [maxValue]="100" [value]="card.completion" color="warning" size="default">
+                    </modus-wc-progress>
+                  } @else {
+                    <modus-wc-progress
+                      [minValue]="0"
+                      [maxValue]="100"
+                      [value]="card.completion"
+                      [color]="getProgressColor(card.statusText)"
+                      size="default"
+                    >
+                    </modus-wc-progress>
+                  }
                 </div>
               }
             }

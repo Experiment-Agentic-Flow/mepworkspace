@@ -83,6 +83,15 @@ export class CardComponent implements AfterViewInit, OnDestroy {
     return 'tertiary';
   }
 
+  getProgressColor(statusText: string | undefined): 'primary' | 'success' | 'warning' | 'danger' | 'secondary' {
+    if (!statusText) return 'secondary';
+    const status = statusText.toLowerCase();
+    if (status.includes('planning') || status.includes('draft')) return 'primary';
+    if (status.includes('hold') || status.includes('pending')) return 'warning';
+    if (status.includes('cancel') || status.includes('error')) return 'danger';
+    return 'success';
+  }
+
   // Map priority text to Modus badge color
   getPriorityBadgeColor(priorityText: string | undefined): string {
     if (!priorityText) return 'tertiary';

@@ -14,6 +14,7 @@ import {
   toUpdateRequest,
 } from '../mappers/project.mapper';
 import {
+  EXTRA_MOCK_PROJECTS,
   MOCK_PROJECTS,
   MOCK_TASKS,
   MOCK_WORKERS,
@@ -144,6 +145,13 @@ export class DataAccessService {
     private projectsFacade: ProjectsFacade
   ) {}
 
+  private withOptionalExtraMockProjects(baseProjects: Project[]): Project[] {
+    if (!this.dataAccessFacade.extraMockProjectsMode()) {
+      return baseProjects;
+    }
+    return [...baseProjects, ...EXTRA_MOCK_PROJECTS];
+  }
+
   getPicklists(listNames: string[]): Observable<
     {
       listName: string;
@@ -189,8 +197,10 @@ export class DataAccessService {
         filter(([, loaded]) => loaded),
         take(1),
         timeout({ first: MOCK_TRIMBLE_GATE_MS }),
-        map(([accessibleTcProjects]) => computeVisiblePrototypeCorsaProjectMocks(accessibleTcProjects)),
-        catchError(() => of(computeVisiblePrototypeCorsaProjectMocks(undefined))),
+        map(([accessibleTcProjects]) =>
+          this.withOptionalExtraMockProjects(computeVisiblePrototypeCorsaProjectMocks(accessibleTcProjects))
+        ),
+        catchError(() => of(this.withOptionalExtraMockProjects(computeVisiblePrototypeCorsaProjectMocks(undefined)))),
         concatMap((gatedMocks) => {
           const totalActiveProjects = gatedMocks.filter((p) => p.status === ProjectStatus.Active).length;
           const totalCompletion = gatedMocks.reduce((sum, p) => sum + (p.completion ?? 0), 0);
@@ -216,7 +226,8 @@ export class DataAccessService {
 
   getProjectById(id: string): Observable<Project> {
     if (this.dataAccessFacade.mockDataMode()) {
-      const p = MOCK_PROJECTS.find((x) => x.id === id);
+      const availableMockProjects = this.withOptionalExtraMockProjects(MOCK_PROJECTS);
+      const p = availableMockProjects.find((x) => x.id === id);
       return p ? of(p as Project).pipe(delay(100)) : throwError(() => new Error(`Project not found: ${id}`));
     }
     return this.httpClient.get<FabuiProject>(`${this.corsaApiUri}/project/${id}`).pipe(map((p) => toProjectViewModel(p) as Project));
