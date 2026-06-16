@@ -34,11 +34,12 @@
         </select>
         <modus-wc-text-input
           [size]="'md'"
+          [includeSearch]="true"
           [includeClear]="true"
           [bordered]="true"
           id="projectSearch"
           [style.width.%]="100"
-          type="text"
+          type="search"
           name="projectSearch"
           placeholder="search..."
           [value]="searchTerm()"
