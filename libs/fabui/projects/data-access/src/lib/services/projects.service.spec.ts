@@ -5,7 +5,7 @@ import {
   Project,
   SearchProjectsRequest,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { API_MESSAGES_CONTEXT } from '@hcworkspace/fabui/shared/api-messages/data-access';
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { ProjectsDataAccessConfig } from '../config/projects.config';

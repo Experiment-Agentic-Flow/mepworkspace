@@ -3,9 +3,12 @@ import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
 import {
+  OriginType,
   OriginTypeTranslated,
   PsetDefinition,
+  getItemTypesByIndustry,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { StateService } from '../../../application-services/state.service';
 import { of, Subject } from 'rxjs';
 import { Mock, MockService } from 'ng-mocks';
@@ -22,7 +25,6 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 
 describe('TakeoffItemGridConfig', () => {
@@ -103,10 +105,6 @@ describe('TakeoffItemGridConfig', () => {
     ]),
   });
 
-  const featureFlagsApi = MockService(FeatureFlagsApi, {
-    getFlagStatus: () => signal(true),
-  });
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -130,7 +128,6 @@ describe('TakeoffItemGridConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });
@@ -156,6 +153,22 @@ describe('TakeoffItemGridConfig', () => {
       // Emit true and verify property updates back
       (quantityTakeoffManagerFacadeStub.show3DView$ as Subject<boolean>).next(true);
       expect(config.is3DViewerVisible).toBe(true);
+    });
+  });
+
+  describe('selectedEstimate$ subscription', () => {
+    it('should initialize itemTypes with industry-specific types when selectedEstimate$ emits', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (key: string) => key as any;
+
+      const estimate = { id: 'estimate-123', industry: Industry.Mechanical } as Estimate;
+      (estimatesApi.selectedEstimate$ as Subject<Estimate>).next(estimate);
+
+      const expectedTypes = getItemTypesByIndustry(Industry.Mechanical, true);
+      expect(config.itemTypes.length).toEqual(expectedTypes.length);
+      expect(config.itemTypes[0].id).toEqual(expectedTypes[0]);
+      expect(config.itemTypes[0].name).toEqual(`quantityTakeoffFeature.itemTypes.${expectedTypes[0]}`);
     });
   });
 
@@ -397,7 +410,7 @@ describe('TakeoffItemGridConfig', () => {
 
     it('should return the translated value for the origin column value 3D Model', () => {
       const transloco = TestBed.inject(TranslocoService);
-      cellDataOrigin.value = '3D Model';
+      cellDataOrigin.value = OriginType.model3D;
       transloco.translate = <T>() => {
         return <any>'3D Model';
       };

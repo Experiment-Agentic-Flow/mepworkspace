@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';

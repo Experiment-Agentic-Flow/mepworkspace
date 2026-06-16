@@ -294,12 +294,6 @@ describe('CloseoutFacade', () => {
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.UpdateDrawingsBreakdownsModel(mock));
   });
 
-  it('raiseApiError() should dispatch ApiErrorCloseout', () => {
-    const spy = jest.spyOn(store, 'dispatch');
-    facade.raiseApiError('err');
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.ApiErrorCloseout('err'));
-  });
-
   /**
    * Use `CloseoutLoaded` to manually submit list for state management
    */

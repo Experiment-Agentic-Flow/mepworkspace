@@ -5,7 +5,7 @@
       <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
     </div>
 
-    <modus-wc-card layout="vertical" padding="normal">
+    <modus-wc-card layout="vertical" custom-class="padding-25">
       <div class="d-flex flex-column gap-30">
         <div class="d-flex flex-space-between">
           <div class="d-flex flex-row gap-15">
@@ -66,7 +66,7 @@
             </modus-wc-text-input>
 
             <div class="filter-container">
-              <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" type="button" variant="filled" (buttonClick)="onFilterClick()">
+              <modus-wc-button custom-class="grey-btn" color="tertiary" shape="rectangle" size="md" variant="filled" (buttonClick)="onFilterClick()">
                 <modus-wc-icon name="filter" variant="solid" size="sm"></modus-wc-icon>
                 {{ t('filters') }}
                 <modus-wc-icon name="expand_more" variant="solid" size="sm"></modus-wc-icon>
@@ -142,7 +142,7 @@
 
     <div class="integrations-container" *ngIf="integrations.length > 0; else noIntegrations">
       <div *ngFor="let integration of integrations">
-        <mat-expansion-panel [expanded]="false" [togglePosition]="'after'">
+        <mat-expansion-panel [expanded]="false" [togglePosition]="'after'" (opened)="onPanelOpened(integration.integrationId)">
           <mat-expansion-panel-header>
             <mat-panel-title>
               <div class="d-flex flex-space-between">
@@ -175,8 +175,144 @@
             </mat-panel-title>
           </mat-expansion-panel-header>
 
-          <div class="expanded-content">
-            <span>Not Implemented Yet</span>
+          <div class="d-flex flex-column custom-padding">
+            <div *ngIf="showInternalSpinner" class="spinner-container">
+              <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
+            </div>
+
+            <div *ngIf="integrationDetails">
+              <div class="d-flex flex-space-between">
+                <span class="section-title">{{t('integrationProgress')}}</span>
+
+                <div class="d-flex gap-10">
+                  <modus-wc-button color="secondary" variant="outlined" size="md">
+                    <modus-wc-icon name="pause_circle" variant="outlined" size="md"></modus-wc-icon>
+                    {{ t('placeOnHold') }}
+                  </modus-wc-button>
+
+                  <modus-wc-dropdown-menu button-color="primary" button-size="md" button-variant="filled" menu-offset="14" menu-placement="bottom-start" menu-size="md">
+                    <div slot="button" class="d-flex gap-10">
+                      {{ t('actions') }}
+                      <modus-wc-icon name="expand_more" size="sm"></modus-wc-icon>
+                    </div>
+                  
+                    <!-- This will be implemented in CONHI-71170 -->
+                    <!-- <div slot="menu"> 
+                      <modus-wc-menu-item [label]="t('start')" value="start"></modus-wc-menu-item>
+                      <modus-wc-menu-item [label]="t('advance')" value="advance"></modus-wc-menu-item>
+                    </div> -->
+                  </modus-wc-dropdown-menu>
+                </div>
+              </div>
+
+              <mep-stepper [stepperItems]="stepperItems"></mep-stepper>
+
+              <div class="d-flex flex-space-between">
+                <div class="d-flex flex-column gap-20">
+                  <div class="d-flex flex-column gap-5">
+                    <span class="bold-text">{{ t('lastUpdate') }}</span>
+
+                    <div class="d-flex flex-column">
+                      <span class="update-info">
+                        {{ t('newIntegration', { user: integrationDetails.lastActionBy | shortName }) }}
+                      </span>
+
+                      <span class="update-info">{{ integrationDetails.createdDateTimeUtc | date:'MMM d y, hh:mm a':'UTC':'en-US' }} PST</span>
+                    </div>
+                  </div>
+
+                  <modus-wc-button color="primary" variant="outlined" size="sm">
+                    <modus-wc-icon name="history" variant="outlined" size="xs"></modus-wc-icon>
+                    {{ t('viewHistory') }}
+                  </modus-wc-button>
+                </div>
+
+                <div class="d-flex flex-row gap-10">
+                  <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
+                    <div class="d-flex flex-column gap-10">
+                      <span class="bold-text">{{ t('totalActiveTime') }}</span>
+                      <span class="blue-text">0m</span>
+                      <span class="normal-text">{{ t('excludesHoldTime') }}</span>
+                    </div>
+                  </modus-wc-card>
+
+                  <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
+                    <div class="d-flex flex-column gap-10">
+                      <span class="bold-text">{{ t('totalHoldTime') }}</span>
+                      <span class="orange-text">0m</span>
+                    </div>
+                  </modus-wc-card>
+
+                  <modus-wc-card layout="vertical" custom-class="custom-card-body" bordered="true">
+                    <div class="d-flex flex-column gap-10">
+                      <span class="bold-text">{{ t('totalElapsedTime') }}</span>
+                      <span class="black-text">0m</span>
+                      <span class="normal-text">{{ t('includesHoldTime') }}</span>
+                    </div>
+                  </modus-wc-card>
+                </div>
+              </div>
+
+              <modus-wc-divider color="tertiary" orientation="vertical" position="center" responsive="true"></modus-wc-divider>
+
+              <div class="d-flex flex-column gap-10">
+                <div class="d-flex flex-space-between">
+                  <span class="section-title">{{ t('comments', { count: integrationDetails?.comments?.length || 0 }) }}</span>
+
+                  <modus-wc-button color="primary" variant="borderless" size="sm" (buttonClick)="addCommentClick(integrationDetails?.integrationId)">
+                    <modus-wc-icon name="comment_add" variant="outlined" size="xs"></modus-wc-icon>
+                    {{ t('addComment') }}
+                  </modus-wc-button>
+                </div>
+
+                <div *ngIf="integrationDetails?.comments?.length > 0; else noComments" class="comments-container">
+                  <div *ngFor="let comment of integrationDetails?.comments; let isFirst = first; let isLast = last" class="padding-15">
+                    <div class="d-flex flex-row flex-space-between gap-30" [ngClass]="{ 'margin-top-20': isFirst, 'margin-bottom-20': isLast }">
+                      <div class="d-flex flex-column gap-5">
+                        <div class="d-flex flex-row gap-10">
+                          <span class="bold-text">{{ comment.addedBy | shortName }}</span>
+
+                          <modus-wc-badge *ngIf="comment.lastEditDateTimeUtc" color="tertiary" size="md" variant="filled">
+                            <div class="d-flex flex-row gap-5">
+                              <span class="bold-text">{{ t('edited') }}:</span>
+                              <span class="normal-text">{{ comment.lastEditDateTimeUtc | date:'MMM d, yyyy':'UTC':'en-US' }}</span>
+                            </div>
+                          </modus-wc-badge>
+                        </div>
+
+                        <span class="normal-text">{{ comment.commentText }}</span>
+                      </div>
+
+                      <div class="d-flex flex-column gap-25">
+                        <span class="normal-text">{{ comment.addedDateTimeUtc | date:'MMM d, yyyy':'UTC':'en-US' }}</span>
+
+                        <div *ngIf="comment.allowActions" class="d-flex flex-row justify-content-end">
+                          <modus-wc-tooltip [content]="t('editComment')" position="bottom">
+                            <modus-wc-button color="tertiary" shape="rectangle" size="xs" variant="borderless" (buttonClick)="editCommentClick(comment)">
+                              <modus-wc-icon name="pencil" variant="outlined" size="sm"></modus-wc-icon>
+                            </modus-wc-button>
+                          </modus-wc-tooltip>
+
+                          <modus-wc-tooltip [content]="t('deleteComment')" position="bottom">
+                            <modus-wc-button color="tertiary" shape="rectangle" size="xs" variant="borderless" (buttonClick)="deleteCommentClick(comment.commentId)">
+                              <modus-wc-icon name="delete" variant="outlined" size="sm"></modus-wc-icon>
+                            </modus-wc-button>
+                          </modus-wc-tooltip>
+                        </div>
+                      </div>
+                    </div>
+
+                    <modus-wc-divider *ngIf="!isLast" color="tertiary" orientation="vertical" position="center" responsive="true"></modus-wc-divider>
+                  </div>
+                </div>
+
+                <ng-template #noComments>
+                  <div class="no-comments-container">
+                    <span class="info-message">{{ t('noComments') }}</span>
+                  </div>
+                </ng-template>
+              </div>
+            </div>
           </div>
         </mat-expansion-panel>
       </div>
@@ -184,8 +320,21 @@
 
     <ng-template #noIntegrations>
       <div class="d-flex justify-content-center margin-top-25">
-         <span class="info-message" [innerHTML]="searchTerm || appliedFilters.length ? t('noIntegrations') : t('infoMessage')"></span>
+        <span class="info-message" [innerHTML]="noIntegrationsMessage"></span>
       </div>
     </ng-template>
+
+    <mep-manage-comment [openModalEvent]="openManageCommentModalEvent" (operationCompleted)="onOperationCompleted()"></mep-manage-comment>
+  
+    <mep-info-modal
+      modalId="infoModal"
+      [title]="t('infoModal.title')"
+      [subtitle]="t('infoModal.message')"
+      [primaryBtnText]="t('infoModal.delete')"
+      [secondaryBtnText]="t('infoModal.cancel')"
+      [openModalEvent]="openInfoModalEvent"
+      (submitEvent)="onSubmitEvent()"
+      (cancelEvent)="onCancelEvent()">
+    </mep-info-modal>
   </div>
 </div>

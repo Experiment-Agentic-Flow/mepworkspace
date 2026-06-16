@@ -1,16 +1,10 @@
 import { Signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DrawingCompareContext } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 /**
  * `DrawingCompareApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class DrawingCompareApi {
-  /**
-   * The value indicating the drawing compare active context.
-   */
-  activeContext: Signal<DrawingCompareContext>;
-
   /**
    * Emits the value indicating if drawing compare side panel is open or not.
    */
@@ -35,8 +29,4 @@ export abstract class DrawingCompareApi {
    */
   abstract setDrawingCompareMode(value: boolean): void;
 
-  /**
-   * Set the drawing compare context to next manual align step.
-   */
-  abstract setNextManualAlignStep(): void;
 }

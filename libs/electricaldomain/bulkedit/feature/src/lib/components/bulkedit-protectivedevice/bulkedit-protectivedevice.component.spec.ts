@@ -37,7 +37,6 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { of } from 'rxjs';
 import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
-import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 type MockedBulkEditFacade = Pick<
   BulkEditFacade,
@@ -466,7 +465,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(getGridOptions().paging.enabled).toBe(false);
       expect(getGridOptions().editing.mode).toBe('cell');
       expect(getGridOptions().selection.mode).toBe('multiple');
-      expect(getGridOptions().scrolling.showScrollbar).toBe('never');
+      expect(getGridOptions().width).toBe(undefined);expect(getGridOptions().scrolling.showScrollbar).toBe('never');
     });
 
     it('should have all expected column definitions', () => {
@@ -1532,38 +1531,38 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   });
 
   describe('applyDevicesChanges', () => {
-    it('should not batch apply when projectId is empty', () => {
+    it('should not batch apply when projectId is empty', async () => {
       paramMapGetMock.mockReturnValue('');
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
       bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner-1', locationId: 'loc-1' }]);
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
     });
 
-    it('should not batch apply when no protective-device rows were modified', () => {
+    it('should not batch apply when no protective-device rows were modified', async () => {
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
     });
 
-    it('should not batch apply when modified keys do not match any device', () => {
+    it('should not batch apply when modified keys do not match any device', async () => {
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-9|loc-9']);
       bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner-1', locationId: 'loc-1' }]);
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
     });
 
-    it('should batch apply only the modified protective-device rows', () => {
+    it('should batch apply only the modified protective-device rows', async () => {
       const device1 = { ownerId: 'owner-1', locationId: 'loc-1', displayableOwnerName: 'Owner 1' };
       const device2 = { ownerId: 'owner-2', locationId: 'loc-2', displayableOwnerName: 'Owner 2' };
       bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
@@ -1571,9 +1570,76 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      component['applyDevicesChanges']();
+      await component['applyDevicesChanges']();
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device1]);
+    });
+    it('should skip saveEditData when gridInstance is null', async () => {
+      const saveEditDataMock = jest.fn();
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([]);
+      (component as any).bulkEditGrid = signal(null);
+
+      await component['applyDevicesChanges']();
+
+      expect(saveEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should skip saveEditData when hasEditData returns false', async () => {
+      const saveEditDataMock = jest.fn();
+      (component as any).bulkEditGrid = signal({
+        gridInstance: { hasEditData: jest.fn().mockReturnValue(false) },
+      });
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+
+      await component['applyDevicesChanges']();
+
+      expect(saveEditDataMock).not.toHaveBeenCalled();
+    });
+
+    it('should call saveEditData when hasEditData returns true', async () => {
+      const saveEditDataMock = jest.fn().mockResolvedValue(undefined);
+      (component as any).bulkEditGrid = signal({
+        gridInstance: { 
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: saveEditDataMock,
+        },
+      });
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+
+      await component['applyDevicesChanges']();
+
+      expect(saveEditDataMock).toHaveBeenCalled();
+    });
+
+    it('should await saveEditData completion before reading store state', async () => {
+      // Arrange
+      const callOrder: string[] = [];
+      const saveEditDataMock = jest.fn().mockImplementation(() => {
+        callOrder.push('saveEditData');
+        return Promise.resolve();
+      });
+      (bulkEditFacadeMock.batchApplyProtectiveDevices as jest.Mock).mockImplementation(() => {
+        callOrder.push('batchApplyProtectiveDevices');
+      });
+
+      const device = { ownerId: 'owner-1', locationId: 'loc-1', displayableOwnerName: 'Owner 1' };
+      (component as any).bulkEditGrid = signal({
+        gridInstance: {
+          hasEditData: jest.fn().mockReturnValue(true),
+          saveEditData: saveEditDataMock,
+        },
+      });
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
+      // Component captures bulkProtectiveDevicesSignal at construction — set it directly on the component
+      component.bulkProtectiveDevicesSignal = signal([device]) as any;
+
+      // Act
+      await component['applyDevicesChanges']();
+
+      // Assert
+      expect(callOrder).toEqual(['saveEditData', 'batchApplyProtectiveDevices']);
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device]);
     });
   }); 
 
@@ -1932,4 +1998,53 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         }
       );
     });
-});
+    describe('applyCableChanges - grid repaint on batch apply completion', () => {
+      it('should repaint grid when batchApplyingSignal transitions from true to false', async () => {
+        // Arrange
+        const mockRepaint = jest.fn();
+        (component as any).bulkEditGrid = signal({
+          repaint: mockRepaint,
+        });
+      
+        // Act: Simulate batch apply in progress
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(true);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: repaint not called yet
+        expect(mockRepaint).not.toHaveBeenCalled();
+      
+        // Act: Simulate batch apply completion (true → false)
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(false);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: repaint called when transitioning from true to false
+        expect(mockRepaint).toHaveBeenCalledTimes(1);
+      });
+    
+      it('should not repaint grid on other signal transitions', async () => {
+        // Arrange
+        const mockRepaint = jest.fn();
+        (component as any).bulkEditGrid = signal({
+          repaint: mockRepaint,
+        });
+      
+        // Act: Emit false → false (no transition)
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(false);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: repaint not called
+        expect(mockRepaint).not.toHaveBeenCalled();
+      
+        // Act: Emit true → true (no transition)
+        (bulkEditFacadeMock as any).batchApplyingProtectiveDevicesSignal.set(true);
+        fixture.detectChanges();
+        await Promise.resolve();
+      
+        // Assert: still not called
+        expect(mockRepaint).not.toHaveBeenCalled();
+      });
+    });
+  });

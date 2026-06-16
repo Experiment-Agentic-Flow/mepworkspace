@@ -16,6 +16,51 @@ describe('Distributor Onboarding Actions', () => {
     expect(action.type).toEqual('[Distributor Onboarding] Load Integrations Failure');
   });
 
+  it('should return load integration details action', () => {
+    const action = new DistributorOnboardingActions.LoadIntegrationDetails(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Load Integration Details');
+  });
+
+  it('should return load integration details success action', () => {
+    const action = new DistributorOnboardingActions.LoadIntegrationDetailsSuccess(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Load Integration Details Success');
+  });
+
+  it('should return load integration details failure action', () => {
+    const action = new DistributorOnboardingActions.LoadIntegrationDetailsFailure(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Load Integration Details Failure');
+  });
+
+  it('should return add comment action', () => {
+    const action = new DistributorOnboardingActions.AddComment(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Add Comment');
+  });
+
+  it('should return add comment success action', () => {
+    const action = new DistributorOnboardingActions.AddCommentSuccess(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Add Comment Success');
+  });
+
+  it('should return add comment failure action', () => {
+    const action = new DistributorOnboardingActions.AddCommentFailure(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Add Comment Failure');
+  });
+
+  it('should return modify comment action', () => {
+    const action = new DistributorOnboardingActions.ModifyComment(undefined as any, undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Modify Comment');
+  });
+
+  it('should return modify comment success action', () => {
+    const action = new DistributorOnboardingActions.ModifyCommentSuccess();
+    expect(action.type).toEqual('[Distributor Onboarding] Modify Comment Success');
+  });
+
+  it('should return modify comment failure action', () => {
+    const action = new DistributorOnboardingActions.ModifyCommentFailure(undefined as any);
+    expect(action.type).toEqual('[Distributor Onboarding] Modify Comment Failure');
+  });
+
   it('should return generate integrations report action', () => {
     const action = new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any);
     expect(action.type).toEqual('[Distributor Onboarding] Generate Integrations Report');

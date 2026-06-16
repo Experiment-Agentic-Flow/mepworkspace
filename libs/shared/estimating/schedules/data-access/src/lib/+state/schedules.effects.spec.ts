@@ -1205,12 +1205,14 @@ describe('SchedulesEffects', () => {
       expect(emits[0].schedules[0].name).toBe('Schedule 1');
       expect(emits[0].schedules[0].drawingId).toBe('');
       expect(emits[0].schedules[0].category).toBe('Category1');
+      expect(emits[0].schedules[0].listCategories).toEqual(['Estimating:Schedules']);
       expect(emits[0].schedules[0].designations).toEqual([
         { id: 'a-1', key: 'A1', description: 'Designation A1' },
         { id: 'a-2', key: 'A2', description: 'Designation A2' },
       ]);
       expect(emits[0].schedules[1].name).toBe('Schedule 2');
       expect(emits[0].schedules[1].category).toBe('Category2');
+      expect(emits[0].schedules[1].listCategories).toEqual(['Estimating:Schedules']);
       expect(emits[0].schedules[1].designations).toEqual([{ id: 'a-3', key: 'B1', description: 'Designation B1' }]);
     });
 
@@ -1334,6 +1336,35 @@ describe('SchedulesEffects', () => {
 
       // Assert
       expect(schedulesService.getAiDesignationsByListIds).toHaveBeenCalledWith(['list-1', 'list-2']);
+    });
+
+    it('should set listCategories on each schedule from its originating category when multiple categories are used', () => {
+      // Arrange
+      const actionsSubject = new Subject<any>();
+      actions$ = actionsSubject;
+      jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of([]));
+
+      const subject = TestBed.inject(SchedulesEffects);
+      const emits = [];
+      subject.loadSchedules$.subscribe((result) => emits.push(result));
+
+      // Act
+      actionsSubject.next(SchedulesActions.loadSchedules({
+        listCategories: [['Estimating:Schedules'], ['Estimating:Designations']],
+        estimateId: '123',
+      }));
+      actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({
+        loadedLists: [{ id: 'list-1', description: 'Schedule A' }],
+      }));
+      actionsSubject.next(ContentListManagementEvents.expandedListsLoadedSuccess({
+        loadedLists: [{ id: 'list-2', description: 'Designation B' }],
+      }));
+
+      // Assert
+      expect(emits.length).toBe(1);
+      const schedules = emits[0].schedules;
+      expect(schedules.find((s) => s.id === 'list-1').listCategories).toEqual(['Estimating:Schedules']);
+      expect(schedules.find((s) => s.id === 'list-2').listCategories).toEqual(['Estimating:Designations']);
     });
 
     it('should complete loading with empty schedules when listsLoadedFailure fires before all categories complete', () => {
