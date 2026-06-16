@@ -83,12 +83,6 @@ export class CustomItemGridColumnDefinition {
           validationCallback: this.validateSize.bind(this),
           reevaluate: true,
         }),
-        createAsyncRule({
-          type: 'async',
-          message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
-          validationCallback: this.validateItemUnique.bind(this),
-          reevaluate: true,
-        }),
       ],
     });
   }
