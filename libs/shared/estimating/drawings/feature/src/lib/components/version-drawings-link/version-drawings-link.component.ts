@@ -1,12 +1,10 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, takeUntil } from 'rxjs';
-import { FeatureFlags } from '../../../../../drawings-flags';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
@@ -37,15 +35,10 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   allCurrentDrawings: Drawing[];
   availableCurrentDrawings: Drawing[];
   estimateId = null;
-  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DrawingCompareServiceChange
-  );
-
   constructor(
     private drawingsFacade: DrawingsFacade,
     private versionDrawingsFacade: VersionDrawingsFacade,
-    private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private estimatesApi: EstimatesApi
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
@@ -187,7 +180,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         transformMatrix: null,
         estimateId: this.estimateId,
         status: null,
-        useServiceEndpoint: this.featureDrawingCompareServiceChange(),
       };
     });
 

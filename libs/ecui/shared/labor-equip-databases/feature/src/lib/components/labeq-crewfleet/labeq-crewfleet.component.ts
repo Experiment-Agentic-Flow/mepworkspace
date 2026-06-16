@@ -77,7 +77,6 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   public columnInfos: SimpleColumnInfo[] = [];
 
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
   private focusHelper = new FocusHelper();
   private translationLanguageChanged: TranslationLanguageChanged;

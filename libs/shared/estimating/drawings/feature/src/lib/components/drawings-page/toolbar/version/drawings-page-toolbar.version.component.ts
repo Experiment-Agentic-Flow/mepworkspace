@@ -9,13 +9,11 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedUserInterfaceMepSnackbarModule, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject, takeUntil } from 'rxjs';
-import { FeatureFlags } from '../../../../../../../drawings-flags';
 import { VersionDrawingsFailuresDialogComponent } from '../../../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsLinkComponent } from '../../../version-drawings-link/version-drawings-link.component';
 import { VersionDrawingsProgressDialogComponent } from '../../../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
@@ -119,7 +117,6 @@ import { VersionDrawingsComponent } from '../../../version-drawings/version-draw
 export class DrawingsPageToolbarVersionComponent implements OnDestroy {
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly drawingsFacade = inject(DrawingsFacade);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly translocoService = inject(TranslocoService);
   private readonly versionDrawingsFacade = inject(VersionDrawingsFacade);
 
@@ -132,10 +129,6 @@ export class DrawingsPageToolbarVersionComponent implements OnDestroy {
   readonly initiallySelectedDrawings = this.drawingsFacade.selectedDigitalDrawings;
 
   readonly selectedDrawingsForLinking = signal<Drawing[]>([]);
-
-  readonly featureDrawingCompareServiceChange = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DrawingCompareServiceChange
-  );
 
   readonly snackbarConfig = signal<SnackbarConfig | undefined>(undefined);
   readonly progressText = signal('');
@@ -244,7 +237,7 @@ export class DrawingsPageToolbarVersionComponent implements OnDestroy {
   }
 
   onRetryFailedVersions() {
-    const versionDrawingRequests: VersionDrawingRequest[] = this.drawingVersioningResults.failures.map((result) => {
+    const versionDrawingRequests = this.drawingVersioningResults.failures.map((result): VersionDrawingRequest => {
       return {
         correlationId: Guid.create().toString(),
         originalDrawingId: result.originalDrawingId,
@@ -253,7 +246,6 @@ export class DrawingsPageToolbarVersionComponent implements OnDestroy {
         transformMatrix: null,
         estimateId: result.estimateId,
         status: null,
-        useServiceEndpoint: this.featureDrawingCompareServiceChange(),
       };
     });
 
