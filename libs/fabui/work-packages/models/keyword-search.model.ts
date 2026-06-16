@@ -13,3 +13,11 @@ export interface KeywordSearch {
   value?: string | null;
   fields?: KeywordSearchField[] | null;
 }
+
+export const isKeywordSearchField = (value: string | null | undefined): value is KeywordSearchField => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  return WORKPACKAGE_KEYWORD_SEARCH_FIELDS.includes(value as KeywordSearchField);
+};

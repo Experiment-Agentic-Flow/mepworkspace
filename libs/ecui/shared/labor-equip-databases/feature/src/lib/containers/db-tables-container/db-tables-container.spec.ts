@@ -18,7 +18,6 @@ import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { LabEqDbTableDefinition, TableType } from "../../models/tables";
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe(LabEqDatabaseTablesContainer.name, () => {
   let component: LabEqDatabaseTablesContainer;
@@ -84,15 +83,6 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     clearEntry() { }
   };
 
-  const featureFlagsApiStub = {
-    get featureFlagData$() {
-      return of({ Twine_LaborRateTables: true })
-    },
-    get flagsLoaded$() {
-      return of(true)
-    }
-  };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -114,7 +104,6 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
