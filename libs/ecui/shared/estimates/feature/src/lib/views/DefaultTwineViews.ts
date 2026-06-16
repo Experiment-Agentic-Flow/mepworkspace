@@ -36,6 +36,8 @@ export class DefaultTwineViews {
     this.equipCostType = costTypes.find(ct => ct.isEquipmentCostType);
     this.subsCostType = costTypes.find(ct => ct.isSubcontractorCostType);
     this.otherCostType = costTypes.find(ct => ct.isOtherCostType);
+
+    this.initializeViews();
   }
 
   dispose() {
