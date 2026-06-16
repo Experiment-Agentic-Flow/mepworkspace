@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, signal, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -91,10 +91,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   isInputEnabledSignal: Signal<boolean>;
   isLoadingSignal = signal(true);
 
-  readonly selectorLoadingMessage = computed(() => {
-    return this.isLoadingSignal();
-  });
-
   constructor(
     private protectivedeviceFacade: ProtectivedeviceFacade, 
     private router: Router, 
@@ -182,7 +178,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     this.subscriptions.push(subscription0$);
 
-    let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
+    let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe({
+      next: getFilteredResponse => {
       if (getFilteredResponse !== null && getFilteredResponse !== undefined) {
         this.isLoadingSignal.set(false);
         this.totalItems = getFilteredResponse.totalItems;
@@ -211,6 +208,10 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         this.updateFilters(getFilteredResponse);
 
         this.action = PdSelectorAction.NoAction;
+      }
+    },
+      error: () => {
+        this.isLoadingSignal.set(false);
       }
     });
 
