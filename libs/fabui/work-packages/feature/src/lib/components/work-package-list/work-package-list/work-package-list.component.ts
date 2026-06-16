@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import {
   IWorkPackage,
+  SearchCriteria,
   SearchWorkPackagesRequest,
   STATUS_CONFIG,
   SortField,
@@ -70,6 +71,7 @@ export class WorkPackageListComponent {
 
   readonly showColumnChooser = input(false);
   readonly viewMode = input<'table' | 'group'>('table');
+  readonly searchCriteria = input<SearchCriteria | undefined>(undefined);
 
   public readonly remoteOperations = {
     paging: true,
@@ -92,6 +94,15 @@ export class WorkPackageListComponent {
       .subscribe((err) => this.error.set(typeof err === 'string' ? err : null));
 
     this.workPackagesFacade.deleteWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      this.dataGrid?.instance?.refresh();
+    });
+
+    effect(() => {
+      // Re-read searchCriteria so Angular tracks it as a dependency,
+      // then reset caches and reload whenever it changes.
+      void this.searchCriteria();
       this.inFlightRequestKey = null;
       this.inFlightPromise = null;
       this.dataGrid?.instance?.refresh();
@@ -318,8 +329,10 @@ export class WorkPackageListComponent {
     const pageSize = this.getPageSize(loadOptions);
     const pageIndex = this.getPageIndex(loadOptions, pageSize);
     const sort = this.getSort(loadOptions);
+    const search = this.searchCriteria();
 
     return {
+      ...(search ? { search } : {}),
       pagination: {
         pageIndex,
         pageSize,
