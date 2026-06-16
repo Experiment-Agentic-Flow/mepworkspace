@@ -186,7 +186,7 @@ describe('DistributorIntegrationsComponent', () => {
     it('should call showSpinner and generateIntegrationsReport with the right request', () => {
       let stateService = TestBed.inject(StateService);
       let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
-      
+
       let showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
       let generateReportSpy = jest.spyOn(distributorOnboardingFacade, 'generateIntegrationsReport');
 
@@ -204,9 +204,9 @@ describe('DistributorIntegrationsComponent', () => {
     it('should generate report and export to excel successfully', fakeAsync(() => {
       let stateService = TestBed.inject(StateService);
       let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
-      
+
       const report = [{ distributorName: 'Distributor 1' }] as Report[];
-    
+
       component.integrations = [
         { integrationId: 1 },
         { integrationId: 2 }
@@ -217,15 +217,15 @@ describe('DistributorIntegrationsComponent', () => {
       let hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
       let showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
       let generateReportSpy = jest.spyOn(distributorOnboardingFacade, 'generateIntegrationsReport');
-    
+
       component.onExportClick();
-    
+
       expect(showSpinnerSpy).toHaveBeenCalled();
       expect(generateReportSpy).toHaveBeenCalledWith({integrationIds: [1, 2]});
-    
+
       integrationsReportSubject.next(report);
       tick(100);
-    
+
       expect(exportToExcelSpy).toHaveBeenCalledWith(report);
       expect(hideSpinnerSpy).toHaveBeenCalled();
       expect(showToastMessageSpy).toHaveBeenCalledWith(
@@ -268,14 +268,36 @@ describe('DistributorIntegrationsComponent', () => {
 
     it('should return empty string when seconds is null', () => {
       const formatTimeSpy = jest.spyOn(component as any, 'formatTime');
-        
+
       const result = (component as any).formatTime(null);
-        
+
       expect(formatTimeSpy).toHaveBeenCalledWith(null);
       expect(result).toBe('');
     });
   });
-  
+
+  describe('saveFile', () => {
+    it('should create a download link, click it, and revoke the URL', async () => {
+      const mockBuffer = new ArrayBuffer(8);
+      const mockWorkbook = {
+        xlsx: {
+          writeBuffer: jest.fn().mockResolvedValue(mockBuffer)
+        }
+      };
+
+      const mockAnchor = { href: '', download: '', click: jest.fn() };
+      const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockAnchor as any);
+
+      await (component as any).saveFile(mockWorkbook);
+
+      expect(window.URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
+      expect(mockAnchor.click).toHaveBeenCalled();
+      expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('mock-url');
+
+      createElementSpy.mockRestore();
+    });
+  });
+
   describe('filterIntegrations', () => {
     let service: DistributorIntegrationsComponent;
 
@@ -394,18 +416,18 @@ describe('DistributorIntegrationsComponent', () => {
           currentTransitionStatus: 'STAGE_1',
         },
       ] as any;
-    
+
       service.integrationTypes = ['TYPE_A'];
       service.progressStages = ['STAGE_1'];
       service.appliedFilters = [IntegrationStatusEnum.OnHold];
-    
+
       service['filterIntegrations']();
-    
+
       expect(service.integrations.length).toBe(1);
     });
 
     it('should filter by stageFilters when appliedFilters contains stage', () => {
-      service.selectedStatus = 'active';    
+      service.selectedStatus = 'active';
 
       service.allIntegrations = [
         {
