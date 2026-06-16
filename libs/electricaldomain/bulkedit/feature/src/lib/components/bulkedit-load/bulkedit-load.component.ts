@@ -77,7 +77,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     diversityFactor: this.translocoService.translate('bulkedit.load.columns.diversityFactor'),
     connectionType: this.translocoService.translate('bulkedit.load.columns.connectionType'),
     maxCableSize: this.translocoService.translate('bulkedit.load.columns.maxCableSize'),
-    useGlobalVoltageDropLimit: this.translocoService.translate('bulkedit.load.columns.useGlobalVoltageDropLimit'),
+    applyGlobalLimit: this.translocoService.translate('bulkedit.load.columns.applyGlobalLimit'),
     voltageDropLimitPercentage: this.translocoService.translate('bulkedit.load.columns.voltageDropLimitPercentage'),
     duty: this.translocoService.translate('bulkedit.load.dutyOrStandby.duty'),
     standby: this.translocoService.translate('bulkedit.load.dutyOrStandby.standby'),
@@ -85,6 +85,24 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     no: this.translocoService.translate('bulkedit.common.no'),
     auto: this.translocoService.translate('bulkedit.common.auto'),
   } as const;
+
+  private readonly socketUsedByInstructedOrSkilledPersonTooltip =
+    this.translocoService.translate('bulkedit.load.tooltips.socketUsedByInstructedOrSkilledPerson');
+
+  private readonly socketIsForSpecificEquipmentTooltip =
+    this.translocoService.translate('bulkedit.load.tooltips.socketIsForSpecificEquipment');
+
+  private readonly socketUsedUnderSupervisionTooltip =
+    this.translocoService.translate('bulkedit.load.tooltips.socketUsedUnderSupervision');
+
+  private readonly socketNotInDwellingTooltip =
+    this.translocoService.translate('bulkedit.load.tooltips.socketNotInDwelling');
+
+  private readonly designCurrentTooltip =
+    this.translocoService.translate('bulkedit.load.tooltips.designCurrent');
+
+  private readonly installedInLocationWhichRequiresAfddTooltip =
+    this.translocoService.translate('bulkedit.load.tooltips.installedInLocationWhichRequiresAfdd');
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -139,7 +157,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
         maxCableSize: load.cableSizing?.maxCableSize ?? null,
 
-        useGlobalVoltageDropLimit: load.voltageDrop?.useGlobalLimit ?? null,
+        applyGlobalLimit: load.voltageDrop?.useGlobalLimit ?? null,
         voltageDropLimitPercentage: load.voltageDrop?.limitPercentage ?? null,
 
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
@@ -224,7 +242,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'socketUsedByInstructedOrSkilledPerson',
-        caption: this.columnStrings.socketUsedByInstructedOrSkilledPerson,
+        headerCellTemplate: (container) => {
+          container.textContent = this.columnStrings.socketUsedByInstructedOrSkilledPerson;
+          container.title = this.socketUsedByInstructedOrSkilledPersonTooltip;
+        },
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
@@ -240,7 +261,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'socketNotInDwelling',
-        caption: this.columnStrings.socketNotInDwelling,
+        headerCellTemplate: (container) => {
+          container.textContent = this.columnStrings.socketNotInDwelling;
+          container.title = this.socketNotInDwellingTooltip;
+        },
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
@@ -256,7 +280,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'socketUsedUnderSupervision',
-        caption: this.columnStrings.socketUsedUnderSupervision,
+        headerCellTemplate: (container) => {
+          container.textContent = this.columnStrings.socketUsedUnderSupervision;
+          container.title = this.socketUsedUnderSupervisionTooltip;
+        },
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
@@ -272,7 +299,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'socketIsForSpecificEquipment',
-        caption: this.columnStrings.socketIsForSpecificEquipment,
+        headerCellTemplate: (container) => {
+          container.textContent = this.columnStrings.socketIsForSpecificEquipment;
+          container.title = this.socketIsForSpecificEquipmentTooltip;
+        },
         allowEditing: false,
         cssClass: 'narrow-column-header',
         width: 110,
@@ -288,7 +318,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'installedInLocationWhichRequiresAfdd',
-        caption: this.columnStrings.installedInLocationWhichRequiresAfdd,
+        headerCellTemplate: (container) => {
+          container.textContent = this.columnStrings.installedInLocationWhichRequiresAfdd;
+          container.title = this.installedInLocationWhichRequiresAfddTooltip;
+        },
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
@@ -312,7 +345,17 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         minWidth: 90
       },
        // ── Loading
-      { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      {
+        dataField: 'designCurrent',
+        headerCellTemplate: (container) => {
+          container.textContent = this.columnStrings.designCurrent;
+          container.title = this.designCurrentTooltip;
+        },
+        dataType: 'number',
+        allowEditing: false,
+        width: 150,
+        minWidth: 130,
+      },
       { dataField: 'powerFactor',   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
       { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       // ── Earth Fault Disconnection
@@ -339,8 +382,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       // ── Voltage Drop
       { dataField: 'maxCableSize', caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       {
-        dataField: 'useGlobalVoltageDropLimit',
-        caption: this.columnStrings.useGlobalVoltageDropLimit,
+        dataField: 'applyGlobalLimit',
+        caption: this.columnStrings.applyGlobalLimit,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
@@ -714,10 +757,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       cableSizing: rowData['maxCableSize'] != null
         ? { ...originalLoad?.cableSizing, maxCableSize: rowData['maxCableSize'] }
         : originalLoad?.cableSizing,
-      voltageDrop: (rowData['useGlobalVoltageDropLimit'] != null || rowData['voltageDropLimitPercentage'] != null)
+      voltageDrop: (rowData['applyGlobalLimit'] != null || rowData['voltageDropLimitPercentage'] != null)
         ? {
           ...originalLoad?.voltageDrop,
-          ...(rowData['useGlobalVoltageDropLimit'] != null && { useGlobalLimit: rowData['useGlobalVoltageDropLimit'] }),
+          ...(rowData['applyGlobalLimit'] != null && { useGlobalLimit: rowData['applyGlobalLimit'] }),
           ...(rowData['voltageDropLimitPercentage'] != null && { limitPercentage: rowData['voltageDropLimitPercentage'] }),
         }
         : originalLoad?.voltageDrop,
