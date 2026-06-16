@@ -435,6 +435,12 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onValidationErrorsChanged.emit(false);
   }
 
+  handleContextMenuPreparing(event: { target: string, items?: unknown[] }): void {
+    if (event.target === 'header') {
+      event.items = [];
+    }
+  }
+
   private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
     const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
     if (!column?.validationRules?.length) return;
