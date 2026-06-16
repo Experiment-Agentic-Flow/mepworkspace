@@ -1,5 +1,21 @@
 <div #gridContainer class="grid-container">
   <div class="bom-toolbar">
+    <div class="search-group">
+      <modus-wc-text-input
+        [size]="'md'"
+        [includeClear]="true"
+        [bordered]="true"
+        id="bomSearch"
+        [style.width.%]="100"
+        type="text"
+        name="bomSearch"
+        placeholder="{{ 'viewer3D.searchPlaceholder' | transloco }}"
+        [value]="bomSearchTerm"
+        (inputChange)="onBomSearchTermChange($any($event.target).value)"
+        (clearClick)="onBomSearchTermChange('')"
+      ></modus-wc-text-input>
+    </div>
+
     <div class="quick-actions">
       <modus-wc-button
         variant="borderless"

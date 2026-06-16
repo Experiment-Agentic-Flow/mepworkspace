@@ -2,14 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
   input,
   model,
   output,
+  signal,
 } from '@angular/core';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 import { DxSplitterModule } from 'devextreme-angular';
 import { FabuiLayoutComponent } from '../../layout.component';
 import { FabuiToolbarComponent } from '../../../toolbar/toolbar.component';
@@ -17,27 +17,10 @@ import type { ToolbarToolId } from '../../../toolbar/toolbar.component';
 
 type Breakpoint = 'sm' | 'md' | 'lg' | 'xl';
 
-const HORIZONTAL_QUERIES: Record<Breakpoint, string> = {
-  sm: '(max-width: 768px)',
-  md: '(min-width: 769px) and (max-width: 992px)',
-  lg: '(min-width: 993px) and (max-width: 1200px)',
-  xl: '(min-width: 1201px)',
-};
-
-const VERTICAL_QUERIES: Record<Breakpoint, string> = {
-  sm: '(max-height: 768px)',
-  md: '(min-height: 769px) and (max-height: 992px)',
-  lg: '(min-height: 993px) and (max-height: 1200px)',
-  xl: '(min-height: 1201px)',
-};
-
-function resolveBreakpoint(
-  breakpoints: Record<string, boolean>,
-  queries: Record<Breakpoint, string>
-): Breakpoint {
-  if (breakpoints[queries.sm]) return 'sm';
-  if (breakpoints[queries.md]) return 'md';
-  if (breakpoints[queries.lg]) return 'lg';
+function resolveBreakpoint(size: number): Breakpoint {
+  if (size <= 768) return 'sm';
+  if (size <= 992) return 'md';
+  if (size <= 1200) return 'lg';
   return 'xl';
 }
 
@@ -73,7 +56,8 @@ function resolveBreakpoint(
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FabuiPanelToolbarLayoutComponent {
-  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly hostEl = inject(ElementRef<HTMLElement>);
+  private readonly destroyRef = inject(DestroyRef);
 
   // --- Inputs ---
   readonly tools = input<readonly ToolbarToolId[]>([]);
@@ -85,64 +69,58 @@ export class FabuiPanelToolbarLayoutComponent {
   // --- Outputs ---
   readonly toolSelected = output<{ id: ToolbarToolId } | null>();
 
-  // --- Breakpoint signals ---
-  private readonly isSmallHorizontal = toSignal(
-    this.breakpointObserver
-      .observe([HORIZONTAL_QUERIES.sm])
-      .pipe(map((result) => result.matches)),
-    { initialValue: false }
-  );
+  // --- Host element size signal (element-relative, not viewport, zoneless-safe) ---
+  private readonly hostSize = signal({ width: 0, height: 0 });
 
-  private readonly allBreakpoints = toSignal(
-    this.breakpointObserver
-      .observe([
-        ...Object.values(HORIZONTAL_QUERIES),
-        ...Object.values(VERTICAL_QUERIES),
-      ])
-      .pipe(
-        map((result) => ({
-          horizontal: resolveBreakpoint(result.breakpoints, HORIZONTAL_QUERIES),
-          vertical: resolveBreakpoint(result.breakpoints, VERTICAL_QUERIES),
-        }))
-      ),
-    { initialValue: { horizontal: 'xl' as Breakpoint, vertical: 'xl' as Breakpoint } }
-  );
+  constructor() {
+    const ro = new ResizeObserver(entries => {
+      const rect = entries[0]?.contentRect;
+      if (rect) this.hostSize.set({ width: rect.width, height: rect.height });
+    });
+    ro.observe(this.hostEl.nativeElement);
+    this.destroyRef.onDestroy(() => ro.disconnect());
+  }
 
   // --- Layout orientation ---
   readonly panelOrientation = computed<'horizontal' | 'vertical'>(() =>
-    this.isSmallHorizontal() ? 'vertical' : 'horizontal'
+    this.hostSize().width <= 768 ? 'vertical' : 'horizontal'
   );
 
   readonly toolbarOrientation = computed<'horizontal' | 'vertical'>(() =>
-    this.isSmallHorizontal() ? 'horizontal' : 'vertical'
+    this.hostSize().width <= 768 ? 'horizontal' : 'vertical'
   );
 
   // --- Panel sizing (responsive, only meaningful when isPanelOpen is true) ---
   private readonly activeBreakpoint = computed<Breakpoint>(() => {
-    const all = this.allBreakpoints();
-    return this.panelOrientation() === 'vertical' ? all.vertical : all.horizontal;
+    const { width, height } = this.hostSize();
+    return this.panelOrientation() === 'vertical'
+      ? resolveBreakpoint(height)
+      : resolveBreakpoint(width);
   });
 
   readonly panelSize = computed<string>(() => {
     if (!this.isPanelOpen()) return '0%';
     const bp = this.activeBreakpoint();
-    if (bp === 'sm') return '75%';
+    if (bp === 'sm') return '70%';
     if (bp === 'md') return '50%';
-    return '25%'; // lg, xl
+    if (bp === 'lg') return '40%';
+    return '30%'; // xl
   });
 
   readonly panelMinSize = computed<string>(() => {
     const bp = this.activeBreakpoint();
-    if (bp === 'sm') return '50%';
-    if (bp === 'md') return '30%';
-    return '20%'; // lg, xl
+    if (bp === 'sm') return '70%';
+    if (bp === 'md') return '50%';
+    if (bp === 'lg') return '40%';
+    return '30%'; // xl
   });
 
   readonly panelMaxSize = computed<string>(() => {
     const bp = this.activeBreakpoint();
     if (bp === 'sm') return '90%';
-    if (bp === 'md') return '75%';
-    return '50%'; // lg, xl
+    if (bp === 'md') return '80%';
+    if (bp === 'lg') return '70%';
+    return '60%'; // xl
   });
 
   onToolSelected(event: { id: ToolbarToolId } | null): void {

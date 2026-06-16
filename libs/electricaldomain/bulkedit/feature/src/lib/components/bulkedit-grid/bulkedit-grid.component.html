@@ -19,6 +19,7 @@
   [width]="gridOptions().width ?? '100%'"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
+  (onCellPrepared)="handleCellPrepared($event)"
   (onRowUpdating)="handleRowUpdating($event)"
   (onRowClick)="handleRowClick($event)"
   (onCellClick)="handleCellClick($event)"
