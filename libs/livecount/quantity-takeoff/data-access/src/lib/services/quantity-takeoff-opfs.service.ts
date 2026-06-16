@@ -815,8 +815,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const modelConfigMap: Record<string, unknown> = {};
     for (const model of jobModelsList) {
       // Include model configuration that affects processing
-      modelConfigMap[model.activeVersion.connectFileId] = {
+      modelConfigMap[model.id] = {
         connectFileId: model.activeVersion.connectFileId,
+        connectVersionId: model.activeVersion.connectVersionId,
         groupingDefinition: model.groupingDefinition,
         selectedItemTypes: model.selectedItemTypes,
         // Add other model properties that affect processing
@@ -879,8 +880,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable<boolean> indicating success or failure
    */
   private processDataWithWorker(jobModelsList: Model3D[], isMetricJob: boolean): Observable<boolean> {
-    const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-    const estimateIndustry = hasExtendedItemTypesEnabled ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+    const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
 
     // Create request with minimal required information
     const request: ProcessConnectFileDataRequest = {

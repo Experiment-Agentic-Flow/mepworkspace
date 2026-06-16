@@ -1,4 +1,4 @@
-import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/model';
+import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/models';
 import { buildProjectListSearchRequest, toCreateRequest, toProjectViewModel, toUpdateRequest } from './project.mapper';
 import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 
