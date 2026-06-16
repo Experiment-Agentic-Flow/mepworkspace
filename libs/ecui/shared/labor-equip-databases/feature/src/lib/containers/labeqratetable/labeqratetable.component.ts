@@ -112,7 +112,6 @@ import { TradePieceListCheckBox } from '../tradepiecelist-sidepanel/trade-piece-
 import { TradePieceListSidePanelComponent } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { LabEqService } from '../../utils/labeq-service';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { NgClass } from '@angular/common';
 import { LabEqRateTableInfoComponent } from './labeq-rate-table-info/labeq-rate-table-info-component';
@@ -220,8 +219,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   rateTableIsLoading = false;
 
   showAddItemScreen: boolean;
-
-  featureEnableRateTables: boolean = false;
 
   memberSpreadCmdExecuter: LabEqRateTableMemberSpreadsheetRowCellCommandExecuter;
 
@@ -335,20 +332,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     public readonly snackbarService: SnackbarService,
     public readonly titleBarService: TitleBarService,
     private changeDetectionRef: ChangeDetectorRef,
-    private featureFlagsApi: FeatureFlagsApi,
     public readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
     private userAppSettingManager: UserAppSettingManager,
     private labeqService: LabEqService
   ) {
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-        if (flagLoaded && data != undefined) {
-          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false;
-        }
-      });
-    });
-
     this.viewRecManager = new LabEqRateTableViewRecManager(
       this.viewState,
       LabEqTypeId.RateTableMemberRowTypeId,
