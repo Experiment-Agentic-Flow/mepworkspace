@@ -80,7 +80,7 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'priceCode', required: false, hasHelperText: true },
   ];
 
-  private static readonly necaColumnKeys = new Set(['NECA 1', 'NECA 2', 'NECA 3']);
+  private static readonly necaColumnKeys = new Set(['necaNormal', 'necaDifficult', 'necaVeryDifficult']);
 
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
   readonly regularColumns = computed(() => {

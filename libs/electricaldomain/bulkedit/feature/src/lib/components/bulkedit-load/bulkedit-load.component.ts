@@ -12,9 +12,10 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { getLoadTypeColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
-import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { LOAD_COLUMNS } from './bulkedit-load.constants';
+import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
+import { getDesignCurrentColumn, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn } from './loading/bulkedit-loading-helper';
+import { getLoadTypeColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -63,7 +64,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   //Columns that support multi-edit propagation to other selected rows.
   private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
-     LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent] as const;
+  LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent, LOAD_COLUMNS.powerFactor, LOAD_COLUMNS.thirdHarmonic] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -133,10 +134,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         connectionTypeDisplay: displayable.connectionTypeDisplayName ?? '',
 
         designCurrent: load.loading?.current ?? null,
+        truePower: displayable.displayableTruePower?.available
+          ? (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null)
+          : this.columnStrings.notApplicable,
         powerFactor: load.loading?.powerFactor ?? null,
         thirdHarmonic: load.loading?.thirdHarmonic ?? null,
-        truePower: displayable.displayableTruePower?.available ? 
-        (displayable.displayableTruePower?.calculatedTruePowerDisplayValue ?? null) :  this.columnStrings.notApplicable,
 
         disconnectionTimeMode: load.disconnection?.maxDisconnectionTimeMode ?? null,
         disconnectionTime: load.disconnection?.disconnectionTime ?? null,
@@ -184,6 +186,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never',
@@ -326,11 +329,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         width: 110,
         minWidth: 90
       },
-       // ── Loading
-      { dataField: LOAD_COLUMNS.designCurrent, caption: this.columnStrings.designCurrent, dataType: 'number',  allowEditing: true, width: 150, minWidth: 130},
-      { dataField: LOAD_COLUMNS.truePower, caption: this.columnStrings.truePower, dataType: 'string', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
-      { dataField: LOAD_COLUMNS.powerFactor,   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
-      { dataField: LOAD_COLUMNS.thirdHarmonic, caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      // ── Loading
+      getDesignCurrentColumn(this.columnStrings.designCurrent),
+      getTruePowerColumn(this.columnStrings.truePower),
+      getPowerFactorColumn(this.columnStrings.powerFactor),
+      getThirdHarmonicColumn(this.columnStrings.thirdHarmonic),
       // ── Earth Fault Disconnection
       getEarthFaultColumn(this.columnStrings.earthFaultValue),
       // ── Diversity
@@ -612,14 +615,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       patch.connectionType = newData.connectionType;
     }
 
-    // Design Current (which affects true power calculation)
-     //todo: this needs to befully implemented, it was added in order to check
-     //the behaviour of the true power column
+    // Design Current
     if ('designCurrent' in newData) {
-      if (!patch.loading) {
-        patch.loading = {};
-      }
-      patch.loading.current = newData.designCurrent;
+      patch.loading = { ...patch.loading, current: newData.designCurrent };
+    }
+
+    // Power Factor
+    if ('powerFactor' in newData) {
+      patch.loading = { ...patch.loading, powerFactor: newData.powerFactor };
+    }
+
+    // Third Harmonic
+    if ('thirdHarmonic' in newData) {
+      patch.loading = { ...patch.loading, thirdHarmonic: newData.thirdHarmonic };
     }
 
     // Diversity
@@ -793,6 +801,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       earthFaultDisconnectionTimeDisplayName,
       displayableLoadType,
       displayableDiversityFactor,
+      displayableTruePower,
       ...viewLoad
     } = load;
 
