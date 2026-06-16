@@ -2,7 +2,7 @@ export interface Activity {
   activityId: string;
   transitionStatus: string;
   integrationStatus: string;
-  action: number;
+  action: string;
   actionBy: string;
   actionDateTimeUtc: string;
 }
