@@ -10,7 +10,6 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Subject } from 'rxjs';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
@@ -74,7 +73,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   unitByCodeRepository: RepositoryByKey<UnitWithCode>;
   private _warningMessage: string;
 
-  isDisabled = false;
   attributeWbsTypeIds = [];
 
   addItemFromDialog: boolean = false;
@@ -334,13 +332,19 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       } else {
         if (newMemberType === AssemblyMemberType.PickList && ! this.itemDescriptionLogic.hasValue) {
           this.focusHelper.requestFocusOnId("itemDescription");
-      }
+        }
 
         if (oldMemberType === AssemblyMemberType.PickList) {
           if (newMemberType === AssemblyMemberType.Item || newMemberType === AssemblyMemberType.PickItem) {
             if (this.assemblyMember.items.length > 1) {
               this.assemblyMember.items = [this.assemblyMember.items[0]];
             }
+            // The Pick List path only fills items[]; sync the member-level display fields
+            // from the retained item so the "Item" field and Members-list "Item Code" column
+            // don't show stale/empty values after the transition.
+            const firstItem = this.assemblyMember.items[0];
+            this.assemblyMember.costLibraryItemCode = firstItem?.costLibraryItemCode ?? "";
+            this.assemblyMember.costLibraryItemDescription = firstItem?.costLibraryItemDescription ?? "";
           } else if (newMemberType === AssemblyMemberType.Lookup) {
             this.assemblyMember.items = [];
           }
