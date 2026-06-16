@@ -1,12 +1,15 @@
+import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { Integration } from "../models/responses/integration.model";
 import * as DistributorOnboardingActions from "./distributor-onboarding.actions";
 
 export interface DistributorOnboardingState {
   integrations: Array<Integration> | null;
+  integrationDetails: IntegrationDetails | null;
 }
 
 export const distributorOnboardingInitialState: DistributorOnboardingState = {
-  integrations: null
+  integrations: null,
+  integrationDetails: null
 };
 
 export function distributorOnboardingReducer(
@@ -30,6 +33,24 @@ export function distributorOnboardingReducer(
       return {
         ...state,
         integrations: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetails:
+      return {
+        ...state,
+        integrationDetails: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsSuccess:
+      return {
+        ...state,
+        integrationDetails: action.integrationDetails
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure:
+      return {
+        ...state,
+        integrationDetails: null
       };
 
     default:

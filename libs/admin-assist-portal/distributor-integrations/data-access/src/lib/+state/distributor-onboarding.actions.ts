@@ -2,11 +2,26 @@ import { Action } from "@ngrx/store";
 import { Integration } from "../models/responses/integration.model";
 import { GenerateReport } from "../models/requests/generate-report.model";
 import { Report } from "../models/responses/report.model";
+import { IntegrationDetails } from "../models/responses/integration-details.model";
+import { CreateComment } from "../models/requests/create-comment.model";
+import { UpdateComment } from "../models/requests/update-comment.model";
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
   LoadIntegrationsSuccess = '[Distributor Onboarding] Load Integrations Success',
   LoadIntegrationsFailure = '[Distributor Onboarding] Load Integrations Failure',
+
+  LoadIntegrationDetails = '[Distributor Onboarding] Load Integration Details',
+  LoadIntegrationDetailsSuccess = '[Distributor Onboarding] Load Integration Details Success',
+  LoadIntegrationDetailsFailure = '[Distributor Onboarding] Load Integration Details Failure',
+
+  AddComment = '[Distributor Onboarding] Add Comment',
+  AddCommentSuccess = '[Distributor Onboarding] Add Comment Success',
+  AddCommentFailure = '[Distributor Onboarding] Add Comment Failure',
+
+  ModifyComment = '[Distributor Onboarding] Modify Comment',
+  ModifyCommentSuccess = '[Distributor Onboarding] Modify Comment Success',
+  ModifyCommentFailure = '[Distributor Onboarding] Modify Comment Failure',
 
   GenerateIntegrationsReport = '[Distributor Onboarding] Generate Integrations Report',
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
@@ -24,6 +39,50 @@ export class LoadIntegrationsSuccess implements Action {
 
 export class LoadIntegrationsFailure implements Action {
   readonly type = DistributorOnboardingActionTypes.LoadIntegrationsFailure;
+  constructor(public error: any) {}
+}
+
+export class LoadIntegrationDetails implements Action {
+  readonly type = DistributorOnboardingActionTypes.LoadIntegrationDetails;
+  constructor(public integrationId: string) {}
+}
+
+export class LoadIntegrationDetailsSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.LoadIntegrationDetailsSuccess;
+  constructor(public integrationDetails: IntegrationDetails) {}
+}
+
+export class LoadIntegrationDetailsFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure;
+  constructor(public error: any) {}
+}
+
+export class AddComment implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddComment;
+  constructor(public request: CreateComment) {}
+}
+
+export class AddCommentSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddCommentSuccess;
+  constructor(public commentId: string) {}
+}
+
+export class AddCommentFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.AddCommentFailure;
+  constructor(public error: any) {}
+}
+
+export class ModifyComment implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyComment;
+  constructor(public commentId: string, public request: Array<UpdateComment>) {}
+}
+
+export class ModifyCommentSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyCommentSuccess;
+}
+
+export class ModifyCommentFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.ModifyCommentFailure;
   constructor(public error: any) {}
 }
 
@@ -46,6 +105,15 @@ export type DistributorOnboardingActionsUnion =
   | LoadIntegrations
   | LoadIntegrationsSuccess
   | LoadIntegrationsFailure
+  | LoadIntegrationDetails
+  | LoadIntegrationDetailsSuccess
+  | LoadIntegrationDetailsFailure
+  | AddComment
+  | AddCommentSuccess
+  | AddCommentFailure
+  | ModifyComment
+  | ModifyCommentSuccess
+  | ModifyCommentFailure
   | GenerateIntegrationsReport
   | GenerateIntegrationsReportSuccess
   | GenerateIntegrationsReportFailure;

@@ -4,7 +4,7 @@ import {
   ApiMessagesDataAccessConfig,
   API_MESSAGES_CONTEXT,
 } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/model';
+import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 
 const projectListErrorHandler: ApiMessageHandlerRule = {
   match: (message) => message.kind === 'error' && message.context === 'projects.project-list',

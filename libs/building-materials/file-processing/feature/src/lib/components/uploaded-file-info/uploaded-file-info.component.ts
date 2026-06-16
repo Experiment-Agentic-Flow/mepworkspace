@@ -1,14 +1,14 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { ModusWcIcon, ModusWcLoader, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-uploaded-file-info',
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIcon, ModusWcLoader, ModusWcTooltip],
   templateUrl: './uploaded-file-info.component.html',
   styleUrls: ['./uploaded-file-info.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class UploadedFileInfoComponent {
   uploadedFile = input<File | null>();
