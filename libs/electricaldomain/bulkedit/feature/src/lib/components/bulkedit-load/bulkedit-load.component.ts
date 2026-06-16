@@ -358,7 +358,15 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           displayExpr: 'text',
         },
       },
-      { dataField: LOAD_COLUMNS.voltageDropLimitPercentage, caption: this.columnStrings.voltageDropLimitPercentage, dataType: 'number', allowEditing: false, cssClass: 'column-header readonly-column-header', width: 150, minWidth: 130 },
+      {
+        dataField: LOAD_COLUMNS.voltageDropLimitPercentage, 
+        caption: this.columnStrings.voltageDropLimitPercentage,
+        cssClass: 'column-header readonly-column-header', 
+        dataType: 'number',
+        allowEditing: false, 
+        width: 150, 
+        minWidth: 130 
+      },
     ],
   };
 
