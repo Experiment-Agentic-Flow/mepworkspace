@@ -2,9 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// Extend the Core credential fixtures so homePage can depend on envConfig,
-// making the fixture dependency graph explicit and removing the direct coupling
-// to ConfigurationHelper at the Fixtures layer.
 import * as fs from "fs";
 import * as path from "path";
 import {
@@ -16,7 +13,6 @@ import {
 import { randomUUID } from "crypto";
 
 import { test as base, expect } from "../core/configuration/fixtures";
-import { HomePage } from "../pages/home.page";
 import { Projects } from "../apis/projects/projects";
 import { Estimates } from "../apis/estimates/estimates";
 import { Layers } from "../apis/layers/layers";
@@ -166,7 +162,6 @@ export interface ISharedDrawingTakeoffEstimate {
  * Add new page objects here as the test suite grows.
  */
 export type AppFixtures = {
-  homePage: HomePage;
   /** Pre-configured Projects API client authenticated with the current session's Bearer token. */
   projectsApi: Projects;
   /**
@@ -622,16 +617,6 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    */
   page: async ({ loggedInPage }, use) => {
     await use(loggedInPage);
-  },
-
-  // envConfig (worker-scoped) is inherited from the Core fixtures base and
-  // injected here so automationLogin flows through the resolved config rather
-  // than being read directly from ConfigurationHelper at module scope.
-  homePage: async ({ page, envConfig }, use) => {
-    const automationLogin = envConfig.automationLogin ?? false;
-    const homePage = new HomePage(page, automationLogin);
-    await homePage.goto();
-    await use(homePage);
   },
 
   projectsApi: async ({ request, envConfig }, use) => {
