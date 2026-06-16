@@ -4,9 +4,11 @@ import { NgModel } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
+import { DxLoadPanelComponent } from 'devextreme-angular/ui/load-panel';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { EVENT_ED_PD_SELECTOR, languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
@@ -82,6 +84,43 @@ describe('ProtectivedeviceSelectorComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should set loading false when facade emits filtered response', () => {
+    // Arrange
+    const filteredResponse$ = new BehaviorSubject<any>(null);
+    protectivedeviceFacadeStub.getFiltered = jest.fn();
+    protectivedeviceFacadeStub.getFilteredResponse$ = filteredResponse$.asObservable();
+    protectivedeviceFacadeStub.getCurrentlySelectedDevice$ = EMPTY;
+    protectivedeviceFacadeStub.inputEnabledSignal = signal(true);
+
+    createComponent();
+
+    // Act
+    filteredResponse$.next({
+      pageIndex: 0,
+      totalItems: 0,
+      items: [],
+      options: { categories: [], manufacturers: [], families: [], types: [], protections: [] }
+    });
+    fixture.detectChanges();
+
+    // Assert
+    expect(protectivedeviceFacadeStub.getFiltered).toHaveBeenCalled();
+    expect(component.isLoadingSignal()).toBe(false);
+  });
+
+  it('should render dx-load-panel with visible input bound to true while loading', () => {
+    // Arrange
+    component.isLoadingSignal.set(true);
+
+    // Act
+    fixture.detectChanges();
+    const loadPanel = fixture.debugElement.query(By.directive(DxLoadPanelComponent));
+
+    // Assert
+    expect(loadPanel).toBeTruthy();
+    expect(loadPanel.componentInstance.visible).toBe(true);
   });
 
   it('should updateFilters', () => {
