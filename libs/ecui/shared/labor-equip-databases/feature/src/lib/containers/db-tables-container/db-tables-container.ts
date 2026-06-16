@@ -8,7 +8,6 @@ import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 import { cloneDeep } from 'lodash';
@@ -22,7 +21,6 @@ import { cloneDeep } from 'lodash';
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
 
   databases: LabEqDbDto[] = [];
 
@@ -58,21 +56,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private router: Router,
     private _snackbarService: SnackbarService,
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        }
-      });
-    });
-
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 
@@ -116,14 +104,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     return this.database?.id;
   }
 
-  setDatabase(database: LabEqDbDto) {
-    this.database = cloneDeep(database);
+  setDatabase(database: LabEqDbDto | undefined) {
     if (database) {
-      this.isEquipment = this.database.type === LabEqType.Equipment;
-      this.databaseNameLogic.value = this.database.name;
+      this.database = cloneDeep(database);
+      this.isEquipment = database.type === LabEqType.Equipment;
+      this.databaseNameLogic.value = database.name;
+      this.setupTitleBarItem();
+      this.setBreadcrumbs();
     }
-
-    this.setupTitleBarItem();
   }
 
   parseDatabaseFromUrl(url: string): { databaseId: string; labEqType: LabEqType } {
@@ -142,7 +130,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   ngOnInit(): void {
     this.initTables();
-    this.setBreadcrumbs();
 
     this.labEqDbsFacade.deletedTrade$.subscribe(deletedTradeId => {
       if (deletedTradeId) {
@@ -167,7 +154,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases/list')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name))
+      BreadcrumbItem.createLabelItem(this.database?.name)
     );
   }
 
@@ -232,10 +219,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   languageChanged() {
     // if you have an UI in this panel, update translated UI here
-  }
-
-  onTableToggleClicked(tableType: TableType) {
-    let breakpoint = 0;
   }
 
   onBackToDbClicked() {
