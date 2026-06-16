@@ -20,6 +20,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import * as Papa from 'papaparse';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-import-items',
@@ -35,6 +36,7 @@ export class ImportItemsComponent implements OnChanges {
 
   private readonly importItemFacade = inject(ImportItemsFacade);
   private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly translocoService = inject(TranslocoService);
 
   selectedFile: Signal<UploadFile>;
@@ -57,29 +59,34 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'topLevelFolder', required: true, levelFolder: true, hasHelperText: true },
     { key: 'secondLevelFolder', required: false, levelFolder: true, hasHelperText: true },
     { key: 'thirdLevelFolder', required: false, levelFolder: true, hasHelperText: true },
-    { key: 'catalogueNumber', required: false },
-    { key: 'itemDescription', required: true },
-    { key: 'takeoffType', required: true, hasHelperText: true },
+    { key: 'catalogNumber', required: false },
+    { key: 'description', required: true },
+    { key: 'measureType', required: true, hasHelperText: true },
     { key: 'size', required: false },
     { key: 'material', required: false },
     { key: 'itemType', required: false },
     { key: 'manufacturer', required: false },
-    { key: 'price', required: false, hasHelperText: true },
+    { key: 'unitPrice', required: false, hasHelperText: true },
     { key: 'discountMultiplier', required: false, hasHelperText: true },
     { key: 'netPrice', required: false, hasHelperText: true },
-    { key: 'priceUnit', required: false, hasHelperText: true },
-    { key: 'labor1', required: false, hasHelperText: true },
-    { key: 'labor2', required: false, hasHelperText: true },
-    { key: 'labor3', required: false, hasHelperText: true },
-    { key: 'NECA 1', required: false },
-    { key: 'NECA 2', required: false },
-    { key: 'NECA 3', required: false },
-    { key: 'laborUnit', required: false, hasHelperText: true },
+    { key: 'priceQuantity', required: false, hasHelperText: true },
+    { key: 'laborHours', required: false, hasHelperText: true },
+    { key: 'labor2Hours', required: false, hasHelperText: true },
+    { key: 'labor3Hours', required: false, hasHelperText: true },
+    { key: 'necaNormal', required: false },
+    { key: 'necaDifficult', required: false },
+    { key: 'necaVeryDifficult', required: false },
+    { key: 'laborQuantity', required: false, hasHelperText: true },
     { key: 'priceCode', required: false, hasHelperText: true },
   ];
 
+  private static readonly necaColumnKeys = new Set(['NECA 1', 'NECA 2', 'NECA 3']);
+
   readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
-  readonly regularColumns = this.mepColumns.filter((c) => !c.levelFolder);
+  readonly regularColumns = computed(() => {
+    const isNA = this.featureFlagsApi.isNALicense();
+    return this.mepColumns.filter((c) => !c.levelFolder && (isNA || !ImportItemsComponent.necaColumnKeys.has(c.key)));
+  });
 
   columnMappings: Record<string, string> = {};
 

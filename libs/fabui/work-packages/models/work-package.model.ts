@@ -35,12 +35,32 @@ export interface IAuditInfo {
 /** 'Hold' is intentionally excluded — reserved for a future story with a separate isOnHold flag. */
 export type WorkPackageStatus = 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete';
 
-export const STATUS_CONFIG: Record<WorkPackageStatus, { label: string; color: string }> = {
-  Draft: { label: 'Draft', color: 'var(--fab-color-text-secondary, #6a6e79)' },
-  Ready: { label: 'Ready', color: 'color-mix(in srgb, var(--fab-color-status-info, #0063a3) 75%, white)' },
-  'In Progress': { label: 'In Progress', color: 'var(--fab-color-interactive-primary, #0063a3)' },
-  'At Risk': { label: 'At Risk', color: 'var(--fab-color-status-warning, #fbad26)' },
-  Complete: { label: 'Complete', color: 'var(--fab-color-status-success, #1e8a44)' },
+export const STATUS_CONFIG: Record<WorkPackageStatus, { label: string; color: string; textColor: string }> = {
+  Draft: {
+    label: 'Draft',
+    color: 'var(--fab-color-text-secondary, #6a6e79)',
+    textColor: '#ffffff',
+  },
+  Ready: {
+    label: 'Ready',
+    color: 'var(--fab-color-status-info-alt, #0891b2)',
+    textColor: '#ffffff',
+  },
+  'In Progress': {
+    label: 'In Progress',
+    color: 'var(--fab-color-status-info, #0063a3)',
+    textColor: '#ffffff',
+  },
+  'At Risk': {
+    label: 'At Risk',
+    color: 'var(--fab-color-status-warning, #e87722)',
+    textColor: '#ffffff',
+  },
+  Complete: {
+    label: 'Complete',
+    color: 'var(--fab-color-status-success, #1e8a44)',
+    textColor: '#ffffff',
+  },
 };
 
 // ─── Core Model ──────────────────────────────────────────────────────────────
