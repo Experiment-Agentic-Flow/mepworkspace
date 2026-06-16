@@ -19,4 +19,8 @@ export class CalculationsService {
   confirmCalculations(fileId: string): Observable<void> {
     return this.httpClient.post<void>(`${this.baseUri}/Calculations/Confirm`, { fileId });
   }
+
+  saveCalculations(request: FileCalculationResponse): Observable<void> {
+    return this.httpClient.put<void>(`${this.baseUri}/Calculations`, request);
+  }
 }

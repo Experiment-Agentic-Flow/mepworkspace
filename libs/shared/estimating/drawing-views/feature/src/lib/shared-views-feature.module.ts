@@ -1,13 +1,14 @@
-import { NgModule } from '@angular/core';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { CommonModule } from '@angular/common';
-import { ViewsPanelComponent } from './components/views-panel/views-panel.component';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
-import { featureScopeFactory } from './transloco.scope';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { ViewsPanelComponent } from './components/views-panel/views-panel.component';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -19,6 +20,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     ReactiveFormsModule,
     NgxTrimDirectiveModule,
     SharedUserInterfaceMepSpinnerModule,
+    DrawingFullNamePipe,
   ],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],

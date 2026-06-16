@@ -19,14 +19,15 @@ Operates over: Git repository, Ticket ID, Files to commit.
 ## Inputs/Outputs
 - Inputs:
   - `jiraKey`: Ticket ID (e.g., `HON-123`).
-  - `issueType`: Issue type (`Story`, `Task`, `Bug`, `Epic`, `Spike`). Used for branch name derivation.
+  - `issueType`: Issue type (`Story`, `Task`, `Bug`, `Regression Bug`, `Epic`, `Spike`). Used for branch name derivation.
   - `files`: Explicit list of files created/modified during the implementation session.
-  - `specTitle`: Title from the spec file frontmatter, used in the commit message.
+  - `specTitle`: Title resolved by the orchestrator from the spec H1 (SPEC frontmatter carries no title field).
+  - `pushPolicy`: Push behavior — `confirm` (default), `auto-push`, or `local-only`.
 - Outputs: Branch name, commit hash, branch URL.
 
 ## Core Workflow
 1. Input Analysis:
-    - Receive `jiraKey` (e.g., `HON-123`), `issueType`, `files` (list of implementation files tracked during the session), and `specTitle` (from spec frontmatter).
+    - Receive `jiraKey` (e.g., `HON-123`), `issueType`, `files` (list of implementation files tracked during the session), `specTitle` (resolved by the orchestrator from the spec H1), and `pushPolicy`.
 2. Pre-flight Checks:
     - Run `git fetch --all --prune` to get latest refs.
     - Determine default branch (prefer `develop`, fallback to `main`/`master`).

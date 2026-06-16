@@ -12,7 +12,7 @@
   <span slot="header" class="title">{{ t('title') }}</span>
   <span slot="content" class="modal-container">
     <div *ngIf="isBusy" class="spinner-container">
-      <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"> </modus-wc-loader>
+      <modus-wc-loader aria-label="Loading spinner" color="primary" size="lg" variant="bars"></modus-wc-loader>
     </div>
 
     <p class="subtitle">{{ t('subtitle') }}</p>
@@ -29,17 +29,42 @@
       <label id="companyIdValue" class="info-value">{{ company?.tsoCompanyId }}</label>
     </div>
 
-    <div class="flex-column">
-      <label id="integrationTypeLabel" class="info-title required-asterisk">{{ t('integrationType') }}</label>
-      
-      <div class="radio-btns-container">
-        <modus-wc-radio name="radio-group" input-id="pricingRadioBtn" [label]="t('pricing')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
-        <modus-wc-radio name="radio-group" input-id="procurementRadioBtn" [label]="t('procurement')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
-        <modus-wc-radio name="radio-group" input-id="manualRadioBtn" [label]="t('manual')" size="md" (inputChange)="radioBtnChanged($event)"></modus-wc-radio>
-      </div>
+    <form id="form" [formGroup]="formGroup">
+      <div class="flex-column">
+        <label id="integrationTypeLabel" class="info-title required-asterisk">{{ t('integrationType') }}</label>
 
-      <p *ngIf='showErrorMsg' class="error">{{ t('errorMessage') }}</p>
-    </div>
+        <div class="radio-btns-container">
+          <modus-wc-radio 
+            name="radio-group" 
+            input-id="pricingRadioBtn" 
+            [label]="t('pricing')" 
+            size="md" 
+            [value]="typeControl?.value === integrationTypeEnum.Pricing"
+            (inputChange)="radioBtnChanged($event)">
+          </modus-wc-radio>
+          
+          <modus-wc-radio 
+            name="radio-group" 
+            input-id="procurementRadioBtn" 
+            [label]="t('procurement')" 
+            size="md" 
+            [value]="typeControl?.value === integrationTypeEnum.Procurement"
+            (inputChange)="radioBtnChanged($event)">
+          </modus-wc-radio>
+
+          <modus-wc-radio 
+            name="radio-group" 
+            input-id="manualRadioBtn" 
+            [label]="t('manual')" 
+            size="md" 
+            [value]="typeControl?.value === integrationTypeEnum.Manual"
+            (inputChange)="radioBtnChanged($event)">
+          </modus-wc-radio>
+        </div>
+
+        <p *ngIf="isFormSubmitted && typeControl?.errors?.required" class="error">{{ t('errorMessage') }}</p>
+      </div>
+    </form>
   </span>
 
   <div slot="footer" class="buttons-container">

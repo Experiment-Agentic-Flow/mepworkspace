@@ -4,6 +4,7 @@ import { StateService } from "../../application-services/state.service";
 import { Router } from "@angular/router";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
 import { Subject, takeUntil } from 'rxjs';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 
 @Component({
   selector: 'mep-new-integration-modal',
@@ -12,35 +13,56 @@ import { Subject, takeUntil } from 'rxjs';
   standalone: false
 })
 export class NewIntegrationModal implements OnInit, OnDestroy {
+  formGroup: FormGroup;
   isBusy: boolean = false;
-  showErrorMsg: boolean = false;
+  isFormSubmitted: boolean = false;
   company: CompanySummary | null = null;
   selectedType: IntegrationTypeEnum | null = null;
+  integrationTypeEnum = IntegrationTypeEnum;
 
   private destroy$ = new Subject<void>();
 
-  constructor(private stateService: StateService, private router: Router) {}
+  get typeControl() {
+    return this.formGroup?.get('type');
+  }
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private stateService: StateService, 
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
+    this.setupForm();
+
     this.stateService.openCreateIntegrationModal$.pipe(takeUntil(this.destroy$)).subscribe((action) => {
-      this.resetState();
+      this.resetModal();
 
       this.company = action.company;
       document.querySelector<HTMLDialogElement>('#newIntegrationModal')?.showModal();
     });
   }
 
+  setupForm() {
+    this.formGroup = this.formBuilder.group({
+      type: [null, [Validators.required]]
+    });
+  }
+
   radioBtnChanged(event: any) {
-    this.showErrorMsg = false;
     this.selectedType = event.target.innerText as IntegrationTypeEnum;
+    this.typeControl?.setValue(this.selectedType);
   }
 
   startBtnClick() {
-    if(this.selectedType) {
+    this.isFormSubmitted = true;
+    this.formControlsValidity();
+
+    if(this.formGroup.valid) {
       this.isBusy = true; 
 
       const request = {
-        distributorId: this.company.companyId,
+        distributorId: this.company?.companyId,
         type: this.selectedType
       } as CreateIntegration;
       this.stateService.createIntegration(request);
@@ -54,18 +76,22 @@ export class NewIntegrationModal implements OnInit, OnDestroy {
         this.isBusy = false;
         this.stateService.showToastMessage(new ToastMessageConfig('Error: Distributor Integration Start failed.', 'error'));
       });
-    } else {
-      this.showErrorMsg = true;
     }
+  }
+
+  formControlsValidity() {
+    this.typeControl?.updateValueAndValidity();
   }
 
   cancelBtnClick() {
     document.querySelector<HTMLDialogElement>('#newIntegrationModal')?.close();
   }
 
-  resetState() {
-    this.showErrorMsg = false;
+  resetModal() {
     this.selectedType = null;
+    this.company = null;
+    this.isFormSubmitted = false;
+    this.formGroup.reset();
   }
 
   ngOnDestroy(): void {
