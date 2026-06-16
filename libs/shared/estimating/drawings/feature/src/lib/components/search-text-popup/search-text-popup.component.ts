@@ -127,12 +127,16 @@ export class SearchTextPopupComponent {
       } else {
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
+        const hadSearch = this.allFilesSearchResult() !== null;
         this.allFilesSearchResult.set(null);
         this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
         this.drawingsFacade.clearTextSearch();
         this.drawingsFacade.clearAllDrawingsTextSearch();
+        if (hadSearch) {
+          this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
+        }
       }
     });
 
