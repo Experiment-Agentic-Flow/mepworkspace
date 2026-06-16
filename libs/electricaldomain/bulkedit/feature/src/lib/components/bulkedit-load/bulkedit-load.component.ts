@@ -86,23 +86,14 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     auto: this.translocoService.translate('bulkedit.common.auto'),
   } as const;
 
-  private readonly socketUsedByInstructedOrSkilledPersonTooltip =
-    this.translocoService.translate('bulkedit.load.tooltips.socketUsedByInstructedOrSkilledPerson');
-
-  private readonly socketIsForSpecificEquipmentTooltip =
-    this.translocoService.translate('bulkedit.load.tooltips.socketIsForSpecificEquipment');
-
-  private readonly socketUsedUnderSupervisionTooltip =
-    this.translocoService.translate('bulkedit.load.tooltips.socketUsedUnderSupervision');
-
-  private readonly socketNotInDwellingTooltip =
-    this.translocoService.translate('bulkedit.load.tooltips.socketNotInDwelling');
-
-  private readonly designCurrentTooltip =
-    this.translocoService.translate('bulkedit.load.tooltips.designCurrent');
-
-  private readonly installedInLocationWhichRequiresAfddTooltip =
-    this.translocoService.translate('bulkedit.load.tooltips.installedInLocationWhichRequiresAfdd');
+  private readonly tooltips = {
+    socketUsedByInstructedOrSkilledPersonTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketUsedByInstructedOrSkilledPerson'),
+    socketIsForSpecificEquipmentTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketIsForSpecificEquipment'),
+    socketUsedUnderSupervisionTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketUsedUnderSupervision'),
+    socketNotInDwellingTooltip: this.translocoService.translate('bulkedit.load.tooltips.socketNotInDwelling'),
+    designCurrentTooltip: this.translocoService.translate('bulkedit.load.tooltips.designCurrent'),
+    installedInLocationWhichRequiresAfddTooltip: this.translocoService.translate('bulkedit.load.tooltips.installedInLocationWhichRequiresAfdd'),
+  } as const;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -244,7 +235,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: 'socketUsedByInstructedOrSkilledPerson',
         headerCellTemplate: (container) => {
           container.textContent = this.columnStrings.socketUsedByInstructedOrSkilledPerson;
-          container.title = this.socketUsedByInstructedOrSkilledPersonTooltip;
+          container.title = this.tooltips.socketUsedByInstructedOrSkilledPersonTooltip;
         },
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -263,7 +254,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: 'socketNotInDwelling',
         headerCellTemplate: (container) => {
           container.textContent = this.columnStrings.socketNotInDwelling;
-          container.title = this.socketNotInDwellingTooltip;
+          container.title = this.tooltips.socketNotInDwellingTooltip;
         },
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -282,7 +273,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: 'socketUsedUnderSupervision',
         headerCellTemplate: (container) => {
           container.textContent = this.columnStrings.socketUsedUnderSupervision;
-          container.title = this.socketUsedUnderSupervisionTooltip;
+          container.title = this.tooltips.socketUsedUnderSupervisionTooltip;
         },
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -301,7 +292,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: 'socketIsForSpecificEquipment',
         headerCellTemplate: (container) => {
           container.textContent = this.columnStrings.socketIsForSpecificEquipment;
-          container.title = this.socketIsForSpecificEquipmentTooltip;
+          container.title = this.tooltips.socketIsForSpecificEquipmentTooltip;
         },
         allowEditing: false,
         cssClass: 'narrow-column-header',
@@ -320,7 +311,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: 'installedInLocationWhichRequiresAfdd',
         headerCellTemplate: (container) => {
           container.textContent = this.columnStrings.installedInLocationWhichRequiresAfdd;
-          container.title = this.installedInLocationWhichRequiresAfddTooltip;
+          container.title = this.tooltips.installedInLocationWhichRequiresAfddTooltip;
         },
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -349,7 +340,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: 'designCurrent',
         headerCellTemplate: (container) => {
           container.textContent = this.columnStrings.designCurrent;
-          container.title = this.designCurrentTooltip;
+          container.title = this.tooltips.designCurrentTooltip;
         },
         dataType: 'number',
         allowEditing: false,
