@@ -8,7 +8,6 @@ import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 import { cloneDeep } from 'lodash';
@@ -22,7 +21,6 @@ import { cloneDeep } from 'lodash';
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
 
   databases: LabEqDbDto[] = [];
 
@@ -58,21 +56,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private router: Router,
     private _snackbarService: SnackbarService,
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        }
-      });
-    });
-
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 

@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoPipe, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
@@ -68,10 +67,6 @@ describe('DrawingsPageToolbarVersionComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: VersionDrawingsFacade, useValue: versionDrawingsFacade },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi, { selectedEstimateId: signal('estimate-1') }) },
-        {
-          provide: FeatureFlagsApi,
-          useValue: MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(false)) }),
-        },
       ],
     })
       .overrideComponent(DrawingsPageToolbarVersionComponent, {
@@ -194,7 +189,6 @@ describe('DrawingsPageToolbarVersionComponent', () => {
         revisedDrawingId: 'revised-1',
         estimateId: 'estimate-1',
         status: null,
-        useServiceEndpoint: false,
       }),
     ]);
     expect(subject.popupVisible()).toBe('progress');

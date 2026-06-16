@@ -143,6 +143,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   readonly wpUpdated = output<{ id: string; data: CreateWorkPackageFormData }>();
   readonly wpCreatedFor3D = output<CreatedFor3DEvent>();
   readonly wpCancelled = output<void>();
+  readonly createRequested = output<void>();
 
   panelTitle = computed(() => {
     switch (this.activeView()) {
@@ -157,7 +158,11 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     }
   });
 
-  toolbarItems = computed<FloatingToolbarItem[]>(() => [
+  toolbarItems = computed<FloatingToolbarItem[]>(() => {
+    const isCreateViewActive = this.isOpen() && this.activeView() === 'create';
+    const isEditingInCreateView = isCreateViewActive && this.createMode() === 'edit';
+
+    return [
     {
       id: 'filters',
       icon: 'filter',
@@ -175,12 +180,13 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     },
     {
       id: 'create',
-      icon: 'add',
-      label: 'New',
-      tooltip: 'New Work Package',
-      active: this.isOpen() && this.activeView() === 'create',
+      icon: isEditingInCreateView ? 'pencil' : 'add',
+      label: isEditingInCreateView ? 'Edit' : 'New',
+      tooltip: isEditingInCreateView ? 'Edit Work Package' : 'New Work Package',
+      active: isCreateViewActive,
     },
-  ]);
+    ];
+  });
 
   headerActions = computed<SidePanelHeaderAction[]>(() => {
     return [];
@@ -259,6 +265,17 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
 
   onToolbarItemClick(item: FloatingToolbarItem): void {
     const view = item.id as WorkPackagesToolbarView;
+    if (view === 'create') {
+      if (this.isOpen() && this.activeView() === 'create' && this.createMode() === 'edit') {
+        this.wpCancelled.emit();
+        this.close();
+        return;
+      }
+
+      this.createRequested.emit();
+      return;
+    }
+
     if (this.isOpen() && this.activeView() === view) {
       this.close();
     } else {
