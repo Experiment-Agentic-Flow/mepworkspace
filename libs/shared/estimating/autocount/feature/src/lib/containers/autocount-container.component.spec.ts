@@ -621,6 +621,43 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
+    describe('on DefiningRepeatSearch', () => {
+      it('should not close the right canvas panel', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+        (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockReset();
+
+        activeContext$.next({ type: AutocountContextType.DefiningRepeatSearch });
+
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
+      });
+
+      it('should not call resetContext when transitioning to DefiningRepeatSearch', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.ListingResults });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.DefiningRepeatSearch });
+
+        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+      });
+
+      it('should not call setRightCanvasPanel', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+        (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mockReset();
+
+        activeContext$.next({ type: AutocountContextType.DefiningRepeatSearch });
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).not.toHaveBeenCalled();
+      });
+    });
+
     describe('on NotifyingAutomatedFound', () => {
       it('should not cancel the active tool', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({
