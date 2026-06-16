@@ -83,3 +83,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.18.0] [06/15/2026]
 - "Distributor Integrations In Progress" dashboard with populated states. [CONHI-70086](https://jira.trimble.tools/browse/CONHI-70086)
+- Start New Integration modal operation not working properly when 'Integration Type' has not been selected [CONHI-71657](https://jira.trimble.tools/browse/CONHI-71657)
