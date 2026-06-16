@@ -2324,7 +2324,7 @@
       "allBaseRateColumns": "All Base Rate columns",
       "type": "Type",
       "percentRate": "% Rate",
-      "applyTo": "Apply to",
+      "applyTo": "Percent of",
       "name": "Name",
       "chooseRateColumns": "Choose rate columns"
     },
