@@ -56,7 +56,7 @@
 }
 
 :host ::ng-deep .dx-list .dx-scrollable-wrapper {
-  overflow-y: auto;
+  overflow-y: hidden;
   box-sizing: border-box;
 
   &::-webkit-scrollbar {
