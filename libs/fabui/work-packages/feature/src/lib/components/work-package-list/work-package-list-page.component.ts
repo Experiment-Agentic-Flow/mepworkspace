@@ -1,7 +1,19 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
+import {
+  IWorkPackage,
+  KeywordSearchField,
+  WorkPackageSortFieldKey,
+  SortOrder,
+  SearchCriteria,
+  isWorkPackageSortFieldKey,
+  isKeywordSearchField,
+  WORKPACKAGE_KEYWORD_SEARCH_FIELDS,
+} from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 
@@ -12,7 +24,7 @@ import { WorkPackageEditorComponent } from './work-package-editor/work-package-e
 @Component({
   selector: 'fabui-work-package-list-page',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent],
+  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -24,13 +36,122 @@ import { WorkPackageEditorComponent } from './work-package-editor/work-package-e
   styleUrls: ['./work-package-list-page.component.scss'],
 })
 export class WorkPackageListPageComponent {
+  private readonly defaultSearchFields: KeywordSearchField[] = [
+    ...WORKPACKAGE_KEYWORD_SEARCH_FIELDS.filter((f): f is KeywordSearchField => f === 'name' || f === 'description'),
+  ];
+  private readonly route = inject(ActivatedRoute);
+  readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly syncingFromUrl = signal(false);
+
   toolbarTools = computed((): readonly ToolbarToolId[] => ['filter', 'settings', 'add']);
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
   showColumnChooser = signal<boolean>(false);
-  viewMode = signal<'table' | 'group'>('table');
 
-  constructor() {}
+  readonly viewMode = signal<'table' | 'group'>('table');
+  readonly searchTerm = signal('');
+  readonly debouncedSearchTerm = signal('');
+  readonly searchFields = signal<KeywordSearchField[]>([...this.defaultSearchFields]);
+  readonly sortField = signal<WorkPackageSortFieldKey>('name');
+  readonly sortOrder = signal<SortOrder>('asc');
+
+  readonly paginationLoaded = signal(0);
+  readonly paginationTotal = signal(0);
+
+  readonly searchCriteria = computed<SearchCriteria | undefined>(() =>
+    this.buildSearch(this.debouncedSearchTerm(), this.searchFields())
+  );
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.syncingFromUrl.set(true);
+
+      const viewMode = params.get('view');
+      const rawSearchTerm = params.get('q');
+      const searchTerm = rawSearchTerm ?? '';
+      const searchFields = params.get('fields');
+      const sortField = params.get('sort');
+      const sortOrder = params.get('order');
+
+      const nextViewMode = this.isViewMode(viewMode) ? viewMode : 'table';
+      if (this.viewMode() !== nextViewMode) {
+        this.viewMode.set(nextViewMode);
+      }
+
+      if (this.searchTerm() !== searchTerm) {
+        this.searchTerm.set(searchTerm);
+      }
+
+      if (this.debouncedSearchTerm() !== searchTerm) {
+        this.debouncedSearchTerm.set(searchTerm);
+      }
+
+      const nextSearchFields =
+        searchFields !== null
+          ? this.parseSearchFields(searchFields)
+          : [...this.defaultSearchFields];
+      if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
+        this.searchFields.set(nextSearchFields);
+      }
+
+      const nextSortField = isWorkPackageSortFieldKey(sortField) ? sortField : 'name';
+      if (this.sortField() !== nextSortField) {
+        this.sortField.set(nextSortField);
+      }
+
+      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : 'asc';
+      if (this.sortOrder() !== nextSortOrder) {
+        this.sortOrder.set(nextSortOrder);
+      }
+
+      queueMicrotask(() => this.syncingFromUrl.set(false));
+    });
+
+    toObservable(this.searchTerm)
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.debouncedSearchTerm.set(value));
+
+    combineLatest([toObservable(this.debouncedSearchTerm), toObservable(this.searchFields)])
+      .pipe(
+        map(([term, fields]) => ({ term, fields })),
+        distinctUntilChanged(
+          (prev, next) =>
+            prev.term === next.term &&
+            prev.fields.length === next.fields.length &&
+            prev.fields.every((value, index) => value === next.fields[index])
+        ),
+        debounceTime(200),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        // downstream consumers react to searchCriteria() signal
+      });
+
+    effect(() => {
+      if (this.syncingFromUrl()) {
+        return;
+      }
+
+      const queryParams: Params = {
+        view: this.viewMode() !== 'table' ? this.viewMode() : null,
+        q: this.debouncedSearchTerm().trim() ? this.debouncedSearchTerm().trim() : null,
+        fields:
+          this.searchFields().length === 0 || this.isDefaultSearchFields(this.searchFields())
+            ? null
+            : this.searchFields().join(','),
+        sort: this.sortField() !== 'name' ? this.sortField() : null,
+        order: this.sortOrder() !== 'asc' ? this.sortOrder() : null,
+      };
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+  }
 
   togglePanel(): void {
     this.isPanelOpen.set(!this.isPanelOpen());
@@ -42,6 +163,15 @@ export class WorkPackageListPageComponent {
 
   closePanel(): void {
     this.isPanelOpen.set(false);
+  }
+
+  resetControls(): void {
+    this.viewMode.set('table');
+    this.searchTerm.set('');
+    this.debouncedSearchTerm.set('');
+    this.searchFields.set([...this.defaultSearchFields]);
+    this.sortField.set('name');
+    this.sortOrder.set('asc');
   }
 
   onEditClick(_workPackage: IWorkPackage): void {
@@ -69,5 +199,59 @@ export class WorkPackageListPageComponent {
         this.activeTool.set(null);
         this.closePanel();
     }
+  }
+
+  private buildSearch(searchTerm: string, searchFields: KeywordSearchField[]): SearchCriteria | undefined {
+    const normalizedTerm = searchTerm.trim();
+    const normalizedFields = searchFields.length > 0 ? searchFields : this.defaultSearchFields;
+
+    if (!normalizedTerm) {
+      return undefined;
+    }
+
+    return {
+      keyword: {
+        value: normalizedTerm,
+        fields: normalizedFields,
+      },
+    };
+  }
+
+  private isViewMode(value: string | null): value is 'table' | 'group' {
+    return value === 'table' || value === 'group';
+  }
+
+  private isSortOrder(value: string | null): value is SortOrder {
+    return value === 'asc' || value === 'desc';
+  }
+
+  private parseSearchFields(value: string | null): KeywordSearchField[] {
+    if (!value) {
+      return [...this.defaultSearchFields];
+    }
+
+    const fields = value
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0)
+      .filter(isKeywordSearchField);
+
+    return fields.length > 0 ? fields : [...this.defaultSearchFields];
+  }
+
+  private isDefaultSearchFields(fields: KeywordSearchField[]): boolean {
+    if (fields.length !== this.defaultSearchFields.length) {
+      return false;
+    }
+
+    return fields.every((value, index) => value === this.defaultSearchFields[index]);
+  }
+
+  private arraysEqual<T>(left: T[], right: T[]): boolean {
+    if (left.length !== right.length) {
+      return false;
+    }
+
+    return left.every((value, index) => value === right[index]);
   }
 }
