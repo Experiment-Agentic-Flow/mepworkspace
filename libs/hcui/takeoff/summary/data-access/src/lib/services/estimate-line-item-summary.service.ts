@@ -103,7 +103,6 @@ export class EstimateLineItemSummaryService {
       // No longer need to send the composite key that bloats the request. Endpoint is re-used for other updates (discount) so we cannot remove entirely at this time
       options.data.key = JSON.stringify([]);
       options.data.itemId = updateItem.itemId;
-      options.data.sizeString = updateItem.sizeString;
       options.data.alternateReplacedId = updateItem.replacedId;
       options.data.isDesignation = updateItem.isDesignation;
     }

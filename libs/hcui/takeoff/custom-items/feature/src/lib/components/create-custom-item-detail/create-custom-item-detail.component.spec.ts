@@ -270,7 +270,7 @@ describe('CreateCustomItemDetailComponent', () => {
       expect(customItemExistsSpy).toHaveBeenCalled();
     });
 
-    it('should validate using the current estimateId, description and a concatenated size string', () => {
+    it('should validate using the current estimateId and description', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const estimateId = '123estimateId';
       stateServiceStub.selectedEstimateId$ = of(estimateId);
@@ -278,14 +278,13 @@ describe('CreateCustomItemDetailComponent', () => {
       const validationServiceStub = TestBed.inject(CustomItemValidationService);
       const customItemExistsSpy = jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(false));
       initComponent();
-      component.takeoffForm.controls.sizeDimensions.setValue(['1', '2', '3']);
       jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
       // Act
       const editedDescription = 'description';
       component.takeoffForm.controls.description.setValue(editedDescription);
 
-      expect(customItemExistsSpy).toHaveBeenCalledWith(estimateId, editedDescription, '1x2x3');
+      expect(customItemExistsSpy).toHaveBeenCalledWith(estimateId, editedDescription);
     });
 
     describe('Error Message', () => {
