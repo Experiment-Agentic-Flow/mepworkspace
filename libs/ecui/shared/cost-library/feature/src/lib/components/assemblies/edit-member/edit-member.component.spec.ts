@@ -527,7 +527,7 @@ describe('EditAssemblyMemberComponent', () => {
     beforeEach(() => {
       component.units = [UnitWithCode.createBasic("ft", "feet", "Length", ""), UnitWithCode.createBasic("m", "feet", "Length", ""), UnitWithCode.createBasic("sqft", "squarefeet", "Area", "")]
     });
-  
+
     it('if less than 2, must be false', () => {
       expect(component.memberItemsHaveDifferentUnitType([item1])).toBe(false);
     });
@@ -545,5 +545,54 @@ describe('EditAssemblyMemberComponent', () => {
 
       expect(component.memberItemsHaveDifferentUnitType([item1, item2])).toBe(true);
     });
-  });    
+  });
+
+  describe('onAssemblyMemberSpecTableChanged', () => {
+    it('should emit itemUpdate with the component id when onAssemblyMemberSpecTableChanged is called', () => {
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.id = 'spec-member-1';
+      const spy = jest.spyOn(component.itemUpdate, 'emit');
+      component.onAssemblyMemberSpecTableChanged();
+      expect(spy).toHaveBeenCalledWith('spec-member-1');
+    });
+  });
+
+  describe('getPickListMemberDragDropInfo', () => {
+    it('should return isRowToDrag true for any row when getPickListMemberDragDropInfo is called', () => {
+      const item = new AssemblyMemberItem();
+      const result = component.getPickListMemberDragDropInfo(item);
+      expect(result.isRowToDrag).toBe(true);
+    });
+  });
+
+  describe('updatePickListErrorText', () => {
+    it('should set pickListErrorText to empty when member items have the same unit type', () => {
+      component.units = [UnitWithCode.createBasic("ft", "feet", "Length", "")];
+      const item1 = new AssemblyMemberItem();
+      item1.costLibraryItemUnit = "ft";
+      const item2 = new AssemblyMemberItem();
+      item2.costLibraryItemUnit = "ft";
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.items = [item1, item2];
+
+      component.updatePickListErrorText();
+      expect(component.pickListErrorText).toBe('');
+    });
+
+    it('should set pickListErrorText to error message when member items have different unit types', () => {
+      component.units = [
+        UnitWithCode.createBasic("ft", "feet", "Length", ""),
+        UnitWithCode.createBasic("sqft", "squarefeet", "Area", "")
+      ];
+      const item1 = new AssemblyMemberItem();
+      item1.costLibraryItemUnit = "ft";
+      const item2 = new AssemblyMemberItem();
+      item2.costLibraryItemUnit = "sqft";
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.items = [item1, item2];
+
+      component.updatePickListErrorText();
+      expect(component.pickListErrorText).not.toBe('');
+    });
+  });
 });
