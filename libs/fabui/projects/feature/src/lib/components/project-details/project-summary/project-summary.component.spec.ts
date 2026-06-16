@@ -11,6 +11,13 @@ describe('ProjectSummaryComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
 
+    // Mock ResizeObserver for testing (must be after resetAllMocks)
+    global.ResizeObserver = jest.fn().mockImplementation(() => ({
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+
     await TestBed.configureTestingModule({
       imports: [
         ProjectSummaryComponent,

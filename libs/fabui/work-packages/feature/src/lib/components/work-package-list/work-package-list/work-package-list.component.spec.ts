@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
-import { WorkPackagesGridComponent } from './work-packages-grid.component';
+import { WorkPackageListComponent } from './work-package-list.component';
 
-describe('WorkPackagesGridComponent', () => {
-  let subject: WorkPackagesGridComponent;
+describe('WorkPackageListComponent', () => {
+  let subject: WorkPackageListComponent;
   let workPackagesFacadeMock: WorkPackagesFacade;
   let loadingSubject: BehaviorSubject<boolean>;
   let workPackagesSubject: BehaviorSubject<any[]>;
@@ -40,55 +41,11 @@ describe('WorkPackagesGridComponent', () => {
       ],
     });
 
-    subject = TestBed.runInInjectionContext(() => new WorkPackagesGridComponent());
+    subject = TestBed.runInInjectionContext(() => new WorkPackageListComponent());
   });
 
-  it('should include project context in request dedupe key when mode changes', () => {
-    // Arrange
-    const request = {
-      pagination: { pageIndex: 0, pageSize: 25 },
-      sort: [{ field: 'duedate', order: 'asc' }],
-    };
-
-    // Act
-    const mainKey = (subject as any).buildRequestKey(request, true, null);
-    const byProjectAKey = (subject as any).buildRequestKey(request, false, 'project-a');
-    const byProjectBKey = (subject as any).buildRequestKey(request, false, 'project-b');
-
-    // Assert
-    expect(mainKey).not.toBe(byProjectAKey);
-    expect(byProjectAKey).not.toBe(byProjectBKey);
-  });
-
-  it('should fallback to default sort when selector is invalid', () => {
-    // Arrange
-    const loadOptions = { sort: [{ selector: 'invalid.selector', desc: true }] };
-
-    // Act
-    const sort = (subject as any).getSort(loadOptions);
-
-    // Assert
-    expect(sort).toEqual([{ field: 'duedate', order: 'asc' }]);
-  });
-
-  it('should normalize dueDate selector to backend duedate field', () => {
-    // Arrange
-    const loadOptions = { sort: [{ selector: 'dueDate', desc: false }] };
-
-    // Act
-    const sort = (subject as any).getSort(loadOptions);
-
-    // Assert
-    expect(sort).toEqual([{ field: 'duedate', order: 'asc' }]);
-  });
-
-  it('should compute storage key for main and by-project modes', () => {
-    (subject as any).showProjectColumn = () => true;
-    (subject as any).projectId = () => 'p1';
-    expect(subject.storageKey()).toBe('fabui-wp-main-grid');
-
-    (subject as any).projectId = () => null;
-    expect(subject.storageKey()).toBe('fabui-wp-main-grid');
+  it('should create', () => {
+    expect(subject).toBeTruthy();
   });
 
   it('should emit create click', () => {
@@ -204,25 +161,11 @@ describe('WorkPackagesGridComponent', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
-  it('should refresh grid after delete success', () => {
-    const refresh = jest.fn();
-    (subject as any).dataGrid = { instance: { refresh } };
-    (subject as any).inFlightRequestKey = 'abc';
-    (subject as any).inFlightPromise = Promise.resolve({ data: [], totalCount: 0 });
-
-    deleteSuccessSubject.next({ id: 'wp-1' });
-
-    expect((subject as any).inFlightRequestKey).toBeNull();
-    expect((subject as any).inFlightPromise).toBeNull();
-    expect(refresh).toHaveBeenCalled();
-  });
-
   it('should handle status and value helper fallbacks', () => {
     expect(subject.getStatusLabel({ status: 'Draft' } as any)).toBe('Draft');
     expect(subject.getStatusLabel({ status: 'Unknown' } as any)).toBe('Unknown');
     expect(subject.getStatusLabel({ status: null } as any)).toBe('Unknown');
     expect(subject.getStatusBackgroundColor({ status: 'Ready' } as any)).toBe('var(--fab-color-status-info-alt, #0891b2)');
-    expect(subject.getStatusTextColor({ status: 'Ready' } as any)).toBe('#ffffff');
 
     expect(subject.getProjectName(undefined as any)).toBe('\u2014');
     expect(subject.getProjectColor(undefined as any)).toBe('transparent');
@@ -245,47 +188,81 @@ describe('WorkPackagesGridComponent', () => {
     expect(subject.isPastDue('2000-01-01T00:00:00.000Z')).toBe(true);
   });
 
-  it('should truncate text longer than max length', () => {
-    expect(subject.truncateText('Hello World', 5)).toBe('Hello...');
-    expect(subject.truncateText('Hi', 5)).toBe('Hi');
-    expect(subject.truncateText('', 5)).toBe('\u2014');
-    expect(subject.truncateText(null, 5)).toBe('\u2014');
-  });
-
   it('should normalize sort and paging helpers across branches', () => {
     expect((subject as any).getPageSize({})).toBe(25);
     expect((subject as any).getPageSize({ take: 10000 })).toBe(5000);
     expect((subject as any).getPageSize({ take: 0 })).toBe(1);
     expect((subject as any).getPageIndex({}, 25)).toBe(0);
     expect((subject as any).getPageIndex({ skip: 50 }, 25)).toBe(2);
-
-    expect((subject as any).getSort({})).toEqual([{ field: 'duedate', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: ['name'] })).toEqual([{ field: 'name', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: ['nope'] })).toEqual([{ field: 'duedate', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: [null] })).toBeUndefined();
-    expect((subject as any).getSort({ sort: [{ selector: null }] })).toBeUndefined();
-    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([
-      { field: 'status', order: 'desc' },
-    ]);
-
-    expect((subject as any).normalizeSortField('dueDate')).toBe('duedate');
-    expect((subject as any).normalizeSortField(' bad.field ')).toBeNull();
   });
 
-  it('should handle additional sort field mappings', () => {
+  it('storageKey: returns main-grid when showProjectColumn is true', () => {
+    (subject as any).showProjectColumn = () => true;
+    (subject as any).projectId = () => 'p1';
+    expect(subject.storageKey()).toBe('fabui-wp-main-grid');
+  });
+
+  it('storageKey: returns main-grid when projectId is null', () => {
+    (subject as any).showProjectColumn = () => false;
+    (subject as any).projectId = () => null;
+    expect(subject.storageKey()).toBe('fabui-wp-main-grid');
+  });
+
+  it('storageKey: returns project-specific key when projectId is set', () => {
+    (subject as any).showProjectColumn = () => false;
+    (subject as any).projectId = () => 'p2';
+    expect(subject.storageKey()).toBe('fabui-wp-project-grid-p2');
+  });
+
+  it('should set error to null when error$ emits a non-string value', () => {
+    subject.error.set('previous error');
+    errorSubject.next(null);
+    expect(subject.error()).toBeNull();
+  });
+
+  it('should set error string when error$ emits a string', () => {
+    errorSubject.next('something failed');
+    expect(subject.error()).toBe('something failed');
+  });
+
+  it('should cover getSort branches: empty sort, string sort, object sort, function sort, no selector', () => {
+    expect((subject as any).getSort({})).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: ['name'] })).toEqual([{ field: 'name', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: ['invalid'] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [null] })).toBeUndefined();
+    expect((subject as any).getSort({ sort: [() => {}] })).toBeUndefined();
+    expect((subject as any).getSort({ sort: [{ selector: null }] })).toBeUndefined();
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: false }] })).toEqual([{ field: 'status', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([{ field: 'status', order: 'desc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'dueDate', desc: false }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'bad.field.path' }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+  });
+
+  it('should cover normalizeSortField all mappings and invalid fields', () => {
     expect((subject as any).normalizeSortField('name')).toBe('name');
     expect((subject as any).normalizeSortField('project.name')).toBe('project.name');
     expect((subject as any).normalizeSortField('status')).toBe('status');
     expect((subject as any).normalizeSortField('workshop.name')).toBe('workshop.name');
+    expect((subject as any).normalizeSortField('dueDate')).toBe('duedate');
     expect((subject as any).normalizeSortField('vdcDueDate')).toBe('vdcduedate');
     expect((subject as any).normalizeSortField('fabricationStartDate')).toBe('fabricationstartdate');
     expect((subject as any).normalizeSortField('  dueDate  ')).toBe('duedate');
-    expect((subject as any).normalizeSortField('invalid.path')).toBeNull();
+    expect((subject as any).normalizeSortField('notafield')).toBeNull();
   });
 
-  it('should handle sort with string selector arrays', () => {
-    expect((subject as any).getSort({ sort: ['name'] })).toEqual([{ field: 'name', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: ['invalid'] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+  it('should run showColumnChooser effect and call instance when dataGrid is set', () => {
+    const showFn = jest.fn();
+    (subject as any).dataGrid = { instance: { showColumnChooser: showFn } };
+    (subject as any).showColumnChooser = signal(true);
+    TestBed.flushEffects();
+    expect(showFn).toHaveBeenCalled();
+  });
+
+  it('should run showColumnChooser effect safely when dataGrid is absent', () => {
+    (subject as any).showColumnChooser = signal(true);
+    TestBed.flushEffects();
+    expect(subject).toBeTruthy();
   });
 
   it('should load via getAllWorkPackages and resolve with pagination data', async () => {

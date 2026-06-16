@@ -28,6 +28,7 @@
   },
   "columnChooser": "Column Chooser",
   "export": "Export to CSV",
+  "searchPlaceholder": "Search...",
   "summary": {
     "selected": "{{count}} selected",
     "count": "Count: {{count}}"
