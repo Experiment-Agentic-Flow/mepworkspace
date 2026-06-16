@@ -1,15 +1,4 @@
-import {
-  Component,
-  computed,
-  CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
-  effect,
-  inject,
-  Injector,
-  OnDestroy,
-  OnInit,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, Injector, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -22,6 +11,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { FileJob, FileMetadata, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-dashboard',
@@ -33,11 +23,14 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
     EmptyFileProcessingScreenComponent,
     FileProcessingDashboardGridComponent,
     SharedUserInterfaceMepSpinnerModule,
+    ModusWcAlert,
+    ModusWcButton,
+    ModusWcIcon,
+    ModusWcToast,
   ],
   providers: [FileProcessingStatusPollingService],
   templateUrl: './file-processing-dashboard.component.html',
   styleUrls: ['./file-processing-dashboard.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);

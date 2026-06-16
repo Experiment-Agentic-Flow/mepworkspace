@@ -15,7 +15,8 @@
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "N.v.t."
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
@@ -143,6 +144,7 @@
             "designCurrent": "Ontwerpstroom (A)",
             "powerFactor": "Vermogensfactor",
             "thirdHarmonic": "Derde harmonische (%)",
+            "truePower": "Werkelijk vermogen (W)",
             "earthFaultValue": "Aardfoutonderbrekingslimiet",
             "isDuty": "Dienst / Standby",
             "diversityFactor": "Diversiteitsfactor",
