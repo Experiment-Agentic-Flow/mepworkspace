@@ -10,7 +10,7 @@ import {
   ViewChild,
   WritableSignal,
 } from '@angular/core';
-import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
+import { FabUi3DViewerService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 

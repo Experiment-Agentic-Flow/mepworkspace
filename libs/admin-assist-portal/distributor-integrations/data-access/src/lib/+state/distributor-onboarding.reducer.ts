@@ -1,0 +1,59 @@
+import { IntegrationDetails } from "../models/responses/integration-details.model";
+import { Integration } from "../models/responses/integration.model";
+import * as DistributorOnboardingActions from "./distributor-onboarding.actions";
+
+export interface DistributorOnboardingState {
+  integrations: Array<Integration> | null;
+  integrationDetails: IntegrationDetails | null;
+}
+
+export const distributorOnboardingInitialState: DistributorOnboardingState = {
+  integrations: null,
+  integrationDetails: null
+};
+
+export function distributorOnboardingReducer(
+  state = distributorOnboardingInitialState,
+  action: DistributorOnboardingActions.DistributorOnboardingActionsUnion
+): DistributorOnboardingState {
+  switch (action.type) {
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrations:
+      return {
+        ...state,
+        integrations: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationsSuccess:
+      return {
+        ...state,
+        integrations: action.integrations
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationsFailure:
+      return {
+        ...state,
+        integrations: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetails:
+      return {
+        ...state,
+        integrationDetails: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsSuccess:
+      return {
+        ...state,
+        integrationDetails: action.integrationDetails
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure:
+      return {
+        ...state,
+        integrationDetails: null
+      };
+
+    default:
+      return state;
+  }
+}

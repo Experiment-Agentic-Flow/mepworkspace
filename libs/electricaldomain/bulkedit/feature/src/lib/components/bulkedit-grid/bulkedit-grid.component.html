@@ -18,6 +18,7 @@
   [width]="gridOptions().width ?? '100%'"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
+  (onCellPrepared)="handleCellPrepared($event)"
   (onRowUpdating)="handleRowUpdating($event)"
   (onRowClick)="handleRowClick($event)"
   (onCellClick)="handleCellClick($event)"
@@ -88,6 +89,10 @@
     [enabled]="false"
     [text]="t('bulkedit.window.loadingState')"
   ></dxo-data-grid-load-panel>
+
+  <dxo-data-grid-column-fixing
+    [enabled]="gridOptions().columnFixing?.enabled ?? false">
+  </dxo-data-grid-column-fixing>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
     <custom-euro-class-editor

@@ -14,11 +14,11 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
-import { TagType } from '@hcworkspace/fabui/shared/tags/model';
+import { TagType } from '@hcworkspace/fabui/shared/tags/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { Project } from '@hcworkspace/fabui/projects/model';
+import { Project } from '@hcworkspace/fabui/projects/models';
 
 import {
   FabuiModusWcText,
