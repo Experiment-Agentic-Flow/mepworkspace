@@ -18,6 +18,7 @@ import { setupTransloco } from '../../../../../../common/data-access/src/lib/tra
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { ROUTE_PATTERNS } from '../../../../../data-access/src/lib/+state/protectivedevice.helper';
 import { loader } from '../../transloco.scope';
+import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
 
 @Component({
     selector: 'mep-protectivedevice-selector',
@@ -26,7 +27,8 @@ import { loader } from '../../transloco.scope';
         MatSelectModule,
         MatToolbarModule,
         TranslocoDirective,
-        SelectorFilterComponent
+        SelectorFilterComponent,
+        DxLoadPanelModule
     ],
     templateUrl: './protectivedevice-selector.component.html',
     styleUrls: ['./protectivedevice-selector.component.scss'],
@@ -87,6 +89,11 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   isLayoutListMode: boolean = true;
 
   isInputEnabledSignal: Signal<boolean>;
+  isLoadingSignal = signal(true);
+
+  readonly selectorLoadingMessage = computed(() => {
+    return this.isLoadingSignal();
+  });
 
   constructor(
     private protectivedeviceFacade: ProtectivedeviceFacade, 
@@ -128,6 +135,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.isLoadingSignal.set(true);
     let getFilteredRequest = {
       regulation: this.regulation,
       pageIndex: 0,
@@ -176,6 +184,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
       if (getFilteredResponse !== null && getFilteredResponse !== undefined) {
+        this.isLoadingSignal.set(false);
         this.totalItems = getFilteredResponse.totalItems;
 
         switch (this.action) {
