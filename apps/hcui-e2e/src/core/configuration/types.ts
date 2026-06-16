@@ -812,13 +812,13 @@ export interface IEnvironmentConfiguration {
    * Estimate id of the single, persistent graphical-takeoff estimate
    * that all canvas-based tests share (HON-38503). It carries a
    * converted drawing + calibrated scale provisioned ONCE per
-   * environment by `drawing.seed.spec.ts`; every graphical takeoff
+   * environment by `drawing-seed.spec.ts`; every graphical takeoff
    * test then opens this same estimate, annotates, commits, and
    * deletes its own line items + linked annotation groups at teardown
    * (mirroring how `sharedTakeoffEstimate` is reused across
    * non-graphical takeoff tests, but without the per-worker copy).
    *
-   * Populated by running `drawing.seed.spec.ts` once per environment
+   * Populated by running `drawing-seed.spec.ts` once per environment
    * and copying the logged ids into the active env JSON. The
    * `sharedDrawingTakeoffEstimate` fixture throws a remediation
    * pointer if this is missing.
@@ -832,7 +832,7 @@ export interface IEnvironmentConfiguration {
   sharedDrawingTakeoffEstimateId?: string;
   /**
    * Project id that owns {@link sharedDrawingTakeoffEstimateId}.
-   * Pre-seeded by `drawing.seed.spec.ts` alongside the estimate id.
+   * Pre-seeded by `drawing-seed.spec.ts` alongside the estimate id.
    * The estimate-orchestrator's `customerForestId` is derived from
    * this project's Connect license at runtime.
    */

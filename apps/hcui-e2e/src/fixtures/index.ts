@@ -17,7 +17,7 @@ import { Projects } from "../apis/projects/projects";
 import { Estimates } from "../apis/estimates/estimates";
 import { Layers } from "../apis/layers/layers";
 import { CustomLibraries } from "../apis/custom-libraries/custom-libraries";
-import { Drawings } from "../apis/drawings/drawing";
+import { Drawings } from "../apis/drawings/drawings";
 import { Favorites } from "../apis/favorites/favorites";
 import type { IDrawing, IScale } from "../core/configuration/types";
 import { SCALE_TYPE_IMPERIAL } from "../core/configuration/types";
@@ -30,7 +30,7 @@ import {
 } from "../auth/token-helper";
 import { AUTH_FILE } from "../auth/constants";
 import { loginToSite } from "../auth/login-helper";
-import { provisionDrawingEstimateIfMissing } from "../utils/provision-drawing-estimate";
+import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -130,7 +130,7 @@ export interface ISharedTakeoffEstimate {
  * groups at teardown (`Estimates.deleteLineItems` accepts both lists
  * in one atomic saga POST).
  *
- * Provisioned ONCE per environment by `drawing.seed.spec.ts`; the
+ * Provisioned ONCE per environment by `drawing-seed.spec.ts`; the
  * resulting ids are pasted into the env JSON under
  * `SharedDrawingTakeoffEstimateId` / `SharedDrawingTakeoffProjectId`.
  *
@@ -195,7 +195,7 @@ export type AppFixtures = {
    * prod-host guard.
    *
    * Used by:
-   *   - `drawing.seed.spec.ts` — drives the full upload + convert +
+   *   - `drawing-seed.spec.ts` — drives the full upload + convert +
    *     calibrate pipeline once per environment.
    *   - `sharedDrawingTakeoffEstimate` (worker fixture below) — reads
    *     the drawings list after the orchestrator-copy completes, to
@@ -290,7 +290,7 @@ export type AppWorkerFixtures = {
    * How it's resolved:
    *   1. Read `envConfig.sharedDrawingTakeoffEstimateId` /
    *      `envConfig.sharedDrawingTakeoffProjectId` (provisioned ONCE
-   *      per environment by `drawing.seed.spec.ts` — if either is
+   *      per environment by `drawing-seed.spec.ts` — if either is
    *      missing the fixture throws with a remediation pointer to the
    *      seed instructions).
    *   2. GET the estimate to confirm it is still reachable for the
@@ -946,7 +946,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // The pure-API upload path does NOT work on dev (conversion
         // worker never advances past status=None). The UI path via
         // dx-file-uploader is the only reliable route (same constraint
-        // as drawing.seed.spec.ts and the legacy Selenium framework).
+        // as drawing-seed.spec.ts and the legacy Selenium framework).
         //
         // If no drawing asset file exists on disk, this step is
         // SKIPPED (not an error) — the fixture still provisions a
@@ -1012,15 +1012,17 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           await fileInput.setInputFiles(drawingAssetPath);
 
           // 4e. Poll for conversion to complete (up to 5 min).
-          const readyDrawing = await drawingsApi.pollUntilNewDrawingComplete(
+          // Poll by name fragment — waitForDrawing matches on originalFileName or name.
+          // drawingFilename is guaranteed non-null here (same loop that sets drawingAssetPath).
+          const readyDrawing = await drawingsApi.waitForDrawing(
             estimateId,
-            baselineDrawings.map((d) => d.id),
-            300_000,
-            3_000
+            path.parse(drawingFilename!).name,
+            300_000
           );
-          drawingId = readyDrawing.id;
+          const localDrawingId = readyDrawing.id;
+          drawingId = localDrawingId;
           console.log(
-            `[sharedTakeoffEstimate] Drawing converted: drawingId="${drawingId}"`
+            `[sharedTakeoffEstimate] Drawing converted: drawingId="${localDrawingId}"`
           );
 
           // 4f. Create a calibrated scale and apply it to the drawing.
@@ -1046,7 +1048,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             category: "Imperial",
           });
           scaleId = createdScale.id;
-          await drawingsApi.patchDrawingScale(drawingId, createdScale);
+          await drawingsApi.patchDrawingScale(localDrawingId, createdScale);
           scaleResult = createdScale;
           console.log(
             `[sharedTakeoffEstimate] Scale created and applied: scaleId="${scaleId}"`
@@ -1054,7 +1056,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
           // 4g. Re-fetch the drawing to capture the fully patched state.
           const finalDrawings = await drawingsApi.listDrawingsForEstimate(estimateId);
-          drawingResult = finalDrawings.find((d) => d.id === drawingId);
+          drawingResult = finalDrawings.find((d) => d.id === localDrawingId);
         } else {
           console.log(
             `[sharedTakeoffEstimate] No drawing asset found in "${drawingAssetsDir}". ` +
@@ -1151,7 +1153,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * than the earlier copy-per-worker design. The shared estimate
    * lives in the env config (`SharedDrawingTakeoffEstimateId` /
    * `SharedDrawingTakeoffProjectId`) and is provisioned ONCE per
-   * environment by `drawing.seed.spec.ts`.
+   * environment by `drawing-seed.spec.ts`.
    *
    * Per-test cleanup is the test's responsibility:
    *   await estimatesApi.deleteLineItems(
@@ -1166,11 +1168,24 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *
    * The fixture EXPLICITLY does not delete the estimate, project,
    * drawing, or scale at worker teardown. These are shared resources
-   * across runs and are owned by `drawing.seed.spec.ts`.
+   * across runs and are owned by `drawing-seed.spec.ts`.
+   *
+   * Auto-provisioning (HON-38489 pattern):
+   *   If the env config does NOT carry `SharedDrawingTakeoffEstimateId`
+   *   and `SharedDrawingTakeoffProjectId`, this fixture automatically
+   *   invokes `drawing-seed.spec.ts` as a one-time-per-worker
+   *   subprocess, captures the logged IDs from stdout, and updates
+   *   envConfig in memory. Subsequent tests in the same worker reuse
+   *   those IDs without re-running the seed.
    */
   sharedDrawingTakeoffEstimate: [
-    // `loggedInContext` is destructured to establish fixture ordering.
+    // `loggedInContext` is destructured purely to establish fixture
+    // ordering: Playwright awaits every destructured fixture before
+    // invoking this factory, so by listing it here we guarantee the
+    // worker-scoped UI login has already run (and written AUTH_FILE)
+    // before we read the bearer token from disk below.
     async (
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       { loggedInContext, envConfig },
       use
     ) => {
@@ -1179,13 +1194,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       const token = extractBearerToken(AUTH_FILE);
       const userId = extractUserId(AUTH_FILE);
-      const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
       const estimatesApiBaseUrl =
         envConfig.estimatesApiBaseUrl ??
         envConfig.projectsApiBaseUrl ??
         envConfig.baseUrl;
       const apiBaseUrl = estimatesApiBaseUrl;
-      
+
       assertNonProdHost(
         apiBaseUrl,
         "sharedDrawingTakeoffEstimate (estimates)"
@@ -1196,18 +1210,19 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
 
       try {
-        // Auto-provision if IDs are missing. Runs the seed via subprocess.
+        // Auto-provision if IDs are missing. Uses direct API calls (no subprocess).
         if (!estimateId || !projectId) {
-          const provisioned = await provisionDrawingEstimateIfMissing(
-            estimateId,
-            projectId
+          const projectsApiBaseUrl =
+            envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+          const provisioned = await provisionDrawingEstimateDirectly(
+            token,
+            userId,
+            projectsApiBaseUrl,
+            apiBaseUrl,
+            { autoSave: true, environment: envConfig.environment }
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
-          // Patch in-memory config so downstream fixtures in the same worker session
-          // see the newly provisioned IDs (not the stale empty values from env JSON).
-          envConfig.sharedDrawingTakeoffEstimateId = estimateId;
-          envConfig.sharedDrawingTakeoffProjectId = projectId;
         }
 
         // Step 1: confirm the shared estimate is reachable.
@@ -1216,26 +1231,33 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate. The SharedDrawingTakeoffEstimateId in env config may ` +
-              `point at a deleted estimate — re-run drawing.seed.spec.ts.`
+              `point at a deleted estimate — re-run drawing-seed.spec.ts.`
           );
         }
 
-        // Step 2: confirm at least one converted, scaled drawing is present.
+        // Step 2: confirm at least one converted, scaled drawing is
+        // present. The whole foundation hinges on this — fail loudly
+        // at fixture setup rather than a "canvas not visible" timeout
+        // 60 seconds into a test.
         const drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
         if (drawings.length === 0) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] Estimate ${estimateId} has zero drawings. ` +
               `The shared estimate was created without a drawing, or the drawing was ` +
-              `deleted out-of-band — re-run drawing.seed.spec.ts.`
+              `deleted out-of-band — re-run drawing-seed.spec.ts.`
           );
         }
+        // We currently expect one drawing on the shared estimate (set
+        // by drawing-seed.spec.ts). Future scenarios needing multiple
+        // drawings should extend ISharedDrawingTakeoffEstimate to
+        // carry the list instead of a single id.
         const [drawing] = drawings;
         if (!drawing.scaleId || !drawing.scale) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] Drawing ${drawing.id} on the shared ` +
               `estimate has no calibrated scale (scaleId="${drawing.scaleId}"). ` +
               `The seed's scale calibration may have been lost — re-run ` +
-              `drawing.seed.spec.ts.`
+              `drawing-seed.spec.ts.`
           );
         }
 
@@ -1250,7 +1272,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         });
       } finally {
         // No estimate / project / drawing / scale teardown — the
-        // shared estimate persists across runs.
+        // shared estimate persists across runs. Only the per-fixture
+        // APIRequestContext is disposed.
         await ctx.dispose();
       }
     },

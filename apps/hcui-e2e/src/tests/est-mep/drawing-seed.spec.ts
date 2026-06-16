@@ -3,7 +3,11 @@
  */
 
 /**
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
  * @file drawing.seed.spec.ts
+========
+ * @file drawing-seed.spec.ts
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
  * foundation (HON-38503). Creates the single, persistent
@@ -20,7 +24,11 @@
  * ----------------------------------
  * This spec is tagged `@seed` and skipped by default. Run it explicitly:
  *
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
  *     npx playwright test src/tests/est-mep/drawing.seed.spec.ts --grep @seed
+========
+ *     npx playwright test src/tests/est-mep/drawing-seed.spec.ts --grep @seed
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
  *
  * After it completes successfully, the **SHARED ESTIMATE IDS section
  * of the console output** carries the values you must paste into the
@@ -144,7 +152,7 @@ function resolveDrawingAsset(): {
     }
   }
   throw new Error(
-    `[Drawing.seed] No drawing asset found in "${DRAWING_ASSETS_DIR}".\n` +
+    `[drawing-seed] No drawing asset found in "${DRAWING_ASSETS_DIR}".\n` +
       `Drop ONE of these files (single-page, any visual content; ` +
       `downstream tests don't inspect the visuals):\n` +
       CANDIDATE_FILENAMES.map((f) => `  - ${f}`).join("\n") +
@@ -211,7 +219,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
           envConfig.sharedDrawingTakeoffEstimateId
         );
         console.log(
-          `\n[Drawing.seed] Shared estimate already configured and reachable.\n` +
+          `\n[drawing-seed] Shared estimate already configured and reachable.\n` +
             `  sharedDrawingTakeoffEstimateId = "${envConfig.sharedDrawingTakeoffEstimateId}"\n` +
             `  sharedDrawingTakeoffProjectId  = "${envConfig.sharedDrawingTakeoffProjectId}"\n` +
             `  existing estimate name         = "${existing.name}"\n` +
@@ -222,7 +230,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         return;
       } catch (e) {
         console.warn(
-          `[Drawing.seed] Env config carries sharedDrawingTakeoffEstimateId="${envConfig.sharedDrawingTakeoffEstimateId}" ` +
+          `[drawing-seed] Env config carries sharedDrawingTakeoffEstimateId="${envConfig.sharedDrawingTakeoffEstimateId}" ` +
             `but GET /estimate/${envConfig.sharedDrawingTakeoffEstimateId} failed (` +
             `${e instanceof Error ? e.message : String(e)}). ` +
             `Falling through to provision a fresh shared estimate.`
@@ -237,13 +245,13 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     const drawingBytes = fs.readFileSync(asset.absolutePath);
     if (drawingBytes.length < 100) {
       throw new Error(
-        `[Drawing.seed] Drawing asset at "${asset.absolutePath}" is suspiciously ` +
+        `[drawing-seed] Drawing asset at "${asset.absolutePath}" is suspiciously ` +
           `small (${drawingBytes.length} bytes). Real PDFs / PNGs are at least a ` +
           `few KB. Replace the placeholder before re-running.`
       );
     }
     console.log(
-      `[Drawing.seed] Using drawing asset "${asset.filename}" ` +
+      `[drawing-seed] Using drawing asset "${asset.filename}" ` +
         `(${asset.extension.toUpperCase()}, ${drawingBytes.length} bytes, ` +
         `mime=${asset.mimeType}).`
     );
@@ -261,7 +269,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       envConfig.baseUrl;
     if (!apiBaseUrl) {
       throw new Error(
-        `[Drawing.seed] No API base URL resolvable from envConfig. Set ` +
+        `[drawing-seed] No API base URL resolvable from envConfig. Set ` +
           `EstimatesApiBaseUrl in the active environment JSON.`
       );
     }
@@ -308,18 +316,22 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         id: null,
         name: projectName,
         description:
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
           "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing.seed.spec.ts. Safe to delete once env JSON is updated.",
+========
+          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.",
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,
       });
       if (!createdProject.id) {
         throw new Error(
-          `[Drawing.seed] projectsApi.createProject succeeded but returned no id.`
+          `[drawing-seed] projectsApi.createProject succeeded but returned no id.`
         );
       }
       projectId = createdProject.id;
-      console.log(`[Drawing.seed] step 1/7 — created project ${projectId}`);
+      console.log(`[drawing-seed] step 1/7 — created project ${projectId}`);
 
       // -----------------------------------------------------------------------
       // Step 2: Create the estimate inside the project.
@@ -356,12 +368,12 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       });
       if (!estimate?.id) {
         throw new Error(
-          `[Drawing.seed] estimatesApi.createEstimate succeeded but returned no id. ` +
+          `[drawing-seed] estimatesApi.createEstimate succeeded but returned no id. ` +
             `Payload: ${JSON.stringify(estimate)}`
         );
       }
       estimateId = estimate.id;
-      console.log(`[Drawing.seed] step 2/7 — created estimate ${estimateId}`);
+      console.log(`[drawing-seed] step 2/7 — created estimate ${estimateId}`);
 
       // -----------------------------------------------------------------------
       // Steps 3–5: Pure-API upload + conversion pipeline.
@@ -369,12 +381,17 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // Pipeline: uploadDrawing (4-step) → waitForDrawing (polls pngPath)
       // -----------------------------------------------------------------------
       console.log(
-        `[Drawing.seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
+        `[drawing-seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
       );
       const uploadedDrawingId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
         `[Drawing.seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
           `Waiting for conversion (polls drawing list, up to 5 min)...`
+========
+        `[drawing-seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
+          `Waiting for conversion (polls pngPath, up to 5 min)...`
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
       );
 
       const nameFragment = asset.filename.substring(
@@ -388,7 +405,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       );
       drawingId = convertedDrawing.id;
       console.log(
-        `[Drawing.seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`
+        `[drawing-seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`
       );
 
       // -----------------------------------------------------------------------
@@ -404,13 +421,13 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         name: `${SEED_SCALE.name}-${runId}`,
       };
       console.log(
-        `[Drawing.seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`
+        `[drawing-seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`
       );
       const scale = await drawingsApi.createScale(scalePayload);
       scaleId = scale.id;
       await drawingsApi.patchDrawingScale(drawingId, scale);
       console.log(
-        `[Drawing.seed] step 6/7 — created scale ${scaleId} (` +
+        `[drawing-seed] step 6/7 — created scale ${scaleId} (` +
           `1 ${SEED_SCALE.screenUoM.abbreviation} = ${SEED_SCALE.drawingLength} ${SEED_SCALE.drawingUoM.abbreviation}) ` +
           `and applied to drawing ${drawingId}.`
       );
@@ -424,18 +441,18 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       const finalDrawing = finalDrawings.find((d) => d.id === drawingId);
       if (!finalDrawing) {
         throw new Error(
-          `[Drawing.seed] Drawing ${drawingId} disappeared from the list ` +
+          `[drawing-seed] Drawing ${drawingId} disappeared from the list ` +
             `after scale was applied. Aborting before logging template ids.`
         );
       }
       if (!finalDrawing.scaleId || finalDrawing.scaleId === NOT_SET_SCALE_ID) {
         throw new Error(
-          `[Drawing.seed] Drawing ${drawingId} still has scaleId="${finalDrawing.scaleId}" ` +
+          `[drawing-seed] Drawing ${drawingId} still has scaleId="${finalDrawing.scaleId}" ` +
             `after patchDrawingScale succeeded. The PATCH may have raced ` +
             `the projection — try a manual GET /drawing/list to inspect.`
         );
       }
-      console.log(`[Drawing.seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
+      console.log(`[drawing-seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
 
       // -----------------------------------------------------------------------
       // Step 8: Auto-save the IDs to the active environment JSON.
@@ -460,9 +477,14 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(
         `\n` +
           `===============================================================\n` +
-          `[Drawing.seed] SHARED ESTIMATE IDS\n` +
+          `[drawing-seed] SHARED ESTIMATE IDS\n` +
           `===============================================================\n` +
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
           `(These have been auto-saved to the environment JSON)\n` +
+========
+          `Paste these into the active environment JSON\n` +
+          `(apps/hcui-e2e/config/environments/*.json):\n` +
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
           `\n` +
           `  "SharedDrawingTakeoffProjectId":  "${projectId}",\n` +
           `  "SharedDrawingTakeoffEstimateId": "${estimateId}"\n` +
@@ -478,7 +500,11 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // visually confirm the drawing-bearing estimate is ready.
       // -----------------------------------------------------------------------
       console.log(
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
         `[Drawing.seed] step 9 — navigating to estimate detail page in the UI...`
+========
+        `[drawing-seed] step 8 — navigating to drawings page in the UI...`
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
       );
       const allEstimates = new AllEstimatesPage(page);
       await allEstimates.goto();
@@ -490,43 +516,47 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         .waitFor({ state: "visible", timeout: 60_000 });
 
       console.log(
+<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
         `[Drawing.seed] ✓ Seed complete. Estimate is loaded and ready in the UI.\n` +
         `[Drawing.seed] The next test run will use the provisioned IDs (already saved to env config).\n` +
         `[Drawing.seed] No login or provisioning needed for subsequent runs.`
+========
+        `[drawing-seed] Drawings page loaded. Drawing visible in the grid.`
+>>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
       );
 
     } catch (e) {
       // Best-effort cleanup so a partial run doesn't litter the tenant.
       // Defensive ordering: drawing → scale → estimate → project.
       console.error(
-        `[Drawing.seed] FAILED — attempting cleanup. Cause: ` +
+        `[drawing-seed] FAILED — attempting cleanup. Cause: ` +
           (e instanceof Error ? e.message : String(e))
       );
       if (drawingId) {
         await drawingsApi.deleteDrawing(drawingId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`
           )
         );
       }
       if (scaleId) {
         await drawingsApi.deleteScale(scaleId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteScale(${scaleId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteScale(${scaleId}) failed: ${err}`
           )
         );
       }
       if (estimateId) {
         await estimatesApi.deleteEstimate(estimateId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`
           )
         );
       }
       if (projectId) {
         await projectsApi.deleteProject(projectId).catch((err) =>
           console.warn(
-            `[Drawing.seed] cleanup: deleteProject(${projectId}) failed: ${err}`
+            `[drawing-seed] cleanup: deleteProject(${projectId}) failed: ${err}`
           )
         );
       }

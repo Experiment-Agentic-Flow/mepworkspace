@@ -7,9 +7,9 @@ import * as path from "path";
 
 /**
  * Auto-saves provisioned drawing-bearing estimate IDs to the active environment JSON.
- * Called after drawing.seed.spec.ts successfully provisions the estimate and drawing.
+ * Called after direct provisioning successfully provisions the estimate and drawing.
  *
- * The seed does NOT mandate this — operators can still copy/paste manually if preferred.
+ * The provisioning does NOT mandate this — operators can still copy/paste manually if preferred.
  * But auto-saving eliminates the "manual config step" friction.
  *
  * Implementation: Reads the JSON file, updates the two ID fields, writes back with
@@ -53,7 +53,7 @@ export async function saveDrawingEstimateIds(
 
 /**
  * Resolves the active environment JSON path from the current working directory.
- * Assumes the seed is running from `apps/hcui-e2e` (CWD).
+ * Assumes the code is running from `apps/hcui-e2e` (CWD).
  *
  * Returns the path of the first environment JSON found, or throws if none exist.
  * Priority: dev-env.json > stg-env.json > prod-env.json
