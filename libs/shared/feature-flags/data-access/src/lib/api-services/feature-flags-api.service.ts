@@ -22,6 +22,7 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   flagsByGroupLoaded$ = this.featureFlagsFacade.flagsByGroupLoaded$;
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
+  isNALicense = toSignal(this.featureFlagsFacade.isNALicenseFlag$);
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 

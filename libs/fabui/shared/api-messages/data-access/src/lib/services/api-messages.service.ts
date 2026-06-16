@@ -5,7 +5,7 @@ import {
 	ApiMessageKind,
 	ApiMessageOptions,
 	ValidationProblemDetails,
-} from '@hcworkspace/fabui/shared/api-messages/model';
+} from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesFacade } from '../+state/api-messages.facade';
 import { API_MESSAGES_CONTEXT } from '../config/api-messages.context';
 import { ApiMessageHandlerRule, ApiMessagesDataAccessConfig } from '../config/api-messages.config';

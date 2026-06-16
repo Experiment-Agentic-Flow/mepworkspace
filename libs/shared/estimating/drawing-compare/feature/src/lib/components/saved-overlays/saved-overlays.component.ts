@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
-import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, map, Subject, take, takeUntil, withLatestFrom } from 'rxjs';

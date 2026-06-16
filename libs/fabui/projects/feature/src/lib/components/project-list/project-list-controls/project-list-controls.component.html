@@ -3,7 +3,7 @@
     <div class="project-list__controls">
 
       <div class="project-list__control-group view-mode-group">
-        <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" selection-type="'single'">
+        <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" [selectionType]="'single'">
           <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('grid')" [pressed]="viewMode() === 'grid'">
             <modus-wc-icon name="view_grid"></modus-wc-icon>
           </modus-wc-button>

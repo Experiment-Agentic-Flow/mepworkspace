@@ -49,7 +49,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   crewLabel: string;
   laborDbLabel: string;
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
   private userSettings = {} as UserAppSettingsLabEqDb;
   private userSettingsKey = FieldPath.nameof<UserDataModelValue>("labEqDbTables");
