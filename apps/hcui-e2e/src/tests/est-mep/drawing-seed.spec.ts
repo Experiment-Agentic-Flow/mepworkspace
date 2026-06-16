@@ -3,11 +3,7 @@
  */
 
 /**
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
- * @file drawing.seed.spec.ts
-========
  * @file drawing-seed.spec.ts
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
  * foundation (HON-38503). Creates the single, persistent
@@ -24,11 +20,7 @@
  * ----------------------------------
  * This spec is tagged `@seed` and skipped by default. Run it explicitly:
  *
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
- *     npx playwright test src/tests/est-mep/drawing.seed.spec.ts --grep @seed
-========
  *     npx playwright test src/tests/est-mep/drawing-seed.spec.ts --grep @seed
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
  *
  * After it completes successfully, the **SHARED ESTIMATE IDS section
  * of the console output** carries the values you must paste into the
@@ -92,7 +84,7 @@ import * as path from "path";
 import { randomUUID } from "crypto";
 
 import { test } from "../../fixtures/index";
-import { Drawings } from "../../apis/drawings/drawing";
+import { Drawings } from "../../apis/drawings/drawings";
 import {
   NOT_SET_SCALE_ID,
   SCALE_TYPE_IMPERIAL,
@@ -105,7 +97,6 @@ import {
   readUserApplicationSettings,
 } from "../../auth/token-helper";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { saveDrawingEstimateIds, resolveActiveEnvPath } from "../../utils/save-env-ids";
 
 /**
  * Directory the seed scans for the drawing asset.
@@ -316,11 +307,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         id: null,
         name: projectName,
         description:
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
-          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing.seed.spec.ts. Safe to delete once env JSON is updated.",
-========
           "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.",
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,
@@ -385,13 +372,8 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       );
       const uploadedDrawingId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
-        `[Drawing.seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
-          `Waiting for conversion (polls drawing list, up to 5 min)...`
-========
         `[drawing-seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
           `Waiting for conversion (polls pngPath, up to 5 min)...`
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
       );
 
       const nameFragment = asset.filename.substring(
@@ -455,36 +437,15 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(`[drawing-seed] step 7/7 — verified drawing has scaleId=${finalDrawing.scaleId}`);
 
       // -----------------------------------------------------------------------
-      // Step 8: Auto-save the IDs to the active environment JSON.
-      // This eliminates the manual "copy-paste IDs into env config" step.
-      // -----------------------------------------------------------------------
-      if (projectId && estimateId) {
-        try {
-          const envPath = resolveActiveEnvPath();
-          await saveDrawingEstimateIds(projectId, estimateId, envPath);
-        } catch (saveErr) {
-          console.warn(
-            `[Drawing.seed] Failed to resolve env path for auto-save: ` +
-              `${saveErr instanceof Error ? saveErr.message : String(saveErr)}`
-          );
-          // Fall through — log the IDs manually so operator can copy-paste.
-        }
-      }
-
-      // -----------------------------------------------------------------------
-      // Success: log the ids (either auto-saved or for manual copy-paste).
+      // Success: log the ids the operator must paste into env config.
       // -----------------------------------------------------------------------
       console.log(
         `\n` +
           `===============================================================\n` +
           `[drawing-seed] SHARED ESTIMATE IDS\n` +
           `===============================================================\n` +
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
-          `(These have been auto-saved to the environment JSON)\n` +
-========
           `Paste these into the active environment JSON\n` +
           `(apps/hcui-e2e/config/environments/*.json):\n` +
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
           `\n` +
           `  "SharedDrawingTakeoffProjectId":  "${projectId}",\n` +
           `  "SharedDrawingTakeoffEstimateId": "${estimateId}"\n` +
@@ -495,34 +456,25 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       );
 
       // -----------------------------------------------------------------------
-      // Step 9: Navigate to the estimate detail page in the UI.
-      // This opens the estimate in the browser, so the operator can
-      // visually confirm the drawing-bearing estimate is ready.
+      // Step 8: Navigate to the drawings page in the UI so the operator
+      // can visually confirm the drawing appears in headed mode.
       // -----------------------------------------------------------------------
       console.log(
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
-        `[Drawing.seed] step 9 — navigating to estimate detail page in the UI...`
-========
         `[drawing-seed] step 8 — navigating to drawings page in the UI...`
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
       );
       const allEstimates = new AllEstimatesPage(page);
       await allEstimates.goto();
       await allEstimates.goToEstimate(estimateName);
 
-      // Verify the estimate page loaded (check for Audit Trail tab).
+      // Route into /drawings.
+      const drawingsUrl = `${envConfig.baseUrl.replace(/\/$/, "")}/drawings`;
+      await page.goto(drawingsUrl, { waitUntil: "domcontentloaded" });
       await page
-        .locator("#estimateTakeoffAuditTrail")
+        .locator("#drawings-container")
         .waitFor({ state: "visible", timeout: 60_000 });
 
       console.log(
-<<<<<<<< HEAD:apps/hcui-e2e/src/tests/est-mep/drawing.seed.spec.ts
-        `[Drawing.seed] ✓ Seed complete. Estimate is loaded and ready in the UI.\n` +
-        `[Drawing.seed] The next test run will use the provisioned IDs (already saved to env config).\n` +
-        `[Drawing.seed] No login or provisioning needed for subsequent runs.`
-========
         `[drawing-seed] Drawings page loaded. Drawing visible in the grid.`
->>>>>>>> feature/HON-38494.a:apps/hcui-e2e/src/tests/est-mep/drawing-seed.spec.ts
       );
 
     } catch (e) {
