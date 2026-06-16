@@ -84,7 +84,7 @@ import * as path from "path";
 import { randomUUID } from "crypto";
 
 import { test } from "../../fixtures/index";
-import { Drawings } from "../../apis/drawings/drawings";
+import { Drawings } from "../../apis/drawings/drawing";
 import {
   NOT_SET_SCALE_ID,
   SCALE_TYPE_IMPERIAL,
@@ -371,10 +371,10 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(
         `[Drawing.seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
       );
-      const slotId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
+      const uploadedDrawingId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
-        `[Drawing.seed] step 4/7 — upload complete, slotId="${slotId}". ` +
-          `Waiting for conversion (polls pngPath, up to 5 min)...`
+        `[Drawing.seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
+          `Waiting for conversion (polls drawing list, up to 5 min)...`
       );
 
       const nameFragment = asset.filename.substring(

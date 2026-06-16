@@ -15,10 +15,10 @@ import * as path from "path";
  * `APIRequestContext` so every request flows through test-level retries, tracing,
  * and HAR capture, and authenticates with the same Bearer token.
  *
- * Endpoints:
- *   - `/drawings`         — Drawing CRUD (upload, list, delete).
- *   - `/drawings/scales`  — Scale CRUD (create, patch, delete).
- *   - `/drawings/convert` — Drawing conversion status polling.
+ * Endpoints (all relative to `{platformServicesBaseUrl}`):
+ *   - `/drawings/drawing/...`    — Drawing CRUD (list, patch, delete).
+ *   - `/drawings/scales`         — Scale CRUD (create, delete).
+ *   - `/conversion/convert/...`  — Upload slot allocation and conversion start.
  */
 export class Drawings {
   private readonly request: APIRequestContext;
@@ -28,6 +28,9 @@ export class Drawings {
 
   /** Path prefix for the drawings service. */
   private readonly drawingsPath = "/drawings";
+
+  /** Path prefix for the conversion service. */
+  private readonly conversionPath = "/conversion";
 
   constructor(
     request: APIRequestContext,
@@ -84,13 +87,18 @@ export class Drawings {
   }
 
   /**
-   * Uploads a drawing file (PDF or PNG) to an estimate.
-   * Returns the slotId assigned by the server.
+   * Uploads a drawing file (PDF or PNG) to an estimate using the three-step
+   * conversion upload pipeline:
+   *   1. GET `/conversion/convert/upload?count=1`  — allocate an upload slot
+   *      (returns `[{ uploadUrl, drawingId }]`).
+   *   2. PUT `uploadUrl`                           — stream the file bytes to
+   *      the pre-signed URL (no auth header; URL already carries credentials).
+   *   3. POST `/conversion/convert/begin`          — kick off SVG+PNG conversion.
    *
    * @param estimateId - The estimate to attach the drawing to.
    * @param assetPath - Absolute file path to the drawing (PDF or PNG).
-   * @returns The slotId of the uploaded drawing.
-   * @throws If the file doesn't exist or the upload fails.
+   * @returns The drawingId assigned by the conversion service.
+   * @throws If the file doesn't exist or any step of the upload fails.
    */
   async uploadDrawing(estimateId: string, assetPath: string): Promise<string> {
     if (!fs.existsSync(assetPath)) {
@@ -101,28 +109,54 @@ export class Drawings {
     const mimeType = assetPath.endsWith(".pdf") ? "application/pdf" : "image/png";
     const fileBuffer = fs.readFileSync(assetPath);
 
-    // Use FormData for multipart/form-data upload
-    const formData = new FormData();
-    const blob = new Blob([fileBuffer], { type: mimeType });
-    formData.append("file", blob, filename);
-
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/${estimateId}/upload`;
-    const response = await this.request.post(url, {
+    // Step 1 — allocate an upload slot.
+    const slotUrl = `${this.apiBaseUrl}${this.conversionPath}/convert/upload?count=1`;
+    const slotResponse = await this.request.get(slotUrl, {
       headers: this.authHeaders,
-      multipart: formData,
-      timeout: 60_000,
+      timeout: 30_000,
     });
-
-    await this.assertOk(response, `uploadDrawing(${estimateId}, ${filename})`);
-
-    const json = (await response.json()) as { slotId?: string };
-    if (!json.slotId) {
+    await this.assertOk(slotResponse, `uploadDrawing/allocate-slot(${filename})`);
+    const slots = (await slotResponse.json()) as Array<{ uploadUrl: string; drawingId: string }>;
+    if (!slots?.length || !slots[0].uploadUrl || !slots[0].drawingId) {
       throw new Error(
-        `[Drawings API] uploadDrawing returned no slotId. Response: ${JSON.stringify(json)}`
+        `[Drawings API] uploadDrawing/allocate-slot returned unexpected payload: ${JSON.stringify(slots)}`
       );
     }
+    const { uploadUrl, drawingId } = slots[0];
 
-    return json.slotId;
+    // Step 2 — PUT the file bytes to the pre-signed URL.
+    // The pre-signed URL already carries credentials; do NOT add Authorization.
+    const putResponse = await this.request.put(uploadUrl, {
+      headers: { "Content-Type": mimeType },
+      data: fileBuffer,
+      timeout: 60_000,
+    });
+    await this.assertOk(putResponse, `uploadDrawing/put-file(${filename})`);
+
+    // Step 3 — begin conversion.
+    const ext = filename.substring(filename.lastIndexOf(".") + 1);
+    const nameWithoutExt = filename.substring(0, filename.lastIndexOf("."));
+    const beginUrl = `${this.apiBaseUrl}${this.conversionPath}/convert/begin`;
+    const beginResponse = await this.request.post(beginUrl, {
+      headers: { ...this.authHeaders, "Content-Type": "application/json" },
+      data: {
+        drawingId,
+        jobId: estimateId,
+        incomingFormat: ext,
+        fileName: nameWithoutExt,
+        outputFormat: "svg;png",
+        dpi: 96,
+        userId: this.userId,
+        supportsPageReviews: false,
+      },
+      timeout: 30_000,
+    });
+    await this.assertOk(beginResponse, `uploadDrawing/begin-conversion(${filename})`);
+
+    console.log(
+      `[Drawings API] uploadDrawing complete — drawingId="${drawingId}", file="${filename}".`
+    );
+    return drawingId;
   }
 
   /**
@@ -221,7 +255,7 @@ export class Drawings {
   async listDrawingsForEstimate(
     estimateId: string
   ): Promise<Array<{ id: string; name?: string; scaleId?: string }>> {
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/${estimateId}`;
+    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/list/${estimateId}`;
     const response = await this.request.get(url, {
       headers: this.authHeaders,
       timeout: 30_000,
@@ -229,10 +263,8 @@ export class Drawings {
 
     await this.assertOk(response, `listDrawingsForEstimate(${estimateId})`);
 
-    const json = (await response.json()) as {
-      drawings?: Array<{ id: string; name?: string; scaleId?: string }>;
-    };
-    return json.drawings ?? [];
+    const json = (await response.json()) as Array<{ id: string; name?: string; scaleId?: string }>;
+    return Array.isArray(json) ? json : [];
   }
 
   /**
@@ -262,7 +294,7 @@ export class Drawings {
   }
 
   /**
-   * Attaches a scale to a drawing (patches the drawing's scaleId).
+   * Attaches a scale to a drawing via a JSON-Patch PATCH request.
    *
    * @param drawingId - The drawing to update.
    * @param scale - The scale object with id to attach.
@@ -271,10 +303,13 @@ export class Drawings {
     drawingId: string,
     scale: Record<string, unknown>
   ): Promise<void> {
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/${drawingId}/scale`;
+    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/scale/${drawingId}`;
     const response = await this.request.patch(url, {
       headers: { ...this.authHeaders, "Content-Type": "application/json" },
-      data: scale,
+      data: [
+        { op: "replace", path: "/scale", value: scale },
+        { op: "replace", path: "/scaleId", value: scale["id"] },
+      ],
       timeout: 30_000,
     });
 
@@ -287,7 +322,7 @@ export class Drawings {
    * @param drawingId - The drawing to delete.
    */
   async deleteDrawing(drawingId: string): Promise<void> {
-    const url = `${this.apiBaseUrl}${this.drawingsPath}/${drawingId}`;
+    const url = `${this.apiBaseUrl}${this.drawingsPath}/drawing/${drawingId}`;
     const response = await this.request.delete(url, {
       headers: this.deleteHeaders,
       timeout: 30_000,
