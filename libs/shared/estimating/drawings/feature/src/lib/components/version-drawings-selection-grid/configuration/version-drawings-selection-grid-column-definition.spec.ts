@@ -22,7 +22,7 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'name',
-        expected: { dataField: 'name', width: '100%' },
+        expected: { dataField: 'name', width: '100%', allowSorting: true },
       },
     ];
     cases.forEach((testData) => {
@@ -65,6 +65,57 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
       const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
 
       expect(definitions.name.calculateCellValue({ name: 'Test', numberText: 'A123' })).toEqual('A123 - Test');
+    });
+  });
+
+  describe('sortingMethod', () => {
+    it('should return -1 when value1 is undefined', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod(undefined, 'a2')).toBe(-1);
+    });
+
+    it('should return 0 when value1 and value2 are both undefined', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod(undefined, undefined)).toBe(0);
+    });
+
+    it('should return 1 when value2 is undefined', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod('a1', undefined)).toBe(1);
+    });
+
+    it('should return 0 when both values are equal', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod('a1', 'a1')).toBe(0);
+    });
+
+    it('should return -1 when value1 comes before value2 in natural order', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod('a1', 'a2')).toBe(-1);
+    });
+
+    it('should return 1 when value1 comes after value2 in natural order', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod('a2', 'a1')).toBe(1);
+    });
+
+    it('should sort a10 after a9 in natural order', () => {
+      // Arrange
+      const definitions = TestBed.inject(VersionDrawingsSelectionGridColumnDefinition);
+      // Act / Assert
+      expect(definitions.sortingMethod('a9', 'a10')).toBe(-1);
     });
   });
 });

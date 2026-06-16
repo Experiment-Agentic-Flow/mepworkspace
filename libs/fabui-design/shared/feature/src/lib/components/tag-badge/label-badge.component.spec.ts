@@ -58,7 +58,7 @@ describe('LabelBadgeComponent', () => {
     expect(badge?.variant).toBe('counter');
   });
 
-  xit('should omit variant when variant is undefined', () => {
+  it('should not set variant property when variant is undefined', () => {
     componentRef.setInput('label', 'Test');
     componentRef.setInput('variant', undefined);
     fixture.detectChanges();

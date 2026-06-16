@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
@@ -15,10 +15,12 @@ import {
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { ImportItemsComponent } from './import-items.component';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
+  let isNALicenseSignal: WritableSignal<boolean>;
 
   beforeEach(waitForAsync(() => {
     jest.resetAllMocks();
@@ -52,6 +54,13 @@ describe('ImportItemsComponent', () => {
         {
           provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
           useValue: 'importItemsExportToolLink',
+        },
+        {
+          provide: FeatureFlagsApi,
+          useFactory: () => {
+            isNALicenseSignal = signal(false);
+            return { isNALicense: isNALicenseSignal, getFlagStatus: () => signal(false) };
+          },
         },
         provideZoneChangeDetection(),
       ],
@@ -975,9 +984,9 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should save column mapping when user selects a column to map', () => {
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
       fixture.detectChanges();
-      expect(component.columnMappings['itemDescription']).toEqual('Description');
+      expect(component.columnMappings['description']).toEqual('Description');
     });
 
     it('should disable column options that have already been mapped', () => {
@@ -986,7 +995,7 @@ describe('ImportItemsComponent', () => {
         { label: 'Description', value: 'Description', isDefault: false, disabled: false },
         { label: 'Supplier', value: 'Supplier', isDefault: false, disabled: false },
       ];
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
       fixture.detectChanges();
 
       const descriptionOption = component.csvFileHeaderOptions.find((o) => o.value === 'Description');
@@ -1013,16 +1022,16 @@ describe('ImportItemsComponent', () => {
         { label: 'Total price', value: 'Total price', isDefault: false, disabled: true },
       ];
       component.columnMappings = {
-        itemDescription: 'Description',
+        description: 'Description',
       };
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: '' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: '' });
       fixture.detectChanges();
-      expect(component.columnMappings['itemDescription']).toBeUndefined();
+      expect(component.columnMappings['description']).toBeUndefined();
     });
 
     it('should show validation error if "dont import column" option is selected for a required column', () => {
       component.showColumnsMapping = true;
-      component.invalidMappingKeys = new Set(['itemDescription']);
+      component.invalidMappingKeys = new Set(['description']);
       fixture.detectChanges();
       const errorMessage = fixture.debugElement.query(By.css(`[data-test-text='mappingErrorMessage']`))
         .nativeElement as HTMLDivElement;
@@ -1030,9 +1039,9 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should record invalid mapping keys when no valid option is selected for a required column', () => {
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: null });
+      component.onMappingChanged({ key: 'description', required: true }, { value: null });
       fixture.detectChanges();
-      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
+      expect(component.invalidMappingKeys.has('description')).toBe(true);
     });
 
     it('should record invalid mapping keys for all required columns that are not mapped when user clicks continue button', () => {
@@ -1040,8 +1049,8 @@ describe('ImportItemsComponent', () => {
       component.onColumnsMappingConfirmed();
 
       expect(component.invalidMappingKeys.has('topLevelFolder')).toBe(true);
-      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
-      expect(component.invalidMappingKeys.has('takeoffType')).toBe(true);
+      expect(component.invalidMappingKeys.has('description')).toBe(true);
+      expect(component.invalidMappingKeys.has('measureType')).toBe(true);
     });
 
     it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {
@@ -1057,8 +1066,8 @@ describe('ImportItemsComponent', () => {
       const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
       component.pendingFile = file;
       component.onMappingChanged({ key: 'topLevelFolder', required: true }, { value: 'Top Level Folder' });
-      component.onMappingChanged({ key: 'itemDescription', required: true }, { value: 'Description' });
-      component.onMappingChanged({ key: 'takeoffType', required: true }, { value: 'Total price' });
+      component.onMappingChanged({ key: 'description', required: true }, { value: 'Description' });
+      component.onMappingChanged({ key: 'measureType', required: true }, { value: 'Total price' });
       fixture.detectChanges();
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'startImport');
@@ -1090,15 +1099,15 @@ describe('ImportItemsComponent', () => {
     describe('helper text metadata', () => {
       it('should mark helper text columns from the shared mep column metadata', () => {
         expect(component.mepColumns.find((column) => column.key === 'topLevelFolder')?.hasHelperText).toBe(true);
-        expect(component.mepColumns.find((column) => column.key === 'price')?.hasHelperText).toBe(true);
+        expect(component.mepColumns.find((column) => column.key === 'unitPrice')?.hasHelperText).toBe(true);
         expect(component.mepColumns.find((column) => column.key === 'priceCode')?.hasHelperText).toBe(true);
       });
 
       it('should leave non-helper columns without helper metadata when no tooltip copy exists', () => {
-        expect(component.mepColumns.find((column) => column.key === 'catalogueNumber')?.hasHelperText).toBeFalsy();
-        expect(component.mepColumns.find((column) => column.key === 'itemDescription')?.hasHelperText).toBeFalsy();
+        expect(component.mepColumns.find((column) => column.key === 'catalogNumber')?.hasHelperText).toBeFalsy();
+        expect(component.mepColumns.find((column) => column.key === 'description')?.hasHelperText).toBeFalsy();
         expect(component.mepColumns.find((column) => column.key === 'size')?.hasHelperText).toBeFalsy();
-        expect(component.mepColumns.find((column) => column.key === 'NECA 1')?.hasHelperText).toBeFalsy();
+        expect(component.mepColumns.find((column) => column.key === 'necaNormal')?.hasHelperText).toBeFalsy();
       });
     });
 
@@ -1159,6 +1168,34 @@ describe('ImportItemsComponent', () => {
         jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
         const headers = await (component as any).extractCsvFileHeaders(file);
         expect(headers).toEqual([]);
+      });
+    });
+  });
+
+  describe('NECA columns visibility by region', () => {
+    const necaColumnKeys = ['necaNormal', 'necaDifficult', 'necaVeryDifficult'];
+
+    beforeEach(() => {
+      initComponent();
+    });
+
+    it('should NOT include NECA columns in regularColumns when user is not NA licensed', () => {
+      isNALicenseSignal.set(false);
+
+      const columnKeys = component.regularColumns().map((c) => c.key);
+
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).not.toContain(key);
+      });
+    });
+
+    it('should include NECA columns in regularColumns when user is NA licensed', () => {
+      isNALicenseSignal.set(true);
+
+      const columnKeys = component.regularColumns().map((c) => c.key);
+
+      necaColumnKeys.forEach((key) => {
+        expect(columnKeys).toContain(key);
       });
     });
   });
