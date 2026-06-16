@@ -153,6 +153,25 @@ export class Drawings {
     });
     await this.assertOk(beginResponse, `uploadDrawing/begin-conversion(${filename})`);
 
+    // Step 4 — register the document with the drawings service so it appears
+    // in /drawings/drawing/list/{estimateId}. This mirrors the Angular facade
+    // callback (saveDocumentToConvert → PUT /drawings/document) that the UI
+    // fires after uploadFiles() completes.
+    const documentUrl = `${this.apiBaseUrl}${this.drawingsPath}/document`;
+    const documentResponse = await this.request.put(documentUrl, {
+      headers: { ...this.authHeaders, "Content-Type": "application/json" },
+      data: {
+        documentId: drawingId,
+        estimateId,
+        scaleId: "Not Set",
+        connectFileId: "",
+        runScaleDetectionOption: 0, // RunScaleDetectionOption.No
+        runTitleBlockExtraction: false,
+      },
+      timeout: 30_000,
+    });
+    await this.assertOk(documentResponse, `uploadDrawing/save-document(${filename})`);
+
     console.log(
       `[Drawings API] uploadDrawing complete — drawingId="${drawingId}", file="${filename}".`
     );
