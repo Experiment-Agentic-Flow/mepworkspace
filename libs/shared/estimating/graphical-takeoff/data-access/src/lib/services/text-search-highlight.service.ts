@@ -30,6 +30,7 @@ export class TextSearchHighlightService {
       () => {
         const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
         const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
+        this.sharedGraphicalTakeoffFacade.loadedDrawing(); // re-apply highlights after drawing reload (e.g. rotation)
         this.applyHighlights(highlights, activeIndex);
       },
       { injector: this.injector }

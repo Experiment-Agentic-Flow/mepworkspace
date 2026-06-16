@@ -28,16 +28,19 @@ describe('TextSearchHighlightService', () => {
   let service: TextSearchHighlightService;
   let textSearchHighlightsSignal: WritableSignal<TextSearchHighlight[]>;
   let activeTextHighlightIndexSignal: WritableSignal<number>;
+  let loadedDrawingSignal: WritableSignal<unknown>;
   let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
   let mockCalculate: jest.Mocked<Pick<Calculate, 'getCanvasCoordsFromTextSearchCoords'>>;
 
   beforeEach(() => {
     textSearchHighlightsSignal = signal<TextSearchHighlight[]>([]);
     activeTextHighlightIndexSignal = signal<number>(-1);
+    loadedDrawingSignal = signal(undefined);
 
     mockFacade = {
       textSearchHighlights: textSearchHighlightsSignal,
       activeTextHighlightIndex: activeTextHighlightIndexSignal,
+      loadedDrawing: loadedDrawingSignal as any,
     };
 
     mockCalculate = MockService(Calculate, {
@@ -247,6 +250,25 @@ describe('TextSearchHighlightService', () => {
 
       const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
       expect(objects).toHaveLength(0);
+    });
+
+    it('should re-apply highlights when the loaded drawing changes (e.g. after rotation)', () => {
+      // Initial search — highlights applied
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      TestBed.flushEffects();
+      expect(ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight)).toHaveLength(1);
+
+      // Simulate canvas cleared by drawing rotation (background reload removes fabric objects)
+      const bg = ActiveCanvas.backgroundCanvas as any;
+      bg._objects.length = 0;
+
+      // Drawing reloads after rotation — loadedDrawing signal changes with a new object reference
+      loadedDrawingSignal.set({ id: 'DWG-001', rotation: 90 });
+      TestBed.flushEffects();
+
+      // Highlights must be re-applied using the new (rotation-aware) canvas coordinates
+      const objects = ActiveCanvas.backgroundCanvas.getObjects().filter((o: any) => o.groupType === MiscFabricGroupType.textSearchHighlight);
+      expect(objects).toHaveLength(1);
     });
   });
 
