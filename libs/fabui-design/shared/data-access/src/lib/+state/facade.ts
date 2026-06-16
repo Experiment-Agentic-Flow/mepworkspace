@@ -42,6 +42,7 @@ export class DataAccessFacade {
 
   public readonly sandboxMode = signal<boolean>(false);
   public readonly mockDataMode = signal<boolean>(this.loadMockDataMode());
+  public readonly extraMockProjectsMode = signal<boolean>(this.loadExtraMockProjectsMode());
 
   constructor(
     private store: Store,
@@ -78,6 +79,11 @@ export class DataAccessFacade {
   private loadMockDataMode(): boolean {
     const saved = localStorage.getItem(STORAGE_KEYS.mockDataMode);
     return saved !== null ? saved === 'true' : true; // Default to true (mock mode)
+  }
+
+  private loadExtraMockProjectsMode(): boolean {
+    const saved = localStorage.getItem(STORAGE_KEYS.extraMockProjects);
+    return saved === 'true'; // Default to false (extra projects hidden)
   }
 
   public getPicklists(listNames: string[]): void {
@@ -124,6 +130,11 @@ export class DataAccessFacade {
   public setMockDataMode(enabled: boolean): void {
     this.mockDataMode.set(enabled);
     localStorage.setItem(STORAGE_KEYS.mockDataMode, String(enabled));
+  }
+
+  public setExtraMockProjectsMode(enabled: boolean): void {
+    this.extraMockProjectsMode.set(enabled);
+    localStorage.setItem(STORAGE_KEYS.extraMockProjects, String(enabled));
   }
 
   // Reset sandbox mode

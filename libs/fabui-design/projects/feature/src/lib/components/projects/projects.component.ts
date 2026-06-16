@@ -44,6 +44,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 import { projectMatchesSearch } from './projects-search.util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 // Select options interfaces
 interface SelectOption {
@@ -119,7 +120,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     selectedSiteSuperintendent: 'all',
     selectedTags: [],
     hideCompleted: false,
-    sortBy: 'number',
+    sortBy: 'status',
   });
 
   // Filter panel state (left side - legacy)
@@ -448,7 +449,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     public dataAccessFacade: DataAccessFacade,
     private router: Router,
-    private modusWcDateFormatPipe: ModusWcDateFormatPipe
+    private modusWcDateFormatPipe: ModusWcDateFormatPipe,
+    private toastService: MepToastService
   ) {
     // Use the persisted mock data mode from localStorage (loaded by facade)
     const mockDataEnabled = this.dataAccessFacade.mockDataMode();
@@ -806,6 +808,13 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Apply sorting
     filtered = [...filtered].sort((a, b) => {
+      const statusOrder: Record<string, number> = {
+        [ProjectStatus.Active]: 1,
+        [ProjectStatus.OnHold]: 2,
+        [ProjectStatus.Planning]: 3,
+        [ProjectStatus.Completed]: 4,
+      };
+
       switch (filterState.sortBy) {
         case 'number':
           return (a.number || '').localeCompare(b.number || '');
@@ -814,6 +823,14 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         case 'dueDate':
           if (!a.estimatedCompletion || !b.estimatedCompletion) return 0;
           return new Date(a.estimatedCompletion).getTime() - new Date(b.estimatedCompletion).getTime();
+        case 'status': {
+          const aRank = statusOrder[a.status || ''] ?? Number.MAX_SAFE_INTEGER;
+          const bRank = statusOrder[b.status || ''] ?? Number.MAX_SAFE_INTEGER;
+          if (aRank !== bRank) {
+            return aRank - bRank;
+          }
+          return (a.name || '').localeCompare(b.name || '');
+        }
         case 'projectType':
           return (a.projectType || '').localeCompare(b.projectType || '');
         default:
@@ -968,7 +985,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       case ProjectStatus.OnHold:
         return '#e49325'; // Modus Yellow/Warning
       case ProjectStatus.Planning:
-        return '#6a6e79'; // Modus Gray
+        return '#0063a3'; // Modus Trimble Blue
       default:
         return '#6a6e79'; // Modus Gray
     }
@@ -1410,6 +1427,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to project details
   onProjectClick(project: Project): void {
+    if (project?.status === ProjectStatus.Planning) {
+      this.toastService.info('Project is still in planning');
+    }
     this.router.navigate(['/projects', project.id]);
   }
 
@@ -1434,6 +1454,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private mapProjectsToCards(projects: Project[]): ICard[] {
     return projects.length > 0
       ? projects.map((project) => {
+          const completion = project.status === ProjectStatus.Planning ? 0 : (project.completion ?? 0);
           if (this.showEnhancedCards) {
             return {
               id: project.id,
@@ -1446,7 +1467,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               teamSize: project.teamSize,
               estimatedCompletion: project.estimatedCompletion,
               actualCompletion: project.actualCompletion,
-              completion: project.completion,
+              completion,
               cardPhoto: project.projectPhoto,
               color: project.color,
               generalContractor: project.generalContractor,
