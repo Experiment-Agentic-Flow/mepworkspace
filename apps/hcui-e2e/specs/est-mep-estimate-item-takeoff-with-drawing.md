@@ -17,7 +17,7 @@ The test navigates to an Estimate detail page (`/estimate-takeoff`) that display
 The scenario creates a single line item via the **Create and Takeoff Estimate Item** panel and verifies the resulting audit-trail row, confirming that:
 1. The drawing column correctly displays the drawing name (not "No drawing")
 2. All user-entered data (description, count, pricing, labor) flows through to the audit trail
-3. Formula-derived columns (netPrice, priceTotal, laborTotal, discountMultiplier) are excluded from strict comparison (handled via `skipFields`)
+3. Formula-derived columns (netPrice, priceTotal, laborTotal, discountMultiplier) are verified by reading their values directly from the backend POST response
 
 ## Key Differences from Standard Takeoff Test
 
@@ -29,7 +29,7 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 | **Auto-Provisioning** | N/A | Fixture auto-provisions estimate + drawing if IDs empty |
 | **IDs Persistence** | N/A | IDs auto-saved to dev-env.json for faster subsequent runs |
 | **drawingId Assertion** | N/A (not drawing-bearing) | Verified to contain actual drawing name, not "No drawing" |
-| **Formula Columns** | Included in grid verification | Excluded via `skipFields` parameter |
+| **Formula Columns** | Included in grid verification | Verified via backend POST response (formula values read directly) |
 
 ## Test Scenario
 
@@ -82,9 +82,9 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 6. **Assert audit-trail row**
    - Call `auditTrailGridPage.verifyRowFromBackend()` with:
      - Expected text & numeric cells for the item
-     - `skipFields: ["netPrice", "priceTotal", "laborTotal", "discountMultiplier"]`
      - `extraInvariants: { drawingId: sharedDrawingTakeoffEstimate.drawingName }`
    - Confirm description, count, price, labor appear correctly
+   - Confirm formula columns (netPrice, priceTotal, laborTotal, discountMultiplier) match backend POST response values
    - Confirm drawingId contains drawing name (e.g., "foundation-grid")
 
 #### Assertions
@@ -98,10 +98,10 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 | `labor` | 0.5 | User input (optional) |
 | `laborQuantity` | "Hour" | User input (optional) |
 | `drawingId` | Drawing name (e.g., "foundation-grid") | NOT "No drawing" |
-| `netPrice` | **SKIPPED** | Formula-derived |
-| `priceTotal` | **SKIPPED** | Formula-derived |
-| `laborTotal` | **SKIPPED** | Formula-derived |
-| `discountMultiplier` | **SKIPPED** | Formula-derived |
+| `netPrice` | Backend-computed value | Formula-derived; verified from POST response |
+| `priceTotal` | Backend-computed value | Formula-derived; verified from POST response |
+| `laborTotal` | Backend-computed value | Formula-derived; verified from POST response |
+| `discountMultiplier` | Backend-computed value | Formula-derived; verified from POST response |
 
 #### Timeout & Retries
 
@@ -130,7 +130,7 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 
 5. **Formula column precision**
    - DevExtreme grids may format numeric cells differently (rounding, locale)
-   - Use `skipFields` to avoid brittle assertions on calculated values
+   - Formula columns are verified against the backend POST response value, which is the source of truth
 
 6. **Single browser, one login**
    - Auth state is cached in `.auth/ProjectOwner.json` and reused per worker
@@ -167,7 +167,7 @@ sharedDrawingTakeoffEstimate: {
 
 - `AllEstimatesPage` — Navigate to estimate
 - `EstimatePage` — Estimate detail interactions, create item panel
-- `AuditTrailGridPage` — Grid verification with `verifyRowFromBackend()` + `skipFields`
+- `AuditTrailGridPage` — Grid verification with `verifyRowFromBackend()` (formula columns verified from backend POST response)
 
 ### Utilities
 
