@@ -370,9 +370,9 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       console.log(
         `[drawing-seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
       );
-      const slotId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
+      const uploadedDrawingId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
-        `[drawing-seed] step 4/7 — upload complete, slotId="${slotId}". ` +
+        `[drawing-seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
           `Waiting for conversion (polls pngPath, up to 5 min)...`
       );
 

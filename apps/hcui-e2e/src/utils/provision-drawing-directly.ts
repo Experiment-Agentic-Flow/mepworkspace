@@ -116,9 +116,9 @@ export async function provisionDrawingEstimateDirectly(
   userId: string,
   projectsApiBaseUrl: string,
   estimatesApiBaseUrl: string,
-  options: { autoSave?: boolean } = {}
+  options: { autoSave?: boolean; environment?: string } = {}
 ): Promise<{ projectId: string; estimateId: string }> {
-  const { autoSave = true } = options;
+  const { autoSave = true, environment = "dev" } = options;
 
   // Resolve drawing asset first (fail fast if not found).
   const asset = resolveDrawingAsset();
@@ -148,7 +148,7 @@ export async function provisionDrawingEstimateDirectly(
   const today = new Date();
   const dueDate = new Date(today);
   dueDate.setFullYear(dueDate.getFullYear() + 1);
-  const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${userSettings.environment}`;
+  const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${environment}`;
 
   let projectId: string | undefined;
   let estimateId: string | undefined;

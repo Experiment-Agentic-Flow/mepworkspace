@@ -227,19 +227,6 @@ export type AppFixtures = {
    * mutate production data.
    */
   favoritesApi: Favorites;
-  /**
-   * Pre-configured Drawings API client (conversion + drawings microservices)
-   * authenticated with the current session's Bearer token.
-   *
-   * Hosted on the SAME MEP Platform Services origin as `estimatesApi`.
-   * Exposes the three-step drawing upload flow (acquire slot → PUT to
-   * pre-signed URL → begin conversion) plus scale lookup and assignment.
-   *
-   * Used by the EstMep takeoff suite to replace the UI-based drawing
-   * upload so that the test does not depend on the file-chooser dialog
-   * or the conversion modal.
-   */
-  drawingsApi: Drawings;
 };
 
 export type AppWorkerFixtures = {
@@ -740,18 +727,6 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
-  drawingsApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const userId = extractUserId(AUTH_FILE);
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "drawingsApi");
-    const api = new Drawings(request, token, apiBaseUrl, userId);
-    await use(api);
-  },
-
   sharedTakeoffEstimate: [
     // `loggedInContext` is destructured above purely to establish fixture
     // ordering: Playwright awaits every destructured fixture before
@@ -1052,15 +1027,17 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           await fileInput.setInputFiles(drawingAssetPath);
 
           // 4e. Poll for conversion to complete (up to 5 min).
-          const readyDrawing = await drawingsApi.pollUntilNewDrawingComplete(
+          // Poll by name fragment — waitForDrawing matches on originalFileName or name.
+          // drawingFilename is guaranteed non-null here (same loop that sets drawingAssetPath).
+          const readyDrawing = await drawingsApi.waitForDrawing(
             estimateId,
-            baselineDrawings.map((d) => d.id),
-            300_000,
-            3_000
+            path.parse(drawingFilename!).name,
+            300_000
           );
-          drawingId = readyDrawing.id;
+          const localDrawingId = readyDrawing.id;
+          drawingId = localDrawingId;
           console.log(
-            `[sharedTakeoffEstimate] Drawing converted: drawingId="${drawingId}"`
+            `[sharedTakeoffEstimate] Drawing converted: drawingId="${localDrawingId}"`
           );
 
           // 4f. Create a calibrated scale and apply it to the drawing.
@@ -1086,7 +1063,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             category: "Imperial",
           });
           scaleId = createdScale.id;
-          await drawingsApi.patchDrawingScale(drawingId, createdScale);
+          await drawingsApi.patchDrawingScale(localDrawingId, createdScale);
           scaleResult = createdScale;
           console.log(
             `[sharedTakeoffEstimate] Scale created and applied: scaleId="${scaleId}"`
@@ -1094,7 +1071,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
           // 4g. Re-fetch the drawing to capture the fully patched state.
           const finalDrawings = await drawingsApi.listDrawingsForEstimate(estimateId);
-          drawingResult = finalDrawings.find((d) => d.id === drawingId);
+          drawingResult = finalDrawings.find((d) => d.id === localDrawingId);
         } else {
           console.log(
             `[sharedTakeoffEstimate] No drawing asset found in "${drawingAssetsDir}". ` +
@@ -1257,7 +1234,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             userId,
             projectsApiBaseUrl,
             apiBaseUrl,
-            { autoSave: true }
+            { autoSave: true, environment: envConfig.environment }
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
