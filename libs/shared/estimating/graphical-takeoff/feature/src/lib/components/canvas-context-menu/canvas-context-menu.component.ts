@@ -2,7 +2,6 @@ import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
@@ -57,7 +56,6 @@ export class CanvasContextMenuComponent {
     private canvasManager: CanvasManager,
     private contextEventsProcessor: ContextEventsProcessor,
     private contextProcessor: ContextProcessor,
-    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
@@ -126,7 +124,6 @@ export class CanvasContextMenuComponent {
       this.addItem_toggleAdderOrElevation(contextInfo);
     });
     this.addItemsSection(() => {
-      this.addItem_nextInDrawingCompare(contextInfo);
       this.addItem_undoInRun(contextInfo);
       this.addItem_cancel(contextInfo);
     });
@@ -394,18 +391,7 @@ export class CanvasContextMenuComponent {
         });
       }
     }
-  }
-
-  private addItem_nextInDrawingCompare(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canNextInDrawingCompare(contextInfo)) {
-      this.items.push({
-        id: 'nextInDrawingCompareMenuItem',
-        text: this.translocoService.translate(`${featureScopeName}.contextMenu.next`),
-        disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
-        callback: () => this.drawingCompareApi.setNextManualAlignStep(),
-      });
-    }
-  }
+  }  
 
   private addItem_undoInRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canUndoInRun(contextInfo)) {

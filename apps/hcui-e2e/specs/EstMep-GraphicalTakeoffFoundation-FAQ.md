@@ -7,7 +7,7 @@
 ## 1. What are the two ids in env config?
 
 When `Drawing.seed.spec.ts` finishes, it prints two GUIDs you paste into
-the active environment JSON (e.g. `DevEnv.json`):
+the active environment JSON (e.g. `dev-env.json`):
 
 | Env JSON key | What it is | What it's for |
 |---|---|---|

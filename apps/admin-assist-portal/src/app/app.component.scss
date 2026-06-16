@@ -131,7 +131,7 @@ label {
 
 :host ::ng-deep {
   .modus-wc-toast {
-    z-index: 1;
+    z-index: 10000;
   }
   
   .modus-wc-side-navigation {

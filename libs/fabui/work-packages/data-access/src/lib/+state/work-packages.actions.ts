@@ -6,9 +6,9 @@ import {
   SearchWorkPackagesRequest,
   WorkPackageCreationDefaults,
   PaginationMetadata,
-} from '@hcworkspace/fabui/work-packages/model';
+} from '@hcworkspace/fabui/work-packages/models';
 
-// ─── Query — by project ───────────────────────────────────────────────────────
+// --- Query � by project -------------------------------------------------------
 
 export const getWorkPackagesByProject = createAction(
   '[FabWorkPackages] Get Work Packages By Project',
@@ -23,7 +23,7 @@ export const getWorkPackagesByProjectFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Query — all ─────────────────────────────────────────────────────────────
+// --- Query � all -------------------------------------------------------------
 
 export const getAllWorkPackages = createAction(
   '[FabWorkPackages] Get All Work Packages',
@@ -64,7 +64,7 @@ export const getCreationDefaultsFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── CRUD ────────────────────────────────────────────────────────────────────
+// --- CRUD --------------------------------------------------------------------
 
 export const createWorkPackage = createAction(
   '[FabWorkPackages] Create Work Package',
@@ -105,7 +105,7 @@ export const deleteWorkPackageFailure = createAction(
   props<{ error: string }>()
 );
 
-// ─── Lifecycle ───────────────────────────────────────────────────────────────
+// --- Lifecycle ---------------------------------------------------------------
 
 export const resetWorkPackageMutationState = createAction(
   '[FabWorkPackages] Reset Work Package Mutation State'

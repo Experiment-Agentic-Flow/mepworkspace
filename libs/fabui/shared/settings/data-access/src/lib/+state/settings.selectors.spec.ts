@@ -1,4 +1,4 @@
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { SettingsState } from './settings.reducer';
 import { settingsQuery } from './settings.selectors';
 

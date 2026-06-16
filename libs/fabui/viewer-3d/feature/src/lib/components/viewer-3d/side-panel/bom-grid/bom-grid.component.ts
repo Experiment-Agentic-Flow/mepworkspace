@@ -12,9 +12,9 @@ import {
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import DevExpress from 'devextreme';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
@@ -28,7 +28,7 @@ import { BomPartsDataSourceBuilderService } from '@hcworkspace/fabui/viewer3D/da
 import DataSource from 'devextreme/data/data_source';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
 import StateStoring = DevExpress.common.grids.StateStoring;
 
@@ -55,7 +55,7 @@ type GroupSummaryEvent = { value: string | number | Date; valueText: string };
 @Component({
   selector: 'fabui-bom-grid',
   standalone: true,
-  imports: [DxDataGridModule, ModusWcButton, ModusWcIcon, TranslocoModule],
+  imports: [DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcTextInput, TranslocoModule],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +70,8 @@ export class BomGridComponent implements OnInit {
   private closeButtonWiringTimeoutId: number | null = null;
   private closeButtonUnlistenFn: (() => void) | null = null;
   private readonly bomGroupFieldsUpdate$ = new Subject<void>();
+  private readonly bomSearchUpdate$ = new Subject<string>();
+  bomSearchTerm = '';
   selectedItemsCount = 0;
   /**
    * Client-side map of selected BOMItem data keyed by row key.
@@ -107,7 +109,7 @@ export class BomGridComponent implements OnInit {
       try {
         localStorage.setItem(STORAGE_KEYS.GRID_STATE, JSON.stringify(stateToSave));
       } catch {
-        // Quota exceeded or private-browsing restriction — silently ignore
+        // Quota exceeded or private-browsing restriction � silently ignore
       }
     },
     customLoad: (): Promise<object | null> => {
@@ -132,13 +134,20 @@ export class BomGridComponent implements OnInit {
     this.bomGroupFieldsUpdate$
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.syncBomGroupFieldsWithGrid());
+
+    // Debounce search input to avoid reloading the datasource on every keystroke.
+    this.bomSearchUpdate$
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.bomPartsDataSourceBuilderService.setSearchPattern(value);
+      });
   }
 
   ngOnInit(): void {
     // Set initial BOM group fields based on template defaults before building the datasource,
     // so the first Corsa request uses the correct fields.
     this.bomPartsDataSourceBuilderService.setBomGroupColumns(DEFAULT_BOM_GROUP_DX_FIELDS);
-    this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined); // No particular projectId or modelId for now
+    this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined, this.bomSearchTerm); // No particular projectId or modelId for now
   }
 
   refreshData(): void {
@@ -196,6 +205,11 @@ export class BomGridComponent implements OnInit {
     this.dataGrid.instance.showColumnChooser();
 
     this.ensureColumnChooserCloseButton();
+  }
+
+  onBomSearchTermChange(value: string): void {
+    this.bomSearchTerm = value;
+    this.bomSearchUpdate$.next(value);
   }
 
   /**
@@ -322,7 +336,7 @@ export class BomGridComponent implements OnInit {
     const selectionFilter = grid.option('selectionFilter') as unknown[] | null;
 
     if (selectionFilter === null) {
-      // Select All path: getSelectedRowsData() sends no id filter to Corsa — safe to call.
+      // Select All path: getSelectedRowsData() sends no id filter to Corsa � safe to call.
       const result = grid.getSelectedRowsData() as Promise<BOMItem[]>;
       result.then((items) => {
         const selected = items ?? [];
@@ -336,7 +350,7 @@ export class BomGridComponent implements OnInit {
       this.emitSelectedItems([]);
     } else {
       // Individual row selection/deselection path.
-      // Sync currently visible rows into the map using in-memory isRowSelected(data) —
+      // Sync currently visible rows into the map using in-memory isRowSelected(data) �
       // this avoids calling getSelectedRowsData() which would send an id-based filter
       // to the Corsa API and cause a 400 error.
       // Rows pre-populated via onRowClick (row-click path) are already in the map.
