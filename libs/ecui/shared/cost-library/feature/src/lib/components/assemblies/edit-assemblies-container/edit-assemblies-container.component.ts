@@ -636,14 +636,21 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.assemblyMember.description = assemblyMemberAddedFromTakeoffItem.description ?? "";
     this.assemblyMember.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
     this.assemblyMember.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
-    
-    const item = new AssemblyMemberItem();
-    item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
-    item.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
-    item.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
-    item.costLibraryItemUnit = assemblyMemberAddedFromTakeoffItem.unit;
 
-    this.assemblyMember.items = [item];
+    if (assemblyMemberAddedFromTakeoffItem.id) {
+      const item = new AssemblyMemberItem();
+      item.itemId = assemblyMemberAddedFromTakeoffItem.id;
+      item.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
+      item.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
+      item.costLibraryItemUnit = assemblyMemberAddedFromTakeoffItem.unit;
+
+      this.assemblyMember.items = [item];
+    } else {
+      // "Clear" emits an empty BrowserListItem (no id). A Pick Item member with no
+      // default must hold an empty array (per MEPTW-5419), not a phantom item with an
+      // empty itemId that could later be mistaken for a real default.
+      this.assemblyMember.items = [];
+    }
     this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
     const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
     changes.unit = this.assemblyMember.unit ?? "";

@@ -1020,6 +1020,18 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyMember.description).toBe('desc');
       expect(component.assemblyMember.code).toBe('code');
     });
+
+    it('should clear to an empty items array (no phantom item) when an empty item is set', () => {
+      component.assembly.wbsItemsByCode = {};
+
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMembers = [component.assemblyMember];
+
+      // an empty BrowserListItem (no id) is what "Clear" emits
+      component.onSetMemberItem(new BrowserListItem());
+
+      expect(component.assemblyMember.items.length).toBe(0);
+    });
   });
 
   describe('patchUpdateVariable', () => {

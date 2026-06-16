@@ -411,13 +411,39 @@ describe('EditAssemblyMemberComponent', () => {
 
     it('should change from PickList to PickItem and keep the first from the list', () => {
       const spyEmit = jest.spyOn(component.itemUpdate, "emit");
-      component.assemblyMember.memberType = AssemblyMemberType.PickList;      
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
 
       component.assemblyMember.items = [ new AssemblyMemberItem(), new AssemblyMemberItem() ];
       component.onMemberTypeChanged((AssemblyMemberType.PickItem).toString());
-      expect(spyEmit).toHaveBeenCalled();  
+      expect(spyEmit).toHaveBeenCalled();
       expect(AssemblyMemberType.PickItem).toBe(component.assemblyMember.memberType);
-      expect(component.assemblyMember.items.length).toBe(1);             
+      expect(component.assemblyMember.items.length).toBe(1);
+    });
+
+    it('should sync the member display fields from the first item when changing from PickList to PickItem', () => {
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+
+      const firstItem = new AssemblyMemberItem();
+      firstItem.costLibraryItemCode = "CODE1";
+      firstItem.costLibraryItemDescription = "first description";
+      component.assemblyMember.items = [firstItem, new AssemblyMemberItem()];
+
+      component.onMemberTypeChanged((AssemblyMemberType.Item).toString());
+
+      expect(component.assemblyMember.costLibraryItemCode).toBe("CODE1");
+      expect(component.assemblyMember.costLibraryItemDescription).toBe("first description");
+    });
+
+    it('should clear the member display fields when changing from PickList with no items', () => {
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+      component.assemblyMember.costLibraryItemCode = "STALE";
+      component.assemblyMember.costLibraryItemDescription = "stale description";
+      component.assemblyMember.items = [];
+
+      component.onMemberTypeChanged((AssemblyMemberType.Item).toString());
+
+      expect(component.assemblyMember.costLibraryItemCode).toBe("");
+      expect(component.assemblyMember.costLibraryItemDescription).toBe("");
     });
 
     it('should change from PickList to Lookup and not keep anything from the list', () => {
