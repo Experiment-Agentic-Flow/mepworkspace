@@ -41,6 +41,7 @@ const CREATE_PREFIX = '__create__::';
       multi: true,
     },
   ],
+  styleUrls: ['fabui-modus-wc-autocomplete.component.scss'],
   template: `
     @if (customLabel()) {
       <fabui-modus-wc-label

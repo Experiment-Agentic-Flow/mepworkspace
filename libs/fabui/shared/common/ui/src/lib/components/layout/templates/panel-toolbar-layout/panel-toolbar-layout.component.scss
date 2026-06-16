@@ -22,10 +22,6 @@
   height: 100%;
   overflow: hidden;
   border-right: 1px solid var(--fab-color-border-default);
-
-  @media (max-width: 768px) {
-    border-right: none;
-  }
 }
 
 .fabui-panel-toolbar-layout__panel-content {
@@ -34,6 +30,7 @@
   overflow: auto;
   background-color: var(--fab-color-surface-primary);
   padding: 1rem;
+  padding-bottom: 6rem; // extra padding to account for the toolbar height and some spacing
 }
 
 .fabui-panel-toolbar-layout__toolbar-container {
@@ -41,17 +38,22 @@
   height: 100%;
   overflow: auto;
   background-color: var(--fab-color-surface-primary);
-  box-shadow: var(--fab-shadow-sm) !important;
+  box-shadow: var(--fab-shadow-sm);
 }
 
 // --- DevExtreme splitter + toolbar overrides ---
 :host ::ng-deep {
-  .fabui-toolbar-track {
-    @media (max-width: 768px) {
-      margin: 1rem !important;
-      border-radius: 999px !important;
-      box-shadow: var(--fab-shadow-sm) !important;
-      background-color: var(--fab-color-surface-primary) !important;
+  .fabui-toolbar-host.fabui-toolbar--horizontal {
+    container-name: toolbarHostHorizontal;
+    container-type: inline-size;
+    & .fabui-toolbar-track {
+      position: fixed;
+      @container toolbarHostHorizontal (max-width: 768px) {
+        margin: 1rem;
+        border-radius: 999px;
+        box-shadow: var(--fab-shadow-sm);
+        background-color: var(--fab-color-surface-primary);
+      }
     }
   }
 
@@ -74,12 +76,16 @@
 
     &.dx-state-hover {
       background: var(--fab-color-surface-secondary);
-      box-shadow: -1px 0 3px rgba(0, 0, 0, 0.08), 3px 0 inset var(--fab-color-surface-secondary);
+      box-shadow:
+        -1px 0 3px rgba(0, 0, 0, 0.08),
+        3px 0 inset var(--fab-color-surface-secondary);
     }
 
     &.dx-state-active {
       background: var(--fab-color-surface-secondary);
-      box-shadow: -1px 0 3px rgba(0, 0, 0, 0.08), 3px 0 inset var(--fab-color-interactive-primary);
+      box-shadow:
+        -1px 0 3px rgba(0, 0, 0, 0.08),
+        3px 0 inset var(--fab-color-interactive-primary);
     }
 
     &.dx-resize-handle-resizable {
@@ -120,12 +126,16 @@
 
     &.dx-state-hover {
       background: var(--fab-color-surface-secondary);
-      box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08), 0 3px 0 inset var(--fab-color-surface-secondary);
+      box-shadow:
+        0 -1px 3px rgba(0, 0, 0, 0.08),
+        0 3px 0 inset var(--fab-color-surface-secondary);
     }
 
     &.dx-state-active {
       background: var(--fab-color-surface-secondary);
-      box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08), 0 3px 0 inset var(--fab-color-interactive-primary);
+      box-shadow:
+        0 -1px 3px rgba(0, 0, 0, 0.08),
+        0 3px 0 inset var(--fab-color-interactive-primary);
     }
 
     &.dx-resize-handle-resizable {
