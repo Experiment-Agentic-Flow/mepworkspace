@@ -46,7 +46,8 @@ describe(LabEqCrewContainerComponent.name, () => {
       return of([]);
     },
     updateCrew: () => { },
-    loadAllRateTableMembers: () => { }
+    loadAllRateTableMembers: () => { },
+    setSelectedDbId: () => { }
   };
 
   const snackBarServiceStub = <any>{
@@ -205,6 +206,32 @@ describe(LabEqCrewContainerComponent.name, () => {
       expect(component.rateTables.length).toBe(1);
     });
 
+    it('should call setSelectedDbId with crew databaseId when crewId matches a crew', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const spy = jest.spyOn(facadeStub, 'setSelectedDbId');
+
+      const crew = new LabEqCrewDto();
+      crew.id = "123";
+      crew.databaseId = "db-456";
+
+      component.crewsLoaded("123", [crew]);
+
+      expect(spy).toHaveBeenCalledWith("db-456");
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call setBreadcrumbs when crewId matches a crew', () => {
+      const spy = jest.spyOn(component, 'setBreadcrumbs');
+
+      const crew = new LabEqCrewDto();
+      crew.id = "123";
+      crew.databaseId = "123";
+
+      component.crewsLoaded("123", [crew]);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
     it('should load rate table members via subscription when allRateTableMembers$ emits', () => {
       const rateTableMember = new LabEqRateTableMemberDto();
       rateTableMember.id = '1';
@@ -259,6 +286,46 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       expect(component.crew.name).toBe('new-name');
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
+    });
+  });
+
+  describe('setBreadcrumbs', () => {
+    it('should not populate breadcrumbs when database is undefined', () => {
+      component.database = undefined;
+      const crew = new LabEqCrewDto();
+      crew.id = "1";
+      crew.code = "code";
+      crew.databaseId = "123";
+      component.crew = crew;
+      component.breadcrumbItems = [];
+
+      component.setBreadcrumbs();
+
+      expect(component.breadcrumbItems.length).toBe(0);
+    });
+
+    it('should not populate breadcrumbs when crew is undefined', () => {
+      component.database = selectedDb;
+      component.crew = undefined;
+      component.breadcrumbItems = [];
+
+      component.setBreadcrumbs();
+
+      expect(component.breadcrumbItems.length).toBe(0);
+    });
+
+    it('should build breadcrumbs with correct database route when both database and crew are set', () => {
+      component.database = selectedDb;
+      const crew = new LabEqCrewDto();
+      crew.id = "1";
+      crew.code = "crew-code";
+      crew.databaseId = "db-789";
+      component.crew = crew;
+      component.breadcrumbItems = [];
+
+      component.setBreadcrumbs();
+
+      expect(component.breadcrumbItems.length).toBe(4);
     });
   });
 
