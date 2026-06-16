@@ -241,6 +241,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onCellValueChanged = output<any>();
   onEditingStart = output<EditingStartEvent>();
   onEditorPreparing = output<EditorPreparingEvent>();
+  onCellPrepared = output<any>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
   onCellClick = output<CellClickEvent>();
@@ -329,6 +330,11 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onEditorPreparing.emit(event);
   }
 
+  handleCellPrepared(event: any): void {
+    this.gridOptions()?.onCellPrepared?.(event);
+    this.onCellPrepared.emit(event);
+  }
+
   handleRowUpdating(event: RowUpdatingEvent): void {
     this.gridOptions()?.onRowUpdating?.(event);
     this.onRowUpdating.emit(event);
@@ -361,6 +367,7 @@ export class BulkEditGridComponent implements OnDestroy {
     this.gridOptions()?.onContentReady?.(event);
     this.onContentReady.emit(event);
   }
+
 
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {

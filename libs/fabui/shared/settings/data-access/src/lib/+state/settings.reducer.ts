@@ -1,4 +1,4 @@
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { createReducer, on } from '@ngrx/store';
 import * as SettingsActions from './settings.actions';
 

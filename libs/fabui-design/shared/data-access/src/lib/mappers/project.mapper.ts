@@ -5,7 +5,7 @@ import type {
   SearchProjectsRequest,
   TrimbleConnectInfo,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 
 /** Demo Corsa write fields not yet on canonical `CreateProjectRequest` */

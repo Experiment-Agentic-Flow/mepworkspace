@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import type { Project as FabuiProject, SearchProjectsResponse } from '@hcworkspace/fabui/projects/model';
+import type { Project as FabuiProject, SearchProjectsResponse } from '@hcworkspace/fabui/projects/models';
 import type { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 import { FABUI_DESIGN_CORSA_API_URI, mockSearchResponse, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';

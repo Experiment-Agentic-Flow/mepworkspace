@@ -1,7 +1,7 @@
 import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -20,6 +20,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Batch update state
   batchUpdating: boolean;
+  batchUpdateError: string | null;
 
   // Batch apply state
   batchApplying: boolean;
@@ -66,6 +67,8 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   // Batch update/apply state for loads
   batchUpdatingLoads: boolean;
   batchApplyingLoads: boolean;
+  batchApplyLoadsError?: string | null;
+  batchApplyLoadsResponse?: ApplyResponseForMultipleLoads | null;
 
   /**
    * Tracks which loads have unsaved changes (modifiedLoadIds).
@@ -94,6 +97,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkCablesLoaded: false,
   rowOptions: {},
   batchUpdating: false,
+  batchUpdateError: null,
   batchApplying: false,
   batchApplyError: null,
   batchApplyResponse: null,
@@ -108,6 +112,8 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   loadRowOptions: {},
   batchUpdatingLoads: false,
   batchApplyingLoads: false,
+  batchApplyLoadsError: null,
+  batchApplyLoadsResponse: null,
   modifiedLoadIds: [],
   modifiedProtectiveDeviceKeys: [],
   batchUpdatingProtectiveDevices: false,
@@ -206,6 +212,7 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdating: true,
+      batchUpdateError: null,
       modifiedCableIds: [...state.modifiedCableIds, ...batchIds],
     };
   }),
@@ -239,6 +246,7 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdating: false,
+      batchUpdateError: null,
       bulkCables: updatedCables,
       rowOptions: updatedRowOptions,
     };
@@ -246,6 +254,7 @@ const reducer = createReducer(
   on(BulkEditActions.batchUpdateCablesFailure, (state, { error }) => ({
     ...state,
     batchUpdating: false,
+    batchUpdateError: error,
   })),
 
   // Batch apply
@@ -490,6 +499,7 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdatingLoads: true,
+      batchUpdateError: null,
       modifiedLoadIds: [...state.modifiedLoadIds, ...batchIds],
     };
   }),
@@ -521,13 +531,34 @@ const reducer = createReducer(
     return {
       ...state,
       batchUpdatingLoads: false,
+      batchUpdateError: null,
       bulkLoads: updatedLoads,
       loadRowOptions: updatedLoadRowOptions,
     };
   }),
-  on(BulkEditActions.batchUpdateLoadsFailure, (state) => ({
+  on(BulkEditActions.batchUpdateLoadsFailure, (state, { error }) => ({
     ...state,
     batchUpdatingLoads: false,
+    batchUpdateError: error,
+  })),
+
+  // Batch apply for loads
+  on(BulkEditActions.batchApplyLoads, (state) => ({
+    ...state,
+    batchApplyingLoads: true,
+    batchApplyLoadsError: null,
+    batchApplyLoadsResponse: null,
+  })),
+  on(BulkEditActions.batchApplyLoadsSuccess, (state, { response }) => ({
+    ...state,
+    batchApplyingLoads: false,
+    batchApplyLoadsResponse: response,
+    modifiedLoadIds: [], // reset after successful apply
+  })),
+  on(BulkEditActions.batchApplyLoadsFailure, (state, { error }) => ({
+    ...state,
+    batchApplyingLoads: false,
+    batchApplyLoadsError: error,
   })),
 
   on(BulkEditActions.updateExtraInfo, (state, { ExtraInfo }) => ({

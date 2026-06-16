@@ -1,16 +1,16 @@
 import { inject, Injectable, Signal, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
-import { TranslocoService } from '@jsverse/transloco';
-import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { featureScopeName } from '../../../transloco.scope';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCustomButtonToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { FeatureFlags } from '../../../bidbreakdown-flags';
+import { featureScopeName } from '../../../transloco.scope';
+import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 
 @Injectable()
 export class BidBreakdownGridConfig {
@@ -18,6 +18,7 @@ export class BidBreakdownGridConfig {
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
+  private readonly translocoLocaleService = inject(TranslocoLocaleService);
   private readonly router = inject(Router);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
@@ -117,12 +118,22 @@ export class BidBreakdownGridConfig {
         showInColumn: column.dataField,
         summaryType: 'sum' as const,
         name: `${summaryRowKey}_${column.dataField}`,
-        customizeText: ({ value }: { value?: number | null }) =>
-          value ? `${currencySymbolPrefix}${value.toFixed(decimals)}` : '',
+        customizeText: ({ value }: { value?: number | null }) => {
+          if (!value) return '';
+          const formattedValue = this.formatNumberWithLocale(value, decimals);
+          return `${currencySymbolPrefix}${formattedValue}`;
+        },
       };
     });
 
     return [labelItem, ...valueItems];
+  }
+
+  private formatNumberWithLocale(value: number, decimals: number): string {
+    return this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
   }
 
   private setupToolbarOptions(
