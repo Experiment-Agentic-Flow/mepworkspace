@@ -52,7 +52,7 @@ const OPERATOR_MAP: Record<string, string> = {
 
 interface CorsaKeyword {
   value: string;
-  fields: string[];
+  fields?: string[];
 }
 
 interface CorsaCondition {
@@ -90,6 +90,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
     const dxGroup: Array<{ selector: string }> | undefined = p.has('group') ? JSON.parse(p.get('group')!) : undefined;
     const projectId: string | undefined = p.has('projectid') ? p.get('projectid')! : undefined;
     const modelId: string | undefined = p.has('modelid') ? p.get('modelid')! : undefined;
+    const searchPattern: string | undefined = p.has('searchpattern') ? p.get('searchpattern')?.trim() || undefined : undefined;
     // bomgroupfields is provided by BomPartsDataSourceBuilderService to dynamically scope
     // the Corsa groupBy to whichever BOM columns are currently visible or grouped in the grid.
     const bomGroupFields: readonly string[] = p.has('bomgroupfields')
@@ -126,13 +127,19 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       if (keywordsOut.length) {
         keyword = {
           value: keywordsOut[0].value,
-          fields: [...new Set(keywordsOut.flatMap((k) => k.fields))],
+          fields: [...new Set(keywordsOut.flatMap((k) => k.fields ?? []))],
         };
       }
 
       if (converted) {
         filters = 'group' in converted ? converted : { group: 'AND', conditions: [converted] };
       }
+    }
+
+    if (searchPattern) {
+      // Explicit toolbar search pattern takes precedence over DX-derived keyword extraction.
+      // Omitting fields lets Corsa apply its endpoint-defined default keyword field list.
+      keyword = { value: searchPattern };
     }
 
     // Always inject server-side filter conditions plus any caller-provided scope filters.

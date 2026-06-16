@@ -18,10 +18,10 @@
   & .dx-bordered-top-view {
     background-color: var(--fab-color-surface-secondary);
     border-color: var(--fab-color-surface-page);
-    /*box-shadow: var(--fab-shadow-sm);*/
 
     border-top-left-radius: var(--fab-radius-lg);
     border-top-right-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-sm);
 
     & .dx-row {
       background-color: transparent;
@@ -32,13 +32,37 @@
         color: var(--modus-wc-color-base-content);
         border-color: var(--fab-color-surface-secondary);
       }
+
+      &.dx-header-row {
+        & .dx-datagrid-sticky-column-left,
+        & .dx-datagrid-sticky-column-right {
+          background-color: var(--fab-color-surface-secondary);
+        }
+        & .dx-datagrid-sticky-column-left {
+          border-top-left-radius: var(--fab-radius-lg);
+        }
+        & .dx-datagrid-sticky-column-right {
+          border-top-right-radius: var(--fab-radius-lg);
+        }
+      }
+
     }
+
+    & .dx-datagrid-sticky-column-border-left {
+      border-left: 1px solid var(--fab-color-surface-secondary) !important;
+    }
+  
+    & .dx-datagrid-sticky-column-border-right {
+      border-right: 1px solid var(--fab-color-surface-secondary) !important;
+    }
+
   }
 
   & .dx-bordered-bottom-view {
     border-color: var(--fab-color-surface-page);
     border-bottom-left-radius: var(--fab-radius-lg);
     border-bottom-right-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-sm);
 
     & .dx-row {
       background-color: var(--modus-wc-color-base-100);
@@ -50,8 +74,15 @@
         }
       }
 
+      // TODO: fix selection style
+      &.dx-selection {
+        & td {
+          background-color: var(--modus-wc-color-blue-pale);
+        }
+      }
+
       &.dx-state-hover {
-        background: var(--modus-wc-color-blue-pale);
+        background-color: var(--modus-wc-color-blue-pale);
         @media (prefers-color-scheme: dark) {
           background-color: color-mix(in sRGB, var(--modus-wc-color-primary) 30%, transparent);
         }
@@ -64,6 +95,17 @@
         vertical-align: middle;
       }
     }
+
+    & .dx-datagrid-sticky-column-border-left {
+      border-left: 1px solid var(--fab-color-surface-secondary) !important;
+      box-shadow: var(--fab-shadow-sm);
+    }
+  
+    & .dx-datagrid-sticky-column-border-right {
+      border-right: 1px solid var(--fab-color-surface-secondary) !important;
+      box-shadow: var(--fab-shadow-sm);
+    }
+
   }
 
   & .dx-datagrid .dx-datagrid-headers {

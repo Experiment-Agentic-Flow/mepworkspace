@@ -19,7 +19,7 @@ jest.mock('devextreme/data/data_source', () => ({
   default: jest.fn(),
 }));
 
-jest.mock('@hcworkspace/fabui/shared/data-access', () => ({
+jest.mock('@hcworkspace/fabui/viewer3D/data-access', () => ({
   API_SERVICE_BASE_URI: Symbol('API_SERVICE_BASE_URI'),
 }));
 
@@ -33,7 +33,7 @@ jest.mock('@hcworkspace/shared/user-interface/mep-toast', () => ({
   },
 }));
 
-const { API_SERVICE_BASE_URI } = require('@hcworkspace/fabui/shared/data-access') as {
+const { API_SERVICE_BASE_URI } = require('@hcworkspace/fabui/viewer3D/data-access') as {
   API_SERVICE_BASE_URI: unknown;
 };
 const MockCustomStoreCtor = CustomStore as unknown as jest.Mock;

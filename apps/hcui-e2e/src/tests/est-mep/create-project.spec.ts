@@ -23,8 +23,7 @@ import { generateRunId } from "../../utils/run-id";
 // 28–32 s — right at the edge of the global 30 s per-test ceiling defined
 // in `playwright.config.ts`. Bumping to 60 s for THIS test keeps headroom
 // for the final Edit-modal Cancel click without relaxing the global
-// timeout for the rest of the suite. Same pattern is already used by
-// `Login.spec.ts` (90 s for Cognito redirect latency).
+// timeout for the rest of the suite.
 test.setTimeout(60000);
 
 /**

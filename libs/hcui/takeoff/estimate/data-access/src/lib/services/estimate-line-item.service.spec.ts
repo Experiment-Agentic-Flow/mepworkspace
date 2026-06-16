@@ -376,50 +376,24 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  test.each([
-    ['1/2', encodeURIComponent('1/2')],
-    ['#3 34', encodeURIComponent('#3 34')],
-    ['No size', encodeURIComponent('No size')],
-    ['6x6', encodeURIComponent('6x6')],
-  ])('should get the count of estimate line items when the size is not null', (sizeString, encodedSize) => {
+  it('should get the count of estimate line items', () => {
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
     let emittedResult = null;
     const estimateId = '1234';
     const lineItemId = '1';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => (emittedResult = result));
+    subject.getItemsCount(estimateId, lineItemId).subscribe((result) => (emittedResult = result));
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
     const request = httpTestingController.expectOne(
-      `${estimateLineItemURI}/v2/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
+      `${estimateLineItemURI}/v2/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
     );
 
     expect(request.request.method).toEqual('GET');
     request.flush('true');
     expect(emittedResult).toBeTruthy();
   });
-
-  [null, undefined].forEach((size) =>
-    it('should get the count of estimate line items when the size is null or undefined', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      let emittedResult = null;
-      const estimateId = '1234';
-      const lineItemId = '1';
-      const sizeString = size;
-      subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => (emittedResult = result));
-
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(
-        `${estimateLineItemURI}/v2/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
-      );
-
-      expect(request.request.method).toEqual('GET');
-      request.flush('true');
-      expect(emittedResult).toBeTruthy();
-    })
-  );
 
   describe('getAnnotationsByEstimateIdAndGroupTypes', () => {
     it('should call the annotations service to get the items by annotationGroupIds', () => {
@@ -739,7 +713,7 @@ describe('EstimateLineItemService', () => {
     [{ propertyName: 'netPrice' }, { propertyName: 'labor' }, { propertyName: 'discountMultiplier' }].forEach(
       (testCase) => {
         describe(`${testCase.propertyName} for audit trail`, () => {
-          it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+          it('should add updated items itemId, replacedId, isDesignation to request and set the key to empty array', () => {
             const options = { data: {} };
             const estimateLineItemService = TestBed.inject(EstimateLineItemService);
             const getStore = (options: any) => {
@@ -756,11 +730,10 @@ describe('EstimateLineItemService', () => {
             const updateItem = {
               id: '1',
               itemId: 'item-id',
-              sizeString: 'size',
               replacedId: 'replace-id',
               isDesignation: false,
             };
-            const otherItem = { id: '2', itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+            const otherItem = { id: '2', itemId: 'x', replaceId: 'z', isDesignation: true };
             jest.spyOn(datasourceConfig, 'items').mockReturnValue([updateItem, otherItem]);
 
             const beforeSendOptions: any = {
@@ -774,7 +747,6 @@ describe('EstimateLineItemService', () => {
 
             expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
             expect(beforeSendOptions.data.itemId).toEqual('item-id');
-            expect(beforeSendOptions.data.sizeString).toEqual('size');
             expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
             expect(beforeSendOptions.data.isDesignation).toEqual(false);
           });
