@@ -4,7 +4,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
@@ -145,7 +144,6 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
       } as DrawingCompareConfig),
-      activeContext: signal({ type: DrawingCompareContextType.None }),
       manualAlignmentInProgress$: EMPTY,
       drawingCompareDeactivated: jest.fn(),
       realignDrawingDeactivated: jest.fn(),

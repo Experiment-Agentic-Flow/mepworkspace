@@ -3,8 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of } from 'rxjs';
 import enGB from '../../../assets/i18n/en-GB.json';
@@ -20,7 +19,7 @@ type TestFilterState = ProjectsFilterState & {
 describe('ProjectsFilterPanelContentComponent', () => {
   let component: ProjectsFilterPanelContentComponent;
   let fixture: ComponentFixture<ProjectsFilterPanelContentComponent>;
-  let mockDataAccessFacade: jest.Mocked<DataAccessFacade>;
+  let mockPickListFacade: jest.Mocked<PickListFacade>;
   let mockProjectsService: jest.Mocked<ProjectsService>;
 
   const mockProjects: Project[] = [
@@ -76,15 +75,19 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    mockDataAccessFacade = {
-      picklistsRead: signal(false),
-      getPicklists: jest.fn(),
-      projectTypePicklist$: of([
-        { key: 'commercial', value: 'Commercial' },
-        { key: 'residential', value: 'Residential' },
-        { key: 'industrial', value: 'Industrial' },
+    mockPickListFacade = {
+      getPickList: jest.fn(),
+      picklist$: of([
+        {
+          name: 'projectType',
+          items: [
+            { value: 'commercial', label: 'Commercial' },
+            { value: 'residential', label: 'Residential' },
+            { value: 'industrial', label: 'Industrial' },
+          ],
+        },
       ]),
-    } as unknown as jest.Mocked<DataAccessFacade>;
+    } as unknown as jest.Mocked<PickListFacade>;
 
     mockProjectsService = {
       getProjectGrouping: jest.fn(() => EMPTY),
@@ -112,7 +115,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
         }),
       ],
       providers: [
-        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        { provide: PickListFacade, useValue: mockPickListFacade },
         { provide: ProjectsService, useValue: mockProjectsService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -139,13 +142,11 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(component.currentFilterState()).toEqual(mockInitialFilterState);
     });
 
-    it('should load picklists from DataAccessFacade', (done) => {
+    it('should load picklists from PickListFacade', () => {
       fixture.detectChanges();
 
-      setTimeout(() => {
-        expect(component.projectTypePicklist().length).toBe(3);
-        done();
-      }, 100);
+      expect(mockPickListFacade.getPickList).toHaveBeenCalledWith(['projectType']);
+      expect(component.projectTypePicklist().length).toBe(3);
     });
 
     it('should initialize date range from filter state', () => {
@@ -257,7 +258,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should include general contractor options and undefined option after API options are loaded', () => {
-      // Arrange — simulate API response with two named contractors and one empty entry (no GC assigned)
+      // Arrange ï¿½ simulate API response with two named contractors and one empty entry (no GC assigned)
       mockProjectsService.getProjectGrouping = jest.fn(() =>
         of({
           data: [
@@ -268,7 +269,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
         })
       );
 
-      // Act — expand the accordion to trigger fetchUniqueOptions
+      // Act ï¿½ expand the accordion to trigger fetchUniqueOptions
       component.onSectionExpandedChanged({ sectionId: 'generalContractor', expanded: true });
       fixture.detectChanges();
 

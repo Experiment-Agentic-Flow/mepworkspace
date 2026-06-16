@@ -1,0 +1,32 @@
+{
+  "name": "asset-iq-portal-home-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/asset-iq-portal/home/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:asset-iq-portal", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/asset-iq-portal/home/feature/**/*.ts",
+          "libs/asset-iq-portal/home/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/asset-iq-portal/home/feature/jest.config.ts",
+        "tsConfig": "libs/asset-iq-portal/home/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/asset-iq-portal-home-feature"]
+    }
+  }
+}

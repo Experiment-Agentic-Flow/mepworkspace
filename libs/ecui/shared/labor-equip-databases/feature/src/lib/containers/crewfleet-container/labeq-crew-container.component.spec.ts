@@ -16,7 +16,6 @@ import { MockComponent } from "ng-mocks";
 import { RouterTestingModule } from "@angular/router/testing";
 import { LabEqCrewContainerComponent } from "./labeq-crew-container.component";
 import { Router } from "@angular/router";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 describe(LabEqCrewContainerComponent.name, () => {
   let component: LabEqCrewContainerComponent;
@@ -55,15 +54,6 @@ describe(LabEqCrewContainerComponent.name, () => {
     clearEntry() { }
   };
 
-  const featureFlagsApiStub = {
-    get featureFlagData$() {
-      return of({ Twine_LaborRateTables: true })
-    },
-    get flagsLoaded$() {
-      return of(true)
-    }
-  };
-
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [
@@ -86,7 +76,6 @@ describe(LabEqCrewContainerComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
