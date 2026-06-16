@@ -58,6 +58,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
+    protectivedeviceFacadeStub.getFilteredResponse$ = EMPTY;
+    protectivedeviceFacadeStub.getCurrentlySelectedDevice$ = EMPTY;
+    protectivedeviceFacadeStub.inputEnabledSignal = signal(false);
     aptrinsicService = {
         aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
@@ -66,7 +69,7 @@ describe('ProtectivedeviceSelectorComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
         })],
-      providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
+      providers: [{ provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
       provideMockStore(),
         ProtectivedeviceSelectorNavigationService,
         { provide: LocaleService, useValue: mockLocaleService },
