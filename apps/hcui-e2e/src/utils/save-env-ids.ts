@@ -61,9 +61,49 @@ export async function saveDrawingEstimateIds(
  * @returns Absolute path to the active environment JSON
  * @throws If no environment JSON is found in config/environments/
  */
+/**
+ * Resolves the active environment JSON path by reading `app-execution-env.json`,
+ * which is the source of truth for which environment is currently active.
+ * Falls back to scanning for the first existing candidate if the config is missing.
+ *
+ * @returns Absolute path to the active environment JSON
+ * @throws If the active environment JSON cannot be resolved
+ */
 export function resolveActiveEnvPath(): string {
   const configDir = path.resolve(process.cwd(), "config", "environments");
-  const candidates = ["dev-env.json", "stg-env.json", "prod-env.json"];
+
+  // Primary: read app-execution-env.json to get the active environment filename.
+  const appExecEnvPath = path.resolve(process.cwd(), "config", "app-execution-env.json");
+  if (fs.existsSync(appExecEnvPath)) {
+    try {
+      const appExecEnv = JSON.parse(fs.readFileSync(appExecEnvPath, "utf-8")) as {
+        executionEnvironment?: string;
+      };
+      if (appExecEnv.executionEnvironment) {
+        const activeEnvPath = path.resolve(configDir, appExecEnv.executionEnvironment);
+        // prod-env.json is intentionally excluded to prevent auto-save from writing test IDs
+        // into production config.
+        if (path.basename(activeEnvPath) === "prod-env.json") {
+          throw new Error(
+            `[resolveActiveEnvPath] Refusing to save test IDs to prod-env.json. ` +
+              `Set app-execution-env.json to dev-env.json or stg-env.json.`
+          );
+        }
+        if (fs.existsSync(activeEnvPath)) {
+          return activeEnvPath;
+        }
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message.includes("Refusing")) throw e;
+      // JSON parse error or missing field — fall through to candidate scan
+    }
+  }
+
+  // Fallback: scan for first existing candidate (dev before stg).
+  // prod-env.json is intentionally excluded to prevent auto-save from writing test IDs
+  // into production config. If prod support is needed in the future, gate it behind an
+  // explicit ALLOW_PROD_AUTOSAVE environment variable.
+  const candidates = ["dev-env.json", "stg-env.json"];
 
   for (const candidate of candidates) {
     const fullPath = path.resolve(configDir, candidate);

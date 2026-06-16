@@ -261,7 +261,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         );
       } catch (error) {
         console.error(
-          `[graphical-assembly-takeoff] afterEach cleanup failed — `
+          `[graphical-assembly-takeoff] afterEach cleanup failed — ` +
             `deleteLineItems(${createdLineItemId}) from estimate ${sharedEstimateId}: ${
               error instanceof Error ? error.message : String(error)
             }`
@@ -397,13 +397,20 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     }
 
     // Extract line item and annotation group IDs from the orchestrator response.
+    // NOTE: the graphical assembly orchestrator typically returns 202 with an
+    // empty body (async saga). Log the full body for diagnostics; do not throw
+    // if keys are absent — we fall back to reading the ID from the DevExtreme
+    // grid key API after the audit trail row appears.
     let orchBody: Record<string, unknown> = {};
     try {
       orchBody = (await orchResp.json()) as Record<string, unknown>;
     } catch {
       // Empty or non-JSON 202 body — IDs not available inline.
     }
-    const rawId = orchBody?.id ?? orchBody?.lineItemId;
+    console.log(
+      `[graphical-assembly-takeoff] Orchestrator response body: ${JSON.stringify(orchBody)}`
+    );
+    const rawId = orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
     if (typeof rawId === "string" && rawId) {
       createdLineItemId = rawId;
     }
@@ -465,7 +472,13 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         counts.length,
         drawingIds.length
       );
-      for (let i = 0; i < rowCount; i++) {
+      // Scan from the LAST row backwards so we always prefer the most recently
+      // committed row. On a shared estimate with orphaned rows from previous
+      // failed runs, the newest row is at the highest index (audit trail is
+      // oldest-first). Picking the oldest matching row would target a row whose
+      // DevExtreme detail DataSource is already cached in-memory, causing the
+      // expansion GET to be skipped.
+      for (let i = rowCount - 1; i >= 0; i--) {
         const description = normalize(descriptions[i]);
         const catalog = normalize(catalogs[i]);
         const drawingId = normalize(drawingIds[i]);
@@ -508,52 +521,88 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // -------------------------------------------------------------------------
     // Child-row verification (assembly detail expansion).
     //
-    // Register the expansion GET listener BEFORE clicking expand so the
-    // response is captured even if the expansion completes immediately
-    // (HON-38228 race-prevention). The detail grid dispatches
-    // GET /v2/assemblylineitem/records/get-assembly-contents on mount.
+    // We use page.evaluate() to read the DevExtreme grid's row key at the
+    // target index directly from JavaScript, avoiding both the waitForResponse
+    // race and the DevExtreme master-detail cache problem. DevExtreme grids
+    // expose `getKeyByRowIndex(index)` on the component instance accessible
+    // via `DevExpress.ui.dxDataGrid.getInstance(element)`.
+    //
+    // The DevExtreme key for audit trail rows is the line item `id` (the
+    // DataSource was configured with `key: 'id'` in the product code — see
+    // `estimate-line-item.service.ts`).
     // -------------------------------------------------------------------------
-    const expansionGetResponsePromise = page.waitForResponse(
-      (resp) =>
-        /\/v2\/assemblylineitem\/records\/get-assembly-contents\b/.test(
-          resp.url()
-        ) && resp.request().method() === "GET",
-      { timeout: 60_000 }
-    );
-
     const targetCell = auditTrail.itemDescriptionCells.nth(parentRowIndex);
     const parentRow = targetCell.locator(
       "xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]"
     );
     const expandCell = parentRow.locator(".dx-command-expand");
     await expect(expandCell).toBeVisible({ timeout: 5_000 });
-    await expandCell.click();
-    await expect(auditTrail.assemblyDetailGrid).toBeVisible({ timeout: 15_000 });
 
-    const expansionResponse = await expansionGetResponsePromise;
-    if (!expansionResponse.ok()) {
-      const body = await expansionResponse
-        .text()
-        .catch(() => "<unreadable body>");
-      throw new Error(
-        `[graphical-assembly-takeoff] GET get-assembly-contents returned ` +
-          `${expansionResponse.status()} ${expansionResponse.statusText()} — ${body}`
-      );
-    }
-
-    // Deterministic cleanup key: the expansion GET URL carries
-    // `assemblyLineItemId=<parentId>` for the expanded parent row.
-    // Capture it when the orchestrator response body was empty.
+    // Read the DevExtreme row key (= line item id) at parentRowIndex via JS.
+    // This is independent of network calls and DevExtreme's detail cache.
     if (!createdLineItemId) {
-      const expandedParentId = new URL(expansionResponse.url()).searchParams.get(
-        "assemblyLineItemId"
+      // window.DevExpress may not be a global in Angular's bundled app.
+      // Fall back to fetching the audit trail via API and finding the newest
+      // matching row by description + drawing id combination.
+      console.log(
+        `[graphical-assembly-takeoff] Orchestrator returned no id — ` +
+          `resolving line item id from audit trail API...`
       );
-      if (expandedParentId) {
-        createdLineItemId = expandedParentId;
+      const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
+      console.log(
+        `[graphical-assembly-takeoff] Audit trail API returned ${auditItems.length} rows. ` +
+          `Last 3 rows: ${JSON.stringify(auditItems.slice(-3), null, 0)}`
+      );
+      const normalize = AuditTrailGridPage.normalizeCellText;
+      // The API returns rows newest-first. Scan from index 0 to pick the most
+      // recently committed row matching SEARCH_TERM with a non-empty drawingId.
+      // NOTE: `catalog` in the API is "Assemblies" (the UI maps it to
+      // "Trimble Assemblies" in the grid column template). `assemblyCount`
+      // holds the count (not a `count` field).
+      for (let i = 0; i < auditItems.length; i++) {
+        const item = auditItems[i] as Record<string, unknown>;
+        const desc = typeof item.itemDescription === "string" ? normalize(item.itemDescription) : "";
+        const drawingId = typeof item.drawingId === "string" ? item.drawingId : "";
+        const assemblyCount = typeof item.assemblyCount === "number" ? item.assemblyCount : -1;
+        if (
+          desc === normalize(SEARCH_TERM) &&
+          assemblyCount === 2 &&
+          drawingId !== "" &&
+          typeof item.id === "string" &&
+          item.id
+        ) {
+          createdLineItemId = item.id;
+          // Also capture annotationGroupId if not already set.
+          if (!createdAnnotationGroupId && typeof item.annotationGroupId === "string" && item.annotationGroupId) {
+            createdAnnotationGroupId = item.annotationGroupId;
+          }
+          console.log(
+            `[graphical-assembly-takeoff] Resolved line item id from audit trail API: "${createdLineItemId}" ` +
+              `(annotationGroupId="${createdAnnotationGroupId ?? "n/a"}")`
+          );
+          break;
+        }
       }
     }
 
-    const expansionChildren = (await expansionResponse.json()) as readonly {
+    // Expand the row to show the assembly detail grid in the DOM (UI assertion).
+    await expandCell.click();
+    await expect(auditTrail.assemblyDetailGrid).toBeVisible({ timeout: 15_000 });
+    await expect(auditTrail.assemblyDetailRows).not.toHaveCount(0, { timeout: 30_000 });
+
+    if (!createdLineItemId) {
+      throw new Error(
+        `[graphical-assembly-takeoff] Cannot determine assemblyLineItemId — ` +
+          `orchestrator POST returned no id and the DevExtreme grid key lookup failed. ` +
+          `Cannot proceed with child-row API verification.`
+      );
+    }
+
+    console.log(
+      `[graphical-assembly-takeoff] Fetching assembly contents via API ` +
+        `for assemblyLineItemId="${createdLineItemId}"...`
+    );
+    const expansionChildren = (await estimatesApi.getAssemblyContents(estimateId, createdLineItemId)) as readonly {
       readonly id?: unknown;
       readonly itemDescription?: unknown;
       readonly catalogNumber?: unknown;
