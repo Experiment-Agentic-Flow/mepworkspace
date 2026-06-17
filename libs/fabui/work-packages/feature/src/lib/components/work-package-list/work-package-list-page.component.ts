@@ -47,7 +47,9 @@ export class WorkPackageListPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
 
-  toolbarTools = computed((): readonly ToolbarToolId[] => ['filter', 'settings', 'add']);
+  toolbarTools = computed((): readonly ToolbarToolId[] =>
+    this.activeTool() === 'edit' ? ['filter', 'settings', 'edit'] : ['filter', 'settings', 'add']
+  );
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
   showColumnChooser = signal<boolean>(false);
@@ -167,6 +169,7 @@ export class WorkPackageListPageComponent {
 
   closePanel(): void {
     this.isPanelOpen.set(false);
+    this.activeTool.set(null);
   }
 
   resetControls(): void {
@@ -186,7 +189,7 @@ export class WorkPackageListPageComponent {
 
   onEditClick(workPackage: IWorkPackage): void {
     this.selectedWorkPackage.set(workPackage);
-    this.activeTool.set('add');
+    this.activeTool.set('edit');
     this.openPanel();
   }
 
@@ -213,6 +216,10 @@ export class WorkPackageListPageComponent {
       case 'add':
         this.selectedWorkPackage.set(null);
         this.activeTool.set('add');
+        this.openPanel();
+        break;
+      case 'edit':
+        this.activeTool.set('edit');
         this.openPanel();
         break;
       //--- handle other tools as needed ---
