@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -7,14 +8,13 @@ import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { signal } from '@angular/core';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -54,7 +54,6 @@ describe('SharedAnnotationStateService', () => {
     uploadDrawingBatch() {},
     queryDrawings() {},
     setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
     createDrawingVersion() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
@@ -126,7 +125,8 @@ describe('SharedAnnotationStateService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       const subject = TestBed.inject(SharedAnnotationStateService);
       expect(subject).toBeTruthy();
     });
@@ -244,20 +244,6 @@ describe('SharedAnnotationStateService', () => {
       subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(456);
-    });
-  });
-
-  describe('drawingsListFilterText$', () => {
-    it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-      const searchText = 'searchText';
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.drawingsListFilterText$ = of(searchText);
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.drawingsListFilterText$.subscribe((text) => {
-        expect(text).toEqual(searchText);
-        done();
-      });
     });
   });
 });

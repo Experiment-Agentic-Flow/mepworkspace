@@ -36,7 +36,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApi, DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -91,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private toastService = inject(MepToastService);
   private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
   private drawingsApi = inject(DrawingsApi);
+  private drawingsConfigService = inject(DrawingsConfigService);
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private gridRefreshService = inject(GridRefreshService);
@@ -135,7 +136,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   readonly isSpinnerVisible = signal(false);
 
   readonly isChangeScaleInProgress = computed(() => {
-    return this.drawingsApi.isChangeScaleInProgress() && this.drawingsApi.showSpinnerDuringScaleChange;
+    return this.drawingsApi.isChangeScaleInProgress() && this.drawingsConfigService.showSpinnerDuringScaleChange();
   });
 
   bottomContainerConfig: TakeoffContainersStorage;
@@ -224,7 +225,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.coreTakeoffApi.updateTakeoffLength(qty?.countedLength || null);
     });
 
-    const returnedIsSearchTextVisible = (window['returnStateOptions'] as { isSearchTextVisible?: boolean })?.isSearchTextVisible;
+    const returnedIsSearchTextVisible = (window['returnStateOptions'] as { isSearchTextVisible?: boolean })
+      ?.isSearchTextVisible;
     if (
       typeof returnedIsSearchTextVisible === 'boolean' &&
       this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== returnedIsSearchTextVisible

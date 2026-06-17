@@ -16,7 +16,12 @@
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
         "auto": "Auto",
-        "notApplicable": "N/A"
+        "notApplicable": "N/A",
+        "validation": {
+            "required": "{{propertyName}} is required.",
+            "mustBeNumber": "{{propertyName}} must be a valid number.",
+            "mustBeInteger": "{{propertyName}} must be a whole number."
+        }
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
@@ -64,11 +69,6 @@
             "noOfSupports": "No. of Supports",
             "numberOfSupportsPerGroup": "Number of supports per group",
             "spacing": "Spacing"
-        },
-        "validation": {
-            "required": "{{propertyName}} is required.",
-            "mustBeNumber": "{{propertyName}} must be a valid number.",
-            "mustBeInteger": "{{propertyName}} must be a whole number."
         },
         "cpc": {
             "cpc": "Cpc",

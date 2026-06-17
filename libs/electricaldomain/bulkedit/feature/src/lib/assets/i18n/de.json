@@ -16,7 +16,12 @@
         "cancel": "Abbrechen",
         "loadingEditor": "Editor wird geladen...",
         "auto": "Automatisch",
-        "notApplicable": "n.z."
+        "notApplicable": "n.z.",
+        "validation": {
+            "required": "{{propertyName}} ist erforderlich.",
+            "mustBeNumber": "{{propertyName}} muss eine gültige Zahl sein.",
+            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein."
+        }
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -64,11 +69,6 @@
             "noOfSupports": "Anzahl der Stützen",
             "numberOfSupportsPerGroup": "Anzahl der Befestigungen pro Gruppe",
             "spacing": "Abstand"
-        },
-        "validation": {
-            "required": "{{propertyName}} ist erforderlich.",
-            "mustBeNumber": "{{propertyName}} muss eine gültige Zahl sein.",
-            "mustBeInteger": "{{propertyName}} muss eine ganze Zahl sein."
         },
         "cpc": {
             "cpc": "Schutzleiter",
