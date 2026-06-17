@@ -24,11 +24,15 @@ export class AppComponent {
     );
 
     combineLatest([navigationEnd$, this.authenticateApi.isAuthenticated$])
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(([_, isAuthenticated]) => {
-        this.selectedPath = this.router.url.split('/')[1] ?? '';
+        const targetPath = this.router.url.split('/')[1] ?? '';
+        this.selectedPath = targetPath;
 
-        if (isAuthenticated) {
+        // Only navigate if we aren't already there
+        if (isAuthenticated && !this.router.url.includes(targetPath)) {
           this.router.navigate(['/', this.selectedPath]);
         }
       });
