@@ -2,11 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  effect,
+  computed,
   forwardRef,
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
@@ -61,7 +62,7 @@ export type { ISelectOption };
       [options]="options()"
       [required]="required()"
       [size]="size()"
-      [value]="currentValue"
+      [value]="currentValue()"
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-select>
@@ -100,28 +101,18 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   valueChange = output<string>();
 
   // ---- Internal state ----
-  currentValue = '';
+  private readonly _internalValue = signal('');
+  readonly currentValue = computed(() => this.value() ?? this._internalValue());
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  constructor() {
-    effect(() => {
-      const v = this.value();
-      if (v !== undefined) {
-        this.currentValue = v;
-        this.cdr.markForCheck();
-      }
-    });
-  }
-
   // ---- ControlValueAccessor ----
 
   writeValue(value: string | null): void {
-    this.currentValue = value ?? '';
-    this.cdr.markForCheck();
+    this._internalValue.set(value ?? '');
   }
 
   registerOnChange(fn: (value: string) => void): void {
@@ -141,7 +132,7 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = extractStringValue(event);
-    this.currentValue = value;
+    this._internalValue.set(value);
     this.onChange(value);
     this.valueChange.emit(value);
   }

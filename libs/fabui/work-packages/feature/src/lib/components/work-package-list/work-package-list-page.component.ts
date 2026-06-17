@@ -68,7 +68,8 @@ export class WorkPackageListPageComponent {
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
   showColumnChooser = signal<boolean>(false);
-  selectedWorkPackage = signal<IWorkPackage | null>(null);
+  private readonly _selectedWorkPackage = signal<IWorkPackage | null>(null);
+  readonly selectedWorkPackage = this._selectedWorkPackage.asReadonly();
 
   readonly viewMode = signal<'table' | 'group'>('table');
   readonly searchTerm = signal('');
@@ -199,24 +200,24 @@ export class WorkPackageListPageComponent {
   }
 
   onCreateClick(): void {
-    this.selectedWorkPackage.set(null);
+    this._selectedWorkPackage.set(null);
     this.activeTool.set('add');
     this.openPanel();
   }
 
   onEditClick(workPackage: IWorkPackage): void {
-    this.selectedWorkPackage.set(workPackage);
+    this._selectedWorkPackage.set(workPackage);
     this.activeTool.set('edit');
     this.openPanel();
   }
 
   onEditorSaved(): void {
-    this.selectedWorkPackage.set(null);
+    this._selectedWorkPackage.set(null);
     this.closePanel();
   }
 
   onEditorCancel(): void {
-    this.selectedWorkPackage.set(null);
+    this._selectedWorkPackage.set(null);
     this.closePanel();
   }
 
@@ -231,7 +232,7 @@ export class WorkPackageListPageComponent {
         this.openPanel();
         break;
       case 'add':
-        this.selectedWorkPackage.set(null);
+        this._selectedWorkPackage.set(null);
         this.activeTool.set('add');
         this.openPanel();
         break;
