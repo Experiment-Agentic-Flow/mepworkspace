@@ -765,7 +765,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     const relevantFields = {
       loadTypeId: rowData[LOAD_COLUMNS.loadTypeId] ?? null,
       connectionType: rowData[LOAD_COLUMNS.connectionType] ?? null,
-      useGlobalVoltageDropLimit: rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] ?? null,
+      useGlobalVoltageDropLimit: rowData[LOAD_COLUMNS.applyGlobalLimit] ?? null,
     };
     return JSON.stringify(relevantFields);
   }

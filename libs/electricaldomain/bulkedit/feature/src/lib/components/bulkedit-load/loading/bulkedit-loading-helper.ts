@@ -26,7 +26,7 @@ export function getDesignCurrentColumn(textContent: string, title: string, trans
         type: 'custom',
         validationCallback: (options: { data: any; value: any; rule: any }) => {
           const validation = options.data?.designCurrentValidation as NumberValidation | null;
-          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+          return validateNumber(options.value, validation, textContent, options.rule, translocoService);
         }
       },
     ],
