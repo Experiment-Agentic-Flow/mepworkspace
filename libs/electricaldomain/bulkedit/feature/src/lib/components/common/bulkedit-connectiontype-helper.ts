@@ -1,6 +1,7 @@
 import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
+import { LOAD_COLUMNS } from '../bulkedit-load/bulkedit-load.constants';
 import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from './helper';
 
 /**
@@ -10,8 +11,8 @@ import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOpti
  */
 export function getConnectionTypeColumn(caption: string): BulkEditColumnOptions {
   return {
-    dataField: 'connectionType',
-    caption: caption,
+    dataField: LOAD_COLUMNS.connectionType,
+    caption,
     cssClass: 'column-header',
     allowEditing: true,
     allowFiltering: true,
@@ -47,7 +48,7 @@ export function setupConnectionTypeEditorOptions(
   extractConnectionTypeOpts: (rowOpt: any) => any | undefined,
   searchEnabled: boolean = true
 ): void {
-  if (event.dataField === 'connectionType') {
+  if (event.dataField === LOAD_COLUMNS.connectionType) {
     const currentValue = event.row?.data?.connectionType as number | null;
     const currentDisplayText = resolveConnectionTypeDisplayText(event.row?.data);
 

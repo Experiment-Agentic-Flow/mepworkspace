@@ -1,5 +1,21 @@
 <div #gridContainer class="grid-container">
   <div class="bom-toolbar">
+    <div class="search-group">
+      <modus-wc-text-input
+        [size]="'md'"
+        [includeSearch]="true"
+        [bordered]="true"
+        id="bomSearch"
+        [style.width.%]="100"
+        type="search"
+        name="bomSearch"
+        placeholder="{{ 'viewer3D.searchPlaceholder' | transloco }}"
+        [value]="bomSearchTerm"
+        (inputChange)="onBomSearchTermChange($any($event.target).value)"
+        (clearClick)="onBomSearchTermChange('')"
+      ></modus-wc-text-input>
+    </div>
+
     <div class="quick-actions">
       <modus-wc-button
         variant="borderless"
@@ -45,6 +61,7 @@
       [wordWrapEnabled]="false"
       height="100%"
       width="100%"
+      [noDataText]="'viewer3D.noData' | transloco"
     >
       <!-- Scrolling - Virtual Mode for large datasets -->
       <dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>

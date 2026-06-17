@@ -14,8 +14,42 @@
   gap: 20px;
 }
 
+.gap-25 {
+  gap: 25px;
+}
+
 .gap-30 {
   gap: 30px;
+}
+
+.padding-15 {
+  padding: 0px 15px 0px 15px;
+}
+
+.custom-padding {
+  padding: 5px 15px 5px 15px;
+}
+
+.spinner-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #FFFFFFE5;
+  z-index: 1000;
+}
+
+.no-comments-container {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background-color: #F1F1F6;
 }
 
 .integrations-container {
@@ -24,6 +58,21 @@
   gap: 20px;
   height: 500px;
   overflow-y: auto;
+}
+
+.comments-container {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid #E0E1E9;
+}
+
+.margin-top-20 {
+  margin-top: 20px;
+}
+
+.margin-bottom-20 {
+  margin-bottom: 20px;
 }
 
 .margin-top-25 {
@@ -46,9 +95,16 @@
   font-weight: 700;
   font-size: 24px;
   color: #171C1E;
-  margin-bottom: 0px;
+  margin-bottom: 10px;
 }
 
+.section-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: #6A6E79;
+}
+
+.update-info,
 .subtitle {
   font-weight: 400;
   font-size: 16px;
@@ -73,6 +129,30 @@
   color: #000000;
 }
 
+.blue-text {
+  font-weight: 600;
+  font-size: 16px;
+  color: #004F83;
+}
+
+.orange-text {
+  font-weight: 600;
+  font-size: 16px;
+  color: #E49325;
+}
+
+.black-text {
+  font-weight: 600;
+  font-size: 16px;
+  color: #171C1E;
+}
+
+.normal-text {
+  font-weight: 400;
+  font-size: 14px;
+  color: #171C1E;
+}
+
 .filter-container {
   position: relative;
   display: inline-block;
@@ -82,7 +162,7 @@
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 1;
+  z-index: 3;
   min-width: 250px;
 }
 
@@ -116,6 +196,14 @@
   background-color: #004F83;
 }
 
+.long-text {
+  word-break: break-all;
+}
+
+.min-w-80 {
+  min-width: 80px;
+}
+
 :host ::ng-deep {
   .grey-btn {
     background-color: #F1F1F6 !important;
@@ -140,9 +228,20 @@
     border-color: white;
   }
 
+  .padding-25 {
+    padding: 25px !important;
+  }
+
   .modus-wc-card-body {
-    gap: 25px;
-    padding: 25px;
+    padding: 0px;
+  }
+
+  .custom-card-body {
+    padding: 10px 30px 10px 30px !important;
+  }
+
+  modus-wc-card {
+    display: contents;
   }
 
   .modus-wc-card-title, 

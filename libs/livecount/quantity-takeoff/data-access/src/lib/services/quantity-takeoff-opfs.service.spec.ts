@@ -133,7 +133,6 @@ describe('QuantityTakeoffOPFSService', () => {
     // Add mock for feature flags API
     featureFlagsApiMock = {
       featureFlagData$: of({ LC_3dQuantityTakeoff: true }),
-      getFlagStatus: jest.fn().mockReturnValue(() => signal(true)),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
     TestBed.configureTestingModule({

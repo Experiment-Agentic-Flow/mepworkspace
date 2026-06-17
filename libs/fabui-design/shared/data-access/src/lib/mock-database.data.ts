@@ -656,6 +656,7 @@ const DOWNTOWN_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorI
   { suffix: 'HF', company: 'Harrell Fish', colorIndex: 17 },
   { suffix: 'KC', company: 'K Company', colorIndex: 18 },
   { suffix: 'TR', company: 'TS Raulston', colorIndex: 19 },
+  { suffix: 'MW', company: 'MillerWorks', colorIndex: 8 },
 ];
 
 const downtownBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-001')! as ProjectSeed;
@@ -690,6 +691,7 @@ const UNIVERSITY_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colo
   { suffix: 'HF', company: 'Harrell Fish', colorIndex: 5 },
   { suffix: 'KC', company: 'K Company', colorIndex: 6 },
   { suffix: 'TR', company: 'TS Raulston', colorIndex: 7 },
+  { suffix: 'MW', company: 'MillerWorks', colorIndex: 9 },
 ];
 
 const universityBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-006')! as ProjectSeed;

@@ -3,11 +3,12 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
+// TODO: move this component to hcui
 @Component({
   selector: 'mep-takeoff-options',
   templateUrl: './takeoff-options.component.html',
   styleUrls: ['./takeoff-options.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffOptionsComponent {
   get showSelectSystems$(): Observable<boolean> {
