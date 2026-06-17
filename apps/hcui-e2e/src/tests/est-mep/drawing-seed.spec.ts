@@ -183,6 +183,15 @@ const SEED_SCALE = {
 } as const;
 
 test.describe("@seed Shared drawing-bearing estimate seed", () => {
+  // Skip unless explicitly targeted with --grep @seed.
+  // This spec is a one-time operator seed — it must not run as part of
+  // the normal est-mep suite (it uploads a drawing, occupies a 15-min
+  // polling budget, and is idempotent only when run intentionally).
+  test.skip(
+    !process.env["PLAYWRIGHT_GREP"]?.includes("@seed"),
+    "Seed spec — run explicitly with: npx playwright test drawing-seed.spec.ts --grep @seed"
+  );
+
   // The seed walks ten API calls in sequence with a 15-minute polling
   // budget on the convert-complete step (the Trimble Conversion
   // service can be slow in dev — a multi-page asset can spend many
