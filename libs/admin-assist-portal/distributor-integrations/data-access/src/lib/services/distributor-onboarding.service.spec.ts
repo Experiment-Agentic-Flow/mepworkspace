@@ -12,6 +12,7 @@ import { Comment } from '../models/responses/comment.model';
 import { CreateComment } from '../models/requests/create-commnet.model';
 import { UpdateComment } from '../models/requests/update-comment.model';
 import { CommentCreated } from '../models/responses/comment-created.model';
+import { Activity } from '../models/responses/activity.model';
 
 describe('DistributorOnboardingService', () => {
   let mockIntegrationDetails = {
@@ -79,6 +80,17 @@ describe('DistributorOnboardingService', () => {
       isOnHold: true
     } as Report
   ] as Array<Report>;
+
+  let mockActivities = [
+    {
+      activityId: 'activity-123',
+      transitionStatus: 'Completed',
+      integrationStatus: 'Active',
+      action: 'Integration Completed',
+      actionBy: 'Admin User',
+      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+    } as Activity,
+  ] as Array<Activity>;
 
   let mockGenerateReportRequest = {
     integrationIds: ['integration-123', 'integration-456']
@@ -150,6 +162,23 @@ describe('DistributorOnboardingService', () => {
     expect(results[0]).toEqual(mockIntegrations);
     expect(request.request.method).toEqual('GET');
     expect(request.request.url).toEqual(`${distributorOnboardingURI}/integrations`);
+  });
+
+  it('should get information about activities of an integration', () => {
+    const integrationId = "123";
+    const distributorOnboardingURI = TestBed.inject(DISTRIBUTOR_ONBOARDING_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(DistributorOnboardingService);
+    const results = [] as any[];
+
+    subject.getActivities(integrationId).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${distributorOnboardingURI}/activities/${integrationId}`);
+    request.flush(mockActivities);
+
+    expect(results[0]).toEqual(mockActivities);
+    expect(request.request.method).toEqual('GET');
+    expect(request.request.url).toEqual(`${distributorOnboardingURI}/activities/${integrationId}`);
   });
 
   it('should get information about an integration', () => {

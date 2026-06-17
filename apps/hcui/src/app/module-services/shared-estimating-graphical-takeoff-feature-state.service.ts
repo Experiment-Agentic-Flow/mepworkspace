@@ -21,12 +21,9 @@ import { map, pluck } from 'rxjs/operators';
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
-  allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
-  currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
     map((userSettings) => userSettings as CanvasSettings)
   );
-  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
 
   enableTrimbleConnectProjects$ = of(true);

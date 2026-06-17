@@ -95,6 +95,45 @@ describe('QuantityTakeoffGridsCoordinatorService', () => {
     });
   });
 
+  describe('itemGridExpanded$', () => {
+    it('should emit the Id when itemGridExpanded is called', (done) => {
+      const id = 'row-id-123';
+
+      service.itemGridExpanded$.pipe(take(1)).subscribe((emittedId) => {
+        expect(emittedId).toEqual(id);
+        done();
+      });
+
+      service.itemGridExpanded(id);
+    });
+
+    it('should not emit before itemGridExpanded() is called', () => {
+      let emitted = false;
+
+      const subscription = service.itemGridExpanded$.subscribe(() => {
+        emitted = true;
+      });
+
+      expect(emitted).toBe(false);
+      subscription.unsubscribe();
+    });
+
+    it('should emit different ids in sequence', () => {
+      const ids: string[] = [];
+
+      const subscription = service.itemGridExpanded$.subscribe((id) => {
+        ids.push(id);
+      });
+
+      service.itemGridExpanded('row-1');
+      service.itemGridExpanded('row-2');
+      service.itemGridExpanded('row-3');
+
+      expect(ids).toEqual(['row-1', 'row-2', 'row-3']);
+      subscription.unsubscribe();
+    });
+  });
+
   describe('preventGridsEditingCellIfAnnotated', () => {
     it('should cancel editing if cell has annotation', () => {
       const event = {
