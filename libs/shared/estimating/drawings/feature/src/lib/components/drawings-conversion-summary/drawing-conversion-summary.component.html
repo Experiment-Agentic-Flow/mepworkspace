@@ -1,7 +1,7 @@
 <div *transloco="let t; read: 'drawingsFeature'">
   @if (drawingConversionsFailed() > 0) {
     <div>
-      <div class="container" [ngClass]="{ highlight: selected }">
+      <div class="container" [class.highlight]="selected">
         <div id="conversion-failed-message">
           <div class="image-container"><img src="assets/estimation/images/conversion_failed.png" /></div>
         </div>
