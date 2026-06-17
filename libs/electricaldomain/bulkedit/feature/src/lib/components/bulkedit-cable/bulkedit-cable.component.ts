@@ -15,7 +15,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupFilterExpression } from '../common/helper';
+import { createLookupFilterExpression, validateNumber } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -467,7 +467,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               if (!options.data?.depthOfLayAvailable) return true;
               const validation = options.data?.depthOfLayValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule, this.translocoService);
             }
           },
         ],
@@ -520,7 +520,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalSettingsAvailable) return true;
                   const validation = options.data?.temperatureValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.temperature, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.temperature, options.rule, this.translocoService);
                 }
               },
             ],
@@ -551,7 +551,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalInsulationAvailable) return true;
                   const validation = options.data?.distanceValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.distance, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.distance, options.rule, this.translocoService);
                 }
               },
             ],
@@ -600,7 +600,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (this.hideCiOverride(options.data?.isThermalInsulationAvailable, options.data?.ciMode)) return true;
                   const validation = options.data?.ciOverrideValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule, this.translocoService);
                 }
               },
             ],
@@ -707,7 +707,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.lengthValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.length, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.length, options.rule, this.translocoService);
             }
           },
         ],
@@ -731,7 +731,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInParallelValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule, this.translocoService);
             }
           },
         ],
@@ -776,7 +776,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInGroupValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule, this.translocoService);
             }
           },
         ],
@@ -841,6 +841,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never', 

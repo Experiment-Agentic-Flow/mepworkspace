@@ -282,11 +282,17 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (duplicateFromRow) {
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
     } else if (tableTitle === this.rateTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.untitled, 'name') });
+      const defaultName = this.generateDefaultValue(this.untitled, 'name');
+      newLabEqItemRow.nameLogic.setValueDirect(defaultName);
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: defaultName });
     } else if (tableTitle === this.crewTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: this.generateDefaultValue(this.crewLabel, 'code') });
+      const defaultCode = this.generateDefaultValue(this.crewLabel, 'code');
+      newLabEqItemRow.codeLogic.setValueDirect(defaultCode);
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: defaultCode });
     } else if (tableTitle === this.laborTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.laborDbLabel, 'name') });
+      const defaultName = this.generateDefaultValue(this.laborDbLabel, 'name');
+      newLabEqItemRow.nameLogic.setValueDirect(defaultName);
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: defaultName });
     }
     
     table.items = [...table.items, newLabEqItemRow]; 
