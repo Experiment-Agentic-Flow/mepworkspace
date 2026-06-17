@@ -97,30 +97,6 @@ describe('BidBreakdownEffects', () => {
     });
   });
 
-  describe('forceCalculation$', () => {
-    it('should dispatch forceCalculationSuccess on success', (done) => {
-      actions$ = of(BidBreakdownActions.forceCalculation());
-      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(of([]));
-
-      effects.forceCalculation$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.forceCalculationSuccess());
-        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('should dispatch forceCalculationFailed on failure', (done) => {
-      actions$ = of(BidBreakdownActions.forceCalculation());
-      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(throwError(() => new Error('error')));
-
-      effects.forceCalculation$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.forceCalculationFailed());
-        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
-        done();
-      });
-    });
-  });
-
   describe('getCalculationStatus$', () => {
     const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
 
@@ -144,6 +120,49 @@ describe('BidBreakdownEffects', () => {
         expect(bidBreakdownService.getCalculationStatus).toHaveBeenCalled();
         done();
       });
+    });
+  });
+
+  describe('triggerForceCalculationOnWaiting$', () => {
+    const waitingStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Waiting' };
+    const completedStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
+
+    it('should dispatch forceCalculationSuccess when status is Waiting', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: waitingStatus }));
+      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(of([]));
+
+      effects.triggerForceCalculationOnWaiting$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.forceCalculationSuccess());
+        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should dispatch forceCalculationFailed when forceCalculation throws an error', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: waitingStatus }));
+      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(throwError(() => new Error('Calculation error')));
+
+      effects.triggerForceCalculationOnWaiting$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.forceCalculationFailed());
+        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should not trigger forceCalculation when status is not Waiting', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: completedStatus }));
+      jest.spyOn(bidBreakdownService, 'forceCalculation');
+
+      const subscription = effects.triggerForceCalculationOnWaiting$.subscribe(() => {
+        fail('Effect should not emit when status is not Waiting');
+      });
+
+      // Wait a bit to ensure no emission occurs
+      setTimeout(() => {
+        expect(bidBreakdownService.forceCalculation).not.toHaveBeenCalled();
+        subscription.unsubscribe();
+        done();
+      }, 100);
     });
   });
 });

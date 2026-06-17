@@ -17,16 +17,6 @@ export class BidBreakdownDefinitionsComponent implements OnInit {
   readonly bidBreakdownDefinitionsLoaded = this.bidBreakdownFacade.bidBreakdownDefinitionsLoaded;
   readonly bidBreakdownDefinitions = this.bidBreakdownFacade.bidBreakdownDefinitions;
 
-  constructor() {
-    effect(() => {
-      const status = this.bidBreakdownFacade.calculationStatus();
-      
-      if (status === 'Waiting') {
-        this.bidBreakdownFacade.forceCalculation();
-      }
-    });
-  }
-
   ngOnInit(): void {
     this.bidBreakdownFacade.loadBidBreakdownDefinitions();
     this.bidBreakdownFacade.getCalculationStatus();
