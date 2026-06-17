@@ -1,13 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { Subject } from 'rxjs';
 import {
   FabuiLayoutComponent,
   LayoutItemConfig,
   LayoutResponsiveConfig,
-  BREAKPOINT_QUERIES,
 } from './layout.component';
 
 // ---------------------------------------------------------------------------
@@ -63,19 +60,26 @@ class TestHostComponent {
   }
 }
 
-// ---------------------------------------------------------------------------
-// BreakpointObserver mock
-// ---------------------------------------------------------------------------
+class ResizeObserverMock {
+  static instances: ResizeObserverMock[] = [];
 
-class MockBreakpointObserver {
-  private subject = new Subject<BreakpointState>();
+  readonly observe = jest.fn();
+  readonly unobserve = jest.fn();
+  readonly disconnect = jest.fn();
 
-  observe() {
-    return this.subject.asObservable();
+  constructor(private readonly callback: ResizeObserverCallback) {
+    ResizeObserverMock.instances.push(this);
   }
 
-  emit(breakpoints: Record<string, boolean>): void {
-    this.subject.next({ matches: Object.values(breakpoints).some(Boolean), breakpoints });
+  emit(width: number, height = 0): void {
+    this.callback(
+      [{ contentRect: { width, height } } as ResizeObserverEntry],
+      this as unknown as ResizeObserver
+    );
+  }
+
+  static emitLatest(width: number, height = 0): void {
+    ResizeObserverMock.instances.at(-1)?.emit(width, height);
   }
 }
 
@@ -98,6 +102,10 @@ function getSlotStyle(
   return (getSlots(fixture)[index] as HTMLElement).style;
 }
 
+function emitHostWidth(width: number): void {
+  ResizeObserverMock.emitLatest(width);
+}
+
 // ---------------------------------------------------------------------------
 // Specs
 // ---------------------------------------------------------------------------
@@ -105,16 +113,15 @@ function getSlotStyle(
 describe('FabuiLayoutComponent', () => {
   let hostFixture: ComponentFixture<TestHostComponent>;
   let hostComponent: TestHostComponent;
-  let mockBreakpointObserver: MockBreakpointObserver;
 
   beforeEach(async () => {
-    mockBreakpointObserver = new MockBreakpointObserver();
+    jest.resetAllMocks();
+    ResizeObserverMock.instances = [];
+
+    global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
 
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
-      providers: [
-        { provide: BreakpointObserver, useValue: mockBreakpointObserver },
-      ],
     }).compileComponents();
 
     hostFixture = TestBed.createComponent(TestHostComponent);
@@ -337,12 +344,7 @@ describe('FabuiLayoutComponent', () => {
       });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({
-        [BREAKPOINT_QUERIES['lg']]: true,
-        [BREAKPOINT_QUERIES['sm']]: false,
-        [BREAKPOINT_QUERIES['md']]: false,
-        [BREAKPOINT_QUERIES['xl']]: false,
-      });
+      emitHostWidth(1000);
       hostFixture.detectChanges();
 
       expect(getLayoutEl(hostFixture).style.flexDirection).toBe('row');
@@ -354,7 +356,7 @@ describe('FabuiLayoutComponent', () => {
       });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['sm']]: true });
+      emitHostWidth(700);
       hostFixture.detectChanges();
 
       expect(getLayoutEl(hostFixture).style.flexDirection).toBe('column');
@@ -367,7 +369,7 @@ describe('FabuiLayoutComponent', () => {
       });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['lg']]: true });
+      emitHostWidth(1000);
       hostFixture.detectChanges();
 
       expect(getSlotStyle(hostFixture, 0).getPropertyValue('flex-grow')).toBe('1');
@@ -379,7 +381,7 @@ describe('FabuiLayoutComponent', () => {
       });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['md']]: true });
+      emitHostWidth(800);
       hostFixture.detectChanges();
 
       expect(getSlotStyle(hostFixture, 3).getPropertyValue('flex-grow')).toBe('1');
@@ -391,7 +393,7 @@ describe('FabuiLayoutComponent', () => {
       });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['xl']]: true });
+      emitHostWidth(1300);
       hostFixture.detectChanges();
 
       for (let i = 0; i < 5; i++) {
@@ -406,10 +408,7 @@ describe('FabuiLayoutComponent', () => {
       });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({
-        [BREAKPOINT_QUERIES['lg']]: true,
-        [BREAKPOINT_QUERIES['xl']]: true,
-      });
+      emitHostWidth(1300);
       hostFixture.detectChanges();
 
       expect(getLayoutEl(hostFixture).style.flexDirection).toBe('column');
@@ -419,7 +418,7 @@ describe('FabuiLayoutComponent', () => {
       hostComponent.responsive.set({ lg: { direction: 'row' } });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['lg']]: false });
+      emitHostWidth(700);
       hostFixture.detectChanges();
 
       // Falls back to base direction (column)
@@ -443,7 +442,7 @@ describe('FabuiLayoutComponent', () => {
       hostComponent.responsive.set({ lg: { direction: 'row' } });
       hostFixture.detectChanges();
 
-      mockBreakpointObserver.emit({ [BREAKPOINT_QUERIES['lg']]: true });
+      emitHostWidth(1000);
       hostFixture.detectChanges();
 
       expect(hostComponent.layoutChangeCount()).toBe(1);
