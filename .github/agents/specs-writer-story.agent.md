@@ -44,6 +44,8 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 2. **Load Templates**: Read `.github/skills/specs-generation-story/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples.
 
 3. **Input Synthesis**: Combine the business requirements and technical design. Extract concrete values from Technical Context:
+
+   **Assumptions**: Read the `assumptions` YAML frontmatter block from `CONTEXT-{JIRA_KEY}.md`. Map all non-blocking assumptions (`blocking: false`) into the **Open Questions / Assumptions** section of the SPEC using the table format defined in `.github/skills/specs-ambiguity-detection/SKILL.md § Spec Writer Consumption`. If there are no assumptions, omit the section. Do NOT include any `blocking: true` entries — the orchestrator gate prevents this agent from running when blocking assumptions are unresolved.
    - Real file paths WITH line numbers/ranges from "Impacted Components"
    - Before/after code snippets from "Proposed Changes"
    - Actual DTO/interface names and complete definitions from "API Changes and DTOs"
@@ -84,6 +86,19 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Confirm filename matches `SPEC-{JIRA_KEY}.md`
    - On Failure: STOP, report error, do NOT proceed to Spec Reviewer
    - On Success: Output validation summary with filename and file size
+
+## Audit Log Policy
+
+After writing `SPEC-{JIRA_KEY}.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided by the orchestrator in the invocation prompt; also write it to the SPEC YAML frontmatter as `workflowId: {id}`.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | specs-writer-story
+Decision: spec generated; backendValidationOverride={true|false}
+Output: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md
+Warnings: {backendValidationOverride active|"none"}
+```
+
+---
 
 ## Jira Operations Policy
 
