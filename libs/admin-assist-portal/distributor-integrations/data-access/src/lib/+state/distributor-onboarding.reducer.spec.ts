@@ -2,8 +2,19 @@ import { IntegrationDetails } from "../models/responses/integration-details.mode
 import { Integration } from "../models/responses/integration.model";
 import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
-import { LoadIntegrationDetails, LoadIntegrationDetailsFailure, LoadIntegrationDetailsSuccess, LoadIntegrations, LoadIntegrationsFailure, LoadIntegrationsSuccess } from "./distributor-onboarding.actions";
+import { 
+  LoadActivities, 
+  LoadActivitiesFailure, 
+  LoadActivitiesSuccess, 
+  LoadIntegrationDetails, 
+  LoadIntegrationDetailsFailure, 
+  LoadIntegrationDetailsSuccess, 
+  LoadIntegrations,
+  LoadIntegrationsFailure, 
+  LoadIntegrationsSuccess 
+} from "./distributor-onboarding.actions";
 import { distributorOnboardingInitialState, distributorOnboardingReducer, DistributorOnboardingState } from "./distributor-onboarding.reducer";
+import { Activity } from "../models/responses/activity.model";
 
 describe('Distributor Onboarding Reducer', () => {
   let mockIntegrations = [
@@ -45,9 +56,21 @@ describe('Distributor Onboarding Reducer', () => {
     transitions: [] as Array<Transition>
   } as IntegrationDetails;
 
+  let mockActivities = [
+    {
+      activityId: 'activity-123',
+      transitionStatus: 'Completed',
+      integrationStatus: 'Active',
+      action: 'Integration Completed',
+      actionBy: 'Admin User',
+      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+    } as Activity,
+  ] as Array<Activity>;
+
   class FakeState implements DistributorOnboardingState {
     integrations: Array<Integration> | null = null;
     integrationDetails: IntegrationDetails | null = null;
+    activities: Array<Activity> | null = null;
   }
 
   beforeEach(() => {});
@@ -86,6 +109,36 @@ describe('Distributor Onboarding Reducer', () => {
       const newState = distributorOnboardingReducer(fake, action);
 
       expect(newState.integrations).toEqual(null);
+    });
+  });
+
+  describe('Activities', () => {
+    it('should clear the activities array in state if the LoadActivities action is dispatched', () => {
+      const fake = new FakeState();
+      fake.activities = mockActivities;
+
+      const action = new LoadActivities("123");
+      const newState = distributorOnboardingReducer(fake, action);
+
+      expect(newState.activities).toEqual(null);
+    });
+
+    it('should set the activities array in state if the LoadActivitiesSuccess action is dispatched', () => {
+      const initial = distributorOnboardingInitialState;
+      const action = new LoadActivitiesSuccess(mockActivities);
+      const newState = distributorOnboardingReducer(initial, action);
+
+      expect(newState.activities).toEqual(mockActivities);
+    });
+
+    it('should clear the activities array in state if the LoadActivitiesFailure action is dispatched', () => {
+      const fake = new FakeState();
+      fake.activities = mockActivities;
+
+      const action = new LoadActivitiesFailure(null);
+      const newState = distributorOnboardingReducer(fake, action);
+
+      expect(newState.activities).toEqual(null);
     });
   });
 

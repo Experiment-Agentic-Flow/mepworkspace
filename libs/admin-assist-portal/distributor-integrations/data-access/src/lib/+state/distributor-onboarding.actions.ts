@@ -5,6 +5,7 @@ import { Report } from "../models/responses/report.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { CreateComment } from "../models/requests/create-comment.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
+import { Activity } from "../models/responses/activity.model";
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
@@ -14,6 +15,10 @@ export enum DistributorOnboardingActionTypes {
   LoadIntegrationDetails = '[Distributor Onboarding] Load Integration Details',
   LoadIntegrationDetailsSuccess = '[Distributor Onboarding] Load Integration Details Success',
   LoadIntegrationDetailsFailure = '[Distributor Onboarding] Load Integration Details Failure',
+
+  LoadActivities = '[Distributor Onboarding] Load Activities',
+  LoadActivitiesSuccess = '[Distributor Onboarding] Load Activities Success',
+  LoadActivitiesFailure = '[Distributor Onboarding] Load Activities Failure',
 
   AddComment = '[Distributor Onboarding] Add Comment',
   AddCommentSuccess = '[Distributor Onboarding] Add Comment Success',
@@ -54,6 +59,21 @@ export class LoadIntegrationDetailsSuccess implements Action {
 
 export class LoadIntegrationDetailsFailure implements Action {
   readonly type = DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure;
+  constructor(public error: any) {}
+}
+
+export class LoadActivities implements Action {
+  readonly type = DistributorOnboardingActionTypes.LoadActivities;
+  constructor(public integrationId: string) {}
+}
+
+export class LoadActivitiesSuccess implements Action {
+  readonly type = DistributorOnboardingActionTypes.LoadActivitiesSuccess;
+  constructor(public activities: Array<Activity>) {}
+}
+
+export class LoadActivitiesFailure implements Action {
+  readonly type = DistributorOnboardingActionTypes.LoadActivitiesFailure;
   constructor(public error: any) {}
 }
 
@@ -108,6 +128,9 @@ export type DistributorOnboardingActionsUnion =
   | LoadIntegrationDetails
   | LoadIntegrationDetailsSuccess
   | LoadIntegrationDetailsFailure
+  | LoadActivities
+  | LoadActivitiesSuccess
+  | LoadActivitiesFailure
   | AddComment
   | AddCommentSuccess
   | AddCommentFailure

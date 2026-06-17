@@ -16,7 +16,12 @@
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
         "auto": "Automatisch",
-        "notApplicable": "N.v.t."
+        "notApplicable": "N.v.t.",
+        "validation": {
+            "required": "{{propertyName}} is verplicht.",
+            "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
+            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
+        }
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
@@ -64,11 +69,6 @@
             "noOfSupports": "Aantal Dragers",
             "numberOfSupportsPerGroup": "Totaal aantal dragers per groep",
             "spacing": "Tussenruimte"
-        },
-        "validation": {
-            "required": "{{propertyName}} is verplicht.",
-            "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
-            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
         },
         "cpc": {
             "cpc": "Beveiligingsgeleider",
