@@ -317,7 +317,6 @@ export class WorkPackageListComponent {
     }
   }
 
-  //--- ""'primary''secondary''tertiary''high-contrast''success''warning''danger'
   getStatusColor(status: string | null | undefined): string {
     const key = this.normalizeStatusKey(status);
     if (!key) {

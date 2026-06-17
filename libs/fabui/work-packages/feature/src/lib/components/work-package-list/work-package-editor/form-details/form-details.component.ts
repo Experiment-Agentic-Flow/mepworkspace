@@ -26,7 +26,7 @@ import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-acces
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { map } from 'rxjs';
+import { map, take } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 export interface DetailsFormValue {
@@ -104,7 +104,12 @@ export class WpFormDetailsComponent {
   });
 
   constructor() {
-    this.pickListFacade.getPickList(['workpackageStatus']);
+    this.pickListFacade.picklist$.pipe(take(1)).subscribe((picklists) => {
+      const alreadyLoaded = picklists.some((list) => list?.name?.toLowerCase() === 'workpackagestatus');
+      if (!alreadyLoaded) {
+        this.pickListFacade.getPickList(['workpackageStatus']);
+      }
+    });
     this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
       const mapped: Record<string, PickListItem[]> = {};
       picklists.forEach((list) => {
