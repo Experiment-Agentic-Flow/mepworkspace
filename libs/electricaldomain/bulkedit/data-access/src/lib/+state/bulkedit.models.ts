@@ -539,6 +539,7 @@ export interface DisplayableViewLoad extends ViewLoad {
   displayableLoadType?: DisplayableLoadType | null;
   displayableDiversityFactor?: DisplayableDiversityFactor | null;
   displayableTruePower?: DisplayableTruePower | null;
+  displayableLoading?: DisplayableLoading | null;
   displayableVoltageDropPercentage?: number | null;
 }
 
@@ -546,19 +547,28 @@ export interface DisplayableTruePower {
   calculatedTruePowerDisplayValue?: number | null;
   available?: boolean | null;
 }
+
 export interface DisplayableDiversityFactor {
+  diversityFactorValidation?: NumberValidation | null;
   calculatedDiversityFactor?: number | null;
-  }
+}
 
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
   isDomesticLightingAvailable?: boolean | null;
   lengthToFirstFittingAvailable?: boolean | null;
+  lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
   socketIsForSpecificEquipmentAvailable?: boolean | null;
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
   socketUsedUnderSupervisionAvailable?: boolean | null;
   socketNotInDwellingAvailable?: boolean | null;
+}
+
+export interface DisplayableLoading {
+  currentValidation?: NumberValidation | null;
+  powerFactorValidation?: NumberValidation | null;
+  thirdHarmonicValidation?: NumberValidation | null;
 }
 
 export interface CustomColumn {
