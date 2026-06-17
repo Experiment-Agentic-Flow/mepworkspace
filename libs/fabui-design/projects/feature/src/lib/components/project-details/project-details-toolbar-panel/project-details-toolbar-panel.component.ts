@@ -218,7 +218,7 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
     if (this.activeTab() === 'work-packages') {
       items.push({
         id: 'filters',
-        icon: 'filter_list',
+        icon: 'filter',
         label: 'Filters',
         tooltip: 'Filter Work Packages',
         active: this.isOpen() && this.activeView() === 'filters',
