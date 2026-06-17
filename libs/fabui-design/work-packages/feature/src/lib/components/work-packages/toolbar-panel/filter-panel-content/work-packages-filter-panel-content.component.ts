@@ -54,6 +54,8 @@ export class WorkPackagesFilterPanelContentComponent {
 
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
+  /** When true, hides the Project filter section (e.g. when already scoped to a single project) */
+  readonly hideProjectFilter = input<boolean>(false);
 
   // Outputs
   readonly filterChange = output<WorkPackageFilter>();
@@ -172,20 +174,22 @@ export class WorkPackagesFilterPanelContentComponent {
     // Build filter sections
     const sections = [];
 
-    // Project Filter
-    const projectOptions = MOCK_PROJECTS.map((project) => ({
-      value: project.id,
-      label: project.name,
-    }));
+    // Project Filter (hidden when already scoped to a single project)
+    if (!this.hideProjectFilter()) {
+      const projectOptions = MOCK_PROJECTS.map((project) => ({
+        value: project.id,
+        label: project.name,
+      }));
 
-    sections.push({
-      id: 'project',
-      title: 'Project',
-      options: projectOptions,
-      selectedValues: state['project'] || [],
-      expanded: false,
-      showSearch: projectOptions.length > 8,
-    });
+      sections.push({
+        id: 'project',
+        title: 'Project',
+        options: projectOptions,
+        selectedValues: state['project'] || [],
+        expanded: false,
+        showSearch: projectOptions.length > 8,
+      });
+    }
 
     // Status Filter
     const statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
