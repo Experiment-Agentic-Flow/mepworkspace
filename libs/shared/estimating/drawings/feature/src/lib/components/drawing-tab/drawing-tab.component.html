@@ -17,41 +17,13 @@
         }
         <div class="current-drawings-list">
           <div class="drawing-select-filter-container">
-            <div class="drawing-select-filter" *transloco="let tc">
-              <div class="theme-input-icon ticons ticons-search"></div>
-              <input
-                type="text"
-                class="theme-input input-with-icon"
-                placeholder="{{ t('searchDrawings') }}"
-                [ngModel]="drawingSearchText$ | async"
-                (ngModelChange)="handleDrawingSearch($event)"
-                autocomplete="off"
-              />
-              @if (drawingSearchText$ | async) {
-                <button
-                  #btnClear
-                  id="btnClear"
-                  class="theme-input-icon clear ticons ticons-clear"
-                  (click)="clearDrawingSearch()"
-                >
-                  <dx-tooltip
-                    id="btnClearTooltip"
-                    [target]="btnClear"
-                    position="top"
-                    showEvent="dxhoverstart"
-                    hideEvent="dxhoverend"
-                  >
-                    <div *dxTemplate="let data of 'content'">
-                      {{ tc('clear') }}
-                    </div>
-                  </dx-tooltip>
-                </button>
-              }
+            <div class="drawing-select-filter">
+              <mep-drawing-filter-text />
             </div>
           </div>
           <div class="drawing-list-container">
             <cdk-virtual-scroll-viewport itemSize="50">
-              @for (item of currentFilteredDrawingsWithScale$ | async; track item; let index = $index) {
+              @for (item of filteredActiveDrawings(); track item.id; let index = $index) {
                 <div
                   (click)="onSelectedDrawingChanged(item)"
                   class="drawing-option"

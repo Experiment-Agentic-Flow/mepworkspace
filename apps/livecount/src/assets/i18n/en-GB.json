@@ -37,8 +37,6 @@
   },
   "drawings": {
     "convertDrawing": "Failed to process drawing",
-    "physicalDrawing": "Physical Drawing",
-    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "The drawing has been successfully downloaded.",
     "saveDrawingOverlaySuccess": "Overlay was successfully saved",

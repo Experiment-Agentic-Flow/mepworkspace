@@ -9,6 +9,7 @@ import { IntegrationDetails } from "../models/responses/integration-details.mode
 import { CreateComment } from "../models/requests/create-comment.model";
 import { CommentCreated } from "../models/responses/comment-created.model";
 import { UpdateComment } from "../models/requests/update-comment.model";
+import { Activity } from "../models/responses/activity.model";
 
 @Injectable({
   providedIn: 'root',
@@ -30,6 +31,10 @@ export class DistributorOnboardingService {
 
   getIntegrationDetails(integrationId: string): Observable<IntegrationDetails> {
     return this.httpClient.get<IntegrationDetails>(`${this.baseUri}/integrations/${integrationId}`);
+  }
+
+  getActivities(integrationId: string): Observable<Array<Activity>> {
+    return this.httpClient.get<Array<Activity>>(`${this.baseUri}/activities/${integrationId}`);
   }
 
   generateIntegrationsReport(request?: GenerateReport): Observable<Array<Report>> {

@@ -55,6 +55,8 @@
     "selectExistingAnnotation": "Sélectionner existant"
   },
   "drawings": {
+    "physicalDrawing": "Dessin physique",
+    "physicalDrawingPlaceholder": "Vous pouvez effectuer un décollage contre ces dessins en entrant manuellement les quantités dans votre estimation.",
     "manualRenameDrawing": "Renommer manuellement",
     "autoRenameDrawing": "Renommer automatiquement",
     "renameCurrentDrawing": "Renommer le dessin",

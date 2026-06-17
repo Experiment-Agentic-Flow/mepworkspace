@@ -1,0 +1,157 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.status-drop-down-wrapper {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.status-drop-down {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border: 1px;
+  font-size: $font-size-10;
+  font-weight: $font-weight-bold;
+  line-height: 14px;
+}
+
+:host ::ng-deep .status-drop-down.ng-select-opened,
+:host ::ng-deep .status-drop-down.ng-select-focused {
+  z-index: 1;
+}
+
+:host ::ng-deep .status-drop-down .ng-select-container {
+  border-radius: 4px;
+}
+
+:host(.drawing-status-select--regular) ::ng-deep .status-drop-down .ng-select-container {
+  height: 32px;
+  min-height: 32px;
+}
+
+:host(.drawing-status-select--compact) ::ng-deep .status-drop-down .ng-select-container {
+  height: 24px;
+  min-height: 24px;
+}
+
+:host ::ng-deep .status-drop-down .ng-value-container {
+  align-items: center;
+}
+
+:host ::ng-deep .status-drop-down .ng-value {
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep .status-drop-down .ng-value-label {
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep .status-drop-down.has-selected-badge .ng-input {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:host ::ng-deep .status-drop-down.has-selected-badge .ng-value,
+:host ::ng-deep .status-drop-down.has-selected-badge .ng-placeholder {
+  display: none;
+}
+
+.drawing-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  padding: 0 4px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  white-space: nowrap;
+  font-weight: $font-weight-bold;
+}
+
+.drawing-status-badge--none {
+  background: $col_neutral_gray_1;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.drawing-status-badge--new-version {
+  background: $col_trimble_brand_blue;
+  color: $col_neutral_white;
+}
+
+.drawing-status-badge--in-progress {
+  background: $col_trimble_brand_yellow;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+.drawing-status-badge--complete {
+  background: $col_green_dark;
+  color: $col_neutral_white;
+}
+
+.drawing-status-badge-option {
+  display: inline-block;
+  font-size: $font-size-12;
+  line-height: 16px;
+  vertical-align: top;
+}
+
+.drawing-status-badge-label {
+  font-size: $font-size-10;
+  line-height: 14px;
+}
+
+.drawing-status-badge-readonly {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.drawing-status-badge-selected {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  z-index: 3;
+  max-width: calc(100% - 32px);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+::ng-deep .status-drop-down.ng-dropdown-panel {
+  border-radius: 4px;
+  width: 176px !important;
+
+  .ng-option {
+    overflow: hidden;
+    white-space: nowrap;
+    height: 32px;
+    padding: 6px 12px;
+
+    &.ng-option-selected {
+      background-color: $col_neutral_white;
+      color: $col_blue_dark;
+      font-weight: $font-weight-bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177';
+        position: absolute;
+        right: 8px;
+        font-weight: $font-weight-bold;
+        color: $col_trimble_brand_blue;
+        font-size: $font-size-16;
+      }
+    }
+  }
+}

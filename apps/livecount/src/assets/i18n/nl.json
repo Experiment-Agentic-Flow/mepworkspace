@@ -36,8 +36,6 @@
   },
   "drawings": {
     "convertDrawing": "Tekening kon niet worden verwerkt",
-    "physicalDrawing": "Fysieke tekening",
-    "physicalDrawingPlaceholder": "U kunt hoeveelheden bepalen voor deze tekeningen door deze handmatig in uw calculatie in te voeren.",
     "drawingExportError": "De tekening kon niet worden gedownload. Probeer het opnieuw.",
     "drawingExportSuccess": "De tekening is succesvol gedownload.",
     "saveDrawingOverlaySuccess": "Overlay is succesvol opgeslagen",
