@@ -106,7 +106,7 @@ export class AppComponent implements OnInit {
   }
 
   onSignOutClick() {
-    this.AuthenticateApi.logout();
+    this.AuthenticateApi.logout(AdminAssistPortalRoutes.Transition);
     localStorage.removeItem('isInternalUser');
   }
 

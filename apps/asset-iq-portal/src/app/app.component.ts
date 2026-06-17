@@ -28,11 +28,9 @@ export class AppComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(([_, isAuthenticated]) => {
-        const targetPath = this.router.url.split('/')[1] ?? '';
-        this.selectedPath = targetPath;
-
-        // Only navigate if we aren't already there
-        if (isAuthenticated && !this.router.url.includes(targetPath)) {
+        this.selectedPath = this.router.url.split('/')[1] ?? '';
+         
+        if (isAuthenticated) {
           this.router.navigate(['/', this.selectedPath]);
         }
       });
