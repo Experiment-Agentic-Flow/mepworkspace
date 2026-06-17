@@ -44,6 +44,9 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 2. **Load Templates**: Read `.github/skills/specs-generation-spike/SKILL.md` to understand the Spike section structures — Objective & Background, Timebox & Experiment Plan, Backend Service Dependencies, Success/Failure Criteria, Minimal Repro Steps, and Recommended Follow-up Stories.
 
 3. **Input Synthesis**: Extract from Technical Context and Requirement Brief:
+
+   **Assumptions**: Read the `assumptions` YAML frontmatter block from `CONTEXT-{JIRA_KEY}.md`. Map all non-blocking assumptions (`blocking: false`) into an **Open Questions / Assumptions** section in the SPEC using the table format defined in `.github/skills/specs-ambiguity-detection/SKILL.md § Spec Writer Consumption`. Omit section if no assumptions. Do NOT include `blocking: true` entries.
+
    - Research question (primary and secondary)
    - Timebox constraint (start/end date, effort in dev days or hours)
    - Experiment plan from Technical Context's "Experiment Design" section
@@ -82,6 +85,19 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Confirm filename matches `SPEC-{JIRA_KEY}-Spike.md`
    - On Failure: STOP, report error, do NOT proceed to Spec Reviewer
    - On Success: Output validation summary
+
+## Audit Log Policy
+
+After writing `SPEC-{JIRA_KEY}-Spike.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided by the orchestrator in the invocation prompt; also write it to the SPEC YAML frontmatter as `workflowId: {id}`.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | specs-writer-spike
+Decision: spike spec generated
+Output: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md
+Warnings: {backendValidationOverride active|"none"}
+```
+
+---
 
 ## Jira Operations Policy
 
