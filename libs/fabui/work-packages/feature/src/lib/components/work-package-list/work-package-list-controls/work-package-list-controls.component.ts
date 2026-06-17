@@ -9,11 +9,12 @@ import {
   ModusWcIcon,
   ModusWcButtonGroup,
 } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-work-package-list-controls',
   standalone: true,
-  imports: [RouterModule, TranslocoModule, ModusWcTextInput, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
+  imports: [RouterModule, TranslocoModule, FabuiModusWcText, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

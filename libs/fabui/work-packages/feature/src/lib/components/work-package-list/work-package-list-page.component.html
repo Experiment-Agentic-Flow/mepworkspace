@@ -52,7 +52,7 @@
     @if (activeTool() === 'settings') {
       load settings component...
     }
-    @if (activeTool() === 'add') {
+    @if (activeTool() === 'add' || activeTool() === 'edit') {
       <fabui-work-package-editor
         [editorStyle]="'accordion'"
         [workPackage]="selectedWorkPackage()"
