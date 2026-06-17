@@ -1,4 +1,4 @@
-import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
+import { Inject, Injectable, InjectionToken, Optional, signal, Signal } from '@angular/core';
 
 /**
  * Configuration options for the Drawings module.
@@ -8,7 +8,7 @@ import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
  * ```ts
  * provideDrawingsConfig(() => ({
  *   delegateScaleChangeHandling: true, // treat scale changes as externally handled
- *   showSpinnerDuringScaleChange: true,
+ *   showSpinnerDuringScaleChange: signal(true),
  * }))
  * ```
  */
@@ -28,7 +28,7 @@ export interface DrawingsConfig {
    * When true, Drawings UI should display an application-level spinner while scale
    * change operations are in progress. Default is `false`.
    */
-  showSpinnerDuringScaleChange?: boolean;
+  showSpinnerDuringScaleChange?: Signal<boolean>;
 }
 
 const DRAWINGS_CONFIG = new InjectionToken<DrawingsConfig>('DRAWINGS_CONFIG');
@@ -65,7 +65,5 @@ export class DrawingsConfigService {
     return this.config?.delegateScaleChangeHandling ?? false;
   }
 
-  get showSpinnerDuringScaleChange(): boolean {
-    return this.config?.showSpinnerDuringScaleChange ?? false;
-  }
+  readonly showSpinnerDuringScaleChange = this.config?.showSpinnerDuringScaleChange ?? signal(false);
 }
