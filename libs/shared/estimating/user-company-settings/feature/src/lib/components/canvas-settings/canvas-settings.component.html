@@ -206,13 +206,13 @@
           <div class="selection-outline-card__body">
             
             <div class="selection-outline-card__toggle-wrapper">
-              <mep-toggle-button
+              <input
                 id="showOutlineToggle"
-                class="toggle-button"
-                [value]="canvasSettings()?.showOutline ?? false"
-                (valueChanged)="setIsShowOutlineToggled($event)"
-              >
-              </mep-toggle-button>
+                type="checkbox"
+                class="selection-outline-card__switch"
+                [checked]="canvasSettings()?.showOutline ?? false"
+                (change)="setIsShowOutlineToggled({ value: $any($event.target).checked })"
+              />
             </div>
 
             <div class="selection-outline-card__content-column">
