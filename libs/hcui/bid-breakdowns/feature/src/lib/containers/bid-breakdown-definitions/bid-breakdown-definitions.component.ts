@@ -22,7 +22,7 @@ export class BidBreakdownDefinitionsComponent implements OnInit {
       const status = this.bidBreakdownFacade.calculationStatus();
       
       if (status === 'Waiting') {
-        this.bidBreakdownFacade.startCalculation();
+        this.bidBreakdownFacade.forceCalculation();
       }
     });
   }

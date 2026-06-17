@@ -25,9 +25,9 @@ export class BidBreakdownService {
     );
   }
 
-  startCalculation(): Observable<BidBreakdown[]> {
+  forceCalculation(): Observable<BidBreakdown[]> {
 
-    return this.httpClient.post<any>(`${this.closeoutBaseUri}/bidbreakdown/start-calculation`, {
+    return this.httpClient.post<any>(`${this.closeoutBaseUri}/bidbreakdown/force-calculation`, {
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
   }

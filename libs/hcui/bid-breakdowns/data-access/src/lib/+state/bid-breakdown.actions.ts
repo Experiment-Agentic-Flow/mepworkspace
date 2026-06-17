@@ -32,15 +32,15 @@ export const bidBreakdownsLoadError = createAction(
   '[Bid Breakdown] Bid Breakdowns Load Error',
   props<{ error: any }>()
 );
-export const startCalculation = createAction('[Bid Breakdown] Start Calculation');
+export const forceCalculation = createAction('[Bid Breakdown] Force Calculation');
 
-export const startCalculationSuccess = createAction('[Bid Breakdown] Start Calculation Success');
+export const forceCalculationSuccess = createAction('[Bid Breakdown] Force Calculation Success');
 
-export const startCalculationFailed = createAction(
-  '[Bid Breakdown] Start Calculation Failed',
+export const forceCalculationFailed = createAction(
+  '[Bid Breakdown] Force Calculation Failed',
 );
 
-export const getCalculationStatus = createAction('[Bid Breakdown] Get Calculation Status');  
+export const getCalculationStatus = createAction('[Bid Breakdown] Get Calculation Status');
 
 export const getCalculationStatusSuccess = createAction(
   '[Bid Breakdown] Get Calculation Status Success',
