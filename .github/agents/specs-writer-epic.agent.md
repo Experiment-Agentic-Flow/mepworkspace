@@ -82,6 +82,10 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - On Failure: STOP, report error, do NOT proceed to Spec Reviewer
    - On Success: Output validation summary
 
+## Mermaid Diagrams
+
+If this agent produces any Mermaid diagram blocks (e.g., milestone dependency diagrams, architecture overviews), run the **Pre-Write Validation** checklist in `.github/skills/mermaid/SKILL.md` before writing the file. Apply the complexity fallback (text outline) if the diagram exceeds ~20 nodes.
+
 ## Audit Log Policy
 
 After writing `SPEC-{JIRA_KEY}-Epic.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided by the orchestrator in the invocation prompt; also write it to the SPEC YAML frontmatter as `workflowId: {id}`.
