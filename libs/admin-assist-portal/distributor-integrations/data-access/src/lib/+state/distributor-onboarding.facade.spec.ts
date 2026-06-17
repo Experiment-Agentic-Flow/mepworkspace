@@ -4,12 +4,36 @@ import { TestBed } from "@angular/core/testing";
 import { Store } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { DistributorOnboardingFacade } from "./distributor-onboarding.facade";
-import { GenerateIntegrationsReport, LoadIntegrations } from "./distributor-onboarding.actions";
+import { AddComment, GenerateIntegrationsReport, LoadActivities, LoadIntegrationDetails, LoadIntegrations, ModifyComment } from "./distributor-onboarding.actions";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
+import { IntegrationDetails } from "../models/responses/integration-details.model";
+import { Transition } from "../models/responses/transition.model";
+import { Comment } from "../models/responses/comment.model";
+import { CreateComment } from "../models/requests/create-commnet.model";
+import { UpdateComment } from "../models/requests/update-comment.model";
+import { Activity } from "../models/responses/activity.model";
 
 describe('Distributor Onboarding Facade', () => {
   let actions$: ReplaySubject<any>;
+
+  let mockIntegrationDetails = {
+    integrationId: 'integration-123',
+    distributorId: '123',
+    distributorName: 'Test Distributor 1',
+    tsDistributorId: 123,
+    status: 'Active',
+    type: 'Type A',
+    currentTransitionStatus: 'Completed',
+    lastAction: 'Integration Completed',
+    lastActionBy: 'Admin User',
+    lastActionDateTimeUtc: '2024-01-01T12:00:00Z',
+    createdDateTimeUtc: '2023-12-01T08:00:00Z',
+    isPending: false,
+    isPaused: false,
+    comments: [] as Array<Comment>,
+    transitions: [] as Array<Transition>
+  } as IntegrationDetails;
 
   let mockReports = [
     {
@@ -38,6 +62,17 @@ describe('Distributor Onboarding Facade', () => {
     } as Report
   ] as Array<Report>;
 
+  let mockActivities = [
+    {
+      activityId: 'activity-123',
+      transitionStatus: 'Completed',
+      integrationStatus: 'Active',
+      action: 'Integration Completed',
+      actionBy: 'Admin User',
+      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+    } as Activity,
+  ] as Array<Activity>;
+
   beforeEach(() => {
     actions$ = new ReplaySubject();
 
@@ -52,6 +87,31 @@ describe('Distributor Onboarding Facade', () => {
     });
   });
 
+  it(`should dispatch 'AddComment' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    const request = { comment: 'test', integrationId: '123' } as CreateComment;
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.createComment(request);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new AddComment(request));
+  });
+
+  it(`should dispatch 'ModifyComment' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    const commentId = 'comment-123';
+    const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.updateComment(commentId, updateRequest);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ModifyComment(commentId, updateRequest));
+  });
+
   it(`should dispatch 'LoadIntegrations' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -61,6 +121,28 @@ describe('Distributor Onboarding Facade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new LoadIntegrations());
+  });
+
+  it(`should dispatch 'LoadActivities' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.getActivities('integration-123');
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadActivities('integration-123'));
+  });
+
+  it(`should dispatch 'LoadIntegrationDetails' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    component.getIntegrationDetails("integration-123");
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadIntegrationDetails("integration-123"));
   });
 
   it(`should dispatch 'GenerateIntegrationsReport' action`, () => {
@@ -86,6 +168,30 @@ describe('Distributor Onboarding Facade', () => {
     expect(component.integrations$).toBeObservable(hot('a', { a: 'integrations' }));
   });
 
+  it('should provide activities from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === distributorOnboardingQuery.getActivities ? hot('a', { a: mockActivities }) : hot('-')
+      );
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    expect(component.activities$).toBeObservable(hot('a', { a: mockActivities }));
+  });
+
+  it('should provide integration details from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === distributorOnboardingQuery.getIntegrationDetails ? hot('a', { a: mockIntegrationDetails }) : hot('-')
+      );
+
+    const component = TestBed.inject(DistributorOnboardingFacade);
+    expect(component.integrationDetails$).toBeObservable(hot('a', { a: mockIntegrationDetails }));
+  });
+
   it('should capture integrations report array from action', () => {
     const subject = TestBed.inject(DistributorOnboardingFacade);
     const emits = [] as any[];
@@ -96,6 +202,48 @@ describe('Distributor Onboarding Facade', () => {
     expect(emits[0]).toEqual({ report: mockReports });
   });
 
+  it('should capture add comment success action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+
+    subject.isAddCommentSuccess$.subscribe((success) => emits.push(success));
+
+    actions$.next(new DistributorOnboardingActions.AddCommentSuccess("123"));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentSuccess("123"));
+  });
+
+  it('should capture add comment failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isAddCommentFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.AddCommentFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.AddCommentFailure({ error: 'error' }));
+  });
+
+  it('should capture modify comment success action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+
+    subject.isModifyCommentSuccess$.subscribe((success) => emits.push(success));
+
+    actions$.next(new DistributorOnboardingActions.ModifyCommentSuccess());
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyCommentSuccess());
+  });
+
+  it('should capture modify comment failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isModifyCommentFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.ModifyCommentFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.ModifyCommentFailure({ error: 'error' }));
+  });
+
   it('should capture load integrations failure action', () => {
     const subject = TestBed.inject(DistributorOnboardingFacade);
     const emits = [] as any[];
@@ -104,6 +252,26 @@ describe('Distributor Onboarding Facade', () => {
     actions$.next(new DistributorOnboardingActions.LoadIntegrationsFailure({ error: 'error' }));
 
     expect(emits[0]).toEqual(new DistributorOnboardingActions.LoadIntegrationsFailure({ error: 'error' }));
+  });
+
+  it('should capture load activities failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isLoadActivitiesFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.LoadActivitiesFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.LoadActivitiesFailure({ error: 'error' }));
+  });
+
+  it('should capture load integration details failure action', () => {
+    const subject = TestBed.inject(DistributorOnboardingFacade);
+    const emits = [] as any[];
+    subject.isLoadIntegrationDetailsFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new DistributorOnboardingActions.LoadIntegrationDetailsFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new DistributorOnboardingActions.LoadIntegrationDetailsFailure({ error: 'error' }));
   });
 
   it('should capture generate integrations report failure action', () => {

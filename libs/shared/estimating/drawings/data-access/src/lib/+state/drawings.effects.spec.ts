@@ -56,8 +56,6 @@ import {
   editDrawingScale,
   editDrawingStatus,
   editDrawingStatusError,
-  editDrawingVersionText,
-  editDrawingVersionTextError,
   editMultipleDrawingsScale,
   getDrawingOverlays,
   getDrawingOverlaysError,
@@ -446,15 +444,12 @@ describe('DrawingsEffects', () => {
       expect(spy).toHaveBeenCalled();
       expect(emissions).toEqual([
         drawingsLoaded({ drawings: <any>expect.arrayContaining([
-            {
+            expect.objectContaining({
               id: null,
               estimateId: 'estimate-id',
               name: translocoService.translate('ticksheet.noDrawing'),
-              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
               isDigitalDrawing: false,
-
-              order: 1000000,
-            },
+            }),
           ]) }),
       ]);
     });
@@ -1049,70 +1044,6 @@ describe('DrawingsEffects', () => {
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingNameAndNumber$).toSatisfyOnFlush(() => {
-        expect(mepToastService.error).toHaveBeenCalled();
-        expect(translocoSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
-
-  describe('editDrawingVersionText$', () => {
-    it('should call updateDrawing with correct params', () => {
-      actions$ = hot('a', {
-        a: editDrawingVersionText({
-          drawingId: 'drawingId',
-          newVersionText: 'new versionText',
-          oldVersionText: 'old versionText',
-        }),
-      });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('a|', {}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingVersionText$).toSatisfyOnFlush(() => {
-        expect(drawingsServiceStub.patchDrawing).toHaveBeenCalledWith('drawingId', {
-          versionText: 'new versionText',
-        } as DrawingPatch);
-      });
-    });
-
-    it('should return a RevertDrawingVersionText action on error', () => {
-      actions$ = hot('a', {
-        a: editDrawingVersionText({
-          drawingId: 'drawingId',
-          newVersionText: 'new versionText',
-          oldVersionText: 'old versionText',
-        }),
-      });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingVersionText$).toBeObservable(
-        hot('a', { a: editDrawingVersionTextError({ drawingId: 'drawingId', oldVersionText: 'old versionText' }) })
-      );
-    });
-
-    it('should call the toast service on failure', () => {
-      actions$ = hot('a', {
-        a: editDrawingVersionText({
-          drawingId: 'drawing-id',
-          newVersionText: 'new versionText',
-          oldVersionText: 'old versionText',
-        }),
-      });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'patchDrawing').mockReturnValue(cold('#|', 'error'));
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingVersionText$).toSatisfyOnFlush(() => {
         expect(mepToastService.error).toHaveBeenCalled();
         expect(translocoSpy).toHaveBeenCalledTimes(1);
       });

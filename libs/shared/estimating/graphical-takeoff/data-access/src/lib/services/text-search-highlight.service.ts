@@ -24,16 +24,13 @@ export class TextSearchHighlightService {
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private readonly calculate: Calculate
+    private readonly calculate: Calculate,
   ) {
-    effect(
-      () => {
-        const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
-        const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
-        this.applyHighlights(highlights, activeIndex);
-      },
-      { injector: this.injector }
-    );
+    effect(() => {
+      const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
+      const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
+      this.applyHighlights(highlights, activeIndex);
+    }, { injector: this.injector });
   }
 
   private applyHighlights(highlights: TextSearchHighlight[], activeIndex: number): void {
@@ -61,19 +58,13 @@ export class TextSearchHighlightService {
 
   private addHighlightRects(highlights: TextSearchHighlight[], activeIndex: number): void {
     const polygons: FabricSearchHighlight[] = highlights.map((highlight, index) => {
-      const boundingBox = highlight.boundingBox;
       const isActive = index === activeIndex;
 
-      // Convert all 4 corners to canvas space.
+      // Convert all 4 OCR corners to canvas space.
       // getCanvasCoordsFromTextSearchCoords already applies the drawing rotation,
       // so no additional angle is needed on the shape — this correctly handles
       // arbitrary rotation angles, not just multiples of 90°.
-      const points = [
-        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[0], boundingBox[1]),
-        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[2], boundingBox[3]),
-        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[4], boundingBox[5]),
-        this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[6], boundingBox[7]),
-      ];
+      const points = this.getHighlightCanvasPoints(highlight);
 
       // Solid colors with multiply blend mode — blends against the drawing image pixels
       // so text remains visible (black × yellow = black) while background turns yellow.
@@ -97,7 +88,10 @@ export class TextSearchHighlightService {
     ActiveCanvas.backgroundCanvas.requestRenderAll();
   }
 
-  private panToHighlight(highlight: TextSearchHighlight, previousHighlight: TextSearchHighlight | null): void {
+  private panToHighlight(
+    highlight: TextSearchHighlight,
+    previousHighlight: TextSearchHighlight | null,
+  ): void {
     const { x: centerX, y: centerY } = this.getHighlightCentroid(highlight);
 
     if (previousHighlight) {
@@ -117,25 +111,30 @@ export class TextSearchHighlightService {
     const zoom = canvas.getZoom();
     const panPoint = new fabric.Point(
       centerX * zoom - (canvas.width ?? 0) / 2,
-      centerY * zoom - (canvas.height ?? 0) / 2
+      centerY * zoom - (canvas.height ?? 0) / 2,
     );
 
     ActiveCanvas.absolutePan(panPoint);
   }
 
-  /** Returns the centroid of all 4 corners mapped to canvas space. */
+  /** Returns the centroid of all 4 OCR corners mapped to canvas space. */
   private getHighlightCentroid(highlight: TextSearchHighlight): { x: number; y: number } {
-    const boundingBox = highlight.boundingBox;
-    const points = [
-      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[0], boundingBox[1]),
-      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[2], boundingBox[3]),
-      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[4], boundingBox[5]),
-      this.calculate.getCanvasCoordsFromTextSearchCoords(boundingBox[6], boundingBox[7]),
-    ];
+    const points = this.getHighlightCanvasPoints(highlight);
     return {
       x: points.reduce((sum, p) => sum + p.x, 0) / 4,
       y: points.reduce((sum, p) => sum + p.y, 0) / 4,
     };
+  }
+
+  /** Converts all 4 text bounding-box corners to canvas-space points. */
+  private getHighlightCanvasPoints(highlight: TextSearchHighlight): { x: number; y: number }[] {
+    const bb = highlight.boundingBox;
+    return [
+      this.calculate.getCanvasCoordsFromTextSearchCoords(bb[0], bb[1]),
+      this.calculate.getCanvasCoordsFromTextSearchCoords(bb[2], bb[3]),
+      this.calculate.getCanvasCoordsFromTextSearchCoords(bb[4], bb[5]),
+      this.calculate.getCanvasCoordsFromTextSearchCoords(bb[6], bb[7]),
+    ];
   }
 
   private clearHighlights(): void {

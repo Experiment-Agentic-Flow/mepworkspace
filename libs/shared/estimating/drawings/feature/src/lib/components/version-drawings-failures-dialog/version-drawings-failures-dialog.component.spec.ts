@@ -1,7 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { DxPopupModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
 import { VersionDrawingsFailuresDialogComponent } from './version-drawings-failures-dialog.component';
 
 describe('VersionDrawingsFailuresDialogComponent  ', () => {
@@ -10,9 +11,8 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [VersionDrawingsFailuresDialogComponent],
       imports: [
-        DevextremeTestDoublesModule,
+        VersionDrawingsFailuresDialogComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -21,10 +21,14 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
-    }).compileComponents();
+      providers: [provideZoneChangeDetection()],
+    })
+      .overrideComponent(VersionDrawingsFailuresDialogComponent, {
+        set: {
+          imports: [TranslocoDirective, MockModule(DxPopupModule)],
+        },
+      })
+      .compileComponents();
   });
 
   function createComponent() {

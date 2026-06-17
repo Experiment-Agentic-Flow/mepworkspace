@@ -15,7 +15,13 @@
         "save": "Opslaan",
         "cancel": "Annuleren",
         "loadingEditor": "Editor laden...",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "notApplicable": "N.v.t.",
+        "validation": {
+            "required": "{{propertyName}} is verplicht.",
+            "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
+            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
+        }
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
@@ -63,11 +69,6 @@
             "noOfSupports": "Aantal Dragers",
             "numberOfSupportsPerGroup": "Totaal aantal dragers per groep",
             "spacing": "Tussenruimte"
-        },
-        "validation": {
-            "required": "{{propertyName}} is verplicht.",
-            "mustBeNumber": "{{propertyName}} moet een geldig nummer zijn.",
-            "mustBeInteger": "{{propertyName}} moet een geheel getal zijn."
         },
         "cpc": {
             "cpc": "Beveiligingsgeleider",
@@ -143,6 +144,7 @@
             "designCurrent": "Ontwerpstroom (A)",
             "powerFactor": "Vermogensfactor",
             "thirdHarmonic": "Derde harmonische (%)",
+            "truePower": "Werkelijk vermogen (W)",
             "earthFaultValue": "Aardfoutonderbrekingslimiet",
             "isDuty": "Dienst / Standby",
             "diversityFactor": "Diversiteitsfactor",

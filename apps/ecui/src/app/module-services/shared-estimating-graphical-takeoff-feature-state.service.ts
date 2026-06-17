@@ -22,13 +22,10 @@ import { map, pluck } from 'rxjs/operators';
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
-  allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
-  currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
 
-  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = of(false);
 
   keyboardShortcuts$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
