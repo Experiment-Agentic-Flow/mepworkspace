@@ -11,8 +11,8 @@ export class Assembly {
   description: string;
   unit: string;
   note: string;
-  imageId: string;
-  imageName: string;
+  imageId: string | null;
+  imageName: string | null;
   members: AssemblyMember[];
   variables: Variable[];
   formulaDefinition: string;

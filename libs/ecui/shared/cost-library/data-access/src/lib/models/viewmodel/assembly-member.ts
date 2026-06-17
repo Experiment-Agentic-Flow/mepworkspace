@@ -65,7 +65,7 @@ export class AssemblyMember {
     dto.formulaDefinition = this.formulaDefinition;
     dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
     dto.items = this.items ? this.items.map((item) => item.toDto()) : [];
-    dto.updateMember = dto.updateMember;
+    dto.updateMember = this.updateMember;
 
     return dto;
   }

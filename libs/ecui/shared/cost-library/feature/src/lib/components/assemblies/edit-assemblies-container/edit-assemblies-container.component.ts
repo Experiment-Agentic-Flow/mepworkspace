@@ -227,7 +227,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             variable.choices = [];
         });
 
-        this.assemblyVariables = [...this.assembly.variables].sort(item => item.order);
+        this.assemblyVariables = [...this.assembly.variables].sort((a, b) => a.order - b.order);
 
         if (currentVariableId) {
           const currentVariable = this.assemblyVariables.find(v => v.id === currentVariableId);
@@ -636,14 +636,21 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.assemblyMember.description = assemblyMemberAddedFromTakeoffItem.description ?? "";
     this.assemblyMember.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
     this.assemblyMember.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
-    
-    const item = new AssemblyMemberItem();
-    item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
-    item.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
-    item.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
-    item.costLibraryItemUnit = assemblyMemberAddedFromTakeoffItem.unit;
 
-    this.assemblyMember.items = [item];
+    if (assemblyMemberAddedFromTakeoffItem.id) {
+      const item = new AssemblyMemberItem();
+      item.itemId = assemblyMemberAddedFromTakeoffItem.id;
+      item.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
+      item.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
+      item.costLibraryItemUnit = assemblyMemberAddedFromTakeoffItem.unit;
+
+      this.assemblyMember.items = [item];
+    } else {
+      // "Clear" emits an empty BrowserListItem (no id). A Pick Item member with no
+      // default must hold an empty array (per MEPTW-5419), not a phantom item with an
+      // empty itemId that could later be mistaken for a real default.
+      this.assemblyMember.items = [];
+    }
     this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
     const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
     changes.unit = this.assemblyMember.unit ?? "";
@@ -1234,7 +1241,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     if (this.assembly && this.assembly.members) {
       this.assemblyMembers = this.assembly.members
         .map(m => new AssemblyMember(m.toDto(), this.library?.items))
-        .sort(item => item.order);
+        .sort((a, b) => a.order - b.order);
 
       this.assemblyMembers.forEach(assemblyMember => {
         if (assemblyMember.formulaDefinition === undefined) {
@@ -1250,8 +1257,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
           assemblyMember.memberType = AssemblyMemberType.Item;
         }
       });
-
-      this.assemblyMembers = [...this.assembly.members.sort(item => item.order)];
     }
   }
 
