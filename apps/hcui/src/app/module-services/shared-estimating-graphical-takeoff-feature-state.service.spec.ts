@@ -3,16 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PolarSettings,
-  SegmentLengths,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -173,31 +171,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .subscribe((polarSettings) => {
           expect(polarSettings).toEqual(undefined);
         });
-    });
-  });
-
-  describe('currentActiveDrawings$', () => {
-    it('should emit current drawings', (done) => {
-      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .currentActiveDrawings$.pipe(take(1))
-        .subscribe((currentActiveDrawings) => {
-          expect(currentActiveDrawings).toEqual(<Drawing[]>[{ id: 'drawing-id-1' }]);
-          done();
-        });
-    });
-  });
-
-  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-    const searchText = 'searchText';
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.drawingsListFilterText$ = of(searchText);
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.drawingsListFilterText$.subscribe((text) => {
-      expect(text).toEqual(searchText);
-      done();
     });
   });
 

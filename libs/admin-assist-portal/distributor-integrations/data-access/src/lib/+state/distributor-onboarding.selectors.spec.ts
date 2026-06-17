@@ -4,6 +4,7 @@ import { Transition } from "../models/responses/transition.model";
 import { Comment } from "../models/responses/comment.model";
 import { DistributorOnboardingState } from "./distributor-onboarding.reducer";
 import { distributorOnboardingQuery } from "./distributor-onboarding.selectors";
+import { Activity } from "../models/responses/activity.model";
 
 describe('Distributor Onboarding Selectors', () => {
   let storeState: {
@@ -49,11 +50,23 @@ describe('Distributor Onboarding Selectors', () => {
     } as Integration,
   ] as Array<Integration>;
 
+  let mockActivities = [
+    {
+      activityId: 'activity-123',
+      transitionStatus: 'Completed',
+      integrationStatus: 'Active',
+      action: 'Integration Completed',
+      actionBy: 'Admin User',
+      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+    } as Activity,
+  ] as Array<Activity>;
+
   beforeEach(() => {
     storeState = {
       distributorOnboarding: {
         integrations: mockIntegrations,
         integrationDetails: mockIntegrationDetails,
+        activities: mockActivities
       }
     };
   });
@@ -69,6 +82,22 @@ describe('Distributor Onboarding Selectors', () => {
         storeState.distributorOnboarding.integrations = value as any;
 
         const result = distributorOnboardingQuery.getIntegrations(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getActivities()', () => {
+    it('should return the activities array from store', () => {
+      const result = distributorOnboardingQuery.getActivities(storeState);
+      expect(result).toEqual(mockActivities);
+    });
+
+    [undefined, null].forEach((value) => {
+      it(`should return ${value} if activities is ${value} in store`, () => {
+        storeState.distributorOnboarding.activities = value as any;
+
+        const result = distributorOnboardingQuery.getActivities(storeState);
         expect(result).toEqual(value);
       });
     });

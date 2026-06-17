@@ -13,6 +13,7 @@ import { CreateComment } from '../models/requests/create-commnet.model';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { UpdateComment } from '../models/requests/update-comment.model';
 import { HttpResponse } from '@angular/common/http';
+import { Activity } from '../models/responses/activity.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -83,10 +84,30 @@ describe('Distributor Onboarding Effects', () => {
     } as Report
   ] as Array<Report>;
 
+  let mockActivities = [
+    {
+      activityId: 'activity-123',
+      transitionStatus: 'Completed',
+      integrationStatus: 'Active',
+      action: 'Integration Completed',
+      actionBy: 'Admin User',
+      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+    } as Activity,
+    {
+      activityId: 'activity-456',
+      transitionStatus: 'Pending',
+      integrationStatus: 'OnHold',
+      action: 'Integration Started',
+      actionBy: 'Normal User',
+      actionDateTimeUtc: '2025-06-12T12:00:00Z'
+    } as Activity
+  ] as Array<Activity>;
+
   const mockDistributorOnboardingService = {
     createComment: jest.fn(),
     updateComment: jest.fn(),
     getIntegrations: jest.fn(),
+    getActivities: jest.fn(),
     getIntegrationDetails: jest.fn(),
     generateIntegrationsReport: jest.fn()
   } as Partial<DistributorOnboardingService>;
@@ -292,6 +313,64 @@ describe('Distributor Onboarding Effects', () => {
 
       expect(loadIntegrationsSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsFailure('Error'));
+    });
+  });
+
+  describe('loadActivities$', () => {
+    it('should dispatch the LoadActivitiesSuccess action when load operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadActivitiesSpy = jest
+        .spyOn(distributorOnboardingService, 'getActivities')
+        .mockReturnValue(of(mockActivities));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadActivities$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadActivitiesSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadActivitiesSuccess(mockActivities));
+    });
+
+    it('should dispatch the LoadActivitiesFailure action when load succeeds but the response is invalid', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadActivitiesSpy = jest
+        .spyOn(distributorOnboardingService, 'getActivities')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadActivities$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadActivitiesSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.LoadActivitiesFailure('No activities found.')
+      );
+    });
+
+    it('should dispatch the LoadActivitiesFailure action when load fails', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadActivitiesSpy = jest
+        .spyOn(distributorOnboardingService, 'getActivities')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadActivities$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadActivitiesSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadActivitiesFailure('Error'));
     });
   });
 
