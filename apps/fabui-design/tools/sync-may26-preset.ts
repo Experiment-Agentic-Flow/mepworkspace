@@ -3,8 +3,8 @@
  * Sync a preset JSON payload into MAY26_VISIBLE_FLAGS in source code.
  *
  * Usage:
- *   npx tsx tools/sync-may26-preset.ts --file /path/to/preset.json
- *   cat /path/to/preset.json | npx tsx tools/sync-may26-preset.ts
+ *   npx tsx apps/fabui-design/tools/sync-may26-preset.ts --file /path/to/preset.json
+ *   cat /path/to/preset.json | npx tsx apps/fabui-design/tools/sync-may26-preset.ts
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -25,8 +25,8 @@ if (showHelp) {
   console.log(`Sync local preset JSON into MAY26_VISIBLE_FLAGS.
 
 Usage:
-  npm run feature-visibility:sync-may26 -- --file /path/to/preset.json
-  cat /path/to/preset.json | npm run feature-visibility:sync-may26 --
+  npx tsx apps/fabui-design/tools/sync-may26-preset.ts --file /path/to/preset.json
+  cat /path/to/preset.json | npx tsx apps/fabui-design/tools/sync-may26-preset.ts
 `);
   process.exit(0);
 }

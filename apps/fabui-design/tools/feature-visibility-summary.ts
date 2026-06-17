@@ -5,9 +5,9 @@
  * on external (stg/prod) deployments.
  *
  * Usage:
- *   npx tsx tools/feature-visibility-summary.ts
- *   npx tsx tools/feature-visibility-summary.ts may26-shareout
- *   npx tsx tools/feature-visibility-summary.ts --all
+ *   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts
+ *   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts may26-shareout
+ *   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts --all
  */
 
 import {
@@ -15,7 +15,7 @@ import {
   FLAG_DEFS,
   generatePresetSummary,
   FeatureVisibilityPresetId,
-} from '../libs/fabui-design/shared/util/src/lib/services/feature-visibility.service';
+} from '../../../libs/fabui-design/shared/util/src/lib/services/feature-visibility.service';
 
 const KNOWN_PRESETS: FeatureVisibilityPresetId[] = ['internal-all', 'may26-shareout', 'developer-default'];
 
