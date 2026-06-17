@@ -34,7 +34,7 @@
       "necaNormal": "NECA 1",
       "necaDifficult": "NECA 2",
       "necaVeryDifficult": "NECA 3",
-      "laborQuantity": "Labor Unit",
+      "laborQuantity": "Labour Unit",
       "priceCode": "Price Code",
       "fieldRequired": "{{field}} is required.",
       "tooltip": {
