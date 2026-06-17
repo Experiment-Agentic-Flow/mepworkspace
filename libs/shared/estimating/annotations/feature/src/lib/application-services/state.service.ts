@@ -7,7 +7,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-sett
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
   abstract allNewScales$: Observable<Scale[]>;
   abstract allCalibratedScales$: Observable<Scale[]>;
@@ -22,7 +21,6 @@ export abstract class StateService {
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
-  abstract drawingsListFilterText$: Observable<string>;
   abstract featureShowSourceName$: Observable<boolean>;
   disconnected: Signal<boolean> = signal(false);
 

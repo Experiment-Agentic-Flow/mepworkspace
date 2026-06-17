@@ -1817,8 +1817,6 @@
   "drawings": {
     "title": "nl - Drawings",
     "convertDrawing": "nl - Failed to process drawing",
-    "physicalDrawing": "nl - Physical Drawing",
-    "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "nl - The drawing has been successfully downloaded."
   },

@@ -1,0 +1,29 @@
+{
+  "name": "shared-estimating-user-interface-icon-button",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/user-interface/icon-button/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:ui"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/user-interface/icon-button/jest.config.ts",
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/estimating/user-interface/icon-button/tsconfig.spec.json"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
+}

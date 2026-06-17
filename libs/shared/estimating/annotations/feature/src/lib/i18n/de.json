@@ -151,7 +151,6 @@
     }
   },
   "drawingsPanel": {
-    "findPlaceholder": "Finden",
     "drawings": "Zeichnungen",
     "scale": "Massstab",
     "status": "Status",
