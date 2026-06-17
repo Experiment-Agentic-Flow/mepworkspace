@@ -43,7 +43,7 @@
           },
           {
             "glob": "**/*",
-            "input": "assets/estimation/images/menu",
+            "input": "apps/ecui/src/assets/images/menu",
             "output": "/assets/images/menu"
           }
         ],
