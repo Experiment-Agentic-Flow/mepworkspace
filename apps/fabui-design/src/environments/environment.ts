@@ -15,6 +15,7 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
+  mockUserName: 'Pieter Borgstrom',
   fab3dViewerRemoteUrl: 'https://dev-fabshop3d.mepdevelopment.net',
   // Staging TC — used for default localhost serve.
   // To test against production Trimble Connect locally, use:

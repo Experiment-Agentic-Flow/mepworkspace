@@ -14,7 +14,9 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterModule } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ShopSessionService } from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { filter, map, Subject } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 
@@ -71,8 +73,8 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
 
   // Navigation state signals
   sideNavExpanded = signal(false);
-  userName = signal('');
-  userInitials = signal('');
+  authUserName = signal('');
+  isShopRoute = signal(false);
 
   // Separate top and bottom menu items
   topMenuItems = signal<MenuItem[]>([]);
@@ -83,28 +85,43 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   flattenedBottomMenuItems = computed(() => this.flattenMenuItems(this.bottomMenuItems()));
 
   readonly layoutMenuFacade = inject(LayoutMenuFacade);
+  readonly shopSession = inject(ShopSessionService);
 
   // Profile dropdown state (kept for compatibility)
   showProfileDropdown = signal(false);
 
-  // Modus Navbar configuration
   userCard = computed(() => ({
-    name: this.userName(),
+    name: this.authUserName() || 'User',
     email: '',
-    avatarSrc: undefined,
   }));
 
-  navbarVisibility = {
+  /**
+   * On shop routes: hide hamburger, notifications, and user button.
+   * We render our own avatar button as a sibling of the navbar — entirely
+   * outside the web component DOM to avoid all Stencil slot/dropdown issues.
+   */
+  navbarVisibility = computed(() => ({
     logo: false,
-    mainMenu: true,
-    user: true,
+    mainMenu: !this.isShopRoute(),
+    user: !this.isShopRoute(),
     apps: false,
-    notifications: true,
+    notifications: !this.isShopRoute(),
     search: false,
     searchInput: false,
     help: false,
     ai: false,
-  };
+  }));
+
+  /** Worker avatar data for the custom button rendered outside the navbar. */
+  shopWorkerAvatar = computed(() => {
+    const session = this.shopSession.activeSession();
+    if (!session) return null;
+    return {
+      initials: session.workerInitials || 'W',
+      color: session.avatarColor ?? '#0063a3',
+      name: session.workerName ?? 'Worker',
+    };
+  });
 
   constructor(
     private navigationFacade: NavigationFacade,
@@ -127,6 +144,9 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     );
 
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.isShopRoute.set(this.router.url.startsWith('/shop'));
+      }
       if (event instanceof NavigationStart) {
         this.startRouteLoadingIndicator();
         return;
@@ -136,20 +156,11 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
         this.stopRouteLoadingIndicator();
       }
     });
+    this.isShopRoute.set(this.router.url.startsWith('/shop'));
 
-    // Subscribe to user name
+    // Subscribe to user name — fall back to mockUserName in local auth-bypass mode
     this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
-      this.userName.set(name || 'User');
-      // Generate initials from name
-      const initials = name
-        ? name
-            .split(' ')
-            .map((n) => n[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2)
-        : 'U';
-      this.userInitials.set(initials);
+      this.authUserName.set(name || environment.mockUserName || 'User');
     });
 
     // Subscribe to sidebar expanded state
@@ -180,7 +191,6 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Check initial screen size and set mobile view
     this.checkScreenSize();
   }
 
@@ -392,10 +402,10 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle logo/home click
+   * Handle logo/home click — stay within shop context when on a shop route.
    */
   onLogoClick(): void {
-    this.router.navigate(['/']);
+    this.router.navigate([this.isShopRoute() ? '/shop' : '/']);
   }
 
   /**
@@ -426,6 +436,14 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   onLogout(): void {
     this.closeProfileDropdown();
     this.authFacade.logout();
+  }
+
+  onToggleWorkerSwitcher(): void {
+    if (this.shopSession.showSwitcherOverlay()) {
+      this.shopSession.closeWorkerSwitcher();
+    } else {
+      this.shopSession.openWorkerSwitcher();
+    }
   }
 
   /**

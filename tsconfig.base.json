@@ -216,6 +216,8 @@
       "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/shop-floor/data-access": ["libs/fabui-design/shop-floor/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/shop-floor/feature": ["libs/fabui-design/shop-floor/feature/src/index.ts"],
 
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/common": ["libs/fabui/shared/common/index.ts"],

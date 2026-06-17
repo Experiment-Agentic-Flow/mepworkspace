@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   ModusWcButtonComponent,
   ModusWcTextInputComponent,
@@ -272,6 +273,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   // Inject services
   private themeService = inject(ThemeService);
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
   private dataAccessFacade = inject(DataAccessFacade);
   private toastService = inject(MepToastService);
   private shopStructure = inject(ShopStructureService);
@@ -1482,6 +1484,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useIframeViewer.set(newValue);
     localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
     this.toastService.info(`Switched to ${newValue ? 'federated (iframe)' : 'tarball (bundled)'} viewer`);
+  }
+
+  openShopFloorMode(): void {
+    this.toastService.info('Switching to Shop Floor mode');
+    void this.router.navigate(['/shop']);
   }
 
   // --- Notification handlers ---
