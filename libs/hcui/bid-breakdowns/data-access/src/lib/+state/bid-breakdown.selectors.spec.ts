@@ -109,9 +109,9 @@ describe('BidBreakdown Selectors', () => {
   });
 
   describe('getCalculationStatus', () => {
-    it('should return empty string from initial state', () => {
+    it('should return  null from initial state', () => {
       const result = bidBreakdownQuery.getCalculationStatus(storeState);
-      expect(result).toBe('');
+      expect(result).toBe(null);
     });
 
     it('should return the current calculation status', () => {
