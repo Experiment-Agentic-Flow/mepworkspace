@@ -52,4 +52,14 @@ describe('WpFormDatesComponent', () => {
     TestBed.flushEffects();
     expect(subject.form.getRawValue().dueDate).toBeNull();
   });
+
+  it('should fall back to null for undefined date fields in workPackage', () => {
+    const validityChangeSpy = jest.spyOn(subject.validityChange, 'emit');
+    (subject as any).workPackage = signal({ dueDate: undefined, vdcDueDate: undefined, fabricationStartDate: undefined });
+    TestBed.flushEffects();
+    expect(subject.form.getRawValue().dueDate).toBeNull();
+    expect(subject.form.getRawValue().vdcDueDate).toBeNull();
+    expect(subject.form.getRawValue().fabricationStartDate).toBeNull();
+    expect(validityChangeSpy).toHaveBeenCalled();
+  });
 });

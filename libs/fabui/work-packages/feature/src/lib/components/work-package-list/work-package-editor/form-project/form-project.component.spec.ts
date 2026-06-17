@@ -67,4 +67,11 @@ describe('WpFormProjectComponent', () => {
     TestBed.flushEffects();
     expect(subject.form.controls.project.value).toBeNull();
   });
+
+  it('should not patch form when projectName is null but projectId is set', () => {
+    (subject as any).projectId = signal('p-id');
+    (subject as any).projectName = signal(null);
+    TestBed.flushEffects();
+    expect(subject.form.controls.project.value).toBeNull();
+  });
 });
