@@ -3,8 +3,8 @@
  * Automatically sync MAY26_VISIBLE_FLAGS from a running app's localStorage.
  *
  * Usage:
- *   npx tsx apps/fabui-design/tools/sync-may26-from-app.ts
- *   npx tsx apps/fabui-design/tools/sync-may26-from-app.ts --url http://localhost:4200
+ *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts
+ *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts --url http://localhost:4200
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -32,8 +32,8 @@ if (showHelp) {
   console.log(`Sync MAY26_VISIBLE_FLAGS from app localStorage.
 
 Usage:
-  npx tsx apps/fabui-design/tools/sync-may26-from-app.ts
-  npx tsx apps/fabui-design/tools/sync-may26-from-app.ts -- --url http://localhost:4200
+  npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts
+  npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts -- --url http://localhost:4200
 `);
   process.exit(0);
 }

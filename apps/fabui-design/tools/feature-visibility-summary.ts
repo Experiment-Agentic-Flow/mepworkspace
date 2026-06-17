@@ -5,9 +5,9 @@
  * on external (stg/prod) deployments.
  *
  * Usage:
- *   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts
- *   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts may26-shareout
- *   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts --all
+ *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/feature-visibility-summary.ts
+ *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/feature-visibility-summary.ts may26-shareout
+ *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/feature-visibility-summary.ts --all
  */
 
 import {

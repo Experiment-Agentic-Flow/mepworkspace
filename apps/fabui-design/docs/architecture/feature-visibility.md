@@ -300,23 +300,23 @@ Whatever flags the `may26-shareout` preset marks as `true` are visible to extern
 1. **Verify locally:** Apply the target preset in Settings (or enable "Preview External Mode") and walk through the app to confirm the experience is correct.
 2. **Generate the PR summary:** Run the script to get a markdown summary:
    ```bash
-   npx tsx apps/fabui-design/tools/feature-visibility-summary.ts
+   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/feature-visibility-summary.ts
    ```
    Paste the output into your PR description under a **Feature Visibility** section.
 3. **Sync your local May26 preset into code automatically:**
    ```bash
    # default URL: http://localhost:4200
-   npx tsx apps/fabui-design/tools/sync-may26-from-app.ts
+   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts
 
    # optional: target another running app URL
-   npx tsx apps/fabui-design/tools/sync-may26-from-app.ts --url https://dev-fabui-design.mepdevelopment.net
+   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts --url https://dev-fabui-design.mepdevelopment.net
    ```
    This reads `fabui_feature_visibility_preset_definitions` from browser `localStorage` and rewrites
    `MAY26_VISIBLE_FLAGS` in `feature-visibility.service.ts`.
    
    If needed, the manual fallback still exists:
    ```bash
-   npx tsx apps/fabui-design/tools/sync-may26-preset.ts --file /tmp/may26.json
+   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-preset.ts --file /tmp/may26.json
    ```
 4. **Change the active external preset if needed:** If you need to deploy a different profile, update `EXTERNAL_PRESET_ID` in `feature-visibility.service.ts` to point to the new preset.
 5. **Tag the PR for review:** Include `@Adrian` in the PR description so he knows which preset governs the deploy. The summary table makes it clear exactly what's visible and what's hidden.
@@ -346,7 +346,7 @@ When your PR changes feature visibility (new flags, updated preset, or changed `
 **Visible features (N):** Viewer 3D, Shop Floor, Focus, ...
 **Hidden features (M):** Project Create, Viewer Model Ingestion, ...
 
-> Generated with `npx tsx apps/fabui-design/tools/feature-visibility-summary.ts`
+> Generated with `npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/feature-visibility-summary.ts`
 ```
 
 And include an explicit handoff line for Adrian:
