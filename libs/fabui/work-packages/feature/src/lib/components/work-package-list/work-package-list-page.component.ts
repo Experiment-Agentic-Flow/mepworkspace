@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
@@ -16,6 +16,8 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 
 import { WorkPackageListControlsComponent } from './work-package-list-controls/work-package-list-controls.component';
 import { WorkPackageListComponent } from './work-package-list/work-package-list.component';
@@ -46,6 +48,19 @@ export class WorkPackageListPageComponent {
   readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
+  private readonly pickListFacade = inject(PickListFacade);
+
+  readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
+  readonly mappedPickLists = computed(() => {
+    const mapped: Record<string, PickListItem[]> = {};
+    this.pickLists().forEach((list) => {
+      const key = list?.name?.toLowerCase();
+      if (key) {
+        mapped[key] = list.items ?? [];
+      }
+    });
+    return mapped;
+  });
 
   toolbarTools = computed((): readonly ToolbarToolId[] =>
     this.activeTool() === 'edit' ? ['filter', 'settings', 'edit'] : ['filter', 'settings', 'add']
@@ -70,6 +85,8 @@ export class WorkPackageListPageComponent {
   );
 
   constructor() {
+    this.pickListFacade.getPickList(['workpackageStatus']);
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
 
