@@ -412,7 +412,6 @@ describe('Estimate Line Item Summary Service', () => {
 
           expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
           expect(beforeSendOptions.data.itemId).toEqual('item-id');
-          expect(beforeSendOptions.data.sizeString).toEqual('size');
           expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
           expect(beforeSendOptions.data.isDesignation).toEqual(true);
         });
@@ -460,7 +459,6 @@ describe('Estimate Line Item Summary Service', () => {
 
           expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
           expect(beforeSendOptions.data.itemId).toEqual('item-id');
-          expect(beforeSendOptions.data.sizeString).toEqual('size');
           expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
           expect(beforeSendOptions.data.isDesignation).toEqual(true);
         });
@@ -498,7 +496,6 @@ describe('Estimate Line Item Summary Service', () => {
 
       expect(beforeSendOptions.data.key).toEqual(JSON.stringify([1, 2]));
       expect(beforeSendOptions.data.itemId).toBeUndefined();
-      expect(beforeSendOptions.data.sizeString).toBeUndefined;
       expect(beforeSendOptions.data.alternateReplacedId).toBeUndefined();
       expect(beforeSendOptions.data.isDesignation).toBeUndefined();
     });

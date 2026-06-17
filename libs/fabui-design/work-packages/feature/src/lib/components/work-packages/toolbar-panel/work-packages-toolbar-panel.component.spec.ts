@@ -80,22 +80,40 @@ describe('WorkPackagesToolbarPanelComponent', () => {
     expect(createItem!.icon).toBe('add');
   });
 
-  it('should toggle create view from toolbar click', fakeAsync(() => {
+  it('should emit createRequested when clicking create toolbar item', () => {
     const fixture = TestBed.createComponent(WorkPackagesToolbarPanelComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
+    const emitSpy = jest.spyOn(component.createRequested, 'emit');
     const createItem = component.toolbarItems().find((i) => i.id === 'create')!;
     component.onToolbarItemClick(createItem);
+    expect(emitSpy).toHaveBeenCalledTimes(1);
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('should close edit panel and emit wpCancelled when clicking create toolbar item in edit mode', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WorkPackagesToolbarPanelComponent);
+    fixture.componentRef.setInput('createMode', 'edit');
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.openCreate();
     expect(component.isOpen()).toBe(true);
     expect(component.activeView()).toBe('create');
 
+    const cancelSpy = jest.spyOn(component.wpCancelled, 'emit');
+    const createRequestedSpy = jest.spyOn(component.createRequested, 'emit');
+    const createItem = component.toolbarItems().find((i) => i.id === 'create')!;
     component.onToolbarItemClick(createItem);
+
     tick(250);
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
+    expect(createRequestedSpy).not.toHaveBeenCalled();
     expect(component.isOpen()).toBe(false);
   }));
 
-  it('should switch from filters to create when clicking create toolbar item', () => {
+  it('should keep current view and emit createRequested from filters when clicking create toolbar item', () => {
     const fixture = TestBed.createComponent(WorkPackagesToolbarPanelComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -103,9 +121,11 @@ describe('WorkPackagesToolbarPanelComponent', () => {
     component.openFilters();
     expect(component.activeView()).toBe('filters');
 
+    const emitSpy = jest.spyOn(component.createRequested, 'emit');
     const createItem = component.toolbarItems().find((i) => i.id === 'create')!;
     component.onToolbarItemClick(createItem);
-    expect(component.activeView()).toBe('create');
+    expect(emitSpy).toHaveBeenCalledTimes(1);
+    expect(component.activeView()).toBe('filters');
     expect(component.isOpen()).toBe(true);
   });
 });

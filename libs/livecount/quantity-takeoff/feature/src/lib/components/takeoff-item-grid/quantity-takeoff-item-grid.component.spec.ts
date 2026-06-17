@@ -937,6 +937,22 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(emitterSpy).toHaveBeenCalledWith(clearSelectedAnnotation);
         });
 
+        it('should not emit when event is falsy', () => {
+          const emitterSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
+
+          component.onCellClick(null as any);
+
+          expect(emitterSpy).not.toHaveBeenCalled();
+        });
+
+        it('should not emit when event.data is null', () => {
+          const emitterSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
+
+          component.onCellClick({ column: { name: 'count' }, data: null } as any);
+
+          expect(emitterSpy).not.toHaveBeenCalled();
+        });
+
         it('should get Application Settings Group if exists', () => {
           isApplicationSettingsGroupExists$Subject.next(true);
 
@@ -2688,6 +2704,43 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.ExpandedRowKeys).toContain('id-1');
     });
 
+    it('should call itemGridExpanded on coordinator service when row is expanded', () => {
+      mockDxGridInstance();
+      const coordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      jest.spyOn(coordinatorService, 'itemGridExpanded');
+
+      component.gridOptions.onCellPrepared({
+        row: { isExpanded: true, key: 'id-1' },
+      } as any);
+
+      expect(coordinatorService.itemGridExpanded).toHaveBeenCalledWith('id-1');
+    });
+
+    it('should call beginCustomLoading only on first expansion of a row key', () => {
+      const beginLoadingSpy = jest.fn();
+      component.itemsGrid = {
+        dxGrid: {
+          instance: {
+            instance: jest.fn().mockReturnValue({ beginCustomLoading: beginLoadingSpy }),
+          },
+        },
+      } as any as MEPGridComponent;
+      const coordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      jest.spyOn(coordinatorService, 'itemGridExpanded');
+
+      // First call — key not in ExpandedRowKeys yet
+      component.gridOptions.onCellPrepared({ row: { isExpanded: true, key: 'id-1' } } as any);
+      expect(beginLoadingSpy).toHaveBeenCalledTimes(1);
+
+      // Second call — key already in ExpandedRowKeys, loading should NOT fire again
+      component.gridOptions.onCellPrepared({ row: { isExpanded: true, key: 'id-1' } } as any);
+      expect(beginLoadingSpy).toHaveBeenCalledTimes(1);
+
+      // itemGridExpanded is called on every onCellPrepared (outside the guard)
+      expect(coordinatorService.itemGridExpanded).toHaveBeenCalledTimes(2);
+      expect(coordinatorService.itemGridExpanded).toHaveBeenCalledWith('id-1');
+    });
+
     it('should make cell read only if cell annotated', () => {
       mockDxGridInstance();
       const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
@@ -4059,7 +4112,7 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('constructor subscriptions (non-multiselect)', () => {
-    let rowsSelectedSubject: Subject<{ parentId: string }>;
+    let rowsSelectedSubject: Subject<{ parentId: string | null}>;
     let clearRowsSelectionSubject: Subject<void>;
 
     const mockItemsGridWithDeselectAll = () =>
