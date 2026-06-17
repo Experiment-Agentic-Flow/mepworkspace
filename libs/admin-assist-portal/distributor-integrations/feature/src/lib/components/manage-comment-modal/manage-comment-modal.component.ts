@@ -13,7 +13,7 @@ import { take } from "rxjs";
   templateUrl: './manage-comment-modal.component.html',
   styleUrls: ['./manage-comment-modal.component.scss']
 })
-export class ManageCommentComponent implements OnInit {
+export class ManageCommentModalComponent implements OnInit {
   readonly translationBaseSelector = 'distributorIntegrations.manageCommentModal';
 
   @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
