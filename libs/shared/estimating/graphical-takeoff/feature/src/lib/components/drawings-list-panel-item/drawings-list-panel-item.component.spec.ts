@@ -1,8 +1,9 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { Component, Input, Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { By } from '@angular/platform-browser';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -13,36 +14,19 @@ describe('DrawingsListPanelItemComponent', () => {
   let component: DrawingsListPanelItemComponent;
   let fixture: ComponentFixture<DrawingsListPanelItemComponent>;
 
-  const statusItemsDefault = [
-    {
-      id: StatusType.None,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.none',
-      background: '#CBCDD6',
-      textColor: '#252A2E',
-    },
-    {
-      id: StatusType.NewVersion,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
-      background: '#0063A3',
-      textColor: '#FFFFFF',
-    },
-    {
-      id: StatusType.InProgress,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
-      background: '#FBAD26',
-      textColor: '#252A2E',
-    },
-    {
-      id: StatusType.Complete,
-      text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-      background: '#006638',
-      textColor: '#FFFFFF',
-    },
-  ]
+  @Component({
+    selector: 'mep-drawing-status-select',
+    template: '',
+  })
+  class MockDrawingStatusSelectComponent {
+    @Input() drawingId: string;
+    @Input() isReadonly: boolean;
+    @Input() variant: 'regular' | 'compact';
+  }
 
   @Pipe({
     name: 'drawingFullName',
-    standalone: true
+    standalone: true,
   })
   class MockDrawingFullNamePipe implements PipeTransform {
     transform(drawing: Drawing): string {
@@ -58,6 +42,7 @@ describe('DrawingsListPanelItemComponent', () => {
   }
 
   beforeEach(async () => {
+    jest.resetAllMocks();
 
     await TestBed.configureTestingModule({
       imports: [
@@ -71,12 +56,10 @@ describe('DrawingsListPanelItemComponent', () => {
         }),
         FormsModule,
         MockModule(ScrollingModule),
-        MockDrawingFullNamePipe
+        MockDrawingFullNamePipe,
       ],
-      declarations: [DrawingsListPanelItemComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      declarations: [DrawingsListPanelItemComponent, MockDrawingStatusSelectComponent],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -109,10 +92,18 @@ describe('DrawingsListPanelItemComponent', () => {
   });
 
   describe('initial values', () => {
-    it('default values', () => {
+    it('should pass the drawing id and readonly mode to the status select when the drawing is not active', () => {
+      // Arrange
       createComponent();
 
-      expect(component.allStatusItems).toEqual(statusItemsDefault);
+      // Act
+      const statusSelect = fixture.debugElement.query(By.directive(MockDrawingStatusSelectComponent))
+        .componentInstance as MockDrawingStatusSelectComponent;
+
+      // Assert
+      expect(statusSelect.drawingId).toBe('drawing1');
+      expect(statusSelect.isReadonly).toBe(true);
+      expect(statusSelect.variant).toBe('compact');
     });
   });
 
@@ -138,111 +129,26 @@ describe('DrawingsListPanelItemComponent', () => {
     });
   });
 
-  describe('onChange', () => {
-    it('should emit a drawingStatusChanged event', () => {
+  describe('status select integration', () => {
+    it('should pass editable mode to the status select when the drawing is active', () => {
+      // Arrange
       createComponent();
-
-      const drawing = {
-        id: 'drawing1',
-        status: 0,
-      } as Drawing;
-      component.drawing = drawing;
-
-      jest.spyOn(component.drawingStatusChanged, 'emit').mockImplementation(() => {});
-
-      component.onChange( {
-        id: 3,
-        text: 'new Version',
-        textColor: '#FFFFFF',
-      });
-
-      expect(component.drawingStatusChanged.emit).toHaveBeenCalledWith({drawing: drawing, newStatus: 3});
-    });
-  });
-
-  describe('Set Drawing Input', () => {
-    it('should not mutate the original allStatusItems array when filtering', () => {
-      createComponent();
-      const original = [...component.allStatusItems];
-
-      component.drawing = { id: 'drawing1', status: StatusType.None } as Drawing;
-      const filtered1 = component.statusItems;
-      component.drawing = { id: 'drawing1', status: StatusType.NewVersion } as Drawing;
-      const filtered2 = component.statusItems;
-
-      expect(component.allStatusItems).toEqual(original);
-      expect(filtered1).not.toBe(component.statusItems);
-      expect(filtered2).toBe(component.statusItems);
-    });
-
-    it('should set the selected status to the drawing status and set the selectedStatusItem', () => {
-      createComponent();
-      component.drawing = {
-        id: 'drawing1',
-        status: 0,
-      } as Drawing;
-
-      fixture.detectChanges();
-
-      expect(component.selectedStatus).toEqual(0);
-      expect(component.selectedStatusItem).toEqual({
-        id: 0,
-        text: 'drawingsFeature.newDrawingList.drawingStatus.none',
-        background: '#CBCDD6',
-        textColor: '#252A2E',
-      });
-    });
-
-    it('should filter New Version out of statusItems when New Version is not the current status', () => {
-      createComponent();
-
-      component.drawing = {
-        id: 'drawing1',
-        status: StatusType.None,
-      } as Drawing;
-
-      fixture.detectChanges();
-
-      expect(component.statusItems).toEqual([
-        {
-          id: StatusType.None,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
-          background: '#CBCDD6',
-          textColor: '#252A2E',
-        },
-        {
-          id: StatusType.InProgress,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
-          background: '#FBAD26',
-          textColor: '#252A2E',
-        },
-        {
-          id: StatusType.Complete,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-          background: '#006638',
-          textColor: '#FFFFFF',
-        }
-      ]);
-    });
-
-    it('should include New Version in statusItems when it is the current drawing status', () => {
-      fixture = TestBed.createComponent(DrawingsListPanelItemComponent);
-      component = fixture.componentInstance;
-      component.drawing = {
-        id: 'drawing1',
-        status: StatusType.NewVersion,
-        name: 'test_name',
-      } as Drawing;
 
       component.activeDrawing = {
-        id: 'drawing2',
-        status: StatusType.NewVersion,
+        id: 'drawing1',
         name: 'test_name',
       } as Drawing;
 
       fixture.detectChanges();
 
-      expect(component.statusItems).toEqual(statusItemsDefault);
+      // Act
+      const statusSelect = fixture.debugElement.query(By.directive(MockDrawingStatusSelectComponent))
+        .componentInstance as MockDrawingStatusSelectComponent;
+
+      // Assert
+      expect(statusSelect.isReadonly).toBe(false);
+      expect(statusSelect.variant).toBe('compact');
+      expect(fixture.nativeElement.querySelector('.status-label')).toBeTruthy();
     });
   });
 });

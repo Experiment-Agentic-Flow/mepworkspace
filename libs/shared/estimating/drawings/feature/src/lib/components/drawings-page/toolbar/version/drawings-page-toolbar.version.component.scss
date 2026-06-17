@@ -1,0 +1,15 @@
+::ng-deep .version-drawings-modal {
+  .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+::ng-deep .drawing-versions-link-dialog {
+  & .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

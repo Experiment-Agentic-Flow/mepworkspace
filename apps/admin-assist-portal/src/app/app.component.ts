@@ -71,7 +71,7 @@ export class AppComponent implements OnInit {
 
       setTimeout(() => {
         this.toastMessageFacade.resetToastMessageConfig();
-      }, this.toastMessageConfig.delay);
+      }, this.toastMessageConfig?.delay);
     });
 
     this.AuthenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
