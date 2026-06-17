@@ -315,11 +315,7 @@ describe('AppComponent', () => {
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
       const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
-      const fixture = TestBed.createComponent(AppComponent);
-      const subject = fixture.componentInstance;
-
       // Act
-      subject.ngOnInit();
       isLogRocketEnabledSubject.next(true);
       sessionTokenSubject.next(<SessionToken>{
         name: 'Test-Name',
