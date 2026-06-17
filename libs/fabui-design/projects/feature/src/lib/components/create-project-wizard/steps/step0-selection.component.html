@@ -4,7 +4,15 @@
 
     <div class="selection-cards">
       <!-- Connect to Existing Project Card -->
-      <div class="selection-card" (click)="selectMode('existing')">
+      <div
+        class="selection-card"
+        [class.selection-card--disabled]="!connectExistingEnabled()"
+        [attr.aria-disabled]="!connectExistingEnabled()"
+        (click)="selectMode('existing')"
+      >
+        @if (!connectExistingEnabled()) {
+          <span class="selection-coming-soon-badge">Coming soon</span>
+        }
         <div class="card-icon-large">
           <modus-wc-icon name="link" decorative size="lg"></modus-wc-icon>
         </div>

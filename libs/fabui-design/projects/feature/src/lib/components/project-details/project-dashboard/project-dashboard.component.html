@@ -11,29 +11,32 @@
   </div>
 
   <!-- KPI Metrics Row -->
-  <div class="metrics-grid">
-    @for (tile of metricTiles; track tile.label; let i = $index) {
-      <div class="metric-card" [class]="tile.colorClass + '-card'">
-        <div class="metric-icon" [class]="tile.colorClass">
-          <modus-wc-icon [name]="tile.icon" decorative size="md"></modus-wc-icon>
+  @if (showProjectDashboardStats()) {
+    <div class="metrics-grid">
+      @for (tile of metricTiles; track tile.label; let i = $index) {
+        <div class="metric-card" [class]="tile.colorClass + '-card'">
+          <div class="metric-icon" [class]="tile.colorClass">
+            <modus-wc-icon [name]="tile.icon" decorative size="md"></modus-wc-icon>
+          </div>
+          <div class="metric-content">
+            <div class="metric-value">{{ getMetricValue(i) }}</div>
+            <div class="metric-label">{{ tile.label }}</div>
+            @if (i === 0) {
+              <div class="metric-progress-bar">
+                <div class="metric-progress-fill" [style.width.%]="progressPercentage()"></div>
+              </div>
+            }
+          </div>
         </div>
-        <div class="metric-content">
-          <div class="metric-value">{{ getMetricValue(i) }}</div>
-          <div class="metric-label">{{ tile.label }}</div>
-          @if (i === 0) {
-            <div class="metric-progress-bar">
-              <div class="metric-progress-fill" [style.width.%]="progressPercentage()"></div>
-            </div>
-          }
-        </div>
-      </div>
-    }
-  </div>
+      }
+    </div>
+  }
 
   <!-- Main Content Grid -->
   <div class="content-grid">
     <!-- Work Package Overview Tile -->
-    <div class="section-card wp-overview-card">
+    @if (showProjectDashboardWorkPackages()) {
+      <div class="section-card wp-overview-card">
       <div class="section-header">
         <div class="section-title-group">
           <h2 class="section-title">Work Packages</h2>
@@ -130,10 +133,12 @@
           </div>
         </div>
       }
-    </div>
+      </div>
+    }
 
     <!-- 3D Viewer Launch Tile -->
-    <div class="section-card viewer-card">
+    @if (showProjectDashboard3dModels()) {
+      <div class="section-card viewer-card">
       <div class="section-header">
         <div class="section-title-group">
           <h2 class="section-title">3D Models</h2>
@@ -255,7 +260,7 @@
       </div>
 
       <ng-template #modelRow let-model let-showBadge="showBadge">
-        <div class="model-row clickable" (click)="onOpenModel(model)">
+        <div class="model-row" [class.clickable]="showViewer3d()" (click)="onOpenModel(model)">
           <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
             @if (model.thumbnailUrl) {
               <img [src]="model.thumbnailUrl" [alt]="model.name" class="thumbnail-image" />
@@ -277,22 +282,22 @@
             </div>
             <div class="model-meta">{{ formatFileSize(model.size) }} &bull; Trimble Connect</div>
           </div>
-          <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+          @if (showViewer3d()) {
+            <modus-wc-icon name="launch" decorative size="sm" class="model-open-icon"></modus-wc-icon>
+          }
         </div>
       </ng-template>
 
       <!-- Launch Button -->
-      <div class="viewer-launch">
-        <modus-wc-button
-          variant="filled"
-          color="primary"
-          size="lg"
-          full-width
-          (buttonClick)="onOpenViewer()">
-          <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
-          Open 3D Viewer
-        </modus-wc-button>
+      @if (showViewer3d()) {
+        <div class="viewer-launch">
+          <modus-wc-button variant="filled" color="primary" size="lg" full-width (buttonClick)="onOpenViewer()">
+            <modus-wc-icon name="view_in_ar" decorative size="sm"></modus-wc-icon>
+            Open 3D Viewer
+          </modus-wc-button>
+        </div>
+      }
       </div>
-    </div>
+    }
   </div>
 </div>

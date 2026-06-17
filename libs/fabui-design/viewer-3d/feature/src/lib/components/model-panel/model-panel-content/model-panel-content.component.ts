@@ -39,7 +39,7 @@ import {
   ModusWcIconComponent,
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -236,6 +236,7 @@ export class ModelPanelContentComponent {
   private connectivityIndex = inject(ConnectivityIndexService);
   private modelClassification = inject(ModelClassificationService);
   private destroyRef = inject(DestroyRef);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   /**
    * Simulated duration (ms) for Fab ingestion. While a file id is in
@@ -504,6 +505,11 @@ export class ModelPanelContentComponent {
     const loaded = this.viewerModelLoading.getLoadedModels();
     return this.modelClassification.hasLoadedFabricationCorsaModel(projectId, loaded, files);
   });
+  readonly showViewerAssembliesPanel = this.featureVisibility.isVisible('viewerAssembliesPanel');
+  readonly showViewerWorkPackagesPanel = this.featureVisibility.isVisible('viewerWorkPackagesPanel');
+  readonly showViewerModelIngestion = this.featureVisibility.isVisible('viewerModelIngestion');
+  readonly showViewerFiltersTab = this.featureVisibility.isVisible('viewerFiltersTab');
+  readonly showViewerAppearanceTab = this.featureVisibility.isVisible('viewerAppearanceTab');
 
   initialize(): void {
     if (this.tcProjects().length === 0) {
@@ -596,7 +602,7 @@ export class ModelPanelContentComponent {
   }
 
   openAssembliesCreate(): void {
-    if (!this.fabricationBomAllowed()) {
+    if (!this.showViewerAssembliesPanel() || !this.fabricationBomAllowed()) {
       return;
     }
     this.switchTab('assemblies');
@@ -683,6 +689,7 @@ export class ModelPanelContentComponent {
     file: FSObject,
     action: 'corsa' | 'reference' | 'other' | 'remove',
   ): void {
+    if (!this.showViewerModelIngestion()) return;
     const pid = this.selectedProject()?.id;
     if (!pid) return;
 

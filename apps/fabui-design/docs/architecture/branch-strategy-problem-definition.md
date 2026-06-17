@@ -197,15 +197,16 @@ This means the solution space is wide: build-time configuration, environment-dri
 
 ## Resolved Direction
 
-- **Data strategy:** Seed-registry (rich, interconnected) is the foundation; bring May26's data work forward into WIP. Live inference is a secondary capability.
+- **Data strategy:** Seed-registry (rich, interconnected) is the foundation. `feature/FAB-design-MergeTest` already contains the May26 seed-registry + TC merge work; remaining effort is validation and branch promotion process.
 - **Version shape:** Mostly additive snapshots with the ability to hide specific features — a default-on feature set with selective off switches, not a combination matrix.
 - **Gating scope:** Only the external site needs feature control; the internal dev site can show everything.
 - **Mechanism constraints:** Self-contained (no production `FeatureFlagsApi`/Statsig backend), low-frequency, prototype-grade.
+- **Implementation direction:** Environment-driven `FeatureVisibilityService` with local preview/override controls in Settings, plus route/nav/in-page gating in one centralized mechanism.
 
 ## Open Questions
 
-1. What does Adrian's build pipeline for `fabui-design.trimbleplatform.net` look like? Can it accept a build configuration or environment parameter (e.g. `--configuration=external-test`)? This determines whether feature selection happens at build time or runtime.
-2. Practical effort: how much work is it to bring the May26 seed registry + TC integration forward into WIP without regressing WIP's newer UI? (Earlier analysis suggests ~6 files + a handful of call sites.)
+1. Governance and hygiene: what cadence should we use to review and remove stale visibility flags (currently proposed: each external shareout prep)?
+2. Branch/process formalization: what is the team decision for promoting `feature/FAB-design-MergeTest` as canonical WIP after validation?
 
 ---
 
@@ -217,20 +218,21 @@ This means the solution space is wide: build-time configuration, environment-dri
 ### Key files that diverge
 - `assembly.effects.ts` — completely different assembly loading strategies
 - `mock-database.data.ts` — different project sets and gating logic
-- `model-work-packages.mock.ts` — exists only in May26 (5,600-line seed)
+- `model-work-packages.mock.ts` — now present in `feature/FAB-design-MergeTest` (5,600+ line seed registry)
 - `+state/service.ts` — May26 gates projects via TC, WIP returns all
 - `assembly.model.ts` — May26 has richer WP fields (tags, materials, dates)
 - `viewer-integration.service.ts` — different assembly detection approaches
 
 ### Files deleted in WIP (present only in May26)
-- `mock-data/model-work-packages.mock.ts` (seed registry)
-- `mappers/map-fab-item-to-work-package.ts` (Corsa WP mapping)
-- `services/wp-focus-context.service.ts` (WP focus navigation bridge)
+- **Update:** these files are present again in `feature/FAB-design-MergeTest` as part of the merge-forward effort:
+  - `mock-data/model-work-packages.mock.ts`
+  - `mappers/map-fab-item-to-work-package.ts`
+  - `services/wp-focus-context.service.ts`
 
 ---
 
 ## Next Steps
 
-1. Review this problem statement — is anything still missing or wrong?
-2. Check with Adrian: what does the external build pipeline allow?
-3. Evaluate solution approaches once the problem is confirmed
+1. Finalize and roll out the feature-visibility implementation (`FeatureVisibilityService` + route/nav/in-page gating + Settings controls).
+2. Validate merged seed-registry/TC behavior in `feature/FAB-design-MergeTest` and decide branch promotion workflow.
+3. Adopt flag governance checklist for shareout prep (remove stale flags, reset local overrides, verify external preview).

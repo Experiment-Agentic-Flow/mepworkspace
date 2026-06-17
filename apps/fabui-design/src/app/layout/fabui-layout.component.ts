@@ -19,6 +19,7 @@ import { filter, map, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { NavigationStateService } from '../module-services/navigation-state.service';
+import { FeatureVisibilityService, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
 // Modus 2.0 Components
 import {
@@ -27,6 +28,8 @@ import {
   ModusWcMenuComponent,
   ModusWcMenuItemComponent,
   ModusWcIconComponent,
+  ModusWcSelectComponent,
+  ModusWcButtonComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 
 interface MenuItem {
@@ -53,6 +56,8 @@ interface MenuItem {
     ModusWcMenuComponent,
     ModusWcMenuItemComponent,
     ModusWcIconComponent,
+    ModusWcSelectComponent,
+    ModusWcButtonComponent,
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss'],
@@ -86,6 +91,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
 
   readonly layoutMenuFacade = inject(LayoutMenuFacade);
   readonly shopSession = inject(ShopSessionService);
+  readonly featureVisibility = inject(FeatureVisibilityService);
 
   // Profile dropdown state (kept for compatibility)
   showProfileDropdown = signal(false);
@@ -94,6 +100,20 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     name: this.authUserName() || 'User',
     email: '',
   }));
+
+  readonly showVisibilityBanner = computed(() => {
+    if (!this.featureVisibility.canUseLocalOverrides) return false;
+    if (this.featureVisibility.isPreviewExternalMode()) return true;
+    if (this.featureVisibility.isActivePresetCustomized()) return true;
+    // If a preset is active and not customized, treat that as a normal mode (no warning banner).
+    if (this.featureVisibility.activePreset()) return false;
+    return this.featureVisibility.hasAnyOverrides();
+  });
+  readonly presetOptions = computed(() =>
+    this.featureVisibility.presets().map((preset) => ({ value: preset.id, label: preset.label }))
+  );
+  readonly activePresetId = computed(() => this.featureVisibility.activePreset()?.id ?? '');
+  readonly showNavbarNotifications = this.featureVisibility.isVisible('navbarNotifications');
 
   /**
    * On shop routes: hide hamburger, notifications, and user button.
@@ -105,7 +125,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     mainMenu: !this.isShopRoute(),
     user: !this.isShopRoute(),
     apps: false,
-    notifications: !this.isShopRoute(),
+    notifications: !this.isShopRoute() && this.showNavbarNotifications(),
     search: false,
     searchInput: false,
     help: false,
@@ -428,6 +448,18 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   onSettings(): void {
     this.closeProfileDropdown();
     this.router.navigate(['/settings']);
+  }
+
+  onPresetChange(event: CustomEvent<string> | Event): void {
+    if (!this.featureVisibility.canUseLocalOverrides) return;
+    const presetId = extractModusValue(event);
+    if (!presetId) return;
+    this.featureVisibility.setActivePreset(presetId as 'internal-all' | 'may26-shareout' | 'developer-default');
+  }
+
+  onResetVisibilityOverrides(): void {
+    if (!this.featureVisibility.canUseLocalOverrides) return;
+    this.featureVisibility.resetToEnvironmentDefaults();
   }
 
   /**

@@ -1,4 +1,5 @@
-import { Route } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Route, Router } from '@angular/router';
 import {
   LoginComponent,
   LogoutComponent,
@@ -13,9 +14,17 @@ import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { environment } from '../environments/environment';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
+import { FeatureFlagKey, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 
 const authGuards = environment.localAuthBypass ? [] : [canActivateWithValidAuthentication];
 const appAuthGuards = [canCaptureReturnUrl, ...authGuards];
+
+const canActivateFeature =
+  (key: FeatureFlagKey): CanActivateFn =>
+  () => {
+    const featureVisibility = inject(FeatureVisibilityService);
+    return featureVisibility.isVisible(key)() ? true : inject(Router).createUrlTree(['/home']);
+  };
 
 export const appRoutes: Route[] = [
   {
@@ -113,7 +122,7 @@ export const appRoutes: Route[] = [
   {
     path: 'home',
     loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('homePage')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -130,7 +139,7 @@ export const appRoutes: Route[] = [
     path: 'work-packages',
     loadComponent: () =>
       import('@hcworkspace/fabui-design/work-packages/feature').then((m) => m.WorkPackagesPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('workPackagesPage')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -146,7 +155,7 @@ export const appRoutes: Route[] = [
   {
     path: 'shop',
     loadComponent: () => import('@hcworkspace/fabui-design/shop-floor/feature').then((m) => m.ShopFloorPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('shopFloor')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -162,7 +171,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectsPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('projectsPage')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -179,7 +188,7 @@ export const appRoutes: Route[] = [
     path: 'projects/create',
     loadComponent: () =>
       import('@hcworkspace/fabui-design/projects/feature').then((m) => m.CreateProjectWizardPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('projectsPage'), canActivateFeature('projectCreate')],
     canDeactivate: [canDeactivate],
     data: {
       topBarElements: {
@@ -196,7 +205,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:id',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectDetailsComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('projectsPage')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -212,7 +221,7 @@ export const appRoutes: Route[] = [
   {
     path: 'projects/:id/settings',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectSettingsComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('projectsPage'), canActivateFeature('projectSettings')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -228,7 +237,7 @@ export const appRoutes: Route[] = [
   {
     path: 'settings',
     loadComponent: () => import('@hcworkspace/fabui-design/settings/feature').then((m) => m.SettingsPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('settingsPage')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -244,7 +253,7 @@ export const appRoutes: Route[] = [
   {
     path: 'viewer-3d',
     loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.Viewer3dPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('viewer3d')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -260,7 +269,7 @@ export const appRoutes: Route[] = [
   {
     path: 'focus',
     loadComponent: () => import('@hcworkspace/fabui-design/focus/feature').then((m) => m.FocusPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('focus')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -278,7 +287,7 @@ export const appRoutes: Route[] = [
     // URL starts with /shop so the layout keeps the shop worker avatar and hides side nav.
     path: 'shop-focus',
     loadComponent: () => import('@hcworkspace/fabui-design/focus/feature').then((m) => m.FocusPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('focus')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -294,7 +303,7 @@ export const appRoutes: Route[] = [
   {
     path: 'dev/viewer-3d',
     loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.Viewer3dPageComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('viewer3d')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -310,7 +319,7 @@ export const appRoutes: Route[] = [
   {
     path: 'dev/ui-components',
     loadComponent: () => import('@hcworkspace/fabui-design/shared/feature').then((m) => m.UiComponentsDemoComponent),
-    canActivate: appAuthGuards,
+    canActivate: [...appAuthGuards, canActivateFeature('uiComponentsDemo')],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -327,7 +336,7 @@ export const appRoutes: Route[] = [
     path: 'bom-detached',
     loadComponent: () => import('@hcworkspace/fabui-design/viewer-3d/feature').then((m) => m.BomDetachedPageComponent),
     // Detached route uses opener-aware auth to avoid login redirect race in popup windows.
-    canActivate: [canCaptureReturnUrl, canActivateDetachedBom],
+    canActivate: [canCaptureReturnUrl, canActivateDetachedBom, canActivateFeature('viewer3d')],
     canDeactivate: [canDeactivateDetachedBomStay],
     data: {
       topBarElements: {

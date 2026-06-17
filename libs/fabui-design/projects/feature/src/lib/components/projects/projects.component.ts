@@ -8,6 +8,8 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
+  inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +22,7 @@ import {
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { getProjectAddress, STORAGE_KEYS, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 import {
@@ -85,6 +87,7 @@ interface SelectOption {
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly featureVisibility = inject(FeatureVisibilityService);
   private scrollContainer: HTMLElement | null = null;
   private scrollHandler: (() => void) | null = null;
   /**
@@ -96,6 +99,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   showViewToggle = true; // Show view toggle?
   showAdvancedModal = true; // Show advanced modal?
   showEnhancedCards = true; // Show enhanced cards?
+  readonly showProjectCreate = this.featureVisibility.isVisible('projectCreate');
+  readonly showProjectsFilterBar = this.featureVisibility.isVisible('projectsFilterBar');
+  readonly showProjectsCardView = this.featureVisibility.isVisible('projectsCardView');
+  readonly showProjectsTableView = this.featureVisibility.isVisible('projectsTableView');
+  readonly showProjectsToolbarPanel = this.featureVisibility.isVisible('projectsToolbarPanel');
+  readonly showProjectsSideFilters = this.featureVisibility.isVisible('projectsSideFilters');
+  readonly showProjectsSettings = this.featureVisibility.isVisible('projectsSettings');
+  readonly showProjectsCardEdit = this.featureVisibility.isVisible('projectsCardEdit');
+  readonly showProjectsCardPreview = this.featureVisibility.isVisible('projectsCardPreview');
+  readonly showProjectSettingsRoute = this.featureVisibility.isVisible('projectSettings');
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -452,6 +465,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     private modusWcDateFormatPipe: ModusWcDateFormatPipe,
     private toastService: MepToastService
   ) {
+    effect(() => {
+      const mode = this.viewMode();
+      if (mode === 'grid' && !this.showProjectsCardView()) {
+        this.viewMode.set(this.showProjectsTableView() ? 'table' : 'list');
+      }
+      if (mode === 'table' && !this.showProjectsTableView()) {
+        this.viewMode.set(this.showProjectsCardView() ? 'grid' : 'list');
+      }
+    }, { allowSignalWrites: true });
+
     // Use the persisted mock data mode from localStorage (loaded by facade)
     const mockDataEnabled = this.dataAccessFacade.mockDataMode();
     this.dataAccessFacade.setMockDataMode(mockDataEnabled);
@@ -845,6 +868,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Handler for filter changes from child component
   // Filter panel toggle - now opens the right-side toolbar panel
   onFilterPanelToggle(): void {
+    if (!this.showProjectsSideFilters()) return;
     // Use the new toolbar panel on the right instead of the old left panel
     if (this.toolbarPanel) {
       this.toolbarPanel.openFilters();
@@ -1414,6 +1438,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onSettingsClick(card: ICard): void {
+    if (!this.showProjectsCardEdit() || !this.showProjectSettingsRoute()) return;
     const project = this.projects().find((p) => p.id === card.id);
     if (project) {
       this.router.navigate(['/projects', project.id, 'settings']);

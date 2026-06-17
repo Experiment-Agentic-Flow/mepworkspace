@@ -1,0 +1,34 @@
+#!/usr/bin/env tsx
+/**
+ * Generates a markdown summary of the current EXTERNAL_PRESET_ID configuration.
+ * Paste the output into a PR description so Adrian knows what's visible/hidden
+ * on external (stg/prod) deployments.
+ *
+ * Usage:
+ *   npx tsx tools/feature-visibility-summary.ts
+ *   npx tsx tools/feature-visibility-summary.ts may26-shareout
+ *   npx tsx tools/feature-visibility-summary.ts --all
+ */
+
+import {
+  EXTERNAL_PRESET_ID,
+  FLAG_DEFS,
+  generatePresetSummary,
+  FeatureVisibilityPresetId,
+} from '../libs/fabui-design/shared/util/src/lib/services/feature-visibility.service';
+
+const KNOWN_PRESETS: FeatureVisibilityPresetId[] = ['internal-all', 'may26-shareout', 'developer-default'];
+
+const arg = process.argv[2];
+
+if (arg === '--all') {
+  for (const id of KNOWN_PRESETS) {
+    console.log(generatePresetSummary(id));
+    console.log('\n---\n');
+  }
+} else {
+  const presetId = (arg as FeatureVisibilityPresetId) || EXTERNAL_PRESET_ID;
+  console.log(`Active EXTERNAL_PRESET_ID: \`${EXTERNAL_PRESET_ID}\`\n`);
+  console.log(generatePresetSummary(presetId));
+  console.log(`\n> Total flags in registry: ${FLAG_DEFS.length}`);
+}
