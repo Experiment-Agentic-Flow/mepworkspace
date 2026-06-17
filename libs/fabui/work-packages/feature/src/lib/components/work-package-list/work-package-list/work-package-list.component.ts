@@ -8,23 +8,34 @@ import {
   input,
   output,
   signal,
+  effect,
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
-import { IWorkPackage, SearchWorkPackagesRequest, STATUS_CONFIG, SortField, SortOrder, WorkPackageSortFieldKey, isWorkPackageSortFieldKey } from '@hcworkspace/fabui/work-packages/models';
-import { FabuiDxDataGridWrapperComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  IWorkPackage,
+  SearchCriteria,
+  SearchWorkPackagesRequest,
+  STATUS_CONFIG,
+  SortField,
+  SortOrder,
+  WorkPackageSortFieldKey,
+  isWorkPackageSortFieldKey,
+} from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
-import { featureScopeFactory } from '../../transloco.scope';
+import { featureScopeFactory } from '../../../transloco.scope';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
-  selector: 'fabui-work-packages-grid',
+  selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, FabuiDxDataGridWrapperComponent, FabuiModusWcModal],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, FabuiModusWcModal],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -33,16 +44,15 @@ import { featureScopeFactory } from '../../transloco.scope';
       multi: true,
     },
   ],
-  templateUrl: './work-packages-grid.component.html',
-  styleUrls: ['./work-packages-grid.component.scss'],
+  templateUrl: './work-package-list.component.html',
+  styleUrls: ['./work-package-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackagesGridComponent {
+export class WorkPackageListComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly emptyValue = '\u2014';
-  private readonly statusLookup: Record<string, typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG]> = Object.fromEntries(
-    Object.entries(STATUS_CONFIG).map(([k, v]) => [this.normalizeStatusKey(k), v])
-  );
+  private readonly statusLookup: Record<string, (typeof STATUS_CONFIG)[keyof typeof STATUS_CONFIG]> =
+    Object.fromEntries(Object.entries(STATUS_CONFIG).map(([k, v]) => [this.normalizeStatusKey(k), v]));
 
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: IWorkPackage[]; totalCount: number }> | null = null;
@@ -58,6 +68,10 @@ export class WorkPackagesGridComponent {
   public readonly error = signal<string | null>(null);
   public readonly deleteConfirmOpen = signal(false);
   public readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
+
+  readonly showColumnChooser = input(false);
+  readonly viewMode = input<'table' | 'group'>('table');
+  readonly searchCriteria = input<SearchCriteria | undefined>(undefined);
 
   public readonly remoteOperations = {
     paging: true,
@@ -79,13 +93,35 @@ export class WorkPackagesGridComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((err) => this.error.set(typeof err === 'string' ? err : null));
 
-    this.workPackagesFacade.deleteWorkPackageSuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.inFlightRequestKey = null;
-        this.inFlightPromise = null;
-        this.dataGrid?.instance?.refresh();
-      });
+    this.workPackagesFacade.deleteWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      this.dataGrid?.instance?.refresh();
+    });
+
+    effect(() => {
+      // Re-read searchCriteria so Angular tracks it as a dependency,
+      // then reset caches and reload whenever it changes.
+      void this.searchCriteria();
+      this.inFlightRequestKey = null;
+      this.inFlightPromise = null;
+      this.dataGrid?.instance?.refresh();
+    });
+
+    effect(() => {
+      const showColumnChooser = this.showColumnChooser();
+      if (this.dataGrid?.instance) {
+        this.dataGrid?.instance?.showColumnChooser();
+        /* DevExtreme's DataGrid does not provide a method to check if the column chooser is currently visible
+           If DevExtreme adds a method to check the visibility of the column chooser in the future, we can use this code for toggle functionality.
+        if (showColumnChooser) {
+          this.dataGrid?.instance?.showColumnChooser();
+        } else {
+          this.dataGrid?.instance?.hideColumnChooser();
+        }
+        */
+      }
+    });
   }
 
   public readonly workPackagesDataSource = new CustomStore({
@@ -104,7 +140,11 @@ export class WorkPackagesGridComponent {
 
         try {
           if (!this.showProjectColumn() && currentProjectId) {
-            this.workPackagesFacade.getWorkPackagesByProject(currentProjectId, request, 'work-packages.work-package-list');
+            this.workPackagesFacade.getWorkPackagesByProject(
+              currentProjectId,
+              request,
+              'work-packages.work-package-list'
+            );
           } else {
             this.workPackagesFacade.getAllWorkPackages(request, 'work-packages.work-package-list');
           }
@@ -215,7 +255,8 @@ export class WorkPackagesGridComponent {
   public readonly getProjectColor = (workPackage: IWorkPackage | null | undefined): string =>
     workPackage?.project?.color ?? 'transparent';
 
-  public readonly getPackageId = (workPackage: IWorkPackage | null | undefined): string => workPackage?.name ?? this.emptyValue;
+  public readonly getPackageId = (workPackage: IWorkPackage | null | undefined): string =>
+    workPackage?.name ?? this.emptyValue;
 
   public readonly getWorkshopSlug = (workPackage: IWorkPackage | null | undefined): string =>
     workPackage?.workshop?.name ?? this.emptyValue;
@@ -230,14 +271,6 @@ export class WorkPackagesGridComponent {
   };
 
   public readonly getProgressPercent = (_workPackage: IWorkPackage | null | undefined): number => 0;
-
-  public truncateText(value: string | null | undefined, maxLength = 20): string {
-    if (!value) {
-      return this.emptyValue;
-    }
-
-    return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;
-  }
 
   public formatDate(date: string | null): string {
     const parsedDate = this.parseDate(date);
@@ -257,7 +290,9 @@ export class WorkPackagesGridComponent {
     return parsedDate.getTime() < Date.now();
   }
 
-  private getStatusConfig(status: string | null | undefined): typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG] | null {
+  private getStatusConfig(
+    status: string | null | undefined
+  ): (typeof STATUS_CONFIG)[keyof typeof STATUS_CONFIG] | null {
     const key = this.normalizeStatusKey(status);
     return key ? (this.statusLookup[key] ?? null) : null;
   }
@@ -294,8 +329,10 @@ export class WorkPackagesGridComponent {
     const pageSize = this.getPageSize(loadOptions);
     const pageIndex = this.getPageIndex(loadOptions, pageSize);
     const sort = this.getSort(loadOptions);
+    const search = this.searchCriteria();
 
     return {
+      ...(search ? { search } : {}),
       pagination: {
         pageIndex,
         pageSize,
@@ -327,10 +364,12 @@ export class WorkPackagesGridComponent {
         return [{ field: 'duedate', order: 'asc' }];
       }
 
-      return [{
-        field: normalizedField,
-        order: 'asc' as SortOrder,
-      }];
+      return [
+        {
+          field: normalizedField,
+          order: 'asc' as SortOrder,
+        },
+      ];
     }
 
     if (!firstSort || typeof firstSort === 'function') {
@@ -347,21 +386,23 @@ export class WorkPackagesGridComponent {
       return [{ field: 'duedate', order: 'asc' }];
     }
 
-    return [{
-      field: normalizedField,
-      order: (firstSort.desc ? 'desc' : 'asc') as SortOrder,
-    }];
+    return [
+      {
+        field: normalizedField,
+        order: (firstSort.desc ? 'desc' : 'asc') as SortOrder,
+      },
+    ];
   }
 
   private normalizeSortField(field: string): WorkPackageSortFieldKey | null {
     const fieldMappings: Record<string, string> = {
-      'name': 'name',
+      name: 'name',
       'project.name': 'project.name',
-      'status': 'status',
+      status: 'status',
       'workshop.name': 'workshop.name',
-      'dueDate': 'duedate',
-      'vdcDueDate': 'vdcduedate',
-      'fabricationStartDate': 'fabricationstartdate',
+      dueDate: 'duedate',
+      vdcDueDate: 'vdcduedate',
+      fabricationStartDate: 'fabricationstartdate',
     };
 
     const normalized = field.trim();
