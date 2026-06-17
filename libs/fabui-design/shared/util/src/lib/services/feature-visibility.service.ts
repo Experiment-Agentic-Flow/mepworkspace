@@ -506,7 +506,6 @@ const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsTemplates',
   'settingsDevPreferences',
   'settingsProjectDataSource',
-  'settingsExtraMockProjects',
   'settingsViewerMode',
   'settingsShopFloorMode',
   'settingsProfile',
