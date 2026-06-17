@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
+import { Viewer3DComponent } from './fabui-3d-viewer.component';
 import { SidePanelComponent } from './side-panel/side-panel.component';
 
 const PANEL_STORAGE_KEYS = {
@@ -16,14 +17,13 @@ const SIDE_PANEL_BOUNDS = {
 } as const;
 
 /**
- * Viewer 3D Component
- *
+ * Viewer 3D component container.
  * Main component for the 3D viewer with Bill of Materials integration.
  */
 @Component({
-  selector: 'fabui-viewer-3d',
+  selector: 'fabui-3d-viewer-container',
   standalone: true,
-  imports: [TranslocoModule, SidePanelComponent, FabuiToolbarComponent],
+  imports: [TranslocoModule, SidePanelComponent, FabuiToolbarComponent, Viewer3DComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -31,11 +31,13 @@ const SIDE_PANEL_BOUNDS = {
       multi: true,
     },
   ],
-  templateUrl: './viewer-3d.component.html',
-  styleUrls: ['./viewer-3d.component.scss'],
+  templateUrl: './viewer-3d-container.component.html',
+  styleUrls: ['./viewer-3d-container.component.scss'],
 })
-export class Viewer3DComponent implements OnInit {
+export class Viewer3DComponentContainer implements OnInit {
   @ViewChild(SidePanelComponent, { static: false }) sidePanel?: SidePanelComponent;
+
+  show3DViewer = false;
 
   // Panel state
   readonly panelOpen = signal<boolean>(true);
@@ -56,6 +58,10 @@ export class Viewer3DComponent implements OnInit {
   });
   readonly panelTools: readonly ToolbarToolId[] = ['bill-of-materials'];
   readonly activeTool = signal<ToolbarToolId | null>('bill-of-materials');
+
+  constructor() {
+    this.show3DViewer = confirm('Show the 3D viewer (still in development)?\n\nClick "Cancel" to only show the BOM.');
+  }
 
   ngOnInit(): void {
     this.panelOpen.set(this.getStorageValue(PANEL_STORAGE_KEYS.COLLAPSED) !== 'true');
@@ -92,7 +98,6 @@ export class Viewer3DComponent implements OnInit {
         this.panelOpen.set(true);
         break;
       //--- handle other tools as needed ---
-      //--- ...
       default:
         this.activeTool.set(null);
         this.panelOpen.set(false);
