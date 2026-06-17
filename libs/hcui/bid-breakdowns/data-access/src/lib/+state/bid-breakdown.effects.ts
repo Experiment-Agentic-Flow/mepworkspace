@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
+import { catchError, filter, map, switchMap } from 'rxjs/operators';
 import { BidBreakdownService } from '../services/bid-breakdown.service';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 
@@ -58,7 +58,7 @@ export class BidBreakdownEffects {
     this.actions$.pipe(
       ofType(BidBreakdownActions.getCalculationStatusSuccess),
       filter(({ status }) => status.currentState === 'Waiting'),
-      exhaustMap(() =>
+      switchMap(() =>
         this.bidBreakdownService.forceCalculation().pipe(
           map(() => BidBreakdownActions.forceCalculationSuccess()),
           catchError(() => of(BidBreakdownActions.forceCalculationFailed()))
