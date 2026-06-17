@@ -479,10 +479,28 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   describe('editing completion', () => {
-    it('should emit editingComplete editingCompleted is called', () => {
+    it('should emit true when hasChanges is true', () => {
       const spy = jest.spyOn(component.editingComplete, 'emit');
+      jest.spyOn(component.textInput, 'hasChanges', 'get').mockReturnValue(true);
+      component.textInput.userTypedSinceLastCommit = false;
       component.editingCompleted();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit true when userTypedSinceLastCommit is true', () => {
+      const spy = jest.spyOn(component.editingComplete, 'emit');
+      jest.spyOn(component.textInput, 'hasChanges', 'get').mockReturnValue(false);
+      component.textInput.userTypedSinceLastCommit = true;
+      component.editingCompleted();
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit false when neither hasChanges nor userTypedSinceLastCommit is true', () => {
+      const spy = jest.spyOn(component.editingComplete, 'emit');
+      jest.spyOn(component.textInput, 'hasChanges', 'get').mockReturnValue(false);
+      component.textInput.userTypedSinceLastCommit = false;
+      component.editingCompleted();
+      expect(spy).toHaveBeenCalledWith(false);
     });
   });
 

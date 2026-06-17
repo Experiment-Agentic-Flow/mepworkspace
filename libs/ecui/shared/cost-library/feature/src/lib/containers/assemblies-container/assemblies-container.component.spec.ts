@@ -149,6 +149,25 @@ describe('AssembliesContainerComponent', () => {
       const assemblyInList = component.assemblies.find((a) => a.id === assembly.id);
       expect(assemblyInList).toBeDefined();
     });
+
+    it('should replace an existing assembly when createdAssembly$ emits an assembly with a matching id', () => {
+      const existing = new AssemblyDto();
+      existing.id = '77';
+      existing.description = 'old name';
+      const updated = new AssemblyDto();
+      updated.id = '77';
+      updated.description = 'new name';
+
+      jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of([existing]) as any);
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(updated) as any);
+
+      const fixture2 = TestBed.createComponent(AssembliesContainerComponent);
+      const comp2 = fixture2.componentInstance;
+      fixture2.detectChanges();
+
+      expect(comp2.assemblies.filter(a => a.id === '77').length).toBe(1);
+      expect(comp2.assemblies.find(a => a.id === '77')?.description).toBe('new name');
+    });
   });
 
   describe('ngOnDestroy', () => {
@@ -162,6 +181,24 @@ describe('AssembliesContainerComponent', () => {
       jest.spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
       component.ngOnDestroy();
       expect(assembliesFacadeStub.clearDeletedAssembly).toHaveBeenCalled();
+    });
+
+    it('should remove the assembly with the matching id when deletedAssemblyId$ emits', () => {
+      const assembly1 = new AssemblyDto();
+      assembly1.id = '101';
+      const assembly2 = new AssemblyDto();
+      assembly2.id = '102';
+      component.assemblies = [assembly1, assembly2];
+
+      jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of(null) as any);
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'createAssemblyError$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'deletedAssemblyId$', 'get').mockReturnValue(of('102') as any);
+
+      component.ngOnInit();
+
+      expect(component.assemblies.every(a => a.id !== '102')).toBe(true);
+      expect(component.assemblies.some(a => a.id === '101')).toBe(true);
     });
   });
 

@@ -250,6 +250,7 @@ describe('AssemblyMember', () => {
       subject.formulaMetaData = new FormulaMetaData();
       subject.formulaMetaData.isProcedure = true;
       subject.formulaMetaData.variablesUsed = ["x"];
+      subject.updateMember = true;
 
       const dto = subject.toDto();
 
@@ -265,6 +266,7 @@ describe('AssemblyMember', () => {
       expect(dto.formulaMetaData).toBeDefined();
       expect(dto.formulaMetaData.isProcedure).toBe(true);
       expect(dto.formulaMetaData.variablesUsed).toEqual(["x"]);
+      expect(dto.updateMember).toBe(true);
     });
 
     it('should map items to dto items when items are present', () => {

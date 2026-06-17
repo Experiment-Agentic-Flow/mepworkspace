@@ -149,6 +149,33 @@ describe('EditVariableComponent', () => {
 
       expect(component.variables).toBeUndefined();
     });
+
+    it('should deep-clone variableToEdit so that mutations to the input do not affect the component variable', () => {
+      const variable = new Variable();
+      variable.name = 'original';
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, variable, true)
+      });
+      expect(component.variable).not.toBe(variable);
+      expect(component.variable.name).toBe('original');
+    });
+
+    it('should remove the edited variable from the variables list when allVariables changes', () => {
+      const v1 = new Variable();
+      v1.name = 'editing';
+      const v2 = new Variable();
+      v2.name = 'other';
+      component.ngOnChanges({
+        variableToEdit: new SimpleChange(null, v1, true)
+      });
+
+      component.ngOnChanges({
+        allVariables: new SimpleChange(null, [v1, v2], false)
+      });
+
+      expect(component.variables.find(v => v.name === 'editing')).toBeUndefined();
+      expect(component.variables.find(v => v.name === 'other')).toBeDefined();
+    });
   });
 
   describe('ngOnInit', () => {

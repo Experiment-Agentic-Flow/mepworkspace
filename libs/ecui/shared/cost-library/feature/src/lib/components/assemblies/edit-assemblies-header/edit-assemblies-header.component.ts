@@ -1,9 +1,8 @@
 import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, ViewChild, ElementRef } from '@angular/core';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { take, takeUntil } from 'rxjs/operators';
-import { KeyboardEventKey, TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { takeUntil } from 'rxjs/operators';
+import { TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@jsverse/transloco';
-// TODO: Import FileHelper form projects feature lib index.ts
 import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
 import { LibraryData, AssembliesFacade, Assembly, AssemblyToggleItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
@@ -29,7 +28,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   assembly = new Assembly();
   fileRemoved: boolean;
 
-  assemblyCards: { key: string; text: string }[] = [
+  assemblyCards: { key: keyof AssemblyToggleItem; text: string }[] = [
     {
       key: "assemblyMember",
       text: this.translate("createAssembly.assemblyMembersCheckboxLabel")
@@ -123,7 +122,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     */
 
     this.assembliesFacade.loadAssembliesByLibraryId(this.library.id);
-    this.assembliesFacade.assembliesByLibraryId$.subscribe(assemblies => {
+    this.assembliesFacade.assembliesByLibraryId$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(assemblies => {
       if (assemblies) {
         // we only use the list of assemblies to check for key collision 
         this.assemblyKeys = assemblies.map((a) => { return { code: a.code, description: a.description}; });
@@ -180,7 +179,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.assembliesFacade.deletedImage$.subscribe(isDeleted => {
+    this.assembliesFacade.deletedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(isDeleted => {
       if (isDeleted) {
         this.itemsLoaded.emit({ showLoader: false, isImageUploaded: true });
         this.assembly.imageId = null;
@@ -207,7 +206,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       this.itemsLoaded.emit({ showLoader: true, isImageUploaded: false });
       this.assembliesFacade.downloadImage(this.assembly.imageId);
     }
-    this.assembliesFacade.downloadedImage$.subscribe(imageArray => {
+    this.assembliesFacade.downloadedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(imageArray => {
       if (imageArray !== undefined) {
         this.itemsLoaded.emit({ showLoader: false, isImageUploaded: true });
         this.imgSrc = "data:image/png;base64," + imageArray;
@@ -224,11 +223,13 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
         );
       }
     });
+
+    // Publish the initial toggle state to the parent once, instead of on every
+    // change-detection pass (the old isChecked side effect).
+    this.emitAssemblyToggle();
   }
 
   ngOnDestroy() {
-    this.assemblyNameLogic = undefined;
-    this.assemblyCodeLogic = undefined;
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.assembliesFacade.clearAssembly();
@@ -322,20 +323,26 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       } else {
         this.checkedAssemblyItemsKeys.splice(index, 1);
       }
+      this.emitAssemblyToggle();
     }
   }
 
-  isChecked(key: string): boolean {
-    this.assemblyToggleItem[key] = this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.some(id => id === key);
-    const toggleFlag = this.assemblyToggleItem[key];
+  // isChecked is bound directly in the template, so it must be a pure read.
+  // The toggle state is rebuilt and emitted only when it actually changes
+  // (initial load and checkBoxClicked) via emitAssemblyToggle.
+  protected isChecked(key: string): boolean {
+    return !!this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.some(id => id === key);
+  }
 
-    // WTF?
+  private emitAssemblyToggle() {
+    this.assemblyCards.forEach(card => {
+      this.assemblyToggleItem[card.key] = this.checkedAssemblyItemsKeys.some(id => id === card.key);
+    });
     this.assemblyToggle.emit(this.assemblyToggleItem);
-    return toggleFlag;
   }
 
   // File upload
-  setFile(event) {
+  setFile(event: Event) {
     this.setImageFile(event);
     if (this.file) {
       if (this.file.name.length > AssemblyDto.constraints.fileName.maxLength) {
@@ -416,8 +423,8 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     }
   }
 
-  setImageFile(event) {
-    const files = event.target.files;
+  setImageFile(event: Event) {
+    const files = (event.target as HTMLInputElement).files;
     if (!files || files.length < 1) {
       this.file = null;
       return;

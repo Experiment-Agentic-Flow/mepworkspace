@@ -986,6 +986,56 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyToggleItem.variable = false;
       expect(component.toggle.variable).toBeFalsy();
     });
+
+    it('should re-select the current member when the updated assembly contains a member with the same id', () => {
+      const member = new AssemblyMember();
+      member.id = 'member-reselect-1';
+      component.selectedMemberRow = member;
+
+      const updatedMember = new AssemblyMember();
+      updatedMember.id = 'member-reselect-1';
+      const newAssembly = new Assembly();
+      newAssembly.id = 'asm-1';
+      newAssembly.members = [updatedMember];
+      newAssembly.variables = [];
+
+      component.setAssembly = newAssembly;
+
+      expect(component.showEditMemberPanel).toBe(true);
+      expect(component.selectedMemberRow?.id).toBe('member-reselect-1');
+    });
+
+    it('should re-select the current variable when the updated assembly contains a variable with the same id', () => {
+      const variable = new Variable();
+      variable.id = 'var-reselect-1';
+      component.selectedVariableRow = variable;
+
+      const updatedVariable = new Variable();
+      updatedVariable.id = 'var-reselect-1';
+      const newAssembly = new Assembly();
+      newAssembly.id = 'asm-2';
+      newAssembly.variables = [updatedVariable];
+      newAssembly.members = [];
+
+      component.setAssembly = newAssembly;
+
+      expect(component.showEditVariablePanel).toBe(true);
+      expect(component.selectedVariableRow?.id).toBe('var-reselect-1');
+    });
+  });
+
+  describe('onUpdateMemberItem', () => {
+    it('should trigger a save to the facade when onUpdateMemberItem is called with a valid id', () => {
+      const member = new AssemblyMember();
+      member.id = 'mem-update-1';
+      component.assemblyMembers = [member];
+      component.assembly.id = '1234';
+      const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly');
+
+      component.onUpdateMemberItem('mem-update-1');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
   });
 
   describe('onSetMemberItem', () => {
@@ -1019,6 +1069,18 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.onSetMemberItem(assemblyMemberData);
       expect(component.assemblyMember.description).toBe('desc');
       expect(component.assemblyMember.code).toBe('code');
+    });
+
+    it('should clear to an empty items array (no phantom item) when an empty item is set', () => {
+      component.assembly.wbsItemsByCode = {};
+
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMembers = [component.assemblyMember];
+
+      // an empty BrowserListItem (no id) is what "Clear" emits
+      component.onSetMemberItem(new BrowserListItem());
+
+      expect(component.assemblyMember.items.length).toBe(0);
     });
   });
 

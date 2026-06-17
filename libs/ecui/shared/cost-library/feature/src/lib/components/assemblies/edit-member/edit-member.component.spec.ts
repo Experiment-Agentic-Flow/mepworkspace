@@ -411,13 +411,39 @@ describe('EditAssemblyMemberComponent', () => {
 
     it('should change from PickList to PickItem and keep the first from the list', () => {
       const spyEmit = jest.spyOn(component.itemUpdate, "emit");
-      component.assemblyMember.memberType = AssemblyMemberType.PickList;      
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
 
       component.assemblyMember.items = [ new AssemblyMemberItem(), new AssemblyMemberItem() ];
       component.onMemberTypeChanged((AssemblyMemberType.PickItem).toString());
-      expect(spyEmit).toHaveBeenCalled();  
+      expect(spyEmit).toHaveBeenCalled();
       expect(AssemblyMemberType.PickItem).toBe(component.assemblyMember.memberType);
-      expect(component.assemblyMember.items.length).toBe(1);             
+      expect(component.assemblyMember.items.length).toBe(1);
+    });
+
+    it('should sync the member display fields from the first item when changing from PickList to PickItem', () => {
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+
+      const firstItem = new AssemblyMemberItem();
+      firstItem.costLibraryItemCode = "CODE1";
+      firstItem.costLibraryItemDescription = "first description";
+      component.assemblyMember.items = [firstItem, new AssemblyMemberItem()];
+
+      component.onMemberTypeChanged((AssemblyMemberType.Item).toString());
+
+      expect(component.assemblyMember.costLibraryItemCode).toBe("CODE1");
+      expect(component.assemblyMember.costLibraryItemDescription).toBe("first description");
+    });
+
+    it('should clear the member display fields when changing from PickList with no items', () => {
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+      component.assemblyMember.costLibraryItemCode = "STALE";
+      component.assemblyMember.costLibraryItemDescription = "stale description";
+      component.assemblyMember.items = [];
+
+      component.onMemberTypeChanged((AssemblyMemberType.Item).toString());
+
+      expect(component.assemblyMember.costLibraryItemCode).toBe("");
+      expect(component.assemblyMember.costLibraryItemDescription).toBe("");
     });
 
     it('should change from PickList to Lookup and not keep anything from the list', () => {
@@ -501,7 +527,7 @@ describe('EditAssemblyMemberComponent', () => {
     beforeEach(() => {
       component.units = [UnitWithCode.createBasic("ft", "feet", "Length", ""), UnitWithCode.createBasic("m", "feet", "Length", ""), UnitWithCode.createBasic("sqft", "squarefeet", "Area", "")]
     });
-  
+
     it('if less than 2, must be false', () => {
       expect(component.memberItemsHaveDifferentUnitType([item1])).toBe(false);
     });
@@ -519,5 +545,54 @@ describe('EditAssemblyMemberComponent', () => {
 
       expect(component.memberItemsHaveDifferentUnitType([item1, item2])).toBe(true);
     });
-  });    
+  });
+
+  describe('onAssemblyMemberSpecTableChanged', () => {
+    it('should emit itemUpdate with the component id when onAssemblyMemberSpecTableChanged is called', () => {
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.id = 'spec-member-1';
+      const spy = jest.spyOn(component.itemUpdate, 'emit');
+      component.onAssemblyMemberSpecTableChanged();
+      expect(spy).toHaveBeenCalledWith('spec-member-1');
+    });
+  });
+
+  describe('getPickListMemberDragDropInfo', () => {
+    it('should return isRowToDrag true for any row when getPickListMemberDragDropInfo is called', () => {
+      const item = new AssemblyMemberItem();
+      const result = component.getPickListMemberDragDropInfo(item);
+      expect(result.isRowToDrag).toBe(true);
+    });
+  });
+
+  describe('updatePickListErrorText', () => {
+    it('should set pickListErrorText to empty when member items have the same unit type', () => {
+      component.units = [UnitWithCode.createBasic("ft", "feet", "Length", "")];
+      const item1 = new AssemblyMemberItem();
+      item1.costLibraryItemUnit = "ft";
+      const item2 = new AssemblyMemberItem();
+      item2.costLibraryItemUnit = "ft";
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.items = [item1, item2];
+
+      component.updatePickListErrorText();
+      expect(component.pickListErrorText).toBe('');
+    });
+
+    it('should set pickListErrorText to error message when member items have different unit types', () => {
+      component.units = [
+        UnitWithCode.createBasic("ft", "feet", "Length", ""),
+        UnitWithCode.createBasic("sqft", "squarefeet", "Area", "")
+      ];
+      const item1 = new AssemblyMemberItem();
+      item1.costLibraryItemUnit = "ft";
+      const item2 = new AssemblyMemberItem();
+      item2.costLibraryItemUnit = "sqft";
+      component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.items = [item1, item2];
+
+      component.updatePickListErrorText();
+      expect(component.pickListErrorText).not.toBe('');
+    });
+  });
 });
