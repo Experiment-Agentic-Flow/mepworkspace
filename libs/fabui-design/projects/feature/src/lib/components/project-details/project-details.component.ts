@@ -41,7 +41,7 @@ import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hc
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
-import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 // File and folder interfaces
 interface FileItem {
@@ -168,6 +168,27 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   /** WP being edited in the create-wp panel view (null = create mode) */
   wpEditTarget = signal<WpWorkPackage | null>(null);
+
+  /** Active filter for the embedded work packages component */
+  wpFilter = signal<WorkPackageFilter>({});
+
+  /** Count of active WP filter criteria (drives badge on filter toolbar button) */
+  wpActiveFilterCount = computed(() => {
+    const f = this.wpFilter();
+    let count = 0;
+    if (f.statuses?.length) count += f.statuses.length;
+    if (f.materials?.length) count += f.materials.length;
+    if (f.workshopSlugs?.length) count += f.workshopSlugs.length;
+    if (f.dueDateRange) count += 1;
+    if (f.searchTerm) count += 1;
+    if (f.isReleasedToShop !== undefined) count += 1;
+    if (f.isAssigned !== undefined) count += 1;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.projectIds?.length) count += f.projectIds.length;
+    if (f.tags?.length) count += f.tags.length;
+    if (f.workAreaSlugs?.length) count += f.workAreaSlugs.length;
+    return count;
+  });
 
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
@@ -1603,6 +1624,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // ============================================================
   // Embedded Work Package Create/Edit (via toolbar panel)
   // ============================================================
+
+  onWpFilterChange(filter: WorkPackageFilter): void {
+    this.wpFilter.set(filter);
+  }
 
   onWpCreateRequested(proj: Project): void {
     this.wpEditTarget.set(null);

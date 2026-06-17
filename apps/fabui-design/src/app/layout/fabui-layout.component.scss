@@ -11,20 +11,25 @@
   overscroll-behavior: contain;
 }
 
-// ===== Modus Navbar Customizations =====
-modus-wc-navbar {
-  // Override background to white (navbar uses --modus-wc-color-base-page internally)
-  --modus-wc-color-base-page: var(--fab-color-surface-primary);
+// ===== Navbar Row (navbar + shop avatar sibling) =====
+.navbar-row {
+  position: relative;
+  z-index: var(--fab-z-navbar);
+  flex-shrink: 0;
+}
 
-  // Shadow is applied to the internal .modus-wc-navbar layer in global styles.
-  // Avoid double-rendering (host + inner) which looks harsher.
+// ===== Modus Navbar Customizations =====
+// position + z-index keep the navbar above the main-content stacking context (z-index: 1).
+// Without this, the focus toolbar (z-index: 1003, inside main-content at stacking level 1)
+// paints above the navbar which has no stacking context of its own.
+modus-wc-navbar {
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
   box-shadow: none;
   position: relative;
   z-index: var(--fab-z-navbar);
 }
 
 /* TODO(modus-upstream): Requires visibility.mainMenu to hide dropdown only (keep hamburger) or slot-only mode - we use side nav instead of navbar dropdown */
-// Hide the navbar's main-menu dropdown (pierce shadow DOM)
 ::ng-deep modus-wc-navbar {
   .main-menu {
     display: none !important;
@@ -32,11 +37,42 @@ modus-wc-navbar {
     pointer-events: none !important;
   }
 
-  // Restore black avatar button + initials (1.0.6 used --modus-wc-color-black;
-  // 1.4.0 changed initials to --modus-wc-color-neutral which is gray in light themes).
   .user-button modus-wc-avatar .initials {
-    background-color: var(--modus-wc-color-black) !important;
+    background-color: var(--modus-wc-color-trimble-gray, #252a2e) !important;
     color: var(--modus-wc-color-white) !important;
+  }
+}
+
+// ===== Shop Worker Avatar (sibling of navbar, NOT inside it) =====
+.shop-avatar-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  user-select: none;
+  z-index: calc(var(--fab-z-navbar, 1002) + 1);
+  transition: opacity 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    opacity: 0.88;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+    outline-offset: 2px;
   }
 }
 
@@ -174,6 +210,7 @@ modus-wc-side-navigation.is-mobile {
 // shadow is painted behind the page and never visible.
 .main-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;

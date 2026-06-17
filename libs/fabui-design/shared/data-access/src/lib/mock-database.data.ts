@@ -33,6 +33,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0101',
     role: 'Electrician',
     active: true,
+    avatarColor: '#0063a3',
   },
   {
     id: 'WRK-002',
@@ -42,6 +43,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0102',
     role: 'Plumber',
     active: true,
+    avatarColor: '#1e8a44',
   },
   {
     id: 'WRK-003',
@@ -51,6 +53,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0103',
     role: 'HVAC Technician',
     active: true,
+    avatarColor: '#6336a3',
   },
   {
     id: 'WRK-004',
@@ -60,6 +63,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0104',
     role: 'General Contractor',
     active: true,
+    avatarColor: '#c4571a',
   },
   {
     id: 'WRK-005',
@@ -69,6 +73,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0105',
     role: 'Project Manager',
     active: true,
+    avatarColor: '#a31e2f',
   },
   {
     id: 'WRK-006',
@@ -77,6 +82,7 @@ export const MOCK_WORKERS: Worker[] = [
     email: 'jessica.martinez@example.com',
     role: 'Welder',
     active: false,
+    avatarColor: '#1e7a8a',
   },
   {
     id: 'WRK-007',
@@ -86,6 +92,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0107',
     role: 'Carpenter',
     active: true,
+    avatarColor: '#8a6a1e',
   },
   {
     id: 'WRK-008',
@@ -95,6 +102,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0108',
     role: 'Site Supervisor',
     active: true,
+    avatarColor: '#2e7a6e',
   },
   {
     id: 'WRK-009',
@@ -104,6 +112,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0109',
     role: 'Quality Inspector',
     active: true,
+    avatarColor: '#5a3a8a',
   },
   {
     id: 'WRK-010',

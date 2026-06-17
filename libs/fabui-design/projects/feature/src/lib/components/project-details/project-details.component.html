@@ -507,6 +507,7 @@
           [projectId]="proj.id"
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
           [embedded]="true"
+          [externalFilter]="wpFilter()"
           (createRequested)="onWpCreateRequested(proj)"
           (editRequested)="onWpEditRequested(proj, $event)"
         />
@@ -560,6 +561,8 @@
       [wpTrimbleConnectProjectId]="proj.trimbleConnect?.projectId"
       [wpCreateMode]="wpEditTarget() ? 'edit' : 'create'"
       [wpEditWorkPackage]="wpEditTarget()"
+      [wpCurrentFilter]="wpFilter()"
+      [wpActiveFilterCount]="wpActiveFilterCount()"
       (opened)="onToolbarPanelOpened()"
       (closing)="onToolbarPanelClosing()"
       (closed)="onToolbarPanelClosed()"
@@ -568,6 +571,7 @@
       (wpUpdated)="onEmbeddedWpUpdated($event)"
       (wpCreatedFor3D)="onEmbeddedWpCreatedFor3D($event)"
       (wpCancelled)="onEmbeddedWpCancelled()"
+      (wpFilterChange)="onWpFilterChange($event)"
     />
     
   }

@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  effect,
   DestroyRef,
   ViewChild,
   viewChild,
@@ -108,6 +109,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   /** Initial filter to apply on load (e.g. from dashboard metric card navigation) */
   readonly initialFilter = input<WorkPackageFilter | undefined>();
+
+  /**
+   * Live filter controlled by an embedding parent (e.g. project-details).
+   * Changes are applied reactively and trigger a data reload.
+   */
+  readonly externalFilter = input<WorkPackageFilter | undefined>();
 
   /** Emitted when the embedded WP component wants to create a new WP (parent handles panel) */
   readonly createRequested = output<void>();
@@ -220,6 +227,27 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       this.toolbarPanelOpen() && !this.toolbarPanelClosing() ? this.toolbarPanelWidth() : 0;
     return this.toolbarWidth + panelWidth;
   });
+
+  constructor() {
+    // React to externalFilter changes driven by an embedding parent (e.g. project-details filter panel).
+    // Skip the first emission so ngOnInit's loadInitialData handles the very first load.
+    let externalFilterInitialized = false;
+    effect(
+      () => {
+        const ext = this.externalFilter();
+        if (!externalFilterInitialized) {
+          externalFilterInitialized = true;
+          return;
+        }
+        if (ext !== undefined) {
+          this.filter.set(ext);
+          this.currentPage.set(1);
+          this.loadWorkPackages();
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   ngOnInit(): void {
     this.initMobileDetection();

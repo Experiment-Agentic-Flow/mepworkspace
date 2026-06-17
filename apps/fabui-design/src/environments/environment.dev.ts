@@ -15,6 +15,7 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
+  localAuthBypass: false,
   fab3dViewerRemoteUrl: 'https://dev-fabshop3d.mepdevelopment.net',
   protoTcProjectMap: {
     'PROJ-001': { projectId: 'yo3lngPShY4', fileId: 'rsMneTzaHKY' },
