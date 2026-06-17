@@ -30,12 +30,12 @@ export class BidBreakdownFacade {
     this.store.dispatch(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
   }
 
-  startCalculation(): void {
-    this.store.dispatch(BidBreakdownActions.startCalculation());
+  forceCalculation(): void {
+    this.store.dispatch(BidBreakdownActions.forceCalculation());
   }
   
-   getCalculationStatus(): void {
-     this.store.dispatch(BidBreakdownActions.getCalculationStatus());
-   }
+  getCalculationStatus(): void {
+    this.store.dispatch(BidBreakdownActions.getCalculationStatus());
+  }
 
 }

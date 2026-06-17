@@ -73,18 +73,18 @@ describe('BidBreakdownDefinitionsComponent', () => {
   });
 
   describe('calculation status effect', () => {
-    it('should not call startCalculation when status is not Waiting', () => {
+    it('should not call forceCalculation when status is not Waiting', () => {
       calculationStatus.set('Completed');
       fixture.detectChanges();
 
-      expect(bidBreakdownFacade.startCalculation).not.toHaveBeenCalled();
+      expect(bidBreakdownFacade.forceCalculation).not.toHaveBeenCalled();
     });
 
-    it('should call startCalculation when calculationStatus is Waiting', () => {
+    it('should call forceCalculation when calculationStatus is Waiting', () => {
       calculationStatus.set('Waiting');
       fixture.detectChanges();
 
-      expect(bidBreakdownFacade.startCalculation).toHaveBeenCalledTimes(1);
+      expect(bidBreakdownFacade.forceCalculation).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -126,17 +126,17 @@ describe('BidBreakdownService', () => {
     });
   });
 
-  describe('startCalculation()', () => {
-    it('should POST to start-calculation with the current estimateId', () => {
+  describe('forceCalculation()', () => {
+    it('should POST to force-calculation with the current estimateId', () => {
       let result: BidBreakdown[] | undefined;
       const mockResponse: BidBreakdown[] = [{ id: 'bb-1', description: 'Phase A' }];
 
-      service.startCalculation().subscribe((data) => {
+      service.forceCalculation().subscribe((data) => {
         result = data;
       });
 
       const req = httpMock.expectOne({
-        url: `http://service/closeout/bidbreakdown/start-calculation`,
+        url: `http://service/closeout/bidbreakdown/force-calculation`,
         method: 'POST',
       });
       expect(req.request.body).toEqual({ estimateId: 'estimate1' });

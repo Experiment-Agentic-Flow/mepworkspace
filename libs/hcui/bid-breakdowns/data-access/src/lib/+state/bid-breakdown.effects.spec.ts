@@ -97,25 +97,25 @@ describe('BidBreakdownEffects', () => {
     });
   });
 
-  describe('startCalculation$', () => {
-    it('should dispatch startCalculationSuccess on success', (done) => {
-      actions$ = of(BidBreakdownActions.startCalculation());
-      jest.spyOn(bidBreakdownService, 'startCalculation').mockReturnValue(of([]));
+  describe('forceCalculation$', () => {
+    it('should dispatch forceCalculationSuccess on success', (done) => {
+      actions$ = of(BidBreakdownActions.forceCalculation());
+      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(of([]));
 
-      effects.startCalculation$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.startCalculationSuccess());
-        expect(bidBreakdownService.startCalculation).toHaveBeenCalled();
+      effects.forceCalculation$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.forceCalculationSuccess());
+        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
         done();
       });
     });
 
-    it('should dispatch startCalculationFailed on failure', (done) => {
-      actions$ = of(BidBreakdownActions.startCalculation());
-      jest.spyOn(bidBreakdownService, 'startCalculation').mockReturnValue(throwError(() => new Error('error')));
+    it('should dispatch forceCalculationFailed on failure', (done) => {
+      actions$ = of(BidBreakdownActions.forceCalculation());
+      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(throwError(() => new Error('error')));
 
-      effects.startCalculation$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.startCalculationFailed());
-        expect(bidBreakdownService.startCalculation).toHaveBeenCalled();
+      effects.forceCalculation$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.forceCalculationFailed());
+        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
         done();
       });
     });
