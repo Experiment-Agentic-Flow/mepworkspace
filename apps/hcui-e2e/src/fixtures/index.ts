@@ -1210,8 +1210,23 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       const drawingsApi = new Drawings(ctx, token, estimatesApiBaseUrl, userId);
 
       try {
-        // Auto-provision if IDs are missing. Uses direct API calls (no subprocess).
-        if (!estimateId || !projectId) {
+        // Auto-provision if IDs are missing OR if the stored estimate is stale (404).
+        // This makes the fixture self-healing: no manual seed run required after teardown.
+        const needsProvision = !estimateId || !projectId;
+        let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
+
+        if (!needsProvision) {
+          try {
+            estimate = await estimatesApi.getEstimate(estimateId!);
+          } catch {
+            console.warn(
+              `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" is stale (404). ` +
+                `Auto-provisioning a fresh shared drawing estimate...`
+            );
+          }
+        }
+
+        if (!estimate?.id) {
           const projectsApiBaseUrl =
             envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
           const provisioned = await provisionDrawingEstimateDirectly(
@@ -1223,15 +1238,13 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        // Step 1: confirm the shared estimate is reachable.
-        const estimate = await estimatesApi.getEstimate(estimateId);
         if (!estimate?.id) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
-              `usable estimate. The SharedDrawingTakeoffEstimateId in env config may ` +
-              `point at a deleted estimate — re-run drawing-seed.spec.ts.`
+              `usable estimate after auto-provision attempt.`
           );
         }
 

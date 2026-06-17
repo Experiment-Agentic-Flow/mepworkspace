@@ -35,7 +35,7 @@ export function provisionDrawingEstimateIfMissing(
       [
         "playwright",
         "test",
-        "src/tests/est-mep/drawing.seed.spec.ts",
+        "src/tests/est-mep/drawing-seed.spec.ts",
         "--grep",
         "@seed",
       ],
@@ -54,9 +54,9 @@ export function provisionDrawingEstimateIfMissing(
 
     const output = result.stdout;
 
-    // Cross-reference: drawing.seed.spec.ts lines 467-468 define the exact banner format.
-    // If the seed's banner format changes (spacing, casing, quotes), these regexes must be updated in lockstepoffEstimateId": "${estimateId}"`
-    // in the SHARED ESTIMATE IDS banner.
+    // Cross-reference: drawing-seed.spec.ts lines 467-468 define the exact banner format.
+    // If the seed's banner format changes (spacing, casing, quotes), these regexes must be
+    // updated in lockstep with the SHARED ESTIMATE IDS banner.
     const projectMatch = output.match(
       /"SharedDrawingTakeoffProjectId":\s*"([^"]+)"/
     );
@@ -94,7 +94,7 @@ export function provisionDrawingEstimateIfMissing(
       `[provision-drawing-estimate] Failed to auto-provision drawing estimate: ${errorMsg}\n` +
         `stdout:\n${stdout}\nstderr:\n${stderr}\n\n` +
         `Seed failed. Retry manually with:\n` +
-        `  npx playwright test src/tests/est-mep/drawing.seed.spec.ts --grep @seed`
+        `  npx playwright test src/tests/est-mep/drawing-seed.spec.ts --grep @seed`
     );
   }
 }
