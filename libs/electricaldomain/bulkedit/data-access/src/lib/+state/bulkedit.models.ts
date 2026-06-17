@@ -539,6 +539,7 @@ export interface DisplayableViewLoad extends ViewLoad {
   displayableLoadType?: DisplayableLoadType | null;
   displayableDiversityFactor?: DisplayableDiversityFactor | null;
   displayableTruePower?: DisplayableTruePower | null;
+  displayableVoltageDropPercentage?: number | null;
 }
 
 export interface DisplayableTruePower {
