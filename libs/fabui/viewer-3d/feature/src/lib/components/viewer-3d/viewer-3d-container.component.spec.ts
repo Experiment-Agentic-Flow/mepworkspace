@@ -1,14 +1,14 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Viewer3DComponent } from './viewer-3d.component';
+import { Viewer3DComponentContainer } from './viewer-3d-container.component';
 
-describe('Viewer3DComponent', () => {
-  let component: Viewer3DComponent;
-  let fixture: ComponentFixture<Viewer3DComponent>;
+describe('Viewer3DComponentContainer', () => {
+  let component: Viewer3DComponentContainer;
+  let fixture: ComponentFixture<Viewer3DComponentContainer>;
 
   function createComponent(): void {
-    fixture = TestBed.createComponent(Viewer3DComponent);
+    fixture = TestBed.createComponent(Viewer3DComponentContainer);
     component = fixture.componentInstance;
   }
 
@@ -17,13 +17,13 @@ describe('Viewer3DComponent', () => {
     jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => undefined);
 
-    TestBed.overrideComponent(Viewer3DComponent, {
+    TestBed.overrideComponent(Viewer3DComponentContainer, {
       set: { imports: [], template: '', schemas: [NO_ERRORS_SCHEMA] },
     });
 
     await TestBed.configureTestingModule({
       imports: [
-        Viewer3DComponent,
+        Viewer3DComponentContainer,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
