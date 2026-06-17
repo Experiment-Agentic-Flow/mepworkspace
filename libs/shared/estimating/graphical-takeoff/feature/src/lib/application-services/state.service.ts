@@ -6,9 +6,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
-  abstract allActiveDrawings$: Observable<Drawing[]>;
-  abstract currentActiveDrawings$: Observable<Drawing[]>;
-  abstract drawingsListFilterText$: Observable<string>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;

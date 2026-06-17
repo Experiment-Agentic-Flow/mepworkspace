@@ -10,7 +10,7 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Observable, Subject, switchMap } from 'rxjs';
+import { Subject } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
@@ -38,7 +38,6 @@ export class DrawingsApiService implements DrawingsApi {
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
   readonly isChangeScaleInProgress = this.drawingsFacade.isScaleChangeInProgress;
-  readonly showSpinnerDuringScaleChange = this.drawingsFacade.showSpinnerDuringScaleChange;
 
   private scaleChangeRequestedSubject = new Subject<{
     changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
@@ -55,14 +54,6 @@ export class DrawingsApiService implements DrawingsApi {
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
     this.drawingsFacade.setRenameDrawingContext(context);
-  }
-
-  checkDrawingNameAndNumberExists(excludeId: string, drawingName: string, numberText: string): Observable<boolean> {
-    return this.estimatesApi.selectedEstimateId$.pipe(
-      switchMap((selectedEstimateId) => {
-        return this.drawingsService.drawingNameAndNumberExists(selectedEstimateId, excludeId, drawingName, numberText);
-      })
-    );
   }
 
   getDrawingOverlays(estimateId: string) {

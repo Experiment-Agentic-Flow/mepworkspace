@@ -11,10 +11,8 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupModule } from 'devextreme-angular';
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
-import { LinkEstimateWithoutProjectComponent } from './components/link-estimate-without-project/link-estimate-without-project.component';
-import { SetProjectComponent } from './components/set-project/set-project.component';
-import { featureScopeFactory } from './transloco.scope';
 import { ProjectNameCellTemplateComponent } from './components/templates/project-name-cell-template.component';
+import { featureScopeFactory } from './transloco.scope';
 
 export const sharedEstimatesFeatureScopeName = 'mepEstimates';
 
@@ -32,14 +30,14 @@ export const sharedEstimatesFeatureScopeName = 'mepEstimates';
     ScrollingModule,
     FormsModule,
   ],
-  declarations: [EstimateGridComponent, LinkEstimateWithoutProjectComponent, SetProjectComponent, ProjectNameCellTemplateComponent],
-  exports: [EstimateGridComponent, LinkEstimateWithoutProjectComponent, ProjectNameCellTemplateComponent],
+  declarations: [EstimateGridComponent, ProjectNameCellTemplateComponent],
+  exports: [EstimateGridComponent, ProjectNameCellTemplateComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
     },
-  ]
+  ],
 })
 export class SharedEstimatingEstimatesFeatureModule {}

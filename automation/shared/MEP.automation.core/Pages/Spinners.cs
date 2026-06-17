@@ -11,7 +11,7 @@ namespace MEP.automation.core.Pages
 
     #region By Elements
 
-    private By _byAiDetectionSpinner = By.CssSelector(".ai-detection-cell-container[data-test-row='0'] > .ai-detection-cell-spinner");
+    private By _byAiDetectionSpinner = By.CssSelector("[data-testid='drawing-card-0'] [data-testid='pending-ai-takeoff-icon']");
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byMepBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 35%; transform: translate(-35%, -50%); display: block;\"]");
     private By _byMepMiniBlueSpinner = By.CssSelector("[style=\"height: 24px; width: 24px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");

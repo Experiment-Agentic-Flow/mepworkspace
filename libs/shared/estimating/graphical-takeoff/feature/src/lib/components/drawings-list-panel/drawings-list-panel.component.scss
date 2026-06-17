@@ -17,20 +17,8 @@
   margin-bottom: 8px;
 }
 
-.drawings-filter {
-  position: relative;
+mep-drawing-filter-text {
   margin-bottom: 16px;
-
-  & div.theme-input-icon {
-    top: 7px;
-    left: 8px;
-    color: $col_neutral_gray_5;
-    font-size: 20px;
-  }
-
-  #txtSearch {
-    height: 32px;
-  }
 }
 
 cdk-virtual-scroll-viewport {
