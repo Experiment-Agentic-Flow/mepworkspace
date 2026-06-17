@@ -17,12 +17,12 @@ import {
   IWorkPackage,
   SearchCriteria,
   SearchWorkPackagesRequest,
-  STATUS_CONFIG,
   SortField,
   SortOrder,
   WorkPackageSortFieldKey,
   isWorkPackageSortFieldKey,
 } from '@hcworkspace/fabui/work-packages/models';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
@@ -31,11 +31,12 @@ import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
+import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, FabuiModusWcModal],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcBadge, FabuiModusWcModal],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -51,8 +52,20 @@ import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 export class WorkPackageListComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly emptyValue = '\u2014';
-  private readonly statusLookup: Record<string, (typeof STATUS_CONFIG)[keyof typeof STATUS_CONFIG]> =
-    Object.fromEntries(Object.entries(STATUS_CONFIG).map(([k, v]) => [this.normalizeStatusKey(k), v]));
+
+  public readonly mappedPickLists = input<Record<string, PickListItem[]>>({});
+
+  private readonly statusMetaMap = computed(() => {
+    const statuses = this.mappedPickLists()['workpackagestatus'] ?? [];
+    const map: Record<string, { label: string; color: string }> = {};
+    statuses.forEach((entry) => {
+      const key = this.normalizeStatusKey(entry?.value);
+      if (!key) return;
+      const label = entry?.label ?? entry?.value ?? '';
+      map[key] = { label, color: this.resolveStatusColor(entry?.value) };
+    });
+    return map;
+  });
 
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: IWorkPackage[]; totalCount: number }> | null = null;
@@ -246,21 +259,6 @@ export class WorkPackageListComponent {
     return workPackage?.name ?? workPackage?.id ?? '';
   }
 
-  public getStatusLabel(workPackage: IWorkPackage): string {
-    const config = this.getStatusConfig(workPackage.status);
-    return config?.label ?? workPackage.status ?? 'Unknown';
-  }
-
-  public getStatusBackgroundColor(workPackage: IWorkPackage): string {
-    const config = this.getStatusConfig(workPackage.status);
-    return config?.color ?? 'var(--fab-color-text-secondary, #6a6e79)';
-  }
-
-  public getStatusTextColor(workPackage: IWorkPackage): string {
-    const config = this.getStatusConfig(workPackage.status);
-    return config?.textColor ?? 'var(--fab-color-text-secondary, #6a6e79)';
-  }
-
   public readonly getProjectName = (workPackage: IWorkPackage | null | undefined): string =>
     workPackage?.project?.name ?? this.emptyValue;
 
@@ -302,18 +300,47 @@ export class WorkPackageListComponent {
     return parsedDate.getTime() < Date.now();
   }
 
-  private getStatusConfig(
-    status: string | null | undefined
-  ): (typeof STATUS_CONFIG)[keyof typeof STATUS_CONFIG] | null {
+  private resolveStatusColor(status: string | null | undefined): string {
+    switch (this.normalizeStatusKey(status)) {
+      case 'draft':
+        return 'tertiary';
+      case 'ready':
+        return 'primary';
+      case 'in-progress':
+        return 'warning';
+      case 'at-risk':
+        return 'danger';
+      case 'complete':
+        return 'success';
+      default:
+        return '';
+    }
+  }
+
+  //--- ""'primary''secondary''tertiary''high-contrast''success''warning''danger'
+  getStatusColor(status: string | null | undefined): string {
     const key = this.normalizeStatusKey(status);
-    return key ? (this.statusLookup[key] ?? null) : null;
+    if (!key) {
+      return '';
+    }
+
+    return this.statusMetaMap()[key]?.color ?? this.resolveStatusColor(status);
+  }
+
+  getStatusLabel(status: string | null | undefined): string {
+    const rawValue = status ?? '';
+    if (!rawValue) {
+      return '';
+    }
+
+    const key = this.normalizeStatusKey(rawValue);
+    return this.statusMetaMap()[key]?.label ?? rawValue;
   }
 
   private normalizeStatusKey(status: string | null | undefined): string {
     return (status ?? '')
       .trim()
-      .toLowerCase()
-      .replace(/[\s_-]+/g, ' ');
+      .toLowerCase();
   }
 
   private buildRequestKey(

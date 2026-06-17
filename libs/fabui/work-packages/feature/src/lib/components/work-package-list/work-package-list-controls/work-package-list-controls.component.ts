@@ -3,8 +3,6 @@ import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 import {
-  ModusWcTextInput,
-  ModusWcSelect,
   ModusWcButton,
   ModusWcIcon,
   ModusWcButtonGroup,
