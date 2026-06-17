@@ -13,6 +13,14 @@ import { MaterialSection } from './sections/material-section';
 import { SubContractorsSection } from './sections/sub-contractors-section';
 import { CellFormat } from '../../../models/cell-format.enum';
 import { QuotesSection } from './sections/quotes-section';
+import { RowTemplate } from '../../../models/row-template.model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+
+type FinalPricingTemplateMap = Record<string, RowTemplate>;
+type WorkbookLike = Pick<Workbook, 'getWorksheet'>;
+type FinalPricingWorksheetPrivate = {
+  getRowNumberByHeaderName: (worksheet: Worksheet, headerName: string) => number;
+};
 
 describe('FinalPricingWorksheet', () => {
   beforeEach(() => {
@@ -220,7 +228,7 @@ describe('FinalPricingWorksheet', () => {
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate, quotes);
 
           expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Final Pricing');
-          expect(worksheet.name).toEqual('estimateExport.finalPricing.finalPricingSheet');
+          expect(worksheet.name).toEqual('estimateExport.finalPricing.fin');
           expect(worksheet).toBeTruthy();
 
           let i = 0;
@@ -243,6 +251,112 @@ describe('FinalPricingWorksheet', () => {
           });
         }
       );
+    });
+
+    it('should handle missing header names and apply value cell format when data exists', () => {
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
+
+      worksheet.getCell('A3').name = 'formattedRow';
+      worksheet.getCell('A3').value = 'Formatted Row';
+
+      worksheet.getCell('A4').name = 'withChildRows';
+      worksheet.getCell('A4').value = 'Parent Row';
+
+      worksheet.getCell('A5').value = 'Unnamed row should be ignored';
+
+      worksheet.getCell('A6').name = 'missingTemplateKey';
+      worksheet.getCell('A6').value = 'No matching template key';
+
+      const fakeWorkBook: WorkbookLike = {
+        getWorksheet() {
+          return worksheet;
+        },
+      };
+
+      const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
+      const finalPricingData: FinalPricingTemplateMap = {
+        formattedRow: {
+          translatedHeader: 'Short',
+          cellValue: 'this value is longer than ten',
+          cellFormat: CellFormat.TwoDecimalsWithComma,
+        },
+        withChildRows: {
+          translatedHeader: 'Parent Row',
+          cellValue: 99,
+          childRows: [{ translatedHeader: 'Child Row', cellValue: 'child text' }],
+        },
+      };
+      jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(finalPricingData as never);
+
+      const estimate = { region: 'US' } as Estimate;
+      const closeoutState = {} as CloseoutState;
+      const quotes = [] as CloseoutQuoteResponse[];
+
+      finalPricingWorksheet.export(fakeWorkBook as Workbook, closeoutState, estimate, quotes);
+
+      expect(worksheet.getCell('B3').style.numFmt).toBe(CellFormat.TwoDecimalsWithComma);
+      expect(worksheet.getColumn('B').width).toBe('this value is longer than ten'.length);
+      const firstColumnValues = worksheet.getColumn('A').values as Array<string | number | null | undefined>;
+      expect(firstColumnValues).toContain('Unnamed row should be ignored');
+      expect(firstColumnValues).toContain('No matching template key');
+    });
+
+    it('should skip child row insertion when row number lookup returns zero', () => {
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
+
+      worksheet.getCell('A3').name = 'withChildRows';
+      worksheet.getCell('A3').value = 'Parent Row';
+
+      const fakeWorkBook: WorkbookLike = {
+        getWorksheet() {
+          return worksheet;
+        },
+      };
+
+      const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
+      const finalPricingData: FinalPricingTemplateMap = {
+        withChildRows: {
+          translatedHeader: 'Parent Row',
+          cellValue: 99,
+          childRows: [{ translatedHeader: 'Child Row', cellValue: 'child text', cellFormat: CellFormat.TwoDecimalsWithComma }],
+        },
+      };
+      jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(finalPricingData as never);
+      const rowLookupSpy = jest
+        .spyOn(finalPricingWorksheet as unknown as FinalPricingWorksheetPrivate, 'getRowNumberByHeaderName')
+        .mockReturnValue(0);
+
+      const estimate = { region: 'US' } as Estimate;
+      const closeoutState = {} as any;
+      const quotes = [] as any[];
+
+      finalPricingWorksheet.export(fakeWorkBook as Workbook, closeoutState, estimate, quotes);
+
+      expect(rowLookupSpy).toHaveBeenCalledWith(worksheet, 'withChildRows');
+      expect(worksheet.getCell('A4').value).toBeNull();
+    });
+  });
+
+  describe('getRowNumberByHeaderName', () => {
+    it('should return row number when header exists and zero when it does not exist', () => {
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
+
+      worksheet.getCell('A3').name = 'firstHeader';
+      worksheet.getCell('A3').value = 'First Header';
+      worksheet.getCell('A4').name = 'targetHeader';
+      worksheet.getCell('A4').value = 'Target Header';
+
+      const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
+      const finalPricingWorksheetPrivate = finalPricingWorksheet as unknown as FinalPricingWorksheetPrivate;
+
+      const found = finalPricingWorksheetPrivate.getRowNumberByHeaderName(worksheet, 'targetHeader');
+      const notFound = finalPricingWorksheetPrivate.getRowNumberByHeaderName(worksheet, 'unknownHeader');
+
+      expect(found).toBe(4);
+      expect(notFound).toBe(0);
     });
   });
 });
