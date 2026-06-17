@@ -1,14 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it, beforeEach } from '@jest/globals';
+import { describe, expect, it, beforeEach, jest } from '@jest/globals';
+import { Subject } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { WorkPackageListPageComponent } from './work-package-list-page.component';
 
 describe('WorkPackageListPageComponent', () => {
   let subject: WorkPackageListPageComponent;
+  let pickListFacadeMock: PickListFacade;
+  let picklistSubject: Subject<any[]>;
 
   beforeEach(() => {
+    picklistSubject = new Subject<any[]>();
+    pickListFacadeMock = MockService(PickListFacade, {
+      picklist$: picklistSubject.asObservable(),
+      getPickList: jest.fn(),
+    });
     TestBed.configureTestingModule({
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: PickListFacade, useValue: pickListFacadeMock },
+      ],
     });
     subject = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
   });
