@@ -46,7 +46,7 @@
 
       <div *dxTemplate="let cell of 'changedCellTemplate'" class="changed-cell-template">
         @if (
-          cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField )
+          cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)
         ) {
           <span #cellRef class="changed-cell-value">{{ cell.value || '-' }}</span>
           <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
