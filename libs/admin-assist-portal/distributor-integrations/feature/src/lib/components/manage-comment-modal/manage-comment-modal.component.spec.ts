@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ManageCommentComponent } from './manage-comment.component';
+import { ManageCommentModalComponent } from './manage-comment-modal.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, Subject } from 'rxjs';
 import { TranslocoService } from "@jsverse/transloco";
@@ -8,9 +8,9 @@ import { DistributorOnboardingFacade } from '@hcworkspace/admin-assist-portal/di
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import { OperationEnum } from '../../assets/enums/operation.enum';
 
-describe('ManageCommentComponent', () => {
-  let component: ManageCommentComponent;
-  let fixture: ComponentFixture<ManageCommentComponent>;
+describe('ManageCommentModalComponent', () => {
+  let component: ManageCommentModalComponent;
+  let fixture: ComponentFixture<ManageCommentModalComponent>;
 
   const stateServiceStub = {
     showToastMessage: jest.fn()
@@ -32,7 +32,7 @@ describe('ManageCommentComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
-      declarations: [ManageCommentComponent],
+      declarations: [ManageCommentModalComponent],
       providers: [
         { provide: StateService, useValue: stateServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
@@ -41,7 +41,7 @@ describe('ManageCommentComponent', () => {
       schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ManageCommentComponent);
+    fixture = TestBed.createComponent(ManageCommentModalComponent);
     component = fixture.componentInstance;
 
     component.openModalEvent = new EventEmitter<any>();
@@ -121,7 +121,7 @@ describe('ManageCommentComponent', () => {
     });
 
     it('should return true when required error exists and form is submitted', () => {
-      const fixture = TestBed.createComponent(ManageCommentComponent);
+      const fixture = TestBed.createComponent(ManageCommentModalComponent);
       const component = fixture.componentInstance;
 
       component.isFormSubmitted = true;
@@ -184,8 +184,8 @@ describe('ManageCommentComponent', () => {
     it('should set the title and submitBtnText properly when operation type is Add', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translations: Record<string, string> = {
-        'distributorIntegrations.commentModal.add': 'Create Comment',
-        'distributorIntegrations.commentModal.addOperation': 'Add'
+        'distributorIntegrations.manageCommentModal.add': 'Create Comment',
+        'distributorIntegrations.manageCommentModal.addOperation': 'Add'
       };
 
       jest.spyOn(translocoService, 'translate').mockImplementation(
@@ -201,8 +201,8 @@ describe('ManageCommentComponent', () => {
     it('should set the title and submitBtnText properly when operation type is Edit', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translations: Record<string, string> = {
-        'distributorIntegrations.commentModal.edit': 'Edit Comment',
-        'distributorIntegrations.commentModal.saveOperation': 'Save'
+        'distributorIntegrations.manageCommentModal.edit': 'Edit Comment',
+        'distributorIntegrations.manageCommentModal.saveOperation': 'Save'
       };
 
       jest.spyOn(translocoService, 'translate').mockImplementation(
