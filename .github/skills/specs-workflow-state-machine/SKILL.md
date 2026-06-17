@@ -36,8 +36,15 @@ stateDiagram-v2
         InvokeTechResearcher --> ReceiveContext
         ReceiveContext --> ApplyValidationGates
         ApplyValidationGates --> CheckBackendDecision
-        CheckBackendDecision --> [*]: Decision resolved
+        CheckBackendDecision --> CheckAmbiguityGate: backend resolved
         CheckBackendDecision --> TERMINATE: User stop
+        CheckAmbiguityGate --> CheckReviewContext: no blocking assumptions
+        CheckAmbiguityGate --> PAUSED_AMBIGUITY: blocking assumptions
+        PAUSED_AMBIGUITY --> CheckAmbiguityGate: resolved / accepted
+        PAUSED_AMBIGUITY --> aborted: abort
+        CheckReviewContext --> [*]: gate skipped or approved
+        CheckReviewContext --> PAUSED_REVIEW: feedback provided
+        PAUSED_REVIEW --> CheckReviewContext: after revision
     }
 
     RESEARCH --> GENERATE: Context accepted
@@ -80,6 +87,7 @@ stateDiagram-v2
 
     COMPLETE --> [*]: Success
     terminated --> [*]: Terminated
+    aborted --> [*]: Aborted
 ```
 
 ## Notes
@@ -89,6 +97,7 @@ stateDiagram-v2
 - If control flow conflicts with canonical sources, canonical sources win.
 - `ERROR_*` nodes map to `currentStep: error` with `errorType` from `.github/skills/specs-error-handling/SKILL.md`. See that skill for the error-code→errorType mapping table.
 - `TERMINATE` maps to `currentStep: terminated` (user-requested stop, e.g. backend validation decision = stop).
+- `PAUSED_AMBIGUITY` and `PAUSED_REVIEW` both map to `currentStep: paused` with their respective `pauseReason` values.
 
 ---
 
@@ -108,7 +117,7 @@ At orchestrator startup, check for an existing state file before running Step 2 
 
 | Interrupted at step | Checkpoint reached | Resume action |
 |---|---|---|
-| ANALYZE / ROUTE | BRIEF present | Skip Jira Analyst; re-display orientation (G) |
+| ANALYZE / ROUTE | BRIEF present | Skip Jira Analyst; proceed to Step 4 (Route Validation) |
 | ANALYZE / ROUTE | BRIEF absent | Re-run from Step 2 (Initialize) |
 | RESEARCH | none / `contextWritten` incomplete | Re-run RESEARCH from start |
 | RESEARCH | `contextWritten` complete, further checkpoints incomplete | Resume from first incomplete checkpoint |
@@ -221,10 +230,9 @@ researchCheckpoints: []  # list of completed checkpoint names
 contextVersion: null     # last-modified timestamp of CONTEXT-{KEY}.md; checkpoints are invalidated if this changes
 
 # Active pause state (set when currentStep: paused)
-pauseReason: null  # orientation-confirmation | backend-validation-approval | ambiguity-gate | review-context-approval
+pauseReason: null  # backend-validation-approval | ambiguity-gate | review-context-approval
 pendingDecision: null
 # pendingDecision shape per pauseReason:
-#   orientation-confirmation:      { issueType, route, complexity }
 #   backend-validation-approval:   { validationFailureSummary, affectedServices, notes }
 #   ambiguity-gate:                { assumptions: [{id, type, blocking, confidence, text}] }
 #   review-context-approval:       { summary: [string], lastContextPath: string }

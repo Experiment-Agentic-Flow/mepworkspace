@@ -153,6 +153,12 @@ Technical Context (Markdown) that includes:
 - Security Considerations (Epic level — auth/authz patterns, sensitive data scope)
 - Feasibility Analysis and Risks
 
+## Mermaid Diagrams
+
+If this agent produces any Mermaid diagram blocks (e.g., domain dependency graphs, milestone timelines), run the **Pre-Write Validation** checklist in `.github/skills/mermaid/SKILL.md` before writing the file. Apply the complexity fallback (text outline) if the diagram exceeds ~20 nodes.
+
+---
+
 ## Revision Mode
 
 When invoked with `{ sections: [...], feedback: string, preserveContext: true }` by the orchestrator (E — Review Context Gate, localised clarification path):

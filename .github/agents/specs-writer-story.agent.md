@@ -135,6 +135,10 @@ Validation: PASSED
 Ready for Spec Reviewer.
 ```
 
+## Mermaid Diagrams
+
+If this agent produces any Mermaid diagram blocks (e.g., flow or sequence diagrams in the Implementation Plan or Security Notes), run the **Pre-Write Validation** checklist in `.github/skills/mermaid/SKILL.md` before writing the file. Apply the complexity fallback (text outline) if the diagram exceeds ~20 nodes.
+
 ## Canonical References
 
 - Routing and filename matrix: `.github/skills/specs-workflow-routing/SKILL.md`
