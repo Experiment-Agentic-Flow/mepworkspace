@@ -251,6 +251,80 @@ export class LibraryTakeoffPanelPage extends BasePage {
   }
 
   /**
+   * Verify the measure-type dropdown is on "Length Based", and switch to
+   * it explicitly if it is not. Idempotent — no-ops on the happy path,
+   * recovers cleanly on the rare path where the catalog item or a
+   * prior session set the dropdown to a different value.
+   *
+   * Why we verify rather than assume the default
+   *   The default measure type comes from the catalog item's metadata
+   *   (`coreTakeoff.measureType`) which the library-takeoff state
+   *   service initialises on `contentSelected`. For length-based
+   *   catalog items (e.g. wire, conduit — THHN-2-RED-STR-AL-1000R
+   *   falls in this category), the dropdown defaults to "Length Based".
+   *   The verify-then-switch pattern protects against:
+   *     (a) the catalog data shifting underneath the test (e.g. the
+   *         item re-categorised to count-based in a backend migration),
+   *     (b) a future spec on the same worker that altered the form
+   *         state and is being re-driven via fixture reuse, or
+   *     (c) the ng-select retaining a last-selected value via
+   *         `[searchable]="false"` (rare on this surface but free to
+   *         guard against).
+   *
+   * Locator strategy mirrors `ensureCountBasedMeasure` (and
+   * `LibraryTabPage.ensureProvider`): read the active value text
+   * first, switch only on mismatch, and use `getByRole('listbox')`
+   * for the option lookup (ng-select 20.x has no `role="option"`
+   * per the AssembliesTabPage empirical-bundle note — see that
+   * POM's JSDoc for the verification record).
+   *
+   * Translation key for the option label:
+   * `coreTakeoffFeature.takeoffMeasure.lengthBased` (en-US "Length Based",
+   * en-GB "Length Based"; see
+   * `libs/hcui/takeoff/core/feature/src/lib/components/takeoff-measure/`
+   * `takeoff-measure.component.html` line 17 — the template applies
+   * the `Based` suffix at render time to a value-key of `count` / `length`).
+   */
+  async ensureLengthBasedMeasure(): Promise<void> {
+    const lengthBasedLabel = "Length Based";
+
+    const activeValueText = this.measureTypeDropdown.locator(
+      ".ng-value-container .ng-value"
+    );
+    const activeValueCount = await activeValueText.count();
+    const currentText =
+      activeValueCount > 0
+        ? (await activeValueText.first().innerText()).trim()
+        : "";
+
+    if (currentText === lengthBasedLabel) {
+      return;
+    }
+
+    // Open the dropdown and pick the Length Based option. Same
+    // selector strategy as the provider dropdown — see
+    // `LibraryTabPage.ensureProvider` for the empirical
+    // verification record on the `getByRole("listbox")` choice.
+    await this.measureTypeDropdown.locator(".ng-select-container").click();
+    const option = this.page
+      .getByRole("listbox")
+      .getByText(lengthBasedLabel, { exact: true });
+    await expect(option, {
+      message:
+        '"Length Based" option not found in measure-type dropdown. ' +
+        "The catalog item's measure type may not include a length " +
+        "branch, or the measure-type dropdown is being rendered " +
+        "from a different translation pack. Check " +
+        "`libs/hcui/takeoff/core/feature/src/lib/components/" +
+        "takeoff-measure/takeoff-measure.component.html` (the " +
+        "`measureTypes` input) and the active locale's transloco " +
+        "file for the `coreTakeoffFeature.takeoffMeasure.lengthBased` " +
+        "key.",
+    }).toBeVisible({ timeout: 10_000 });
+    await option.click();
+  }
+
+  /**
    * Fill a DevExtreme number-box editor input.
    *
    * Identical idiom to `CreateTakeoffItemPanelPage.fillDxNumberBox` /
