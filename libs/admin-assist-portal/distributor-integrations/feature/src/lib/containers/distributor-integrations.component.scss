@@ -95,7 +95,7 @@
   font-weight: 700;
   font-size: 24px;
   color: #171C1E;
-  margin-bottom: 0px;
+  margin-bottom: 10px;
 }
 
 .section-title {
@@ -162,7 +162,7 @@
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 1;
+  z-index: 3;
   min-width: 250px;
 }
 
@@ -194,6 +194,14 @@
 .background-blue {
   border: 1px solid #004F83;
   background-color: #004F83;
+}
+
+.long-text {
+  word-break: break-all;
+}
+
+.min-w-80 {
+  min-width: 80px;
 }
 
 :host ::ng-deep {

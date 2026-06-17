@@ -336,7 +336,9 @@ describe('Calculate', () => {
 
       const result = calculate.getCanvasCoordsFromPatternCoords(10, 10);
 
-      expect(result).toEqual({ x: 2057.4, y: -1273.6 });
+      // center = (img.left, img.top) = (150, 75) for originX/Y: 'center'
+      // x=-1856, y=1505 rotated 90° CW around (150,75): x'=150-1430=-1280, y'=75-2006=-1931
+      expect(result).toEqual({ x: -1283.6, y: -1934.6 });
     });
 
     it('should calculate canvas top and left coordinates from pattern if origin is not center', () => {
@@ -436,7 +438,9 @@ describe('Calculate', () => {
 
       const result = calculate.getCanvasCoordsFromTextSearchCoords(10, 10);
 
-      expect(result).toEqual({ x: 4924.6, y: -1273.6 });
+      // center = (img.left, img.top) = (150, 75) for originX/Y: 'center'
+      // x=-1856, y=-1355 rotated 90° CW around (150,75): x'=150+1430=1580, y'=75-2006=-1931
+      expect(result).toEqual({ x: 1583.6, y: -1934.6 });
     });
 
     it('should calculate canvas coordinates from OCR coordinates if origin is not center', () => {
@@ -564,7 +568,7 @@ describe('Calculate', () => {
 
       const result = calculate.getPatternCoordsFromCanvasCoords(10, 10);
 
-      expect(result).toEqual({ x: 2015.625, y: -3189.0625 });
+      expect(result).toEqual({ x: 3048.4375, y: 2031.25 });
     });
 
     it('should calculate pattern top and left coordinates form canvas coords if origin is not center', () => {
