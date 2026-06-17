@@ -16,7 +16,7 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Subject } from 'rxjs';
-import { filter, map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
 import { environment } from '../environments/environment';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -126,11 +126,20 @@ export class AppComponent implements OnInit, OnDestroy {
         localStorage.setItem('environment_env', environment.env);
         localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
         localStorage.setItem('environment_dev', environment.env === 'dev' ? true.toString() : false.toString());
-
-        if (lr) {
-          this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
-        }
       });
+
+    combineLatest([this.mepAuthenticateFacade.sessionToken$, this.mepAuthenticateFacade.isLogRocketEnabled$])
+      .pipe(
+        filter(
+          ([token, isLogRocketEnabled]) =>
+            token !== null && token.accessToken != null && token.accessToken.trim() !== '' && isLogRocketEnabled
+        ),
+        take(1)
+      )
+      .subscribe(() => {
+        this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
+      });
+
     this.logRocketService.initLogRocket();
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {

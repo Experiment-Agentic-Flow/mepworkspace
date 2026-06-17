@@ -306,6 +306,39 @@ describe('AppComponent', () => {
       expect(localStorage.getItem('userId')).toBe('user-123');
     });
 
+    it('should initialize gainsight only once when session token emits multiple valid values', () => {
+      // Arrange
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isLogRocketEnabled$ = isLogRocketEnabledSubject;
+      mepAuthenticateFacade.sessionToken$ = sessionTokenSubject;
+
+      const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
+
+      const fixture = TestBed.createComponent(AppComponent);
+      const subject = fixture.componentInstance;
+
+      // Act
+      subject.ngOnInit();
+      isLogRocketEnabledSubject.next(true);
+      sessionTokenSubject.next(<SessionToken>{
+        name: 'Test-Name',
+        email: 'Test-Email',
+        accessToken: 'Test-Token',
+        uuid: 'user-123',
+      });
+      sessionTokenSubject.next(<SessionToken>{
+        name: 'Test-Name-2',
+        email: 'Test-Email-2',
+        accessToken: 'Test-Token-2',
+        uuid: 'user-456',
+      });
+
+      // Assert
+      expect(aptrinsicSpyOn).toHaveBeenCalledTimes(1);
+      expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey);
+    });
+
     it('should dispatch storage sync actions for non-multi-window storage events', () => {
       const subject = TestBed.createComponent(AppComponent).componentInstance;
       const dispatchSpy = jest.spyOn(TestBed.inject(Store), 'dispatch');
