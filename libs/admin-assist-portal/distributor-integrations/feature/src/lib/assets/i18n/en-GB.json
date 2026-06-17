@@ -59,5 +59,10 @@
     "action": "Action",
     "editedBy": "Edited By",
     "date": "Date"
+  },
+  "historyModal": {
+    "title": "History",
+    "close": "Close",
+    "noResults": "No history available for this integration."
   }
 }
