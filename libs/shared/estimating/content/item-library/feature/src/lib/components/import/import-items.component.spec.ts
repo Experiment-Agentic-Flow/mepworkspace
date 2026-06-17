@@ -1173,7 +1173,7 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('NECA columns visibility by region', () => {
-    const necaColumnKeys = ['NECA 1', 'NECA 2', 'NECA 3'];
+    const necaColumnKeys = ['necaNormal', 'necaDifficult', 'necaVeryDifficult'];
 
     beforeEach(() => {
       initComponent();
