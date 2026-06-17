@@ -156,7 +156,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         maxCableSize: load.cableSizing?.maxCableSize ?? null,
 
         useGlobalVoltageDropLimit: load.voltageDrop?.useGlobalLimit ?? null,
-        voltageDropLimitPercentage: load.voltageDrop?.limitPercentage ?? null,
+        voltageDropLimitPercentage: displayable.displayableVoltageDropPercentage ?? null,
 
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
           ? (load.loadType?.installedInLocationWhichRequiresAfdd ?? null)
@@ -359,7 +359,15 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           displayExpr: 'text',
         },
       },
-      { dataField: LOAD_COLUMNS.voltageDropLimitPercentage, caption: this.columnStrings.voltageDropLimitPercentage, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      {
+        dataField: LOAD_COLUMNS.voltageDropLimitPercentage, 
+        caption: this.columnStrings.voltageDropLimitPercentage,
+        cssClass: 'column-header readonly-column-header', 
+        dataType: 'number',
+        allowEditing: false, 
+        width: 150, 
+        minWidth: 130 
+      },
     ],
   };
 
@@ -801,6 +809,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       earthFaultDisconnectionTimeDisplayName,
       displayableLoadType,
       displayableDiversityFactor,
+      displayableVoltageDropPercentage,
       displayableTruePower,
       ...viewLoad
     } = load;
