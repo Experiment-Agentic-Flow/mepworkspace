@@ -52,6 +52,8 @@ export class CardComponent implements AfterViewInit, OnDestroy {
   showEnhancedCards = input<boolean>(false);
   tableTitle = input<string>('');
   projectSummaries = input<Record<string, ProjectSummary>>({});
+  showSettingsAction = input<boolean>(true);
+  showQuickViewAction = input<boolean>(true);
 
   cardClicked = output<ICard>();
   imageLoaded = output<Event>();
@@ -231,12 +233,14 @@ export class CardComponent implements AfterViewInit, OnDestroy {
   }
 
   onSettingsClick(event: Event, card: ICard): void {
+    if (!this.showSettingsAction()) return;
     event.stopPropagation(); // Prevent card click from firing
     this.closeDropdown();
     this.settingsClicked.emit(card);
   }
 
   onQuickViewClick(event: Event, card: ICard): void {
+    if (!this.showQuickViewAction()) return;
     event.stopPropagation(); // Prevent card click from firing
 
     // Toggle dropdown for this card

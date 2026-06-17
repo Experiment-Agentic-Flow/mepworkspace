@@ -146,6 +146,9 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
   // WP filter inputs/outputs
   readonly wpCurrentFilter = input<WorkPackageFilter>({});
   readonly wpActiveFilterCount = input<number>(0);
+  readonly showProjectInfoPanel = input<boolean>(true);
+  readonly showWorkPackageCreateAction = input<boolean>(true);
+  readonly showWorkPackageFilterToolbar = input<boolean>(true);
   readonly wpFilterChange = output<WorkPackageFilter>();
 
   // Signal to control panel visibility
@@ -205,33 +208,39 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
 
   // Toolbar items — the create-wp and filters items only show on the work-packages tab
   toolbarItems = computed<FloatingToolbarItem[]>(() => {
-    const items: FloatingToolbarItem[] = [
-      {
-        id: 'info',
-        icon: 'info',
-        label: 'Project Info',
-        tooltip: 'Project Info',
-        active: this.isOpen() && this.activeView() === 'info',
-      },
-    ];
+    const items: FloatingToolbarItem[] = this.showProjectInfoPanel()
+      ? [
+          {
+            id: 'info',
+            icon: 'info',
+            label: 'Project Info',
+            tooltip: 'Project Info',
+            active: this.isOpen() && this.activeView() === 'info',
+          },
+        ]
+      : [];
 
     if (this.activeTab() === 'work-packages') {
-      items.push({
-        id: 'filters',
-        icon: 'filter',
-        label: 'Filters',
-        tooltip: 'Filter Work Packages',
-        active: this.isOpen() && this.activeView() === 'filters',
-        badge: this.wpActiveFilterCount() > 0 ? this.wpActiveFilterCount() : undefined,
-      });
+      if (this.showWorkPackageFilterToolbar()) {
+        items.push({
+          id: 'filters',
+          icon: 'filter',
+          label: 'Filters',
+          tooltip: 'Filter Work Packages',
+          active: this.isOpen() && this.activeView() === 'filters',
+          badge: this.wpActiveFilterCount() > 0 ? this.wpActiveFilterCount() : undefined,
+        });
+      }
 
-      items.push({
-        id: 'create-wp',
-        icon: 'add',
-        label: 'New',
-        tooltip: 'New Work Package',
-        active: this.isOpen() && this.activeView() === 'create-wp',
-      });
+      if (this.showWorkPackageCreateAction()) {
+        items.push({
+          id: 'create-wp',
+          icon: 'add',
+          label: 'New',
+          tooltip: 'New Work Package',
+          active: this.isOpen() && this.activeView() === 'create-wp',
+        });
+      }
     }
 
     return items;
@@ -335,6 +344,9 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
    */
   onToolbarItemClick(item: FloatingToolbarItem): void {
     const view = item.id as ProjectDetailsToolbarView;
+    if (view === 'info' && !this.showProjectInfoPanel()) return;
+    if (view === 'filters' && !this.showWorkPackageFilterToolbar()) return;
+    if (view === 'create-wp' && !this.showWorkPackageCreateAction()) return;
     if (this.isOpen() && this.activeView() === view) {
       this.close();
     } else {

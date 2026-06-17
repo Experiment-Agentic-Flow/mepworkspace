@@ -42,6 +42,7 @@ import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-p
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 
 // File and folder interfaces
 interface FileItem {
@@ -158,6 +159,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
   private toastService = inject(MepToastService);
   private destroyRef = inject(DestroyRef);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   // Toolbar Panel
   toolbarPanel = viewChild<ProjectDetailsToolbarPanelComponent>('toolbarPanel');
@@ -203,8 +205,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('dashboard');
 
   // Feature flags
-  showCorsaViews = signal(true); // Show Corsa Views feature
-  showFilesTab = signal(true); // Show Files tab
+  readonly showCorsaViews = this.featureVisibility.isVisible('projectCorsaViews');
+  readonly showFilesTab = this.featureVisibility.isVisible('projectFilesTab');
+  readonly showActivityTab = this.featureVisibility.isVisible('projectActivityTab');
+  readonly showProjectSettings = this.featureVisibility.isVisible('projectSettings');
+  readonly showProjectEdit = this.featureVisibility.isVisible('projectEdit');
+  readonly showProjectInfoPanel = this.featureVisibility.isVisible('projectInfoPanel');
+  readonly showWorkPackagesCreate = this.featureVisibility.isVisible('workPackagesCreate');
+  readonly showWorkPackagesFilterToolbar = this.featureVisibility.isVisible('workPackagesFilterToolbar');
   showViewToggle = signal(true); // Show view toggle (grid/list)
 
   // Tabs configuration for modus-wc-tabs
@@ -218,7 +226,9 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       tabList.push({ id: 'files', label: 'Files' });
     }
     tabList.push({ id: 'work-packages', label: 'Work Packages' });
-    tabList.push({ id: 'activity', label: 'Activity' });
+    if (this.showActivityTab()) {
+      tabList.push({ id: 'activity', label: 'Activity' });
+    }
     return tabList;
   });
 
@@ -572,6 +582,13 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     if (!allowed.includes(raw)) {
       return;
     }
+    if (
+      (raw === 'corsa-views' && !this.showCorsaViews()) ||
+      (raw === 'files' && !this.showFilesTab()) ||
+      (raw === 'activity' && !this.showActivityTab())
+    ) {
+      return;
+    }
     this.activeTab.set(
       raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'
     );
@@ -619,6 +636,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onNavigateToSettings(): void {
+    if (!this.showProjectSettings()) return;
     const proj = this.project();
     if (proj) {
       this.router.navigate(['/projects', proj.id, 'settings']);

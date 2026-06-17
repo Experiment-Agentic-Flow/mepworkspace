@@ -53,6 +53,7 @@
           </div>
           
           <!-- Settings Button -->
+          @if (showProjectEdit()) {
           <div class="header-actions">
             <modus-wc-button
               class="settings-button"
@@ -66,6 +67,7 @@
               <modus-wc-icon name="pencil" size="md"></modus-wc-icon>
             </modus-wc-button>
           </div>
+          }
         </div>
       </div>
 
@@ -525,7 +527,7 @@
         </div>
       }
       
-      @if (activeTab() === 'activity') {
+      @if (activeTab() === 'activity' && showActivityTab()) {
         <div class="tab-content">
           <div class="coming-soon">
             <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
@@ -563,6 +565,9 @@
       [wpEditWorkPackage]="wpEditTarget()"
       [wpCurrentFilter]="wpFilter()"
       [wpActiveFilterCount]="wpActiveFilterCount()"
+      [showProjectInfoPanel]="showProjectInfoPanel()"
+      [showWorkPackageCreateAction]="showWorkPackagesCreate()"
+      [showWorkPackageFilterToolbar]="showWorkPackagesFilterToolbar()"
       (opened)="onToolbarPanelOpened()"
       (closing)="onToolbarPanelClosing()"
       (closed)="onToolbarPanelClosed()"

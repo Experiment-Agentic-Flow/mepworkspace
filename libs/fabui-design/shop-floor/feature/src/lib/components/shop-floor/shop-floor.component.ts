@@ -12,7 +12,7 @@ import {
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { ShopKanbanTile } from '@hcworkspace/fabui-design/shop-floor/data-access';
 
 @Component({
@@ -38,6 +38,10 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   private readonly wpFocusContext = inject(WpFocusContextService);
   private readonly router = inject(Router);
   private readonly toast = inject(MepToastService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
+  readonly showShopFloorKanban = this.featureVisibility.isVisible('shopFloorKanban');
+  readonly showShopFloorFocusView = this.featureVisibility.isVisible('shopFloorFocusView');
+  readonly showShopFloorFiltersPanel = this.featureVisibility.isVisible('shopFloorFiltersPanel');
 
   readonly checkpoints = computed(() =>
     this.checkpointService.sortedCheckpoints().map((entry) => ({ value: entry.id, label: entry.name }))
@@ -154,6 +158,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   }
 
   onOpenWorkPackage(workPackage: WorkPackage): void {
+    if (!this.showShopFloorFocusView()) return;
     this.wpFocusContext.navigateWorkPackageToFocusPage(
       workPackage,
       { id: workPackage.projectId },

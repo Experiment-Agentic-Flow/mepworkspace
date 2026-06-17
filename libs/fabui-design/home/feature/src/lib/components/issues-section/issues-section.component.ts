@@ -15,6 +15,7 @@ import { DashboardIssue, PRIORITY_CONFIG, ISSUE_STATUS_DISPLAY } from '@hcworksp
 export class IssuesSectionComponent {
   issues = input.required<DashboardIssue[]>();
   loading = input(false);
+  contentEnabled = input(true);
 
   readonly priorityConfig = PRIORITY_CONFIG;
   readonly statusDisplay = ISSUE_STATUS_DISPLAY;
