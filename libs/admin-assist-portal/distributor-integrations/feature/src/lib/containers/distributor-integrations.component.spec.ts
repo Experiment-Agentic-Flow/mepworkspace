@@ -625,6 +625,15 @@ describe('DistributorIntegrationsComponent', () => {
     });
   });
 
+  it('should emit an event to open the update history modal when onViewHistoryClick is called', () => {
+    const emitSpy = jest.spyOn(component.openUpdateHistoryModalEvent, 'emit');
+    const integrationId = "1234";
+
+    component.onViewHistoryClick(integrationId);
+
+    expect(emitSpy).toHaveBeenCalledWith(integrationId );
+  });
+
   it('should emit the right event with the right payload when addCommentClick is called', () => {
     const emitSpy = jest.spyOn(component.openManageCommentModalEvent, 'emit');
     const integrationId = "1234";

@@ -10,11 +10,11 @@ import { take } from "rxjs";
 @Component({
   standalone: false,
   selector: 'mep-manage-comment',
-  templateUrl: './manage-comment.component.html',
-  styleUrls: ['./manage-comment.component.scss']
+  templateUrl: './manage-comment-modal.component.html',
+  styleUrls: ['./manage-comment-modal.component.scss']
 })
-export class ManageCommentComponent implements OnInit {
-  readonly translationBaseSelector = 'distributorIntegrations.commentModal';
+export class ManageCommentModalComponent implements OnInit {
+  readonly translationBaseSelector = 'distributorIntegrations.manageCommentModal';
 
   @Input() openModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
   @Output() operationCompleted = new EventEmitter<void>();
