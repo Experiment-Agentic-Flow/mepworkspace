@@ -8,7 +8,6 @@
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
 import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
 import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
@@ -18,7 +17,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  * Must exist in the Topaz catalog for the user's region/industry
  * (NA Electrical on the stg tenant the seed runs against).
  */
-const SEARCH_TERM = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+const SEARCH_TERM = '30A 250/600V Non-Fusible Safety Switch NEMA 1';
 
 /* ─── Dynamic audit-trail row verifier ──────────────────────────────────────
  *
@@ -270,6 +269,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     }
     createdLineItemId = undefined;
     createdAnnotationGroupId = undefined;
+    sharedEstimateId = undefined;
   });
 
   test("take off a count-based assembly on the seeded drawing estimate and verify audit trail", async ({
@@ -354,6 +354,10 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
 
     // Place count annotations via native mouse clicks (bypasses Fabric.js
     // upper-canvas interception that blocks element.click()).
+    // Offsets (+100, +150) place clicks well inside the drawing area, away from
+    // toolbar buttons at the top edge and sidebar at the left edge. The exact
+    // pixel values are not meaningful — they just need to land on the drawing
+    // canvas background so Fabric.js registers a count-circle annotation.
     await page.mouse.click(bbox.x + 100, bbox.y + 100);
     await page.mouse.click(bbox.x + 150, bbox.y + 150);
 
@@ -388,7 +392,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
 
     // Await the orchestrator 202 response.
     const orchResp = await orchestratorResponse;
-    if (orchResp.status() !== 202 && !orchResp.ok()) {
+    if (orchResp.status() !== 202 || !orchResp.ok()) {
       const body = await orchResp.text().catch(() => "<unreadable body>");
       throw new Error(
         `[graphical-assembly-takeoff] Assembly-line-item orchestrator returned ` +
@@ -509,8 +513,16 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // Parent row assertions and selection: wait until at least one row
     // satisfies all expected characteristics, then keep that index for
     // child-row expansion.
-    await expect.poll(findParentRowIndex, { timeout: 60_000 }).toBeGreaterThanOrEqual(0);
-    const parentRowIndex = await findParentRowIndex();
+    let parentRowIndex = -1;
+    await expect
+      .poll(
+        async () => {
+          parentRowIndex = await findParentRowIndex();
+          return parentRowIndex;
+        },
+        { timeout: 60_000 }
+      )
+      .toBeGreaterThanOrEqual(0);
     expect(
       parentRowIndex,
       `[graphical-assembly-takeoff] Could not find a row matching ` +

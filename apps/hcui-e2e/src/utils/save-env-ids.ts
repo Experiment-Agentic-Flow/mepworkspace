@@ -24,31 +24,24 @@ export async function saveDrawingEstimateIds(
   estimateId: string,
   envPath: string
 ): Promise<void> {
-  try {
-    const content = fs.readFileSync(envPath, "utf-8");
-    const config = JSON.parse(content);
-
-    config.SharedDrawingTakeoffProjectId = projectId;
-    config.SharedDrawingTakeoffEstimateId = estimateId;
-
-    fs.writeFileSync(envPath, JSON.stringify(config, null, 2) + "\n", "utf-8");
-
-    console.log(
-      `[saveDrawingEstimateIds] Successfully updated "${path.basename(envPath)}":\n` +
-        `  SharedDrawingTakeoffProjectId:  "${projectId}"\n` +
-        `  SharedDrawingTakeoffEstimateId: "${estimateId}"`
-    );
-  } catch (e) {
-    const errorMsg = e instanceof Error ? e.message : String(e);
-    console.warn(
-      `[saveDrawingEstimateIds] Failed to update env file at "${envPath}": ${errorMsg}\n` +
-        `  IDs were provisioned successfully (projectId="${projectId}", estimateId="${estimateId}").\n` +
-        `  You must manually paste these into the environment JSON for the next test run.\n` +
-        `  Manual copy-paste is always an option if auto-save fails (e.g., file permissions).`
-    );
-    // Do NOT throw — this is a convenience feature, not a blocker.
-    // If auto-save fails, the operator can manually copy-paste the logged IDs.
-  }
+  // Write provisioned IDs to a gitignored runtime temp file alongside the env JSON.
+  // This keeps the committed env JSON clean (no dirty git tree) while still giving
+  // global-teardown.ts a place to read the IDs for post-suite cleanup.
+  //
+  // File: config/environments/.runtime-ids.json  (gitignored)
+  const runtimePath = path.resolve(path.dirname(envPath), ".runtime-ids.json");
+  const payload = {
+    _note: "Auto-written by saveDrawingEstimateIds during a test run. Gitignored — do NOT commit.",
+    SharedDrawingTakeoffProjectId: projectId,
+    SharedDrawingTakeoffEstimateId: estimateId,
+  };
+  fs.writeFileSync(runtimePath, JSON.stringify(payload, null, 2) + "\n", "utf-8");
+  console.log(
+    `[saveDrawingEstimateIds] Provisioned IDs written to runtime temp file:\n` +
+      `  ${runtimePath}\n` +
+      `  SharedDrawingTakeoffProjectId:  "${projectId}"\n` +
+      `  SharedDrawingTakeoffEstimateId: "${estimateId}"`
+  );
 }
 
 /**

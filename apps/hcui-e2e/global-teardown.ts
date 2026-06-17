@@ -81,17 +81,45 @@ function readActiveEnvIds(): {
   const configDir =
     process.env["PLAYWRIGHT_CONFIG_DIR"] ?? path.resolve(process.cwd(), "config");
   const appExecPath = path.resolve(configDir, "app-execution-env.json");
-  if (!fs.existsSync(appExecPath)) return { estimateId: undefined, projectId: undefined, estimatesApiBaseUrl: undefined, projectsApiBaseUrl: undefined, baseUrl: undefined };
 
-  const appExec = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as { executionEnvironment?: string };
-  const envFile = appExec.executionEnvironment ?? "dev-env.json";
-  const envPath = path.resolve(configDir, "environments", envFile);
-  if (!fs.existsSync(envPath)) return { estimateId: undefined, projectId: undefined, estimatesApiBaseUrl: undefined, projectsApiBaseUrl: undefined, baseUrl: undefined };
+  // Read the active env JSON for API base URLs (always needed).
+  let raw: Record<string, unknown> = {};
+  if (fs.existsSync(appExecPath)) {
+    const appExec = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as { executionEnvironment?: string };
+    const envFile = appExec.executionEnvironment ?? "dev-env.json";
+    const envPath = path.resolve(configDir, "environments", envFile);
+    if (fs.existsSync(envPath)) {
+      raw = JSON.parse(fs.readFileSync(envPath, "utf-8")) as Record<string, unknown>;
+    }
+  }
 
-  const raw = JSON.parse(fs.readFileSync(envPath, "utf-8")) as Record<string, unknown>;
+  // IDs: prefer the gitignored runtime temp file written by the fixture during
+  // this run. It holds the IDs provisioned by provisionDrawingEstimateDirectly,
+  // which are never written back to the committed env JSON.
+  // Fall back to the env JSON IDs (used when the seed pre-populated them).
+  const runtimePath = path.resolve(configDir, "environments", ".runtime-ids.json");
+  let runtimeIds: Record<string, unknown> = {};
+  if (fs.existsSync(runtimePath)) {
+    try {
+      runtimeIds = JSON.parse(fs.readFileSync(runtimePath, "utf-8")) as Record<string, unknown>;
+      console.log(`[global-teardown] Reading provisioned IDs from runtime temp file: ${runtimePath}`);
+    } catch {
+      console.warn(`[global-teardown] Could not parse runtime temp file ${runtimePath} — falling back to env JSON IDs.`);
+    }
+  }
+
+  const estimateId =
+    (runtimeIds["SharedDrawingTakeoffEstimateId"] as string | undefined) ||
+    (raw["SharedDrawingTakeoffEstimateId"] as string | undefined) ||
+    undefined;
+  const projectId =
+    (runtimeIds["SharedDrawingTakeoffProjectId"] as string | undefined) ||
+    (raw["SharedDrawingTakeoffProjectId"] as string | undefined) ||
+    undefined;
+
   return {
-    estimateId: (raw["SharedDrawingTakeoffEstimateId"] as string | undefined) || undefined,
-    projectId: (raw["SharedDrawingTakeoffProjectId"] as string | undefined) || undefined,
+    estimateId: estimateId || undefined,
+    projectId: projectId || undefined,
     estimatesApiBaseUrl: (raw["EstimatesApiBaseUrl"] as string | undefined) || undefined,
     projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) || undefined,
     baseUrl: (raw["BaseUrl"] as string | undefined) || undefined,
@@ -99,24 +127,20 @@ function readActiveEnvIds(): {
 }
 
 export default async function globalTeardown(): Promise<void> {
-  // Read IDs directly from the active env JSON — NOT from the resolved config
-  // snapshot written by global-setup (which predates the fixture writing new IDs
-  // into the env JSON during the run).
   const { estimateId, projectId, estimatesApiBaseUrl, projectsApiBaseUrl, baseUrl } =
     readActiveEnvIds();
 
   if (!estimateId && !projectId) {
     console.log(
-      `[global-teardown] sharedDrawingTakeoffEstimateId / sharedDrawingTakeoffProjectId ` +
-        `are not set in env config — nothing to clean up.`
+      `[global-teardown] SharedDrawingTakeoffEstimateId / SharedDrawingTakeoffProjectId ` +
+        `are empty in env config — nothing to clean up.`
     );
     return;
   }
 
   if (!fs.existsSync(AUTH_FILE)) {
     console.warn(
-      `[global-teardown] Auth file "${AUTH_FILE}" not found — cannot delete shared ` +
-        `drawing estimate. Resources may need manual cleanup:\n` +
+      `[global-teardown] Auth file "${AUTH_FILE}" not found — skipping cleanup.\n` +
         `  estimateId = ${estimateId ?? "(not set)"}\n` +
         `  projectId  = ${projectId ?? "(not set)"}`
     );
@@ -130,18 +154,21 @@ export default async function globalTeardown(): Promise<void> {
     userId = extractUserId(AUTH_FILE);
   } catch (e) {
     console.warn(
-      `[global-teardown] Could not read bearer token from "${AUTH_FILE}": ` +
-        `${e instanceof Error ? e.message : String(e)}. ` +
-        `Shared drawing estimate cleanup skipped — manual cleanup may be needed:\n` +
-        `  estimateId = ${estimateId ?? "(not set)"}\n` +
-        `  projectId  = ${projectId ?? "(not set)"}`
+      `[global-teardown] Could not read bearer token: ` +
+        `${e instanceof Error ? e.message : String(e)}. Skipping cleanup.`
     );
     return;
   }
 
-  const apiBaseUrl = (estimatesApiBaseUrl ?? projectsApiBaseUrl ?? baseUrl ?? "").replace(/\/$/, "");
-  if (!apiBaseUrl) {
-    console.warn(`[global-teardown] No API base URL resolvable — skipping cleanup.`);
+  // Two separate base URLs:
+  //   estimatesBase — MEP services (drawings, scales, estimates)
+  //   projectsBase  — Trimble Connect (project delete)
+  // Using the wrong one for project delete always 404s.
+  const estimatesBase = (estimatesApiBaseUrl ?? baseUrl ?? "").replace(/\/$/, "");
+  const projectsBase = (projectsApiBaseUrl ?? baseUrl ?? "").replace(/\/$/, "");
+
+  if (!estimatesBase) {
+    console.warn(`[global-teardown] No EstimatesApiBaseUrl resolvable — skipping cleanup.`);
     return;
   }
 
@@ -153,11 +180,10 @@ export default async function globalTeardown(): Promise<void> {
 
   const ctx = await apiRequest.newContext();
   try {
-    const estimatesApi = new Estimates(ctx, token, apiBaseUrl);
-    const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
-    const projectsApi = new Projects(ctx, token, apiBaseUrl);
+    const estimatesApi = new Estimates(ctx, token, estimatesBase);
+    const drawingsApi = new Drawings(ctx, token, estimatesBase, userId);
+    const projectsApi = new Projects(ctx, token, projectsBase);
 
-    // Step 1: delete drawings (and their scales) for the estimate.
     if (estimateId) {
       let drawings: { id: string; scaleId?: string }[] = [];
       try {
@@ -167,68 +193,54 @@ export default async function globalTeardown(): Promise<void> {
         );
       } catch (e) {
         console.warn(
-          `[global-teardown] listDrawingsForEstimate(${estimateId}) failed — ` +
-            `estimate may already be deleted: ` +
+          `[global-teardown] listDrawingsForEstimate(${estimateId}) failed: ` +
             `${e instanceof Error ? e.message : String(e)}`
         );
       }
-
       for (const drawing of drawings) {
         if (drawing.scaleId && drawing.scaleId !== "Not Set") {
-          try {
-            await drawingsApi.deleteScale(drawing.scaleId);
-            console.log(
-              `[global-teardown] Deleted scale ${drawing.scaleId} for drawing ${drawing.id}.`
+          await drawingsApi
+            .deleteScale(drawing.scaleId)
+            .catch((e) =>
+              console.warn(
+                `[global-teardown] deleteScale(${drawing.scaleId}) failed: ` +
+                  `${e instanceof Error ? e.message : String(e)}`
+              )
             );
-          } catch (e) {
+        }
+        await drawingsApi
+          .deleteDrawing(drawing.id)
+          .catch((e) =>
             console.warn(
-              `[global-teardown] deleteScale(${drawing.scaleId}) failed: ` +
+              `[global-teardown] deleteDrawing(${drawing.id}) failed: ` +
                 `${e instanceof Error ? e.message : String(e)}`
-            );
-          }
-        }
-        try {
-          await drawingsApi.deleteDrawing(drawing.id);
-          console.log(`[global-teardown] Deleted drawing ${drawing.id}.`);
-        } catch (e) {
-          console.warn(
-            `[global-teardown] deleteDrawing(${drawing.id}) failed: ` +
-              `${e instanceof Error ? e.message : String(e)}`
+            )
           );
-        }
       }
     }
 
-    // Step 2: delete all estimates for the project.
     if (projectId) {
-      try {
-        await estimatesApi.deleteAllEstimatesForProject(projectId);
-        console.log(
-          `[global-teardown] Deleted all estimates for project ${projectId}.`
+      // deleteAllEstimatesForProject uses MEP services (estimatesBase)
+      await estimatesApi
+        .deleteAllEstimatesForProject(projectId)
+        .catch((e) =>
+          console.warn(
+            `[global-teardown] deleteAllEstimatesForProject(${projectId}) failed: ` +
+              `${e instanceof Error ? e.message : String(e)}`
+          )
         );
-      } catch (e) {
-        console.warn(
-          `[global-teardown] deleteAllEstimatesForProject(${projectId}) failed: ` +
-            `${e instanceof Error ? e.message : String(e)}`
+      // deleteProject uses Trimble Connect (projectsBase) — NOT estimatesBase
+      await projectsApi
+        .deleteProject(projectId)
+        .catch((e) =>
+          console.warn(
+            `[global-teardown] deleteProject(${projectId}) failed: ` +
+              `${e instanceof Error ? e.message : String(e)}`
+          )
         );
-      }
-
-      // Step 3: delete the project itself.
-      try {
-        await projectsApi.deleteProject(projectId);
-        console.log(`[global-teardown] Deleted project ${projectId}.`);
-      } catch (e) {
-        console.warn(
-          `[global-teardown] deleteProject(${projectId}) failed: ` +
-            `${e instanceof Error ? e.message : String(e)}`
-        );
-      }
     }
 
-    console.log(
-      `[global-teardown] Shared drawing estimate cleanup complete. ` +
-        `Re-run Drawing.seed.spec.ts before the next test suite run to provision a fresh shared estimate.`
-    );
+    console.log(`[global-teardown] Shared drawing estimate cleanup complete.`);
   } finally {
     await ctx.dispose();
   }

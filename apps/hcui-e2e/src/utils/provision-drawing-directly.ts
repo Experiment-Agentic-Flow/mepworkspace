@@ -327,6 +327,18 @@ export async function provisionDrawingEstimateDirectly(
     if (autoSave) {
       try {
         const envPath = resolveActiveEnvPath();
+        // Derive environment name from the resolved env file name (e.g. "dev-env.json" → "dev")
+        // so customerForestId and the save path are always in sync — no silent divergence.
+        const derivedEnvironment = path
+          .basename(envPath)
+          .replace(/-env\.json$/i, "");
+        if (derivedEnvironment && derivedEnvironment !== environment) {
+          console.warn(
+            `[provision-drawing-directly] environment option ("${environment}") differs from ` +
+              `active env file ("${derivedEnvironment}"). Using "${derivedEnvironment}" for ` +
+              `customerForestId to stay in sync with the save path.`
+          );
+        }
         await saveDrawingEstimateIds(projectId, estimateId, envPath);
       } catch (saveError) {
         console.warn(
@@ -340,50 +352,19 @@ export async function provisionDrawingEstimateDirectly(
     }
 
     return { projectId, estimateId };
+  } catch (err) {
+    // Log the orphaned project ID so operators can clean it up manually.
+    // The finally block only disposes the API context — it does not delete
+    // partially-created resources.
+    if (projectId && !estimateId) {
+      console.warn(
+        `[provision-drawing-directly] Provisioning failed after project was created. ` +
+          `Orphaned Trimble Connect project: ${projectId}. ` +
+          `Delete it manually via the Trimble Connect UI or projectsApi.deleteProject().`
+      );
+    }
+    throw err;
   } finally {
     await ctx.dispose();
-  }
-}
-
-/**
- * Provides a wrapper for fixture-style provisioning:
- * if estimateId and projectId are set, returns them immediately;
- * otherwise calls provisionDrawingEstimateDirectly to provision
- * and returns the provisioned IDs.
- */
-export async function provisionDrawingEstimateIfMissing(
-  existingEstimateId: string | undefined,
-  existingProjectId: string | undefined
-): Promise<{ estimateId: string; projectId: string }> {
-  // If both IDs are already set, return them as-is.
-  if (existingEstimateId && existingProjectId) {
-    return {
-      estimateId: existingEstimateId,
-      projectId: existingProjectId,
-    };
-  }
-
-  console.log(
-    `[provision-drawing-estimate] IDs not set. Running direct provisioning...`
-  );
-
-  try {
-    const token = extractBearerToken(AUTH_FILE);
-    const userId = extractUserId(AUTH_FILE);
-
-    // Note: In production, these base URLs would be resolved from envConfig.
-    // For now, we rely on the fixture to pass them via its own envConfig resolution.
-    // This function is called from the fixture, which has already resolved these URLs.
-    // See fixtures/index.ts for the actual invocation.
-    throw new Error(
-      `[provision-drawing-estimate] This wrapper is deprecated. ` +
-        `Use provisionDrawingEstimateDirectly() directly from the fixture.`
-    );
-  } catch (error) {
-    const errorMsg =
-      error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `[provision-drawing-estimate] Failed to provision drawing estimate: ${errorMsg}`
-    );
   }
 }
