@@ -156,7 +156,7 @@ describe('BidBreakdownService', () => {
       });
 
       const req = httpMock.expectOne({
-        url: `http://service/closeout/bidbreakdown/saga-status?estimateId=estimate1`,
+        url: `http://service/closeout/bidbreakdown/calculation-status?estimateId=estimate1`,
         method: 'GET',
       });
       req.flush(mockStatus);

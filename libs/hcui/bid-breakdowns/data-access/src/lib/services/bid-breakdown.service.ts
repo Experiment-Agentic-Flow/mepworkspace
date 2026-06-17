@@ -33,7 +33,7 @@ export class BidBreakdownService {
   }
 
   getCalculationStatus(): Observable<CalculationStatus> {
-    return this.httpClient.get<CalculationStatus>(`${this.closeoutBaseUri}/bidbreakdown/saga-status?estimateId=${this.estimatesApi.selectedEstimateId()}`
+    return this.httpClient.get<CalculationStatus>(`${this.closeoutBaseUri}/bidbreakdown/calculation-status?estimateId=${this.estimatesApi.selectedEstimateId()}`
     );
   }
 }
