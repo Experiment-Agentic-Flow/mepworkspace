@@ -162,7 +162,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       PointCoords[] xyPointCoordsDeselect = { new(250, 250) };
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(xyPointCoordsSelect);
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
@@ -174,7 +174,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public void ThenTheEstimatorValidatesTheSavedOverlayIsCreated()
     {
       _drawingComparePage.ClickCanvasDrawingCompareButton();
-      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _drawingComparePage.ClickViewSavedOverlayButton(0);
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
     }
 
@@ -237,15 +237,15 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [When(@"the estimator modifies transparency settings for red and blue channels")]
     public void WhenTheEstimatorModifiesTransparencySettingsForRedAndBlueChannels()
     {
-      _drawingComparePage.ClickViewSavedOverlayButton(1);
-      _drawingComparePage.MoveTransparencySlider(1, 25);
+      _drawingComparePage.ClickViewSavedOverlayButton(0);
+      _drawingComparePage.MoveTransparencySlider(0, 25);
       _drawingComparePage.ClickSavedOverlayHeaderText();
-      _drawingComparePage.MoveTransparencySlider(2, 20);
+      _drawingComparePage.MoveTransparencySlider(1, 20);
       _drawingComparePage.ClickSavedOverlayHeaderText();
-      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _drawingComparePage.ClickViewSavedOverlayButton(0);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _drawingComparePage.ClickCanvasDrawingCompareButton();
-      _drawingComparePage.ClickViewSavedOverlayButton(1);
+      _drawingComparePage.ClickViewSavedOverlayButton(0);
       Assert.Equal("25%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(0));
       Assert.Equal("20%", _drawingComparePage.ReturnTextRedBlueChannelTransparencyValue(1));
     }

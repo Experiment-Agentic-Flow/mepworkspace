@@ -1,14 +1,36 @@
 import { Injectable } from '@angular/core';
-import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
-import { ScalesWithoutDropdownCellTemplateComponent, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
-import { createGridOptions, createToolbarOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  DrawingFullNameCellTemplateComponent,
+  HasAnnotationsCellTemplateComponent,
+  ScalesWithoutDropdownCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/drawings/ui';
+import {
+  createColumnOptions,
+  createGridOptions,
+  createToolbarOptions,
+  getDateFormatter,
+  MEPColumnOptions,
+  MEPGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class CompareDrawingsListGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: DrawingGridColumnDefinition, private translocoService: TranslocoService) {
+  drawings: Drawing[];
+
+  constructor(
+    private translocoService: TranslocoService,
+    private drawingsFacade: DrawingsFacade
+  ) {
+    this.drawingsFacade.allActiveDrawings$.pipe(takeUntilDestroyed()).subscribe((drawings) => {
+      this.drawings = drawings;
+    });
+
     this.options = createGridOptions({
       keyExpr: 'id',
       columns: this.getColumns(),
@@ -21,9 +43,8 @@ export class CompareDrawingsListGridConfig {
       selection: { mode: 'single' },
       editing: { allowUpdating: false },
       noDataText: this.translocoService.translate('sharedDrawingCompareFeature.setup.noDrawings'),
-      toolbarOptions: createToolbarOptions()
+      toolbarOptions: createToolbarOptions(),
     });
-
   }
 
   getGridOptions() {
@@ -31,31 +52,68 @@ export class CompareDrawingsListGridConfig {
   }
 
   getColumns(): MEPColumnOptions[] {
-    const name = {
-      ...this.columnDefinitions.name,
+    const name = createColumnOptions({
+      dataField: 'name',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
+      cssClass: 'read-only-cell',
+      sortingMethod: this.sortingMethod,
+      allowSorting: true,
+      allowSearch: true,
       width: '60%',
+      minWidth: 40,
       sortOrder: undefined,
       customCellTemplate: {
         templateName: 'drawingFullNameCellTemplate',
         component: DrawingFullNameCellTemplateComponent,
-      }
-    };
-    const scale = {
-      ...this.columnDefinitions.scale,
+      },
+    });
+
+    const scale = createColumnOptions({
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
       dataField: 'scale',
-      allowEditing: false,
       showEditorAlways: false,
       cssClass: '',
       lookup: {},
       allowSorting: false,
       width: '15%',
+      minWidth: 40,
       customCellTemplate: {
         templateName: 'scalesWithoutDropdownCellTemplate',
         component: ScalesWithoutDropdownCellTemplateComponent,
       },
-    };
-    const hasAnnotations = { ...this.columnDefinitions.hasAnnotations, width: '10%' };
-    const uploaded = { ...this.columnDefinitions.uploaded, width: '15%' };
+    });
+
+    const hasAnnotations = createColumnOptions({
+      dataField: 'hasAnnotations',
+      cssClass: 'read-only-cell',
+      allowResizing: false,
+      customCellTemplate: {
+        templateName: 'hasAnnotationsCelltemplate',
+        component: HasAnnotationsCellTemplateComponent,
+      },
+      allowSorting: false,
+      width: '10%',
+    });
+
+    const uploaded = createColumnOptions({
+      dataField: 'createdDate',
+      dataType: 'date',
+      format: getDateFormatter(false, this.translocoService.getActiveLang()),
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
+      cssClass: 'read-only-cell',
+      allowSorting: true,
+      width: '15%',
+      minWidth: 40,
+    });
+
     return [name, scale, hasAnnotations, uploaded];
+  }
+
+  sortingMethod(value1, value2) {
+    if (!value1 && value2) return -1;
+    if (!value1 && !value2) return 0;
+    if (value1 && !value2) return 1;
+    // Determines whether two strings are equivalent in the current locale
+    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 }

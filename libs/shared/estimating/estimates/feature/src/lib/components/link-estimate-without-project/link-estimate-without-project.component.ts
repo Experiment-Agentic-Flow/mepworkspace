@@ -1,10 +1,12 @@
 import { Component } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { SetProjectComponent } from '../set-project/set-project.component';
 
 @Component({
   selector: 'mep-link-estimate-without-project',
+  imports: [TranslocoDirective, SetProjectComponent],
   templateUrl: './link-estimate-without-project.component.html',
   styleUrls: ['./link-estimate-without-project.component.scss'],
-  standalone: false
 })
 export class LinkEstimateWithoutProjectComponent {
   setProjectMode: 'create' | 'select' = undefined;

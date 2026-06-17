@@ -14,15 +14,10 @@ import {
   SharedEstimatingGridViewsDataAccessModule,
   GRID_VIEWS_CONFIG,
 } from '@hcworkspace/shared/estimating/grid-views/data-access';
-import {
-  SharedEstimatingGridViewsFeatureModule,
-  
-} from '@hcworkspace/shared/estimating/grid-views/feature';
+import { SharedEstimatingGridViewsFeatureModule } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
-import {
-  LivecountModelsFeatureModule,
-} from '@hcworkspace/livecount/models/feature';
+import { LivecountModelsFeatureModule } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
 import { StateService as QuantityTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -335,8 +330,6 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
       const featureFlagsApi = inject(FeatureFlagsApi);
       const licenseApi = inject(LicenseApi);
 
-      const forceEnableAiFeatures = computed(() => ['BS-SB-LCCP'].includes(licenseApi.productSku()));
-
       const disableAiFeatures = computed(() =>
         ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
           licenseApi.productSku()
@@ -345,7 +338,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
 
       const feature_ai = (flagName: string) => {
         const ff = featureFlagsApi.getFlagStatus(flagName);
-        return computed(() => (forceEnableAiFeatures() ? true : !disableAiFeatures() && ff()));
+        return computed(() => !disableAiFeatures() && ff());
       };
 
       return {
@@ -355,10 +348,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
         feature_touch: featureFlagsApi.getFlagStatus('TruEst_LC_TouchScreenSupport'),
-        feature_ai_takeoff_receptacles: (() => {
-          const ff = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles');
-          return computed(() => forceEnableAiFeatures() || ff());
-        })(),
+        feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
         feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
         feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
         feature_ai_symbol_library: computed(

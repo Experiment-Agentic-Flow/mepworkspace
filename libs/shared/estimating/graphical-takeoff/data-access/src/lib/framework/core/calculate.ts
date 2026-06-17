@@ -456,9 +456,15 @@ export default class Calculate {
   }
 
   private static getCenterImage(image: fabric.Image) {
+    // All background images are set with originX/Y: 'center', which means img.left/top IS the
+    // rotation center in canvas space — directly and for any angle, not just multiples of 90°.
+    if (image.originX === 'center' && image.originY === 'center') {
+      return { x: image.left, y: image.top };
+    }
+
+    // Fallback for non-centered origins (not used by background images today).
     const imgCoordinates = image.calcACoords();
-    const imgRotation = image.angle;
-    const imgAbsRotation = Math.abs(imgRotation);
+    const imgAbsRotation = Math.abs(image.angle);
     const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);
     if (this.is90DegreesRotation(imgAbsRotation)) {
       // transpose width and height
@@ -470,7 +476,11 @@ export default class Calculate {
 
   // TODO: consider removing this. If needed, use the top and left values from determineBoundingBox()
   static determineTopLeft(imgCoordinates: ReturnType<fabric.Image['calcACoords']>) {
-    //top left is always a value with both x and y being a negative number
+    // Heuristic: the visual top-left of a large drawing centered near the canvas origin
+    // is the corner whose both coordinates are negative.
+    // When no such corner exists (e.g. the image is fully in positive-coordinate space)
+    // the fallback imgCoordinates.tl is correct — calcACoords() always returns the
+    // canonical Fabric tl/tr/br/bl keys where tl is the geometric top-left.
     const aCoords = Object.values(imgCoordinates);
     const topLeft = aCoords.find((point) => point.x < 0 && point.y < 0);
     return topLeft ?? imgCoordinates.tl;

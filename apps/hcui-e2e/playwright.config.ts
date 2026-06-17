@@ -15,7 +15,7 @@ import { ConfigurationHelper } from './src/core/configuration/configuration-help
  * Run all tests:        npx playwright test
  * Run headed:           npx playwright test --headed
  * Run with UI mode:     npx playwright test --ui
- * Run specific file:    npx playwright test src/tests/login/login.spec.ts
+ * Run specific file:    npx playwright test src/tests/est-mep/create-project.spec.ts
  * View HTML report:     npx playwright show-report
  */
 
@@ -40,7 +40,6 @@ export default defineConfig({
 
   /**
    * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
-   * Login.spec.ts overrides to 90 000 ms to account for Cognito redirect latency.
    */
   timeout: 30_000,
 

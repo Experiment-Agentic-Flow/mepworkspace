@@ -1,5 +1,6 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { computed, NgModule, signal } from '@angular/core';
+import { inject, NgModule, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   EcuiGraphicalTakeoffFeatureModule,
@@ -55,7 +56,7 @@ import {
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import { NavigationFacade, SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
@@ -89,10 +90,10 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
-import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
@@ -143,6 +144,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
 import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { navigationConfig } from './module-configs/navigation.config';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { projectConfig } from './module-configs/project.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -170,6 +172,9 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { map } from 'rxjs/operators';
+import { menuType } from './menu/menu-type';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 const browserWindow = window || {};
@@ -284,6 +289,17 @@ const env = browserWindow['__environment'] || {};
         feature_companyDetails: signal(environment.featureCompanyDetails)
       };
     }),
+    provideUserProfileConfig((): UserProfileConfig => {
+      const navigationFacade = inject(NavigationFacade);
+      const canSignOut = toSignal(
+        navigationFacade.menuType$.pipe(map((type) => type !== menuType.shared)),
+        { initialValue: true },
+      );
+      return {
+        isNewUserProfileEnabled: signal(true),
+        canSignOut,
+      };
+    }),
   ],
   imports: [
     AppEndpointModule,
@@ -299,8 +315,7 @@ const env = browserWindow['__environment'] || {};
     SharedEstimatingDrawingCompareDataAccessModule.forRoot(drawingCompareServiceConfig),
     SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule,
-    SharedEstimatesIndustriesDataAccessModule,
-    SharedUserCompanySettingsDataAccessModule,
+    SharedUserProfileDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
@@ -318,6 +333,7 @@ const env = browserWindow['__environment'] || {};
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
+    SharedUserCompanySettingsDataAccessModule,
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
@@ -350,7 +366,7 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
-    SharedApplicationNavigationDataAccessModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiModule,
