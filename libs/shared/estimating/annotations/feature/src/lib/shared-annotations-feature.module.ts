@@ -11,6 +11,7 @@ import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { ANNOTATIONS_UPDATE_NOTIFIER } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -46,6 +47,7 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
+import { NotifyDetachedWindowService } from './services/notify-detached-window.service';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -121,6 +123,8 @@ import { featureScopeFactory } from './transloco.scope';
     AnnotationDetailsStyleCreator,
   ],
   providers: [
+    NotifyDetachedWindowService,
+    { provide: ANNOTATIONS_UPDATE_NOTIFIER, useExisting: NotifyDetachedWindowService },
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
