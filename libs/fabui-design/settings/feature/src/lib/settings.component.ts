@@ -17,6 +17,7 @@ import {
   ModusWcInputLabelComponent,
   ModusWcNumberInputComponent,
   ModusWcTooltipComponent,
+  ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModalComponent,
@@ -37,7 +38,7 @@ import {
   FeatureFlagViewModel,
   FeatureFlagKey,
   FeatureVisibilityService,
-  EXTERNAL_PRESET_ID,
+  FeatureVisibilityPreset,
   ThemeService,
   ThemePreference,
   STORAGE_KEYS,
@@ -379,6 +380,7 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'settingsViewerMode',
       'settingsShopFloorMode',
       'settingsBackupRecovery',
+      'featureVisibilityControls',
     ],
   },
   {
@@ -414,6 +416,7 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     CountBadgeComponent,
     MiniSidenavComponent,
     ModusWcNumberInputComponent,
+    ModusWcModalComponent,
     SettingsShopStructureComponent,
     SettingsRoutingRulesComponent,
     SettingsTeamMembersComponent,
@@ -559,17 +562,19 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly showViewer3d = this.featureVisibilityService.isVisible('viewer3d');
   readonly showShopFloor = this.featureVisibilityService.isVisible('shopFloor');
   readonly navItems = computed<NavItem[]>(() => [
-    {
-      id: 'general',
-      label: 'General',
-      icon: 'settings',
-      children: [
-        ...(this.showSettingsProfile() ? [{ id: 'profile', label: 'Profile', icon: '' }] : []),
-        ...(this.showSettingsPreferences() ? [{ id: 'preferences', label: 'Preferences', icon: '' }] : []),
-        ...(this.showSettingsNotifications() ? [{ id: 'notifications', label: 'Notifications', icon: '' }] : []),
-        ...(this.showSettingsSecurity() ? [{ id: 'security', label: 'Security', icon: '' }] : []),
-      ],
-    },
+    ...((this.showSettingsProfile() || this.showSettingsPreferences() || this.showSettingsNotifications() || this.showSettingsSecurity())
+      ? [{
+          id: 'general',
+          label: 'General',
+          icon: 'settings',
+          children: [
+            ...(this.showSettingsProfile() ? [{ id: 'profile', label: 'Profile', icon: '' }] : []),
+            ...(this.showSettingsPreferences() ? [{ id: 'preferences', label: 'Preferences', icon: '' }] : []),
+            ...(this.showSettingsNotifications() ? [{ id: 'notifications', label: 'Notifications', icon: '' }] : []),
+            ...(this.showSettingsSecurity() ? [{ id: 'security', label: 'Security', icon: '' }] : []),
+          ],
+        }]
+      : []),
     ...(this.showSettingsShopSetup()
       ? [{
           id: 'shop-setup',
@@ -633,20 +638,20 @@ export class SettingsComponent implements OnInit, OnDestroy {
           ],
         }]
       : []),
-    {
-      id: 'advanced',
-      label: 'Advanced',
-      icon: 'tune',
-      children: [
-        ...(this.showFeatureVisibilityControls() ? [{ id: 'feature-visibility', label: 'Feature Visibility', icon: '' }] : []),
-        ...(this.showSettingsBackupRecovery() ? [{ id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }] : []),
-      ],
-    },
+    ...((this.showFeatureVisibilityControls() || this.showSettingsBackupRecovery())
+      ? [{
+          id: 'advanced',
+          label: 'Advanced',
+          icon: 'tune',
+          children: [
+            ...(this.showFeatureVisibilityControls() ? [{ id: 'feature-visibility', label: 'Feature Visibility', icon: '' }] : []),
+            ...(this.showSettingsBackupRecovery() ? [{ id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }] : []),
+          ],
+        }]
+      : []),
   ]);
   readonly collapsedVisibilityGroups = signal<Set<string>>(new Set(DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS));
-  readonly featureVisibilityFlags = computed(() =>
-    this.featureVisibilityService.flags().filter((flag) => flag.key !== 'featureVisibilityControls')
-  );
+  readonly featureVisibilityFlags = computed(() => this.featureVisibilityService.flags());
   readonly featureVisibilityGroups = computed<FeatureVisibilityGroup[]>(() => {
     const flags = this.featureVisibilityFlags();
     const byKey = new Map(flags.map((flag) => [flag.key, flag]));
@@ -668,22 +673,58 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     return grouped;
   });
-  readonly isPreviewExternalMode = this.featureVisibilityService.isPreviewExternalMode;
-  readonly hasFeatureVisibilityOverrides = this.featureVisibilityService.hasAnyOverrides;
   readonly featureVisibilityModeLabel = computed(() => (this.featureVisibilityService.isExternalMode() ? 'External' : 'Internal'));
   readonly featureVisibilityPresets = this.featureVisibilityService.presets;
   readonly activeFeatureVisibilityPreset = this.featureVisibilityService.activePreset;
-  readonly deployedFeatureVisibilityPreset = computed(() =>
-    this.featureVisibilityPresets().find((preset) => preset.id === EXTERNAL_PRESET_ID)
-  );
+  readonly deploymentTargets = this.featureVisibilityService.deploymentTargets;
+  readonly devDeploymentPreset = this.featureVisibilityService.devDeploymentPreset;
+  readonly prodDeploymentPreset = this.featureVisibilityService.prodDeploymentPreset;
+  readonly devDeploymentSummary = computed(() => this.getPresetSummary(this.devDeploymentPreset()));
+  readonly prodDeploymentSummary = computed(() => this.getPresetSummary(this.prodDeploymentPreset()));
   readonly isFeatureVisibilityPresetCustomized = this.featureVisibilityService.isActivePresetCustomized;
   readonly featureVisibilityPresetOptions = computed(() =>
     this.featureVisibilityPresets().map((preset) => ({
       value: preset.id,
-      label: preset.id === EXTERNAL_PRESET_ID ? `${preset.label} - Deployed` : preset.label,
+      label: preset.label,
     }))
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
+  openCreatePresetModal(): void {
+    (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.showModal();
+  }
+
+  closeCreatePresetModal(): void {
+    (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.close();
+  }
+
+  readonly editingPresetId = signal<string | null>(null);
+  readonly editingPresetOverrides = signal<Record<FeatureFlagKey, boolean> | null>(null);
+  readonly newPresetId = signal('');
+  readonly newPresetLabel = signal('');
+  readonly newPresetDescription = signal('');
+  readonly editingPreset = computed(() => {
+    const presetId = this.editingPresetId();
+    return presetId ? this.featureVisibilityPresets().find((preset) => preset.id === presetId) ?? null : null;
+  });
+  readonly editingPresetSummary = computed(() => this.getPresetSummaryFromOverrides(this.editingPresetOverrides()));
+
+  readonly editingPresetDeploymentDiffs = computed<Set<FeatureFlagKey>>(() => {
+    const overrides = this.editingPresetOverrides();
+    if (!overrides) return new Set();
+    const editingId = this.editingPresetId();
+    const targets = this.deploymentTargets();
+    const devPreset = this.devDeploymentPreset();
+    const prodPreset = this.prodDeploymentPreset();
+    const diffs = new Set<FeatureFlagKey>();
+    for (const key of Object.keys(overrides) as FeatureFlagKey[]) {
+      if (editingId === targets.dev && devPreset && overrides[key] !== devPreset.overrides[key]) {
+        diffs.add(key);
+      } else if (editingId === targets.prod && prodPreset && overrides[key] !== prodPreset.overrides[key]) {
+        diffs.add(key);
+      }
+    }
+    return diffs;
+  });
 
   // Profile settings state
   fullName = 'John Doe';
@@ -1773,11 +1814,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     void this.router.navigate(['/shop']);
   }
 
-  onPreviewExternalModeToggle(): void {
-    if (!this.featureVisibilityService.canUseLocalOverrides) return;
-    this.featureVisibilityService.enableExternalPreview(!this.isPreviewExternalMode());
-  }
-
   onFeatureVisibilityToggle(flag: FeatureFlagViewModel): void {
     if (!this.featureVisibilityService.canUseLocalOverrides) return;
     if (this.isFeatureVisibilityToggleDisabled(flag.key)) return;
@@ -1786,6 +1822,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   isFeatureVisibilityToggleDisabled(flagKey: FeatureFlagKey): boolean {
     return this.featureVisibilityService.isParentDisabled(flagKey);
+  }
+
+  getFeatureVisibilityParentKey(flagKey: FeatureFlagKey): FeatureFlagKey | null {
+    return this.featureVisibilityService.getParentFlag(flagKey) ?? null;
   }
 
   getFeatureVisibilityParentLabel(flagKey: FeatureFlagKey): string | null {
@@ -1816,6 +1856,21 @@ export class SettingsComponent implements OnInit, OnDestroy {
     return this.featureVisibilityFlags().filter((flag) => this.featureVisibilityService.getParentFlag(flag.key) === flagKey).length;
   }
 
+  getPresetSummary(preset: FeatureVisibilityPreset | null): { visible: number; hidden: number; total: number } {
+    if (!preset) return { visible: 0, hidden: 0, total: 0 };
+    return this.getPresetSummaryFromOverrides(preset.overrides);
+  }
+
+  getPresetSummaryFromOverrides(
+    overrides: Record<FeatureFlagKey, boolean> | null
+  ): { visible: number; hidden: number; total: number } {
+    if (!overrides) return { visible: 0, hidden: 0, total: 0 };
+    const values = Object.values(overrides);
+    const visible = values.filter((value) => value).length;
+    const hidden = values.length - visible;
+    return { visible, hidden, total: values.length };
+  }
+
   isFeatureVisibilityToggleVisible(flagKey: FeatureFlagKey): boolean {
     const parent = this.featureVisibilityService.getParentFlag(flagKey);
     if (!parent) return true;
@@ -1832,16 +1887,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info('Feature visibility reset to environment defaults');
   }
 
-  onFeatureVisibilityPresetChange(event: CustomEvent<string> | Event): void {
-    if (!this.featureVisibilityService.canUseLocalOverrides) return;
-    const presetId = extractModusValue(event);
-    if (!presetId) return;
-    this.featureVisibilityService.setActivePreset(presetId as 'internal-all' | 'may26-shareout' | 'developer-default');
-    const active = this.activeFeatureVisibilityPreset();
-    if (active) {
-      this.toastService.info(`Applied "${active.label}" preset`);
-    }
-  }
 
   onSaveCurrentVisibilityToPreset(): void {
     if (!this.featureVisibilityService.canUseLocalOverrides) return;
@@ -1849,6 +1894,160 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!preset) return;
     this.featureVisibilityService.saveCurrentStateToPreset(preset.id);
     this.toastService.success(`Saved current visibility to "${preset.label}"`);
+    this.syncPresetToDevServer(preset.id, preset.overrides);
+  }
+
+  private syncPresetToDevServer(presetId: string, overrides: Record<FeatureFlagKey, boolean>): void {
+    const payloadOverrides = Object.entries(overrides).reduce<Record<string, boolean>>((acc, [key, value]) => {
+      acc[key] = value;
+      return acc;
+    }, {});
+
+    const FV_SYNC_SERVER = 'http://localhost:4250/fv/sync-preset';
+    fetch(FV_SYNC_SERVER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: presetId, overrides: payloadOverrides }),
+    })
+      .then((res) => {
+        if (res.ok) {
+          this.toastService.info('Preset synced to source code via fv-watch');
+        }
+      })
+      .catch(() => {
+        // fv-watch server not running — silent fail, user can run npx nx fv-sync fabui-design manually
+      });
+  }
+
+  onActivatePreset(presetId: string): void {
+    this.featureVisibilityService.setActivePreset(presetId);
+    const preset = this.featureVisibilityPresets().find((p) => p.id === presetId);
+    this.toastService.info(`"${preset?.label ?? presetId}" is now your active local preset`);
+  }
+
+  onActivatePresetFromSelect(event: CustomEvent<string> | Event): void {
+    const presetId = extractModusValue(event);
+    if (presetId) this.onActivatePreset(presetId);
+  }
+
+  onEditPreset(preset: FeatureVisibilityPreset): void {
+    this.editingPresetId.set(preset.id);
+    this.editingPresetOverrides.set({ ...preset.overrides });
+  }
+
+  onCancelEditPreset(): void {
+    // If cancelling an edit on the active preset, restore its saved overrides
+    // to undo any live changes that were applied during editing.
+    const editingId = this.editingPresetId();
+    if (editingId && editingId === this.activeFeatureVisibilityPreset()?.id) {
+      this.featureVisibilityService.setActivePreset(editingId);
+    }
+    this.editingPresetId.set(null);
+    this.editingPresetOverrides.set(null);
+  }
+
+  onToggleEditingPresetFlag(flagKey: FeatureFlagKey): void {
+    const current = this.editingPresetOverrides();
+    if (!current) return;
+    const newValue = !current[flagKey];
+    this.editingPresetOverrides.set({ ...current, [flagKey]: newValue });
+
+    // When editing the active preset, apply the change immediately so the app
+    // reflects it in real time — no need to hit Save to see the effect.
+    if (this.editingPreset()?.id === this.activeFeatureVisibilityPreset()?.id) {
+      this.featureVisibilityService.setOverride(flagKey, newValue);
+    }
+  }
+
+  onSaveEditedPreset(): void {
+    const preset = this.editingPreset();
+    const overrides = this.editingPresetOverrides();
+    if (!preset || !overrides) return;
+
+    this.featureVisibilityService.updatePresetOverrides(preset.id, overrides);
+    this.syncPresetToDevServer(preset.id, overrides);
+    this.toastService.success(`Saved "${preset.label}" preset`);
+    this.onCancelEditPreset();
+  }
+
+  onCreatePresetFromActive(): void {
+    const sourcePreset = this.activeFeatureVisibilityPreset();
+    const overrides = this.featureVisibilityFlags().reduce<Record<FeatureFlagKey, boolean>>((acc, flag) => {
+      acc[flag.key] = flag.visible;
+      return acc;
+    }, {} as Record<FeatureFlagKey, boolean>);
+    const presetId = this.newPresetId().trim();
+    if (!presetId) {
+      this.toastService.info('Preset ID is required');
+      return;
+    }
+
+    this.featureVisibilityService.createPreset(
+      presetId,
+      this.newPresetLabel().trim() || presetId,
+      this.newPresetDescription().trim() || `Custom preset based on ${sourcePreset?.label ?? 'current visibility'}`,
+      overrides
+    );
+    this.syncPresetToDevServer(presetId, overrides);
+    this.toastService.success(`Created "${this.newPresetLabel().trim() || presetId}" preset`);
+    this.newPresetId.set('');
+    this.newPresetLabel.set('');
+    this.newPresetDescription.set('');
+    this.closeCreatePresetModal();
+  }
+
+  onNewPresetIdChange(event: CustomEvent<string> | Event): void {
+    this.newPresetId.set(extractModusValue(event));
+  }
+
+  onNewPresetLabelChange(event: CustomEvent<string> | Event): void {
+    this.newPresetLabel.set(extractModusValue(event));
+  }
+
+  onNewPresetDescriptionChange(event: CustomEvent<string> | Event): void {
+    this.newPresetDescription.set(extractModusValue(event));
+  }
+
+  onDeletePreset(preset: FeatureVisibilityPreset): void {
+    this.featureVisibilityService.deletePreset(preset.id);
+    if (this.editingPresetId() === preset.id) {
+      this.onCancelEditPreset();
+    }
+    this.toastService.info(`Deleted "${preset.label}" preset`);
+  }
+
+  isCorePreset(presetId: string): boolean {
+    return presetId === 'internal-all' || presetId === 'developer-default' || presetId === 'may26-shareout';
+  }
+
+  onDuplicatePreset(preset: FeatureVisibilityPreset): void {
+    const duplicateId = `${preset.id}-copy`;
+    this.featureVisibilityService.createPreset(
+      duplicateId,
+      `${preset.label} Copy`,
+      `Duplicate of ${preset.label}`,
+      { ...preset.overrides }
+    );
+    this.syncPresetToDevServer(duplicateId, preset.overrides);
+    this.toastService.success(`Duplicated "${preset.label}"`);
+  }
+
+  onAssignPresetToTarget(target: 'dev' | 'prod', event: CustomEvent<string> | Event): void {
+    const presetId = extractModusValue(event);
+    if (!presetId) return;
+    this.featureVisibilityService.setDeploymentTarget(target, presetId);
+    this.syncDeploymentTargetToDevServer(target, presetId);
+    this.toastService.success(`Assigned "${presetId}" to ${target.toUpperCase()} deployment`);
+  }
+
+  private syncDeploymentTargetToDevServer(target: 'dev' | 'prod', presetId: string): void {
+    fetch('http://localhost:4250/fv/sync-deployment-target', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target, presetId }),
+    }).catch(() => {
+      // Intentionally silent when fv-watch is not running.
+    });
   }
 
   isVisibilityGroupCollapsed(groupId: string): boolean {
@@ -1874,6 +2073,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.featureVisibilityService.resetPresetToDefault(preset.id);
     this.toastService.info(`Reset "${preset.label}" preset to defaults`);
   }
+
+  // Preview mode removed to reduce UX ambiguity; selection now opens editor directly.
 
   // --- Notification handlers ---
 
