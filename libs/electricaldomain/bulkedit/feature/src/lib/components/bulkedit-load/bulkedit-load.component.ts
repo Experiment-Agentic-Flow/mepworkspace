@@ -780,7 +780,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         await grid.saveEditData();
         // hasEditData() returns true if there are unsaved changes in the grid, which can occur if validation errors prevent the save from completing.
         if (grid.hasEditData()) {
-          showToast(this.translocoService);
+          showToast(this.translocoService.translate('bulkedit.common.validation.applyCanceledDueToValidationError'));
           return;
         }
         if (this.bulkEditFacade.batchUpdatingLoadsSignal()) {

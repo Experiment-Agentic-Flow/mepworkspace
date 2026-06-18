@@ -21,7 +21,7 @@
             "required": "{{propertyName}} is required.",
             "mustBeNumber": "{{propertyName}} must be a valid number.",
             "mustBeInteger": "{{propertyName}} must be a whole number.",
-            "applyCanceledDueToValidationError": "Changes not applied. Please, fix the invalid value to continue."
+            "applyCanceledDueToValidationError": "Changes not applied. Please fix the invalid value to continue."
         }
     },
     "protectiveDevice": {

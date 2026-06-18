@@ -638,7 +638,7 @@ describe('BulkEditLoadComponent', () => {
 
       // Assert
       expect(mockSaveEditData).toHaveBeenCalled();
-      expect(mockShowToast).toHaveBeenCalled();
+      expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeMock.batchApplyLoads).not.toHaveBeenCalled();
     });
 
@@ -720,7 +720,7 @@ describe('BulkEditLoadComponent', () => {
       await registeredApplyHandler();
 
       // Assert
-      expect(mockShowToast).toHaveBeenCalled();
+      expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeMock.batchApplyLoads).not.toHaveBeenCalled();
     });
   });
