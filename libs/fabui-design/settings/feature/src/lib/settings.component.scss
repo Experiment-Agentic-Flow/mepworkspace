@@ -640,6 +640,12 @@
     background: color-mix(in srgb, var(--modus-wc-color-primary) 14%, transparent);
   }
 
+  .feature-visibility-chip--deployed-diff {
+    color: var(--modus-wc-color-warning-dark, var(--modus-wc-color-warning));
+    background: color-mix(in srgb, var(--modus-wc-color-warning) 20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--modus-wc-color-warning) 45%, transparent);
+  }
+
   .feature-visibility-parent-hint {
     display: inline-flex;
     align-items: center;

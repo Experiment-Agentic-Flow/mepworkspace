@@ -37,6 +37,7 @@ import {
   FeatureFlagViewModel,
   FeatureFlagKey,
   FeatureVisibilityService,
+  EXTERNAL_PRESET_ID,
   ThemeService,
   ThemePreference,
   STORAGE_KEYS,
@@ -672,9 +673,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
   readonly featureVisibilityModeLabel = computed(() => (this.featureVisibilityService.isExternalMode() ? 'External' : 'Internal'));
   readonly featureVisibilityPresets = this.featureVisibilityService.presets;
   readonly activeFeatureVisibilityPreset = this.featureVisibilityService.activePreset;
+  readonly deployedFeatureVisibilityPreset = computed(() =>
+    this.featureVisibilityPresets().find((preset) => preset.id === EXTERNAL_PRESET_ID)
+  );
   readonly isFeatureVisibilityPresetCustomized = this.featureVisibilityService.isActivePresetCustomized;
   readonly featureVisibilityPresetOptions = computed(() =>
-    this.featureVisibilityPresets().map((preset) => ({ value: preset.id, label: preset.label }))
+    this.featureVisibilityPresets().map((preset) => ({
+      value: preset.id,
+      label: preset.id === EXTERNAL_PRESET_ID ? `${preset.label} - Deployed` : preset.label,
+    }))
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
 
