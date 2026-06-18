@@ -23,10 +23,11 @@ import {
   IWorkPackage,
 } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { map, take } from 'rxjs';
+import { filter, map, switchMap, take } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 export interface DetailsFormValue {
@@ -70,6 +71,7 @@ type DetailsFormGroup = FormGroup<{
 export class WpFormDetailsComponent {
   readonly isCreating = input.required<boolean>();
   readonly workPackage = input<IWorkPackage | null>(null);
+  readonly projectId = input<string | null>(null);
 
   readonly valueChange = output<Partial<DetailsFormValue>>();
   readonly validityChange = output<boolean>();
@@ -119,6 +121,37 @@ export class WpFormDetailsComponent {
       });
       this.picklists.set(mapped);
     });
+
+    // In create mode, fetch defaults when a projectId becomes available
+    toObservable(this.projectId)
+      .pipe(
+        filter(() => this.isCreating()),
+        filter((id): id is string => !!id),
+        switchMap((projectId) => this.workPackagesService.getCreationDefaults(projectId)),
+        takeUntilDestroyed()
+      )
+      .subscribe((defaults) => {
+        this.form.patchValue(
+          { prefix: defaults.lastPrefix ?? null, number: defaults.nextNumber ?? null },
+          { emitEvent: false }
+        );
+      });
+
+    // In create mode, re-fetch defaults when prefix changes to update the number
+    this.form.controls.prefix.valueChanges
+      .pipe(
+        filter(() => this.isCreating()),
+        filter((prefix): prefix is string => !!prefix),
+        switchMap((prefix) => {
+          const projectId = this.projectId();
+          if (!projectId) return [];
+          return this.workPackagesService.getCreationDefaults(projectId, prefix);
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((defaults) => {
+        this.form.patchValue({ number: defaults.nextNumber ?? null }, { emitEvent: false });
+      });
 
     // When not creating, prefix/number are immutable — disable those controls
     effect(() => {
