@@ -300,13 +300,14 @@
       display: flex;
       gap: 24px;
       align-items: flex-start;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .selection-outline-card__field-column {
       display: flex;
       flex-direction: column;
       min-width: 0;
+      flex: 0 0 auto;
     }
 
     .selection-outline-card__color {
@@ -335,6 +336,8 @@
 
     .selection-outline-card__stroke-column .invalid-feedback {
       margin-top: 2px;
+      max-width: 18ch;
+      overflow-wrap: anywhere;
     }
   }
 
