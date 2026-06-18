@@ -353,6 +353,21 @@ export interface DeploymentPresetTargets {
   prod: FeatureVisibilityPresetId;
 }
 
+
+
+const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey>): Record<FeatureFlagKey, boolean> =>
+  FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+    acc[def.key] = visibleFlags.has(def.key);
+    return acc;
+  }, {} as Record<FeatureFlagKey, boolean>);
+
+
+
+
+
+
+
+
 const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'focus',
   'homeActiveProjects',
@@ -419,20 +434,17 @@ const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'workPackagesToolbarPanel',
 ]);
 
-const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
-
-const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey>): Record<FeatureFlagKey, boolean> =>
-  FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
-    acc[def.key] = visibleFlags.has(def.key);
-    return acc;
-  }, {} as Record<FeatureFlagKey, boolean>);
 
 
 
 
 
 
-const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+
+
+
+
+const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'featureVisibilityControls',
   'focus',
   'homeActiveProjects',
@@ -509,6 +521,7 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsUsersRoles',
   'settingsViewerMode',
   'settingsWorkflows',
+  'shopFloor',
   'shopFloorFiltersPanel',
   'shopFloorFocusView',
   'shopFloorKanban',
@@ -533,20 +546,118 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'workPackagesToolbarPanel',
 ]);
 
+
+const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'featureVisibilityControls',
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesContent',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
+  'navbarNotifications',
+  'projectActivityTab',
+  'projectCorsaViews',
+  'projectCreate',
+  'projectDashboard3dModels',
+  'projectDashboardStats',
+  'projectDashboardWorkPackages',
+  'projectEdit',
+  'projectFilesTab',
+  'projectInfoPanel',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSettings',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardConnectExisting',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsAiApi',
+  'settingsAiBehavior',
+  'settingsAiFeatures',
+  'settingsAiTraining',
+  'settingsBackupRecovery',
+  'settingsCadBim',
+  'settingsDevPreferences',
+  'settingsExtraMockProjects',
+  'settingsIntegrations',
+  'settingsLicensing',
+  'settingsNotifications',
+  'settingsPage',
+  'settingsPermissionsMatrix',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsProjectDataSource',
+  'settingsProjectSight',
+  'settingsRolesPermissions',
+  'settingsRoutingRules',
+  'settingsSecurity',
+  'settingsShopFloorMode',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'settingsStandards',
+  'settingsTrimbleConnect',
+  'settingsUsers',
+  'settingsUsersRoles',
+  'settingsViewerMode',
+  'settingsWorkflows',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'uiComponentsDemo',
+  'viewer3d',
+  'viewerAppearanceTab',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerModelIngestion',
+  'viewerProjectDataPanel',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
 const PRESETS: readonly FeatureVisibilityPreset[] = [
-  {
+                  {
     id: 'internal-all',
-    label: 'Internal All',
-    description: 'Show every feature flag for internal design and development.',
+    label: 'internal-all',
+    description: 'Custom synced preset.',
     overrides: buildPresetFlagsFromVisibleSet(INTERNAL_ALL_VISIBLE_FLAGS),
   },
-  {
+      {
     id: 'may26-shareout',
-    label: 'May26 Shareout',
-    description: 'Curated profile for stakeholder shareout with stable demo-safe paths.',
+    label: 'may26-shareout',
+    description: 'Custom synced preset.',
     overrides: buildPresetFlagsFromVisibleSet(MAY26_VISIBLE_FLAGS),
   },
-                        {
+                                  {
     id: 'developer-default',
     label: 'developer-default',
     description: 'Custom synced preset.',

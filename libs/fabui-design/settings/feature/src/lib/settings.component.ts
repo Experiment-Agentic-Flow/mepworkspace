@@ -715,11 +715,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const targets = this.deploymentTargets();
     const devPreset = this.devDeploymentPreset();
     const prodPreset = this.prodDeploymentPreset();
+    const savedPreset = this.editingPreset();
     const diffs = new Set<FeatureFlagKey>();
     for (const key of Object.keys(overrides) as FeatureFlagKey[]) {
       if (editingId === targets.dev && devPreset && overrides[key] !== devPreset.overrides[key]) {
         diffs.add(key);
       } else if (editingId === targets.prod && prodPreset && overrides[key] !== prodPreset.overrides[key]) {
+        diffs.add(key);
+      } else if (editingId !== targets.dev && editingId !== targets.prod && savedPreset && overrides[key] !== savedPreset.overrides[key]) {
         diffs.add(key);
       }
     }

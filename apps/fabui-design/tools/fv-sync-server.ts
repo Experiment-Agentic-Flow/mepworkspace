@@ -60,8 +60,13 @@ function escapeRegExp(value: string): string {
 function rewriteVisibleFlagsConstant(source: string, constantName: string, lines: string[]): string {
   const replacement = [`const ${constantName} = new Set<FeatureFlagKey>([`, ...lines, ']);'].join('\n');
   const escapedName = escapeRegExp(constantName);
-  const allMatchesPattern = new RegExp(`\\n?const ${escapedName} = new Set<FeatureFlagKey>\\(\\[[\\s\\S]*?\\]\\);\\n?`, 'g');
-  const withoutDuplicates = source.replace(allMatchesPattern, '\n');
+  // Remove multi-line array form: const NAME = new Set<FeatureFlagKey>([...]);
+  const arrayFormPattern = new RegExp(`\\n?const ${escapedName} = new Set<FeatureFlagKey>\\(\\[[\\s\\S]*?\\]\\);\\n?`, 'g');
+  // Remove single-line expression form: const NAME = new Set<FeatureFlagKey>(expr);
+  // e.g. FLAG_DEFS.map(...) — the array form regex won't match this
+  const singleLinePattern = new RegExp(`\\n?const ${escapedName} = new Set<FeatureFlagKey>\\([^\\n]+\\);\\n?`, 'g');
+  let withoutDuplicates = source.replace(arrayFormPattern, '\n');
+  withoutDuplicates = withoutDuplicates.replace(singleLinePattern, '\n');
   const insertionPoint = withoutDuplicates.indexOf('const PRESETS: readonly FeatureVisibilityPreset[] = [');
   if (insertionPoint === -1) return source;
   return `${withoutDuplicates.slice(0, insertionPoint)}${replacement}\n\n${withoutDuplicates.slice(insertionPoint)}`;
