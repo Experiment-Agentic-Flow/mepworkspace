@@ -90,22 +90,6 @@
         .drawing-select-filter-container {
           padding: 8px 10px;
           background-color: $col_neutral_gray_light;
-
-          .drawing-select-filter {
-            position: relative;
-
-            & div.theme-input-icon {
-              top: 7px;
-              left: 8px;
-              color: $col_neutral_gray_5;
-              font-size: 20px;
-            }
-
-            #btnClear {
-              font-size: 16px;
-              top: 8px;
-            }
-          }
         }
         .drawing-list-container {
           height: 450px;

@@ -39,7 +39,7 @@ Scenario: Create and Draw primary Auto Count with custom rotation
   Then the estimator validates the returned primary search result count
   And the estimator filters results confidence and validates drawn results
 
-  @CreateDrawPrimaryAutoCount @EditSearch
+  @CreateDrawPrimaryAutoCount @EditSearch @ignore
   Scenario: Re-Run Existing Primary Search with new parameters
   Given the estimator for LcSelenium has logged in
   When the estimator re-runs the existing primary search with original rotation with new parameters

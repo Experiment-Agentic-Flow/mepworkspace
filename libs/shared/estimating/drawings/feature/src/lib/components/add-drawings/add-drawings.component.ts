@@ -1,3 +1,4 @@
+import { AsyncPipe } from '@angular/common';
 import { Component, EventEmitter, Inject, OnDestroy, Output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
@@ -6,25 +7,38 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_ACCESS } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService } from '@jsverse/transloco';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { DxScrollViewModule } from 'devextreme-angular';
 import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
+import { DrawingFileUploaderComponent } from '../drawing-file-uploader/drawing-file-uploader.component';
 
 @Component({
   selector: 'mep-add-drawings',
+  imports: [
+    AddDrawingsAutoRenameCheckboxComponent,
+    AsyncPipe,
+    DrawingFileUploaderComponent,
+    DxScrollViewModule,
+    SharedPlatformProjectFilesFeatureModule,
+    SharedUserInterfaceToggleButtonModule,
+    TranslocoDirective,
+  ],
   templateUrl: './add-drawings.component.html',
   styleUrls: ['./add-drawings.component.scss'],
-  standalone: false,
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
@@ -165,16 +179,13 @@ export class AddDrawingsComponent implements OnDestroy {
             if (files.length > 0) {
               const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
 
-              this.drawingsFacade.uploadDrawings(
-                files,
-                {
-                  estimateId: this.selectedEstimateId,
-                  autoRenameDrawings: isAutoRenameEnabled,
-                  autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
-                  autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-                  storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
-                }
-              );
+              this.drawingsFacade.uploadDrawings(files, {
+                estimateId: this.selectedEstimateId,
+                autoRenameDrawings: isAutoRenameEnabled,
+                autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+                autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
+                storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
+              });
             }
           })
           .catch((error) => {
@@ -207,7 +218,7 @@ export class AddDrawingsComponent implements OnDestroy {
           autoRenameDrawings: isAutoRenameEnabled,
           autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
           autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-          storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
+          storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
         }
       );
 
