@@ -426,7 +426,7 @@ export class ConfigurationHelper {
       // single, persistent shared estimate that all graphical takeoff
       // tests reuse (mirroring how `sharedTakeoffEstimate` is reused
       // across non-graphical takeoff tests). Populated by running
-      // `Drawing.seed.spec.ts` once per environment and pasting the
+      // `drawing-seed.spec.ts` once per environment and pasting the
       // logged ids into the env JSON. The `sharedDrawingTakeoffEstimate`
       // fixture throws with a remediation pointer if these are missing.
       sharedDrawingTakeoffEstimateId:

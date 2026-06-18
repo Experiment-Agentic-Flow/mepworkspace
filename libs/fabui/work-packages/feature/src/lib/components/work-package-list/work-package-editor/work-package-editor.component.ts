@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ICreateWorkPackageRequest,
@@ -107,6 +107,21 @@ export class WorkPackageEditorComponent {
   // ── Event handlers from child forms ────────────────────────────────────────
 
   constructor() {
+    // Seed draft when entering edit mode so untouched fields are preserved on save
+    effect(() => {
+      const wp = this.workPackage();
+      if (!wp) return;
+      this.draft.set({
+        description: wp.description ?? null,
+        status: wp.status ?? null,
+        workshopId: wp.workshop?.id ?? null,
+        dueDate: wp.dueDate ?? null,
+        vdcDueDate: wp.vdcDueDate ?? null,
+        fabricationStartDate: wp.fabricationStartDate ?? null,
+        tags: wp.tags ?? [],
+      });
+    });
+
     this.facade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       this.loading.set(false);
       this.saved.emit(workPackage);
