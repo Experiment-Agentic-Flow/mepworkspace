@@ -254,7 +254,7 @@ describe('BulkEditCableComponent', () => {
     
       // Assert
       expect(mockSaveEditData).toHaveBeenCalled();
-      expect(mockShowToast).toHaveBeenCalled();
+      expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
     });
 
@@ -338,7 +338,7 @@ describe('BulkEditCableComponent', () => {
       await registeredApplyHandler();
 
       // Assert
-      expect(mockShowToast).toHaveBeenCalled();
+      expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
     });
   });

@@ -234,11 +234,11 @@ export function validateNumber(
 
   return true;
 }
-  
-export function showToast(translocoService: TranslocoService) : void {
+
+export function showToast(message : string) : void {
   notify(
   {
-    message: translocoService.translate('bulkedit.common.validation.applyCanceledDueToValidationError'),
+    message: message,
     type: 'error',
     displayTime: 4000,
     wrapperAttr: { id: 'toastValidationErrorWhenApplying' },
