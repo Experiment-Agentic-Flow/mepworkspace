@@ -112,16 +112,38 @@ export class WorkPackageListComponent {
       this.dataGrid?.instance?.refresh();
     });
 
-    this.workPackagesFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.workPackagesFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       this.inFlightRequestKey = null;
       this.inFlightPromise = null;
-      this.dataGrid?.instance?.refresh();
+      const refreshed = this.dataGrid?.instance?.refresh();
+      if (refreshed && workPackage?.id) {
+        const id = workPackage.id;
+        void refreshed.then(() => {
+          this.dataGrid?.instance?.option("focusedRowKey", id);
+          //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
+          //--- this will navigate to the newly created or edited work package
+          //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
+          //--- keep this code commented out for now, in case we want to use it in the future
+          //this.dataGrid?.instance?.navigateToRow(id);
+        });
+      }
     });
 
-    this.workPackagesFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.workPackagesFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       this.inFlightRequestKey = null;
       this.inFlightPromise = null;
-      this.dataGrid?.instance?.refresh();
+      const refreshed = this.dataGrid?.instance?.refresh();
+      if (refreshed && workPackage?.id) {
+        const id = workPackage.id;
+        void refreshed.then(() => {
+          this.dataGrid?.instance?.option("focusedRowKey", id);
+          //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
+          //--- this will navigate to the newly created or edited work package
+          //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
+          //--- keep this code commented out for now, in case we want to use it in the future
+          //this.dataGrid?.instance?.navigateToRow(id);
+        });
+      }
     });
 
     effect(() => {
