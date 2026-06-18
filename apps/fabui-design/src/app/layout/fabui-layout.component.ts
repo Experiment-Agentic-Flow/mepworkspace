@@ -106,6 +106,11 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     if (this.featureVisibility.isPreviewExternalMode()) return true;
     if (this.featureVisibility.isActivePresetCustomized()) return true;
     const activePreset = this.featureVisibility.activePreset();
+    const targets = this.featureVisibility.deploymentTargets();
+    const isDeploymentPreset = activePreset && (activePreset.id === targets.dev || activePreset.id === targets.prod);
+    // Suppress banner for deployment presets only when feature visibility controls
+    // are still accessible — if the preset hides them, keep the banner as escape hatch.
+    if (isDeploymentPreset && this.featureVisibility.isVisible('featureVisibilityControls')()) return false;
     // Always show banner when a non-default local preset is active so the user can switch back.
     if (activePreset && activePreset.id !== 'internal-all') return true;
     if (activePreset) return false;
