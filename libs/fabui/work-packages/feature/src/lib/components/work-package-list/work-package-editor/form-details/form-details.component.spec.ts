@@ -1,21 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
+import { Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { WpFormDetailsComponent } from './form-details.component';
 
 describe('WpFormDetailsComponent', () => {
   let subject: WpFormDetailsComponent;
   let workPackagesServiceMock: WorkPackagesService;
+  let pickListFacadeMock: PickListFacade;
+  let picklistSubject: Subject<any[]>;
 
   beforeEach(() => {
     jest.resetAllMocks();
+    picklistSubject = new Subject<any[]>();
     workPackagesServiceMock = MockService(WorkPackagesService, {
       searchWorkshops: jest.fn(),
     });
+    pickListFacadeMock = MockService(PickListFacade, {
+      picklist$: picklistSubject.asObservable(),
+      getPickList: jest.fn(),
+    });
     TestBed.configureTestingModule({
-      providers: [{ provide: WorkPackagesService, useValue: workPackagesServiceMock }],
+      providers: [
+        { provide: WorkPackagesService, useValue: workPackagesServiceMock },
+        { provide: PickListFacade, useValue: pickListFacadeMock },
+      ],
     });
     subject = TestBed.runInInjectionContext(() => new WpFormDetailsComponent());
   });
@@ -95,5 +107,64 @@ describe('WpFormDetailsComponent', () => {
     (subject as any).workPackage = signal(null);
     TestBed.flushEffects();
     expect(subject.form.getRawValue().prefix).toBeNull();
+  });
+
+  it('should update picklists signal when picklist$ emits named data', () => {
+    picklistSubject.next([
+      { name: 'workpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] } as any,
+    ]);
+    expect(subject.picklists()['workpackagestatus']).toHaveLength(1);
+  });
+
+  it('should skip picklist entries with null name', () => {
+    picklistSubject.next([
+      { name: null, items: [{ value: 'Draft', label: 'Draft' }] } as any,
+      { name: 'workpackageStatus', items: [{ value: 'Active', label: 'Active' }] } as any,
+    ]);
+    expect(Object.keys(subject.picklists())).toEqual(['workpackagestatus']);
+  });
+
+  it('should handle picklist entries with null items array', () => {
+    picklistSubject.next([{ name: 'workpackageStatus', items: null } as any]);
+    expect(subject.picklists()['workpackagestatus']).toEqual([]);
+  });
+
+  it('should include items in statusOptions when picklist has entries', () => {
+    picklistSubject.next([{
+      name: 'workpackageStatus',
+      items: [
+        { value: 'Draft', label: 'Draft' },
+        { value: 'Ready', label: null },
+      ],
+    } as any]);
+    const options = subject.statusOptions();
+    expect(options.some((o) => o.value === 'Draft')).toBe(true);
+    expect(options.some((o) => o.value === 'Ready' && o.label === 'Ready')).toBe(true);
+  });
+
+  it('should skip items with empty or null value in buildOptions', () => {
+    picklistSubject.next([{
+      name: 'workpackageStatus',
+      items: [{ value: '', label: 'Empty' }, { value: null, label: 'Null' }],
+    } as any]);
+    const options = subject.statusOptions();
+    // Only the leading empty option remains
+    expect(options).toHaveLength(1);
+    expect(options[0].value).toBe('');
+  });
+
+  it('should patch workPackage with undefined fields as null', () => {
+    (subject as any).isCreating = signal(true);
+    (subject as any).workPackage = signal({
+      prefix: undefined,
+      number: undefined,
+      description: undefined,
+      status: undefined,
+      workshop: null,
+    });
+    TestBed.flushEffects();
+    const val = subject.form.getRawValue();
+    expect(val.prefix).toBeNull();
+    expect(val.workshopId).toBeNull();
   });
 });

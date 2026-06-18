@@ -200,4 +200,33 @@ describe('WorkPackageEditorComponent', () => {
     expect(workPackagesFacadeMock.updateWorkPackage).toHaveBeenCalled();
     expect(subject.loading()).toBe(true);
   });
+
+  it('should seed draft from workPackage effect when workPackage signal is set', () => {
+    const subject = createSubject();
+    const wp = {
+      id: 'wp-seed',
+      description: 'Test desc',
+      status: 'Draft',
+      workshop: { id: 'ws-1', name: 'Shop A' },
+      dueDate: '2025-01-01',
+      vdcDueDate: '2025-02-01',
+      fabricationStartDate: '2025-03-01',
+      tags: ['t1', 't2'],
+    };
+    (subject as any).workPackage = signal(wp);
+    TestBed.flushEffects();
+    const draft = (subject as any).draft();
+    expect(draft.description).toBe('Test desc');
+    expect(draft.status).toBe('Draft');
+    expect(draft.workshopId).toBe('ws-1');
+    expect(draft.dueDate).toBe('2025-01-01');
+    expect(draft.tags).toEqual(['t1', 't2']);
+  });
+
+  it('should not update draft in effect when workPackage is null', () => {
+    const subject = createSubject();
+    (subject as any).workPackage = signal(null);
+    TestBed.flushEffects();
+    expect((subject as any).draft()).toEqual({});
+  });
 });
