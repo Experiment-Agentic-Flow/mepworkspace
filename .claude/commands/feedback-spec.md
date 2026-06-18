@@ -31,17 +31,16 @@ Spec — their ground-truth signal about spec accuracy.
 | `partially-accurate` | Mostly right but required adjustments during implementation |
 | `inaccurate` | Wrong or incomplete enough to cause significant rework |
 
-**`--section <N>` (optional)**: Pin feedback to a specific section (1–9):
-`1`=Overview, `2`=Background, `3`=Requirements, `4`=Technical Architecture,
-`5`=Security Analysis, `6`=Implementation Plan, `7`=Testing Strategy,
-`8`=Risk Assessment, `9`=Rollout.
+**`--section <N>` (optional)**: Pin feedback to a specific section (1–5):
+`1`=Implementation Plan, `2`=Open Questions, `3`=Risks, `4`=Acceptance Criteria,
+`5`=Security Notes.
 
 **Examples**:
 
 ```bash
 /feedback-spec HON-37116 --accuracy accurate
-/feedback-spec HON-37116 --accuracy partially-accurate --section 6 --comments "Step 3 referenced a method that doesn't exist; had to create it"
-/feedback-spec HON-37116 --accuracy inaccurate --comments "Facade selector names in section 4 were all wrong"
+/feedback-spec HON-37116 --accuracy partially-accurate --section 1 --comments "Step 3 referenced a method that doesn't exist; had to create it"
+/feedback-spec HON-37116 --accuracy inaccurate --comments "Facade selector names in section 1 were all wrong"
 ```
 
 ## Workflow
@@ -92,6 +91,6 @@ Spec — their ground-truth signal about spec accuracy.
 
 - Spec file not found → report expected path and stop.
 - `--accuracy` not provided or invalid → stop and list valid options.
-- `--section` not between 1 and 9 → stop and explain valid values.
+- `--section` not between 1 and 5 → stop and explain valid values.
 - `METRICS.md` cannot be written → report and stop.
 - Do NOT modify any part of the spec file other than `implementationFeedback`.
