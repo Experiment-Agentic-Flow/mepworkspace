@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -127,12 +128,16 @@ export class SearchTextPopupComponent {
       } else {
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
+        const hadSearch = untracked(() => this.allFilesSearchResult()) !== null;
         this.allFilesSearchResult.set(null);
         this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
         this.drawingsFacade.clearTextSearch();
         this.drawingsFacade.clearAllDrawingsTextSearch();
+        if (hadSearch) {
+          this.sharedGraphicalTakeoffApi.clearTextSearchHighlights();
+        }
       }
     });
 
