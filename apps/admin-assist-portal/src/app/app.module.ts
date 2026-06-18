@@ -64,6 +64,10 @@ import { DistributorIntegrationsStateServiceInterface } from "@hcworkspace/admin
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
+     { 
+      provide: LoginStateServiceInterface, 
+      useExisting: AdminAssistPortalStateService 
+    },
     { 
       provide: HomeStateServiceInterface, 
       useExisting: AdminAssistPortalStateService 
