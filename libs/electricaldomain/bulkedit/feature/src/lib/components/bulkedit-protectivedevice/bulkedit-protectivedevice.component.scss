@@ -34,26 +34,40 @@
   cursor: default;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated {
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-focus-overlay {
+  display: none !important;
+}
+
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.dx-focused,
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.dx-state-focused {
+  outline: 0;
+  box-shadow: none;
+}
+
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  transition: none;
+}
+
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector--link {
   cursor: pointer;
   color: inherit;
   text-decoration: none;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover {
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector--link:hover,
+:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector--link:focus {
   color: var(--primary-palette-trimble-blue, #0063A3);
   text-decoration: underline;
   text-decoration-color: currentColor;
   text-underline-offset: 2px;
-}
-
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover > *,
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover .dx-template-wrapper,
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.protective-device-selector-cell--populated:hover .dx-datagrid-text-content {
-  color: inherit;
-  text-decoration: inherit;
-  text-decoration-color: inherit;
-  text-underline-offset: inherit;
 }
 
 :host ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview,

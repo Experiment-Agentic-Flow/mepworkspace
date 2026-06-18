@@ -1,7 +1,6 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
-  CellPreparedEvent,
   ContentReadyEvent,
   EditCanceledEvent,
   EditingStartEvent,
@@ -46,6 +45,8 @@ export type BulkEditFilterOperation =
   | 'anyof'
   | 'noneof';
 
+type BulkEditCellTemplate = string | ((container: HTMLElement, cellInfo: any) => void);
+
 export interface BulkEditColumnOptions {
   dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
@@ -60,7 +61,7 @@ export interface BulkEditColumnOptions {
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
   visible?: boolean;
-  cellTemplate?: string;
+  cellTemplate?: BulkEditCellTemplate;
   editCellTemplate?: string;
   lookup?: {
     dataSource: any[] | (() => any[]);
@@ -166,7 +167,6 @@ export interface BulkEditGridOptions {
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
   onCellClick?: (event: any) => void;
-  onCellPrepared?: (event: CellPreparedEvent) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
   onRowUpdated?: (event: RowUpdatedEvent) => void;
   onSelectionChanged?: (event: SelectionChangedEvent) => void;
