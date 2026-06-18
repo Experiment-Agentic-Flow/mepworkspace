@@ -5,7 +5,8 @@ import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
  * Helper function to generate the BulkEditColumnOptions for the Design Current column.
- * @param caption The caption to be displayed for the column header.
+ * @param textContent The text content to be displayed for the column header.
+ * @param title The title to be displayed for the column header.
  * @param translocoService The Transloco service used to translate validation error messages
  * @return BulkEditColumnOptions configured for the Design Current column.
  */
