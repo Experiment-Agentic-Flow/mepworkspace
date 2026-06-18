@@ -30,10 +30,6 @@ export class ProtectivedeviceSelectorNavigationService {
   hasAfdd : boolean | null;
   deviceData: DeviceDataId | null;
 
-  ocpdOptions?: DeviceOptions | null;
-  afddOptions?: DeviceOptions | null;
-  rcdOptions?: DeviceOptions | null;
-
   constructor() {
     this.deviceCallerPath = "";
     this.deviceType = CircuitProtectionDeviceType.Ocpd;
@@ -52,9 +48,6 @@ export class ProtectivedeviceSelectorNavigationService {
     this.hasRcd = false;
     this.hasAfdd = false;
     this.deviceData = null;
-    this.ocpdOptions = null;
-    this.afddOptions = null;
-    this.rcdOptions = null;
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
