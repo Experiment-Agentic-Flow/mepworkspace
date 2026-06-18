@@ -1,15 +1,50 @@
-<div class="container" *transloco="let t; read: 'drawingsFeature'">
-  <div class="circular-progress" [style.background]="currentProgressStyle()">
-    <div class="image-container"><img src="assets/estimation/images/conversion_path.png" /></div>
-  </div>
-  <div *transloco="let t; read: 'drawingsFeature'">
-    <div class="converted-text">
-      {{
-        t('drawings.drawingsConvertedProgressText',{
-          drawingsConverted: drawingsUploaded(), 
-          totalDrawingToConvert: drawingsToUpload()
-        })
-      }}
+@if (showConvertedDrawingsProgress()) {
+  <div class="container" *transloco="let t; read: 'drawingsFeature'">
+    <div class="circular-progress" [style.background]="currentProgressStyle()">
+      <div class="image-container"><img src="assets/estimation/images/conversion_path.png" /></div>
+    </div>
+    <div *transloco="let t; read: 'drawingsFeature'">
+      <div class="converted-text">
+        {{
+          t('drawings.drawingsConvertedProgressText', {
+            drawingsConverted: drawingsUploaded(),
+            totalDrawingToConvert: drawingsToUpload(),
+          })
+        }}
+      </div>
     </div>
   </div>
-</div>
+} @else if (showDrawingConversionSummary()) {
+  <div id="drawing-conversion-summary" (click)="onTogglePopover()">
+    <mep-drawing-conversion-summary
+      [drawingConversionResults]="drawingConversionResults"
+      [drawingRecentlyFailedConversionResults]="drawingRecentlyFailedConversionResults"
+      [selected]="isConversionPopoverVisible"
+    >
+    </mep-drawing-conversion-summary>
+  </div>
+
+  <dx-popover
+    *transloco="let t; read: 'drawingsFeature.drawings'"
+    target="#drawing-conversion-summary"
+    title="{{ t('drawingsFailedConversionPopover') }}"
+    [visible]="isConversionPopoverVisible"
+    [showTitle]="true"
+    [position]="{ my: 'left top', at: 'left bottom', offset: '0 -10' }"
+    [wrapperAttr]="{ class: 'drawing-conversion-popover-wrapper custom-popover' }"
+    (onHiding)="onTogglePopover(true)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <ul>
+        @for (drawing of drawingRecentlyFailedConversionResults; track drawing) {
+          <li>
+            {{ drawing.name }}
+          </li>
+        }
+      </ul>
+      <button id="dismissButton" class="btn dismiss-button" (click)="dismissFailedConversionSummary()">
+        {{ t('dismiss') }}
+      </button>
+    </div>
+  </dx-popover>
+}

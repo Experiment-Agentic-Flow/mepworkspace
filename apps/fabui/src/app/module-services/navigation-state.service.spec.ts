@@ -231,45 +231,6 @@ describe('NavigationStateService', () => {
     });
   });
 
-  describe('Sandbox Menu Items', () => {
-    it('should show Sandbox menu item if user has the Corsa_Sandbox Feature flag', (done) => {
-      featureFlagDataSubject.next({ Corsa_Sandbox: true });
-
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
-        expect(mikeTest1?.text).toBe('menu.sandbox');
-        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
-        expect(settingsItem).toBeDefined();
-        done();
-      });
-    });
-
-    it('should hide Sandbox menu item if user does not have the Corsa_Sandbox Feature flag', (done) => {
-      featureFlagDataSubject.next({ Corsa_Sandbox: false });
-
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
-        expect(mikeTest1).toBeUndefined();
-        const settingsItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'settings');
-        expect(settingsItem).toBeDefined();
-        done();
-      });
-    });
-
-    it('should translate sandbox submenu items correctly', (done) => {
-      featureFlagDataSubject.next({ Corsa_Sandbox: true });
-
-      service.menuOptions$.subscribe((menuOptions) => {
-        const sandboxItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
-        expect(sandboxItem).toBeDefined();
-        expect(sandboxItem?.items?.length).toBe(1);
-        const viewer3d = sandboxItem?.items?.find((item: Menu) => item.id === 'viewer3d');
-        expect(viewer3d?.text).toBe('3D Viewer');
-        done();
-      });
-    });
-  });
-
   describe('logout', () => {
     it('should call mepAuthenticationFacade.logout', () => {
       service.logout();

@@ -1,3 +1,4 @@
+import { Activity } from "../models/responses/activity.model";
 import { IntegrationDetails } from "../models/responses/integration-details.model";
 import { Integration } from "../models/responses/integration.model";
 import * as DistributorOnboardingActions from "./distributor-onboarding.actions";
@@ -5,11 +6,13 @@ import * as DistributorOnboardingActions from "./distributor-onboarding.actions"
 export interface DistributorOnboardingState {
   integrations: Array<Integration> | null;
   integrationDetails: IntegrationDetails | null;
+  activities: Array<Activity> | null;
 }
 
 export const distributorOnboardingInitialState: DistributorOnboardingState = {
   integrations: null,
-  integrationDetails: null
+  integrationDetails: null,
+  activities: null
 };
 
 export function distributorOnboardingReducer(
@@ -51,6 +54,24 @@ export function distributorOnboardingReducer(
       return {
         ...state,
         integrationDetails: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadActivities:
+      return {
+        ...state,
+        activities: null
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadActivitiesSuccess:
+      return {
+        ...state,
+        activities: action.activities
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadActivitiesFailure:
+      return {
+        ...state,
+        activities: null
       };
 
     default:

@@ -62,21 +62,11 @@ export abstract class DrawingsApi {
    * Emits true if currently handling page reviews. Use this to know when the PDF renderer is busy.
    */
   readonly isReviewingPages$: Observable<boolean>;
-  showSpinnerDuringScaleChange: boolean;
 
   /**
    * Set the rename drawing context to show/hide manual/auto rename options.
    */
   abstract setRenameDrawingContext(context: RenameDrawingContext): void;
-
-  /**
-   * Checks if a drawing with the specified name already exists for the currently selected estimate
-   */
-  abstract checkDrawingNameAndNumberExists(
-    excludeId: string,
-    drawingName: string,
-    numberText: string
-  ): Observable<boolean>;
 
   /**
    * Get all the drawing overlays for the specified estimate
