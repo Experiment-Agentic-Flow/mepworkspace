@@ -53,13 +53,18 @@ function buildVisibleSetLines(overrides: Record<string, boolean>): string[] {
     .map((key) => `  '${key}',`);
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function rewriteVisibleFlagsConstant(source: string, constantName: string, lines: string[]): string {
-  const pattern = new RegExp(`const ${constantName} = new Set<FeatureFlagKey>\\(\\[[\\s\\S]*?\\]\\);`, 'm');
   const replacement = [`const ${constantName} = new Set<FeatureFlagKey>([`, ...lines, ']);'].join('\n');
-  if (!pattern.test(source)) {
-    return source;
-  }
-  return source.replace(pattern, replacement);
+  const escapedName = escapeRegExp(constantName);
+  const allMatchesPattern = new RegExp(`\\n?const ${escapedName} = new Set<FeatureFlagKey>\\(\\[[\\s\\S]*?\\]\\);\\n?`, 'g');
+  const withoutDuplicates = source.replace(allMatchesPattern, '\n');
+  const insertionPoint = withoutDuplicates.indexOf('const PRESETS: readonly FeatureVisibilityPreset[] = [');
+  if (insertionPoint === -1) return source;
+  return `${withoutDuplicates.slice(0, insertionPoint)}${replacement}\n\n${withoutDuplicates.slice(insertionPoint)}`;
 }
 
 function upsertVisibleFlagsConstant(source: string, constantName: string, lines: string[]): string {
@@ -107,8 +112,8 @@ function rewriteDeploymentTarget(source: string, target: 'dev' | 'prod', presetI
 
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    const chunks: Uint8Array[] = [];
+    req.on('data', (chunk: Uint8Array) => chunks.push(chunk));
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
