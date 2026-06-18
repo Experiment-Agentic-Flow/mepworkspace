@@ -9,7 +9,7 @@ allowed-tools: >
   mcp__etools__bitbucket_get-pull-request mcp__etools__bitbucket_get-pr-diff
   mcp__etools__bitbucket_get-commits mcp__etools__bitbucket_get-pr-activities
   mcp__etools__bitbucket_get-file-content mcp__etools__bitbucket_browse-files
-  Bash(npx nx *) Bash(git *) Bash(npm run *) Bash(find . *) Bash(grep *)
+  Bash(npx nx *) Bash(git *) Bash(npm run affected:*) Bash(npm run reset) Bash(find . *) Bash(grep *)
   Read Edit Write
 effort: high
 disable-model-invocation: true
@@ -36,7 +36,7 @@ step or fabricate PR information.**
 | `--dry-run` | Analyze and report issues without applying fixes. Re-run without flag to apply. |
 | `--skip-tests` | Skip running tests after applying fixes |
 | `--auto-commit` | Commit changes locally after all fixes pass. Does NOT push. |
-| `--priority=<level>` | `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low`/default (all) |
+| `--priority=<level>` | `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low`/default (3.1–3.4, all) |
 | `-y`, `--yes` | Skip confirmation prompts |
 
 ## Bitbucket Configuration
