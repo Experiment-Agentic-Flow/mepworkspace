@@ -153,16 +153,6 @@ describe('BidBreakdownFacade', () => {
     });
   });
 
-  describe('forceCalculation', () => {
-    it('should dispatch startCalculation action', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.forceCalculation();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.forceCalculation());
-    });
-  });
-
   describe('getCalculationStatus', () => {
     it('should dispatch getCalculationStatus action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
