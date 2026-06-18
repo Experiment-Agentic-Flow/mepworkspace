@@ -53,6 +53,34 @@
   top: 8px;
 }
 
+.percent-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 12px;
+  margin-right: 12px;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.percent-toggle > span {
+  flex-shrink: 0;
+}
+
+.percent-toggle-option {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.percent-toggle-option label {
+  margin-left: 4px;
+  margin-bottom: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .header-row {
   background-color: #F1F1F6;
   height: 48px;
