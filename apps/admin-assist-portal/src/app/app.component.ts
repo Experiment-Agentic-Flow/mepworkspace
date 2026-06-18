@@ -39,14 +39,14 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private spinnerFacade: SpinnerFacade,
     private toastMessageFacade: ToastMessageFacade,
-    private AuthenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi,
   ) {
     const navigationEnd$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       startWith(this.router.url)
     );
 
-    combineLatest([navigationEnd$, this.AuthenticateApi.isAuthenticated$])
+    combineLatest([navigationEnd$, this.authenticateApi.isAuthenticated$])
       .pipe(map(([_, isAuthenticated]) => {
           this.selectedPath = this.router.url.split('/')[1];
 
@@ -74,7 +74,7 @@ export class AppComponent implements OnInit {
       }, this.toastMessageConfig?.delay);
     });
 
-    this.AuthenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
+    this.authenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         if (claims) {
@@ -106,7 +106,7 @@ export class AppComponent implements OnInit {
   }
 
   onSignOutClick() {
-    this.AuthenticateApi.logout(AdminAssistPortalRoutes.Transition);
+    this.authenticateApi.logout(AdminAssistPortalRoutes.Transition);
     localStorage.removeItem('isInternalUser');
   }
 
