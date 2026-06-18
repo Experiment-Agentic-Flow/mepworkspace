@@ -6,6 +6,7 @@ import { Subject } from "rxjs";
 import { CompanySummary, IntegrationTypeEnum } from "@hcworkspace/admin-assist-portal/app";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
 import { ReactiveFormsModule } from "@angular/forms";
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from "@angular/core";
 
 describe('NewIntegrationModal', () => {
   let component: NewIntegrationModal;
@@ -47,7 +48,8 @@ describe('NewIntegrationModal', () => {
       providers: [
         { provide: Router, useValue: routerStub },
         { provide: StateService, useValue: stateServiceStub }
-      ]
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(NewIntegrationModal);
