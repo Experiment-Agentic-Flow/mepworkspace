@@ -60,6 +60,7 @@ const CREATE_PREFIX = '__create__::';
       [items]="items()"
       [value]="inputValue()"
       [autoComplete]="'off'"
+      [autoCorrect]="'off'"
       [showMenuOnFocus]="true"
       [includeClear]="includeClear()"
       [includeSearch]="includeSearch()"

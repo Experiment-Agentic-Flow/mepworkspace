@@ -29,14 +29,12 @@ import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcBadge, FabuiModusWcModal],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcBadge],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -79,8 +77,6 @@ export class WorkPackageListComponent {
   public readonly loading = signal(false);
   public readonly totalCount = signal(0);
   public readonly error = signal<string | null>(null);
-  public readonly deleteConfirmOpen = signal(false);
-  public readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
 
   readonly showColumnChooser = input(false);
   readonly viewMode = input<'table' | 'group'>('table');
@@ -253,32 +249,7 @@ export class WorkPackageListComponent {
       return;
     }
 
-    this.pendingDeleteWorkPackage.set(workPackage);
-    this.deleteConfirmOpen.set(true);
-  }
-
-  public onDeleteCancel(): void {
-    this.deleteConfirmOpen.set(false);
-    this.pendingDeleteWorkPackage.set(null);
-  }
-
-  public onDeleteConfirm(): void {
-    const workPackage = this.pendingDeleteWorkPackage();
-    this.deleteConfirmOpen.set(false);
-
-    if (!workPackage?.id) {
-      this.pendingDeleteWorkPackage.set(null);
-      return;
-    }
-
-    this.workPackagesFacade.deleteWorkPackage(workPackage.id, 'work-packages.work-package-delete');
     this.deleteClick.emit(workPackage);
-    this.pendingDeleteWorkPackage.set(null);
-  }
-
-  public getPendingDeletePackageDisplayId(): string {
-    const workPackage = this.pendingDeleteWorkPackage();
-    return workPackage?.name ?? workPackage?.id ?? '';
   }
 
   public readonly getProjectName = (workPackage: IWorkPackage | null | undefined): string =>
