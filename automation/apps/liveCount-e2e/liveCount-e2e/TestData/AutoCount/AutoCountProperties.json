@@ -161,17 +161,17 @@
   {
     // 25
     // Scenario : Uncounted Search Results Modal - Original Rotation
-    "primaryAutoCountSearchCount": "199 uncounted search results"
+    "primaryAutoCountSearchCount": "199 / 199"
   },
   {
     // 26
     // Scenario : Uncounted Search Results Modal - 90 Rotation
-    "primaryAutoCountSearchCount": "124 uncounted search results"
+    "primaryAutoCountSearchCount": "124 / 124"
   },
   {
     // 27
     // Scenario : Uncounted Search Results Modal - Custom Rotation
-    "primaryAutoCountSearchCount": "123 uncounted search results"
+    "primaryAutoCountSearchCount": "123 / 123"
   },
   {
     // 28
@@ -182,12 +182,12 @@
   {
     // 29
     // Scenario : Remaining Search Results - Draw and Continue
-    "primaryAutoCountSearchCount": "4 uncounted search results"
+    "primaryAutoCountSearchCount": "0 / 4"
   },
   {
     // 30
     // Scenario : Remaining Search Results - Missing Results Added
-    "primaryAutoCountSearchCount": "7 uncounted search results"
+    "primaryAutoCountSearchCount": "3 / 7"
   },
   {
     //31
@@ -204,7 +204,7 @@
   {
     // 33
     // Scenario : Remaining Search Results - Missing Results Added
-    "primaryAutoCountSearchCount": "4 uncounted search results"
+    "primaryAutoCountSearchCount": "0 / 4"
   },
   {
     // 34

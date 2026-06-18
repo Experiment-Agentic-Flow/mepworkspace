@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, filter, map, switchMap } from 'rxjs/operators';
 import { BidBreakdownService } from '../services/bid-breakdown.service';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 
@@ -35,6 +35,33 @@ export class BidBreakdownEffects {
           catchError((error) => {
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
           })
+        )
+      )
+    )
+  );
+
+  getCalculationStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.getCalculationStatus),
+      switchMap(() =>
+        this.bidBreakdownService.getCalculationStatus().pipe(
+          map((status) => BidBreakdownActions.getCalculationStatusSuccess({ status })),
+          catchError(() => {
+            return of(BidBreakdownActions.getCalculationStatusFailed());
+          })
+        )
+      )
+    )
+  );
+
+  triggerForceCalculationOnWaiting$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.getCalculationStatusSuccess),
+      filter(({ status }) => status.currentState === 'Waiting'),
+      switchMap(() =>
+        this.bidBreakdownService.forceCalculation().pipe(
+          map(() => BidBreakdownActions.forceCalculationSuccess()),
+          catchError(() => of(BidBreakdownActions.forceCalculationFailed()))
         )
       )
     )
