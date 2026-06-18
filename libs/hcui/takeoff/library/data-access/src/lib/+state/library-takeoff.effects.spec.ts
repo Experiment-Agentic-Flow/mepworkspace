@@ -11,7 +11,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of } from 'rxjs';
-import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
+import { LibraryTakeoffProviderFactory } from '../services/library-takeoff-provider-factory';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
@@ -23,14 +23,14 @@ describe('LibraryTakeoffEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    let mockStateService = MockService(LibraryTakeoffDataAccessStateService, {
+    const mockProviderFactory = MockService(LibraryTakeoffProviderFactory, {
       contentProviders$: of([]),
     });
 
     TestBed.configureTestingModule({
       providers: [
         LibraryTakeoffEffects,
-        { provide: LibraryTakeoffDataAccessStateService, useFactory: () => mockStateService },
+        { provide: LibraryTakeoffProviderFactory, useValue: mockProviderFactory },
         provideMockActions(() => actions$),
         provideMockStore({ initialState: cloneDeep(initialState) }),
       ],
@@ -91,8 +91,8 @@ describe('LibraryTakeoffEffects', () => {
           getContentDetails: jest.fn().mockReturnValue(of({})),
         };
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([
+        const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
+        mockProviderFactory.contentProviders$ = of([
           expectedProvider,
           { providerKey: 'other-provider', getContentDetails: () => undefined },
         ] as any);
@@ -123,8 +123,8 @@ describe('LibraryTakeoffEffects', () => {
           getContentDetails: () => of(contentDetails),
         };
 
-        const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-        mockStateService.contentProviders$ = of([expectedProvider] as any);
+        const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
+        mockProviderFactory.contentProviders$ = of([expectedProvider] as any);
 
         const selectedContent = { catalog: 'item-catalog', itemId: 'item-id' };
         actions$.next(testCaseAction(selectedContent));
@@ -152,8 +152,8 @@ describe('LibraryTakeoffEffects', () => {
         ),
       };
 
-      const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-      mockStateService.contentProviders$ = of([
+      const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
+      mockProviderFactory.contentProviders$ = of([
         expectedProvider,
         { providerKey: 'other-provider', getContentDetails: () => undefined },
       ] as any);
@@ -188,8 +188,8 @@ describe('LibraryTakeoffEffects', () => {
         getContentDetails: () => of(contentDetails),
       };
 
-      const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
-      mockStateService.contentProviders$ = of([expectedProvider] as any);
+      const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
+      mockProviderFactory.contentProviders$ = of([expectedProvider] as any);
 
       const selectedContent = {
         catalog: 'item-catalog',
