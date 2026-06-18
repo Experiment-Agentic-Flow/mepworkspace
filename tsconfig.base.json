@@ -210,6 +210,8 @@
       "@hcworkspace/fabui-design/home/feature": ["libs/fabui-design/home/feature/src/index.ts"],
       "@hcworkspace/fabui-design/home/data-access": ["libs/fabui-design/home/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/focus/feature": ["libs/fabui-design/focus/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/shop-floor/data-access": ["libs/fabui-design/shop-floor/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/shop-floor/feature": ["libs/fabui-design/shop-floor/feature/src/index.ts"],
       "@hcworkspace/fabui-design/settings/feature": ["libs/fabui-design/settings/feature/src/index.ts"],
       "@hcworkspace/fabui-design/shared/data-access": ["libs/fabui-design/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/shared/feature": ["libs/fabui-design/shared/feature/src/index.ts"],

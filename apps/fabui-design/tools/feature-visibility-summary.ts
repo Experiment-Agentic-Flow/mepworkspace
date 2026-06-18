@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Generates a markdown summary of the current EXTERNAL_PRESET_ID configuration.
+ * Generates a markdown summary of the current deployment preset configuration.
  * Paste the output into a PR description so Adrian knows what's visible/hidden
  * on external (stg/prod) deployments.
  *
@@ -11,7 +11,8 @@
  */
 
 import {
-  EXTERNAL_PRESET_ID,
+  DEV_PRESET_ID,
+  PROD_PRESET_ID,
   FLAG_DEFS,
   generatePresetSummary,
   FeatureVisibilityPresetId,
@@ -27,8 +28,9 @@ if (arg === '--all') {
     console.log('\n---\n');
   }
 } else {
-  const presetId = (arg as FeatureVisibilityPresetId) || EXTERNAL_PRESET_ID;
-  console.log(`Active EXTERNAL_PRESET_ID: \`${EXTERNAL_PRESET_ID}\`\n`);
+  const presetId = (arg as FeatureVisibilityPresetId) || PROD_PRESET_ID;
+  console.log(`Active DEV_PRESET_ID: \`${DEV_PRESET_ID}\``);
+  console.log(`Active PROD_PRESET_ID: \`${PROD_PRESET_ID}\`\n`);
   console.log(generatePresetSummary(presetId));
   console.log(`\n> Total flags in registry: ${FLAG_DEFS.length}`);
 }

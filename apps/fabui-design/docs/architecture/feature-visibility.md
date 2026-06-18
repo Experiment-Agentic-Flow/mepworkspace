@@ -44,7 +44,9 @@ Previously the only way to control what external users saw was to cut a separate
 
 **By default, everything is visible everywhere.** You only act when a feature is not yet ready for external users.
 
-Features are controlled by a registry in `FeatureVisibilityService`. If a feature isn't in the registry, it's always visible. If it is in the registry, its visibility on external builds is determined by the **designated production preset** (`EXTERNAL_PRESET_ID`).
+Features are controlled by a registry in `FeatureVisibilityService`. If a feature isn't in the registry, it's always visible. If it is in the registry, visibility is determined by **deployment preset assignments**:
+- `DEV_PRESET_ID` for the dev deployment
+- `PROD_PRESET_ID` for the external shareout deployment
 
 ```
 Not in registry                           → visible everywhere (default)
@@ -65,7 +67,7 @@ The service derives a mode from `environment.type`, which is baked into every bu
 | `stg` | External | Stable features only |
 | `prod` | External | Stable features only |
 
-The external site (`fabui-design.trimbleplatform.net`) uses the `prod` build. The internal dev site (`dev-fabui-design.mepdevelopment.net`) uses the `dev` build. No pipeline changes are needed — the mode is determined entirely by which environment file gets baked in at build time.
+The external site (`fabui-design.trimbleplatform.net`) uses the `prod` build and `PROD_PRESET_ID`. The internal dev site (`dev-fabui-design.mepdevelopment.net`) uses the `dev` build and `DEV_PRESET_ID`.
 
 ---
 
@@ -73,7 +75,7 @@ The external site (`fabui-design.trimbleplatform.net`) uses the `prod` build. Th
 
 ### Building a feature that IS ready for external users
 
-**Do nothing.** Build it normally. It will appear on both the internal dev site and the external site. No flag, no registry entry, no guard needed.
+Build it normally, then include it in whichever deployment presets should expose it (`DEV_PRESET_ID` and/or `PROD_PRESET_ID`).
 
 ### Building a feature that is NOT yet ready for external users
 
@@ -107,7 +109,7 @@ const FLAG_DEFS: FlagDef[] = [
 }
 ```
 
-That's it. On the internal dev site and locally, the feature is fully visible. On the external site it is hidden — no nav item, no route access, no dead links.
+On the dev site and prod site, visibility now follows their assigned presets. Locally you can still switch to `Internal All` for full visibility.
 
 ### Promoting a feature to external users
 
@@ -124,7 +126,7 @@ Or if the feature is permanently stable and you don't need to ever gate it again
 
 ### Previewing what external users see (locally)
 
-Open **Settings > Feature Visibility** (visible only on internal builds). Flip **"Preview External Mode"** on. Everything with `external: false` vanishes — exactly what an external user would see. Flip it off to return to normal.
+Open **Settings > Feature Visibility** (visible only on internal builds). Use **"Preview As External User"** to snapshot your current local state, apply the deployed preset, and simulate staged/production behavior in one action. Use **"Stop Preview"** to restore your prior local state.
 
 You can also toggle individual features on or off independently, to test specific combinations.
 
@@ -142,6 +144,14 @@ Preset behavior:
 - Active preset is persisted in `localStorage`.
 - Manual toggle changes after apply keep the preset selected but mark it as **customized**.
 - `Reset to Environment Defaults` clears preview mode, per-flag overrides, and active preset.
+- Deployment assignments are explicitly shown in **Deployment Status** cards:
+  - Dev deployment preset (`DEV_PRESET_ID`)
+  - External deployment preset (`PROD_PRESET_ID`)
+  - Summary counts (`N visible / M hidden`)
+- The local preset selector no longer embeds deployment labels; deployment context is separated from local testing controls.
+- Each feature toggle now indicates drift from deployed behavior:
+  - Toggles whose current effective value differs from the deployed preset show a `!= Deployed` chip.
+  - This comparison is computed per flag in `FeatureFlagViewModel.differsFromDeployed`.
 
 Important: visibility presets control **what is shown**. Dev/demo preferences (mock data source, extra mock projects, 3D viewer mode) are separate behavior switches and are persisted independently.
 
@@ -163,6 +173,27 @@ localStorage.removeItem('fabui_feature_visibility_preset_definitions');
 ```
 
 A banner is shown at the top of the app whenever any local override is active, so you always know when you're not in the default view.
+
+### Localhost troubleshooting (`Error Code: -102`)
+
+If `http://localhost:4201/settings` shows browser error `-102`, the dev server is usually down because Angular compile failed (not because feature visibility logic failed).
+
+Use this sequence:
+
+1. Check server output for compile errors:
+   - unresolved imports like `@hcworkspace/fabui-design/shop-floor/feature`
+   - unresolved imports like `@hcworkspace/fabui-design/shop-floor/data-access`
+2. Ensure path aliases exist in `tsconfig.base.json`:
+   - `@hcworkspace/fabui-design/shop-floor/feature` -> `libs/fabui-design/shop-floor/feature/src/index.ts`
+   - `@hcworkspace/fabui-design/shop-floor/data-access` -> `libs/fabui-design/shop-floor/data-access/src/index.ts`
+3. Restart cleanly:
+   ```bash
+   pkill -f "nx run fabui-design:serve" || true
+   pkill -f "nx serve fabui-design" || true
+   npx nx serve fabui-design --configuration=local
+   ```
+4. Confirm serve output includes:
+   - `Local: http://localhost:4201/`
 
 ---
 
@@ -279,7 +310,7 @@ Keep the system clean so it doesn't rot into a "flag graveyard." These are delib
 5. **Promotion is deliberate.** Adding a flag to the production preset's visible set is a conscious decision, called out in the PR description. (For this team, that's Pablo's call — no formal signoff gate.)
 6. **No permanent flags.** Once a feature is stable, delete the flag entry and remove the gated code paths / `@if` wrappers.
 7. **Single switch boundary.** For behavior differences (e.g. seed vs live data), branch once at the service/effect entrypoint — never scatter `isExternalMode()` checks across many components.
-8. **Local overrides are local only.** The per-feature toggles and Preview External Mode are for local testing. They live in `localStorage` and never influence what actually deploys. A "Reset to environment defaults" button clears them.
+8. **Local overrides are local only.** Per-feature toggles, preset selection, and external preview are for local testing only. They live in `localStorage` and never influence what actually deploys. A "Reset to environment defaults" button clears them.
 9. **Review flags at shareout time.** When prepping an external deploy, review the registry and delete stale flags + dead code. Tie hygiene to the deploy cadence, not the calendar.
 
 ## Production / shareout deployment workflow
@@ -290,35 +321,41 @@ On `stg` and `prod` builds, the app runs in **external mode**. External visibili
 
 ```typescript
 // feature-visibility.service.ts
-export const EXTERNAL_PRESET_ID: FeatureVisibilityPresetId = 'may26-shareout';
+export const DEV_PRESET_ID: FeatureVisibilityPresetId = 'developer-default';
+export const PROD_PRESET_ID: FeatureVisibilityPresetId = 'may26-shareout';
 ```
 
-Whatever flags the `may26-shareout` preset marks as `true` are visible to external users. Everything else is hidden. This replaces the old per-flag `external` field — the preset is the single source of truth.
+Whatever flags the `PROD_PRESET_ID` preset marks as `true` are visible to external users. Whatever flags the `DEV_PRESET_ID` preset marks as `true` are visible on the dev deployment.
 
 ### When you're ready to deploy
 
-1. **Verify locally:** Apply the target preset in Settings (or enable "Preview External Mode") and walk through the app to confirm the experience is correct.
+1. **Verify locally:** Apply the target preset in Settings (or use "Preview As External User") and walk through the app to confirm the experience is correct.
 2. **Generate the PR summary:** Run the script to get a markdown summary:
    ```bash
    npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/feature-visibility-summary.ts
    ```
    Paste the output into your PR description under a **Feature Visibility** section.
-3. **Sync your local May26 preset into code automatically:**
-   ```bash
-   # default URL: http://localhost:4200
-   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts
+3. **Sync your local May26 preset into code:**
 
-   # optional: target another running app URL
-   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts --url https://dev-fabui-design.mepdevelopment.net
+   **Option A — One-click (recommended):** Start the companion server alongside your dev server:
+   ```bash
+   npx nx fv-watch fabui-design
    ```
-   This reads `fabui_feature_visibility_preset_definitions` from browser `localStorage` and rewrites
-   `MAY26_VISIBLE_FLAGS` in `feature-visibility.service.ts`.
-   
-   If needed, the manual fallback still exists:
+   Then click **"Save Current Toggles To Preset"** in Settings. The UI auto-POSTs to the
+   companion server, which rewrites `MAY26_VISIBLE_FLAGS` in `feature-visibility.service.ts`.
+   If the companion server isn't running, the POST silently fails and you can use Option B instead.
+
+   **Option B — One-shot CLI sync:**
+   ```bash
+   # reads from browser localStorage via Playwright (default URL: http://localhost:4201)
+   npx nx fv-sync fabui-design
+   ```
+
+   **Option C — Manual fallback:**
    ```bash
    npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-preset.ts --file /tmp/may26.json
    ```
-4. **Change the active external preset if needed:** If you need to deploy a different profile, update `EXTERNAL_PRESET_ID` in `feature-visibility.service.ts` to point to the new preset.
+4. **Change deployment assignments if needed:** Update `DEV_PRESET_ID` and/or `PROD_PRESET_ID` in `feature-visibility.service.ts`.
 5. **Tag the PR for review:** Include `@Adrian` in the PR description so he knows which preset governs the deploy. The summary table makes it clear exactly what's visible and what's hidden.
 
 ### Adding a new shareout preset (example: `aug26-shareout`)
@@ -328,20 +365,21 @@ Use this when you want to prepare a new external profile without deleting `may26
 1. Add the new preset ID to the `FeatureVisibilityPresetId` type.
 2. Add the new preset object to `PRESETS` (with its `overrides`).
 3. Keep existing presets (for example `may26-shareout`) unless intentionally retiring them.
-4. Point `EXTERNAL_PRESET_ID` to the preset that should be live for the next shareout.
+4. Point `PROD_PRESET_ID` to the preset that should be live for the next shareout (and optionally update `DEV_PRESET_ID`).
 
 Important:
-- Only one preset is live on external deployments at a time: the one selected by `EXTERNAL_PRESET_ID`.
+- One preset is live per deployment target at a time: `DEV_PRESET_ID` (dev), `PROD_PRESET_ID` (external).
 - If a helper script has hardcoded preset IDs, update it when adding a new preset ID (for example the known preset list in `apps/fabui-design/tools/feature-visibility-summary.ts`).
 
 ### PR description template
 
-When your PR changes feature visibility (new flags, updated preset, or changed `EXTERNAL_PRESET_ID`), include this section:
+When your PR changes feature visibility (new flags, updated preset, or changed deployment preset IDs), include this section:
 
 ```markdown
 ## Feature Visibility
 
-**Active external preset:** `may26-shareout`
+**Dev deployment preset:** `developer-default`  
+**External deployment preset:** `may26-shareout`
 
 **Visible features (N):** Viewer 3D, Shop Floor, Focus, ...
 **Hidden features (M):** Project Create, Viewer Model Ingestion, ...
@@ -352,7 +390,7 @@ When your PR changes feature visibility (new flags, updated preset, or changed `
 And include an explicit handoff line for Adrian:
 
 ```markdown
-@Adrian deploy with `EXTERNAL_PRESET_ID='aug26-shareout'` for this shareout.
+@Adrian deploy with `PROD_PRESET_ID='aug26-shareout'` for this shareout.
 ```
 
 ### Changing what's deployed
@@ -360,8 +398,9 @@ And include an explicit handoff line for Adrian:
 | What you want | What to change |
 |---|---|
 | Show/hide individual features in the next shareout | Update the visible-flags set (e.g. `MAY26_VISIBLE_FLAGS`) in the preset definition |
-| Switch to a completely different feature profile | Change `EXTERNAL_PRESET_ID` to point to a different preset |
-| Create a new shareout profile | Add a new preset to `PRESETS`, build its overrides, update `EXTERNAL_PRESET_ID` |
+| Switch dev deployment profile | Change `DEV_PRESET_ID` |
+| Switch external shareout profile | Change `PROD_PRESET_ID` |
+| Create a new shareout profile | Add a new preset to `PRESETS`, build its overrides, update `PROD_PRESET_ID` |
 
 ### Console summary (no script runner needed)
 
@@ -381,9 +420,9 @@ if (svc) {
 
 ## Pre-shareout checklist
 
-Before Adrian triggers an external deploy, verify (locally, via Preview External Mode):
+Before Adrian triggers an external deploy, verify locally (via "Preview As External User"):
 
-- [ ] `EXTERNAL_PRESET_ID` points to the correct preset for this shareout
+- [ ] `PROD_PRESET_ID` points to the correct preset for this shareout
 - [ ] Nav, routes, and home tiles hide all non-visible features (no dead links)
 - [ ] No unintended content is visible to external users
 - [ ] The curated/seed data path works for the features under test
@@ -418,3 +457,7 @@ private resolve(key: FeatureFlagKey): boolean {
 | Nav filtering | `apps/fabui-design/src/app/module-services/navigation-state.service.ts` |
 | Settings UI | `libs/fabui-design/settings/feature/src/lib/settings.component.ts` |
 | Preview banner | `apps/fabui-design/src/app/layout/fabui-layout.component.ts` |
+| Companion sync server | `apps/fabui-design/tools/fv-sync-server.ts` (`npx nx fv-watch fabui-design`) |
+| One-shot sync (Playwright) | `apps/fabui-design/tools/sync-may26-from-app.ts` (`npx nx fv-sync fabui-design`) |
+| Manual sync (JSON file) | `apps/fabui-design/tools/sync-may26-preset.ts` |
+| Nx targets | `apps/fabui-design/project.json` → `fv-sync`, `fv-watch` |

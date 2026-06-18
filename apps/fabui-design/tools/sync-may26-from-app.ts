@@ -4,7 +4,7 @@
  *
  * Usage:
  *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts
- *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts --url http://localhost:4200
+ *   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts --url http://localhost:4201
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ type PresetDefinition = {
 
 const PRESET_DEFINITIONS_STORAGE_KEY = 'fabui_feature_visibility_preset_definitions';
 const TARGET_PRESET_ID = 'may26-shareout';
-const DEFAULT_URL = 'http://localhost:4200';
+const DEFAULT_URL = 'http://localhost:4201';
 const SERVICE_FILE = resolve(
   process.cwd(),
   'libs/fabui-design/shared/util/src/lib/services/feature-visibility.service.ts'
@@ -33,7 +33,7 @@ if (showHelp) {
 
 Usage:
   npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts
-  npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts -- --url http://localhost:4200
+  npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts -- --url http://localhost:4201
 `);
   process.exit(0);
 }

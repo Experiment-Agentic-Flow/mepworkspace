@@ -45,7 +45,7 @@
   @if (showVisibilityBanner()) {
     <div class="feature-visibility-banner" role="status" aria-live="polite">
       <div class="feature-visibility-banner-content">
-        <span>Feature visibility overrides are active (local only).</span>
+        <span>{{ visibilityBannerMessage() }}</span>
         <div class="feature-visibility-banner-actions">
           <modus-wc-select
             [options]="presetOptions()"
@@ -54,12 +54,6 @@
             (inputChange)="onPresetChange($event)"
           >
           </modus-wc-select>
-          <modus-wc-button variant="outlined" color="secondary" size="xs" (buttonClick)="onSettings()">
-            Visibility Settings
-          </modus-wc-button>
-          <modus-wc-button variant="outlined" color="danger" size="xs" (buttonClick)="onResetVisibilityOverrides()">
-            Exit Override Mode
-          </modus-wc-button>
         </div>
       </div>
     </div>

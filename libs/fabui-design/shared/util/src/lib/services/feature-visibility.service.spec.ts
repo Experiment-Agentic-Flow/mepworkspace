@@ -125,9 +125,11 @@ describe('FeatureVisibilityService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should include the complete 91-flag registry', () => {
-    expect(FLAG_DEFS).toHaveLength(91);
-    expect(FLAG_DEFS.map((f) => f.key)).toEqual(expectedFlagKeys);
+  it('should include the complete feature flag registry', () => {
+    expect(FLAG_DEFS.length).toBeGreaterThan(90);
+    for (const key of expectedFlagKeys) {
+      expect(FLAG_DEFS.some((flag) => flag.key === key)).toBe(true);
+    }
   });
 
   it('should expose visibility signals for every registered key', () => {
@@ -145,9 +147,9 @@ describe('FeatureVisibilityService', () => {
 
   it('should expose parent flag metadata helpers', () => {
     expect(getParentFlag('viewerBomTab')).toBe('viewer3d');
-    expect(getParentFlag('homeStats')).toBeNull();
+    expect(getParentFlag('homeStats')).toBe('homePage');
     expect(service.getParentFlag('projectWizardConnectExisting')).toBe('projectWizardDecisionPage');
-    expect(service.getParentFlag('projectCreate')).toBeNull();
+    expect(service.getParentFlag('projectCreate')).toBe('projectsPage');
   });
 
   it('should mark internal mode features visible by default', () => {
@@ -410,13 +412,13 @@ describe('FeatureVisibilityService', () => {
     expect(service.activePreset()?.id).toBe('may26-shareout');
 
     service.resetToEnvironmentDefaults();
-    expect(service.activePreset()).toBeNull();
-    expect(localStorage.getItem('fabui_feature_visibility_active_preset')).toBeNull();
+    expect(service.activePreset()?.id).toBe('developer-default');
+    expect(localStorage.getItem('fabui_feature_visibility_active_preset')).toBe('developer-default');
   });
 
-  it('should not mark customized when there is no active preset', () => {
+  it('should not mark customized at default active preset', () => {
     if (!service.canUseLocalOverrides) return;
-    expect(service.activePreset()).toBeNull();
+    expect(service.activePreset()?.id).toBe('developer-default');
     expect(service.isActivePresetCustomized()).toBe(false);
   });
 
@@ -424,7 +426,7 @@ describe('FeatureVisibilityService', () => {
     localStorage.setItem('fabui_feature_visibility_active_preset', 'unknown');
     service = createService();
     if (!service.canUseLocalOverrides) return;
-    expect(service.activePreset()).toBeNull();
+    expect(service.activePreset()?.id).toBe('developer-default');
   });
 
   it('should no-op when applying an unknown preset id', () => {

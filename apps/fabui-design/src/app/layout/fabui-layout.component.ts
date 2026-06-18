@@ -105,9 +105,18 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     if (!this.featureVisibility.canUseLocalOverrides) return false;
     if (this.featureVisibility.isPreviewExternalMode()) return true;
     if (this.featureVisibility.isActivePresetCustomized()) return true;
-    // If a preset is active and not customized, treat that as a normal mode (no warning banner).
-    if (this.featureVisibility.activePreset()) return false;
+    const activePreset = this.featureVisibility.activePreset();
+    // Always show banner when a non-default local preset is active so the user can switch back.
+    if (activePreset && activePreset.id !== 'internal-all') return true;
+    if (activePreset) return false;
     return this.featureVisibility.hasAnyOverrides();
+  });
+  readonly visibilityBannerMessage = computed(() => {
+    if (this.featureVisibility.isPreviewExternalMode()) return 'Previewing external visibility mode (local only).';
+    if (this.featureVisibility.isActivePresetCustomized()) return 'Feature visibility overrides are active (local only).';
+    const activePreset = this.featureVisibility.activePreset();
+    if (activePreset && activePreset.id !== 'internal-all') return `Active preset: ${activePreset.label}`;
+    return 'Feature visibility overrides are active (local only).';
   });
   readonly presetOptions = computed(() =>
     this.featureVisibility.presets().map((preset) => ({ value: preset.id, label: preset.label }))

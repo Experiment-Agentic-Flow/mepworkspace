@@ -106,6 +106,7 @@ export type FeatureFlagKey =
 export interface FeatureFlagDefinition {
   key: FeatureFlagKey;
   label: string;
+  description?: string;
   external: boolean;
 }
 
@@ -113,6 +114,8 @@ export interface FeatureFlagViewModel extends FeatureFlagDefinition {
   visible: boolean;
   overridden: boolean;
   differsFromDeployed: boolean;
+  differsFromDevDeployment: boolean;
+  differsFromProdDeployment: boolean;
 }
 
 export const FEATURE_VISIBILITY_ENV_TYPE = new InjectionToken<string>('FEATURE_VISIBILITY_ENV_TYPE');
@@ -148,6 +151,8 @@ const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   projectsCardEdit: 'projectsPage',
   projectsCardPreview: 'projectsPage',
   projectSettings: 'projectsPage',
+
+  featureVisibilityControls: 'settingsPage',
 
   settingsProfile: 'settingsPage',
   settingsPreferences: 'settingsPage',
@@ -231,209 +236,110 @@ export function getParentFlag(key: FeatureFlagKey): FeatureFlagKey | null {
 }
 
 export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
-  // owner: design team / remove when viewer stabilization ships
-  { key: 'viewer3d', label: 'Viewer 3D', external: false },
-  // owner: design team / remove when shop flow fully validated
-  { key: 'shopFloor', label: 'Shop Floor', external: false },
-  // owner: design team / shop floor board structure in active prototyping
-  { key: 'shopFloorKanban', label: 'Shop Floor Kanban', external: false },
-  // owner: design team / focus deep-link in validation
-  { key: 'shopFloorFocusView', label: 'Shop Floor Focus View', external: false },
-  // owner: design team / filter UX still evolving
-  { key: 'shopFloorFiltersPanel', label: 'Shop Floor Filters Panel', external: false },
-  // owner: design team / remove when focus workflow ships
-  { key: 'focus', label: 'Focus', external: false },
-  // owner: design team / remove when dev component showcase is no longer internal-only
-  { key: 'uiComponentsDemo', label: 'UI Components Demo', external: false },
-  // owner: design team / keep hidden externally unless explicitly needed
-  { key: 'featureVisibilityControls', label: 'Feature Visibility Controls', external: false },
-  // owner: design team / top-level route + nav visibility for home page
-  { key: 'homePage', label: 'Home Page', external: false },
-  // owner: design team / dashboard stat cards in active iteration
-  { key: 'homeStats', label: 'Home Stats', external: false },
-  // owner: design team / home section still evolving
-  { key: 'homeActiveProjects', label: 'Home Active Projects', external: false },
-  // owner: design team / home section still evolving
-  { key: 'homeActiveWorkPackages', label: 'Home Active Work Packages', external: false },
-  // owner: design team / hide mock issues feed externally
-  { key: 'homeIssuesWidget', label: 'Home Issues Widget', external: false },
-  { key: 'homeIssuesContent', label: 'Home Issues Real Content (off = Coming Soon)', external: false },
-  // owner: design team / placeholder-only panel
-  { key: 'navbarNotifications', label: 'Navbar Notifications', external: false },
-  // owner: design team / top-level route + nav visibility for projects
-  { key: 'projectsPage', label: 'Projects Page', external: false },
-  // owner: design team / keep create flows internal by default
-  { key: 'projectCreate', label: 'Project Create', external: false },
-  // owner: design team / optional wizard step for demo tailoring
-  { key: 'projectWizardIntegrations', label: 'Project Wizard Integrations', external: false },
-  // owner: design team / optional wizard step for demo tailoring
-  { key: 'projectWizardTags', label: 'Project Wizard Tags', external: false },
-  // owner: design team / optional wizard step for demo tailoring
-  { key: 'projectWizardLocation', label: 'Project Wizard Location', external: false },
-  // owner: design team / optional wizard step for demo tailoring
-  { key: 'projectWizardContacts', label: 'Project Wizard Contacts', external: false },
-  // owner: design team / toggle step-0 decision page vs auto-selecting "new"
-  { key: 'projectWizardDecisionPage', label: 'Project Wizard Decision Page', external: false },
-  // owner: design team / when off, "Connect to Existing" card shows disabled with "Coming soon" badge
-  { key: 'projectWizardConnectExisting', label: 'Project Wizard Connect Existing', external: false },
-  // owner: design team / project details prototype tabs
-  { key: 'projectCorsaViews', label: 'Project Corsa Views', external: false },
-  // owner: design team / project details prototype tabs
-  { key: 'projectFilesTab', label: 'Project Files Tab', external: false },
-  // owner: design team / coming-soon project details tab
-  { key: 'projectActivityTab', label: 'Project Activity Tab', external: false },
-  // owner: design team / right toolbar info panel in validation
-  { key: 'projectInfoPanel', label: 'Project Info Panel', external: false },
-  // owner: design team / dashboard composition control
-  { key: 'projectDashboardStats', label: 'Project Dashboard Stats', external: false },
-  // owner: design team / dashboard composition control
-  { key: 'projectDashboardWorkPackages', label: 'Project Dashboard Work Packages', external: false },
-  // owner: design team / dashboard composition control
-  { key: 'projectDashboard3dModels', label: 'Project Dashboard 3D Models', external: false },
-  // owner: design team / edit action kept internal by default
-  { key: 'projectEdit', label: 'Project Edit', external: false },
-  // owner: design team / route-level access to project settings page
-  { key: 'projectSettings', label: 'Project Settings', external: false },
-  // owner: design team / section-level project settings controls
-  { key: 'projectSettingsGeneral', label: 'Project Settings General', external: false },
-  // owner: design team / section-level project settings controls
-  { key: 'projectSettingsLocation', label: 'Project Settings Location', external: false },
-  // owner: design team / section-level project settings controls
-  { key: 'projectSettingsKeyContacts', label: 'Project Settings Key Contacts', external: false },
-  // owner: design team / section-level project settings controls
-  { key: 'projectSettingsTags', label: 'Project Settings Tags', external: false },
-  // owner: design team / section-level project settings controls
-  { key: 'projectSettingsMoreDetails', label: 'Project Settings More Details', external: false },
-  // owner: design team / section-level project settings controls
-  { key: 'projectSettingsNotifications', label: 'Project Settings Notifications', external: false },
-  // owner: design team / destructive controls reserved for internal users
-  { key: 'projectSettingsDangerZone', label: 'Project Settings Danger Zone', external: false },
-  // owner: design team / simulated integration workflow
-  { key: 'projectSettingsIntegrations', label: 'Project Settings Integrations', external: false },
-  // owner: design team / projects page composition controls
-  { key: 'projectsFilterBar', label: 'Projects Filter Bar', external: false },
-  // owner: design team / projects page composition controls
-  { key: 'projectsCardView', label: 'Projects Card View', external: false },
-  // owner: design team / projects page composition controls
-  { key: 'projectsTableView', label: 'Projects Table View', external: false },
-  // owner: design team / controls projects side toolbar and panel shell
-  { key: 'projectsToolbarPanel', label: 'Projects Toolbar Panel', external: false },
-  // owner: design team / projects page composition controls
-  { key: 'projectsSideFilters', label: 'Projects Side Filters', external: false },
-  // owner: design team / projects page composition controls
-  { key: 'projectsSettings', label: 'Project Settings Panel', external: false },
-  // owner: design team / mutation action hidden externally
-  { key: 'projectsCardEdit', label: 'Projects Card Edit', external: false },
-  // owner: design team / preview action hidden externally
-  { key: 'projectsCardPreview', label: 'Projects Card Preview', external: false },
-  // owner: design team / route-level and nav-level access to work packages page
-  { key: 'workPackagesPage', label: 'Work Packages Page', external: false },
-  // owner: design team / prioritize board remains internal while validating
-  { key: 'workPackagesBoardView', label: 'Work Packages Priority View', external: false },
-  // owner: design team / operational action for internal testing
-  { key: 'workPackagesReleaseToShop', label: 'Work Packages Release To Shop', external: false },
-  // owner: design team / controls work packages side toolbar and panel shell
-  { key: 'workPackagesToolbarPanel', label: 'Work Packages Toolbar Panel', external: false },
-  // owner: design team / prevent external mutation in demos
-  { key: 'workPackagesCreate', label: 'Work Packages Create', external: false },
-  // owner: design team / toolbar facets for power-user workflows
-  { key: 'workPackagesFilterToolbar', label: 'Work Packages Filter Toolbar', external: false },
-  // owner: design team / table presentation remains internal
-  { key: 'workPackagesTableView', label: 'Work Packages Table View', external: false },
-  // owner: design team / header filter row in active iteration
-  { key: 'workPackagesFilterBar', label: 'Work Packages Filter Bar', external: false },
-  // owner: design team / settings affordance remains internal
-  { key: 'workPackagesSettingsToolbar', label: 'Work Packages Settings Toolbar', external: false },
-  // owner: design team / mutation action hidden externally
-  { key: 'workPackagesEdit', label: 'Work Packages Edit', external: false },
-  // owner: design team / mutation action hidden externally
-  { key: 'workPackagesDelete', label: 'Work Packages Delete', external: false },
-  // owner: design team / top-level route + nav visibility for settings
-  { key: 'settingsPage', label: 'Settings Page', external: false },
-  // owner: design team / setup workflows are not external-ready
-  { key: 'settingsShopSetup', label: 'Settings Shop Setup', external: false },
-  // owner: design team / internal administration only
-  { key: 'settingsUsersRoles', label: 'Settings Users Roles', external: false },
-  // owner: design team / placeholder AI controls
-  { key: 'settingsAiConfig', label: 'Settings AI Config', external: false },
-  // owner: design team / placeholder integrations controls
-  { key: 'settingsIntegrations', label: 'Settings Integrations', external: false },
-  // owner: design team / standards navigation group visibility
-  { key: 'settingsStandards', label: 'Settings Standards', external: false },
-  // owner: design team / standards subsection controls
-  { key: 'settingsTags', label: 'Settings Tags', external: false },
-  // owner: design team / standards subsection controls
-  { key: 'settingsTemplates', label: 'Settings Templates', external: false },
-  // owner: design team / internal design reference
-  { key: 'settingsTagStorybook', label: 'Settings Tag Storybook', external: false },
-  // owner: design team / dev-only preference controls
-  { key: 'settingsDevPreferences', label: 'Settings Dev Preferences', external: false },
-  // owner: design team / controls project data source toggle in preferences
-  { key: 'settingsProjectDataSource', label: 'Settings Project Data Source', external: false },
-  // owner: design team / controls extra mock projects toggle in preferences
-  { key: 'settingsExtraMockProjects', label: 'Settings Extra Mock Projects', external: false },
-  // owner: design team / controls viewer mode toggle in preferences
-  { key: 'settingsViewerMode', label: 'Settings Viewer Mode', external: false },
-  // owner: design team / controls shop floor quick action in preferences
-  { key: 'settingsShopFloorMode', label: 'Settings Shop Floor Mode', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsProfile', label: 'Settings Profile', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsPreferences', label: 'Settings Preferences', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsNotifications', label: 'Settings Notifications', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsSecurity', label: 'Settings Security', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsShopStructure', label: 'Settings Shop Structure', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsRoutingRules', label: 'Settings Routing Rules', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsTeamMembers', label: 'Settings Team Members', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsWorkflows', label: 'Settings Workflows', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsUsers', label: 'Settings Users', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsRolesPermissions', label: 'Settings Roles Permissions', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsPermissionsMatrix', label: 'Settings Permissions Matrix', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsLicensing', label: 'Settings Licensing', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsCadBim', label: 'Settings CAD BIM', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsTrimbleConnect', label: 'Settings Trimble Connect', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsProjectSight', label: 'Settings ProjectSight', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsAiFeatures', label: 'Settings AI Features', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsAiBehavior', label: 'Settings AI Behavior', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsAiTraining', label: 'Settings AI Training', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsAiApi', label: 'Settings AI API', external: false },
-  // owner: design team / app settings subsection controls
-  { key: 'settingsBackupRecovery', label: 'Settings Backup Recovery', external: false },
-  // owner: design team / fine-grained viewer controls
-  { key: 'viewerBomTab', label: 'Viewer BOM Tab', external: false },
-  // owner: design team / fine-grained viewer controls
-  { key: 'viewerFiltersTab', label: 'Viewer Filters Tab', external: false },
-  // owner: design team / fine-grained viewer controls
-  { key: 'viewerAppearanceTab', label: 'Viewer Appearance Tab', external: false },
-  // owner: design team / viewer panel controls remain internal by default
-  { key: 'viewerAssembliesPanel', label: 'Viewer Assemblies Panel', external: false },
-  // owner: design team / viewer panel controls remain internal by default
-  { key: 'viewerWorkPackagesPanel', label: 'Viewer Work Packages Panel', external: false },
-  // owner: design team / viewer panel controls remain internal by default
-  { key: 'viewerProjectDataPanel', label: 'Viewer Project Data Panel', external: false },
-  // owner: design team / ingestion/classification flow still in validation
-  { key: 'viewerModelIngestion', label: 'Viewer Model Ingestion', external: false },
+  { key: 'viewer3d', label: 'Viewer 3D', description: 'Enables the 3D model viewer and its navigation route.', external: false },
+  { key: 'shopFloor', label: 'Shop Floor', description: 'Enables the Shop Floor page and its nav entry.', external: false },
+  { key: 'shopFloorKanban', label: 'Shop Floor Kanban', description: 'Shows the Kanban board layout within Shop Floor.', external: false },
+  { key: 'shopFloorFocusView', label: 'Shop Floor Focus View', description: 'Enables the focus deep-link view on Shop Floor items.', external: false },
+  { key: 'shopFloorFiltersPanel', label: 'Shop Floor Filters Panel', description: 'Shows the side filter panel on the Shop Floor page.', external: false },
+  { key: 'focus', label: 'Focus', description: 'Enables the Focus mode workflow and entry point.', external: false },
+  { key: 'uiComponentsDemo', label: 'UI Components Demo', description: 'Internal design showcase for UI components — not for external demos.', external: false },
+  { key: 'featureVisibilityControls', label: 'Feature Visibility Controls', description: 'Shows the Feature Visibility section in Settings. Turn off to hide it from external users.', external: false },
+  { key: 'homePage', label: 'Home Page', description: 'Enables the Home page route and nav item.', external: false },
+  { key: 'homeStats', label: 'Home Stats', description: 'Shows summary stat cards (packages, projects) on the Home dashboard.', external: false },
+  { key: 'homeActiveProjects', label: 'Home Active Projects', description: 'Shows the Active Projects widget on the Home dashboard.', external: false },
+  { key: 'homeActiveWorkPackages', label: 'Home Active Work Packages', description: 'Shows the Active Work Packages widget on the Home dashboard.', external: false },
+  { key: 'homeIssuesWidget', label: 'Home Issues Widget', description: 'Shows the Issues feed widget on the Home dashboard.', external: false },
+  { key: 'homeIssuesContent', label: 'Home Issues Real Content', description: 'When off, the Issues widget shows a "Coming Soon" placeholder instead of real data.', external: false },
+  { key: 'navbarNotifications', label: 'Navbar Notifications', description: 'Shows the notifications bell icon in the top navigation bar.', external: false },
+  { key: 'projectsPage', label: 'Projects Page', description: 'Enables the Projects listing page route and nav item.', external: false },
+  { key: 'projectCreate', label: 'Project Create', description: 'Shows the button to create a new project.', external: false },
+  { key: 'projectWizardIntegrations', label: 'Project Wizard — Integrations Step', description: 'Shows the Integrations configuration step in the new project wizard.', external: false },
+  { key: 'projectWizardTags', label: 'Project Wizard — Tags Step', description: 'Shows the Tags selection step in the new project wizard.', external: false },
+  { key: 'projectWizardLocation', label: 'Project Wizard — Location Step', description: 'Shows the Location step in the new project wizard.', external: false },
+  { key: 'projectWizardContacts', label: 'Project Wizard — Contacts Step', description: 'Shows the Key Contacts step in the new project wizard.', external: false },
+  { key: 'projectWizardDecisionPage', label: 'Project Wizard — Decision Page', description: 'Shows the intro decision page (New vs Connect Existing) when starting a project.', external: false },
+  { key: 'projectWizardConnectExisting', label: 'Project Wizard — Connect Existing', description: 'Enables the "Connect to Existing" option in the wizard. Off shows it as "Coming Soon".', external: false },
+  { key: 'projectCorsaViews', label: 'Project — Corsa Views', description: 'Shows prototype Corsa-specific views in the project detail area.', external: false },
+  { key: 'projectFilesTab', label: 'Project — Files Tab', description: 'Shows the Files tab in the project detail view.', external: false },
+  { key: 'projectActivityTab', label: 'Project — Activity Tab', description: 'Shows the Activity tab in the project detail view.', external: false },
+  { key: 'projectInfoPanel', label: 'Project — Info Panel', description: 'Shows the collapsible info panel in the right toolbar of a project.', external: false },
+  { key: 'projectDashboardStats', label: 'Project Dashboard — Stats', description: 'Shows stat summary cards on the project dashboard.', external: false },
+  { key: 'projectDashboardWorkPackages', label: 'Project Dashboard — Work Packages', description: 'Shows the Work Packages section on the project dashboard.', external: false },
+  { key: 'projectDashboard3dModels', label: 'Project Dashboard — 3D Models', description: 'Shows the 3D Models section on the project dashboard.', external: false },
+  { key: 'projectEdit', label: 'Project Edit', description: 'Shows the edit action button on a project card or header.', external: false },
+  { key: 'projectSettings', label: 'Project Settings', description: 'Enables access to the Project Settings page.', external: false },
+  { key: 'projectSettingsGeneral', label: 'Project Settings — General', description: 'Shows the General tab in Project Settings.', external: false },
+  { key: 'projectSettingsLocation', label: 'Project Settings — Location', description: 'Shows the Location tab in Project Settings.', external: false },
+  { key: 'projectSettingsKeyContacts', label: 'Project Settings — Key Contacts', description: 'Shows the Key Contacts tab in Project Settings.', external: false },
+  { key: 'projectSettingsTags', label: 'Project Settings — Tags', description: 'Shows the Tags tab in Project Settings.', external: false },
+  { key: 'projectSettingsMoreDetails', label: 'Project Settings — More Details', description: 'Shows the More Details tab in Project Settings.', external: false },
+  { key: 'projectSettingsNotifications', label: 'Project Settings — Notifications', description: 'Shows the Notifications tab in Project Settings.', external: false },
+  { key: 'projectSettingsDangerZone', label: 'Project Settings — Danger Zone', description: 'Shows the Danger Zone (destructive actions) tab in Project Settings.', external: false },
+  { key: 'projectSettingsIntegrations', label: 'Project Settings — Integrations', description: 'Shows the Integrations tab in Project Settings.', external: false },
+  { key: 'projectsFilterBar', label: 'Projects — Filter Bar', description: 'Shows the inline filter bar at the top of the Projects page.', external: false },
+  { key: 'projectsCardView', label: 'Projects — Card View', description: 'Enables the card/grid view layout on the Projects page.', external: false },
+  { key: 'projectsTableView', label: 'Projects — Table View', description: 'Enables the table/list view layout on the Projects page.', external: false },
+  { key: 'projectsToolbarPanel', label: 'Projects — Toolbar Panel', description: 'Shows the side toolbar and collapsible panel shell on the Projects page.', external: false },
+  { key: 'projectsSideFilters', label: 'Projects — Side Filters', description: 'Shows the collapsible side filter panel on the Projects page.', external: false },
+  { key: 'projectsSettings', label: 'Projects — Settings Panel', description: 'Shows the settings panel accessible from the Projects toolbar.', external: false },
+  { key: 'projectsCardEdit', label: 'Projects — Card Edit', description: 'Shows the edit action on project cards in the grid view.', external: false },
+  { key: 'projectsCardPreview', label: 'Projects — Card Preview', description: 'Shows the preview action on project cards in the grid view.', external: false },
+  { key: 'workPackagesPage', label: 'Work Packages Page', description: 'Enables the Work Packages page route and nav item.', external: false },
+  { key: 'workPackagesBoardView', label: 'Work Packages — Priority Board', description: 'Shows the priority board (Kanban-style) layout for Work Packages.', external: false },
+  { key: 'workPackagesReleaseToShop', label: 'Work Packages — Release to Shop', description: 'Shows the "Release to Shop" action button on work packages.', external: false },
+  { key: 'workPackagesToolbarPanel', label: 'Work Packages — Toolbar Panel', description: 'Shows the side toolbar and collapsible panel shell on the Work Packages page.', external: false },
+  { key: 'workPackagesCreate', label: 'Work Packages — Create', description: 'Shows the button to create a new work package.', external: false },
+  { key: 'workPackagesFilterToolbar', label: 'Work Packages — Filter Toolbar', description: 'Shows the filter toolbar with advanced facet controls on Work Packages.', external: false },
+  { key: 'workPackagesTableView', label: 'Work Packages — Table View', description: 'Enables the table layout on the Work Packages page.', external: false },
+  { key: 'workPackagesFilterBar', label: 'Work Packages — Filter Bar', description: 'Shows the inline filter bar at the top of the Work Packages page.', external: false },
+  { key: 'workPackagesSettingsToolbar', label: 'Work Packages — Settings Toolbar', description: 'Shows the settings gear icon in the Work Packages toolbar.', external: false },
+  { key: 'workPackagesEdit', label: 'Work Packages — Edit', description: 'Shows the edit action on work package rows or cards.', external: false },
+  { key: 'workPackagesDelete', label: 'Work Packages — Delete', description: 'Shows the delete action on work package rows or cards.', external: false },
+  { key: 'settingsPage', label: 'Settings Page', description: 'Enables the Settings page route and nav item.', external: false },
+  { key: 'settingsShopSetup', label: 'Settings — Shop Setup', description: 'Shows the Shop Setup section group in Settings (shop structure, routing, team, workflows).', external: false },
+  { key: 'settingsUsersRoles', label: 'Settings — Users & Roles', description: 'Shows the Users & Roles section group in Settings.', external: false },
+  { key: 'settingsAiConfig', label: 'Settings — AI Configuration', description: 'Shows the AI Configuration section group in Settings.', external: false },
+  { key: 'settingsIntegrations', label: 'Settings — Integrations', description: 'Shows the System Integrations section group in Settings.', external: false },
+  { key: 'settingsStandards', label: 'Settings — Standards', description: 'Shows the Standards section group in Settings (tags, templates).', external: false },
+  { key: 'settingsTags', label: 'Settings — Tags', description: 'Shows the Tags management page in Settings.', external: false },
+  { key: 'settingsTemplates', label: 'Settings — Templates', description: 'Shows the Templates management page in Settings.', external: false },
+  { key: 'settingsTagStorybook', label: 'Settings — Tag Storybook', description: 'Shows the internal Tag Storybook design reference page in Settings.', external: false },
+  { key: 'settingsDevPreferences', label: 'Settings — Dev Preferences', description: 'Shows the developer-only preferences section in Settings.', external: false },
+  { key: 'settingsProjectDataSource', label: 'Settings — Project Data Source', description: 'Shows the toggle to switch between mock and live project data in Preferences.', external: false },
+  { key: 'settingsExtraMockProjects', label: 'Settings — Extra Mock Projects', description: 'Shows the toggle to load additional mock projects in Preferences.', external: false },
+  { key: 'settingsViewerMode', label: 'Settings — Viewer Mode', description: 'Shows the viewer mode selector toggle in Preferences.', external: false },
+  { key: 'settingsShopFloorMode', label: 'Settings — Shop Floor Mode', description: 'Shows the shop floor quick-action mode toggle in Preferences.', external: false },
+  { key: 'settingsProfile', label: 'Settings — Profile', description: 'Shows the Profile page in Settings.', external: false },
+  { key: 'settingsPreferences', label: 'Settings — Preferences', description: 'Shows the Preferences page in Settings.', external: false },
+  { key: 'settingsNotifications', label: 'Settings — Notifications', description: 'Shows the Notifications page in Settings.', external: false },
+  { key: 'settingsSecurity', label: 'Settings — Security', description: 'Shows the Security page in Settings.', external: false },
+  { key: 'settingsShopStructure', label: 'Settings — Shop Structure', description: 'Shows the Shop Structure page in the Shop Setup section.', external: false },
+  { key: 'settingsRoutingRules', label: 'Settings — Routing Rules', description: 'Shows the Routing Rules page in the Shop Setup section.', external: false },
+  { key: 'settingsTeamMembers', label: 'Settings — Team Members', description: 'Shows the Team Members page in the Shop Setup section.', external: false },
+  { key: 'settingsWorkflows', label: 'Settings — Workflows', description: 'Shows the Workflows page in the Shop Setup section.', external: false },
+  { key: 'settingsUsers', label: 'Settings — Users', description: 'Shows the Users page in the Users & Roles section.', external: false },
+  { key: 'settingsRolesPermissions', label: 'Settings — Roles & Permissions', description: 'Shows the Roles & Permissions page in the Users & Roles section.', external: false },
+  { key: 'settingsPermissionsMatrix', label: 'Settings — Permissions Matrix', description: 'Shows the Permissions Matrix page in the Users & Roles section.', external: false },
+  { key: 'settingsLicensing', label: 'Settings — Licensing', description: 'Shows the Licensing page in the Users & Roles section.', external: false },
+  { key: 'settingsCadBim', label: 'Settings — CAD/BIM', description: 'Shows the CAD/BIM Integration page in System Integrations.', external: false },
+  { key: 'settingsTrimbleConnect', label: 'Settings — Trimble Connect', description: 'Shows the Trimble Connect page in System Integrations.', external: false },
+  { key: 'settingsProjectSight', label: 'Settings — ProjectSight', description: 'Shows the ProjectSight page in System Integrations.', external: false },
+  { key: 'settingsAiFeatures', label: 'Settings — AI Features', description: 'Shows the AI Features page in AI Configuration.', external: false },
+  { key: 'settingsAiBehavior', label: 'Settings — AI Behavior', description: 'Shows the AI Behavior page in AI Configuration.', external: false },
+  { key: 'settingsAiTraining', label: 'Settings — AI Training Data', description: 'Shows the AI Training Data page in AI Configuration.', external: false },
+  { key: 'settingsAiApi', label: 'Settings — AI API Settings', description: 'Shows the AI API Settings page in AI Configuration.', external: false },
+  { key: 'settingsBackupRecovery', label: 'Settings — Backup & Recovery', description: 'Shows the Backup & Recovery page in the Advanced section.', external: false },
+  { key: 'viewerBomTab', label: 'Viewer — BOM Tab', description: 'Shows the Bill of Materials tab in the 3D viewer side panel.', external: false },
+  { key: 'viewerFiltersTab', label: 'Viewer — Filters Tab', description: 'Shows the Filters tab in the 3D viewer side panel.', external: false },
+  { key: 'viewerAppearanceTab', label: 'Viewer — Appearance Tab', description: 'Shows the Appearance tab in the 3D viewer side panel.', external: false },
+  { key: 'viewerAssembliesPanel', label: 'Viewer — Assemblies Panel', description: 'Shows the Assemblies collapsible panel in the 3D viewer.', external: false },
+  { key: 'viewerWorkPackagesPanel', label: 'Viewer — Work Packages Panel', description: 'Shows the Work Packages collapsible panel in the 3D viewer.', external: false },
+  { key: 'viewerProjectDataPanel', label: 'Viewer — Project Data Panel', description: 'Shows the Project Data collapsible panel in the 3D viewer.', external: false },
+  { key: 'viewerModelIngestion', label: 'Viewer — Model Ingestion', description: 'Shows the model upload and ingestion flow in the 3D viewer.', external: false },
 ] as const;
 const FLAG_KEY_SET = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
 
-export type FeatureVisibilityPresetId = 'internal-all' | 'may26-shareout' | 'developer-default';
+export type FeatureVisibilityPresetId = string;
 
 export interface FeatureVisibilityPreset {
   id: FeatureVisibilityPresetId;
@@ -442,91 +348,83 @@ export interface FeatureVisibilityPreset {
   overrides: Record<FeatureFlagKey, boolean>;
 }
 
-const buildAllFlags = (visible: boolean): Record<FeatureFlagKey, boolean> =>
-  FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
-    acc[def.key] = visible;
-    return acc;
-  }, {} as Record<FeatureFlagKey, boolean>);
+export interface DeploymentPresetTargets {
+  dev: FeatureVisibilityPresetId;
+  prod: FeatureVisibilityPresetId;
+}
 
 const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
-  'viewer3d',
-  'shopFloor',
-  'shopFloorKanban',
-  'shopFloorFocusView',
-  'shopFloorFiltersPanel',
   'focus',
-  'homePage',
   'homeActiveProjects',
   'homeActiveWorkPackages',
-  'homeIssuesContent',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
   'navbarNotifications',
-  'projectsPage',
   'projectCreate',
-  'projectWizardTags',
-  'projectWizardLocation',
-  'projectWizardContacts',
-  'projectWizardDecisionPage',
-  'projectCorsaViews',
-  'projectInfoPanel',
+  'projectDashboard3dModels',
   'projectDashboardStats',
   'projectDashboardWorkPackages',
-  'projectDashboard3dModels',
   'projectEdit',
-  'projectSettings',
-  'projectSettingsGeneral',
-  'projectSettingsLocation',
-  'projectSettingsKeyContacts',
-  'projectSettingsTags',
-  'projectSettingsMoreDetails',
-  'projectSettingsNotifications',
-  'projectSettingsDangerZone',
-  'projectSettingsIntegrations',
-  'projectsFilterBar',
-  'projectsCardView',
-  'projectsTableView',
-  'projectsToolbarPanel',
-  'projectsSideFilters',
-  'projectsSettings',
+  'projectInfoPanel',
   'projectsCardEdit',
   'projectsCardPreview',
-  'workPackagesPage',
-  'workPackagesBoardView',
-  'workPackagesReleaseToShop',
-  'workPackagesToolbarPanel',
-  'workPackagesCreate',
-  'workPackagesFilterToolbar',
-  'workPackagesTableView',
-  'workPackagesFilterBar',
-  'workPackagesSettingsToolbar',
-  'workPackagesEdit',
-  'workPackagesDelete',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
   'settingsPage',
-  'settingsShopSetup',
-  'settingsStandards',
-  'settingsTags',
-  'settingsTemplates',
-  'settingsDevPreferences',
-  'settingsProjectDataSource',
-  'settingsViewerMode',
-  'settingsShopFloorMode',
-  'settingsProfile',
   'settingsPreferences',
-  'settingsNotifications',
-  'settingsSecurity',
-  'settingsShopStructure',
+  'settingsProfile',
   'settingsRoutingRules',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'shopFloor',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'viewer3d',
+  'viewerAssembliesPanel',
   'viewerBomTab',
   'viewerFiltersTab',
-  'viewerAppearanceTab',
-  'viewerAssembliesPanel',
-  'viewerWorkPackagesPanel',
-  'viewerProjectDataPanel',
   'viewerModelIngestion',
+  'viewerProjectDataPanel',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
 ]);
 
-const buildMay26ShareoutFlags = (): Record<FeatureFlagKey, boolean> =>
+const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
+const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
+
+const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey>): Record<FeatureFlagKey, boolean> =>
   FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
-    acc[def.key] = MAY26_VISIBLE_FLAGS.has(def.key);
+    acc[def.key] = visibleFlags.has(def.key);
     return acc;
   }, {} as Record<FeatureFlagKey, boolean>);
 
@@ -535,19 +433,19 @@ const PRESETS: readonly FeatureVisibilityPreset[] = [
     id: 'internal-all',
     label: 'Internal All',
     description: 'Show every feature flag for internal design and development.',
-    overrides: buildAllFlags(true),
+    overrides: buildPresetFlagsFromVisibleSet(INTERNAL_ALL_VISIBLE_FLAGS),
   },
   {
     id: 'may26-shareout',
     label: 'May26 Shareout',
     description: 'Curated profile for stakeholder shareout with stable demo-safe paths.',
-    overrides: buildMay26ShareoutFlags(),
+    overrides: buildPresetFlagsFromVisibleSet(MAY26_VISIBLE_FLAGS),
   },
   {
     id: 'developer-default',
     label: 'Developer Default',
     description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
-    overrides: buildAllFlags(true),
+    overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
   },
 ];
 
@@ -555,14 +453,26 @@ const DEFAULT_PRESET_MAP = PRESETS.reduce<Record<FeatureVisibilityPresetId, Feat
   acc[preset.id] = preset;
   return acc;
 }, {} as Record<FeatureVisibilityPresetId, FeatureVisibilityPreset>);
+const CORE_PRESET_IDS = new Set<FeatureVisibilityPresetId>(['internal-all', 'may26-shareout', 'developer-default']);
+
+/**
+ * The preset whose overrides determine internal dev-site visibility.
+ * The dev site (`dev-fabui-design.mepdevelopment.net`) now renders this preset by default.
+ */
+export const DEV_PRESET_ID: FeatureVisibilityPresetId = 'developer-default';
 
 /**
  * The preset whose overrides determine external visibility on stg/prod builds.
  * Change this value to switch which feature set is deployed to external users.
- * PR descriptions should call out when this value changes so Adrian can review.
  */
-export const EXTERNAL_PRESET_ID: FeatureVisibilityPresetId = 'may26-shareout';
-export const DEPLOYED_PRESET_ID: FeatureVisibilityPresetId = EXTERNAL_PRESET_ID;
+export const PROD_PRESET_ID: FeatureVisibilityPresetId = 'may26-shareout';
+
+/**
+ * Backward-compatible alias used by existing tooling/tests.
+ * New code should prefer `PROD_PRESET_ID`.
+ */
+export const EXTERNAL_PRESET_ID: FeatureVisibilityPresetId = PROD_PRESET_ID;
+export const DEPLOYED_PRESET_ID: FeatureVisibilityPresetId = PROD_PRESET_ID;
 
 /**
  * Generate a markdown summary of a preset's flag states for PR descriptions.
@@ -600,8 +510,12 @@ export class FeatureVisibilityService {
 
   private readonly previewExternalMode = signal(this.loadPreviewMode());
   private readonly overrides = signal<Partial<Record<FeatureFlagKey, boolean>>>(this.loadOverrides());
-  private readonly activePresetId = signal<FeatureVisibilityPresetId | null>(this.loadActivePresetId());
   private readonly presetDefinitions = signal<ReadonlyArray<FeatureVisibilityPreset>>(this.loadPresetDefinitions());
+  private readonly activePresetId = signal<FeatureVisibilityPresetId>(this.loadActivePresetId());
+  private readonly deploymentPresetIds = signal<DeploymentPresetTargets>({
+    dev: DEV_PRESET_ID,
+    prod: PROD_PRESET_ID,
+  });
 
   readonly isExternalMode = computed(() => this.baseMode === 'external' || this.previewExternalMode());
   readonly isInternalMode = computed(() => !this.isExternalMode());
@@ -610,12 +524,16 @@ export class FeatureVisibilityService {
   readonly hasAnyOverrides = computed(() => this.previewExternalMode() || Object.keys(this.overrides()).length > 0);
   readonly presets = computed(() => this.presetDefinitions());
   readonly activePreset = computed(() => this.getPresetById(this.activePresetId()));
+  readonly deploymentTargets = computed(() => this.deploymentPresetIds());
+  readonly devDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().dev));
+  readonly prodDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().prod));
   readonly isActivePresetCustomized = computed(() => {
     const preset = this.activePreset();
     if (!preset) return false;
-    const expected = preset.overrides;
-    const current = this.overrides();
-    return FLAG_DEFS.some((def) => current[def.key] !== expected[def.key]);
+    return FLAG_DEFS.some((def) => {
+      if (def.key === 'featureVisibilityControls') return false;
+      return this.resolveFlag(def.key) !== preset.overrides[def.key];
+    });
   });
 
   private readonly flagSignals = new Map<FeatureFlagKey, Signal<boolean>>(
@@ -625,13 +543,18 @@ export class FeatureVisibilityService {
   readonly flags = computed<FeatureFlagViewModel[]>(() =>
     FLAG_DEFS.map((def) => {
       const visible = this.resolveFlag(def.key);
-      const deployedPreset = DEFAULT_PRESET_MAP[EXTERNAL_PRESET_ID];
-      const deployedVisible = deployedPreset?.overrides[def.key] ?? false;
+      const devPreset = this.devDeploymentPreset();
+      const prodPreset = this.prodDeploymentPreset();
+      const devVisible = devPreset?.overrides[def.key] ?? false;
+      const prodVisible = prodPreset?.overrides[def.key] ?? false;
+      const deployedVisible = this.isExternalMode() ? prodVisible : devVisible;
       return {
         ...def,
         visible,
         overridden: this.overrides()[def.key] !== undefined,
         differsFromDeployed: visible !== deployedVisible,
+        differsFromDevDeployment: visible !== devVisible,
+        differsFromProdDeployment: visible !== prodVisible,
       };
     })
   );
@@ -678,7 +601,7 @@ export class FeatureVisibilityService {
     if (!this.canUseLocalOverrides) return;
     this.previewExternalMode.set(false);
     this.overrides.set({});
-    this.activePresetId.set(null);
+    this.activePresetId.set(DEV_PRESET_ID);
     this.persistPreviewMode();
     this.persistOverrides();
     this.persistActivePresetId();
@@ -702,6 +625,76 @@ export class FeatureVisibilityService {
     this.persistPreviewMode();
     this.persistOverrides();
     this.persistActivePresetId();
+  }
+
+  createPreset(id: FeatureVisibilityPresetId, label: string, description: string, overrides: Record<FeatureFlagKey, boolean>): void {
+    if (!this.canUseLocalOverrides) return;
+    if (!id.trim()) return;
+    const normalizedId = id.trim();
+    if (this.getPresetById(normalizedId)) return;
+
+    const normalizedOverrides = FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+      acc[def.key] = overrides[def.key] ?? false;
+      return acc;
+    }, {} as Record<FeatureFlagKey, boolean>);
+
+    this.presetDefinitions.update((definitions) => [
+      ...definitions,
+      {
+        id: normalizedId,
+        label: label.trim() || normalizedId,
+        description: description.trim(),
+        overrides: normalizedOverrides,
+      },
+    ]);
+    this.persistPresetDefinitions();
+  }
+
+  deletePreset(presetId: FeatureVisibilityPresetId): void {
+    if (!this.canUseLocalOverrides) return;
+    if (CORE_PRESET_IDS.has(presetId)) return;
+    if (!this.getPresetById(presetId)) return;
+
+    this.presetDefinitions.update((definitions) => definitions.filter((preset) => preset.id !== presetId));
+    if (this.activePresetId() === presetId) {
+      this.applyPreset(DEV_PRESET_ID);
+    }
+
+    this.deploymentPresetIds.update((targets) => ({
+      dev: targets.dev === presetId ? DEV_PRESET_ID : targets.dev,
+      prod: targets.prod === presetId ? PROD_PRESET_ID : targets.prod,
+    }));
+
+    this.persistPresetDefinitions();
+    this.persistActivePresetId();
+  }
+
+  updatePresetOverrides(presetId: FeatureVisibilityPresetId, overrides: Partial<Record<FeatureFlagKey, boolean>>): void {
+    if (!this.canUseLocalOverrides) return;
+    const preset = this.getPresetById(presetId);
+    if (!preset) return;
+
+    const normalized = FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+      acc[def.key] = overrides[def.key] ?? preset.overrides[def.key];
+      return acc;
+    }, {} as Record<FeatureFlagKey, boolean>);
+
+    this.presetDefinitions.update((definitions) =>
+      definitions.map((existing) => (existing.id === presetId ? { ...existing, overrides: normalized } : existing))
+    );
+    this.persistPresetDefinitions();
+
+    // If this is the active preset, push the normalized overrides into the live
+    // overrides signal so they take effect immediately without re-activating.
+    if (this.activePresetId() === presetId) {
+      this.overrides.set({ ...normalized });
+      this.persistOverrides();
+    }
+  }
+
+  setDeploymentTarget(target: 'dev' | 'prod', presetId: FeatureVisibilityPresetId): void {
+    if (!this.getPresetById(presetId)) return;
+    this.deploymentPresetIds.update((current) => ({ ...current, [target]: presetId }));
   }
 
   saveCurrentStateToPreset(presetId: FeatureVisibilityPresetId): void {
@@ -753,17 +746,22 @@ export class FeatureVisibilityService {
   }
 
   private resolveOwnFlag(key: FeatureFlagKey): boolean {
-    if (key === 'featureVisibilityControls') {
-      return this.canUseLocalOverrides;
+    // featureVisibilityControls is never resolvable on external/prod deployments,
+    // but in internal mode it follows the normal override/preset logic.
+    if (key === 'featureVisibilityControls' && !this.canUseLocalOverrides) {
+      return false;
     }
 
     const override = this.overrides()[key];
     if (override !== undefined) return override;
 
-    if (this.isInternalMode()) return true;
+    if (this.isExternalMode()) {
+      const externalPreset = this.prodDeploymentPreset();
+      return externalPreset?.overrides[key] ?? false;
+    }
 
-    const externalPreset = DEFAULT_PRESET_MAP[EXTERNAL_PRESET_ID];
-    return externalPreset?.overrides[key] ?? false;
+    const internalPreset = this.activePreset() ?? this.getPresetById(DEV_PRESET_ID);
+    return internalPreset?.overrides[key] ?? true;
   }
 
   private loadPreviewMode(): boolean {
@@ -812,7 +810,7 @@ export class FeatureVisibilityService {
       if (!Array.isArray(parsed)) return PRESETS;
       const allowedKeys = new Set<FeatureFlagKey>(FLAG_DEFS.map((d) => d.key));
       const parsedById = new Map(parsed.map((item) => [item.id, item]));
-      return PRESETS.map((preset) => {
+      const mergedCore = PRESETS.map((preset) => {
         const stored = parsedById.get(preset.id);
         if (!stored?.overrides || typeof stored.overrides !== 'object') {
           return preset;
@@ -834,6 +832,25 @@ export class FeatureVisibilityService {
           overrides,
         };
       });
+
+      const customPresets = parsed
+        .filter((item): item is Partial<FeatureVisibilityPreset> & { id: string } => !!item?.id && !CORE_PRESET_IDS.has(item.id))
+        .filter((item) => item.overrides && typeof item.overrides === 'object')
+        .map((item) => {
+          const overrides = FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+            const value = (item.overrides as Record<string, unknown>)[def.key];
+            acc[def.key] = typeof value === 'boolean' ? value : false;
+            return acc;
+          }, {} as Record<FeatureFlagKey, boolean>);
+          return {
+            id: item.id,
+            label: typeof item.label === 'string' ? item.label : item.id,
+            description: typeof item.description === 'string' ? item.description : '',
+            overrides,
+          } satisfies FeatureVisibilityPreset;
+        });
+
+      return [...mergedCore, ...customPresets];
     } catch {
       return PRESETS;
     }
@@ -844,24 +861,20 @@ export class FeatureVisibilityService {
     window.localStorage.setItem(PRESET_DEFINITIONS_STORAGE_KEY, JSON.stringify(this.presetDefinitions()));
   }
 
-  private loadActivePresetId(): FeatureVisibilityPresetId | null {
-    if (!this.canUseLocalOverrides || typeof window === 'undefined') return null;
+  private loadActivePresetId(): FeatureVisibilityPresetId {
+    if (!this.canUseLocalOverrides || typeof window === 'undefined') return DEV_PRESET_ID;
     const stored = window.localStorage.getItem(ACTIVE_PRESET_STORAGE_KEY);
-    if (!stored) return null;
-    return DEFAULT_PRESET_MAP[stored as FeatureVisibilityPresetId] ? (stored as FeatureVisibilityPresetId) : null;
+    if (!stored) return DEV_PRESET_ID;
+    return this.getPresetById(stored as FeatureVisibilityPresetId) ? (stored as FeatureVisibilityPresetId) : DEV_PRESET_ID;
   }
 
   private persistActivePresetId(): void {
     if (!this.canUseLocalOverrides || typeof window === 'undefined') return;
     const presetId = this.activePresetId();
-    if (!presetId) {
-      window.localStorage.removeItem(ACTIVE_PRESET_STORAGE_KEY);
-      return;
-    }
     window.localStorage.setItem(ACTIVE_PRESET_STORAGE_KEY, presetId);
   }
 
-  private getPresetById(presetId: FeatureVisibilityPresetId | null): FeatureVisibilityPreset | null {
+  private getPresetById(presetId: FeatureVisibilityPresetId | null | undefined): FeatureVisibilityPreset | null {
     if (!presetId) return null;
     return this.presetDefinitions().find((preset) => preset.id === presetId) ?? null;
   }
