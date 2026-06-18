@@ -3,7 +3,6 @@ import {
   EnvironmentInjector,
   EventEmitter,
   Input,
-  OnDestroy,
   OnInit,
   Output,
   Signal,
@@ -44,13 +43,14 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { Column } from 'devextreme/ui/data_grid';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -59,10 +59,9 @@ import { Column } from 'devextreme/ui/data_grid';
   providers: [CustomStoreProviderService],
   standalone: false,
 })
-export class ContentListItemsGridComponent implements OnDestroy, OnInit {
+export class ContentListItemsGridComponent implements OnInit {
   private environmentInjector = inject(EnvironmentInjector);
 
-  private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
@@ -137,11 +136,15 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         this.reloadGrid();
       });
 
-      this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
         this.reloadGrid();
       });
 
-      this.contentListItemFacade.itemMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.contentListItemFacade.itemUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+        this.reloadGrid();
+      });
+
+      this.contentListItemFacade.itemMovedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
         this.reloadGrid();
       });
     });
@@ -182,6 +185,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         allowUpdating: this.listItemOptions.isCreateItemEnabled(),
         selectTextOnEditStart: true,
       }),
+      rowDragging: {
+        group: 'none',
+        allowDropInsideItem: false,
+        allowReordering: false,
+        showDragIcons: false,
+        container: '#itemsGrid',
+      },
       scrolling: { mode: 'virtual', rowRenderingMode: 'virtual' },
       allowColumnReordering: true,
       stateStoring: {
@@ -230,7 +240,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     this.setupNoDataInfoGraphic();
     this.setupToolbarOptions();
-
 
     this.gridOptions.onEditorPreparing = (e) => {
       if (e.parentType === 'dataRow' && e.editorName === 'dxTextBox') {
@@ -338,7 +347,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
         itemClicked: () => {
-          this.addItemClicked.emit(true), this.mepGridApi.deactivateReordering();
+          (this.addItemClicked.emit(true), this.mepGridApi.deactivateReordering());
         },
       }),
       getPrimaryToolbarItem({
@@ -427,8 +436,4 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       }
     }
   };
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
 }
