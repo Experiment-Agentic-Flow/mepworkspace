@@ -61,7 +61,6 @@ describe('SharedAnnotationStateService', () => {
     uploadDrawingBatch() {},
     queryDrawings() {},
     setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
     createDrawingVersion() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
@@ -338,18 +337,6 @@ describe('SharedAnnotationStateService', () => {
     subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(456);
-  });
-
-  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-    const searchText = 'searchText';
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.drawingsListFilterText$ = of(searchText);
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.drawingsListFilterText$.subscribe((text) => {
-      expect(text).toEqual(searchText);
-      done();
-    });
   });
 
   describe('showFlyoutForCurrentRun$', () => {

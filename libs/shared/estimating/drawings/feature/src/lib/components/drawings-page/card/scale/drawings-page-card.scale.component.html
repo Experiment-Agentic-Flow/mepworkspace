@@ -1,0 +1,30 @@
+<ng-select
+  *transloco="let t; read: 'drawingsFeature'"
+  data-test-id="drawings-page-card-scale-select"
+  [clearable]="false"
+  [searchable]="false"
+  [items]="scalesDataSource()"
+  bindLabel="name"
+  bindValue="id"
+  [ngModel]="scaleId()"
+  appendTo="body"
+  (change)="onValueChanged($event)"
+  [readonly]="isDisabled()"
+>
+  <ng-template ng-label-tmp let-item="item">
+    <div class="scale-label">
+      <span data-test-id="scale-name">{{ item.name || t('newDrawingList.noScaleSelected') }}</span>
+
+      @if (isDetectedScaleInUse()) {
+        <div #scaleDetectionIcon>
+          <svg-icon src="assets/shared/images/ai-stars.svg" [svgStyle]="{ width: '16px', height: '16px' }" />
+        </div>
+        <dx-tooltip [target]="scaleDetectionIcon" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('drawings.scaleDetected') }}</p>
+          </div>
+        </dx-tooltip>
+      }
+    </div>
+  </ng-template>
+</ng-select>
