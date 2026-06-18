@@ -309,6 +309,16 @@
 
               <div class="setting-details">
                 <p class="setting-helper-text">
+                  <modus-wc-icon name="cloud_done" decorative size="sm"></modus-wc-icon>
+                  <span>
+                    Deployed on stg/prod:
+                    <strong>{{ deployedFeatureVisibilityPreset()?.label ?? 'Unknown preset' }}</strong>
+                  </span>
+                </p>
+              </div>
+
+              <div class="setting-details">
+                <p class="setting-helper-text">
                   <modus-wc-icon name="bookmark" decorative size="sm"></modus-wc-icon>
                   @if (activeFeatureVisibilityPreset(); as preset) {
                     <span>
@@ -381,6 +391,9 @@
                               <modus-wc-input-label [attr.label-text]="flag.label" size="md"></modus-wc-input-label>
                               @if (getFeatureVisibilityToggleDepth(flag.key) > 0) {
                                 <span class="feature-visibility-chip feature-visibility-chip--child">Sub-toggle</span>
+                              }
+                              @if (flag.differsFromDeployed) {
+                                <span class="feature-visibility-chip feature-visibility-chip--deployed-diff">!= Deployed</span>
                               }
                             </div>
                             <p class="setting-description">

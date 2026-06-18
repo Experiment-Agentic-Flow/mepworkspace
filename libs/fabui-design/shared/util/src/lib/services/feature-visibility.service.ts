@@ -112,6 +112,7 @@ export interface FeatureFlagDefinition {
 export interface FeatureFlagViewModel extends FeatureFlagDefinition {
   visible: boolean;
   overridden: boolean;
+  differsFromDeployed: boolean;
 }
 
 export const FEATURE_VISIBILITY_ENV_TYPE = new InjectionToken<string>('FEATURE_VISIBILITY_ENV_TYPE');
@@ -561,6 +562,7 @@ const DEFAULT_PRESET_MAP = PRESETS.reduce<Record<FeatureVisibilityPresetId, Feat
  * PR descriptions should call out when this value changes so Adrian can review.
  */
 export const EXTERNAL_PRESET_ID: FeatureVisibilityPresetId = 'may26-shareout';
+export const DEPLOYED_PRESET_ID: FeatureVisibilityPresetId = EXTERNAL_PRESET_ID;
 
 /**
  * Generate a markdown summary of a preset's flag states for PR descriptions.
@@ -621,11 +623,17 @@ export class FeatureVisibilityService {
   );
 
   readonly flags = computed<FeatureFlagViewModel[]>(() =>
-    FLAG_DEFS.map((def) => ({
-      ...def,
-      visible: this.resolveFlag(def.key),
-      overridden: this.overrides()[def.key] !== undefined,
-    }))
+    FLAG_DEFS.map((def) => {
+      const visible = this.resolveFlag(def.key);
+      const deployedPreset = DEFAULT_PRESET_MAP[EXTERNAL_PRESET_ID];
+      const deployedVisible = deployedPreset?.overrides[def.key] ?? false;
+      return {
+        ...def,
+        visible,
+        overridden: this.overrides()[def.key] !== undefined,
+        differsFromDeployed: visible !== deployedVisible,
+      };
+    })
   );
 
   isVisible(key: FeatureFlagKey): Signal<boolean> {
