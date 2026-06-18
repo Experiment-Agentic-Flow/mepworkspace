@@ -6,6 +6,7 @@ import {
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -20,12 +21,12 @@ import {
 } from '@hcworkspace/fabui/shared/common/ui';
 import {
   IWorkPackage,
-  STATUS_CONFIG,
-  WorkPackageStatus,
 } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { map } from 'rxjs';
+import { map, take } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 export interface DetailsFormValue {
@@ -75,13 +76,10 @@ export class WpFormDetailsComponent {
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly workPackagesService = inject(WorkPackagesService);
+  private readonly pickListFacade = inject(PickListFacade);
 
-  readonly statusOptions = computed<ISelectOption[]>(() =>
-    (Object.keys(STATUS_CONFIG) as WorkPackageStatus[]).map((key) => ({
-      label: STATUS_CONFIG[key].label,
-      value: key,
-    }))
-  );
+  readonly picklists = signal<Record<string, PickListItem[]>>({});
+  readonly statusOptions = computed<ISelectOption[]>(() => this.buildOptions('workpackageStatus'));
 
   readonly searchWorkshops: SearchAutocompleteItemsFn = (nameFilter?: string) =>
     this.workPackagesService
@@ -106,6 +104,22 @@ export class WpFormDetailsComponent {
   });
 
   constructor() {
+    this.pickListFacade.picklist$.pipe(take(1)).subscribe((picklists) => {
+      const alreadyLoaded = picklists.some((list) => list?.name?.toLowerCase() === 'workpackagestatus');
+      if (!alreadyLoaded) {
+        this.pickListFacade.getPickList(['workpackageStatus']);
+      }
+    });
+    this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
+      const mapped: Record<string, PickListItem[]> = {};
+      picklists.forEach((list) => {
+        if (list?.name) {
+          mapped[list.name.toLowerCase()] = list.items ?? [];
+        }
+      });
+      this.picklists.set(mapped);
+    });
+
     // When not creating, prefix/number are immutable — disable those controls
     effect(() => {
       if (!this.isCreating()) {
@@ -145,6 +159,17 @@ export class WpFormDetailsComponent {
       });
       this.validityChange.emit(this.form.valid);
     });
+  }
+
+  private buildOptions(name: string): ISelectOption[] {
+    const key = name.toLowerCase();
+    const items = this.picklists()[key] ?? [];
+    const emptyOption: ISelectOption = { label: '', value: '' };
+    return [emptyOption, ...items.flatMap((item) => {
+      const value = item.value ?? '';
+      if (!value) return [];
+      return [{ label: item.label ?? value, value }];
+    })];
   }
 
   markAllAsTouched(): void {
