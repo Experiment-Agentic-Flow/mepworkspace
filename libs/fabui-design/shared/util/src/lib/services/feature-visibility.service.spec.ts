@@ -167,11 +167,11 @@ describe('FeatureVisibilityService', () => {
   it('should apply and clear per-feature overrides', () => {
     if (!service.canUseLocalOverrides) return;
 
-    service.setOverride('shopFloor', false);
-    expect(service.isVisible('shopFloor')()).toBe(false);
+    service.setOverride('viewer3d', false);
+    expect(service.isVisible('viewer3d')()).toBe(false);
 
-    service.clearOverride('shopFloor');
-    expect(service.isVisible('shopFloor')()).toBe(true);
+    service.clearOverride('viewer3d');
+    expect(service.isVisible('viewer3d')()).toBe(true);
   });
 
   it('should reset all local overrides', () => {
@@ -200,7 +200,7 @@ describe('FeatureVisibilityService', () => {
     expect(service.isVisible('viewer3d')()).toBe(true);
     expect(service.isVisible('uiComponentsDemo')()).toBe(false);
     expect(service.isVisible('settingsAiConfig')()).toBe(false);
-    expect(service.isVisible('featureVisibilityControls')()).toBe(true);
+    expect(service.isVisible('featureVisibilityControls')()).toBe(false);
     expect(service.isActivePresetCustomized()).toBe(false);
   });
 
@@ -245,12 +245,12 @@ describe('FeatureVisibilityService', () => {
     expect(service.isVisible('viewerBomTab')()).toBe(true);
   });
 
-  it('should keep feature visibility controls visible even when overridden', () => {
+  it('should ignore direct overrides for feature visibility controls and follow preset values', () => {
     if (!service.canUseLocalOverrides) return;
     service.setOverride('featureVisibilityControls', false);
     expect(service.isVisible('featureVisibilityControls')()).toBe(true);
     service.applyPreset('may26-shareout');
-    expect(service.isVisible('featureVisibilityControls')()).toBe(true);
+    expect(service.isVisible('featureVisibilityControls')()).toBe(false);
   });
 
   it('should persist and hydrate active preset state', () => {

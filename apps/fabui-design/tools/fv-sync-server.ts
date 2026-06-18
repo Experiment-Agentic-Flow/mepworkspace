@@ -95,9 +95,8 @@ function upsertPresetDefinition(source: string, presetId: string, constantName: 
     '  },',
   ].join('\n');
 
-  if (existingPattern.test(source)) {
-    return source.replace(existingPattern, presetBlock);
-  }
+  // If the preset already exists in source, preserve its existing label/description metadata.
+  if (existingPattern.test(source)) return source;
 
   const listCloseIndex = source.indexOf('\n];', source.indexOf('const PRESETS: readonly FeatureVisibilityPreset[] = ['));
   if (listCloseIndex === -1) {
