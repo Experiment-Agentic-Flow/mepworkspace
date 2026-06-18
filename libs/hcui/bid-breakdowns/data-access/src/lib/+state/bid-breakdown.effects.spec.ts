@@ -149,20 +149,15 @@ describe('BidBreakdownEffects', () => {
       });
     });
 
-    it('should not trigger forceCalculation when status is not Waiting', (done) => {
+    it('should not trigger forceCalculation when status is not Waiting', () => {
       actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: completedStatus }));
       jest.spyOn(bidBreakdownService, 'forceCalculation');
 
-      const subscription = effects.triggerForceCalculationOnWaiting$.subscribe(() => {
-        fail('Effect should not emit when status is not Waiting');
-      });
+      let emits = 0;
+      effects.triggerForceCalculationOnWaiting$.subscribe(() => emits++);
 
-      // Wait a bit to ensure no emission occurs
-      setTimeout(() => {
-        expect(bidBreakdownService.forceCalculation).not.toHaveBeenCalled();
-        subscription.unsubscribe();
-        done();
-      }, 100);
+      expect(emits).toBe(0);
+      expect(bidBreakdownService.forceCalculation).not.toHaveBeenCalled();
     });
   });
 });
