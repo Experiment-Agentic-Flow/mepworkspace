@@ -8,6 +8,7 @@ import {
   DistributorOnboardingActionTypes, 
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportSuccess, 
+  LoadActivities,
   LoadIntegrationDetails, 
   LoadIntegrations, 
   ModifyComment 
@@ -23,6 +24,8 @@ import { UpdateComment } from "../models/requests/update-comment.model";
 export class DistributorOnboardingFacade {
   integrations$ = this.store.select(distributorOnboardingQuery.getIntegrations);
   integrationDetails$ = this.store.select(distributorOnboardingQuery.getIntegrationDetails);
+  activities$ = this.store.select(distributorOnboardingQuery.getActivities);
+
   integrationsReport$ = this.actions$.pipe(
     ofType(DistributorOnboardingActionTypes.GenerateIntegrationsReportSuccess), 
     map((action: GenerateIntegrationsReportSuccess) => action.report)
@@ -34,6 +37,7 @@ export class DistributorOnboardingFacade {
   isModifyCommentFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.ModifyCommentFailure)) as Observable<void>;
   isLoadIntegrationsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationsFailure)) as Observable<void>;
   isLoadIntegrationDetailsFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure)) as Observable<void>;
+  isLoadActivitiesFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.LoadActivitiesFailure)) as Observable<void>;
   isGenerateIntegrationsReportFailure$ = this.actions$.pipe(ofType(DistributorOnboardingActionTypes.GenerateIntegrationsReportFailure)) as Observable<void>;
 
   constructor(private store: Store<{ state: DistributorOnboardingState }>, private actions$: Actions) {}
@@ -52,6 +56,10 @@ export class DistributorOnboardingFacade {
 
   getIntegrationDetails(integrationId: string) {
     this.store.dispatch(new LoadIntegrationDetails(integrationId));
+  }
+  
+  getActivities(integrationId: string) {
+    this.store.dispatch(new LoadActivities(integrationId));
   }
 
   generateIntegrationsReport(request: GenerateReport) {

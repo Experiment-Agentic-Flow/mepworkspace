@@ -6,8 +6,10 @@ const getDistributorOnboardingState = createFeatureSelector<DistributorOnboardin
 
 const getIntegrations = createSelector(getDistributorOnboardingState, (state: DistributorOnboardingState) => state.integrations);
 const getIntegrationDetails = createSelector(getDistributorOnboardingState, (state: DistributorOnboardingState) => state.integrationDetails);
+const getActivities = createSelector(getDistributorOnboardingState, (state: DistributorOnboardingState) => state.activities);
 
 export const distributorOnboardingQuery = {
   getIntegrations,
-  getIntegrationDetails
+  getIntegrationDetails,
+  getActivities
 };

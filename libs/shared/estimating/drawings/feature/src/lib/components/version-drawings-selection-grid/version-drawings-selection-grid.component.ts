@@ -10,17 +10,21 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@jsverse/transloco';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { VersionDrawingsSelectionGridColumnDefinition } from './configuration/version-drawings-selection-grid-column-definition';
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
 
 @Component({
   selector: 'mep-version-drawings-selection-grid',
+  imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './version-drawings-selection-grid.component.html',
   styleUrls: ['./version-drawings-selection-grid.component.scss'],
   providers: [VersionDrawingsSelectionGridColumnDefinition, VersionDrawingsSelectionGridConfig],
-  standalone: false
 })
 export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawings: Drawing[];
