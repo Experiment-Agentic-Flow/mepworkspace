@@ -120,6 +120,7 @@ describe('DataAccessService', () => {
     const facadeMock = {
       mockDataMode: jest.fn().mockReturnValue(false),
       sandboxMode: jest.fn().mockReturnValue(false),
+      extraMockProjectsMode: jest.fn().mockReturnValue(false),
     };
 
     const projectsFacadeMock: Pick<ProjectsFacade, 'loadCustomerProjects' | 'allUserProjects$' | 'isLoaded$'> = {
