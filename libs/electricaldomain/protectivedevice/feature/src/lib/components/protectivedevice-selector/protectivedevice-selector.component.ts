@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, signal, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -18,6 +18,7 @@ import { setupTransloco } from '../../../../../../common/data-access/src/lib/tra
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { ROUTE_PATTERNS } from '../../../../../data-access/src/lib/+state/protectivedevice.helper';
 import { loader } from '../../transloco.scope';
+import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
 
 @Component({
     selector: 'mep-protectivedevice-selector',
@@ -26,7 +27,8 @@ import { loader } from '../../transloco.scope';
         MatSelectModule,
         MatToolbarModule,
         TranslocoDirective,
-        SelectorFilterComponent
+        SelectorFilterComponent,
+        DxLoadPanelModule
     ],
     templateUrl: './protectivedevice-selector.component.html',
     styleUrls: ['./protectivedevice-selector.component.scss'],
@@ -87,6 +89,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   isLayoutListMode: boolean = true;
 
   isInputEnabledSignal: Signal<boolean>;
+  isLoadingSignal = signal(true);
 
   constructor(
     private protectivedeviceFacade: ProtectivedeviceFacade, 
@@ -128,6 +131,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.isLoadingSignal.set(true);
     let getFilteredRequest = {
       regulation: this.regulation,
       pageIndex: 0,
@@ -174,8 +178,10 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     this.subscriptions.push(subscription0$);
 
-    let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe(getFilteredResponse => {
+    let subscription1$ = this.protectivedeviceFacade.getFilteredResponse$.pipe().subscribe({
+      next: getFilteredResponse => {
       if (getFilteredResponse !== null && getFilteredResponse !== undefined) {
+        this.isLoadingSignal.set(false);
         this.totalItems = getFilteredResponse.totalItems;
 
         switch (this.action) {
@@ -202,6 +208,10 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         this.updateFilters(getFilteredResponse);
 
         this.action = PdSelectorAction.NoAction;
+      }
+    },
+      error: () => {
+        this.isLoadingSignal.set(false);
       }
     });
 
