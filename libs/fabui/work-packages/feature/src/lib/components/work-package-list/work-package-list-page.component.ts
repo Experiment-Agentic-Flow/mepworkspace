@@ -15,7 +15,9 @@ import {
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
-import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 
@@ -26,7 +28,7 @@ import { WorkPackageEditorComponent } from './work-package-editor/work-package-e
 @Component({
   selector: 'fabui-work-package-list-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent],
+  imports: [CommonModule, RouterModule, TranslocoModule, FabuiPanelToolbarLayoutComponent, WorkPackageListControlsComponent, WorkPackageListComponent, WorkPackageEditorComponent, FabuiLayoutComponent, FabuiModusWcModal, ModusWcButton],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -49,6 +51,7 @@ export class WorkPackageListPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
   private readonly pickListFacade = inject(PickListFacade);
+  private readonly workPackagesFacade = inject(WorkPackagesFacade);
 
   readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
   readonly mappedPickLists = computed(() => {
@@ -70,6 +73,10 @@ export class WorkPackageListPageComponent {
   showColumnChooser = signal<boolean>(false);
   private readonly _selectedWorkPackage = signal<IWorkPackage | null>(null);
   readonly selectedWorkPackage = this._selectedWorkPackage.asReadonly();
+
+  readonly cancelEditConfirmOpen = signal(false);
+  readonly deleteConfirmOpen = signal(false);
+  readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
 
   readonly viewMode = signal<'table' | 'group'>('table');
   readonly searchTerm = signal('');
@@ -216,7 +223,45 @@ export class WorkPackageListPageComponent {
     this.closePanel();
   }
 
+  onDeleteClick(workPackage: IWorkPackage): void {
+    this.pendingDeleteWorkPackage.set(workPackage);
+    this.deleteConfirmOpen.set(true);
+  }
+
+  onDeleteCancel(): void {
+    this.deleteConfirmOpen.set(false);
+    this.pendingDeleteWorkPackage.set(null);
+  }
+
+  onDeleteConfirm(): void {
+    const workPackage = this.pendingDeleteWorkPackage();
+    this.deleteConfirmOpen.set(false);
+    this.pendingDeleteWorkPackage.set(null);
+    if (workPackage?.id) {
+      this.workPackagesFacade.deleteWorkPackage(workPackage.id, 'work-packages.work-package-delete');
+    }
+  }
+
+  getPendingDeletePackageDisplayId(): string {
+    const workPackage = this.pendingDeleteWorkPackage();
+    return workPackage?.name ?? workPackage?.id ?? '';
+  }
+
   onEditorCancel(): void {
+    if (this._selectedWorkPackage()) {
+      this.cancelEditConfirmOpen.set(true);
+    } else {
+      this._selectedWorkPackage.set(null);
+      this.closePanel();
+    }
+  }
+
+  onCancelEditDismiss(): void {
+    this.cancelEditConfirmOpen.set(false);
+  }
+
+  onCancelEditConfirmed(): void {
+    this.cancelEditConfirmOpen.set(false);
     this._selectedWorkPackage.set(null);
     this.closePanel();
   }

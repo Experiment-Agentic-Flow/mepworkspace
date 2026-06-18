@@ -95,8 +95,8 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
 export class FabuiModusWcText implements ControlValueAccessor {
   // ---- modus-wc-text-input input mirrors ----
   autoCapitalize = input<AutoCapitalize | undefined>(undefined);
-  autoComplete = input<AutocompleteTypes | undefined>(undefined);
-  autoCorrect = input<'on' | 'off' | undefined>(undefined);
+  autoComplete = input<AutocompleteTypes | undefined>('off');
+  autoCorrect = input<'on' | 'off' | undefined>('off');
   bordered = input<boolean | undefined>(undefined);
   clearAriaLabel = input<string | undefined>(undefined);
   customClass = input<string | undefined>(undefined);
