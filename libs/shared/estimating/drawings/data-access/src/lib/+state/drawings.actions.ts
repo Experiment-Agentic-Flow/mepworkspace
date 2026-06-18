@@ -150,18 +150,6 @@ export const editDrawingNameAndNumberError = createAction(
   props<{ drawingId: string; oldName: string; oldNumberText: string }>()
 );
 
-export const editDrawingVersionText = createAction(
-  '[Drawings] Edit Drawing Version Text',
-  props<{ drawingId: string; newVersionText: string; oldVersionText: string }>()
-);
-
-export const editDrawingVersionTextSuccess = createAction('[Drawings] Edit Drawing Version Text Success');
-
-export const editDrawingVersionTextError = createAction(
-  '[Drawings] Edit Drawing Version Text Error',
-  props<{ drawingId: string; oldVersionText: string }>()
-);
-
 export const convertDrawings = createAction('[Drawings] Convert Drawings', props<{ totalDrawingsToConvert: number }>());
 
 export const resetTotalDrawingsToConvert = createAction('[Drawings] Reset Total Drawings to Convert');
@@ -288,12 +276,7 @@ export const restoreDrawingError = createAction(
   props<{ error: any; drawingId: string }>()
 );
 
-export const selectDrawingIds = createAction(
-  '[Drawings] Select Multiple Drawing Ids',
-  props<{ drawingIds: string[] }>()
-);
-
-export const clearSelectedDrawingIds = createAction('[Drawings] Clear Selected Drawing Ids');
+export const selectDrawingIds = createAction('[Drawings] Select Drawing Ids', props<{ drawingIds: Set<string> }>());
 
 export const setCurrentDrawingsSelection = createAction(
   '[Drawing] Set Current Drawings Selection',

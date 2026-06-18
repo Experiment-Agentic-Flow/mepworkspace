@@ -63,7 +63,7 @@ describe('Drawings Selectors', () => {
         currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
         error: ERROR_MSG,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
-        selectedDrawingIds: [],
+        selectedDrawingIds: new Set(),
         activeSort: [{ sortBy: 'scale', sortOrder: 'asc' }],
         drawingsListFilterText: '',
         drawingOverlayList: [],
@@ -109,7 +109,7 @@ describe('Drawings Selectors', () => {
         { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
         { id: 'drawing-1', order: 2, name: 'Drawing Page 2' },
         { id: 'drawing-1', order: 3, name: 'Drawing Page 1' },
-        { id: 'noDrawing', order: 1000000, name: 'No Drawing' },
+        { id: null, order: 0, name: 'No Drawing' },
       ] as Drawing[];
       storeState = {
         drawings: {
@@ -154,7 +154,7 @@ describe('Drawings Selectors', () => {
         { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
         { id: 'drawing-1', order: 2, name: 'Drawing Page 2' },
         { id: 'drawing-1', order: 3, name: 'Drawing Page 1' },
-        { id: 'noDrawing', order: 1000000, name: 'No Drawing' },
+        { id: null, order: 0, name: 'No Drawing' },
       ] as Drawing[];
       storeState = {
         drawings: {
@@ -173,7 +173,7 @@ describe('Drawings Selectors', () => {
         { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
         { id: 'drawing-1', order: 2, name: 'Drawing Page 2' },
         { id: 'drawing-1', order: 3, name: 'Drawing Page 1' },
-        { id: 'noDrawing', order: 1000000, name: 'No Drawing' },
+        { id: null, order: 0, name: 'No Drawing' },
       ] as Drawing[];
       storeState = {
         drawings: {
@@ -472,7 +472,7 @@ describe('Drawings Selectors', () => {
       const drawings = [
         { id: 'drawing-1', name: 'Drawing A', pageNumber: 2 },
         { id: 'drawing-2', name: 'Drawing B', pageNumber: 1 },
-        { id: 'noDrawing', name: 'No Drawing', order: 1000000 },
+        { id: null, name: 'No Drawing', order: 0 },
         { id: 'drawing-3', name: 'Drawing C', pageNumber: 3 },
       ] as Drawing[];
 
@@ -501,14 +501,21 @@ describe('Drawings Selectors', () => {
     it("getSelectedDrawingIds() should return the current 'selectedDrawingIds' values", () => {
       const result = drawingsQuery.getSelectedDrawingIds(storeState);
 
-      expect(result).toEqual([]);
+      expect(result).toEqual(new Set());
     });
 
     it("getSelectedDrawingIds() should return the updated 'selectedDrawingIds' values", () => {
-      storeState.drawings.selectedDrawingIds = ['drawing-1', 'drawing2'];
+      storeState.drawings.selectedDrawingIds = new Set(['DRAWING-AAA', 'DRAWING-BBB']);
       const results = drawingsQuery.getSelectedDrawingIds(storeState);
 
-      expect(results.length).toEqual(2);
+      expect(results.size).toEqual(2);
+    });
+
+    it('getSelectedDrawingIds() should filter out ids that are not active drawings', () => {
+      storeState.drawings.selectedDrawingIds = new Set(['DRAWING-AAA', 'deleted-drawing']);
+      const results = drawingsQuery.getSelectedDrawingIds(storeState);
+
+      expect(results).toEqual(new Set(['DRAWING-AAA']));
     });
   });
 
@@ -941,45 +948,38 @@ describe('Drawings Selectors', () => {
 
   describe('getTextSearchState()', () => {
     it('should return the textSearch slice of state', () => {
-      // Arrange
       const textSearch = { status: 'success' as const, drawingId: 'D1', query: 'pipe', matches: [], error: null };
       storeState[DRAWINGS_FEATURE_KEY] = { ...storeState[DRAWINGS_FEATURE_KEY], textSearch } as DrawingsState;
 
-      // Act & Assert
       expect(drawingsQuery.getTextSearchState(storeState)).toEqual(textSearch);
     });
   });
 
   describe('getTextSearchMatches()', () => {
     it('should return the matches from textSearch state', () => {
-      // Arrange
       const matches = [{ fileId: 'D1', boundingBox: { x: 0, y: 0, w: 10, h: 5 } }] as any[];
       storeState[DRAWINGS_FEATURE_KEY] = {
         ...storeState[DRAWINGS_FEATURE_KEY],
         textSearch: { status: 'success', drawingId: 'D1', query: 'pipe', matches, error: null },
       } as DrawingsState;
 
-      // Act & Assert
       expect(drawingsQuery.getTextSearchMatches(storeState)).toEqual(matches);
     });
   });
 
   describe('getTextSearchStatus()', () => {
     it('should return the status from textSearch state', () => {
-      // Arrange
       storeState[DRAWINGS_FEATURE_KEY] = {
         ...storeState[DRAWINGS_FEATURE_KEY],
         textSearch: { status: 'loading', drawingId: null, query: 'valve', matches: [], error: null },
       } as DrawingsState;
 
-      // Act & Assert
       expect(drawingsQuery.getTextSearchStatus(storeState)).toBe('loading');
     });
   });
 
   describe('getAllDrawingsTextSearchState()', () => {
     it('should return the allDrawingsTextSearch slice of state', () => {
-      // Arrange
       const allDrawingsTextSearch = {
         countStatus: 'success' as const,
         searchStatus: 'idle' as const,
@@ -989,16 +989,17 @@ describe('Drawings Selectors', () => {
         results: [],
         error: null,
       };
-      storeState[DRAWINGS_FEATURE_KEY] = { ...storeState[DRAWINGS_FEATURE_KEY], allDrawingsTextSearch } as DrawingsState;
+      storeState[DRAWINGS_FEATURE_KEY] = {
+        ...storeState[DRAWINGS_FEATURE_KEY],
+        allDrawingsTextSearch,
+      } as DrawingsState;
 
-      // Act & Assert
       expect(drawingsQuery.getAllDrawingsTextSearchState(storeState)).toEqual(allDrawingsTextSearch);
     });
   });
 
   describe('getAllDrawingsTextSearchCountStatus()', () => {
     it('should return the countStatus from allDrawingsTextSearch state', () => {
-      // Arrange
       storeState[DRAWINGS_FEATURE_KEY] = {
         ...storeState[DRAWINGS_FEATURE_KEY],
         allDrawingsTextSearch: {
@@ -1012,14 +1013,12 @@ describe('Drawings Selectors', () => {
         },
       } as DrawingsState;
 
-      // Act & Assert
       expect(drawingsQuery.getAllDrawingsTextSearchCountStatus(storeState)).toBe('success');
     });
   });
 
   describe('getAllDrawingsTextSearchCounts()', () => {
     it('should return the counts from allDrawingsTextSearch state', () => {
-      // Arrange
       const counts = [{ fileKey: 'path/to/D1.png', count: 3 }] as any[];
       storeState[DRAWINGS_FEATURE_KEY] = {
         ...storeState[DRAWINGS_FEATURE_KEY],
@@ -1032,8 +1031,31 @@ describe('Drawings Selectors', () => {
         },
       } as DrawingsState;
 
-      // Act & Assert
       expect(drawingsQuery.getAllDrawingsTextSearchCounts(storeState)).toEqual(counts);
+    });
+  });
+
+  describe('getFilteredActiveDrawings()', () => {
+    const activeDrawings = [
+      { id: '1', name: 'Floor Plan', numberText: 'A-101' },
+      { id: '2', name: 'Roof Plan' },
+      { id: '3', name: 'Electrical', numberText: 'E-201' },
+    ] as Drawing[];
+
+    it('should return all active drawings when there is no filter text', () => {
+      expect(drawingsQuery.getFilteredActiveDrawings.projector(activeDrawings, '')).toEqual(activeDrawings);
+    });
+
+    it('should filter drawings by the number and name title case-insensitively', () => {
+      const result = drawingsQuery.getFilteredActiveDrawings.projector(activeDrawings, 'a-101 - floor');
+
+      expect(result.map((d) => d.id)).toEqual(['1']);
+    });
+
+    it('should filter drawings by name only when the drawing has no number', () => {
+      const result = drawingsQuery.getFilteredActiveDrawings.projector(activeDrawings, 'ROOF');
+
+      expect(result.map((d) => d.id)).toEqual(['2']);
     });
   });
 });

@@ -36,6 +36,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   showInternalSpinner = false;
   searchTerm = '';
   commentId: string = '';
+  browserTimeZone: string = '';
   totalOfIntegrations = 0;
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
@@ -50,6 +51,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
   openInfoModalEvent: EventEmitter<void> = new EventEmitter();
+  openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
   openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
 
   constructor(
@@ -72,6 +74,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isLoading = true;
+    this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
     this.loadIntegrations();
   }
   
@@ -114,6 +118,10 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   onClearAllFiltersClick() {
     this.appliedFilters = [];
     this.filterIntegrations();
+  }
+
+  onViewHistoryClick(integrationId: string) {
+    this.openUpdateHistoryModalEvent.emit(integrationId);
   }
 
   onExportClick() {

@@ -19,8 +19,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 @Component({
   selector: 'mep-{component-name}',
   templateUrl: './{component-name}.component.html',
-  styleUrls: ['./{component-name}.component.scss'],
-  standalone: true,
+  styleUrl: './{component-name}.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class {ComponentName}Component {

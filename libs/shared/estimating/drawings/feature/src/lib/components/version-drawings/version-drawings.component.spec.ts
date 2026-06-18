@@ -1,10 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MEPGridComponent, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { MockModule } from 'ng-mocks';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { VersionDrawingsComponent } from './version-drawings.component';
 
@@ -72,8 +72,8 @@ describe('VersionDrawingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [VersionDrawingsComponent, MockComponent(MEPGridComponent)],
       imports: [
+        VersionDrawingsComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -82,10 +82,17 @@ describe('VersionDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock },
+        provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(VersionDrawingsComponent, {
+        set: {
+          imports: [MockModule(SharedUserInterfaceMepGridModule), TranslocoDirective],
+        },
+      })
+      .compileComponents();
   });
 
   function createComponent() {
@@ -241,7 +248,6 @@ describe('VersionDrawingsComponent', () => {
           createdDate: '',
           scale: undefined,
           isDigitalDrawing: false,
-          isNoDrawing: false,
           status: null,
           hasAnnotations: false,
         },
@@ -347,7 +353,6 @@ describe('VersionDrawingsComponent', () => {
           createdDate: '',
           scale: undefined,
           isDigitalDrawing: false,
-          isNoDrawing: false,
           status: null,
           hasAnnotations: false,
         },

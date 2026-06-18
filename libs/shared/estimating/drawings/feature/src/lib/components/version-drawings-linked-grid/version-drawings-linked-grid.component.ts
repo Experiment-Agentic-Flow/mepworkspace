@@ -10,8 +10,13 @@ import {
   ViewChild,
 } from '@angular/core';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@jsverse/transloco';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+  createExtensionMethods,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { VersionDrawingsLinkedGridColumnDefinition } from './configuration/version-drawings-linked-grid-column-definition';
 import { VersionDrawingsLinkedGridExtensionMethods } from './configuration/version-drawings-linked-grid-extension-methods';
@@ -20,6 +25,7 @@ import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings
 
 @Component({
   selector: 'mep-version-drawings-linked-grid',
+  imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './version-drawings-linked-grid.component.html',
   styleUrls: ['./version-drawings-linked-grid.component.scss'],
   providers: [
@@ -27,7 +33,6 @@ import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings
     VersionDrawingsLinkedGridConfig,
     LinkedDrawingsCellTemplateComponent,
   ],
-  standalone: false
 })
 export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
   @Input() linkedDrawings: LinkedDrawingItem[] = [];

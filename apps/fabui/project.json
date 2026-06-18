@@ -125,7 +125,8 @@
           "buildTarget": "fabui:build:dev"
         },
         "local": {
-          "buildTarget": "fabui:build:local"
+          "buildTarget": "fabui:build:local",
+          "proxyConfig": "apps/fabui/proxy.conf.json"
         }
       },
       "defaultConfiguration": "local",
