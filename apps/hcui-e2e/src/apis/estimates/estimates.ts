@@ -491,4 +491,95 @@ export class Estimates {
   async deleteLineItem(estimateId: string, lineItemId: string): Promise<void> {
     await this.deleteLineItems(estimateId, [lineItemId]);
   }
+
+  /**
+   * Fetches the child components of an assembly line item from
+   * `GET /estimatelineitem/v1/{estimateId}/assemblies/{assemblyLineItemId}`.
+   *
+   * Used by graphical-assembly-takeoff.spec.ts to compare audit-trail
+   * detail-grid rows against the API response without relying on
+   * `page.waitForResponse()`, which is unreliable when DevExtreme reuses
+   * its in-memory DataSource on re-expand (no new network request fires).
+   *
+   * @param estimateId - The parent estimate id.
+   * @param assemblyLineItemId - The parent assembly line item id.
+   * @returns Array of child assembly items (typed as `unknown[]` — callers
+   *   should narrow as needed for their assertions).
+   */
+  async getAssemblyContents(estimateId: string, assemblyLineItemId: string): Promise<unknown[]> {
+    const url = `${this.apiBaseUrl}/estimatelineitem/v1/${encodeURIComponent(estimateId)}/assemblies/${encodeURIComponent(assemblyLineItemId)}`;
+    const response = await this.request.get(url, {
+      headers: this.authHeaders,
+    });
+    await this.assertOk(
+      response,
+      `GET /estimatelineitem/v1/{estimateId}/assemblies/{assemblyLineItemId}`
+    );
+    const body = await response.json() as { components?: unknown[] } | unknown[];
+    // The endpoint returns { header: {...}, components: [...] }
+    if (Array.isArray(body)) return body;
+    if (body && typeof body === 'object' && 'components' in body && Array.isArray((body as { components?: unknown[] }).components)) {
+      return (body as { components: unknown[] }).components;
+    }
+    return [];
+  }
+
+  /**
+   * Fetches audit trail rows for an estimate via
+   * `GET /estimatelineitem/v1/{estimateId}/view/audit-trail`.
+   *
+   * Returns the raw DevExtreme DataSource response. The server uses
+   * AspNetData, so the response is `{ data: [...], totalCount: N }` when
+   * `requireTotalCount=true` is passed, or a plain array otherwise.
+   * We request up to 500 rows to cover shared estimates with accumulated history.
+   *
+   * Used by graphical-assembly-takeoff.spec.ts to resolve the line item `id`
+   * of a newly committed row without relying on the orchestrator POST body
+   * (which returns an empty `{}` for the graphical assembly saga).
+   *
+   * @param estimateId - The estimate whose audit trail to fetch.
+   * @returns Array of audit trail row objects. Each row has an `id` field (the
+   *   line item id, which is the DevExtreme DataSource key).
+   */
+  async getAuditTrailItems(estimateId: string): Promise<unknown[]> {
+    // The server caps `take` at 100. Paginate until all rows are collected.
+    const PAGE_SIZE = 100;
+    const all: unknown[] = [];
+    let skip = 0;
+
+    while (true) {
+      const params = new URLSearchParams({
+        estimateId,
+        skip: String(skip),
+        take: String(PAGE_SIZE),
+        requireTotalCount: "false",
+      });
+      const url =
+        `${this.apiBaseUrl}/estimatelineitem/v1/` +
+        `${encodeURIComponent(estimateId)}/view/audit-trail?${params.toString()}`;
+      const response = await this.request.get(url, {
+        headers: this.authHeaders,
+      });
+      await this.assertOk(
+        response,
+        `GET /estimatelineitem/v1/${estimateId}/view/audit-trail`
+      );
+      const body = (await response.json()) as unknown;
+      let page: unknown[];
+      if (Array.isArray(body)) {
+        page = body;
+      } else if (body && typeof body === "object" && "data" in body) {
+        const d = (body as { data: unknown }).data;
+        page = Array.isArray(d) ? d : [];
+      } else {
+        page = [];
+      }
+      all.push(...page);
+      // Stop when this page was not full (no more rows).
+      if (page.length < PAGE_SIZE) break;
+      skip += PAGE_SIZE;
+    }
+
+    return all;
+  }
 }

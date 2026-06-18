@@ -251,15 +251,9 @@
       </div>
 
       <div *dxTemplate="let cellData of 'statusCell'">
-        <div class="status-cell">
-          <span
-            class="status-chip"
-            [style.--chip-bg]="getStatusBackgroundColor(cellData.data)"
-            [style.--chip-color]="getStatusTextColor(cellData.data)"
-          >
-            {{ getStatusLabel(cellData.data) }}
-          </span>
-        </div>
+        <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
+          <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
+        </modus-wc-badge>
       </div>
 
       <div *dxTemplate="let cellData of 'dueDateCell'">
