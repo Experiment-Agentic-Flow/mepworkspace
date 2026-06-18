@@ -24,13 +24,17 @@ export class TextSearchHighlightService {
 
   constructor(
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private readonly calculate: Calculate,
+    private readonly calculate: Calculate
   ) {
-    effect(() => {
-      const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
-      const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
-      this.applyHighlights(highlights, activeIndex);
-    }, { injector: this.injector });
+    effect(
+      () => {
+        const highlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights();
+        const activeIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex();
+        this.sharedGraphicalTakeoffFacade.loadedDrawing(); // re-apply highlights after drawing reload (e.g. rotation)
+        this.applyHighlights(highlights, activeIndex);
+      },
+      { injector: this.injector }
+    );
   }
 
   private applyHighlights(highlights: TextSearchHighlight[], activeIndex: number): void {
@@ -60,7 +64,7 @@ export class TextSearchHighlightService {
     const polygons: FabricSearchHighlight[] = highlights.map((highlight, index) => {
       const isActive = index === activeIndex;
 
-      // Convert all 4 OCR corners to canvas space.
+      // Convert all 4 corners to canvas space.
       // getCanvasCoordsFromTextSearchCoords already applies the drawing rotation,
       // so no additional angle is needed on the shape — this correctly handles
       // arbitrary rotation angles, not just multiples of 90°.
@@ -117,7 +121,7 @@ export class TextSearchHighlightService {
     ActiveCanvas.absolutePan(panPoint);
   }
 
-  /** Returns the centroid of all 4 OCR corners mapped to canvas space. */
+  /** Returns the centroid of all 4 corners mapped to canvas space. */
   private getHighlightCentroid(highlight: TextSearchHighlight): { x: number; y: number } {
     const points = this.getHighlightCanvasPoints(highlight);
     return {

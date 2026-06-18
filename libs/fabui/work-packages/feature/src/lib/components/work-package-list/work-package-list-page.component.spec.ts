@@ -1,14 +1,50 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it, beforeEach } from '@jest/globals';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { describe, expect, it, beforeEach, jest } from '@jest/globals';
+import { Subject } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackageListPageComponent } from './work-package-list-page.component';
 
 describe('WorkPackageListPageComponent', () => {
   let subject: WorkPackageListPageComponent;
+  let pickListFacadeMock: PickListFacade;
+  let picklistSubject: Subject<any[]>;
+  let mockWp: IWorkPackage;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    mockWp = {
+      id: 'wp-1',
+      prefix: 'WP',
+      number: 1,
+      version: 1,
+      name: 'WP-1',
+      project: { id: 'proj-1', name: 'Project 1', color: null },
+      description: null,
+      status: 'open',
+      workshop: null,
+      dueDate: null,
+      vdcDueDate: null,
+      fabricationStartDate: null,
+      tags: [],
+      assemblies: null,
+      looseParts: null,
+      createInfo: null,
+      updateInfo: null,
+    } as unknown as IWorkPackage;
+    picklistSubject = new Subject<any[]>();
+    pickListFacadeMock = MockService(PickListFacade, {
+      picklist$: picklistSubject.asObservable(),
+      getPickList: jest.fn(),
+    });
     TestBed.configureTestingModule({
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: PickListFacade, useValue: pickListFacadeMock },
+      ],
     });
     subject = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
   });
@@ -210,5 +246,136 @@ describe('WorkPackageListPageComponent', () => {
     const callsBefore = navigateSpy.mock.calls.length;
     TestBed.flushEffects();
     expect(navigateSpy.mock.calls.length).toBe(callsBefore);
+  });
+
+  it('should clear selectedWorkPackage and close panel on onEditorSaved', () => {
+    subject.onEditClick(mockWp);
+    subject.onEditorSaved();
+    expect(subject.selectedWorkPackage()).toBeNull();
+    expect(subject.isPanelOpen()).toBe(false);
+    expect(subject.activeTool()).toBeNull();
+  });
+
+  it('should clear selectedWorkPackage and close panel on onEditorCancel', () => {
+    subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    expect(subject.selectedWorkPackage()).toBeNull();
+    expect(subject.isPanelOpen()).toBe(false);
+  });
+
+  it('onCreateClick should clear selectedWorkPackage, set active tool to add, and open panel', () => {
+    subject.onEditClick(mockWp);
+    subject.onCreateClick();
+    expect(subject.selectedWorkPackage()).toBeNull();
+    expect(subject.activeTool()).toBe('add');
+    expect(subject.isPanelOpen()).toBe(true);
+  });
+
+  it('onToolbarToolSelected with edit id should set activeTool to edit and open panel', () => {
+    subject.onToolbarToolSelected({ id: 'edit' });
+    expect(subject.activeTool()).toBe('edit');
+    expect(subject.isPanelOpen()).toBe(true);
+  });
+
+  it('toolbarTools should return edit tool when activeTool is edit', () => {
+    subject.activeTool.set('edit');
+    expect(subject.toolbarTools()).toEqual(['filter', 'settings', 'edit']);
+  });
+
+  it('mappedPickLists should map picklist items to a record keyed by lowercase name', () => {
+    picklistSubject.next([
+      { name: 'WorkpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] },
+    ] as any);
+    const mapped = subject.mappedPickLists();
+    expect(mapped['workpackagestatus']).toHaveLength(1);
+    expect(mapped['workpackagestatus'][0].value).toBe('Draft');
+  });
+
+  it('mappedPickLists should skip picklist entries with null or empty name', () => {
+    picklistSubject.next([
+      { name: null, items: [{ value: 'Draft' }] },
+      { name: '', items: [{ value: 'Active' }] },
+      { name: 'Status', items: [{ value: 'Ready' }] },
+    ] as any);
+    const mapped = subject.mappedPickLists();
+    expect(Object.keys(mapped)).toEqual(['status']);
+  });
+
+  it('mappedPickLists should use empty array when picklist items is null', () => {
+    picklistSubject.next([
+      { name: 'Status', items: null },
+    ] as any);
+    expect(subject.mappedPickLists()['status']).toEqual([]);
+  });
+
+  describe('URL queryParamMap sync', () => {
+    let queryParamMapSubject: Subject<any>;
+    let pickListFacadeMockInner: PickListFacade;
+    let picklistSubjectInner: Subject<any[]>;
+    let routerNavigateSpy: jest.Mock;
+
+    beforeEach(() => {
+      jest.resetAllMocks();
+      TestBed.resetTestingModule();
+      // Use Subject (not BehaviorSubject) so it does NOT emit during construction,
+      // keeping syncingFromUrl=false so the URL effect can run in effect tests.
+      queryParamMapSubject = new Subject<any>();
+      picklistSubjectInner = new Subject<any[]>();
+      pickListFacadeMockInner = MockService(PickListFacade, {
+        picklist$: picklistSubjectInner.asObservable(),
+        getPickList: jest.fn(),
+      });
+      routerNavigateSpy = jest.fn().mockResolvedValue(true);
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMapSubject.asObservable() } },
+          { provide: Router, useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() } },
+          { provide: PickListFacade, useValue: pickListFacadeMockInner },
+        ],
+      });
+    });
+
+    it('should update viewMode signal when URL emits a valid view param', () => {
+      const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
+      queryParamMapSubject.next(convertToParamMap({ view: 'group' }));
+      expect(inner.viewMode()).toBe('group');
+    });
+
+    it('should update searchTerm and debouncedSearchTerm when URL emits q param', () => {
+      const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
+      queryParamMapSubject.next(convertToParamMap({ q: 'pipe' }));
+      expect(inner.searchTerm()).toBe('pipe');
+      expect(inner.debouncedSearchTerm()).toBe('pipe');
+    });
+
+    it('should update searchFields when URL emits non-default fields param', () => {
+      const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
+      queryParamMapSubject.next(convertToParamMap({ fields: 'name,status' }));
+      expect(inner.searchFields()).toEqual(['name', 'status']);
+    });
+
+    it('should update sortField when URL emits a valid sort param', () => {
+      const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
+      queryParamMapSubject.next(convertToParamMap({ sort: 'status' }));
+      expect(inner.sortField()).toBe('status');
+    });
+
+    it('should update sortOrder when URL emits a valid order param', () => {
+      const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
+      queryParamMapSubject.next(convertToParamMap({ order: 'desc' }));
+      expect(inner.sortOrder()).toBe('desc');
+    });
+
+    it('URL effect should pass null fields when searchFields is empty', () => {
+      const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
+      routerNavigateSpy.mockClear();
+      inner.searchFields.set([]);
+      TestBed.flushEffects();
+      expect(routerNavigateSpy).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: expect.objectContaining({ fields: null }) })
+      );
+    });
   });
 });
