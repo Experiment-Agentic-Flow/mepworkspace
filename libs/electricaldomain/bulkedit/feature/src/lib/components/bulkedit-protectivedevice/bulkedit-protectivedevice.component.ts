@@ -31,14 +31,13 @@ import {
 } from '@hcworkspace/electricaldomain/common/data-access';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
-  imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
+  imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -209,6 +208,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
         // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
         dataType: 'string', 
+        cellTemplate: this.createProtectiveDeviceCellTemplate(OCPD.toLowerCase() as 'ocpd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
@@ -230,6 +230,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: RCD.toLowerCase(),
         dataType: 'string',
+        cellTemplate: this.createProtectiveDeviceCellTemplate(RCD.toLowerCase() as 'rcd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
@@ -247,6 +248,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: AFDD.toLowerCase(),
         dataType: 'string',
+        cellTemplate: this.createProtectiveDeviceCellTemplate(AFDD.toLowerCase() as 'afdd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
@@ -279,7 +281,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
     onCellClick: (event) => this.onCellClick(event),
-    onCellPrepared: (event) => this.onCellPrepared(event),
     onContentReady: (event) => this.onContentReady(event),
   };
 
@@ -618,22 +619,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
   }
 
-  private onCellPrepared(event: CellPreparedEvent<DisplayableDeviceCombination>): void {
-    if (event.rowType !== 'data') {
-      return;
-    }
-
-    const dataField = event.column?.dataField;
-    const cellElement = event.cellElement as HTMLElement | undefined;
-
-    if (!dataField || !cellElement || !this.linkableDeviceFields.has(dataField)) {
-      return;
-    }
-
-    const hasDevice = Boolean(event.data?.[dataField as 'ocpd' | 'rcd' | 'afdd']);
-    cellElement.classList.toggle('protective-device-selector-cell--populated', hasDevice);
-  }
-
   private onContentReady(event : ContentReadyEvent): void {
     if (this.pendingBatchUpdate) {
       const { devices, perRowAppliedStates, selectedKeys } = this.pendingBatchUpdate;
@@ -686,6 +671,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       default:
         return null;
     }
+  }
+
+  private createProtectiveDeviceCellTemplate(deviceField: 'ocpd' | 'rcd' | 'afdd'): BulkEditColumnOptions['cellTemplate'] {
+    return ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
+      const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, deviceField);
+      const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
+
+      container.textContent = '';
+
+      const span = document.createElement('span');
+      span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
+      span.textContent = value;
+      container.appendChild(span);
+    }) as BulkEditColumnOptions['cellTemplate'];
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
