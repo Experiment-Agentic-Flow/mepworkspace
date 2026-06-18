@@ -85,6 +85,7 @@
 
 		.dx-header-row > td {
 			padding: 0;
+      vertical-align: middle;
 			color: var(--Neutral-Gray-8, #464B52);
 			font-family: 'Open Sans', sans-serif;
 			font-size: 12px;
@@ -98,6 +99,7 @@
 		.dx-header-row .dx-datagrid-action {
 			display: flex;
 			height: 24px;
+      min-height: 48px;
 			padding: 0 12px;
 			justify-content: space-between;
 			align-items: center;
@@ -123,7 +125,7 @@
       white-space: normal; // Allow header text to wrap to multiple lines if necessary
       min-width: 0;
       flex: 1;
-      padding-right: 20px;
+      padding-right: 32px;
     }
 
 		.dx-header-row .dx-column-indicators {
@@ -131,8 +133,14 @@
 			align-items: center;
 			margin: 0;
 			padding: 0;
+      min-height: 18px;
+      line-height: 0;
       flex-shrink: 0;
 		}
+
+    .dx-header-row .dx-column-indicators .dx-sort-index {
+      line-height: 1;
+    }
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-column-indicators {
 			display: inline-flex !important;
