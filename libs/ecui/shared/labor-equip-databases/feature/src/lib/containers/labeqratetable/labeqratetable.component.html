@@ -2,12 +2,12 @@
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 row p-2 d-flex justify-content-end align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Show Percent Columns As toggle — positioned left of Add Base Rate / Add Custom Rate -->
-      <fieldset class="col-auto pl-3 pr-4 d-flex align-items-center border-0 p-0 m-0" role="group"
+      <div class="percent-toggle" role="group"
         [attr.aria-label]="tl('labEqRateTable.showPercentColumnsAs.label')">
-        <legend class="col-form-label pt-0 pr-2 mb-0 text-nowrap" style="font-size: 0.875rem;">
+        <span>
           {{ tl('labEqRateTable.showPercentColumnsAs.label') }}
-        </legend>
-        <div class="d-flex align-items-center mr-3">
+        </span>
+        <div class="percent-toggle-option">
           <input
             id="show-percent-as-percent"
             type="radio"
@@ -17,11 +17,11 @@
             (change)="onShowPercentColumnsAsChanged('percent')"
             tabindex="0"
           />
-          <label for="show-percent-as-percent" class="mb-0 ml-1 cursor-pointer text-nowrap" style="font-size: 0.875rem;">
+          <label for="show-percent-as-percent">
             {{ tl('labEqRateTable.showPercentColumnsAs.percent') }}
           </label>
         </div>
-        <div class="d-flex align-items-center">
+        <div class="percent-toggle-option">
           <input
             id="show-percent-as-amount"
             type="radio"
@@ -31,11 +31,11 @@
             (change)="onShowPercentColumnsAsChanged('amount')"
             tabindex="0"
           />
-          <label for="show-percent-as-amount" class="mb-0 ml-1 cursor-pointer text-nowrap" style="font-size: 0.875rem;">
+          <label for="show-percent-as-amount">
             {{ tl('labEqRateTable.showPercentColumnsAs.amount') }}
           </label>
         </div>
-      </fieldset>
+      </div>
       <!-- Button is 2/3 of menu width -->
       <div id="add-baserate-button" class="col-auto pl-3 pr-4">
         <primary-button
