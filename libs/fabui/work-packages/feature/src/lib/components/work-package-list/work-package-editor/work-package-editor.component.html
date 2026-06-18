@@ -26,6 +26,7 @@
                   <fabui-wp-form-details
                     [isCreating]="isCreating()"
                     [workPackage]="workPackage()"
+                    [projectId]="selectedProjectId()"
                     (valueChange)="onDetailsChange($event)"
                     (validityChange)="onDetailsValidityChange($event)"
                   ></fabui-wp-form-details>
