@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AIDetectionStatus,
@@ -16,6 +17,7 @@ import {
   SearchResult,
   SearchTemplate,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -26,7 +28,7 @@ import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { AISymbolService } from '../services/ai-symbol.service';
 import { AddMatchesRequest, AutocountService, RunAiForDrawingsRequest } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
-import { AutocountEffects } from './autocount.effects';
+import { AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS, AutocountEffects } from './autocount.effects';
 import { AutocountFacade } from './autocount.facade';
 
 describe('AutocountEffects', () => {
@@ -36,6 +38,7 @@ describe('AutocountEffects', () => {
   let autocountFacade: AutocountFacade;
   let mepToastService: MepToastService;
   let aiSymbolService: AISymbolService;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     aiSymbolService = MockService(AISymbolService);
@@ -46,10 +49,16 @@ describe('AutocountEffects', () => {
 
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: EMPTY,
+      pendingAIDetections: signal([]),
     });
+    autocountFacade.pendingAIDetections = signal([]);
 
     mepToastService = MockService(MepToastService);
     spyOnAllFunctions(mepToastService);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimate-id'),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -67,6 +76,7 @@ describe('AutocountEffects', () => {
         { provide: AISymbolService, useValue: aiSymbolService },
         { provide: AutocountService, useValue: autocountService },
         { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: mepToastService },
       ],
     });
@@ -1749,6 +1759,41 @@ describe('AutocountEffects', () => {
       autocountEffects = TestBed.inject(AutocountEffects);
 
       expect(autocountFacade.commitPendingMissedSymbols).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('pollIfPendingAiDetectionsExist', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should poll for done detections when pending detections exist', () => {
+      autocountFacade.pendingAIDetections = signal([
+        { drawingUrl: 'drawing1', symbolCategories: [], otherCategories: [] } as any,
+      ]);
+      autocountFacade.loadDoneAIDetectionsForEstimate = jest.fn();
+      estimatesApi.selectedEstimateId = signal('estimate-id-123');
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      jest.advanceTimersByTime(AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
+
+      expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith('estimate-id-123');
+    });
+
+    it('should not poll when there are no pending detections', () => {
+      autocountFacade.pendingAIDetections = signal([]);
+      autocountFacade.loadDoneAIDetectionsForEstimate = jest.fn();
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      jest.advanceTimersByTime(AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
+
+      expect(autocountFacade.loadDoneAIDetectionsForEstimate).not.toHaveBeenCalled();
     });
   });
 

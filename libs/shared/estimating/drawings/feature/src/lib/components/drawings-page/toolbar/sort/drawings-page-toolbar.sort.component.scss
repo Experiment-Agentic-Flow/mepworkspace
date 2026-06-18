@@ -1,0 +1,38 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  min-width: 192px;
+}
+
+:host ::ng-deep .drawings-sort-dropdown {
+  min-width: 192px;
+  font-family: $sans-serif;
+  color: $col_neutral_gray_8;
+}
+
+:host ::ng-deep .drawings-sort-dropdown .ng-select-container {
+  box-sizing: border-box;
+  height: 32px;
+  border: 1px solid $col_neutral_gray_6;
+  border-radius: 4px;
+  background-color: $col_neutral_white;
+  padding-right: 8px;
+}
+
+:host ::ng-deep .drawings-sort-dropdown .ng-value-container {
+  align-items: center;
+  padding: 7px 0 7px 8px;
+}
+
+:host ::ng-deep .drawings-sort-dropdown .ng-value,
+:host ::ng-deep .drawings-sort-dropdown .ng-value-label,
+:host ::ng-deep .drawings-sort-dropdown .ng-placeholder,
+:host ::ng-deep .drawings-sort-dropdown .ng-input > input {
+  @include smallBody;
+  color: $col_neutral_gray_8;
+}
+
+::ng-deep .drawings-sort-dropdown .ng-dropdown-panel .ng-option {
+  @include smallBody;
+  color: $col_neutral_gray_8;
+}
