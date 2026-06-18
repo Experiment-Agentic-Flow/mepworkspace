@@ -592,6 +592,7 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'projectWizardTags',
   'settingsAiApi',
   'settingsAiBehavior',
+  'settingsAiConfig',
   'settingsAiFeatures',
   'settingsAiTraining',
   'settingsBackupRecovery',
@@ -619,6 +620,7 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsUsersRoles',
   'settingsViewerMode',
   'settingsWorkflows',
+  'shopFloor',
   'shopFloorFiltersPanel',
   'shopFloorFocusView',
   'shopFloorKanban',
@@ -645,22 +647,22 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
 ]);
 
 const PRESETS: readonly FeatureVisibilityPreset[] = [
-                  {
+  {
     id: 'internal-all',
-    label: 'internal-all',
-    description: 'Custom synced preset.',
+    label: 'Internal All',
+    description: 'Show every feature flag for internal design and development.',
     overrides: buildPresetFlagsFromVisibleSet(INTERNAL_ALL_VISIBLE_FLAGS),
   },
-      {
+  {
     id: 'may26-shareout',
-    label: 'may26-shareout',
-    description: 'Custom synced preset.',
+    label: 'May26 Shareout',
+    description: 'Curated profile for stakeholder shareout with stable demo-safe paths.',
     overrides: buildPresetFlagsFromVisibleSet(MAY26_VISIBLE_FLAGS),
   },
-                                  {
+  {
     id: 'developer-default',
-    label: 'developer-default',
-    description: 'Custom synced preset.',
+    label: 'Developer Default',
+    description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
     overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
   },
 ];
