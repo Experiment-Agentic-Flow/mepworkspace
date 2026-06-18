@@ -344,7 +344,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.name,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
@@ -357,7 +356,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.description,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 150,
         minWidth: 120,
         fixed: true,
@@ -370,7 +368,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
-        disable: false,
         width: 350,
         minWidth: 300,
         lookup: {
@@ -390,7 +387,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
-        disable: false,
         width: 300,
         minWidth: 250,
         lookup: {
@@ -407,7 +403,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.euroClassification,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 200,
         minWidth: 150,
         calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
@@ -420,7 +415,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
-        disable: false,
         width: 160,
         minWidth: 100,
         calculateFilterExpression: createLookupFilterExpression((rowData: any) => this.resolveCableSizeDisplayText(rowData)),
@@ -432,7 +426,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.configurationValue,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 150,
         minWidth: 140,
         lookup: {
@@ -447,7 +440,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.conduitTrunkingMaterialValue,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 130,
         minWidth: 130,
         lookup: {
@@ -463,7 +455,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.depthOfLay,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 120,
         minWidth: 80,
         calculateDisplayValue: (rowData: any) => {
@@ -486,7 +477,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.soilThermalResistivityValue,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 135,
         minWidth: 110,
         lookup: {
@@ -519,7 +509,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.temperature,
             cssClass: 'column-header',
             allowEditing: true,
-            disable: false,
             width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
@@ -551,7 +540,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings .distance,
             cssClass: 'column-header',
             allowEditing: true,
-            disable: false,
             width: 110,
             minWidth: 100,
             calculateDisplayValue: (rowData: any) => {
@@ -574,7 +562,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.ciMode,
             cssClass: 'column-header',
             allowEditing: true,
-            disable: false,
             width: 100,
             minWidth: 80,
             lookup: {
@@ -602,7 +589,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.ciOverride,
             cssClass: 'column-header',
             allowEditing: true,
-            disable: false,
             width: 80,
             minWidth: 60,
             calculateDisplayValue: (rowData: any) => {
@@ -628,7 +614,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.cableNeutralSettingValue,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         allowFiltering: true,
         allowHeaderFiltering: true,
         width: 140,
@@ -648,7 +633,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        disable: false,
         width: 110,
         minWidth: 70,
         lookup: {
@@ -670,7 +654,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        disable: false,
         width: 110,
         minWidth: 70,
         lookup: {
@@ -692,7 +675,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        disable: false,
         width: 110,
         minWidth: 70,
         lookup: {
@@ -719,7 +701,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'column-header',
         allowEditing: true,
         dataType: 'number',
-        disable: false,
         width: 120,
         minWidth: 70,
         validationRules: [
@@ -743,7 +724,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        disable: false,
         width: 120,
         minWidth: 120,
         editorOptions: { showSpinButtons: true, step: 1},
@@ -767,7 +747,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        disable: false,
         width: 100,
         minWidth: 100,
         lookup: {
@@ -790,7 +769,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        disable: false,
         width: 120,
         minWidth: 120,
         editorOptions: { showSpinButtons: true, step: 1 },
@@ -809,7 +787,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.groupingArrangementValue,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 180,
         minWidth: 150,
         lookup: {
@@ -824,7 +801,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.noOfSupports,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 150,
         minWidth: 120,
         lookup: {
@@ -848,7 +824,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.spacing,
         cssClass: 'column-header',
         allowEditing: true,
-        disable: false,
         width: 150,
         minWidth: 120,
         lookup: {
