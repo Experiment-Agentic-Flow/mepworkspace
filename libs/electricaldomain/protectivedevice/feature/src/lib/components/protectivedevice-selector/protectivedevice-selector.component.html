@@ -10,7 +10,7 @@
       <div class="pd-sel-common-contentarea">
         @if (isCancelButtonVisible()) {
           <div class="pd-sel-button-container">
-            <!--Back or Cancel buttom section-->
+            <!--Back or Cancel button section-->
             <modus-button
               id="cancel"
               button-style="borderless"
@@ -319,5 +319,15 @@
         </div>
       </div>
     }
+
+    <dx-load-panel
+      [visible]="isLoadingSignal()"
+      [message]="'Loading...'"
+      [showIndicator]="true"
+      [showPane]="true"
+      [shading]="false"
+      [position]="{ my: 'center', at: 'center', of: 'window' }"
+      container="body"
+    ></dx-load-panel>
   </ng-container>
 </div>

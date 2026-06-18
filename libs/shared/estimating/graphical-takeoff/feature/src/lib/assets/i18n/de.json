@@ -54,6 +54,8 @@
     "selectExistingAnnotation": "[Select existing]"
   },
   "drawings": {
+    "physicalDrawing": "[Physical Drawing]",
+    "physicalDrawingPlaceholder": "[You can perform takeoff against this drawings by manually entering the quantities into your estimate.]",
     "manualRenameDrawing": "Manuelles Umbenennen",
     "autoRenameDrawing": "Automatisches Umbenennen",
     "renameCurrentDrawing": "Zeichnung umbenennen",

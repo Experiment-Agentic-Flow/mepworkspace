@@ -55,6 +55,8 @@
     "selectExistingAnnotation": "Selecteer bestaande"
   },
   "drawings": {
+    "physicalDrawing": "Fysieke tekening",
+    "physicalDrawingPlaceholder": "U kunt hoeveelheden bepalen voor deze tekeningen door deze handmatig in uw calculatie in te voeren.",
     "manualRenameDrawing": "Handmatig hernoemen",
     "autoRenameDrawing": "Automatisch hernoemen",
     "renameCurrentDrawing": "Tekening hernoemen",

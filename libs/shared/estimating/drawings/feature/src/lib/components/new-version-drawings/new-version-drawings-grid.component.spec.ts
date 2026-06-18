@@ -1,10 +1,10 @@
 import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
-import { MockComponent } from 'ng-mocks';
+import { MockModule } from 'ng-mocks';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawings-grid-config';
 import { NewVersionDrawingsGridComponent } from './new-version-drawings-grid.component';
@@ -80,8 +80,8 @@ describe('NewVersionDrawingsGridComponent', () => {
     ];
 
     await TestBed.configureTestingModule({
-      declarations: [NewVersionDrawingsGridComponent, MockComponent(MEPGridComponent)],
       imports: [
+        NewVersionDrawingsGridComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -90,10 +90,17 @@ describe('NewVersionDrawingsGridComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: NewVersionDrawingsGridConfig, useFactory: () => newVersionDrawingsGridConfigMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: NewVersionDrawingsGridConfig, useFactory: () => newVersionDrawingsGridConfigMock },
+        provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(NewVersionDrawingsGridComponent, {
+        set: {
+          imports: [MockModule(SharedUserInterfaceMepGridModule), TranslocoDirective],
+        },
+      })
+      .compileComponents();
   });
 
   function createComponent() {

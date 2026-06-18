@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -125,6 +124,49 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     });
   });
 
+  describe('setDatabase', () => {
+    it('should update state and call setBreadcrumbs when a database is provided', () => {
+      const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
+      const setupTitleBarItemSpy = jest.spyOn(component, 'setupTitleBarItem');
+      const database = new LabEqDbDto();
+      database.id = 'db-1';
+      database.name = 'Labor DB';
+      database.type = LabEqType.Labor;
+
+      component.setDatabase(database);
+
+      expect(component.database?.name).toBe(database.name);
+      expect(component.databaseNameLogic.value).toBe(database.name);
+      expect(component.isEquipment).toBe(false);
+      expect(setupTitleBarItemSpy).toHaveBeenCalledTimes(1);
+      expect(setBreadcrumbsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not update state or set breadcrumbs when undefined is provided', () => {
+      const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
+      const previousDatabase = component.database;
+
+      component.setDatabase(undefined);
+
+      expect(component.database).toBe(previousDatabase);
+      expect(setBreadcrumbsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should initialize table definitions', () => {
+      const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
+
+      component.ngOnInit();
+
+      expect(setBreadcrumbsSpy).not.toHaveBeenCalled();
+      expect(component.tradesTable).toBeTruthy();
+      expect(component.crewsTable).toBeTruthy();
+      expect(component.rateTablesTable).toBeTruthy();
+      expect(component.blendTable).toBeTruthy();
+    });
+  });
+
   describe('onTradeCreateItem', () => {
     it('should call createTrade with databaseId set when onTradeCreateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
@@ -170,12 +212,6 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     });
   });
 
-
-  describe('onTableToggleClicked', () => {
-    it('should execute without throwing when toggling a table', () => { // COVERAGE_ONLY
-      component.onTableToggleClicked(TableType.trades);
-    });
-  });
 
   describe('onBackToDbClicked', () => {
     it('should navigate back to the database list when clicked', () => { // COVERAGE_ONLY
@@ -231,11 +267,11 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     it('should call createBlendedRateTable with databaseId set when onBlendedRateTableCreate is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createBlendedRateTable');
-      const item = <LabEqBlendedRateTableDto>{
+      const item = {
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
-      }
+      } as any as LabEqRateTableDto;
       component.database = selectedDb;
       component.onBlendedRateTableCreate(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
@@ -247,11 +283,11 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     it('should call updateBlendedRateTable with item when onBlendedRateTableUpdate is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'updateBlendedRateTable');
-      const item = <LabEqBlendedRateTableDto>{
+      const item = {
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
-      }
+      }  as any as LabEqRateTableDto;
       component.onBlendedRateTableUpdate(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
@@ -275,7 +311,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     it('should call createRateTable with default columns and databaseId set when onRateTableCreateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createRateTable');
-      const item = <LabEqRateTableDto>{
+      const item = <LabEqRateTableDto><unknown>{
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
@@ -294,11 +330,11 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     it('should call updateRateTable with item when onRateTableUpdateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'updateRateTable');
-      const item = <LabEqRateTableDto>{
+      const item = {
         id: 'test-1',
         name: 'test-item-name',
         code: 'item-code'
-      }
+      } as any as LabEqRateTableDto;
       component.onRateTableUpdateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
@@ -326,18 +362,18 @@ describe(LabEqDatabaseTablesContainer.name, () => {
         name: 'test-item-name',
         code: 'item-code'
       }
-      component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, undefined);
+      component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, snackBarServiceStub);
       component.blendTable.selectedRow = new LabEqItemRow(TableType.blends, item);
-      component.selectedTableRow(new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, undefined));
+      component.selectedTableRow(new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, snackBarServiceStub));
       expect(component.blendTable.selectedRow).toBe(undefined);
 
-      component.tradesTable = new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, undefined);
-      component.crewsTable = new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, undefined);
-      component.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, translocoServiceStub, undefined);
-      component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, undefined);
+      component.tradesTable = new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, snackBarServiceStub);
+      component.crewsTable = new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, snackBarServiceStub);
+      component.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, translocoServiceStub, snackBarServiceStub);
+      component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, snackBarServiceStub);
       const tradesRow = new LabEqItemRow(TableType.trades, item);
       component.tradesTable.selectedRow = tradesRow;
-      component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, undefined));
+      component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, snackBarServiceStub));
       expect(component.crewsTable.selectedRow).toBe(undefined);
       expect(component.rateTablesTable.selectedRow).toBe(undefined);
       expect(component.blendTable.selectedRow).toBe(undefined);
@@ -347,7 +383,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
   describe('validateDatabaseNameKey', () => {
     it('should return falsy when name exceeds max length and truthy when name is valid when validating on key press', ()=> {
-      component.databaseNameLogic.value = undefined;
+      component.databaseNameLogic.value = '';
       expect(component.databaseNameLogic.errorCode).toBe('');
 
       component.databaseNameLogic.value = 'Database Name';

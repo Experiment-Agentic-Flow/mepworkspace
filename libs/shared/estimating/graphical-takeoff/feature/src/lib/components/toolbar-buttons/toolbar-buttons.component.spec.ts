@@ -1,13 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SvgIconComponent } from 'angular-svg-icon';
+import { DxPopupModule, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { KeyboardShortcutsComponent } from '../keyboard-shortcuts/keyboard-shortcuts.component';
 import { ToolbarButtonsComponent } from './toolbar-buttons.component';
-import { DxPopupModule, DxTooltipComponent } from 'devextreme-angular';
-import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('ToolbarButtonsComponent', () => {
   let component: ToolbarButtonsComponent;
@@ -21,16 +22,14 @@ describe('ToolbarButtonsComponent', () => {
     } as any;
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxPopupModule)],
+      imports: [MockModule(DxPopupModule), IconButtonComponent],
       declarations: [
         ToolbarButtonsComponent,
         MockComponent(DxTooltipComponent),
-        MockComponent(SvgIconComponent),
         MockComponent(KeyboardShortcutsComponent),
+        MockComponent(SvgIconComponent),
       ],
-      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: UserSettingsApi, useValue: mockUserSettingsApi }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
