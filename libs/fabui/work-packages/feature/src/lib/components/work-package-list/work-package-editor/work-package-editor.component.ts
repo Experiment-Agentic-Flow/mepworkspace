@@ -84,6 +84,7 @@ export class WorkPackageEditorComponent {
   ];
 
   readonly selectedProjectId = signal<string | null>(null);
+  readonly fetchingDefaults = signal(false);
 
   private readonly draft = signal<WPEditorDraft>({});
 
@@ -149,6 +150,10 @@ export class WorkPackageEditorComponent {
       this.loading.set(false);
       this.saveFailed.emit();
     });
+  }
+
+  onFetchingDefaultsChange(fetching: boolean): void {
+    this.fetchingDefaults.set(fetching);
   }
 
   onProjectChange(value: ProjectFormValue): void {

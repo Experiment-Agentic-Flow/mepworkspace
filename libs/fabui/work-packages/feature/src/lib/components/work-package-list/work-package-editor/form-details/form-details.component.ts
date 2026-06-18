@@ -27,7 +27,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { filter, map, switchMap, take } from 'rxjs';
+import { filter, finalize, map, switchMap, take, tap } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 export interface DetailsFormValue {
@@ -75,6 +75,7 @@ export class WpFormDetailsComponent {
 
   readonly valueChange = output<Partial<DetailsFormValue>>();
   readonly validityChange = output<boolean>();
+  readonly fetchingDefaultsChange = output<boolean>();
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly workPackagesService = inject(WorkPackagesService);
@@ -82,6 +83,7 @@ export class WpFormDetailsComponent {
 
   readonly picklists = signal<Record<string, PickListItem[]>>({});
   readonly statusOptions = computed<ISelectOption[]>(() => this.buildOptions('workpackageStatus'));
+  readonly fetchingDefaults = signal(false);
 
   readonly searchWorkshops: SearchAutocompleteItemsFn = (nameFilter?: string) =>
     this.workPackagesService
@@ -127,7 +129,12 @@ export class WpFormDetailsComponent {
       .pipe(
         filter(() => this.isCreating()),
         filter((id): id is string => !!id),
-        switchMap((projectId) => this.workPackagesService.getCreationDefaults(projectId)),
+        tap(() => this.setFetchingDefaults('project', true)),
+        switchMap((projectId) =>
+          this.workPackagesService
+            .getCreationDefaults(projectId)
+            .pipe(finalize(() => this.setFetchingDefaults('project', false)))
+        ),
         takeUntilDestroyed()
       )
       .subscribe((defaults) => {
@@ -142,10 +149,16 @@ export class WpFormDetailsComponent {
       .pipe(
         filter(() => this.isCreating()),
         filter((prefix): prefix is string => !!prefix),
+        tap(() => this.setFetchingDefaults('prefix', true)),
         switchMap((prefix) => {
           const projectId = this.projectId();
-          if (!projectId) return [];
-          return this.workPackagesService.getCreationDefaults(projectId, prefix);
+          if (!projectId) {
+            this.setFetchingDefaults('prefix', false);
+            return [];
+          }
+          return this.workPackagesService
+            .getCreationDefaults(projectId, prefix)
+            .pipe(finalize(() => this.setFetchingDefaults('prefix', false)));
         }),
         takeUntilDestroyed()
       )
@@ -192,6 +205,22 @@ export class WpFormDetailsComponent {
       });
       this.validityChange.emit(this.form.valid);
     });
+  }
+
+  private setFetchingDefaults(source: 'project' | 'prefix', fetching: boolean): void {
+    this.fetchingDefaults.set(fetching);
+    this.fetchingDefaultsChange.emit(fetching);
+    const opts = { emitEvent: false };
+    if (fetching) {
+      // Always disable number; only disable prefix when the project field triggered the fetch
+      this.form.controls.number.disable(opts);
+      if (source === 'project') {
+        this.form.controls.prefix.disable(opts);
+      }
+    } else {
+      this.form.controls.prefix.enable(opts);
+      this.form.controls.number.enable(opts);
+    }
   }
 
   private buildOptions(name: string): ISelectOption[] {
