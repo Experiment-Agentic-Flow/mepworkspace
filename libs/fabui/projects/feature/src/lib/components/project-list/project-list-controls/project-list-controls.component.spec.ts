@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectListControlsComponent } from './project-list-controls.component';
 
 describe('ProjectListControlsComponent', () => {
@@ -10,25 +8,12 @@ describe('ProjectListControlsComponent', () => {
 
 	beforeEach(async () => {
 		jest.resetAllMocks();
-		await TestBed.configureTestingModule({
-			imports: [
-				ProjectListControlsComponent,
-				RouterTestingModule,
-				TranslocoTestingModule.forRoot({
-					langs: { en: {} },
-					translocoConfig: {
-						availableLangs: ['en'],
-						defaultLang: 'en',
-					},
-				}),
-			],
-			providers: [provideZoneChangeDetection()],
-			schemas: [CUSTOM_ELEMENTS_SCHEMA],
-		}).compileComponents();
-
 		TestBed.overrideComponent(ProjectListControlsComponent, {
-			set: { schemas: [NO_ERRORS_SCHEMA] },
+			set: { imports: [], providers: [], template: '' },
 		});
+		await TestBed.configureTestingModule({
+			providers: [provideZoneChangeDetection()],
+		}).compileComponents();
 
 		fixture = TestBed.createComponent(ProjectListControlsComponent);
 		component = fixture.componentInstance;

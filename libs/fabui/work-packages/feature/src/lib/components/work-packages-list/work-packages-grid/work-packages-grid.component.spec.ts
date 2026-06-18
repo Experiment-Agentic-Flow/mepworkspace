@@ -229,4 +229,98 @@ describe('WorkPackagesGridComponent', () => {
     await firstPromise;
     await secondPromise;
   });
+
+  it('onDeleteClick should set pendingDeleteWorkPackage and open confirm dialog', () => {
+    const wp = { id: 'wp-del', name: 'WP-1' } as any;
+    subject.onDeleteClick(wp);
+    expect(subject.pendingDeleteWorkPackage()).toBe(wp);
+    expect(subject.deleteConfirmOpen()).toBe(true);
+  });
+
+  it('onDeleteClick should return early when workPackage has no id', () => {
+    const wp = { id: undefined, name: 'No ID' } as any;
+    subject.onDeleteClick(wp);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+    expect(subject.deleteConfirmOpen()).toBe(false);
+  });
+
+  it('onDeleteCancel should close dialog and clear pendingDeleteWorkPackage', () => {
+    const wp = { id: 'wp-del', name: 'WP-1' } as any;
+    subject.onDeleteClick(wp);
+    subject.onDeleteCancel();
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('onDeleteConfirm should call deleteWorkPackage, emit deleteClick, and clear pending', () => {
+    const wp = { id: 'wp-del', name: 'WP-1' } as any;
+    const deleteClickSpy = jest.spyOn(subject.deleteClick, 'emit');
+    subject.pendingDeleteWorkPackage.set(wp);
+    subject.onDeleteConfirm();
+    expect(workPackagesFacadeMock.deleteWorkPackage).toHaveBeenCalledWith(
+      'wp-del',
+      'work-packages.work-package-delete'
+    );
+    expect(deleteClickSpy).toHaveBeenCalledWith(wp);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+    expect(subject.deleteConfirmOpen()).toBe(false);
+  });
+
+  it('onDeleteConfirm should clear pending and return when pending workPackage has no id', () => {
+    const wp = { id: undefined, name: 'No ID' } as any;
+    subject.pendingDeleteWorkPackage.set(wp);
+    subject.onDeleteConfirm();
+    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('getPendingDeletePackageDisplayId should return name when available', () => {
+    subject.pendingDeleteWorkPackage.set({ id: 'wp-1', name: 'WP-001' } as any);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
+  });
+
+  it('getPendingDeletePackageDisplayId should fallback to id when name is null', () => {
+    subject.pendingDeleteWorkPackage.set({ id: 'wp-1', name: null } as any);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('wp-1');
+  });
+
+  it('getPendingDeletePackageDisplayId should return empty string when no pending workPackage', () => {
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('');
+  });
+
+  it('getStatusBackgroundColor should return config color for a known status', () => {
+    const color = subject.getStatusBackgroundColor({ status: 'draft' } as any);
+    expect(color).toContain('var(--fab-color-text-secondary');
+  });
+
+  it('getStatusBackgroundColor should return fallback color for unknown status', () => {
+    const color = subject.getStatusBackgroundColor({ status: null } as any);
+    expect(color).toContain('var(--fab-color-text-secondary');
+  });
+
+  it('getStatusTextColor should return config textColor for a known status', () => {
+    const textColor = subject.getStatusTextColor({ status: 'ready' } as any);
+    expect(textColor).toBe('#ffffff');
+  });
+
+  it('getStatusTextColor should return fallback color for unknown status', () => {
+    const textColor = subject.getStatusTextColor({ status: null } as any);
+    expect(textColor).toContain('var(--fab-color-text-secondary');
+  });
+
+  it('truncateText should return emptyValue for null input', () => {
+    expect(subject.truncateText(null)).toBe('\u2014');
+  });
+
+  it('truncateText should return emptyValue for empty string input', () => {
+    expect(subject.truncateText('')).toBe('\u2014');
+  });
+
+  it('truncateText should return value unchanged when within maxLength', () => {
+    expect(subject.truncateText('short', 20)).toBe('short');
+  });
+
+  it('truncateText should truncate with ellipsis when value exceeds maxLength', () => {
+    expect(subject.truncateText('this is a long text', 10)).toBe('this is a ...');
+  });
 });
