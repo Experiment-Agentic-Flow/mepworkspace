@@ -62,6 +62,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
+    private By _byUploadImageButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasAddImage']");
 
     #endregion By Locators
 
@@ -262,6 +263,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public string ReturnCurrentStyleValue() => ActionsHelper.ReturnText(_byToolbarStyleDropdown);
+
+    public void ClickAddImageButton() => ActionsHelper.Click(_byUploadImageButton);
 
     #endregion Methods
   }

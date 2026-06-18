@@ -43,9 +43,9 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDeleteDrawingsButton = By.CssSelector("[data-test-id=\"drawingsPageToolbarDeleteButton\"]");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
-    private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
+    private By _byDownloadDrawingsButton = By.CssSelector("[data-test-id=\"downloadDrawingsMenuButton\"]");
     private By _byDrawingContainsTakeoffAnnotations = By.CssSelector("img[title='This drawing contains takeoff annotations']");
-    private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byDrawingName = By.CssSelector("[data-test-id=\"drawing-name-input\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
     private By _byDrawingRestrictedPrompt = By.CssSelector("[class=\"dx-popup-content dx-dialog-content\"]");
     private By _byDrawingScale = By.CssSelector(".scale-label");
@@ -72,7 +72,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byShowPreviousVersionsButton = By.Id("showPreviousVersions");
     private By _byStatusComboboxOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file][data-test-id=\"upload-drawing-input\"]");
-    private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
+    private By _byUploadedDate = By.CssSelector("mep-drawings-page-card-footer span");
     private By _byValidationErrorMessage = By.Id("dxInvalidMessage");
     private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
     private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
@@ -84,18 +84,19 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byPreviousVersionSubDrawingName = By.CssSelector(".dx-master-detail-row input[name='drawingName']");
     private By _byPreviousVersionSubDrawingVersion = By.CssSelector(".dx-master-detail-row input[name='drawingVersionText']");
     private By _byDownloadDrawingWithOptionsButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
-    private By _byTrimbleConnectButton = By.Id("connectDrawingsSyncMenuButtonContainer");
+    private By _byTrimbleConnectButton = By.CssSelector("[data-test-id='connectDrawingsSyncMenuButton']");
     private By _bySyncDrawingsNameToTrimbleConnect = By.CssSelector("[data-test-id=\"syncDrawingsNameToTrimbleConnect\"]");
     private By _byPublishWithAnnotationsToTrimbleConnect = By.CssSelector("[data-test-id=\"publishWithAnnotationsToConnect\"]");
     private By _byPublishButton = By.CssSelector(".dx-popup-content [data-test-id='submitExportDrawings']");
     private By _byUploadIndividualDrawingsToConnect = By.CssSelector("[data-test-id=\"uploadIndividualDrawingsToConnect\"]");
     private By _byDrawingCheckbox = By.CssSelector("[class=\"dx-checkbox-container\"]");
     private By _byDrawingSyncToaster = By.CssSelector("div.dx-toast-message[role='alert']");
+    private By _byUploadImageInputField = By.CssSelector("input[type=file][id='add-image-file-input']");
 
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
     private IWebElement UploadDrawingInputField => WaitHelper.WaitUntilAllElementsArePresent(_byUploadDrawingInputField).FirstOrDefault();
-
+    private IWebElement UploadImageInputField => WaitHelper.WaitUntilAllElementsArePresent(_byUploadImageInputField).FirstOrDefault();
     public void ClearDrawingName() => ActionsHelper.Clear(_byVersionedDrawingNameTextBox);
 
     public void ClearPreviousVersionedDrawingName() => ActionsHelper.Clear(_byPreviousVersionedDrawingNameTextBox);
@@ -218,14 +219,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextDrawingName(int index)
     {
-      try
-      {
-        return ActionsHelper.ReturnText(_byDrawingName, index: index);
-      }
-      catch (System.Exception)
-      {
-        return ActionsHelper.ReturnText(_byDrawingName, index: index);
-      }
+      return ActionsHelper.ReturnAttributeValue(_byDrawingName, "value", index: index);
     }
 
     public void WaitForTextDrawingRestrictedPrompt(string text) => WaitHelper.WaitUntilElementWithEqualTextIsClickable(_byDrawingRestrictedPrompt, text);
@@ -293,7 +287,7 @@ namespace MEP.automation.drawingUpload.Pages
       });
       var finalPath = string.Join("\n", paths);
 
-      UploadDrawingInputField.SendKeys(finalPath);
+      UploadImageInputField.SendKeys(finalPath);
     }
 
     public void UploadDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
@@ -338,7 +332,8 @@ namespace MEP.automation.drawingUpload.Pages
     public string ReturnDrawingScaleForPreviousVersion(int index) => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale, index);
     public void ClickSubDrawingVersionNumber(int detailIndex) => ActionsHelper.DoubleClick(_byPreviousVersionSubDrawingVersion, index: detailIndex);
     public void SendKeysSubDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byPreviousVersionSubDrawingVersion, versionNumber + Keys.Enter);
-    public void ClickDownloadDrawingWithOptionsButton() => ActionsHelper.Click(_byDownloadDrawingWithOptionsButton);
+    public void ClickDownloadDrawingWithOptionsButton() => ActionsHelper.Click(_byDownloadDrawingWithOptionsButton, 1);
+    public void WaitForDownloadDrawingWithOptionsButton() => ActionsHelper.IsElementDisplayed(_byDownloadDrawingWithOptionsButton);
 
     /// <summary>
     /// Clicks dropdown to open it. Moves to (scrolls to) the option with the specified scale name and clicks it.
