@@ -3,13 +3,14 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { init, loadRemote } from '@module-federation/runtime';
 
-// The manifest is loaded through the /fabshop3d reverse-proxy (proxy.conf.json / nginx.conf)
-// so the browser sees a same-origin request and the CORS restriction is avoided
-// during localhost development. In cloud environments, use the host origin directly.
+// On localhost the manifest is loaded through the /fabshop3d reverse-proxy (proxy.conf.json)
+// so the browser sees a same-origin request and avoids CORS restrictions.
+// In cloud environments the fabshop3d host is derived from the fabui hostname
+// (e.g. dev-fabui.mepdevelopment.net → dev-fabshop3d.mepdevelopment.net) and fetched directly.
 const isLocalhost = window.location.hostname === 'localhost';
 const remoteEntry = isLocalhost
   ? `${window.location.origin}/fabshop3d/mf-manifest.json`
-  : `${window.location.origin}/mf-manifest.json`;
+  : `${window.location.protocol}//${window.location.hostname.replace('fabui', 'fabshop3d')}/mf-manifest.json`;
 
 const remoteName = 'fab-3d-provider';
 
