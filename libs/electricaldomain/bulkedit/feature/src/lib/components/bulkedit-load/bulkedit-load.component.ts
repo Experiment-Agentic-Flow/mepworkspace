@@ -16,6 +16,7 @@ import { LOAD_COLUMNS } from './bulkedit-load.constants';
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { getDesignCurrentColumn, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn } from './loading/bulkedit-loading-helper';
 import { getInstalledInLocationWhichRequiresAfddColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
+import { showToast } from '../common/helper';
 
 @Component({
   selector: 'ed-bulkedit-load',
@@ -777,6 +778,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     if (grid?.hasEditData()) {
       try {
         await grid.saveEditData();
+        // hasEditData() returns true if there are unsaved changes in the grid, which can occur if validation errors prevent the save from completing.
+        if (grid.hasEditData()) {
+          showToast(this.translocoService);
+          return;
+        }
         if (this.bulkEditFacade.batchUpdatingLoadsSignal()) {
           await firstValueFrom(
             this.batchUpdating$.pipe(

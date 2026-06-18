@@ -10,12 +10,12 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
-import { filter, map, pairwise, skipWhile, take, timeout } from 'rxjs/operators';
+import { filter, map, pairwise, skipWhile, take } from 'rxjs/operators';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupFilterExpression, validateNumber } from '../common/helper';
+import { createLookupFilterExpression, validateNumber, showToast } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -1998,6 +1998,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (grid?.hasEditData()) {
       try {
         await grid.saveEditData();
+        // hasEditData() returns true if there are unsaved changes in the grid, which can occur if validation errors prevent the save from completing.
+        if (grid.hasEditData()) {
+          showToast(this.translocoService);
+          return;
+        }
         if (this.bulkEditFacade.batchUpdatingSignal()) {
           await firstValueFrom(
             this.batchUpdating$.pipe(
