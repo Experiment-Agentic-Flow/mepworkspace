@@ -582,6 +582,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                   ? this.columnStrings.manualThermalInsulation
                   : this.columnStrings.auto
             },
+            visible: false, // Hide the column by default;
           },
           {
             dataField: 'ciOverride',
@@ -604,6 +605,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 }
               },
             ],
+            visible: false, // Hide the column by default;
           },
       //   ]
       // },
