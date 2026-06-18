@@ -58,10 +58,7 @@ import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import {
-  StateService as SharedAnnonationsDataAccessStateServiceInterface,
-  SharedAnnotationsDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
@@ -204,7 +201,6 @@ import { ItemLibraryFeatureStateService } from './module-services/item-library-f
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
@@ -282,7 +278,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
   { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
-  { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
   { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
   { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
   { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
