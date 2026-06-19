@@ -209,10 +209,8 @@ describe('TokenStorageService', () => {
     });
 
     it('should handle long token strings', () => {
-      // Simulate a real JWT token (very long)
       const longToken =
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' +
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+        'test-token-' + 'a'.repeat(300) + '-' + 'b'.repeat(200);
 
       service.setToken(longToken);
       expect(service.getToken()).toBe(longToken);

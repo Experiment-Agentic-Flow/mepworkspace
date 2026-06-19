@@ -1,10 +1,10 @@
 import { Injectable } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { accessTokenConstant } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { BehaviorSubject } from "rxjs";
 import { ClientAppInfo, WebViewMessage, WebViewService } from "./web-view-service";
 import { MepAuthenticateFacade } from "libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
 import { TokenStorageService } from "./token-storage.service";
+import { accessTokenConstant } from "./common.models";
 
 @Injectable(
     { providedIn: 'root' }
