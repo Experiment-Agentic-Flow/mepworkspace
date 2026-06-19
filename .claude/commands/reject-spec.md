@@ -13,9 +13,6 @@ disable-model-invocation: true
 
 # Reject Spec
 
-Mark a Spec document as rejected with a categorized reason, recording the rejection
-signal that feeds the spec quality feedback loop.
-
 ## Command Usage
 
 ```bash
@@ -101,4 +98,3 @@ than the SPEC itself.
 - `--reason` not provided → stop and list valid reason codes.
 - `--section` out of range for spec type → stop and explain valid values.
 - `METRICS.md` cannot be written → report and stop.
-- Do NOT modify any other part of the spec file — frontmatter fields only.

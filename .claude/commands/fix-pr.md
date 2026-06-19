@@ -9,19 +9,14 @@ allowed-tools: >
   mcp__etools__bitbucket_get-pull-request mcp__etools__bitbucket_get-pr-diff
   mcp__etools__bitbucket_get-commits mcp__etools__bitbucket_get-pr-activities
   mcp__etools__bitbucket_get-file-content mcp__etools__bitbucket_browse-files
-  Bash(npx nx *) Bash(git *) Bash(npm run affected:*) Bash(npm run reset) Bash(find . *) Bash(grep *)
+  Bash(npx nx *) Bash(git diff *) Bash(git stash *) Bash(git add *) Bash(git commit *) Bash(git push *) Bash(git status) Bash(git log *)
+  Bash(npm run affected:*) Bash(npm run reset) Bash(find . *) Bash(grep *)
   Read Edit Write
 effort: high
 disable-model-invocation: true
 ---
 
 # Fix PR
-
-Analyze Bitbucket pull request feedback and automatically apply fixes to address
-reviewer comments and CI failures.
-
-**You MUST use the eTools MCP Bitbucket tools to fetch PR data. Do NOT skip this
-step or fabricate PR information.**
 
 ## Command Usage
 
@@ -39,10 +34,6 @@ step or fabricate PR information.**
 | `--priority=<level>` | `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low`/default (3.1–3.4, all) |
 | `-y`, `--yes` | Skip confirmation prompts |
 
-## Bitbucket Configuration
-
-- **Project**: `MP` | **Repository**: `mepworkspace`
-
 ## Workflow
 
 ```markdown
@@ -53,7 +44,7 @@ Fetch PR → Analyze Feedback → Apply Fixes → Verify Changes → Report Summ
 
 ## Step 1 — Fetch PR Details
 
-Call these eTools MCP tools in order:
+Call these eTools MCP tools in parallel:
 
 1. `mcp__etools__bitbucket_get-pull-request` — project: `MP`, repo: `mepworkspace`, prId: `$pr_id`
    → title, description, status, source/target branch

@@ -4,22 +4,13 @@ description: >
   keep rate, identify top rejection patterns by reason code and section, and propose
   concrete improvements to the harness guides (agents, skills, templates).
   Run after every 5+ specs or when repeated rejections are noticed.
-allowed-tools: Read Bash(find . *) Bash(grep *)
+allowed-tools: Read Bash(find docs/specs *) Bash(grep * docs/specs/*)
 disallowed-tools: Bash(npx *) Bash(npm *) Bash(git commit *) Bash(git push *)
 effort: medium
 disable-model-invocation: true
 ---
 
 # Review Harness Health
-
-Analyze accumulated spec quality signals and propose targeted improvements to the
-workflow's feedforward guides (skills, agents, templates).
-
-## Command Usage
-
-```bash
-/review-harness-health
-```
 
 ## Workflow
 
@@ -97,8 +88,3 @@ workflow's feedforward guides (skills, agents, templates).
 | 60–79% | ⚠️ Attention | Inspect top rejection reason |
 | < 60% | ❌ Underperforming | Prioritize harness improvement before more specs |
 
-## When to Run
-
-- After every 5+ specs accepted or rejected
-- When repeated rejections are noticed
-- As part of weekly/sprint harness maintenance

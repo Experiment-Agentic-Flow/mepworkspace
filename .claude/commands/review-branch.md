@@ -11,10 +11,6 @@ disable-model-invocation: true
 
 # Review branch
 
-Review all changes on the current branch versus develop. Runs git diff and Nx affected
-analysis, then invokes the Angular Reviewer for architecture, security, performance,
-and test adequacy checks. Produces a structured review report with prioritised findings.
-
 ## Step 1 — Fetch diff and impact
 
 - Branch: !`git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "detached"`
@@ -39,5 +35,4 @@ Follow `.github/skills/angular-review-output/SKILL.md` for the report format.
 
 ## Error handling
 
-- If working tree is dirty, note unstaged changes in the report but continue.
 - If no diff vs develop, report "No changes detected vs origin/develop" and stop.
