@@ -319,7 +319,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     ...(this.showViewerAssembliesPanel()
       ? [{
           id: 'assemblies',
-          icon: 'bolt',
+          icon: 'group_items',
           label: 'Assemblies',
           tooltip: 'Assemblies',
           active: this.isOpen() && this.activeView() === 'assemblies',
