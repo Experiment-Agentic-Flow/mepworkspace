@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   TrimbleLibraryContentProvider,
@@ -12,15 +13,16 @@ import { filter, map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class LibraryTakeoffProviderFactory {
-  contentProviders$: Observable<ContentProvider[]>;
+  libraryTakeoffProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider
   ) {
-    this.contentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
+    this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
+      takeUntilDestroyed(),
       map((_) => {
         return this.getLibraryContentProviders();
       })
