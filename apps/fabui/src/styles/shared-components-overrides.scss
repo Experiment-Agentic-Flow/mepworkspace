@@ -132,7 +132,7 @@
     background-color: var(--fab-color-surface-primary, #ffffff) !important;
 
     .dx-row {
-      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9)!important;
       transition: background-color 0.15s ease;
 
       >td {
@@ -175,6 +175,11 @@
             background-color: var(--fab-color-selection-strong, #0063a31f) !important;
           }
         }
+      }
+
+      >td.col-actions,
+      &:hover>td.col-actions {
+        background-color: var(--fab-color-surface-secondary, #f1f1f6) !important;
       }
     }
 

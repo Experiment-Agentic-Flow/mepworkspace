@@ -23,6 +23,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@CoreOwnersGroup        marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
+@@@Archers                florin_minecuta@trimble.com ana_pantelemon@trimble.com daniel_stutz@trimble.com nolan_brown@trimble.com
 
 CODEOWNERS                                          @@CoreOwnersGroup
 *                                                   @@IncompleteCodeowners
@@ -58,6 +59,7 @@ apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
+apps/asset-iq-portal/                               @@Archers
 
 automation/                                         @@EstimationQAGroup
 automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
@@ -68,6 +70,7 @@ automation/apps/ecui-e2e                            @@Atom
 assets/estimation/                                  @@EstimationMepGroup
 
 libs/admin-assist-portal/                           @@ConArtist
+libs/asset-iq-portal/                               @@Archers
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa

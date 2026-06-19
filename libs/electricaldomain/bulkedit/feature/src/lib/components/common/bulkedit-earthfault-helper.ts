@@ -2,6 +2,7 @@ import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/da
 import { EarthFaultDisconnectionTime, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
+import { LOAD_COLUMNS } from '../bulkedit-load/bulkedit-load.constants';
 import { createLookupCustomStore, createLookupFilterExpression } from './helper';
 
 /**
@@ -13,8 +14,8 @@ import { createLookupCustomStore, createLookupFilterExpression } from './helper'
  */
 export function getEarthFaultColumn(caption: string): BulkEditColumnOptions {
   return {
-    dataField: 'earthFaultValue',
-    caption: caption,
+    dataField: LOAD_COLUMNS.earthFaultValue,
+    caption,
     cssClass: 'column-header',
     allowEditing: true,
     allowFiltering: true,
@@ -52,7 +53,7 @@ export function setupEarthFaultEditorOptions(
   extractEarthFaultOpts: (rowOpt: any) => any | undefined,
   searchEnabled: boolean = true
 ): void {
-  if (event.dataField === 'earthFaultValue') {
+  if (event.dataField === LOAD_COLUMNS.earthFaultValue) {
     const currentCompositeValue = event.row?.data?.earthFaultValue as string | null;
     const currentDisplayText = resolveEarthFaultDisplayText(event.row?.data);
 

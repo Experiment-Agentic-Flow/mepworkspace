@@ -11,8 +11,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     >
       @if (cell.value) {
         <div>
-          <div *transloco="let t; read: 'drawingsFeature.newDrawingList'">
-            <img src="assets/images/has_annotations.svg" title="{{ t('hasAnnotationsTitle') }}" />
+          <div *transloco="let t; read: 'drawingsFeature.newDrawingList'" title="{{ t('hasAnnotationsTitle') }}">
+            <svg-icon style="color: #6a6e79" src="assets/estimation/images/has-annotations.svg" />
           </div>
         </div>
       }

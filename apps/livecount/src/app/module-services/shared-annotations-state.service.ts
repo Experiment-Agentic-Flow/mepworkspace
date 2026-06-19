@@ -28,7 +28,6 @@ import { map } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
-  allActiveDrawings$: Observable<Drawing[]>;
   allLayers$: Observable<LayerNode[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
@@ -45,7 +44,6 @@ export class SharedAnnotationStateService extends StateService {
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
-  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
@@ -69,7 +67,6 @@ export class SharedAnnotationStateService extends StateService {
   ) {
     super();
     this.featureFlagData$ = this.featureFlagsApi.featureFlagData$;
-    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([

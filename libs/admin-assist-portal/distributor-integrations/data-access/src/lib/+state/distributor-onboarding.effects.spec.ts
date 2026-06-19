@@ -6,6 +6,14 @@ import { TestBed } from '@angular/core/testing';
 import { DistributorOnboardingEffects } from './distributor-onboarding.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as DistributorOnboardingActions from './distributor-onboarding.actions';
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { Transition } from '../models/responses/transition.model';
+import { Comment } from '../models/responses/comment.model';
+import { CreateComment } from '../models/requests/create-commnet.model';
+import { CommentCreated } from '../models/responses/comment-created.model';
+import { UpdateComment } from '../models/requests/update-comment.model';
+import { HttpResponse } from '@angular/common/http';
+import { Activity } from '../models/responses/activity.model';
 
 describe('Distributor Onboarding Effects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -30,6 +38,24 @@ describe('Distributor Onboarding Effects', () => {
       currentTransitionStatus: 'In Progress',
     } as Integration,
   ] as Array<Integration>;
+
+  let mockIntegrationDetails = {
+    integrationId: 'integration-123',
+    distributorId: '123',
+    distributorName: 'Test Distributor 1',
+    tsDistributorId: 123,
+    status: 'Active',
+    type: 'Type A',
+    currentTransitionStatus: 'Completed',
+    lastAction: 'Integration Completed',
+    lastActionBy: 'Admin User',
+    lastActionDateTimeUtc: '2024-01-01T12:00:00Z',
+    createdDateTimeUtc: '2023-12-01T08:00:00Z',
+    isPending: false,
+    isPaused: false,
+    comments: [] as Array<Comment>,
+    transitions: [] as Array<Transition>
+  } as IntegrationDetails;
 
   let mockReports = [
     {
@@ -58,8 +84,31 @@ describe('Distributor Onboarding Effects', () => {
     } as Report
   ] as Array<Report>;
 
+  let mockActivities = [
+    {
+      activityId: 'activity-123',
+      transitionStatus: 'Completed',
+      integrationStatus: 'Active',
+      action: 'Integration Completed',
+      actionBy: 'Admin User',
+      actionDateTimeUtc: '2024-01-01T12:00:00Z'
+    } as Activity,
+    {
+      activityId: 'activity-456',
+      transitionStatus: 'Pending',
+      integrationStatus: 'OnHold',
+      action: 'Integration Started',
+      actionBy: 'Normal User',
+      actionDateTimeUtc: '2025-06-12T12:00:00Z'
+    } as Activity
+  ] as Array<Activity>;
+
   const mockDistributorOnboardingService = {
+    createComment: jest.fn(),
+    updateComment: jest.fn(),
     getIntegrations: jest.fn(),
+    getActivities: jest.fn(),
+    getIntegrationDetails: jest.fn(),
     generateIntegrationsReport: jest.fn()
   } as Partial<DistributorOnboardingService>;
 
@@ -82,11 +131,138 @@ describe('Distributor Onboarding Effects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('addComment$', () => {
+    it('should dispatch the AddCommentSuccess action when add comment operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'createComment')
+        .mockReturnValue(of({ commentId: 'comment-123' } as CommentCreated));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddCommentSuccess('comment-123'));
+    });
+
+    it('should dispatch the AddCommentFailure action when add comment operation fails', () => {
+      actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'createComment')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.AddCommentFailure('Error')
+      );
+    });
+
+    it('should dispatch the AddCommentFailure action when add comment operation returns invalid response', () => {
+      actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const createCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'createComment')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.addComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(createCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.AddCommentFailure('Failed to add comment.'));
+    });
+  });
+
+  describe('modifyComment$', () => {
+    it('should dispatch the ModifyCommentSuccess action when modify comment operation succeeds', () => {
+      const commentId = 'comment-123';
+      const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+      
+      actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, updateRequest));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const updateCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'updateComment')
+        .mockReturnValue(of(new HttpResponse<void>({ status: 204 })));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.modifyComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(updateCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyCommentSuccess());
+    });
+
+    it('should dispatch the ModifyCommentFailure action when modify comment operation fails', () => {
+      const commentId = 'comment-123';
+      const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+      
+      actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, updateRequest));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const updateCommentSpy = jest
+        .spyOn(distributorOnboardingService, 'updateComment')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.modifyComment$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(updateCommentSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.ModifyCommentFailure('Error')
+      );
+    });
+
+    [400, 401, 403, 500].forEach((statusCode) => {
+      it(`should dispatch the ModifyCommentFailure action when modify comment operation returns ${statusCode}`, () => {
+        const commentId = 'comment-123';
+        const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
+
+        actions$ = of(new DistributorOnboardingActions.ModifyComment(commentId, updateRequest));
+
+        const emits = [] as any[];
+        const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+        const updateCommentSpy = jest
+          .spyOn(distributorOnboardingService, 'updateComment')
+          .mockReturnValue(of(new HttpResponse<void>({ status: statusCode })));
+
+        const effect = TestBed.inject(DistributorOnboardingEffects);
+        effect.modifyComment$.subscribe((result) => {
+          emits.push(result);
+        });
+
+        expect(updateCommentSpy).toHaveBeenCalled();
+        expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.ModifyCommentFailure('Failed to modify comment.'));
+      });
+    });
+  });
+
   describe('loadIntegrations$', () => {
     it('should dispatch the LoadIntegrationsSuccess action when load operation succeeds', () => {
       actions$ = of(new DistributorOnboardingActions.LoadIntegrations());
 
-        const emits = [] as any[];
+      const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const loadIntegrationsSpy = jest
         .spyOn(distributorOnboardingService, 'getIntegrations')
@@ -137,6 +313,122 @@ describe('Distributor Onboarding Effects', () => {
 
       expect(loadIntegrationsSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsFailure('Error'));
+    });
+  });
+
+  describe('loadActivities$', () => {
+    it('should dispatch the LoadActivitiesSuccess action when load operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadActivitiesSpy = jest
+        .spyOn(distributorOnboardingService, 'getActivities')
+        .mockReturnValue(of(mockActivities));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadActivities$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadActivitiesSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadActivitiesSuccess(mockActivities));
+    });
+
+    it('should dispatch the LoadActivitiesFailure action when load succeeds but the response is invalid', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadActivitiesSpy = jest
+        .spyOn(distributorOnboardingService, 'getActivities')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadActivities$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadActivitiesSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.LoadActivitiesFailure('No activities found.')
+      );
+    });
+
+    it('should dispatch the LoadActivitiesFailure action when load fails', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadActivitiesSpy = jest
+        .spyOn(distributorOnboardingService, 'getActivities')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadActivities$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadActivitiesSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadActivitiesFailure('Error'));
+    });
+  });
+
+  describe('loadIntegrationDetails$', () => {
+    it('should dispatch the LoadIntegrationDetailsSuccess action when load operation succeeds', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationDetailsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrationDetails')
+        .mockReturnValue(of(mockIntegrationDetails));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrationDetails$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationDetailsSuccess(mockIntegrationDetails));
+    });
+
+    it('should dispatch the LoadIntegrationDetailsFailure action when load succeeds but the response is invalid', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationDetailsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrationDetails')
+        .mockReturnValue(of(undefined as any));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrationDetails$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new DistributorOnboardingActions.LoadIntegrationDetailsFailure('No integration details found.')
+      );
+    });
+
+    it('should dispatch the LoadIntegrationDetailsFailure action when load fails', () => {
+      actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
+
+      const emits = [] as any[];
+      const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
+      const loadIntegrationDetailsSpy = jest
+        .spyOn(distributorOnboardingService, 'getIntegrationDetails')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(DistributorOnboardingEffects);
+      effect.loadIntegrationDetails$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationDetailsFailure('Error'));
     });
   });
 

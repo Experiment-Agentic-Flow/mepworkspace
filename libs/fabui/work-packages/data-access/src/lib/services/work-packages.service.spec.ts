@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { firstValueFrom } from 'rxjs';
-import { SearchWorkPackagesRequest } from '@hcworkspace/fabui/work-packages/model';
+import { SearchWorkPackagesRequest } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesDataAccessConfig } from '../config/work-packages.config';
 import { WorkPackagesService } from './work-packages.service';
 

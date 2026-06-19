@@ -151,30 +151,6 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('checkDrawingNameAndNumberExists$', () => {
-    it('should return whether the specified drawing name exists in the selected estimate', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId$ = of('estimate-id');
-
-      const drawingService = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
-
-      const subject = TestBed.inject(DrawingsApiService);
-      let drawingExists;
-      subject
-        .checkDrawingNameAndNumberExists('exclude-Id', 'drawing-name', 'drawing-number-text')
-        .subscribe((result) => (drawingExists = result));
-
-      expect(drawingExists).toBeTruthy();
-      expect(drawingService.drawingNameAndNumberExists).toHaveBeenCalledWith(
-        'estimate-id',
-        'exclude-Id',
-        'drawing-name',
-        'drawing-number-text'
-      );
-    });
-  });
-
   describe('activeDrawingScale$', () => {
     it('should provide the active drawing scales', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -442,15 +418,6 @@ describe('DrawingsApiService', () => {
       const subject = TestBed.inject(DrawingsApiService);
 
       expect(subject.isChangeScaleInProgress()).toBe(true);
-    });
-  });
-
-  describe('showSpinnerDuringScaleChange', () => {
-    it('should expose showSpinnerDuringScaleChange from the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      (drawingsFacade as any).showSpinnerDuringScaleChange = true;
-      const subject = TestBed.inject(DrawingsApiService);
-      expect(subject.showSpinnerDuringScaleChange).toBe(true);
     });
   });
 });
