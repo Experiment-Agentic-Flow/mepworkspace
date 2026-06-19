@@ -5,6 +5,7 @@ import {
   BidBreakdownDefinitionsComponent,
   BidBreakdownComponent,
   bidBreakdownBreadcrumbResolver,
+  BidBreakdownCalculationReadyGuard,
   BidBreakdownViewGuard,
   BID_BREAKDOWN_ROUTE_PATHS,
 } from '@hcworkspace/hcui/bid-breakdowns/feature';
@@ -773,9 +774,7 @@ export const appRoutes: Routes = [
   {
     path: 'quotation',
     component: ReportsComponent,
-    providers: [
-      { provide: ReportEmbedSetupService, useClass: QuotationReportSetupService },
-    ],
+    providers: [{ provide: ReportEmbedSetupService, useClass: QuotationReportSetupService }],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
@@ -828,6 +827,7 @@ export const appRoutes: Routes = [
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
       canActivateWithFeatureFlag,
+      BidBreakdownCalculationReadyGuard,
       BidBreakdownViewGuard,
     ],
     data: {
@@ -853,9 +853,7 @@ export const appRoutes: Routes = [
   {
     path: BID_BREAKDOWN_ROUTE_PATHS.REPORT,
     component: ReportsComponent,
-    providers: [
-      { provide: ReportEmbedSetupService, useClass: BidBreakdownReportSetupService },
-    ],
+    providers: [{ provide: ReportEmbedSetupService, useClass: BidBreakdownReportSetupService }],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,

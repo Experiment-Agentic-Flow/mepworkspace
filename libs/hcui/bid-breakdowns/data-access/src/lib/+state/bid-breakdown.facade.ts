@@ -34,4 +34,11 @@ export class BidBreakdownFacade {
     this.store.dispatch(BidBreakdownActions.getCalculationStatus());
   }
 
+  createBidBreakdownCalculationHub(): void {
+    this.store.dispatch(BidBreakdownActions.createBidBreakdownCalculationHub());
+  }
+
+  stopBidBreakdownCalculationHub(): void {
+    this.store.dispatch(BidBreakdownActions.stopBidBreakdownCalculationHub());
+  }
 }
