@@ -11,7 +11,6 @@ import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { ANNOTATIONS_UPDATE_NOTIFIER } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -124,7 +123,6 @@ import { featureScopeFactory } from './transloco.scope';
   ],
   providers: [
     NotifyDetachedWindowService,
-    { provide: ANNOTATIONS_UPDATE_NOTIFIER, useExisting: NotifyDetachedWindowService },
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
