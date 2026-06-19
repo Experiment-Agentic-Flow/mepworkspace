@@ -53,14 +53,14 @@
         @if (
           cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)
         ) {
-          <span #cellRef class="changed-cell-value">{{ cell.value }}</span>
+          <span #cellRef class="changed-cell-value">{{ cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value }}</span>
           <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
             <div *dxTemplate="let data of 'content'">
-              Changed: {{ cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value }}
+              Changed: {{ cell.data.beforeValues[cell.column.dataField] === '' || cell.data.beforeValues[cell.column.dataField] === null || cell.data.beforeValues[cell.column.dataField] === undefined ? '-' : cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value }}
             </div>
           </dx-tooltip>
         } @else {
-          {{ cell.value }}
+          {{ cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value }}
         }
       </div>
 
@@ -138,7 +138,7 @@
         ></dxi-data-grid-column>
 
         <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
-          @if (cell.value) {
+          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
             <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!beforeOverflow.isOverflowing()">
               <span class="value-tag before-tag"
                 ><span class="value-tag-text" mepTextOverflow #beforeOverflow="textOverflow">{{
@@ -146,12 +146,15 @@
                 }}</span></span
               >
             </modus-wc-tooltip>
+          } 
+          @else {
+            <span class="value-tag"><span class="value-tag-text">-</span></span>
           }
           <modus-wc-icon name="arrow_next" size="xs" class="ml-auto" custom-class="arrow-icon"></modus-wc-icon>
         </div>
 
         <div *dxTemplate="let cell of 'afterCellTemplate'">
-          @if (cell.value) {
+          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
             <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!afterOverflow.isOverflowing()">
               <span class="value-tag after-tag"
                 ><span class="value-tag-text" mepTextOverflow #afterOverflow="textOverflow">{{
@@ -159,6 +162,9 @@
                 }}</span></span
               >
             </modus-wc-tooltip>
+          }
+          @else {
+            <span class="value-tag"><span class="value-tag-text">-</span></span>
           }
         </div>
 
