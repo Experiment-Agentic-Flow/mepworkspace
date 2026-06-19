@@ -13,9 +13,6 @@ disable-model-invocation: true
 
 # Accept Spec
 
-Mark a validated Spec document as accepted, recording the acceptance signal that
-feeds the spec quality feedback loop.
-
 ## Command Usage
 
 ``` bash
@@ -80,4 +77,3 @@ feeds the spec quality feedback loop.
 
 - Spec file not found → report the expected path and stop.
 - `docs/specs/METRICS.md` cannot be written → report and stop; do NOT silently skip.
-- Do NOT modify any other part of the spec file — frontmatter fields only.

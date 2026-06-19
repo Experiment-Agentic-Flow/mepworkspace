@@ -13,10 +13,6 @@ disable-model-invocation: true
 
 # Feedback Spec
 
-Record implementation-time feedback for a Spec document. This command is for
-**developers** who have implemented (or attempted to implement) a ticket from a
-Spec — their ground-truth signal about spec accuracy.
-
 ## Command Usage
 
 ```bash
@@ -91,4 +87,3 @@ Spec — their ground-truth signal about spec accuracy.
 - `--accuracy` not provided or invalid → stop and list valid options.
 - `--section` not between 1 and 5 → stop and explain valid values.
 - `METRICS.md` cannot be written → report and stop.
-- Do NOT modify any part of the spec file other than `implementationFeedback`.

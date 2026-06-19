@@ -10,7 +10,7 @@ allowed-tools: >
   mcp__etools__bitbucket_get-pull-request mcp__etools__bitbucket_get-pr-diff
   mcp__etools__bitbucket_get-commits mcp__etools__bitbucket_get-pr-activities
   mcp__etools__bitbucket_get-file-content mcp__etools__bitbucket_browse-files
-  Bash(npx nx *) Bash(git diff *) Bash(git log *) Bash(git show *)
+  Bash(git diff *) Bash(git log *) Bash(git show *)
   Read Bash(find . *) Bash(grep *)
 effort: high
 disable-model-invocation: true
@@ -18,19 +18,11 @@ disable-model-invocation: true
 
 # Review PR
 
-Comprehensive review of a Bitbucket pull request. Fetches PR metadata, diff, commits,
-  and reviewer comments via eTools MCP, then runs Angular Reviewer checks for architecture,
-  security, performance, and test coverage. Outputs a structured review report with
-  prioritised findings.
-
 ## Step 1 — Fetch PR data
-
-Use eTools MCP Bitbucket tools to fetch all PR data. Do NOT fabricate PR information
-and do NOT use the Bitbucket API directly.
 
 - **Project**: `MP` | **Repository**: `mepworkspace` | **PR ID**: `$pr_id`
 
-Execute in order:
+Execute in parallel:
 
 1. `mcp__etools__bitbucket_get-pull-request` — PR metadata (title, description, status, branches)
 2. `mcp__etools__bitbucket_get-pr-diff` — full code diff
