@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceOptions, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
