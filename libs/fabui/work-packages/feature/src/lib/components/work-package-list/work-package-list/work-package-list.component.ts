@@ -72,6 +72,8 @@ export class WorkPackageListComponent {
   public readonly createClick = output<void>();
   public readonly editClick = output<IWorkPackage>();
   public readonly deleteClick = output<IWorkPackage>();
+  public readonly paginationLoadedChange = output<number>();
+  public readonly paginationTotalChange = output<number>();
   public readonly showProjectColumn = input(true);
   public readonly projectId = input<string | null>(null);
   public readonly loading = signal(false);
@@ -209,11 +211,15 @@ export class WorkPackageListComponent {
             throw new Error(error);
           }
 
-          this.totalCount.set(pagination?.totalItems ?? 0);
+          const total = pagination?.totalItems ?? 0;
+          const loaded = workPackages?.length ?? 0;
+          this.totalCount.set(total);
+          this.paginationLoadedChange.emit(loaded);
+          this.paginationTotalChange.emit(total);
 
           return {
             data: workPackages ?? [],
-            totalCount: pagination?.totalItems ?? 0,
+            totalCount: total,
           };
         } finally {
           this.loading.set(false);
