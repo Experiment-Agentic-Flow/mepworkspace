@@ -23,6 +23,8 @@
             <fabui-work-package-list-controls
               [viewMode]="viewMode()"
               [searchTerm]="searchTerm()"
+              [paginationLoaded]="paginationLoaded()"
+              [paginationTotal]="paginationTotal()"
               (showColumnChooser)="showColumnChooser.set($event)"
               (viewModeChange)="viewMode.set($event)"
               (searchTermChange)="searchTerm.set($event)"
@@ -37,6 +39,8 @@
               (createClick)="onCreateClick()"
               (editClick)="onEditClick($event)"
               (deleteClick)="onDeleteClick($event)"
+              (paginationLoadedChange)="paginationLoaded.set($event)"
+              (paginationTotalChange)="paginationTotal.set($event)"
             ></fabui-work-package-list>
           </div>
         </fabui-layout>
