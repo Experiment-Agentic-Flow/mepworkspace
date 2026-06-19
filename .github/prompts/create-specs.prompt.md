@@ -11,14 +11,22 @@ Generate a comprehensive Specification (Spec) document from a Jira ticket using 
 ## Command Usage
 
 ```
-/create-specs <JIRA_TICKET_KEY>
+/create-specs <JIRA_TICKET_KEY> [--review-context]
 ```
 
-**Example**:
+**Examples**:
 
 ```bash
 /create-specs HON-123
+/create-specs HON-123 --review-context
 ```
+
+**`--review-context`**: After Tech Research completes, pause and show a compact Research Summary (impacted projects, backend services, key approach, shared libs, top risk) before invoking the Spec Writer. You can approve to continue, or provide feedback to revise the Technical Context first.
+
+- **Scope, backend, or shared-lib changes** in your feedback trigger a full research refresh (full re-run of the Tech Researcher with your feedback as additional context).
+- **Localised clarifications** (a specific file path correction, a missing detail that doesn't change scope) trigger a targeted section revision — only the flagged sections are updated.
+- The gate is persisted in workflow state (`options.reviewContext`) and survives session interruption.
+- Recommended for: cross-domain features, unfamiliar codebases, tickets with vague acceptance criteria.
 
 ## Workflow Overview
 
