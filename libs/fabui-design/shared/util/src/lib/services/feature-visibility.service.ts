@@ -698,6 +698,73 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'workPackagesToolbarPanel',
 ]);
 
+
+const MAY26_SHAREOUT_COPY_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
+  'navbarNotifications',
+  'projectCreate',
+  'projectDashboard3dModels',
+  'projectDashboardStats',
+  'projectDashboardWorkPackages',
+  'projectEdit',
+  'projectInfoPanel',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsPage',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsRoutingRules',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'shopFloor',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'viewer3d',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerModelIngestion',
+  'viewerProjectDataPanel',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
 const PRESETS: readonly FeatureVisibilityPreset[] = [
   {
     id: 'internal-all',
@@ -719,6 +786,12 @@ const PRESETS: readonly FeatureVisibilityPreset[] = [
     description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
     overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
     preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
+  },
+  {
+    id: 'may26-shareout-copy',
+    label: 'may26-shareout-copy',
+    description: 'Custom synced preset.',
+    overrides: buildPresetFlagsFromVisibleSet(MAY26_SHAREOUT_COPY_VISIBLE_FLAGS),
   },
 ];
 
@@ -777,7 +850,7 @@ export function generatePresetSummary(presetId: FeatureVisibilityPresetId): stri
 
 @Injectable({ providedIn: 'root' })
 export class FeatureVisibilityService {
-  private readonly environmentType = inject(FEATURE_VISIBILITY_ENV_TYPE, { optional: true }) ?? 'dev';
+  private readonly environmentType = inject(FEATURE_VISIBILITY_ENV_TYPE, { optional: true }) ?? 'local';
   readonly baseMode: EnvMode = resolveEnvironmentMode(this.environmentType);
   readonly canUseLocalOverrides = this.baseMode === 'internal';
 
@@ -790,7 +863,7 @@ export class FeatureVisibilityService {
     prod: PROD_PRESET_ID,
   });
 
-  readonly isExternalMode = computed(() => this.baseMode === 'external' || this.previewExternalMode());
+  readonly isExternalMode = computed(() => this.baseMode === 'external' || this.baseMode === 'dev-deployed' || this.previewExternalMode());
   readonly isInternalMode = computed(() => !this.isExternalMode());
 
   readonly isPreviewExternalMode = computed(() => this.previewExternalMode());
@@ -801,6 +874,9 @@ export class FeatureVisibilityService {
   readonly devDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().dev));
   readonly prodDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().prod));
   readonly activePreferences = computed<DeploymentPreferences>(() => {
+    if (this.baseMode === 'dev-deployed') {
+      return this.devDeploymentPreset()?.preferences ?? {};
+    }
     if (this.isExternalMode()) {
       return this.prodDeploymentPreset()?.preferences ?? {};
     }
@@ -1058,14 +1134,19 @@ export class FeatureVisibilityService {
   }
 
   private resolveOwnFlag(key: FeatureFlagKey): boolean {
-    // featureVisibilityControls is never resolvable on external/prod deployments,
-    // but in internal mode it follows the normal override/preset logic.
+    // featureVisibilityControls is never resolvable on deployed environments,
+    // but in internal (localhost) mode it follows the normal override/preset logic.
     if (key === 'featureVisibilityControls' && !this.canUseLocalOverrides) {
       return false;
     }
 
     const override = this.overrides()[key];
     if (override !== undefined) return override;
+
+    if (this.baseMode === 'dev-deployed') {
+      const devPreset = this.devDeploymentPreset();
+      return devPreset?.overrides[key] ?? false;
+    }
 
     if (this.isExternalMode()) {
       const externalPreset = this.prodDeploymentPreset();
