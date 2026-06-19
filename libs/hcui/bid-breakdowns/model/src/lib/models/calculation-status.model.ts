@@ -1,7 +1,6 @@
 export type CalculationStatusState =
   | 'Initial'
-  | 'Waiting'
-  | 'Completed'
+  | 'Waiting'  
   | 'PendingCalculation'
   | 'CompletedCalculation'
   | 'FailedCalculation'

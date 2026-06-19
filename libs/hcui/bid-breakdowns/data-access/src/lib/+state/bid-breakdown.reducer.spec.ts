@@ -20,14 +20,12 @@ describe('BidBreakdown Reducer', () => {
     },
   ];
 
-  const mockBidBreakdown= [
+  const mockBidBreakdown = [
     {
       description: 'Test Breakdown',
-
     },
     {
       description: 'Test Breakdown2',
-
     },
   ] as BidBreakdown[];
 
@@ -113,10 +111,7 @@ describe('BidBreakdown Reducer', () => {
       );
       expect(state.bidBreakdownsLoaded).toBe(false);
 
-      state = bidBreakdownReducer(
-        state,
-        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown })
-      );
+      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown }));
       expect(state.bidBreakdownsLoaded).toBe(true);
       expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
     });
@@ -145,7 +140,10 @@ describe('BidBreakdown Reducer', () => {
   describe('getCalculationStatusSuccess action', () => {
     it('should set calculationStatus from the returned status', () => {
       const status: CalculationStatus = { estimateId: 'est-1', currentState: 'CompletedCalculation' };
-      const result = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.getCalculationStatusSuccess({ status }));
+      const result = bidBreakdownReducer(
+        initialBidBreakdownState,
+        BidBreakdownActions.getCalculationStatusSuccess({ status })
+      );
 
       expect(result.calculationStatus).toBe('CompletedCalculation');
     });
@@ -156,7 +154,40 @@ describe('BidBreakdown Reducer', () => {
       const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'PendingCalculation' };
       const result = bidBreakdownReducer(state, BidBreakdownActions.getCalculationStatusFailed());
 
-      expect(result.calculationStatus).toBe("FailedCalculation");
+      expect(result.calculationStatus).toBe('FailedCalculation');
+    });
+  });
+
+  describe('bidBreakdownCalculationCompleted action', () => {
+    it('should set calculationStatus to CompletedCalculation', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'PendingCalculation' };
+      const result = bidBreakdownReducer(
+        state,
+        BidBreakdownActions.bidBreakdownCalculationCompleted({
+          estimateId: 'est-1',
+          applicationId: 'app-1',
+          customerId: 'customer-1',
+        })
+      );
+
+      expect(result.calculationStatus).toBe('CompletedCalculation');
+    });
+  });
+
+  describe('bidBreakdownCalculationFailed action', () => {
+    it('should set calculationStatus to FailedCalculation', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, calculationStatus: 'PendingCalculation' };
+      const result = bidBreakdownReducer(
+        state,
+        BidBreakdownActions.bidBreakdownCalculationFailed({
+          estimateId: 'est-1',
+          applicationId: 'app-1',
+          customerId: 'customer-1',
+          result: 'Error',
+        })
+      );
+
+      expect(result.calculationStatus).toBe('FailedCalculation');
     });
   });
 });

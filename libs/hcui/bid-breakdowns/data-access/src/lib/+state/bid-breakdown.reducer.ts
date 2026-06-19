@@ -64,7 +64,7 @@ export const bidBreakdownReducer = createReducer(
     bidBreakdownsLoaded: false,
   })),
 
- on(BidBreakdownActions.getCalculationStatus, (state) => ({
+  on(BidBreakdownActions.getCalculationStatus, (state) => ({
     ...state,
     calculationStatus: null,
   })),
@@ -76,4 +76,12 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     calculationStatus: 'FailedCalculation',
   })),
+  on(BidBreakdownActions.bidBreakdownCalculationCompleted, (state) => ({
+    ...state,
+    calculationStatus: 'CompletedCalculation',
+  })),
+  on(BidBreakdownActions.bidBreakdownCalculationFailed, (state) => ({
+    ...state,
+    calculationStatus: 'FailedCalculation',
+  }))
 );
