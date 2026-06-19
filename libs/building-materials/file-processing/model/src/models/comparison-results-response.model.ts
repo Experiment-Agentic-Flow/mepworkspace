@@ -25,5 +25,6 @@ export interface GetComparisonResultsResponse {
   fileId: string;
   summary: GetComparisonResultsResponseSummary;
   columns: string[];
+  primaryKeyColumns: string[];
   products: PagedResult<GetComparisonResultsResponseProduct>;
 }

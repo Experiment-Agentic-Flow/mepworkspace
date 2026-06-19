@@ -53,23 +53,36 @@ See `.github/skills/specs-file-creation-constraints/SKILL.md`.
 
 1. **Input Analysis**: Read the Requirement Brief produced by the Jira Analyst and confirm any missing context (tickets, links).
 
+1a. **Stage 1 Complexity Classification (REQUIRED — run before codebase access)**:
+   Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 1 (BRIEF-only signals). Record initial classification (minimal / standard / comprehensive).
+
 2. **Codebase & Architecture Analysis**:
 
    **2a. Scope Narrowing (REQUIRED — run before broad search)**:
    - Use `nx-mcp-server/*` workspace graph tools to identify the minimal set of affected projects and library subtrees relevant to this ticket.
    - Derive the initial affected-project list from: component/service names mentioned in the Requirement Brief, the feature area described, and Nx library tags (`domain:*`, `type:*`).
-   - Call `nx show projects --affected` or the equivalent `nx-mcp-server` workspace query, focused on the named components or domain area. Restrict all subsequent `semantic_search`, `grep_search`, and `read/readFile` calls to the identified projects — do NOT scan the entire workspace unless the ticket explicitly spans multiple unrelated domains.
+   - **Do NOT call `nx show projects --affected`** — that command is git-diff based and returns meaningless results before any code changes exist. Use `project.json` reads and tag lookups instead.
+   - Read `project.json` for each identified project; use component/service names, `tags: domain:*`, and `implicitDependencies` to confirm scope. Restrict all subsequent `semantic_search`, `grep_search`, and `read/readFile` calls to the identified projects — do NOT scan the entire workspace unless the ticket explicitly spans multiple unrelated domains.
    - **If Bug / Regression Bug**: start with the files named in the bug description, then expand to their immediate consumers only.
    - **HLD Discovery**: If the ticket has a parent Epic, check whether a High-Level Design document exists at `docs/specs/{EPIC_KEY}/high-level-design.md`. If found, load the "Major components and responsibilities" section as initial context before running codebase analysis — use it to constrain the search scope and to flag any architectural decisions that constrain the implementation.
    - **Impact Map Discovery**: Similarly, check for `docs/specs/{EPIC_KEY}/impact-map.md`. If found, note any constraints or boundaries it establishes.
 
-   **2b. Codebase Analysis** (scoped to affected projects from 2a):
+   **2a-2. Stage 2 Complexity Escalation (REQUIRED — run after scope-narrowing)**:
+   Follow `.github/skills/specs-complexity-assessment/SKILL.md` Stage 2 using the `project.json` files already read in step 2a. Confirm or escalate the Stage 1 classification. The confirmed depth controls breadth of step 2b and later steps.
+
+   **2a-3. Pre-Analysis Assumption Registry (REQUIRED)**:
+   Follow the **Pre-Analysis Checklist** in `.github/skills/specs-ambiguity-detection/SKILL.md`. Enumerate the top 3–5 architectural assumptions based on the BRIEF and confirmed complexity level. Record all findings in the `assumptions` YAML frontmatter block (to be written to CONTEXT at step end). This runs before step 2b so assumptions reflect the final depth level.
+
+   **2b. Codebase Analysis** (scoped to affected projects from 2a, at confirmed depth from Stage 2):
    - Search the identified projects for existing implementations or similar features using semantic search.
    - Identify affected files, components, and services within the narrowed scope.
    - Use `nx graph` to verify dependency direction (no forbidden imports across Nx layer types).
    - **If Bug / Regression Bug**: Map the symptom description to candidate files via `semantic_search` and `grep_search` within the narrowed scope. For Regression Bugs, continue to Step 2c immediately after.
 
    **2c. Regression Commit Investigation (Regression Bug ONLY)** — Execute `.github/skills/specs-regression-commit-investigation/SKILL.md`. Produces a ranked suspect-commit list with confidence scores for the `## Regression Analysis` section of the Technical Context.
+
+   **2d. Post-Analysis Assumption Update (REQUIRED)**:
+   Follow the **Post-Analysis Checklist** in `.github/skills/specs-ambiguity-detection/SKILL.md`. Add any ticket ambiguities now visible from the codebase (e.g., an AC targeting a component that doesn't own the relevant logic). Merge with assumptions recorded in step 2a-3. These will be written to the CONTEXT YAML frontmatter `assumptions` block.
 
 3. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
    - **REQUIRED**: Make explicit decision using the Story/Bug checklist in `.github/skills/specs-backend-discovery-checklist/SKILL.md`.
@@ -173,6 +186,34 @@ Map your "Proposed Changes" and "Impact Analysis" content into these headings. A
   - Affected file(s) with relevant code snippet showing the bug
   - **Fix approach evaluation (REQUIRED)**: Execute `.github/skills/specs-fix-approach-evaluation/SKILL.md` — this skill searches for how the same concern is solved elsewhere in the codebase, detects duplication signals, and either emits a Fix Options table (blocking further progress until the developer selects an approach) or produces a normal before/after fix snippet. Do not skip.
 - **Additional for Regression Bug** (REQUIRED — cannot be omitted): output format defined in `.github/skills/specs-regression-commit-investigation/SKILL.md`.
+
+## Revision Mode
+
+When invoked with `{ sections: [...], feedback: string, preserveContext: true }` by the orchestrator (E — Review Context Gate, localised clarification path):
+
+1. Read the existing `CONTEXT-{JIRA_KEY}.md` in full.
+2. Identify the section headings listed in `sections` (e.g., `["## Data Layer Changes", "## API Contracts"]`).
+3. Apply the `feedback` string to revise only those sections. Do not alter sections not listed.
+4. Re-run the Post-Analysis Assumption Update (step 2d) for the revised sections only — add or update assumptions that the revision affects.
+5. Write the updated CONTEXT using `edit/editFiles` (not `edit/createFile` — preserve all unmodified sections).
+6. Append an audit log entry noting the revision was localised, which sections changed, and the feedback text (truncated to 200 chars).
+
+**Do not re-run full scope-narrowing, Stage 1/2 classification, or backend discovery** in Revision Mode — those results are preserved from the original run. Only re-run backend discovery if the revised sections include `## Backend Service Dependencies`.
+
+---
+
+## Audit Log Policy
+
+After writing `CONTEXT-{JIRA_KEY}.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided in the orchestrator state passed in the invocation prompt.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | tech-researcher-story
+Decision: classified as {minimal|standard|comprehensive} (Stage 1: {AC count, keyword signals}; Stage 2: {project count, shared libs})
+Output: docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md
+Warnings: {Backend Discovery skipped|Swagger fetch failed|shared-lib consumer analysis triggered|blocking assumptions found|"none"}
+```
+
+---
 
 ## Jira Write Operations Policy
 
