@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
@@ -16,6 +16,8 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { FabuiPanelToolbarLayoutComponent, type ToolbarToolId, FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
 
 import { WorkPackageListControlsComponent } from './work-package-list-controls/work-package-list-controls.component';
 import { WorkPackageListComponent } from './work-package-list/work-package-list.component';
@@ -46,11 +48,28 @@ export class WorkPackageListPageComponent {
   readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
+  private readonly pickListFacade = inject(PickListFacade);
 
-  toolbarTools = computed((): readonly ToolbarToolId[] => ['filter', 'settings', 'add']);
+  readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
+  readonly mappedPickLists = computed(() => {
+    const mapped: Record<string, PickListItem[]> = {};
+    this.pickLists().forEach((list) => {
+      const key = list?.name?.toLowerCase();
+      if (key) {
+        mapped[key] = list.items ?? [];
+      }
+    });
+    return mapped;
+  });
+
+  toolbarTools = computed((): readonly ToolbarToolId[] =>
+    this.activeTool() === 'edit' ? ['filter', 'settings', 'edit'] : ['filter', 'settings', 'add']
+  );
   isPanelOpen = signal<boolean>(false);
   activeTool = signal<ToolbarToolId | null>(null);
   showColumnChooser = signal<boolean>(false);
+  private readonly _selectedWorkPackage = signal<IWorkPackage | null>(null);
+  readonly selectedWorkPackage = this._selectedWorkPackage.asReadonly();
 
   readonly viewMode = signal<'table' | 'group'>('table');
   readonly searchTerm = signal('');
@@ -67,6 +86,8 @@ export class WorkPackageListPageComponent {
   );
 
   constructor() {
+    this.pickListFacade.getPickList(['workpackageStatus']);
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
 
@@ -166,6 +187,7 @@ export class WorkPackageListPageComponent {
 
   closePanel(): void {
     this.isPanelOpen.set(false);
+    this.activeTool.set(null);
   }
 
   resetControls(): void {
@@ -177,9 +199,26 @@ export class WorkPackageListPageComponent {
     this.sortOrder.set('asc');
   }
 
-  onEditClick(_workPackage: IWorkPackage): void {
+  onCreateClick(): void {
+    this._selectedWorkPackage.set(null);
     this.activeTool.set('add');
     this.openPanel();
+  }
+
+  onEditClick(workPackage: IWorkPackage): void {
+    this._selectedWorkPackage.set(workPackage);
+    this.activeTool.set('edit');
+    this.openPanel();
+  }
+
+  onEditorSaved(): void {
+    this._selectedWorkPackage.set(null);
+    this.closePanel();
+  }
+
+  onEditorCancel(): void {
+    this._selectedWorkPackage.set(null);
+    this.closePanel();
   }
 
   onToolbarToolSelected(tool: { id: ToolbarToolId } | null): void {
@@ -193,7 +232,12 @@ export class WorkPackageListPageComponent {
         this.openPanel();
         break;
       case 'add':
+        this._selectedWorkPackage.set(null);
         this.activeTool.set('add');
+        this.openPanel();
+        break;
+      case 'edit':
+        this.activeTool.set('edit');
         this.openPanel();
         break;
       //--- handle other tools as needed ---

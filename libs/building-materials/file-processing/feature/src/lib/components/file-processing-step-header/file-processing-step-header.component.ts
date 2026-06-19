@@ -61,6 +61,11 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     initialValue: [],
   });
   readonly isPrimaryKeyMissing = computed(() => this.primaryKeyTargetFields().length === 0);
+  private readonly pendingCalculationFields = toSignal(this.fileProcessingFacade.pendingCalculationFields$, {
+    initialValue: [],
+  });
+  readonly businessRulesPendingCount = computed(() => this.pendingCalculationFields().length);
+  readonly businessRulesPendingFields = computed(() => this.pendingCalculationFields());
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
@@ -74,6 +79,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly isComparisonStep = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
   readonly isBusinessRulesStep = computed(() => this.currentStep() === ProcessingStep.BusinessRules);
+  readonly isPendingFieldsPopupOpen = signal(false);
   readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
   readonly continueButton = computed(() =>
     this.isComparisonStep()
@@ -207,6 +213,14 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   hideRequiredFieldsPopup(): void {
     this.isRequiredFieldsPopupOpen.set(false);
+  }
+
+  showPendingFieldsPopup(): void {
+    this.isPendingFieldsPopupOpen.set(true);
+  }
+
+  hidePendingFieldsPopup(): void {
+    this.isPendingFieldsPopupOpen.set(false);
   }
 
   onKeepEditing(): void {

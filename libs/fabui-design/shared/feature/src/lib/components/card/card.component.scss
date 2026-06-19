@@ -623,6 +623,15 @@ modus-wc-icon.detail-icon {
   }
 }
 
+.delivery-badge.planning-badge {
+  border-color: #e49325;
+  color: #e49325;
+
+  modus-wc-icon {
+    --modus-wc-icon-color: #e49325;
+  }
+}
+
 .progress-header {
   display: flex;
   justify-content: space-between;
