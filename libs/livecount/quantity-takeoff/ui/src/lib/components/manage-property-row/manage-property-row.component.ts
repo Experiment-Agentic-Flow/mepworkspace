@@ -116,7 +116,7 @@ export class ManagePropertyRowComponent implements OnChanges {
   }
 
   private restoreScrollPosition(scrollPosition: number | undefined): void {
-    if (scrollPosition === undefined) {
+    if (scrollPosition == null) {
       return;
     }
     afterNextRender(() => {
