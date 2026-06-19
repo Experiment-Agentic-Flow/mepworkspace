@@ -188,8 +188,8 @@ describe('FeatureVisibilityService', () => {
 
   it('should expose available presets', () => {
     const presetIds = service.getPresets().map((preset) => preset.id);
-    expect(presetIds).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
-    expect(service.presets().map((preset) => preset.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(presetIds).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
+    expect(service.presets().map((preset) => preset.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
   });
 
   it('should apply preset overrides deterministically', () => {
@@ -337,11 +337,11 @@ describe('FeatureVisibilityService', () => {
     if (!service.canUseLocalOverrides) return;
     localStorage.setItem('fabui_feature_visibility_preset_definitions', '{bad-json');
     service = createService();
-    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
 
     localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify({ nope: true }));
     service = createService();
-    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
   });
 
   it('should ignore preset definitions containing unknown override keys', () => {
@@ -910,13 +910,15 @@ describe('FeatureVisibilityService', () => {
 
 describe('environment-mode.helper', () => {
   it('should resolve visibility environment mode', () => {
-    expect(resolveEnvironmentMode('dev')).toBe('internal');
+    expect(resolveEnvironmentMode('local')).toBe('internal');
     expect(resolveEnvironmentMode('prod-local')).toBe('internal');
+    expect(resolveEnvironmentMode('dev')).toBe('dev-deployed');
     expect(resolveEnvironmentMode('stg')).toBe('external');
     expect(resolveEnvironmentMode('prod')).toBe('external');
   });
 
   it('should resolve platform environment type', () => {
+    expect(resolvePlatformEnvironmentType('local')).toBe('dev');
     expect(resolvePlatformEnvironmentType('dev')).toBe('dev');
     expect(resolvePlatformEnvironmentType('stg')).toBe('stg');
     expect(resolvePlatformEnvironmentType('prod')).toBe('prod');
