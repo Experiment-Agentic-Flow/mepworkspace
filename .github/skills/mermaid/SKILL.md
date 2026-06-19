@@ -49,6 +49,39 @@ argument-hint: "describe the diagram to generate or reference a design document"
 
 **Do NOT use `-.)` — it is invalid Mermaid syntax and causes parse errors.**
 
+## Pre-Write Validation
+
+Run these checks on every Mermaid block **before** writing it to a file. Fix any failure before proceeding — do not write a broken diagram and rely on the reader to notice.
+
+### 1. Node label syntax
+- Every `[label]`, `(label)`, `{label}`, and `((label))` must have its bracket/paren **closed**.
+- Special characters inside labels that break the parser: unescaped `"` and `:`. Either quote the entire label (`["my label: x"]`) or replace `:` with a safe substitute (e.g., a dash).
+
+### 2. Arrow syntax
+- For `sequenceDiagram`: use only the arrows in the Arrow Reference table above. `-.)` is explicitly invalid — use `-)` (async solid) instead.
+- For `graph` / `flowchart`: arrows are `-->`, `---`, `-.->`, `==>`. Do not invent variants.
+- Check that every `-->|label|` edge label is closed with `|`.
+
+### 3. Subgraph closure
+- Every `subgraph` must have a matching `end`. Count opens vs. closes before writing.
+
+### 4. Complexity fallback
+- If the diagram exceeds **~20 nodes** (consistent with the style guideline above), use a text outline instead:
+  ```
+  [Diagram available on request — exceeds 20-node limit]
+  Component A → Component B → Component C …
+  ```
+  Note the fallback in the artifact so a reader can request the full diagram.
+
+### 5. Quick self-check before writing
+- [ ] All brackets and parentheses closed
+- [ ] No unescaped `"` or `:` inside node labels
+- [ ] No invalid arrow variants (`-.)`, `-->|unclosed label`)
+- [ ] All `subgraph` blocks have `end`
+- [ ] Node count ≤ ~20 (or fallback applied)
+
+---
+
 ## Example
 
 ```mermaid

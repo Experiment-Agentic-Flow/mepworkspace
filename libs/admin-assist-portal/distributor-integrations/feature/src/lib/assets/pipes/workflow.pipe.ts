@@ -1,6 +1,6 @@
 import { PipeTransform, Pipe } from '@angular/core';
 import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
-import { IntegrationStatusEnum, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { ActionEnum, IntegrationStatusEnum, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 
 @Pipe({ name: 'workflow', standalone: false })
 export class WorkflowPipe implements PipeTransform {
@@ -30,5 +30,42 @@ export class WorkflowPipe implements PipeTransform {
   
   transform(workflow: TransitionStatusEnum | IntegrationTypeEnum | IntegrationStatusEnum): string {
     return this.workflowLabels[workflow] ?? 'No status available';
+  }
+}
+
+@Pipe({ name: 'integrationStatusBadge', standalone: false })
+export class IntegrationStatusBadgePipe implements PipeTransform {
+  transform(status: string): string {
+    switch (status) {
+      case IntegrationStatusEnum.Pending:
+        return 'high-contrast';
+      case IntegrationStatusEnum.Started:
+      case IntegrationStatusEnum.Completed:
+        return 'primary';
+      case IntegrationStatusEnum.OnHold:
+        return 'secondary';
+      case IntegrationStatusEnum.Resumed:
+        return 'success';
+      default:
+        return 'primary';
+    }
+  }
+}
+
+@Pipe({ name: 'action', standalone: false })
+export class ActionPipe implements PipeTransform {
+  transform(action: ActionEnum): string {
+    switch (action) {
+      case ActionEnum.IntegrationStarted:
+        return 'New Integration Started';
+      case ActionEnum.CommentAdded:
+        return 'Comment Added';
+      case ActionEnum.CommentEdited:
+        return 'Comment Edited';
+      case ActionEnum.CommentDeleted:
+        return 'Comment Deleted';
+      default:
+        return 'No action available';
+    }
   }
 }

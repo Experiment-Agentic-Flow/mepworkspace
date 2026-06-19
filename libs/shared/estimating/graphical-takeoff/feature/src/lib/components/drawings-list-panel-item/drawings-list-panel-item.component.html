@@ -12,71 +12,20 @@
       <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
     </div>
 
-    @if (drawing.id !== activeDrawing.id) {
-      <div class="drawing-status">
-        <span>{{ t('status') }}:</span>
-        <span
-          class="drawing-status-badge"
-          [ngStyle]="{
-            background: selectedStatusItem?.background,
-            color: selectedStatusItem?.textColor,
-          }"
-        >
-          {{ selectedStatusItem?.text }}
-        </span>
-      </div>
-    }
-
-    @if (drawing.id === activeDrawing.id) {
-      <div class="drawing-status">
-        <span class="status-label">{{ t('status') }}:</span>
-        <span>
-          <ng-select
-            class="status-drop-down"
-            id="status-selector"
-            [clearable]="false"
-            [searchable]="false"
-            [items]="statusItems"
-            [(ngModel)]="selectedStatus"
-            [closeOnSelect]="true"
-            bindLabel="text"
-            bindValue="id"
-            appendTo="body"
-            (change)="onChange($event)"
-          >
-            <ng-template ng-option-tmp let-item="item">
-              <span
-                class="drawing-status-badge-drop-down-option"
-                [ngStyle]="{
-                  background: item.background,
-                  color: item.textColor,
-                }"
-              >
-                {{ item.text }}
-              </span>
-            </ng-template>
-
-            <ng-template ng-label-tmp let-item="item">
-              <div
-                class="drawing-status-badge-drop-down-label"
-                [ngStyle]="{
-                  background: item.background,
-                  color: item.textColor,
-                }"
-              >
-                {{ item.text }}
-              </div>
-            </ng-template>
-          </ng-select>
-        </span>
-      </div>
-    }
+    <div class="drawing-status">
+      <span [class.status-label]="drawing.id === activeDrawing.id">{{ t('status') }}:</span>
+      <mep-drawing-status-select
+        [drawingId]="drawing.id"
+        [isReadonly]="drawing.id !== activeDrawing.id"
+        variant="compact"
+      />
+    </div>
   </div>
 
   <div class="actions">
     @if (drawing.hasAnnotations) {
-      <div>
-        <img src="assets/images/has_annotations.svg" title="{{ t('drawingHasAnnotations') }}" />
+      <div title="{{ t('drawingHasAnnotations') }}">
+        <svg-icon src="assets/estimation/images/has-annotations.svg" [svgStyle]="{ width: '20px', height: '20px' }" />
       </div>
     }
 

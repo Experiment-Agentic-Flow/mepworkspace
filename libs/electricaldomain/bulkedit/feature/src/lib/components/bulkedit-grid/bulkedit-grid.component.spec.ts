@@ -138,6 +138,45 @@ describe('BulkEditGridComponent', () => {
       });
     });
   });
+  describe('context menu', () => {
+    it('should clear context menu items when right-clicking on header', () => {
+      const event: any = {
+        target: 'header',
+        items: [
+          { text: 'Sort Ascending' },
+          { text: 'Sort Descending' },
+          { text: 'Group by This Column' },
+        ],
+      };
+
+      component.handleContextMenuPreparing(event);
+
+      expect(event.items).toEqual([]);
+    });
+
+    it('should not clear context menu items when target is not header', () => {
+      const items = [{ text: 'Cut' }, { text: 'Copy' }, { text: 'Paste' }];
+      const event: any = {
+        target: 'cell',
+        items: items,
+      };
+
+      component.handleContextMenuPreparing(event);
+
+      expect(event.items).toEqual(items);
+    });
+
+    it('should handle undefined items gracefully', () => {
+      const event: any = {
+        target: 'header',
+        items: undefined,
+      };
+
+      component.handleContextMenuPreparing(event);
+
+      expect(event.items).toEqual([]);
+    });
+  });
 
   it('should build header filter items from displayed values and include blanks only when present', () => {
     gridOptions = {

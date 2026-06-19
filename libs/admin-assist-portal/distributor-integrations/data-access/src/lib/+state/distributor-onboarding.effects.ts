@@ -9,6 +9,9 @@ import {
   GenerateIntegrationsReport, 
   GenerateIntegrationsReportFailure, 
   GenerateIntegrationsReportSuccess, 
+  LoadActivities, 
+  LoadActivitiesFailure, 
+  LoadActivitiesSuccess, 
   LoadIntegrationDetails, 
   LoadIntegrationDetailsFailure, 
   LoadIntegrationDetailsSuccess, 
@@ -105,6 +108,27 @@ export class DistributorOnboardingEffects {
           catchError((error) => {
             console.error('Load Integration Details Error:', error);
             return of(new LoadIntegrationDetailsFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadActivities$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.LoadActivities),
+      switchMap((action: LoadActivities) => {
+        return this.distributorOnboardingService.getActivities(action.integrationId).pipe(
+          map((activities) => {
+            if(activities) {
+              return new LoadActivitiesSuccess(activities);
+            } else {
+              return new LoadActivitiesFailure('No activities found.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Load Activities Error:', error);
+            return of(new LoadActivitiesFailure(error));
           })
         );
       })

@@ -1,20 +1,32 @@
-import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, NumberValidation } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { validateNumber } from '../../common/helper';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
  * Helper function to generate the BulkEditColumnOptions for the Design Current column.
  * @param caption The caption to be displayed for the column header.
+ * @param translocoService The Transloco service used to translate validation error messages
  * @return BulkEditColumnOptions configured for the Design Current column.
  */
-export function getDesignCurrentColumn(caption: string): BulkEditColumnOptions {
+export function getDesignCurrentColumn(caption: string, translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.designCurrent,
-    caption: caption,
+    caption,
     cssClass: 'column-header',
     dataType: 'number',
     allowEditing: true,
     width: 150,
     minWidth: 130,
+    validationRules: [
+      {
+        type: 'custom',
+        validationCallback: (options: { data: any; value: any; rule: any }) => {
+          const validation = options.data?.designCurrentValidation as NumberValidation | null;
+          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+        }
+      },
+    ],
   };
 }
 
@@ -26,7 +38,7 @@ export function getDesignCurrentColumn(caption: string): BulkEditColumnOptions {
 export function getTruePowerColumn(caption: string): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.truePower,
-    caption: caption,
+    caption,
     cssClass: 'column-header readonly-column-header',
     dataType: 'string',
     allowEditing: false,
@@ -38,33 +50,53 @@ export function getTruePowerColumn(caption: string): BulkEditColumnOptions {
 /**
  * Helper function to generate the BulkEditColumnOptions for the Power Factor column.
  * @param caption The caption to be displayed for the column header.
+ * @param translocoService The Transloco service used to translate validation error messages
  * @return BulkEditColumnOptions configured for the Power Factor column.
  */
-export function getPowerFactorColumn(caption: string): BulkEditColumnOptions {
+export function getPowerFactorColumn(caption: string, translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.powerFactor,
-    caption: caption,
+    caption,
     cssClass: 'column-header',
     dataType: 'number',
     allowEditing: true,
     width: 110,
     minWidth: 90,
+    validationRules: [
+      {
+        type: 'custom',
+        validationCallback: (options: { data: any; value: any; rule: any }) => {
+          const validation = options.data?.powerFactorValidation as NumberValidation | null;
+          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+        }
+      },
+    ],
   };
 }
 
 /**
  * Helper function to generate the BulkEditColumnOptions for the Third Harmonic column.
  * @param caption The caption to be displayed for the column header.
+ * @param translocoService The Transloco service used to translate validation error messages
  * @return BulkEditColumnOptions configured for the Third Harmonic column.
  */
-export function getThirdHarmonicColumn(caption: string): BulkEditColumnOptions {
+export function getThirdHarmonicColumn(caption: string, translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.thirdHarmonic,
-    caption: caption,
+    caption,
     cssClass: 'column-header',
     dataType: 'number',
     allowEditing: true,
     width: 140,
     minWidth: 120,
+    validationRules: [
+      {
+        type: 'custom',
+        validationCallback: (options: { data: any; value: any; rule: any }) => {
+          const validation = options.data?.thirdHarmonicValidation as NumberValidation | null;
+          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+        }
+      },
+    ],
   };
 }

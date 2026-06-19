@@ -1162,9 +1162,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   };
 
   private onCellPrepared(e: CellPreparedEvent) {
-    if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
-      this.ExpandedRowKeys.push(e.row.key);
-      this.beginCustomLoading();
+    if (!!e.row && e.row.isExpanded) {
+      if (!this.ExpandedRowKeys.includes(e.row.key)) {
+        this.ExpandedRowKeys.push(e.row.key);
+        this.beginCustomLoading();
+      }
+      this.quantityTakeoffGridsCoordinatorService.itemGridExpanded(e.row.key);
     }
 
     this.quantityTakeoffGridsCoordinatorService.makeCellsReadOnlyIfAnnotated(e);

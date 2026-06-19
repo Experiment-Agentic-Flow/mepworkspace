@@ -14,7 +14,7 @@ import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid
 
 describe('DrawingsRenameReviewGridComponent', () => {
   beforeEach(async () => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
 
     const gridConfigMock = {
       getGridOptions() {
@@ -33,7 +33,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
     });
 
     const drawingsApi = MockService(DrawingsApi, {
-      checkDrawingNameAndNumberExists: () => EMPTY,
+      allActiveAndInactiveDrawings$: of([]),
     });
 
     await TestBed.configureTestingModule({
@@ -51,7 +51,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
           provide: DrawingsApi,
           useFactory: () => drawingsApi,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(DrawingsRenameReviewGridComponent, {
@@ -609,7 +609,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
     describe('Unique Drawing Name Validator', () => {
       it('should return null if number text and drawing name is unique', async () => {
         const drawingApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingApi, 'checkDrawingNameAndNumberExists').mockReturnValue(of(false));
+        drawingApi.allActiveAndInactiveDrawings$ = of([]);
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -651,7 +651,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
       it('should return error if number text and drawing name is found in auto rename results', async () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingsApi, 'checkDrawingNameAndNumberExists').mockReturnValue(of(false));
+        drawingsApi.allActiveAndInactiveDrawings$ = of([]);
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -700,9 +700,61 @@ describe('DrawingsRenameReviewGridComponent', () => {
         expect(result).toEqual({ duplicateNameAndNumber: true });
       });
 
+      it('should return error when number text and drawing name is found in the estimate', async () => {
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.allActiveAndInactiveDrawings$ = of([
+          {
+            id: 'id-1',
+            name: 'original-name',
+            numberText: 'original-number',
+          },
+          {
+            id: 'id-2',
+            name: 'duplicate-name',
+            numberText: 'duplicate-number',
+          },
+        ] as any);
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const drawingNameControl = { value: 'duplicate-name' } as AbstractControl;
+        const numberTextControl = { value: 'duplicate-number' } as AbstractControl;
+
+        const result = await firstValueFrom(
+          component.uniqueDrawingNameAndNumberValidator(drawingNameControl, numberTextControl)
+        );
+
+        expect(result).toEqual({ duplicateNameAndNumber: true });
+      });
+
       it('should handle service error', async () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingsApi, 'checkDrawingNameAndNumberExists').mockReturnValue(throwError('Service error'));
+        drawingsApi.allActiveAndInactiveDrawings$ = throwError('Service error');
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
