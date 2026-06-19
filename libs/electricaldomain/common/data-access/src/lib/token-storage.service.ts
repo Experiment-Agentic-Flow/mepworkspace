@@ -2,41 +2,36 @@ import { Injectable } from '@angular/core';
 import { accessTokenConstant } from './common.models';
 
 //https://github.com/bezkoder/angular-8-jwt-authentication/blob/master/src/app/_services/token-storage.service.ts
-
-// An older token could still be sitting there from a previous session but oldToken is not used anymore.
-// So, we need to remove it from localStorage and use sessionStorage instead.
-
 @Injectable({ providedIn: 'root' })
 export class TokenStorageService {
-  private sessionToken: string | null = null;
+  private token: string | null = null;
 
   setToken(token: string): void {
-    this.sessionToken = token;
+    this.token = token;
+    // Clean up legacy localStorage from previous code version
     localStorage.removeItem(accessTokenConstant);
-    sessionStorage.setItem(accessTokenConstant, token);
   }
 
   getToken(): string | null {
-    if (this.sessionToken) {
-      return this.sessionToken;
-    }
-    const stored = sessionStorage.getItem(accessTokenConstant);
-    if (stored) {
-      this.sessionToken = stored;
-      return this.sessionToken;
+    // Return from in-memory store (first call after hard refresh will be null)
+    if (this.token) {
+      return this.token;
     }
 
-    const oldToken = localStorage.getItem(accessTokenConstant);
-    if (oldToken) {
+    // Fallback: migrate any legacy localStorage token (from old code version)
+    const legacyToken = localStorage.getItem(accessTokenConstant);
+    if (legacyToken) {
       localStorage.removeItem(accessTokenConstant);
-      this.sessionToken = oldToken;
-      sessionStorage.setItem(accessTokenConstant, oldToken);
+      this.token = legacyToken;
+      return this.token;
     }
-    return this.sessionToken;
+
+    return null;
   }
 
   clearToken(): void {
-    this.sessionToken = null;
-    sessionStorage.removeItem(accessTokenConstant);
+    this.token = null;
+    // Clean up any legacy localStorage token
+    localStorage.removeItem(accessTokenConstant);
   }
 }

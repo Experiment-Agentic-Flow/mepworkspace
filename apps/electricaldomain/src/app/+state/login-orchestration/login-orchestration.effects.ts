@@ -9,14 +9,12 @@ import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  public window = window
+  private readonly actions$ = inject(Actions);
+  private readonly router = inject(Router);
   private readonly gainsightHelperService = inject(GainsightHelperService);
   private readonly tokenStorageService = inject(TokenStorageService);
-  constructor(private readonly actions$: Actions,
-    private readonly router: Router,
-    private readonly authenticateFacade: MepAuthenticateFacade,
-    private readonly activatedRoute: ActivatedRoute
-  ) { }
+  private readonly authenticateFacade = inject(MepAuthenticateFacade);
+  private readonly activatedRoute = inject(ActivatedRoute);
 
   setToken$ = createEffect(() =>
     this.actions$.pipe(
@@ -26,8 +24,6 @@ export class LoginOrchestrationEffects {
       ),
       map(([_, sessionToken]) => {
         this.tokenStorageService.setToken(sessionToken.accessToken);
-        console.log("Navigating to: ", this.window.location.href);
-        console.log("Activate query param: ", this.activatedRoute.snapshot.queryParams['returnUrl'])
         let returnUrl = localStorage.getItem('returnUrl');
         localStorage.removeItem('returnUrl');
         this.router.navigateByUrl(returnUrl);
