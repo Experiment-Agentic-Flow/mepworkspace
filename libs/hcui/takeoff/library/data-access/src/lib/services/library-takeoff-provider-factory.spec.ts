@@ -40,19 +40,14 @@ describe('LibraryTakeoffProviderFactory', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('contentProviders$', () => {
+  describe('libraryTakeoffProviders$', () => {
     it('should emit TrimbleLibraryContentProvider and ItemLibraryContentProvider when estimate is selected', (done) => {
       const subject = TestBed.inject(LibraryTakeoffProviderFactory);
 
-      let emittedProviders: ContentProvider[];
-      subject.contentProviders$.subscribe((providers) => {
-        emittedProviders = providers;
-      });
-
-      setTimeout(() => {
-        expect(emittedProviders).toEqual([trimbleLibraryContentProvider, itemLibraryProvider]);
+      subject.libraryTakeoffProviders$.subscribe((providers: ContentProvider[]) => {
+        expect(providers).toEqual([trimbleLibraryContentProvider, itemLibraryProvider]);
         done();
-      }, 0);
+      });
     });
 
     it('should not emit when estimate is null or undefined', () => {
@@ -60,9 +55,8 @@ describe('LibraryTakeoffProviderFactory', () => {
       facade.selectedEstimate$ = of(null as any);
 
       const subject = TestBed.inject(LibraryTakeoffProviderFactory);
-
       let emitted = false;
-      subject.contentProviders$.subscribe(() => {
+      subject.libraryTakeoffProviders$.subscribe(() => {
         emitted = true;
       });
 
