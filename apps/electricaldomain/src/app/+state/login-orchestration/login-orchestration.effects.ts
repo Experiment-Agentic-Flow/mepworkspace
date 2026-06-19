@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { accessTokenConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { TokenStorageService } from 'libs/electricaldomain/common/data-access/src/lib/token-storage.service';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { MepAuthenticateActionTypes, MepAuthenticateFacade } from '../../../../../../libs/shared/platform/mep-authenticate/data-access/src';
 import * as OrchestrationActions from '../orchestration.actions';
@@ -11,6 +11,7 @@ import * as OrchestrationActions from '../orchestration.actions';
 export class LoginOrchestrationEffects {
   public window = window
   private readonly gainsightHelperService = inject(GainsightHelperService);
+  private readonly tokenStorageService = inject(TokenStorageService);
   constructor(private readonly actions$: Actions,
     private readonly router: Router,
     private readonly authenticateFacade: MepAuthenticateFacade,
@@ -24,8 +25,7 @@ export class LoginOrchestrationEffects {
         this.authenticateFacade.sessionToken$,
       ),
       map(([_, sessionToken]) => {
-        let accessToken = '';
-        localStorage.setItem(accessTokenConstant, sessionToken.accessToken);
+        this.tokenStorageService.setToken(sessionToken.accessToken);
         console.log("Navigating to: ", this.window.location.href);
         console.log("Activate query param: ", this.activatedRoute.snapshot.queryParams['returnUrl'])
         let returnUrl = localStorage.getItem('returnUrl');
