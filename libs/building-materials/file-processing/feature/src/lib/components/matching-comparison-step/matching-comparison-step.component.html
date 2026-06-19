@@ -19,6 +19,7 @@
       [showColumnLines]="false"
       [showRowLines]="true"
       [columnAutoWidth]="true"
+      [cacheEnabled]="false"
       [remoteOperations]="{ paging: true }"
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       [loadPanel]="{ enabled: isFirstLoadDone() }"
@@ -33,6 +34,8 @@
         caption="Status"
         dataField="status"
         [width]="160"
+        [fixed]="true"
+        fixedPosition="left"
         cellTemplate="statusCellTemplate"
       ></dxi-data-grid-column>
 
@@ -40,6 +43,8 @@
         <dxi-data-grid-column
           [caption]="col.caption"
           [dataField]="col.dataField"
+          [fixed]="pkColumns().some(pk => pk.dataField === col.dataField)"
+          fixedPosition="left"
           cellTemplate="changedCellTemplate"
         ></dxi-data-grid-column>
       }
