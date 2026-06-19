@@ -31,11 +31,11 @@ import {
   withLatestFrom,
 } from 'rxjs/operators';
 import { AnnotationsService } from '../services/annotations.service';
-import { ANNOTATIONS_UPDATE_NOTIFIER, AnnotationsUpdateNotifier } from '../tokens/annotations-update-notifier.token';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature'
 
 @Injectable()
 export class AnnotationsEffects implements OnInitEffects, OnDestroy {
@@ -48,7 +48,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
     private stylesFacade: StylesFacade,
-    @Inject(ANNOTATIONS_UPDATE_NOTIFIER) private annotationsUpdateNotifier: AnnotationsUpdateNotifier,
+    private notifyDetachedWindowService: NotifyDetachedWindowService,
     private authenticateApi: AuthenticateApi,
     private translocoService: TranslocoService,
     private store: Store<AnnotationsPartialState>,
@@ -80,7 +80,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
         return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
           map(() => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
             this.toastService.success(
               this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'),
               'success'
@@ -113,7 +113,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
         return this.annotationsService.updateLinkedViewAnnotation(action.linkedView, action.viewport).pipe(
           map((linkedViewAnnotationGroups) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.updateLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
           }),
           catchError((_) => {
@@ -140,7 +140,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           map((_) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.saveLinkedViewAnnotationsSuccess(action.payload);
           }),
           catchError((_) => {
@@ -157,7 +157,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           map((_) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.deleteLinkedViewAnnotationsSuccess(action.payload);
           }),
           catchError((_) => {
@@ -207,7 +207,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
             retryRequestWithIncrementalDelay(5, 500),
             map((_) => {
-              this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+              this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
               return AnnotationActions.commitPendingAnnotationGroupsSuccess(
                 annotationGroupSaveObjects.map((obj) => obj.annotationGroup)
               );
@@ -314,7 +314,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
           mergeMap((_) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
             if (isLinkGroupActionType) {
               this.toastService.success(
@@ -357,7 +357,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           map((_) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
             if (action.payload.length > 0) {
               this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
@@ -391,7 +391,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           map((_) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
             if (action.payload.length > 0) {
               this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
@@ -417,7 +417,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           .updateAnnotationsOnScaleChange(action.drawingId, action.scaleMultiplierRatio)
           .pipe(
             map((_) => {
-              this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+              this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
               return AnnotationActions.updateAnnotationScaleSuccess(action.drawingId, action.scaleMultiplierRatio);
             }),
@@ -450,7 +450,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
           .pipe(
             map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]) => {
-              this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+              this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
               return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
                 takeOffIdsByDrawingIds,
                 isVisible,
@@ -474,7 +474,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
         const isVisible = action.isVisible;
         return this.annotationsService.setAnnotationsVisibilityByGroupIds(action.groupIds, action.isVisible).pipe(
           map((groupIds: string[]) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.setAnnotationsVisibilityByGroupIdsSuccess({
               groupIds,
               isVisible,
@@ -523,7 +523,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.unlinkTakeoffs(action.unlinkTakeoffIds).pipe(
           map((unlinkTakeoffIds: UnlinkTakeoffId[]) => {
-            this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+            this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds });
           }),
           catchError((_) => {
@@ -554,7 +554,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
         return this.annotationsService.updateDescriptionByTakeoffIds(validDescriptionsByTakeoffIds).pipe(
           map((success: Boolean) => {
             if (success) {
-              this.annotationsUpdateNotifier.notifyActiveAnnotationsUpdated();
+              this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
               return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(validDescriptionsByTakeoffIds);
             } else {
               return AnnotationActions.updateDescriptionsByTakeoffIdsError();
