@@ -1,10 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection, SimpleChange } from '@angular/core';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import { QueryList } from '@angular/core';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { DxListModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
 
 describe('ManagePropertyRowComponent', () => {
   let component: ManagePropertyRowComponent;
@@ -24,7 +28,20 @@ describe('ManagePropertyRowComponent', () => {
         }),
       ],
       providers: [provideZoneChangeDetection()],
-    }).compileComponents();
+    })
+      .overrideComponent(ManagePropertyRowComponent, {
+        set: {
+          imports: [
+            CommonModule,
+            TranslocoModule,
+            MockModule(DxListModule),
+            MockModule(DxScrollViewModule),
+            MockModule(DxTooltipModule),
+            MockComponent(MultiSelectDropdownComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyRowComponent);
     component = fixture.componentInstance;
@@ -163,28 +180,170 @@ describe('ManagePropertyRowComponent', () => {
   });
 
   describe('custom property display configuration', () => {
-    it('should include LengthMeasure in quantityTypes array', () => {
-      expect(component.quantityTypes).toContain(PropertyType.LengthMeasure);
+    it('should contain the expected quantity property types', () => {
+      expect(component.quantityTypes).toEqual([
+        PropertyType.LengthMeasure,
+        PropertyType.AreaMeasure,
+        PropertyType.VolumeMeasure,
+        PropertyType.Number,
+        PropertyType.Count,
+      ]);
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set listDataSource to a DataSource with paginate false when isActiveList is true', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = true;
+      component.dataSource = data;
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Assert
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
     });
 
-    it('should include AreaMeasure in quantityTypes array', () => {
-      expect(component.quantityTypes).toContain(PropertyType.AreaMeasure);
+    it('should set listDataSource to the raw array when isActiveList is false', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Assert
+      expect(component.listDataSource).toBe(data);
     });
 
-    it('should include VolumeMeasure in quantityTypes array', () => {
-      expect(component.quantityTypes).toContain(PropertyType.VolumeMeasure);
+    it('should update listDataSource when isActiveList input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.dataSource = data;
+      component.isActiveList = true;
+
+      // Act
+      component.ngOnChanges({ isActiveList: new SimpleChange(false, true, false) });
+
+      // Assert
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
     });
 
-    it('should include Number in quantityTypes array', () => {
-      expect(component.quantityTypes).toContain(PropertyType.Number);
+    it('should use empty array as store when dataSource is null and isActiveList is true', () => {
+      // Arrange
+      component.isActiveList = true;
+      component.dataSource = null;
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(undefined, null, false) });
+
+      // Assert
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
     });
 
-    it('should include Count in quantityTypes array', () => {
-      expect(component.quantityTypes).toContain(PropertyType.Count);
+    it('should not update listDataSource when an unrelated input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+      const before = component.listDataSource;
+
+      // Act
+      component.ngOnChanges({ allowItemReordering: new SimpleChange(false, true, false) });
+
+      // Assert
+      expect(component.listDataSource).toBe(before);
     });
 
-    it('should have exactly 5 quantity types configured', () => {
-      expect(component.quantityTypes).toHaveLength(5);
+    it('should dispose existing DataSource before replacing it when dataSource input changes', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = true;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+      const existingDataSource = component.listDataSource as DataSource;
+      const disposeSpy = jest.spyOn(existingDataSource, 'dispose');
+
+      // Act
+      component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) });
+
+      // Assert
+      expect(disposeSpy).toHaveBeenCalledTimes(1);
+      expect(component.listDataSource).toBeInstanceOf(DataSource);
+      expect(component.listDataSource).not.toBe(existingDataSource);
+    });
+
+    it('should not call dispose when listDataSource is a plain array', () => {
+      // Arrange
+      const data: PropertyInfo[] = [{ id: 'p1', name: 'Prop 1' } as PropertyInfo];
+      component.isActiveList = false;
+      component.dataSource = data;
+      component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
+
+      // Act & Assert — no dispose method on plain array, should not throw
+      expect(() =>
+        component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })
+      ).not.toThrow();
+      expect(component.listDataSource).toBe(data);
+    });
+  });
+
+  describe('scrollToBottom', () => {
+    it('should call scrollToItem with last index when dataSource has items', () => {
+      // Arrange
+      const scrollToItemSpy = jest.fn();
+      component.dataSource = [
+        { id: 'prop1', name: 'Prop 1' } as PropertyInfo,
+        { id: 'prop2', name: 'Prop 2' } as PropertyInfo,
+      ];
+      (component as any).dxListComponent = { instance: { scrollToItem: scrollToItemSpy } } as any;
+
+      // Act
+      component.scrollToBottom();
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToItemSpy).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call scrollToItem when dataSource is empty', () => {
+      // Arrange
+      const scrollToItemSpy = jest.fn();
+      component.dataSource = [];
+      (component as any).dxListComponent = { instance: { scrollToItem: scrollToItemSpy } } as any;
+
+      // Act
+      component.scrollToBottom();
+
+      // Assert
+      expect(scrollToItemSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when dxListComponent is undefined', () => {
+      // Arrange
+      component.dataSource = [{ id: 'prop1', name: 'Prop 1' } as PropertyInfo];
+      (component as any).dxListComponent = undefined;
+
+      // Act & Assert
+      expect(() => {
+        component.scrollToBottom();
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+
+    it('should not throw when dxListComponent instance is null', () => {
+      // Arrange
+      component.dataSource = [{ id: 'prop1', name: 'Prop 1' } as PropertyInfo];
+      (component as any).dxListComponent = { instance: null };
+
+      // Act & Assert
+      expect(() => {
+        component.scrollToBottom();
+        fixture.detectChanges();
+      }).not.toThrow();
     });
   });
 });

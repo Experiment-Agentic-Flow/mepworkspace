@@ -23,3 +23,15 @@ playwright-report/
 # committed with Azure App Config KEY references only — never real credentials.
 # If you temporarily replace UserName / Password with real values for local testing,
 # do NOT commit those changes. Use "git restore" to discard them before pushing.
+
+# Runtime-provisioned IDs written by the fixture during a test run.
+# Never committed — teardown reads this file to clean up after the suite.
+config/environments/.runtime-ids.json
+
+# Drawing assets (PDF / PNG) used by the Graphical Takeoff seed spec.
+# foundation-grid.pdf is committed to the repo so CI and new developers
+# can run Drawing.seed.spec.ts without dropping a local file manually.
+# Other drawing assets (custom or license-sensitive) remain gitignored.
+src/assets/drawings/*.png
+# Allow the canonical seed drawing explicitly
+!src/assets/drawings/foundation-grid.pdf

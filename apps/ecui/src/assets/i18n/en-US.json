@@ -71,6 +71,23 @@
     "drawingsAlreadyOpened": "Drawings/Graphical Takeoff is already opened in another tab. Only one tab is currently supported.",
     "alertMessage": "The Parent Tab has been closed or the estimate was closed. Please close this tab and reopen it from the estimate to use drawings again!"
   },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "amp": "Account Management",
+    "myContent": "My Content",
+    "companySettings": "Company Settings",
+    "contacts": "Contacts",
+    "manageAccount": "Manage Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
+  },
   "licenseError": {
     "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
     "gatewayTimeout": "License - Timeout!",
@@ -1383,6 +1400,10 @@
       "okButton": "OK",
       "cancelButton": "Cancel"
     },
+    "duplicateEstimateFailed": {
+      "title": "Duplicate Estimate Failed",
+      "message": "The estimate was not duplicated because of one or more errors:"
+    },
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
@@ -1820,8 +1841,6 @@
   "drawings": {
     "title": "Drawings",
     "convertDrawing": "Failed to process drawing",
-    "physicalDrawing": "Physical Drawing",
-    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "The drawing has been successfully downloaded."
   },
@@ -1928,6 +1947,7 @@
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
       "estimate.AddEstimateItems": "Add items",
+      "estimate.openDrawings": "Drawings",
       "estimate.settings": "Grid settings",
       "estimate.ManageTotalsPageItems": "Manage",
       "find.ToggleFind": "Find in estimate",
@@ -2080,6 +2100,19 @@
       "replace": "Do you want to replace it?"
     }
   },
+  "typeName": {
+    "estimateItem": "Estimate Item",
+    "estimateItems": "Estimate Items",
+    "totalsPageItem": "Totals Page Item",
+    "totalsPageItems": "Totals Page Items",
+    "wbsHierarchy": "WBS Hierarchy",
+    "wbsHierarchies": "WBS Hierarchies",
+    "wbsItem": "WBS Item",
+    "wbsItems": "WBS Items",
+    "wbsEstimateIntersect": "WBS Estimate Intersect",
+    "wbsEstimateIntersects": "WBS Estimate Intersects"
+  },
+
   "errorMessageForServiceFailures": {
     "errorFormulaService": "Error when communicating with Formula service",
     "loadingData": "Failed to load data",
@@ -2111,6 +2144,7 @@
     "updatingItems": "Failed to update items",
     "creatingItems": "Failed to create items",
     "deletingItems": "Failed to delete items",
+    "loadingItems": "Failed to load items",
     "creatingWbsItems": "Failed to create {{count}} WBS items",
     "creatingWbsHierarchies": "Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "Failed to create, update, and or delete items",

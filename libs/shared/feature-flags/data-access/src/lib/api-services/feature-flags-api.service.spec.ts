@@ -11,30 +11,28 @@ describe('FeatureFlagsApiService', () => {
   let featureFlagsFacade;
 
   beforeEach(() => {
-    featureFlagsFacade = { 
+    featureFlagsFacade = {
       featureFlagData$: of({ testFeature: true }),
-      isUkLicenseFlag$: of(true), 
+      isUkLicenseFlag$: of(true),
+      isNALicenseFlag$: of(true),
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        FeatureFlagsApiService,
-        { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
-      ],
+      providers: [FeatureFlagsApiService, { provide: FeatureFlagsFacade, useValue: featureFlagsFacade }],
     });
   });
 
   describe('SharedFeatureFlagsDataAccessModule', () => {
     it('should provide the FeatureFlagsApi when forRoot is called', () => {
       const config: MepFeatureConfig = {
-        featureFlagURI: "testURI"
+        featureFlagURI: 'testURI',
       };
       const moduleWithProviders = SharedFeatureFlagsDataAccessModule.forRoot(config);
 
       expect(moduleWithProviders.ngModule).toBe(SharedFeatureFlagsDataAccessModule);
       expect(moduleWithProviders.providers).toEqual([
         { provide: MepFeatureConfigService, useValue: config },
-        { provide: FeatureFlagsApi, useExisting: FeatureFlagsApiService }
+        { provide: FeatureFlagsApi, useExisting: FeatureFlagsApiService },
       ]);
     });
   });
@@ -54,6 +52,16 @@ describe('FeatureFlagsApiService', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
 
       const result = subject.isUkLicense();
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('isNALicense ', () => {
+    it('should provide isNALicense flag data', () => {
+      const subject = TestBed.inject(FeatureFlagsApiService);
+
+      const result = subject.isNALicense();
 
       expect(result).toBe(true);
     });

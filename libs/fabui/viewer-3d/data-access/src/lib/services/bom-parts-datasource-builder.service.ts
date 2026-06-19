@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/viewer3D/data-access';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { buildDxQueryParams } from '@hcworkspace/hcui/takeoff/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LoadOptions } from 'devextreme/data';
@@ -49,6 +49,7 @@ export class BomPartsDataSourceBuilderService {
    * in the DevExtreme grid. `null` means "use the interceptor's built-in default list".
    */
   private activeBomGroupFields: string[] | null = null;
+  private activeSearchPattern: string | null = null;
 
   /**
    * Updates the set of Corsa fields used to group parts for BOM quantity computation,
@@ -69,11 +70,25 @@ export class BomPartsDataSourceBuilderService {
   }
 
   /**
+   * Updates the toolbar search pattern used for Corsa keyword search.
+   * Empty/whitespace-only values clear the active keyword search.
+   */
+  setSearchPattern(searchPattern: string | undefined): void {
+    const normalized = searchPattern?.trim() ? searchPattern.trim() : null;
+    if (this.activeSearchPattern === normalized) return;
+
+    this.activeSearchPattern = normalized;
+    this.flatBomCache = null;
+    this.dataSource?.reload();
+  }
+
+  /**
    * Builds a DevExtreme `DataSource` for BOM parts.
    * @returns A new `DataSource` instance. Call this once per grid initialization.
    */
-  getDataSource(projectId: string | undefined, modelId: string | undefined): DataSource {
+  getDataSource(projectId: string | undefined, modelId: string | undefined, searchPattern?: string): DataSource {
     this.flatBomCache = null;
+    this.activeSearchPattern = searchPattern?.trim() ? searchPattern.trim() : null;
     const customStore = new CustomStore({
       key: 'id',
       load: (dxLoadOptions: LoadOptions) => {
@@ -104,6 +119,7 @@ export class BomPartsDataSourceBuilderService {
     const params = {
       ...dxParams,
       bomgrouped: true,
+      ...(this.activeSearchPattern && { searchpattern: this.activeSearchPattern }),
       ...(this.activeBomGroupFields && { bomgroupfields: this.activeBomGroupFields.join(',') }),
       ...(projectId && { projectid: projectId }),
       ...(modelId && { modelid: modelId }),
@@ -157,7 +173,7 @@ export class BomPartsDataSourceBuilderService {
       );
     }
 
-    // Subsequent pages: serve exact slices from cache — no network request needed.
+    // Subsequent pages: serve exact slices from cache � no network request needed.
     const cache = this.flatBomCache ?? [];
     return Promise.resolve({
       data: cache.slice(skip, skip + take).map((part: any) => this.mapPartToBOMItem(part)),

@@ -15,7 +15,7 @@ import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
 import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setupEarthFaultEditorOptions } from '../common/bulkedit-earthfault-helper';
-import { createLookupFilterExpression } from '../common/helper';
+import { createLookupFilterExpression, validateNumber } from '../common/helper';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
@@ -82,23 +82,30 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   constructor() {
-     /**
+    /**
      * In order to wire up the filter provider, we need to request the filter and subscribe to the observable which gets updated when the filter is provided.
      * The BulkEditFilterProviderService handles the logic of whether to actually wait for the filter or not based on the query param, so we can call requestFilter unconditionally here.
      */
-    this.filterProvider.requestFilter("cable");    
+    this.filterProvider.requestFilter("cable");
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
       this.bulkEditFilter = filter?.include as string[] | undefined;
-      // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit). 
+      // Only call the API when it should wait for the filter and we have received the filter signal. If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init (see ngOnInit).
       // If shouldWaitForFilter is true but we haven't received the filter signal yet, we should not call the API until we receive the signal to avoid calling the API with an incomplete filter.
       if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
-     })
-     /* 
-        Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
-        and repaint the grid to reflect any changes from the batch apply.
-      */this.batchApplying$.pipe(pairwise(), filter(([prev, curr]) => prev === true && curr === false), takeUntilDestroyed()).subscribe(() => this.bulkEditGrid()?.repaint());
+    });
+    /* 
+      Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+      and repaint the grid to reflect any changes from the batch apply.
+    */
+    this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   /**
@@ -460,7 +467,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               if (!options.data?.depthOfLayAvailable) return true;
               const validation = options.data?.depthOfLayValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule, this.translocoService);
             }
           },
         ],
@@ -513,7 +520,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalSettingsAvailable) return true;
                   const validation = options.data?.temperatureValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.temperature, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.temperature, options.rule, this.translocoService);
                 }
               },
             ],
@@ -544,7 +551,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalInsulationAvailable) return true;
                   const validation = options.data?.distanceValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.distance, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.distance, options.rule, this.translocoService);
                 }
               },
             ],
@@ -575,6 +582,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                   ? this.columnStrings.manualThermalInsulation
                   : this.columnStrings.auto
             },
+            visible: false, // Hide the column by default;
           },
           {
             dataField: 'ciOverride',
@@ -593,10 +601,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (this.hideCiOverride(options.data?.isThermalInsulationAvailable, options.data?.ciMode)) return true;
                   const validation = options.data?.ciOverrideValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule);
+                  return validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule, this.translocoService);
                 }
               },
             ],
+            visible: false, // Hide the column by default;
           },
       //   ]
       // },
@@ -700,7 +709,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.lengthValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.length, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.length, options.rule, this.translocoService);
             }
           },
         ],
@@ -724,7 +733,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInParallelValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule, this.translocoService);
             }
           },
         ],
@@ -769,7 +778,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInGroupValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule);
+              return validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule, this.translocoService);
             }
           },
         ],
@@ -834,6 +843,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never', 
@@ -2003,7 +2013,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           );
         }
       } catch (err) {
-        throw err;
+          throw err;
       }
       /* 
         Both batchUpdateCablesFailure and batchUpdateCablesSuccess set batchUpdating to false, so the error signal is checked 

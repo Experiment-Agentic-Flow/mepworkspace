@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { TagType } from '@hcworkspace/fabui/shared/tags/model';
+import { TagType } from '@hcworkspace/fabui/shared/tags/models';
 import { TagsDataAccessConfig } from '../config/tags.config';
 import { TagsService } from './tags.service';
 
