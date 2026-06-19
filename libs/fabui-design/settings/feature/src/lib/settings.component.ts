@@ -39,6 +39,7 @@ import {
   FeatureFlagKey,
   FeatureVisibilityService,
   FeatureVisibilityPreset,
+  DeploymentPreferences,
   ThemeService,
   ThemePreference,
   STORAGE_KEYS,
@@ -349,6 +350,11 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'settingsPage',
       'settingsProfile',
       'settingsPreferences',
+      'settingsDevPreferences',
+      'settingsProjectDataSource',
+      'settingsExtraMockProjects',
+      'settingsViewerMode',
+      'settingsShopFloorMode',
       'settingsNotifications',
       'settingsSecurity',
       'settingsStandards',
@@ -374,11 +380,6 @@ const FEATURE_VISIBILITY_GROUPS: FeatureVisibilityGroupDefinition[] = [
       'settingsCadBim',
       'settingsTrimbleConnect',
       'settingsProjectSight',
-      'settingsDevPreferences',
-      'settingsProjectDataSource',
-      'settingsExtraMockProjects',
-      'settingsViewerMode',
-      'settingsShopFloorMode',
       'settingsBackupRecovery',
       'featureVisibilityControls',
     ],
@@ -453,12 +454,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useMockData.set(this.dataAccessFacade.mockDataMode());
     this.useExtraMockProjects.set(this.dataAccessFacade.extraMockProjectsMode());
 
-    // Initialize viewer mode from localStorage
-    const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
-    if (savedViewerMode !== null) {
-      this.useIframeViewer.set(savedViewerMode === 'iframe');
+    // Initialize viewer mode: preset preference > localStorage > default
+    const presetViewerMode = this.featureVisibilityService.getActivePreference('viewerMode');
+    if (presetViewerMode !== undefined) {
+      this.useIframeViewer.set(presetViewerMode === 'iframe');
     } else {
-      this.useIframeViewer.set(false); // Default to tarball/bundled
+      const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
+      this.useIframeViewer.set(savedViewerMode === 'iframe');
     }
 
   }
@@ -699,6 +701,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   readonly editingPresetId = signal<string | null>(null);
   readonly editingPresetOverrides = signal<Record<FeatureFlagKey, boolean> | null>(null);
+  readonly editingPresetPreferences = signal<DeploymentPreferences>({});
   readonly newPresetId = signal('');
   readonly newPresetLabel = signal('');
   readonly newPresetDescription = signal('');
@@ -1936,6 +1939,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   onEditPreset(preset: FeatureVisibilityPreset): void {
     this.editingPresetId.set(preset.id);
     this.editingPresetOverrides.set({ ...preset.overrides });
+    this.editingPresetPreferences.set({ ...preset.preferences });
   }
 
   onCancelEditPreset(): void {
@@ -1947,6 +1951,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
     this.editingPresetId.set(null);
     this.editingPresetOverrides.set(null);
+    this.editingPresetPreferences.set({});
   }
 
   onToggleEditingPresetFlag(flagKey: FeatureFlagKey): void {
@@ -1962,12 +1967,31 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
   }
 
+  onEditingPresetDataSourceChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
+    if (value === 'mock' || value === 'live') {
+      this.editingPresetPreferences.update((p) => ({ ...p, projectDataSource: value }));
+    }
+  }
+
+  onEditingPresetExtraMockToggle(): void {
+    this.editingPresetPreferences.update((p) => ({ ...p, extraMockProjects: !p.extraMockProjects }));
+  }
+
+  onEditingPresetViewerModeChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
+    if (value === 'iframe' || value === 'tarball') {
+      this.editingPresetPreferences.update((p) => ({ ...p, viewerMode: value }));
+    }
+  }
+
   onSaveEditedPreset(): void {
     const preset = this.editingPreset();
     const overrides = this.editingPresetOverrides();
     if (!preset || !overrides) return;
 
     this.featureVisibilityService.updatePresetOverrides(preset.id, overrides);
+    this.featureVisibilityService.updatePresetPreferences(preset.id, this.editingPresetPreferences());
     this.syncPresetToDevServer(preset.id, overrides);
     this.toastService.success(`Saved "${preset.label}" preset`);
     this.onCancelEditPreset();

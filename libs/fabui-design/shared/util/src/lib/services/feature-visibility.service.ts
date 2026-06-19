@@ -1,5 +1,6 @@
 import { Injectable, InjectionToken, Signal, computed, inject, signal } from '@angular/core';
 import { EnvMode, resolveEnvironmentMode } from '../helpers/environment-mode.helper';
+import { STORAGE_KEYS } from '../constants/storage-keys.constants';
 
 export type FeatureFlagKey =
   | 'viewer3d'
@@ -304,13 +305,13 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'settingsTags', label: 'Settings — Tags', description: 'Shows the Tags management page in Settings.', external: false },
   { key: 'settingsTemplates', label: 'Settings — Templates', description: 'Shows the Templates management page in Settings.', external: false },
   { key: 'settingsTagStorybook', label: 'Settings — Tag Storybook', description: 'Shows the internal Tag Storybook design reference page in Settings.', external: false },
+  { key: 'settingsProfile', label: 'Settings — Profile', description: 'Shows the Profile page in Settings.', external: false },
+  { key: 'settingsPreferences', label: 'Settings — Preferences', description: 'Shows the Preferences page in Settings.', external: false },
   { key: 'settingsDevPreferences', label: 'Settings — Dev Preferences', description: 'Shows the developer-only preferences section in Settings.', external: false },
   { key: 'settingsProjectDataSource', label: 'Settings — Project Data Source', description: 'Shows the toggle to switch between mock and live project data in Preferences.', external: false },
   { key: 'settingsExtraMockProjects', label: 'Settings — Extra Mock Projects', description: 'Shows the toggle to load additional mock projects in Preferences.', external: false },
   { key: 'settingsViewerMode', label: 'Settings — Viewer Mode', description: 'Shows the viewer mode selector toggle in Preferences.', external: false },
   { key: 'settingsShopFloorMode', label: 'Settings — Shop Floor Mode', description: 'Shows the shop floor quick-action mode toggle in Preferences.', external: false },
-  { key: 'settingsProfile', label: 'Settings — Profile', description: 'Shows the Profile page in Settings.', external: false },
-  { key: 'settingsPreferences', label: 'Settings — Preferences', description: 'Shows the Preferences page in Settings.', external: false },
   { key: 'settingsNotifications', label: 'Settings — Notifications', description: 'Shows the Notifications page in Settings.', external: false },
   { key: 'settingsSecurity', label: 'Settings — Security', description: 'Shows the Security page in Settings.', external: false },
   { key: 'settingsShopStructure', label: 'Settings — Shop Structure', description: 'Shows the Shop Structure page in the Shop Setup section.', external: false },
@@ -341,11 +342,21 @@ const FLAG_KEY_SET = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
 
 export type FeatureVisibilityPresetId = string;
 
+export type ProjectDataSource = 'mock' | 'live';
+export type ViewerMode = 'iframe' | 'tarball';
+
+export interface DeploymentPreferences {
+  projectDataSource?: ProjectDataSource;
+  extraMockProjects?: boolean;
+  viewerMode?: ViewerMode;
+}
+
 export interface FeatureVisibilityPreset {
   id: FeatureVisibilityPresetId;
   label: string;
   description: string;
   overrides: Record<FeatureFlagKey, boolean>;
+  preferences?: DeploymentPreferences;
 }
 
 export interface DeploymentPresetTargets {
@@ -361,6 +372,54 @@ const buildPresetFlagsFromVisibleSet = (visibleFlags: ReadonlySet<FeatureFlagKey
     return acc;
   }, {} as Record<FeatureFlagKey, boolean>);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const VALID_DATA_SOURCES: ReadonlySet<string> = new Set(['mock', 'live']);
+const VALID_VIEWER_MODES: ReadonlySet<string> = new Set(['iframe', 'tarball']);
+
+function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const obj = raw as Record<string, unknown>;
+  const result: DeploymentPreferences = {};
+  if (typeof obj['projectDataSource'] === 'string' && VALID_DATA_SOURCES.has(obj['projectDataSource'])) {
+    result.projectDataSource = obj['projectDataSource'] as ProjectDataSource;
+  }
+  if (typeof obj['extraMockProjects'] === 'boolean') {
+    result.extraMockProjects = obj['extraMockProjects'];
+  }
+  if (typeof obj['viewerMode'] === 'string' && VALID_VIEWER_MODES.has(obj['viewerMode'])) {
+    result.viewerMode = obj['viewerMode'] as ViewerMode;
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function mergePreferences(
+  base: DeploymentPreferences | undefined,
+  stored: unknown,
+): DeploymentPreferences | undefined {
+  const sanitized = sanitizePreferences(stored);
+  if (!base && !sanitized) return undefined;
+  return { ...base, ...sanitized };
+}
 
 
 
@@ -439,15 +498,7 @@ const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
 
 
 
-
-
-
-
-
-const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
-
-
-const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'featureVisibilityControls',
   'focus',
   'homeActiveProjects',
@@ -515,12 +566,111 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsShopSetup',
   'settingsShopStructure',
   'settingsStandards',
+  'settingsTags',
+  'settingsTagStorybook',
+  'settingsTeamMembers',
+  'settingsTemplates',
   'settingsTrimbleConnect',
   'settingsUsers',
   'settingsUsersRoles',
   'settingsViewerMode',
   'settingsWorkflows',
   'shopFloor',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'viewer3d',
+  'viewerAppearanceTab',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerModelIngestion',
+  'viewerProjectDataPanel',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
+const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'featureVisibilityControls',
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesContent',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
+  'navbarNotifications',
+  'projectActivityTab',
+  'projectCorsaViews',
+  'projectCreate',
+  'projectDashboard3dModels',
+  'projectDashboardStats',
+  'projectDashboardWorkPackages',
+  'projectEdit',
+  'projectFilesTab',
+  'projectInfoPanel',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSettings',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardConnectExisting',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsAiApi',
+  'settingsAiBehavior',
+  'settingsAiFeatures',
+  'settingsAiTraining',
+  'settingsBackupRecovery',
+  'settingsCadBim',
+  'settingsDevPreferences',
+  'settingsExtraMockProjects',
+  'settingsIntegrations',
+  'settingsLicensing',
+  'settingsNotifications',
+  'settingsPage',
+  'settingsPermissionsMatrix',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsProjectDataSource',
+  'settingsProjectSight',
+  'settingsRolesPermissions',
+  'settingsRoutingRules',
+  'settingsSecurity',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'settingsStandards',
+  'settingsTrimbleConnect',
+  'settingsUsers',
+  'settingsUsersRoles',
+  'settingsViewerMode',
+  'settingsWorkflows',
   'shopFloorFiltersPanel',
   'shopFloorFocusView',
   'shopFloorKanban',
@@ -552,18 +702,21 @@ const PRESETS: readonly FeatureVisibilityPreset[] = [
     label: 'Internal All',
     description: 'Show every feature flag for internal design and development.',
     overrides: buildPresetFlagsFromVisibleSet(INTERNAL_ALL_VISIBLE_FLAGS),
+    preferences: { projectDataSource: 'mock', extraMockProjects: true, viewerMode: 'tarball' },
   },
   {
     id: 'may26-shareout',
     label: 'May26 Shareout',
-    description: 'Curated profile for stakeholder shareout with stable demo-safe paths.',
+    description: 'Curated preset for the May 26 shareout.',
     overrides: buildPresetFlagsFromVisibleSet(MAY26_VISIBLE_FLAGS),
+    preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
   },
   {
     id: 'developer-default',
     label: 'Developer Default',
     description: 'Daily internal baseline while preserving advanced controls and WIP routing.',
     overrides: buildPresetFlagsFromVisibleSet(DEVELOPER_DEFAULT_VISIBLE_FLAGS),
+    preferences: { projectDataSource: 'mock', extraMockProjects: false, viewerMode: 'tarball' },
   },
 ];
 
@@ -645,6 +798,13 @@ export class FeatureVisibilityService {
   readonly deploymentTargets = computed(() => this.deploymentPresetIds());
   readonly devDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().dev));
   readonly prodDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().prod));
+  readonly activePreferences = computed<DeploymentPreferences>(() => {
+    if (this.isExternalMode()) {
+      return this.prodDeploymentPreset()?.preferences ?? {};
+    }
+    return this.activePreset()?.preferences ?? {};
+  });
+
   readonly isActivePresetCustomized = computed(() => {
     const preset = this.activePreset();
     if (!preset) return false;
@@ -689,6 +849,10 @@ export class FeatureVisibilityService {
     const parent = getParentFlag(key);
     if (!parent) return false;
     return !this.isVisible(parent)();
+  }
+
+  getActivePreference<K extends keyof DeploymentPreferences>(key: K): DeploymentPreferences[K] | undefined {
+    return this.activePreferences()[key];
   }
 
   enableExternalPreview(enabled: boolean): void {
@@ -743,9 +907,16 @@ export class FeatureVisibilityService {
     this.persistPreviewMode();
     this.persistOverrides();
     this.persistActivePresetId();
+    this.persistPreferences(preset.preferences);
   }
 
-  createPreset(id: FeatureVisibilityPresetId, label: string, description: string, overrides: Record<FeatureFlagKey, boolean>): void {
+  createPreset(
+    id: FeatureVisibilityPresetId,
+    label: string,
+    description: string,
+    overrides: Record<FeatureFlagKey, boolean>,
+    preferences?: DeploymentPreferences,
+  ): void {
     if (!this.canUseLocalOverrides) return;
     if (!id.trim()) return;
     const normalizedId = id.trim();
@@ -763,6 +934,7 @@ export class FeatureVisibilityService {
         label: label.trim() || normalizedId,
         description: description.trim(),
         overrides: normalizedOverrides,
+        preferences,
       },
     ]);
     this.persistPresetDefinitions();
@@ -810,6 +982,22 @@ export class FeatureVisibilityService {
     }
   }
 
+  updatePresetPreferences(presetId: FeatureVisibilityPresetId, preferences: DeploymentPreferences): void {
+    if (!this.canUseLocalOverrides) return;
+    const preset = this.getPresetById(presetId);
+    if (!preset) return;
+
+    const merged = { ...preset.preferences, ...preferences };
+    this.presetDefinitions.update((definitions) =>
+      definitions.map((existing) => (existing.id === presetId ? { ...existing, preferences: merged } : existing))
+    );
+    this.persistPresetDefinitions();
+
+    if (this.activePresetId() === presetId) {
+      this.persistPreferences(merged);
+    }
+  }
+
   setDeploymentTarget(target: 'dev' | 'prod', presetId: FeatureVisibilityPresetId): void {
     if (!this.getPresetById(presetId)) return;
     this.deploymentPresetIds.update((current) => ({ ...current, [target]: presetId }));
@@ -825,8 +1013,12 @@ export class FeatureVisibilityService {
       return acc;
     }, {} as Record<FeatureFlagKey, boolean>);
 
+    const currentPrefs = this.readCurrentPreferencesFromStorage();
+
     this.presetDefinitions.update((definitions) =>
-      definitions.map((existing) => (existing.id === presetId ? { ...existing, overrides: nextOverrides } : existing))
+      definitions.map((existing) =>
+        existing.id === presetId ? { ...existing, overrides: nextOverrides, preferences: currentPrefs } : existing
+      )
     );
     this.persistPresetDefinitions();
     this.activePresetId.set(presetId);
@@ -948,6 +1140,7 @@ export class FeatureVisibilityService {
           label: typeof stored.label === 'string' ? stored.label : preset.label,
           description: typeof stored.description === 'string' ? stored.description : preset.description,
           overrides,
+          preferences: mergePreferences(preset.preferences, stored.preferences),
         };
       });
 
@@ -965,6 +1158,7 @@ export class FeatureVisibilityService {
             label: typeof item.label === 'string' ? item.label : item.id,
             description: typeof item.description === 'string' ? item.description : '',
             overrides,
+            preferences: sanitizePreferences(item.preferences),
           } satisfies FeatureVisibilityPreset;
         });
 
@@ -990,6 +1184,32 @@ export class FeatureVisibilityService {
     if (!this.canUseLocalOverrides || typeof window === 'undefined') return;
     const presetId = this.activePresetId();
     window.localStorage.setItem(ACTIVE_PRESET_STORAGE_KEY, presetId);
+  }
+
+  private readCurrentPreferencesFromStorage(): DeploymentPreferences {
+    if (typeof window === 'undefined') return {};
+    const mockMode = window.localStorage.getItem(STORAGE_KEYS.mockDataMode);
+    const extraMock = window.localStorage.getItem(STORAGE_KEYS.extraMockProjects);
+    const viewer = window.localStorage.getItem(STORAGE_KEYS.viewerMode);
+    return {
+      projectDataSource: mockMode === 'false' ? 'live' : 'mock',
+      extraMockProjects: extraMock === 'true',
+      viewerMode: viewer === 'iframe' ? 'iframe' : 'tarball',
+    };
+  }
+
+  private persistPreferences(prefs?: DeploymentPreferences): void {
+    if (typeof window === 'undefined') return;
+    if (!prefs) return;
+    if (prefs.projectDataSource !== undefined) {
+      window.localStorage.setItem(STORAGE_KEYS.mockDataMode, String(prefs.projectDataSource === 'mock'));
+    }
+    if (prefs.extraMockProjects !== undefined) {
+      window.localStorage.setItem(STORAGE_KEYS.extraMockProjects, String(prefs.extraMockProjects));
+    }
+    if (prefs.viewerMode !== undefined) {
+      window.localStorage.setItem(STORAGE_KEYS.viewerMode, prefs.viewerMode);
+    }
   }
 
   private getPresetById(presetId: FeatureVisibilityPresetId | null | undefined): FeatureVisibilityPreset | null {

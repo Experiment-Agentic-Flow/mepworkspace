@@ -85,7 +85,11 @@ function upsertVisibleFlagsConstant(source: string, constantName: string, lines:
 }
 
 function upsertPresetDefinition(source: string, presetId: string, constantName: string): string {
-  const existingPattern = new RegExp(`\\{\\s*id: '${presetId.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}'[\\s\\S]*?\\},`, 'm');
+  // Detect existence by searching for the unique id literal — avoids brace-counting issues
+  // with nested objects like `preferences: { ... },` that fool a lazy regex.
+  const idLiteral = `id: '${presetId}'`;
+  if (source.includes(idLiteral)) return source;
+
   const presetBlock = [
     '  {',
     `    id: '${presetId}',`,
@@ -94,9 +98,6 @@ function upsertPresetDefinition(source: string, presetId: string, constantName: 
     `    overrides: buildPresetFlagsFromVisibleSet(${constantName}),`,
     '  },',
   ].join('\n');
-
-  // If the preset already exists in source, preserve its existing label/description metadata.
-  if (existingPattern.test(source)) return source;
 
   const listCloseIndex = source.indexOf('\n];', source.indexOf('const PRESETS: readonly FeatureVisibilityPreset[] = ['));
   if (listCloseIndex === -1) {

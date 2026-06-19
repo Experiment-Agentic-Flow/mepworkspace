@@ -576,6 +576,336 @@ describe('FeatureVisibilityService', () => {
     if (!service.canUseLocalOverrides) return;
     expect(service.flags().some((f) => f.overridden)).toBe(false);
   });
+
+  it('should ignore createPreset with empty id', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    const before = service.presets().length;
+    const allFlags = {} as Record<string, boolean>;
+    for (const def of FLAG_DEFS) allFlags[def.key] = false;
+    service.createPreset('  ', 'Empty', 'test', allFlags as any);
+    expect(service.presets().length).toBe(before);
+  });
+
+  it('should ignore createPreset with duplicate id', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    const before = service.presets().length;
+    const allFlags = {} as Record<string, boolean>;
+    for (const def of FLAG_DEFS) allFlags[def.key] = false;
+    service.createPreset('internal-all', 'Dup', 'test', allFlags as any);
+    expect(service.presets().length).toBe(before);
+  });
+
+  it('should delete a custom preset and reassign active if needed', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    const allFlags = {} as Record<string, boolean>;
+    for (const def of FLAG_DEFS) allFlags[def.key] = false;
+    service.createPreset('deletable', 'Deletable', 'test', allFlags as any);
+    service.applyPreset('deletable');
+    expect(service.presets().some((p) => p.id === 'deletable')).toBe(true);
+    service.deletePreset('deletable');
+    expect(service.presets().some((p) => p.id === 'deletable')).toBe(false);
+  });
+
+  it('should not delete core presets', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    service.deletePreset('internal-all');
+    expect(service.presets().some((p) => p.id === 'internal-all')).toBe(true);
+  });
+
+  it('should ignore delete for non-existent preset', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    expect(() => service.deletePreset('nope')).not.toThrow();
+  });
+
+  it('should set deployment target', () => {
+    service = createService();
+    service.setDeploymentTarget('dev', 'internal-all');
+    expect(service.deploymentTargets().dev).toBe('internal-all');
+  });
+
+  it('should ignore setDeploymentTarget for unknown preset', () => {
+    service = createService();
+    const before = service.deploymentTargets();
+    service.setDeploymentTarget('dev', 'nonexistent');
+    expect(service.deploymentTargets()).toEqual(before);
+  });
+
+  it('should cover updatePresetOverrides for active preset', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    service.applyPreset('developer-default');
+    service.updatePresetOverrides('developer-default', { viewer3d: true });
+    expect(service.isVisible('viewer3d')()).toBe(true);
+  });
+
+  it('should no-op updatePresetOverrides for unknown preset', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    expect(() => service.updatePresetOverrides('nope', {})).not.toThrow();
+  });
+
+  it('should no-op updatePresetOverrides when overrides disabled', () => {
+    service = createService();
+    (service as any).canUseLocalOverrides = false;
+    expect(() => service.updatePresetOverrides('developer-default', {})).not.toThrow();
+  });
+
+  it('should no-op resetPresetToDefault for non-core preset', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    expect(() => service.resetPresetToDefault('custom-unknown')).not.toThrow();
+  });
+
+  it('should no-op saveCurrentStateToPreset for unknown preset', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    expect(() => service.saveCurrentStateToPreset('unknown')).not.toThrow();
+  });
+
+  it('should no-op saveCurrentStateToPreset when overrides disabled', () => {
+    service = createService();
+    (service as any).canUseLocalOverrides = false;
+    expect(() => service.saveCurrentStateToPreset('developer-default')).not.toThrow();
+  });
+
+  it('should reassign deployment targets when deleting a preset assigned to a target', () => {
+    service = createService();
+    if (!service.canUseLocalOverrides) return;
+    const allFlags = {} as Record<string, boolean>;
+    for (const def of FLAG_DEFS) allFlags[def.key] = false;
+    service.createPreset('target-test', 'Target Test', 'test', allFlags as any);
+    service.setDeploymentTarget('dev', 'target-test');
+    service.deletePreset('target-test');
+    expect(service.deploymentTargets().dev).toBe('developer-default');
+  });
+
+  it('should delete when local overrides disabled is a no-op', () => {
+    service = createService();
+    (service as any).canUseLocalOverrides = false;
+    expect(() => service.deletePreset('anything')).not.toThrow();
+  });
+
+  describe('deployment preferences', () => {
+    it('should expose activePreferences from active preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.applyPreset('internal-all');
+      const prefs = service.activePreferences();
+      expect(prefs.projectDataSource).toBe('mock');
+      expect(prefs.extraMockProjects).toBe(true);
+      expect(prefs.viewerMode).toBe('tarball');
+    });
+
+    it('should return specific preference via getActivePreference', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.applyPreset('may26-shareout');
+      expect(service.getActivePreference('projectDataSource')).toBe('mock');
+      expect(service.getActivePreference('extraMockProjects')).toBe(false);
+      expect(service.getActivePreference('viewerMode')).toBe('tarball');
+    });
+
+    it('should persist preferences to localStorage when applying a preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.applyPreset('internal-all');
+      expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('true');
+      expect(localStorage.getItem('fabui-extra-mock-projects')).toBe('true');
+      expect(localStorage.getItem('fabui-viewer-mode')).toBe('tarball');
+    });
+
+    it('should update preset preferences independently', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.applyPreset('developer-default');
+      service.updatePresetPreferences('developer-default', { projectDataSource: 'live' });
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.preferences?.projectDataSource).toBe('live');
+      expect(preset?.preferences?.extraMockProjects).toBe(false);
+    });
+
+    it('should return empty preferences when preset has none', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      const allFlags = {} as Record<string, boolean>;
+      for (const def of FLAG_DEFS) allFlags[def.key] = false;
+      service.createPreset('no-prefs', 'No Prefs', 'test', allFlags as any);
+      service.applyPreset('no-prefs');
+      expect(service.activePreferences()).toEqual({});
+    });
+
+    it('should capture current preferences when saving state to preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      localStorage.setItem('fabui-sandbox-mock-data-mode', 'false');
+      localStorage.setItem('fabui-extra-mock-projects', 'true');
+      localStorage.setItem('fabui-viewer-mode', 'iframe');
+      service.saveCurrentStateToPreset('developer-default');
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.preferences?.projectDataSource).toBe('live');
+      expect(preset?.preferences?.extraMockProjects).toBe(true);
+      expect(preset?.preferences?.viewerMode).toBe('iframe');
+    });
+
+    it('should preserve preferences when loading preset definitions from localStorage', () => {
+      const storedPresets = [
+        {
+          id: 'developer-default',
+          overrides: {},
+          preferences: { projectDataSource: 'live', viewerMode: 'iframe' },
+        },
+      ];
+      localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.preferences?.projectDataSource).toBe('live');
+      expect(preset?.preferences?.viewerMode).toBe('iframe');
+    });
+
+    it('should ignore invalid preference values from localStorage', () => {
+      const storedPresets = [
+        {
+          id: 'developer-default',
+          overrides: {},
+          preferences: { projectDataSource: 'invalid', extraMockProjects: 'notbool', viewerMode: 99 },
+        },
+      ];
+      localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.preferences?.projectDataSource).toBe('mock');
+      expect(preset?.preferences?.extraMockProjects).toBe(false);
+      expect(preset?.preferences?.viewerMode).toBe('tarball');
+    });
+
+    it('should handle missing preferences in stored presets gracefully', () => {
+      const storedPresets = [
+        {
+          id: 'developer-default',
+          overrides: {},
+        },
+      ];
+      localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      const preset = service.presets().find((p) => p.id === 'developer-default');
+      expect(preset?.preferences).toBeDefined();
+      expect(preset?.preferences?.projectDataSource).toBe('mock');
+    });
+
+    it('should persist preferences from custom presets loaded from localStorage', () => {
+      const storedPresets = [
+        { id: 'internal-all', overrides: {} },
+        { id: 'may26-shareout', overrides: {} },
+        { id: 'developer-default', overrides: {} },
+        {
+          id: 'custom-test',
+          label: 'Custom Test',
+          overrides: FLAG_DEFS.reduce((acc: Record<string, boolean>, d) => { acc[d.key] = true; return acc; }, {}),
+          preferences: { projectDataSource: 'live', viewerMode: 'iframe', extraMockProjects: true },
+        },
+      ];
+      localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify(storedPresets));
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      const preset = service.presets().find((p) => p.id === 'custom-test');
+      expect(preset?.preferences?.projectDataSource).toBe('live');
+      expect(preset?.preferences?.viewerMode).toBe('iframe');
+      expect(preset?.preferences?.extraMockProjects).toBe(true);
+    });
+
+    it('should not persist preferences when preset has none', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      localStorage.clear();
+      (service as any).persistPreferences(undefined);
+      expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBeNull();
+      expect(localStorage.getItem('fabui-extra-mock-projects')).toBeNull();
+      expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
+    });
+
+    it('should read current preferences from storage for save-to-preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      localStorage.setItem('fabui-sandbox-mock-data-mode', 'true');
+      localStorage.setItem('fabui-extra-mock-projects', 'false');
+      localStorage.setItem('fabui-viewer-mode', 'tarball');
+      const prefs = (service as any).readCurrentPreferencesFromStorage();
+      expect(prefs.projectDataSource).toBe('mock');
+      expect(prefs.extraMockProjects).toBe(false);
+      expect(prefs.viewerMode).toBe('tarball');
+    });
+
+    it('should not crash updatePresetPreferences when local overrides disabled', () => {
+      service = createService();
+      (service as any).canUseLocalOverrides = false;
+      expect(() => service.updatePresetPreferences('developer-default', { projectDataSource: 'live' })).not.toThrow();
+    });
+
+    it('should not crash updatePresetPreferences for unknown preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      expect(() => service.updatePresetPreferences('nonexistent', { projectDataSource: 'live' })).not.toThrow();
+    });
+
+    it('should persist only defined preference fields', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      localStorage.clear();
+      (service as any).persistPreferences({ projectDataSource: 'live' });
+      expect(localStorage.getItem('fabui-sandbox-mock-data-mode')).toBe('false');
+      expect(localStorage.getItem('fabui-extra-mock-projects')).toBeNull();
+      expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
+    });
+
+    it('should persist iframe viewer mode correctly', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      localStorage.clear();
+      (service as any).persistPreferences({ viewerMode: 'iframe' });
+      expect(localStorage.getItem('fabui-viewer-mode')).toBe('iframe');
+    });
+
+    it('should create preset with preferences', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      const allFlags = {} as Record<string, boolean>;
+      for (const def of FLAG_DEFS) allFlags[def.key] = false;
+      service.createPreset('with-prefs', 'With Prefs', 'test',
+        allFlags as any,
+        { projectDataSource: 'live', extraMockProjects: true }
+      );
+      const preset = service.presets().find((p) => p.id === 'with-prefs');
+      expect(preset?.preferences?.projectDataSource).toBe('live');
+      expect(preset?.preferences?.extraMockProjects).toBe(true);
+    });
+
+    it('should persist updated preferences for active preset', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.applyPreset('developer-default');
+      localStorage.clear();
+      service.updatePresetPreferences('developer-default', { viewerMode: 'iframe', extraMockProjects: true });
+      expect(localStorage.getItem('fabui-viewer-mode')).toBe('iframe');
+      expect(localStorage.getItem('fabui-extra-mock-projects')).toBe('true');
+    });
+
+    it('should not persist preferences for non-active preset update', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+      service.applyPreset('developer-default');
+      localStorage.clear();
+      service.updatePresetPreferences('internal-all', { viewerMode: 'iframe' });
+      expect(localStorage.getItem('fabui-viewer-mode')).toBeNull();
+    });
+  });
 });
 
 describe('environment-mode.helper', () => {
