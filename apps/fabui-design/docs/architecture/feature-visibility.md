@@ -153,7 +153,51 @@ Preset behavior:
   - Toggles whose current effective value differs from the deployed preset show a `!= Deployed` chip.
   - This comparison is computed per flag in `FeatureFlagViewModel.differsFromDeployed`.
 
-Important: visibility presets control **what is shown**. Dev/demo preferences (mock data source, extra mock projects, 3D viewer mode) are separate behavior switches and are persisted independently.
+Presets control two things: **feature visibility** (which flags are on/off) and **deployment preferences** (behavior configuration like data source, viewer mode). See [Deployment preferences](#deployment-preferences) below.
+
+### Deployment preferences
+
+Each preset can also declare **behavior preferences** — configuration values that affect how the app behaves, not just which UI elements are visible:
+
+| Preference | Type | What it controls |
+|---|---|---|
+| `projectDataSource` | `'mock' \| 'live'` | Whether the projects page loads mock data or hits the Corsa API |
+| `extraMockProjects` | `boolean` | Whether extra mock projects are included for testing volume |
+| `viewerMode` | `'iframe' \| 'tarball'` | Whether the 3D viewer uses the bundled tarball or federated iframe |
+
+Preferences are **optional** per preset. Current values for each built-in preset:
+
+| Preset | `projectDataSource` | `extraMockProjects` | `viewerMode` |
+|---|---|---|---|
+| Internal All | `mock` | `true` | `tarball` |
+| May26 Shareout | `mock` | `false` | `tarball` |
+| Developer Default | `mock` | `false` | `tarball` |
+
+**Resolution order** (highest priority first):
+
+1. Explicit localStorage value (user toggled in Settings manually)
+2. Active preset preference
+3. Hardcoded default
+
+When you `applyPreset()`, the preset's preferences are written to localStorage so they persist on reload. If you then manually toggle a setting in the Settings page, that explicit localStorage value takes priority until the next preset application.
+
+Custom presets can include preferences too. `saveCurrentStateToPreset()` captures both flag overrides and current preference values from localStorage into the preset definition.
+
+**In code:**
+
+```typescript
+// Read the active preference
+const source = featureVisibility.getActivePreference('projectDataSource');
+
+// Reactive signal with all active preferences
+const prefs = featureVisibility.activePreferences();
+
+// Update preferences on a preset
+featureVisibility.updatePresetPreferences('my-preset', {
+  projectDataSource: 'live',
+  viewerMode: 'iframe',
+});
+```
 
 ### Hard reset if you get stuck
 

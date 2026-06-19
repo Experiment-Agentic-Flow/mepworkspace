@@ -341,6 +341,11 @@
                         <p class="feature-visibility-deployment-summary">
                           {{ getPresetSummaryFromOverrides(preset.overrides).visible }} visible / {{ getPresetSummaryFromOverrides(preset.overrides).hidden }} hidden
                         </p>
+                        @if (preset.preferences) {
+                          <p class="feature-visibility-deployment-summary">
+                            {{ preset.preferences.projectDataSource ?? 'mock' }} data · {{ preset.preferences.extraMockProjects ? '+extras' : 'no extras' }} · {{ preset.preferences.viewerMode ?? 'tarball' }} viewer
+                          </p>
+                        }
                       </div>
                       <div class="feature-visibility-preset-card-actions" (click)="$event.stopPropagation()">
                         <modus-wc-button shape="circle" variant="borderless" color="primary" size="xs" aria-label="Duplicate preset" (buttonClick)="onDuplicatePreset(preset)">
@@ -422,6 +427,46 @@
                     }
                   }
                 }
+
+                <div class="visibility-group-header">
+                  <modus-wc-icon name="tune" decorative size="sm"></modus-wc-icon>
+                  <span><strong>Deployment Preferences</strong></span>
+                </div>
+                <div class="setting-row feature-visibility-row">
+                  <div class="setting-info">
+                    <modus-wc-input-label label-text="Project Data Source" size="md"></modus-wc-input-label>
+                    <p class="feature-visibility-flag-description">Mock data or live database connection</p>
+                  </div>
+                  <modus-wc-select
+                    [options]="[{ label: 'Mock', value: 'mock' }, { label: 'Live', value: 'live' }]"
+                    [value]="editingPresetPreferences().projectDataSource ?? 'mock'"
+                    (inputChange)="onEditingPresetDataSourceChange($event)"
+                    size="sm"
+                  ></modus-wc-select>
+                </div>
+                <div class="setting-row feature-visibility-row">
+                  <div class="setting-info">
+                    <modus-wc-input-label label-text="Extra Mock Projects" size="md"></modus-wc-input-label>
+                    <p class="feature-visibility-flag-description">Show 40 additional mock projects for testing</p>
+                  </div>
+                  <modus-wc-switch
+                    [value]="editingPresetPreferences().extraMockProjects ?? false"
+                    (inputChange)="onEditingPresetExtraMockToggle()"
+                  ></modus-wc-switch>
+                </div>
+                <div class="setting-row feature-visibility-row">
+                  <div class="setting-info">
+                    <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
+                    <p class="feature-visibility-flag-description">Bundled tarball viewer or federated iframe viewer</p>
+                  </div>
+                  <modus-wc-select
+                    [options]="[{ label: 'Tarball (bundled)', value: 'tarball' }, { label: 'Iframe (federated)', value: 'iframe' }]"
+                    [value]="editingPresetPreferences().viewerMode ?? 'tarball'"
+                    (inputChange)="onEditingPresetViewerModeChange($event)"
+                    size="sm"
+                  ></modus-wc-select>
+                </div>
+
                 <div class="settings-inline-actions settings-inline-actions--feature-visibility">
                   <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCancelEditPreset()">Cancel</modus-wc-button>
                   <modus-wc-button variant="filled" color="primary" size="sm" (buttonClick)="onSaveEditedPreset()">Save Preset</modus-wc-button>
