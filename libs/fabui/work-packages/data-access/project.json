@@ -1,5 +1,5 @@
 {
-  "name": "work-packages-data-access",
+  "name": "fabui-work-packages-data-access",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui/work-packages/data-access/src",
   "prefix": "lib",

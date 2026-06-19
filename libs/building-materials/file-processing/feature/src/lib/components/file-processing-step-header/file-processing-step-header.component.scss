@@ -300,6 +300,10 @@
         position: relative;
         display: inline-block;
 
+        &.business-rules-pending .popup-content {
+          width: 279px;
+        }
+
         .popup-content {
           position: absolute;
           top: calc(100% + 4px);

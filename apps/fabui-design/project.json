@@ -232,6 +232,20 @@
       "options": {
         "lintFilePatterns": ["apps/fabui-design/**/*.ts", "apps/fabui-design/**/*.html"]
       }
+    },
+    "fv-sync": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "fv-watch": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/fv-sync-server.ts",
+        "cwd": "{workspaceRoot}"
+      }
     }
   }
 }

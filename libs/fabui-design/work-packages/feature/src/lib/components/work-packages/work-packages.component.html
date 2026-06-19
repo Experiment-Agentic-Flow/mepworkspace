@@ -1,5 +1,5 @@
 <!-- Toolbar Panel (right side - filters, create, settings) - hidden when embedded -->
-@if (!embedded()) {
+@if (!embedded() && showWorkPackagesToolbarPanel()) {
   <fabui-work-packages-toolbar-panel
     #toolbarPanel
     [currentFilter]="filter()"
@@ -9,6 +9,9 @@
     [defaultProjectId]="createDefaultProjectId()"
     [createMode]="editingWorkPackage() ? 'edit' : 'create'"
     [editWorkPackage]="editingWorkPackage()"
+    [allowCreate]="showWorkPackagesCreate()"
+    [showAdvancedFilters]="showWorkPackagesFilterToolbar()"
+    [showSettingsToolbar]="showWorkPackagesSettingsToolbar()"
     (opened)="onToolbarPanelOpened()"
     (closing)="onToolbarPanelClosing()"
     (closed)="onToolbarPanelClosed()"
@@ -39,21 +42,19 @@
             <h1>Work Packages</h1>
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
-          <div class="header-actions" [class.create-panel-open]="createPanelOpen()">
-            <modus-wc-button
-              class="new-wp-button"
-              color="primary"
-              (buttonClick)="onCreateWorkPackage()"
-            >
-              <modus-wc-icon name="add" decorative></modus-wc-icon>
-              New Work Package
-            </modus-wc-button>
-          </div>
+          @if (showWorkPackagesCreate()) {
+            <div class="header-actions" [class.create-panel-open]="createPanelOpen()">
+              <modus-wc-button class="new-wp-button" color="primary" (buttonClick)="onCreateWorkPackage()">
+                <modus-wc-icon name="add" decorative></modus-wc-icon>
+                New Work Package
+              </modus-wc-button>
+            </div>
+          }
         </div>
       </div>
     }
 
-    @if (embedded()) {
+    @if (embedded() && showWorkPackagesCreate()) {
       <div class="embedded-actions">
         <modus-wc-button
           color="primary"
@@ -67,24 +68,28 @@
     }
 
     <!-- Filter Bar -->
-    <fabui-work-packages-filter-bar
-      [viewMode]="viewMode()"
-      [showViewToggle]="!embedded()"
-      [searchTerm]="searchTerm()"
-      [selectedCount]="selectedCount()"
-      [selectedDraftCount]="selectedDraftCount()"
-      [selectedReleasableCount]="selectedReleasableCount()"
-      [selectedReleasedCount]="selectedReleasedCount()"
-      [currentCount]="workPackages().length"
-      [totalCount]="totalCount()"
-      (viewModeChange)="onViewModeChange($event)"
-      (searchChange)="onSearchChange($event)"
-      (releaseToShop)="onReleaseToShop()"
-      (unreleaseFromShop)="onUnreleaseFromShop()"
-      (putOnHold)="onPutOnHold()"
-      (clearSelection)="clearSelection()"
-      (showColumnChooser)="onShowColumnChooser()"
-    />
+    @if (showWorkPackagesFilterBar()) {
+      <fabui-work-packages-filter-bar
+        [viewMode]="viewMode()"
+        [showViewToggle]="!embedded()"
+        [canShowBoardView]="showWorkPackagesBoardView()"
+        [canUseReleaseActions]="showWorkPackagesReleaseToShop()"
+        [searchTerm]="searchTerm()"
+        [selectedCount]="selectedCount()"
+        [selectedDraftCount]="selectedDraftCount()"
+        [selectedReleasableCount]="selectedReleasableCount()"
+        [selectedReleasedCount]="selectedReleasedCount()"
+        [currentCount]="workPackages().length"
+        [totalCount]="totalCount()"
+        (viewModeChange)="onViewModeChange($event)"
+        (searchChange)="onSearchChange($event)"
+        (releaseToShop)="onReleaseToShop()"
+        (unreleaseFromShop)="onUnreleaseFromShop()"
+        (putOnHold)="onPutOnHold()"
+        (clearSelection)="clearSelection()"
+        (showColumnChooser)="onShowColumnChooser()"
+      />
+    }
   </div>
   <!-- End Fixed Header Container -->
 
@@ -94,7 +99,7 @@
       <!-- Main Content Area -->
       <div class="main-content">
         <!-- Table View (DevExtreme DataGrid) -->
-        @if (viewMode() === 'table') {
+        @if (viewMode() === 'table' && showWorkPackagesTableView()) {
           @if (isLoading() && workPackages().length === 0) {
             <div class="table-loading-skeleton" aria-label="Loading work packages">
               @for (row of [1, 2, 3, 4, 5, 6]; track row) {
@@ -118,6 +123,9 @@
                 [loading]="isLoading()"
                 [loadingMore]="isLoadingMore()"
                 [hideProjectColumn]="embedded()"
+                [showCreateAction]="showWorkPackagesCreate()"
+                [showEditAction]="showWorkPackagesEdit()"
+                [showDeleteAction]="showWorkPackagesDelete()"
                 (selectionChange)="onSelectionChange($event)"
                 (statusChange)="onStatusChange($event)"
                 (priorityChange)="onPriorityChange($event)"
@@ -133,7 +141,7 @@
         }
 
         <!-- Board View (only shows released to shop packages) -->
-        @if (viewMode() === 'board') {
+        @if (viewMode() === 'board' && showWorkPackagesBoardView()) {
           <fabui-work-packages-board
             [workPackages]="boardWorkPackages()"
             [projects]="projects()"
@@ -151,7 +159,7 @@
       </div>
 
       <!-- Board scroll buttons — outside main-content so they aren't clipped by its overflow -->
-      @if (viewMode() === 'board') {
+      @if (viewMode() === 'board' && showWorkPackagesBoardView()) {
         <button
           class="board-edge-btn board-edge-left"
           [class.hidden]="!canScrollBoardLeft()"
@@ -175,12 +183,14 @@
 </div>
 
 <!-- Release to Shop Modal -->
-<fabui-release-to-shop-modal
-  [visible]="showReleaseModal()"
-  [workPackages]="releaseModalPackages()"
-  (confirm)="onConfirmRelease($event)"
-  (cancel)="onCancelRelease()"
-/>
+@if (showWorkPackagesReleaseToShop()) {
+  <fabui-release-to-shop-modal
+    [visible]="showReleaseModal()"
+    [workPackages]="releaseModalPackages()"
+    (confirm)="onConfirmRelease($event)"
+    (cancel)="onCancelRelease()"
+  />
+}
 
 <!-- Add Group Modal -->
 <fabui-modal

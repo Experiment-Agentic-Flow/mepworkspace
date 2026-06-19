@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection, signal, afterNextRender } from '@angular/core';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -25,6 +25,15 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quanti
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+
+// Mock afterNextRender to run callbacks synchronously in tests
+jest.mock('@angular/core', () => {
+  const actualModule = jest.requireActual('@angular/core');
+  return {
+    ...actualModule,
+    afterNextRender: (callback: () => void) => callback(),
+  };
+});
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -81,6 +90,7 @@ describe('TakeoffElementGridComponent', () => {
     const quantityTakeoffGridsCoordinatorService = MockService(QuantityTakeoffGridsCoordinatorService, {
       activeAddTakeoffWorkflow$: EMPTY,
       addElementToGrid$: EMPTY,
+      itemGridExpanded$: EMPTY,
       itemsSelected$: EMPTY,
     });
 
@@ -112,11 +122,12 @@ describe('TakeoffElementGridComponent', () => {
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
         {
-          provide: FeatureFlagsApi,useValue: {getFlagStatus: jest.fn().mockReturnValue(() => false),},
+          provide: FeatureFlagsApi,
+          useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false) },
         },
         provideMockStore(),
         provideMockActions(() => actions$),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -230,6 +241,7 @@ describe('TakeoffElementGridComponent', () => {
         selectRows: jest.fn(),
         getScrollable: jest.fn(() => ({
           scrollTo: jest.fn(),
+          scrollTop: jest.fn().mockReturnValue(0),
         })),
         saveEditData: jest.fn(),
         updateDimensions: jest.fn(),
@@ -444,7 +456,10 @@ describe('TakeoffElementGridComponent', () => {
         // selectedRowKeys.length (2) === totalCount (2) → parentSelection = true
         // isParentSelected = false → true !== false → emit
         component.gridOptions.onSelectionChanged({
-          selectedRowsData: [{ id: 'elem-1', parentId: 'parent-1' }, { id: 'elem-2', parentId: 'parent-1' }],
+          selectedRowsData: [
+            { id: 'elem-1', parentId: 'parent-1' },
+            { id: 'elem-2', parentId: 'parent-1' },
+          ],
           selectedRowKeys: ['elem-1', 'elem-2'],
         } as any);
 
@@ -516,6 +531,17 @@ describe('TakeoffElementGridComponent', () => {
         data: { count: { annotationId: '1234' } },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith(clearSelectedAnnotation);
+    });
+
+    it('should not emit when event is falsy', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const emitterSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
+
+      component.onCellClick(null as any);
+
+      expect(emitterSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -631,7 +657,7 @@ describe('TakeoffElementGridComponent', () => {
 
   describe('deSelecting the rows', () => {
     let clearRowsSelectionSubject: Subject<void>;
-    let rowsSelectedSubject: Subject<{ parentId: string }>;
+    let rowsSelectedSubject: Subject<{ parentId: string | null }>;
 
     beforeEach(() => {
       clearRowsSelectionSubject = new Subject<void>();
@@ -750,7 +776,7 @@ describe('TakeoffElementGridComponent', () => {
   });
 
   describe('scrollLeft', () => {
-    it('grid should scroll according to the master grid scroll', () => {
+    it('grid should scroll according to the master grid scroll', fakeAsync(() => {
       createComponent();
       fixture.detectChanges();
       component.scrollLeft = 10;
@@ -760,8 +786,37 @@ describe('TakeoffElementGridComponent', () => {
         .mockReturnValueOnce({ scrollTo: scrollSpy } as any);
 
       component.elementGrid.gridOptions.onContentReady({} as any);
+      tick();
 
       expect(scrollSpy).toHaveBeenCalledWith({ left: 10 });
+    }));
+
+    it('should scroll immediately when scrollLeft is set after grid is initialized', () => {
+      createComponent();
+      component['isGridInitialized'].set(true);
+      const scrollSpy = jest.fn();
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValue({
+        scrollTo: scrollSpy,
+        scrollTop: jest.fn().mockReturnValue(5),
+      } as any);
+
+      component.scrollLeft = 20;
+
+      expect(scrollSpy).toHaveBeenCalledWith({ left: 20 });
+    });
+
+    it('should scroll when scrollLeft is set even before grid is initialized', () => {
+      createComponent();
+      // isGridInitialized defaults to false
+      const scrollSpy = jest.fn();
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValue({
+        scrollTo: scrollSpy,
+        scrollTop: jest.fn().mockReturnValue(0),
+      } as any);
+
+      component.scrollLeft = 20;
+
+      expect(scrollSpy).toHaveBeenCalledWith({ left: 20 });
     });
   });
 
@@ -811,6 +866,21 @@ describe('TakeoffElementGridComponent', () => {
       expect(component.elementGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
     });
 
+    it('should scroll to left on subsequent onContentReady calls', () => {
+      createComponent();
+      component.parentId = 'parent-1';
+      component['isGridInitialized'].set(true);
+      const scrollSpy = jest.fn();
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValue({
+        scrollTo: scrollSpy,
+        scrollTop: jest.fn().mockReturnValue(0),
+      } as any);
+
+      component.gridOptions.onContentReady({} as any);
+
+      expect(scrollSpy).toHaveBeenCalled();
+    });
+
     describe('multiselect mode with selected parent row', () => {
       beforeEach(() => {
         featureFlagsApi = TestBed.inject(FeatureFlagsApi) as jest.Mocked<FeatureFlagsApi>;
@@ -819,8 +889,8 @@ describe('TakeoffElementGridComponent', () => {
 
       it('should select all element keys when parent row is selected and not all elements are selected', () => {
         selectedRowsSignal.set([
-          { id: 'parent-1' },                          // parent row (id === parentId)
-          { id: 'elem-1', parentId: 'parent-1' },      // one of two elements selected
+          { id: 'parent-1' }, // parent row (id === parentId)
+          { id: 'elem-1', parentId: 'parent-1' }, // one of two elements selected
         ]);
         createComponent();
         component.parentId = 'parent-1';
@@ -899,6 +969,26 @@ describe('TakeoffElementGridComponent', () => {
       expect(gridStateSpy).toHaveBeenCalled();
     });
 
+    it('should apply grid state and scroll when gridState changes', () => {
+      createComponent();
+      component['isGridInitialized'].set(true);
+      component.gridState = mockGridState;
+      const stateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
+
+      const changes = {
+        gridState: {
+          currentValue: mockGridState,
+          previousValue: null,
+          firstChange: true,
+          isFirstChange: () => true,
+        },
+      };
+
+      component.ngOnChanges(changes);
+
+      expect(stateSpy).toHaveBeenCalledWith(mockGridState);
+    });
+
     it('should not call setGridState if gridState has not changed', () => {
       createComponent();
       const gridStateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
@@ -966,13 +1056,15 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should set itemDescription with sequence number', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'Test Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -981,13 +1073,15 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should set itemType from parent', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'Test Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -996,13 +1090,15 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should always set origin to manual', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.model3D,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'Test Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.model3D,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1011,13 +1107,15 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should set parentId from selected row', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'Test Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1026,14 +1124,16 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should preserve jobModelId when parent origin is model3D', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: '3D Model Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.model3D,
-        jobModelId: 'model-123',
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: '3D Model Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.model3D,
+          jobModelId: 'model-123',
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1042,14 +1142,16 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should preserve jobModelId when parent origin is varies', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'Mixed Origin Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.varies,
-        jobModelId: 'model-456',
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'Mixed Origin Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.varies,
+          jobModelId: 'model-456',
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1058,14 +1160,16 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should NOT set jobModelId when parent origin is manual', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'Manual Item',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-        jobModelId: 'model-789',
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'Manual Item',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+          jobModelId: 'model-789',
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1074,13 +1178,15 @@ describe('TakeoffElementGridComponent', () => {
 
     it('should handle parent with no itemDescription', () => {
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: '',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: '',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1090,13 +1196,15 @@ describe('TakeoffElementGridComponent', () => {
     it('should handle empty data source', () => {
       mockDataSource.totalCount = jest.fn().mockReturnValue(0);
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: 'First Element',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: 'First Element',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1107,13 +1215,15 @@ describe('TakeoffElementGridComponent', () => {
       const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
       jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'setNewRowGridInstance');
       component.parentId = 'parent-1';
-      selectedRowsSignal.set([{
-        id: 'parent-1',
-        itemDescription: '',
-        itemType: ArchitecturalItemTypes.objectType,
-        estimateId: '1',
-        origin: OriginType.manual,
-      } as any]);
+      selectedRowsSignal.set([
+        {
+          id: 'parent-1',
+          itemDescription: '',
+          itemType: ArchitecturalItemTypes.objectType,
+          estimateId: '1',
+          origin: OriginType.manual,
+        } as any,
+      ]);
 
       component.gridOptions.onInitNewRow(mockEvent);
 
@@ -1137,6 +1247,33 @@ describe('TakeoffElementGridComponent', () => {
       await fixture.whenStable();
 
       expect(addRowSpy).toHaveBeenCalled();
+    });
+
+    it('should scroll element grid to top before adding a new row', async () => {
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      const addElementToGridSubject = new Subject<string>();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      createComponent();
+      component.parentId = 'parent-1';
+      component['parentGridScrollValue'] = 0;
+      component['isGridInitialized'].set(true);
+
+      const scrollToSpy = jest.fn();
+      const mockScrollable = {
+        scrollTo: scrollToSpy,
+        scrollTop: jest.fn().mockReturnValue(0),
+      };
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValue(mockScrollable as any);
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
+        load: jest.fn().mockResolvedValue(undefined),
+      } as any);
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'option');
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'addRow');
+
+      addElementToGridSubject.next('parent-1');
+      await fixture.whenStable();
+
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, left: 0 });
     });
 
     it('should edit new row as a batch when add element to grid event is emitted from parent', async () => {
@@ -1166,6 +1303,84 @@ describe('TakeoffElementGridComponent', () => {
       addElementToGridSubject.next('parent-2'); // Different parent ID
 
       expect(addRowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not add a new row when data source load fails', async () => {
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      const addElementToGridSubject = new Subject<string>();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      createComponent();
+
+      component.parentId = 'parent-1';
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      const addRowSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'addRow');
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
+        load: jest.fn().mockRejectedValue(new Error('Load failed')),
+        totalCount: () => 0,
+      } as any);
+
+      addElementToGridSubject.next('parent-1');
+      await fixture.whenStable();
+
+      expect(addRowSpy).not.toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Failed to load element data source before adding row',
+        expect.any(Error)
+      );
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('itemGridExpanded$', () => {
+    it('should scroll to left and apply grid state when matching parentId is emitted', () => {
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      const itemGridExpandedSubject = new Subject<string>();
+      quantityTakeoffGridsCoordinatorService.itemGridExpanded$ = itemGridExpandedSubject.asObservable();
+      createComponent();
+      component.parentId = 'parent-1';
+      component['isGridInitialized'].set(true);
+      const scrollSpy = jest.fn();
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValue({
+        scrollTo: scrollSpy,
+        scrollTop: jest.fn().mockReturnValue(0),
+      } as any);
+      const stateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
+
+      itemGridExpandedSubject.next('parent-1');
+
+      expect(stateSpy).toHaveBeenCalled();
+      expect(scrollSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT scroll or apply grid state when a different parentId is emitted', () => {
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      const itemGridExpandedSubject = new Subject<string>();
+      quantityTakeoffGridsCoordinatorService.itemGridExpanded$ = itemGridExpandedSubject.asObservable();
+      createComponent();
+      component.parentId = 'parent-1';
+      component['isGridInitialized'].set(true);
+      const scrollSpy = jest.fn();
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValue({
+        scrollTo: scrollSpy,
+        scrollTop: jest.fn().mockReturnValue(0),
+      } as any);
+      const stateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
+
+      itemGridExpandedSubject.next('parent-2');
+
+      expect(scrollSpy).not.toHaveBeenCalled();
+      expect(stateSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should complete the unsubscribe subject on destroy', () => {
+      createComponent();
+      const nextSpy = jest.spyOn(component['unsubscribe$'], 'next');
+
+      component.ngOnDestroy();
+
+      expect(nextSpy).toHaveBeenCalled();
     });
   });
 

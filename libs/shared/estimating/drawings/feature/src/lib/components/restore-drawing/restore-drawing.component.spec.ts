@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockModule, MockService } from 'ng-mocks';
-import { EMPTY, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { RestoreDrawingComponent } from './restore-drawing.component';
 
 validateDevExtremeLicense();
@@ -16,8 +16,8 @@ describe('RestoreDrawingComponent', () => {
   let component: RestoreDrawingComponent;
   let fixture: ComponentFixture<RestoreDrawingComponent>;
   let versionDrawingsFacade: VersionDrawingsFacade;
-  let restoreDrawingVersionSuccess$: Subject<void>;
-  let restoreDrawingVersionErrored$: Subject<void>;
+  let restoreDrawingVersionSuccess$: Subject<any>;
+  let restoreDrawingVersionErrored$: Subject<any>;
 
   const defaultCurrentDrawing = { id: 'current-id', versionNumber: 3, versionText: 'v3' } as Drawing;
   const defaultPreviousDrawing = { id: 'previous-id', versionNumber: 2, versionText: undefined } as Drawing;
@@ -25,8 +25,8 @@ describe('RestoreDrawingComponent', () => {
   beforeEach(async () => {
     component = undefined;
     fixture = undefined;
-    restoreDrawingVersionSuccess$ = new Subject<void>();
-    restoreDrawingVersionErrored$ = new Subject<void>();
+    restoreDrawingVersionSuccess$ = new Subject<any>();
+    restoreDrawingVersionErrored$ = new Subject<any>();
 
     versionDrawingsFacade = MockService(VersionDrawingsFacade, {
       restoreDrawingVersionSuccess$: restoreDrawingVersionSuccess$.asObservable(),
@@ -97,26 +97,20 @@ describe('RestoreDrawingComponent', () => {
 
   describe('restoreDrawingVersionErrored$ subscription', () => {
     it('should set inProgress to false when restoreDrawingVersionErrored$ emits', () => {
-      // Arrange
       createComponent();
       component.inProgress.set(true);
 
-      // Act
-      restoreDrawingVersionErrored$.next();
+      restoreDrawingVersionErrored$.next(undefined);
 
-      // Assert
       expect(component.inProgress()).toBe(false);
     });
 
     it('should emit complete when restoreDrawingVersionErrored$ emits', () => {
-      // Arrange
       createComponent();
       jest.spyOn(component.complete, 'emit');
 
-      // Act
-      restoreDrawingVersionErrored$.next();
+      restoreDrawingVersionErrored$.next(undefined);
 
-      // Assert
       expect(component.complete.emit).toHaveBeenCalled();
     });
   });

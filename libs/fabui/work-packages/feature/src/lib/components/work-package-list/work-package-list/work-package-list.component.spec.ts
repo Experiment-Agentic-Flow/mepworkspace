@@ -14,6 +14,8 @@ describe('WorkPackageListComponent', () => {
   let paginationSubject: BehaviorSubject<{ totalItems?: number }>;
   let errorSubject: BehaviorSubject<string | null>;
   let deleteSuccessSubject: Subject<{ id: string }>;
+  let createSuccessSubject: Subject<{ workPackage: any }>;
+  let updateSuccessSubject: Subject<{ workPackage: any }>;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -23,6 +25,8 @@ describe('WorkPackageListComponent', () => {
     paginationSubject = new BehaviorSubject<{ totalItems?: number }>({ totalItems: 0 });
     errorSubject = new BehaviorSubject<string | null>(null);
     deleteSuccessSubject = new Subject<{ id: string }>();
+    createSuccessSubject = new Subject<{ workPackage: any }>();
+    updateSuccessSubject = new Subject<{ workPackage: any }>();
 
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
       loading$: loadingSubject.asObservable(),
@@ -30,6 +34,8 @@ describe('WorkPackageListComponent', () => {
       pagination$: paginationSubject.asObservable(),
       error$: errorSubject.asObservable(),
       deleteWorkPackageSuccess$: deleteSuccessSubject.asObservable(),
+      createWorkPackageSuccess$: createSuccessSubject.asObservable(),
+      updateWorkPackageSuccess$: updateSuccessSubject.asObservable(),
       getAllWorkPackages: jest.fn(),
       getWorkPackagesByProject: jest.fn(),
       deleteWorkPackage: jest.fn(),
@@ -162,10 +168,10 @@ describe('WorkPackageListComponent', () => {
   });
 
   it('should handle status and value helper fallbacks', () => {
-    expect(subject.getStatusLabel({ status: 'Draft' } as any)).toBe('Draft');
-    expect(subject.getStatusLabel({ status: 'Unknown' } as any)).toBe('Unknown');
-    expect(subject.getStatusLabel({ status: null } as any)).toBe('Unknown');
-    expect(subject.getStatusBackgroundColor({ status: 'Ready' } as any)).toBe('var(--fab-color-status-info-alt, #0891b2)');
+    expect(subject.getStatusLabel('Draft')).toBe('Draft');
+    expect(subject.getStatusLabel('Unknown')).toBe('Unknown');
+    expect(subject.getStatusLabel(null)).toBe('');
+    expect(subject.getStatusColor('Ready')).toBe('primary');
 
     expect(subject.getProjectName(undefined as any)).toBe('\u2014');
     expect(subject.getProjectColor(undefined as any)).toBe('transparent');

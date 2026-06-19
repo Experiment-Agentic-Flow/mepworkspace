@@ -53,6 +53,19 @@ Operates over:
 
 4. **Return structured output**: Return the quality report in the exact format specified by `.github/skills/specs-quality-review/SKILL.md`.
 
+## Audit Log Policy
+
+After completing the review and returning the quality report, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). Extract `workflowId` from the Spec YAML frontmatter.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | spec-reviewer
+Decision: qualityBucket={proceed|iterate|abort}; qualityScore={0-100}; iterationCount={N}
+Output: review report returned to orchestrator
+Warnings: {failed critical gates|broken anchor links|"none"}
+```
+
+---
+
 ## Workspace Policy References
 
 - **Gate definitions, scoring formula, thresholds**: `.github/skills/specs-quality-review/SKILL.md` (do not redefine gates inline)

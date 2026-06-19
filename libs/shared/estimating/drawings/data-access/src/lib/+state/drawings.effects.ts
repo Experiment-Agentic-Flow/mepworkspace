@@ -2,7 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
-import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  DocumentToConvert,
+  Drawing,
+  DrawingsSelectionOptions,
+  StatusType,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -50,9 +55,6 @@ import {
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingStatusSuccess,
-  editDrawingVersionText,
-  editDrawingVersionTextError,
-  editDrawingVersionTextSuccess,
   editMultipleDrawingsScale,
   editMultipleDrawingsScaleError,
   editMultipleDrawingsScaleSuccess,
@@ -140,16 +142,32 @@ export class DrawingsEffects implements OnInitEffects {
               d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
+
             if (isNoDrawingRequired) {
-              drawings.push(<any>{
+              const noDrawingPhysical: Drawing = {
                 id: null,
                 estimateId: action.estimateId,
                 name: this.translocoService.translate('ticksheet.noDrawing'),
-                imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
                 isDigitalDrawing: false,
-                order: 1000000,
-              });
+                order: 0,
+                createdDate: null,
+                detectedScaleName: undefined,
+                drawingStatus: undefined,
+                hasAnnotations: false,
+                isConverting: false,
+                isScaleDetectionVerified: false,
+                originalFileName: undefined,
+                pageNumber: 0,
+                rotation: 0,
+                scale: undefined,
+                scaleId: undefined,
+                status: StatusType.None,
+                thumbnailPath: undefined,
+                userId: undefined,
+              };
+              drawings.push(noDrawingPhysical);
             }
+
             if (action.type === loadDrawings.type) {
               return drawingsLoaded({ drawings });
             } else {
@@ -309,25 +327,6 @@ export class DrawingsEffects implements OnInitEffects {
               this.translocoService.translate('drawingsFeature.drawings.editDrawingNameAndNumberFailed')
             );
             return of(editDrawingNameAndNumberError({ drawingId, oldName, oldNumberText }));
-          })
-        );
-      })
-    )
-  );
-
-  editDrawingVersionText$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(editDrawingVersionText),
-      concatMap(({ drawingId, newVersionText, oldVersionText }) => {
-        return this.drawingsService.patchDrawing(drawingId, { versionText: newVersionText }).pipe(
-          map(() => editDrawingVersionTextSuccess()),
-          catchError(() => {
-            this.mepToastService.error(
-              this.translocoService.translate('drawingsFeature.drawings.editDrawingVersionTextUpdateError', {
-                versionText: newVersionText,
-              })
-            );
-            return of(editDrawingVersionTextError({ drawingId, oldVersionText }));
           })
         );
       })
@@ -586,7 +585,9 @@ export class DrawingsEffects implements OnInitEffects {
       switchMap((action) => {
         return this.drawingsService.patchDrawingOverlay(action.overlay, action.overlay.id).pipe(
           map((data) => {
-            this.mepToastService.success(this.translocoService.translate('drawingsDataAccess.effects.realignDrawingOverlaySuccess'));
+            this.mepToastService.success(
+              this.translocoService.translate('drawingsDataAccess.effects.realignDrawingOverlaySuccess')
+            );
             return realignDrawingOverlaySuccess({ overlay: data });
           }),
           catchError((error) => {

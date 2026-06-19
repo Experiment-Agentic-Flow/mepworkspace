@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
 
 export const loadBidBreakdownDefinitions = createAction('[Bid Breakdown] Load Bid Breakdown Definitions');
 
@@ -31,4 +31,22 @@ export const bidBreakdownsLoaded = createAction(
 export const bidBreakdownsLoadError = createAction(
   '[Bid Breakdown] Bid Breakdowns Load Error',
   props<{ error: any }>()
+);
+export const forceCalculation = createAction('[Bid Breakdown] Force Calculation');
+
+export const forceCalculationSuccess = createAction('[Bid Breakdown] Force Calculation Success');
+
+export const forceCalculationFailed = createAction(
+  '[Bid Breakdown] Force Calculation Failed',
+);
+
+export const getCalculationStatus = createAction('[Bid Breakdown] Get Calculation Status');
+
+export const getCalculationStatusSuccess = createAction(
+  '[Bid Breakdown] Get Calculation Status Success',
+  props<{ status: CalculationStatus }>()
+);
+
+export const getCalculationStatusFailed = createAction(
+  '[Bid Breakdown] Get Calculation Status Failed',
 );
