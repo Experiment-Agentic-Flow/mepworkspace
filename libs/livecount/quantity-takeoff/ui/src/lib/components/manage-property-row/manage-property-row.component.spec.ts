@@ -346,4 +346,199 @@ describe('ManagePropertyRowComponent', () => {
       }).not.toThrow();
     });
   });
+
+  describe('handleColumnReordering scroll position preservation', () => {
+    it('should capture scroll position before reorder and restore it after', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(150);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      const reorderEvent = {
+        fromData: ['item1', 'item2', 'item3'],
+        fromIndex: 1,
+        toData: ['item1', 'item2', 'item3'],
+        toIndex: 2,
+      };
+
+      // Act
+      component.handleColumnReordering(reorderEvent as any);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollTopSpy).toHaveBeenCalled();
+      expect(scrollToSpy).toHaveBeenCalledWith(150);
+    });
+
+    it('should not restore scroll position when scrollTop returns undefined', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(undefined);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act
+      component.handleColumnReordering(reorderEvent as any);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollTopSpy).toHaveBeenCalled();
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not restore scroll position when allowItemReordering is false', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(100);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = false;
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act
+      component.handleColumnReordering(reorderEvent as any);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when dxListComponent is undefined during reorder', () => {
+      // Arrange
+      (component as any).dxListComponent = undefined;
+      component.allowItemReordering = true;
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act & Assert
+      expect(() => {
+        component.handleColumnReordering(reorderEvent as any);
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+
+    it('should restore scroll position of 0 when list is scrolled to top', () => {
+      // Arrange
+      const scrollTopSpy = jest.fn().mockReturnValue(0);
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: {
+          scrollTop: scrollTopSpy,
+          scrollTo: scrollToSpy,
+        },
+      } as any;
+      component.allowItemReordering = true;
+      const reorderEvent = {
+        fromData: ['item1', 'item2'],
+        fromIndex: 0,
+        toData: ['item1', 'item2'],
+        toIndex: 1,
+      };
+
+      // Act
+      component.handleColumnReordering(reorderEvent as any);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).toHaveBeenCalledWith(0);
+    });
+  });
+
+  describe('restoreScrollPosition', () => {
+    it('should call scrollTo with the provided scroll position', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(200);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).toHaveBeenCalledWith(200);
+    });
+
+    it('should not call scrollTo when scroll position is undefined', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(undefined);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).not.toHaveBeenCalled();
+    });
+
+    it('should handle scroll position of 0', () => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      (component as any).dxListComponent = {
+        instance: { scrollTo: scrollToSpy },
+      } as any;
+
+      // Act
+      (component as any).restoreScrollPosition(0);
+      fixture.detectChanges();
+
+      // Assert
+      expect(scrollToSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should not throw when dxListComponent is undefined', () => {
+      // Arrange
+      (component as any).dxListComponent = undefined;
+
+      // Act & Assert
+      expect(() => {
+        (component as any).restoreScrollPosition(100);
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+
+    it('should not throw when dxListComponent instance is null', () => {
+      // Arrange
+      (component as any).dxListComponent = { instance: null };
+
+      // Act & Assert
+      expect(() => {
+        (component as any).restoreScrollPosition(100);
+        fixture.detectChanges();
+      }).not.toThrow();
+    });
+  });
 });

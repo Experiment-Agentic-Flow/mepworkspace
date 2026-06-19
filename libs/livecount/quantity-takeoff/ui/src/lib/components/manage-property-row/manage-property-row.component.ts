@@ -87,10 +87,13 @@ export class ManagePropertyRowComponent implements OnChanges {
   };
 
   handleColumnReordering: DxoItemDraggingProperties['onReorder'] = (e) => {
+    // Capture current scroll position before reorder
+    const scrollPosition = this.dxListComponent?.instance?.scrollTop();
     this.removeItemFromSource(e as DxSortableTypes.RemoveEvent);
     this.insertItemAtPosition(e as DxSortableTypes.AddEvent);
     if (this.allowItemReordering) {
       this.columnsReordered.emit(this.dataSource);
+      this.restoreScrollPosition(scrollPosition);
     }
   };
 
@@ -109,6 +112,15 @@ export class ManagePropertyRowComponent implements OnChanges {
     }
     afterNextRender(() => {
       this.dxListComponent?.instance?.scrollToItem(this.dataSource.length - 1);
+    }, { injector: this.injector });
+  }
+
+  private restoreScrollPosition(scrollPosition: number | undefined): void {
+    if (scrollPosition === undefined) {
+      return;
+    }
+    afterNextRender(() => {
+      this.dxListComponent?.instance?.scrollTo(scrollPosition);
     }, { injector: this.injector });
   }
 }
