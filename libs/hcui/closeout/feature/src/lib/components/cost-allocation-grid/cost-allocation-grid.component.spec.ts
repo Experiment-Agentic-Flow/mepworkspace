@@ -8,7 +8,7 @@ import { CostAllocationGridComponent } from './cost-allocation-grid.component';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { AllocationStatus, CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { AllocationStatus, CostAllocation, CostGroupType } from '@hcworkspace/hcui/closeout/model';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockModule } from 'ng-mocks';
 
@@ -360,6 +360,70 @@ describe('CostAllocationGridComponent', () => {
 
     it('should return empty string for empty input', () => {
       expect(component.getAllocationStatusText('')).toBe('');
+    });
+  });
+
+  describe('onCostCategoryClick', () => {
+    let mockRouter: MockRouter;
+
+    beforeEach(() => {
+      mockRouter = TestBed.inject(Router) as unknown as MockRouter;
+      mockRouter.navigate.mockClear();
+    });
+
+    it('should navigate to /estimate-closeout/labor with laborSubSection state for IndirectLabor', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, CostGroupType.IndirectLabor);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/labor'], { state: { laborSubSection: 'IndirectLabor' } });
+    });
+
+    it('should navigate to /estimate-closeout/general-expenses for Overhead', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, CostGroupType.Overhead);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/general-expenses'], {});
+    });
+
+    it('should navigate to /estimate-closeout/rental-equipment for Prelims', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, CostGroupType.Prelims);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/rental-equipment'], {});
+    });
+
+    it('should navigate to /estimate-closeout/sub-contractors for SubContractor', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, CostGroupType.SubContractor);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/sub-contractors'], {});
+    });
+
+    it('should navigate to /estimate-closeout/quotes for Quotes', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, CostGroupType.Quotes);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/quotes'], {});
+    });
+
+    it('should not navigate for unknown cost group name', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, 'UnknownType');
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should call stopPropagation to prevent row selection', () => {
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      component.onCostCategoryClick(event, CostGroupType.Quotes);
+
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -931,6 +995,15 @@ describe('CostAllocationGridComponent', () => {
 
     it('should not intercept SHIFT+click (handled natively by DevExtreme)', () => {
       mockEvent.event.shiftKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should skip row selection when costGroupName column is clicked', () => {
+      mockEvent.column = { dataField: 'costGroupName' };
       component.handleReadOnlyCellClick(mockEvent);
 
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
