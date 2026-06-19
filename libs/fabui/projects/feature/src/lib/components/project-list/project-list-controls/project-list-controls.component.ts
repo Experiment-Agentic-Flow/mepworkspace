@@ -2,7 +2,8 @@ import { Component, InputSignal, computed, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcTextInput, ModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcButtonGroup } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcText, FabuiModusWcSelect } from '@hcworkspace/fabui/shared/common/ui';
 import {
   KeywordSearchField,
   PROJECT_KEYWORD_SEARCH_FIELDS,
@@ -16,7 +17,7 @@ import {
 @Component({
   selector: 'fabui-project-list-controls',
   standalone: true,
-  imports: [RouterModule, TranslocoModule, ModusWcTextInput, ModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
+  imports: [RouterModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -4,7 +4,7 @@
  * When modus-wc-stepper supports a stepClick/step-click event (or similar), this can be migrated.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
@@ -15,6 +15,7 @@ import {
   getColorName,
   generateInitials as generateInitialsHelper,
   extractModusValue,
+  FeatureVisibilityService,
 } from '@hcworkspace/fabui-design/shared/util';
 import {
   DataAccessFacade,
@@ -75,9 +76,25 @@ interface SavedContact {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateProjectWizardComponent implements OnInit, CanComponentDeactivate {
+  private readonly featureVisibility = inject(FeatureVisibilityService);
   // Wizard step management - Step 0 is the new initial selection step
   // Step 1: Integrations, Step 2: Basics, Step 3: Location, Step 4: Key Contacts
   currentStep = signal<0 | 1 | 2 | 3 | 4 | 5>(0);
+  readonly showProjectWizardIntegrations = this.featureVisibility.isVisible('projectWizardIntegrations');
+  readonly showProjectWizardTags = this.featureVisibility.isVisible('projectWizardTags');
+  readonly showProjectWizardLocation = this.featureVisibility.isVisible('projectWizardLocation');
+  readonly showProjectWizardContacts = this.featureVisibility.isVisible('projectWizardContacts');
+  readonly showProjectWizardDecisionPage = this.featureVisibility.isVisible('projectWizardDecisionPage');
+  readonly showProjectWizardConnectExisting = this.featureVisibility.isVisible('projectWizardConnectExisting');
+  readonly visibleWizardSteps = computed<Array<1 | 2 | 3 | 4 | 5>>(() => {
+    const steps: Array<1 | 2 | 3 | 4 | 5> = [];
+    if (this.showProjectWizardIntegrations()) steps.push(1);
+    steps.push(2);
+    if (this.showProjectWizardTags()) steps.push(3);
+    if (this.showProjectWizardLocation()) steps.push(4);
+    if (this.showProjectWizardContacts()) steps.push(5);
+    return steps;
+  });
 
   // Project creation mode - tracks if user wants to create new or connect to existing
   projectCreationMode = signal<'new' | 'existing' | null>(null);
@@ -311,7 +328,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.projectCreated.set(true);
       this.createdProjectId.set(project.id);
       this.validationErrors.set({});
-      this.currentStep.set(3);
+      const next = this.nextVisibleStep(2);
+      if (next) {
+        this.currentStep.set(next);
+      }
     });
 
     // Subscribe to project update success -- navigate to projects list
@@ -324,7 +344,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   ngOnInit(): void {
-    // Component initialization - color is set in constructor subscription
+    if (!this.showProjectWizardDecisionPage()) {
+      this.selectCreationMode('new');
+    }
   }
 
   // Step navigation with custom flow based on creation mode
@@ -334,43 +356,21 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     }
 
     const current = this.currentStep();
-
-    // Flow: 0 → 1 (Integrations) → 2 (Basics) → 3 (Tags) → 4 (Location) → 5 (Key Contacts) → Create
-    if (current === 1) {
-      this.currentStep.set(2); // From Integrations to Basics
-    } else if (current === 2) {
-      this.currentStep.set(3); // From Basics to Tags
-    } else if (current === 3) {
-      this.currentStep.set(4); // From Tags to Location
-    } else if (current === 4) {
-      this.currentStep.set(5); // From Location to Key Contacts
+    const next = this.nextVisibleStep(current);
+    if (next) {
+      this.currentStep.set(next);
     }
     // Step 5 (Key Contacts) is the last step for both modes
   }
 
   previousStep(): void {
     const current = this.currentStep();
-    const mode = this.projectCreationMode();
-
-    // Reverse flow depends on creation mode
-    if (current === 5) {
-      this.currentStep.set(4); // From Key Contacts to Location
-    } else if (current === 4) {
-      this.currentStep.set(3); // From Location to Tags
-    } else if (current === 3) {
-      this.currentStep.set(2); // From Tags to Basics
-    } else if (current === 2) {
-      // From Basics:
-      if (mode === 'new') {
-        // For "new" mode, skip Integrations and go back to Selection
-        this.currentStep.set(0);
-      } else {
-        // For "existing" mode, go back to Integrations
-        this.currentStep.set(1);
-      }
-    } else if (current === 1) {
-      this.currentStep.set(0); // From Integrations to Selection
+    const prev = this.previousVisibleStep(current);
+    if (prev) {
+      this.currentStep.set(prev);
+      return;
     }
+    this.currentStep.set(0);
   }
 
   canGoBack(): boolean {
@@ -378,9 +378,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   isLastStep(): boolean {
-    const current = this.currentStep();
-    // For both modes, step 5 (Key Contacts) is the last step
-    return current === 5;
+    const steps = this.visibleWizardSteps();
+    if (steps.length === 0) return false;
+    return this.currentStep() === steps[steps.length - 1];
   }
 
   // Check if integration mode selection should be disabled for a specific integration
@@ -441,9 +441,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       // Integrations step is still accessible via stepper
       this.currentStep.set(2);
     } else {
-      // For existing projects:
-      // - Go to Integrations (step 1) - required step
-      this.currentStep.set(1);
+      // For existing projects start at first visible step (integrations when enabled, else basics).
+      this.currentStep.set(this.showProjectWizardIntegrations() ? 1 : 2);
 
       // Default to "link" mode for Trimble Connect (user can change to "create")
       this.updateProjectField('trimbleConnectMode', 'link');
@@ -730,6 +729,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
    * - Step 0 (selection) cannot be navigated to once mode is selected
    */
   goToStep(step: 1 | 2 | 3 | 4 | 5): void {
+    if (!this.visibleWizardSteps().includes(step)) {
+      return;
+    }
+
     // No-op if clicking current step
     if (this.currentStep() === step) {
       return;
@@ -772,7 +775,17 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
    * - Future steps are clickable (validation happens on click)
    */
   isStepClickable(step: 1 | 2 | 3 | 4 | 5): boolean {
-    return step !== this.currentStep() && this.projectCreationMode() !== null;
+    return step !== this.currentStep() && this.projectCreationMode() !== null && this.visibleWizardSteps().includes(step);
+  }
+
+  private nextVisibleStep(step: 0 | 1 | 2 | 3 | 4 | 5): 1 | 2 | 3 | 4 | 5 | null {
+    const next = this.visibleWizardSteps().find((s) => s > step);
+    return next ?? null;
+  }
+
+  private previousVisibleStep(step: 0 | 1 | 2 | 3 | 4 | 5): 1 | 2 | 3 | 4 | 5 | null {
+    const prev = [...this.visibleWizardSteps()].reverse().find((s) => s < step);
+    return prev ?? null;
   }
 
   // Step validation - now uses step validity signals
