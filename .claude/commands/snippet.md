@@ -26,7 +26,6 @@ Use when creating a new Angular standalone component.
 
 ```ts
 import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'mep-{component-name}',
@@ -34,7 +33,6 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./{component-name}.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
 })
 export class {ComponentName}Component {
   // Local signals for component state

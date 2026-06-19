@@ -67,8 +67,6 @@ Spec — their ground-truth signal about spec accuracy.
    ```markdown
    | {date} | $key | {issueType|unknown} | feedback | {accuracy} | {section|—} | {score|N/A} | {comments|—} | {workflowId|legacy} |
    ```
-  
-   If the file has only 8 columns (legacy), append a `WorkflowId` column header first.
 
 5. **Surface guidance**:
 

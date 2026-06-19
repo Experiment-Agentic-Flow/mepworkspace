@@ -8,7 +8,7 @@ arguments: [key]
 allowed-tools: >
   mcp__etools__jira_get-issue mcp__etools__jira_search-issues
   mcp__etools__jira_get-comments mcp__etools__jira_get-attachments
-  Read Edit Write Bash(npx nx *) Bash(git *) Bash(find . *) Bash(grep *)
+  Read Edit Write Bash(npx nx *) Bash(git rev-parse *) Bash(find . *) Bash(grep *)
 effort: high
 disable-model-invocation: true
 ---

@@ -178,7 +178,8 @@ npx nx format:write
 # Commit (when --auto-commit is not set)
 git add .
 git commit -m "fix(pr-$pr_id): <description>"
-git push origin <source-branch>
+# Review changes before pushing: git diff origin/<source-branch>...HEAD
+# Then push manually: git push origin <source-branch>
 ```
 
 ---
