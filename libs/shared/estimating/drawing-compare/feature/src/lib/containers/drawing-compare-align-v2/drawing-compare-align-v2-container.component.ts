@@ -17,7 +17,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
-import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
@@ -289,9 +289,11 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
     return `${getFullname(originalDrawing)} ${this.versus} ${getFullname(revisedDrawing)}`;
   }
 
+
   onDrawingsRealigned() {
     this.saveOverlayColorsToUserSettings();
-    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
+    
+    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
           overlay.initialDrawingId === this.drawingCompareConfig().originalDrawing.id &&
@@ -299,23 +301,34 @@ export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestro
         );
       });
 
-      if (existingOverlay) {
-        const realignedOverlay = {
-          id: existingOverlay.id,
-          initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
-          revisedDrawingMatrix: this.currentMatrix,
-        } as Partial<DrawingOverlay>;
+      if (!existingOverlay) {
+        console.warn('Existing overlay not found during realignment check.');
+        this.toggleSpinner.emit(false);
+        this.deactivateDrawingCompareMode(false);
+        return;
+      }
 
-        this.drawingsApi.realignDrawingOverlay(realignedOverlay);
-        this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig().revisedDrawing.id, this.currentMatrix);
-        this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
-          if (drawingsRealigned) {
-            this.deactivateDrawingCompareMode(null);
+      const realignedOverlay = {
+        id: existingOverlay.id,
+        initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
+        revisedDrawingMatrix: this.currentMatrix,
+      } as Partial<DrawingOverlay>;
+
+      this.drawingsApi.drawingsRealigned$.pipe(
+        filter(res => !!res), 
+        take(1)
+      ).subscribe((drawingsRealigned) => {
+        if (drawingsRealigned) {
+          setTimeout(() => {
+            this.deactivateDrawingCompareMode(true);
             this.drawingCompareFacade.realignDrawingDeactivated();
             this.toggleSpinner.emit(false); 
-          }
-        });
-      }
+          });
+        }
+      });
+
+      this.drawingsApi.realignDrawingOverlay(realignedOverlay);
+      this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig().revisedDrawing.id, this.currentMatrix);
     });
   }
 
