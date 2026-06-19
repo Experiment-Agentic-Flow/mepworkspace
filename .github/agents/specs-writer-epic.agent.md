@@ -44,6 +44,9 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 2. **Load Templates**: Read `.github/skills/specs-generation-epic/SKILL.md` to understand the Epic section structures — Epic Overview, Milestones & Timeline, Dependencies & Impacted Areas, Suggested Child Tickets, and Security & Risk Summary.
 
 3. **Input Synthesis**: Extract from Technical Context and Requirement Brief:
+
+   **Assumptions**: Read the `assumptions` YAML frontmatter block from `CONTEXT-{JIRA_KEY}.md`. Map all non-blocking assumptions (`blocking: false`) into an **Open Questions / Assumptions** section in the SPEC using the table format defined in `.github/skills/specs-ambiguity-detection/SKILL.md § Spec Writer Consumption`. Omit section if no assumptions. Do NOT include `blocking: true` entries.
+
    - Epic goal, business value, and success criteria
    - Milestone plan from Technical Context's "Milestone Plan" section
    - Child tickets from Requirement Brief's `epicChildren` array and their milestone assignments
@@ -78,6 +81,23 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Confirm filename matches `SPEC-{JIRA_KEY}-Epic.md`
    - On Failure: STOP, report error, do NOT proceed to Spec Reviewer
    - On Success: Output validation summary
+
+## Mermaid Diagrams
+
+If this agent produces any Mermaid diagram blocks (e.g., milestone dependency diagrams, architecture overviews), run the **Pre-Write Validation** checklist in `.github/skills/mermaid/SKILL.md` before writing the file. Apply the complexity fallback (text outline) if the diagram exceeds ~20 nodes.
+
+## Audit Log Policy
+
+After writing `SPEC-{JIRA_KEY}-Epic.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided by the orchestrator in the invocation prompt; also write it to the SPEC YAML frontmatter as `workflowId: {id}`.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | specs-writer-epic
+Decision: epic spec generated
+Output: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md
+Warnings: {backendValidationOverride active|"none"}
+```
+
+---
 
 ## Jira Operations Policy
 
