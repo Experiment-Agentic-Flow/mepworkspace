@@ -269,7 +269,7 @@
         >Cancel</modus-wc-button
       >
       <div class="action-buttons">
-        @if (!isEditMode() && hasTcLink()) {
+        @if (!isEditMode() && hasTcLink() && showCreateWith3d()) {
           <modus-wc-button
             variant="outlined"
             color="primary"
@@ -337,16 +337,18 @@
         <modus-wc-icon name="arrow_back" decorative size="md"></modus-wc-icon>
         Back
       </modus-wc-button>
-      <modus-wc-button
-        variant="filled"
-        color="primary"
-        size="md"
-        [disabled]="!selectedModelId()"
-        (buttonClick)="onCreateIn3DViewer()"
-      >
-        <modus-wc-icon name="cube" decorative size="md"></modus-wc-icon>
-        Create in 3D Viewer
-      </modus-wc-button>
+      @if (showCreateWith3d()) {
+        <modus-wc-button
+          variant="filled"
+          color="primary"
+          size="md"
+          [disabled]="!selectedModelId()"
+          (buttonClick)="onCreateIn3DViewer()"
+        >
+          <modus-wc-icon name="cube" decorative size="md"></modus-wc-icon>
+          Create in 3D Viewer
+        </modus-wc-button>
+      }
     </div>
   }
 </div>
