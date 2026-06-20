@@ -798,7 +798,7 @@ export function generatePresetSummary(presetId: FeatureVisibilityPresetId): stri
 export class FeatureVisibilityService {
   private readonly environmentType = inject(FEATURE_VISIBILITY_ENV_TYPE, { optional: true }) ?? 'local';
   readonly baseMode: EnvMode = resolveEnvironmentMode(this.environmentType);
-  readonly canUseLocalOverrides = this.baseMode === 'internal';
+  readonly canUseLocalOverrides = this.baseMode === 'internal' || this.baseMode === 'dev-deployed';
 
   private readonly previewExternalMode = signal(this.loadPreviewMode());
   private readonly overrides = signal<Partial<Record<FeatureFlagKey, boolean>>>(this.loadOverrides());
@@ -1080,9 +1080,9 @@ export class FeatureVisibilityService {
   }
 
   private resolveOwnFlag(key: FeatureFlagKey): boolean {
-    // featureVisibilityControls is never resolvable on deployed environments,
-    // but in internal (localhost) mode it follows the normal override/preset logic.
-    if (key === 'featureVisibilityControls' && !this.canUseLocalOverrides) {
+    // featureVisibilityControls is always hidden on stg/prod external builds,
+    // but allowed on the dev-deployed site so the team can inspect and adjust presets.
+    if (key === 'featureVisibilityControls' && this.baseMode === 'external') {
       return false;
     }
 
