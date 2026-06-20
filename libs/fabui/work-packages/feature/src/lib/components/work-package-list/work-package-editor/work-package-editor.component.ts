@@ -83,6 +83,9 @@ export class WorkPackageEditorComponent {
     { id: 'tags', label: 'Tags', icon: 'tag' },
   ];
 
+  readonly selectedProjectId = signal<string | null>(null);
+  readonly fetchingDefaults = signal(false);
+
   private readonly draft = signal<WPEditorDraft>({});
 
   private readonly groupValidity = signal<Record<WPEditorFormGroupId, boolean>>({
@@ -107,6 +110,12 @@ export class WorkPackageEditorComponent {
   // ── Event handlers from child forms ────────────────────────────────────────
 
   constructor() {
+    // Initialize selectedProjectId from the pre-selected projectId input
+    effect(() => {
+      const id = this.projectId();
+      if (id) this.selectedProjectId.set(id);
+    });
+
     // Seed draft when entering edit mode so untouched fields are preserved on save
     effect(() => {
       const wp = this.workPackage();
@@ -143,8 +152,13 @@ export class WorkPackageEditorComponent {
     });
   }
 
+  onFetchingDefaultsChange(fetching: boolean): void {
+    this.fetchingDefaults.set(fetching);
+  }
+
   onProjectChange(value: ProjectFormValue): void {
     this.draft.update((d) => ({ ...d, projectId: value.projectId }));
+    this.selectedProjectId.set(value.projectId ?? null);
   }
 
   onProjectValidityChange(isValid: boolean): void {
