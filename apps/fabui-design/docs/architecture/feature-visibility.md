@@ -560,3 +560,20 @@ private resolve(key: FeatureFlagKey): boolean {
 | One-shot sync (Playwright) | `apps/fabui-design/tools/sync-may26-from-app.ts` (`npx nx fv-sync fabui-design`) |
 | Manual sync (JSON file) | `apps/fabui-design/tools/sync-may26-preset.ts` |
 | Nx targets | `apps/fabui-design/project.json` → `fv-sync`, `fv-watch` |
+
+---
+
+## CI / Deployment
+
+Builds are triggered automatically when commits land on `develop`.
+
+| Resource | URL |
+|---|---|
+| Build history | https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/builds |
+| fabui-design build plan | https://bamboo.trimble.tools/browse/MEPPTF-FABUIDESIGN |
+| Trigger plan (routes affected apps) | https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-RAPP |
+
+**To verify a deploy landed on the dev site:**
+1. Check the latest `MEPPTF-FABUIDESIGN` build is green
+2. Open `dev-fabui-design.mepdevelopment.net` in an incognito window (avoids service worker cache)
+3. Go to **Settings → Feature Visibility** → click a preset card — the **Deployment Preferences** section confirms the new build is live
