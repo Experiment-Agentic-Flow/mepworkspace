@@ -29,14 +29,12 @@ import CustomStore from 'devextreme/data/custom_store';
 import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'fabui-work-package-list',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcBadge, FabuiModusWcModal],
+  imports: [CommonModule, TranslocoModule, DxDataGridModule, ModusWcButton, ModusWcIcon, ModusWcBadge],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     {
@@ -74,13 +72,13 @@ export class WorkPackageListComponent {
   public readonly createClick = output<void>();
   public readonly editClick = output<IWorkPackage>();
   public readonly deleteClick = output<IWorkPackage>();
+  public readonly paginationLoadedChange = output<number>();
+  public readonly paginationTotalChange = output<number>();
   public readonly showProjectColumn = input(true);
   public readonly projectId = input<string | null>(null);
   public readonly loading = signal(false);
   public readonly totalCount = signal(0);
   public readonly error = signal<string | null>(null);
-  public readonly deleteConfirmOpen = signal(false);
-  public readonly pendingDeleteWorkPackage = signal<IWorkPackage | null>(null);
 
   readonly showColumnChooser = input(false);
   readonly viewMode = input<'table' | 'group'>('table');
@@ -112,16 +110,38 @@ export class WorkPackageListComponent {
       this.dataGrid?.instance?.refresh();
     });
 
-    this.workPackagesFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.workPackagesFacade.createWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       this.inFlightRequestKey = null;
       this.inFlightPromise = null;
-      this.dataGrid?.instance?.refresh();
+      const refreshed = this.dataGrid?.instance?.refresh();
+      if (refreshed && workPackage?.id) {
+        const id = workPackage.id;
+        void refreshed.then(() => {
+          this.dataGrid?.instance?.option("focusedRowKey", id);
+          //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
+          //--- this will navigate to the newly created or edited work package
+          //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
+          //--- keep this code commented out for now, in case we want to use it in the future
+          //this.dataGrid?.instance?.navigateToRow(id);
+        });
+      }
     });
 
-    this.workPackagesFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.workPackagesFacade.updateWorkPackageSuccess$.pipe(takeUntilDestroyed()).subscribe(({ workPackage }) => {
       this.inFlightRequestKey = null;
       this.inFlightPromise = null;
-      this.dataGrid?.instance?.refresh();
+      const refreshed = this.dataGrid?.instance?.refresh();
+      if (refreshed && workPackage?.id) {
+        const id = workPackage.id;
+        void refreshed.then(() => {
+          this.dataGrid?.instance?.option("focusedRowKey", id);
+          //--- enabled focusedRowEnabled and autoNavigateToFocusedRow to true in the html file
+          //--- this will navigate to the newly created or edited work package
+          //--- navigateToRow(id) is another way to do it but it needs some css highlighting to be implemented, so we are using the focusedRowKey option instead
+          //--- keep this code commented out for now, in case we want to use it in the future
+          //this.dataGrid?.instance?.navigateToRow(id);
+        });
+      }
     });
 
     effect(() => {
@@ -191,11 +211,15 @@ export class WorkPackageListComponent {
             throw new Error(error);
           }
 
-          this.totalCount.set(pagination?.totalItems ?? 0);
+          const total = pagination?.totalItems ?? 0;
+          const loaded = workPackages?.length ?? 0;
+          this.totalCount.set(total);
+          this.paginationLoadedChange.emit(loaded);
+          this.paginationTotalChange.emit(total);
 
           return {
             data: workPackages ?? [],
-            totalCount: pagination?.totalItems ?? 0,
+            totalCount: total,
           };
         } finally {
           this.loading.set(false);
@@ -231,32 +255,7 @@ export class WorkPackageListComponent {
       return;
     }
 
-    this.pendingDeleteWorkPackage.set(workPackage);
-    this.deleteConfirmOpen.set(true);
-  }
-
-  public onDeleteCancel(): void {
-    this.deleteConfirmOpen.set(false);
-    this.pendingDeleteWorkPackage.set(null);
-  }
-
-  public onDeleteConfirm(): void {
-    const workPackage = this.pendingDeleteWorkPackage();
-    this.deleteConfirmOpen.set(false);
-
-    if (!workPackage?.id) {
-      this.pendingDeleteWorkPackage.set(null);
-      return;
-    }
-
-    this.workPackagesFacade.deleteWorkPackage(workPackage.id, 'work-packages.work-package-delete');
     this.deleteClick.emit(workPackage);
-    this.pendingDeleteWorkPackage.set(null);
-  }
-
-  public getPendingDeletePackageDisplayId(): string {
-    const workPackage = this.pendingDeleteWorkPackage();
-    return workPackage?.name ?? workPackage?.id ?? '';
   }
 
   public readonly getProjectName = (workPackage: IWorkPackage | null | undefined): string =>
