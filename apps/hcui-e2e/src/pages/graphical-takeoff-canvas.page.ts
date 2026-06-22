@@ -29,8 +29,12 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // how many annotations were placed.
   private _lastAnnotationPos: { x: number; y: number } | undefined;
 
-  // BasePage requires goto() — the canvas has no standalone URL.
-  async goto(): Promise<void> {}
+  /** Canvas has no standalone URL — goto() is intentionally not supported. */
+  override async goto(): Promise<void> {
+    throw new Error(
+      "[GraphicalTakeoffCanvasPage] goto() is not supported — navigate via EstimatePage."
+    );
+  }
 
   /**
    * Waits for #canvasContainer to be visible and for the toolbar to shed
@@ -110,12 +114,23 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       );
     }
 
-    // Generate a unique coordinate per annotation — spacing of 50 px keeps
-    // all clicks inside the drawing area for any reasonable count value.
-    const offsets = Array.from({ length: count }, (_, i) => ({
-      x: bbox.x + 100 + i * 50,
-      y: bbox.y + 100 + i * 50,
-    }));
+    // Generate a unique coordinate per annotation. Clamp each offset to
+    // 20 px from the canvas edge so clicks always land inside the drawing
+    // area even on small/constrained viewports (e.g. CI with a side panel).
+    // Throw early if the canvas is genuinely too small — a silent click
+    // outside the drawing area would register no annotation and fail later
+    // with a misleading audit-trail timeout message.
+    const offsets = Array.from({ length: count }, (_, i) => {
+      const xOff = Math.min(100 + i * 50, bbox.width - 20);
+      const yOff = Math.min(100 + i * 50, bbox.height - 20);
+      if (xOff <= 0 || yOff <= 0) {
+        throw new Error(
+          `[GraphicalTakeoffCanvasPage] Canvas (${bbox.width}x${bbox.height}) ` +
+            `too small to place annotation ${i + 1}`
+        );
+      }
+      return { x: bbox.x + xOff, y: bbox.y + yOff };
+    });
 
     for (const { x, y } of offsets) {
       await this.page.mouse.click(x, y);

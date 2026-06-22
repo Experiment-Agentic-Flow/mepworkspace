@@ -231,10 +231,10 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // `.toolbar-disabled` only after the drawing background resolves.
     const canvas = new GraphicalTakeoffCanvasPage(page);
     await canvas.waitForReady();
+    await canvas.waitForCountTool();
     await canvas.placeCountAnnotations(2);
+    await canvas.commitViaContextMenu();
 
-        await canvas.commitViaContextMenu();
-        
     // Await the orchestrator 202 response.
     const orchResp = await orchestratorResponse;
     if (orchResp.status() !== 202 || !orchResp.ok()) {
@@ -368,8 +368,10 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
       .toBeGreaterThanOrEqual(0);
 
     // Resolve line item id for cleanup if the orchestrator body carried no id.
-    // The API returns rows newest-first; scan from index 0 to pick the most
-    // recently committed matching row.
+    // The API list is newest-first — scan forwards from index 0 to reach the
+    // most recently committed row first. (The UI grid in findTargetRowIndex is
+    // oldest-first, so that scan runs backwards; these two directions are
+    // intentionally opposite.)
     if (!createdLineItemId) {
       console.log(
         `[graphical-custom-library-takeoff] Orchestrator returned no id — ` +
