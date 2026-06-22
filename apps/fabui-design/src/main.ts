@@ -1,13 +1,11 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
+// Import fab-3d-viewer - it auto-registers the web component on import
+import '@trimble/fab-3d-viewer';
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 
-import '@trimble/fab-3d-viewer'; // This registers the web component globally, so it can be used in any template without importing a module
-import { defineFabViewer3D } from '@trimble/fab-3d-viewer';
-
-defineFabViewer3D();
 // Initialize theme before app bootstrap - use system preference only
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 const themeToSet = prefersDark ? 'modus-modern-dark' : 'modus-modern-light';
