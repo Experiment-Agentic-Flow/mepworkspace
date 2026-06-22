@@ -564,12 +564,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         return;
       }
 
+      cellElement.removeAttribute('title');
       cellElement.removeAttribute('aria-disabled');
     }
-
-    cellElement.classList.remove('disabled-cell');
-    cellElement.removeAttribute('title');
-    cellElement.removeAttribute('aria-disabled');
   }
 
   private onEditingStart(event: EditingStartEvent): void {
