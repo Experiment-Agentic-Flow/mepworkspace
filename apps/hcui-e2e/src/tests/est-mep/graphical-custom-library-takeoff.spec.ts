@@ -11,6 +11,7 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
 import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
 import { EstimatePage } from "../../pages/estimate.page";
 import { generateRunId } from "../../utils/run-id";
+import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
 
 test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing Estimate (UI)", () => {
   // 10-minute budget: drawing background load can take up to 60 s on first
@@ -228,44 +229,12 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // Wait for the canvas container and the drawing background to finish
     // loading before attempting annotations. The toolbar loses
     // `.toolbar-disabled` only after the drawing background resolves.
-    const canvasContainer = page.locator("#canvasContainer");
-    await canvasContainer.waitFor({ state: "visible", timeout: 30_000 });
-    const bbox = await canvasContainer.boundingBox();
-    if (!bbox) {
-      throw new Error(
-        "[graphical-custom-library-takeoff] #canvasContainer bounding box not found"
-      );
-    }
+    const canvas = new GraphicalTakeoffCanvasPage(page);
+    await canvas.waitForReady();
+    await canvas.placeCountAnnotations(2);
 
-    await page
-      .locator(".canvas-toolbar-controls:not(.toolbar-disabled)")
-      .waitFor({ state: "visible", timeout: 60_000 });
-
-    // Place two count-circle annotations via native mouse clicks. Offsets
-    // (+100, +150) place clicks well inside the drawing area, away from
-    // toolbar buttons at the top edge and the sidebar at the left edge.
-    await page.mouse.click(bbox.x + 100, bbox.y + 100);
-    await page.mouse.click(bbox.x + 150, bbox.y + 150);
-
-    // Right-click to open the canvas context menu.
-    await page.mouse.click(bbox.x + 150, bbox.y + 150, { button: "right" });
-
-    const commitMenuItem = page.locator("#commitRunMenuItem");
-    await commitMenuItem.waitFor({ state: "visible", timeout: 10_000 });
-
-    // Click Commit via native mouse to fire the full pointer-event sequence
-    // (DevExtreme context menus require pointerdown/mousedown/mouseup).
-    const commitBbox = await commitMenuItem.boundingBox();
-    if (!commitBbox) {
-      throw new Error(
-        "[graphical-custom-library-takeoff] #commitRunMenuItem has no bounding box"
-      );
-    }
-    await page.mouse.click(
-      commitBbox.x + commitBbox.width / 2,
-      commitBbox.y + commitBbox.height / 2
-    );
-
+        await canvas.commitViaContextMenu();
+        
     // Await the orchestrator 202 response.
     const orchResp = await orchestratorResponse;
     if (orchResp.status() !== 202 || !orchResp.ok()) {
