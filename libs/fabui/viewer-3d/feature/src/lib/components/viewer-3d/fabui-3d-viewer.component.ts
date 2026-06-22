@@ -3,10 +3,8 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { init, loadRemote } from '@module-federation/runtime';
 
-// The manifest is loaded through the /fabshop3d reverse-proxy (proxy.conf.json / nginx.conf)
-// so the browser sees a same-origin request and the CORS restriction is avoided.
-// /remoteEntry.js and top-level /assets/* JS/CSS/font files are also
-// proxied because the manifest bakes in an absolute publicPath of "/".
+// Always request the manifest through the same-origin /fabshop3d reverse-proxy.
+// This avoids browser CORS issues in both localhost (proxy.conf.json) and cloud (nginx.conf).
 const remoteEntry = `${window.location.origin}/fabshop3d/mf-manifest.json`;
 
 const remoteName = 'fab-3d-provider';

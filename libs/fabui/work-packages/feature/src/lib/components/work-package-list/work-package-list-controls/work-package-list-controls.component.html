@@ -25,11 +25,13 @@
       </div>
 
       <div class="work-package-list__control-group search-group">
-        <modus-wc-text-input
+        <fabui-modus-wc-text
           [size]="'md'"
           [includeSearch]="true"
           [includeClear]="true"
           [bordered]="true"
+          [autoComplete]="'off'"
+          [autoCorrect]="'off'"
           [id]="'workPackageSearch'"
           [style.width.%]="100"
           [type]="'search'"
@@ -38,7 +40,7 @@
           [value]="searchTerm()"
           (inputChange)="onSearchTermChange($any($event.target).value)"
           (clearClick)="onSearchTermChange('')"
-        ></modus-wc-text-input>
+        ></fabui-modus-wc-text>
       </div>
 
       <div class="work-package-list__control-group pagination-group">

@@ -64,13 +64,13 @@ Omit if the rejection spans multiple sections, is unclear, or relates to the BRI
    This file records spec acceptance/rejection signals as a proxy for spec quality ("Keep Rate").
    Rejection reasons help identify which workflow steps produce the most rework.
 
-   | Date | Key | Type | Status | Reason | Section | Score | Comments |
-   |------|-----|------|--------|--------|---------|-------|----------|
+   | Date | Key | Type | Status | Reason | Section | Score | Comments | WorkflowId |
+   |------|-----|------|--------|--------|---------|-------|----------|------------|
    ```
 
    **Row to append**:
    ```
-   | {date} | {JIRA_KEY} | {issueType | unknown} | rejected | {reason-code} | {section-number | —} | {qualityScore | N/A} | {comments | —} |
+   | {date} | {JIRA_KEY} | {issueType | unknown} | rejected | {reason-code} | {section-number | —} | {qualityScore | N/A} | {comments | —} | {workflowId from spec frontmatter | legacy} |
    ```
 
 5. **Surface remediation guidance** based on rejection reason:

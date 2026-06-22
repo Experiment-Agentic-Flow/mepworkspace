@@ -17,7 +17,7 @@ const createWorkPackage = (overrides: Partial<IWorkPackage> = {}): IWorkPackage 
   name: 'MEP-100',
   project: { id: 'project-001', name: 'Mercury Tower', color: '#1f77b4' },
   description: 'Test package',
-  status: 'Draft',
+  status: 'draft',
   workshop: null,
   dueDate: null,
   vdcDueDate: null,
@@ -43,8 +43,8 @@ describe('WorkPackagesFacade', () => {
           initialState: {
             [WORK_PACKAGES_FEATURE_KEY]: {
               workPackages: [
-                createWorkPackage({ id: 'wp-1', status: 'Complete' }),
-                createWorkPackage({ id: 'wp-2', status: 'In Progress', number: 101, name: 'MEP-101' }),
+                createWorkPackage({ id: 'wp-1', status: 'complete' }),
+                createWorkPackage({ id: 'wp-2', status: 'in-progress', number: 101, name: 'MEP-101' }),
               ],
               loading: false,
               error: null,

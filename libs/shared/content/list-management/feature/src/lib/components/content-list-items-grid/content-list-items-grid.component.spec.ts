@@ -393,6 +393,22 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
+    it('should refresh the grid on itemUpdatedSuccess', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      const itemUpdatedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemUpdatedSuccess$ = itemUpdatedSuccessSubject;
+
+      initializeComponent();
+      component.mepGrid = <any>{
+        dxGrid: getMockDxDataGrid(),
+      };
+
+      // Act
+      itemUpdatedSuccessSubject.next({});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
     it('should only redraw changes after updates and not refresh the entire grid', () => {
       initializeComponent();
 
@@ -1087,6 +1103,20 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.gridOptions).toEqual(
         expect.objectContaining({
           errorRowEnabled: false,
+        })
+      );
+    });
+
+    it('should configure rowDragging with defaults for list item movement', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.rowDragging).toEqual(
+        expect.objectContaining({
+          group: 'none',
+          allowDropInsideItem: false,
+          allowReordering: false,
+          showDragIcons: false,
+          container: '#itemsGrid',
         })
       );
     });
