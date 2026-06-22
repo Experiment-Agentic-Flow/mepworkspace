@@ -79,9 +79,10 @@ export class ProjectDashboardComponent {
 
   readonly statusConfig = STATUS_CONFIG;
   readonly showViewer3d = this.featureVisibility.isVisible('viewer3d');
-  readonly showProjectDashboardStats = this.featureVisibility.isVisible('projectDashboardStats');
-  readonly showProjectDashboardWorkPackages = this.featureVisibility.isVisible('projectDashboardWorkPackages');
-  readonly showProjectDashboard3dModels = this.featureVisibility.isVisible('projectDashboard3dModels');
+  readonly showDashboardStatusBanner = this.featureVisibility.isVisible('projectDetailsDashboardStatusBanner');
+  readonly showProjectDashboardStats = this.featureVisibility.isVisible('projectDetailsDashboardStats');
+  readonly showProjectDashboardWorkPackages = this.featureVisibility.isVisible('projectDetailsDashboardWorkPackages');
+  readonly showProjectDashboard3dModels = this.featureVisibility.isVisible('projectDetailsDashboard3dModels');
   readonly simplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
 
   readonly newSectionModels = computed(() => {
@@ -118,15 +119,17 @@ export class ProjectDashboardComponent {
     return this.corsaSectionModels().filter((m) => this.modelClassification.isModelOutdated(pid, m.id, m.name));
   });
 
+  readonly regularCorsaModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.corsaSectionModels().filter((m) => !this.modelClassification.isModelOutdated(pid, m.id, m.name));
+  });
+
   readonly outdatedOtherModels = computed(() => {
     void this.modelClassification.stateVersion();
     const pid = this.tcProjectId();
     return this.otherSectionModels().filter((m) => this.modelClassification.isModelOutdated(pid, m.id, m.name));
   });
-
-  isModelOutdated(model: DashboardModel): boolean {
-    return this.modelClassification.isModelOutdated(this.tcProjectId(), model.id, model.name);
-  }
 
   readonly otherSectionCollapsed = signal(true);
 

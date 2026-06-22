@@ -1,14 +1,16 @@
 <div class="dashboard-container">
   <!-- Status Banner -->
-  <div class="status-banner" [class]="projectStatusClass()">
-    <div class="status-content">
-      <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-      <span class="status-text">Project Status: <strong>{{ projectStatusLabel() }}</strong></span>
+  @if (showDashboardStatusBanner()) {
+    <div class="status-banner" [class]="projectStatusClass()">
+      <div class="status-content">
+        <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+        <span class="status-text">Project Status: <strong>{{ projectStatusLabel() }}</strong></span>
+      </div>
+      <div class="status-summary">
+        {{ completedWorkPackages() }} of {{ totalWorkPackages() }} Work Packages Completed
+      </div>
     </div>
-    <div class="status-summary">
-      {{ completedWorkPackages() }} of {{ totalWorkPackages() }} Work Packages Completed
-    </div>
-  </div>
+  }
 
   <!-- KPI Metrics Row -->
   @if (showProjectDashboardStats()) {
@@ -227,15 +229,25 @@
                   {{ simplifiedIngestion() ? 'Fabrication models' : 'Corsa models' }} ({{ corsaSectionModels().length }})
                 </span>
                 @if (outdatedCorsaModels().length > 0) {
-                  <span class="model-section-outdated-badge" title="Outdated models in Trimble Connect">
+                  <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
                     <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
                     {{ outdatedCorsaModels().length }}
                   </span>
                 }
               </div>
-              @for (model of corsaSectionModels(); track model.id) {
+              @if (outdatedCorsaModels().length > 0) {
+                <div class="models-subsection-updates">
+                  <div class="models-subsection-label">New version available ({{ outdatedCorsaModels().length }})</div>
+                  @for (model of outdatedCorsaModels(); track model.id) {
+                    <ng-container
+                      *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
+                    ></ng-container>
+                  }
+                </div>
+              }
+              @for (model of regularCorsaModels(); track model.id) {
                 <ng-container
-                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true, isOutdated: isModelOutdated(model) }"
+                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
                 ></ng-container>
               }
             </div>
@@ -255,7 +267,7 @@
                 ></modus-wc-icon>
                 <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
                 @if (outdatedOtherModels().length > 0) {
-                  <span class="model-section-outdated-badge" title="Outdated models in Trimble Connect">
+                  <span class="model-section-outdated-badge" title="New version available in Trimble Connect">
                     <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
                     {{ outdatedOtherModels().length }}
                   </span>
@@ -264,7 +276,7 @@
               @if (!otherSectionCollapsed()) {
                 @for (model of otherSectionModels(); track model.id) {
                   <ng-container
-                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false, isOutdated: isModelOutdated(model) }"
+                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
                   ></ng-container>
                 }
               }
@@ -273,7 +285,7 @@
         }
       </div>
 
-      <ng-template #modelRow let-model let-showBadge="showBadge" let-isOutdated="isOutdated">
+      <ng-template #modelRow let-model let-showBadge="showBadge">
         <div class="model-row" [class.clickable]="showViewer3d()" (click)="onOpenModel(model)">
           <div class="model-icon" [class.has-thumbnail]="model.thumbnailUrl">
             @if (model.thumbnailUrl) {
@@ -287,15 +299,6 @@
           <div class="model-details">
             <div class="model-name-row">
               <span class="model-name">{{ model.name }}</span>
-              @if (isOutdated) {
-                <span
-                  class="model-outdated-icon"
-                  title="A newer version of this model is available in Trimble Connect."
-                  aria-label="Model out of date"
-                >
-                  <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
-                </span>
-              }
               @if (showBadge) {
                 @let badge = getClassificationBadge(model);
                 @if (badge) {

@@ -43,6 +43,7 @@ import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/p
 import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
 import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import { BomGridComponent, BOMItem, generateMockBOMData } from '@hcworkspace/fabui-design/viewer-3d/feature';
 
 // File and folder interfaces
 interface FileItem {
@@ -142,6 +143,7 @@ interface FilterOption {
     ProjectDetailsToolbarPanelComponent,
     ProjectDashboardComponent,
     WorkPackagesComponent,
+    BomGridComponent,
   ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -202,15 +204,18 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
-  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('dashboard');
+  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings'>('dashboard');
 
   // Feature flags
-  readonly showCorsaViews = this.featureVisibility.isVisible('projectCorsaViews');
-  readonly showFilesTab = this.featureVisibility.isVisible('projectFilesTab');
-  readonly showActivityTab = this.featureVisibility.isVisible('projectActivityTab');
+  readonly showDashboardTab = this.featureVisibility.isVisible('projectDetailsDashboard');
+  readonly showCorsaViews = this.featureVisibility.isVisible('projectDetailsCorsaViews');
+  readonly showFilesTab = this.featureVisibility.isVisible('projectDetailsFilesTab');
+  readonly showWorkPackagesTab = this.featureVisibility.isVisible('projectDetailsWorkPackages');
+  readonly showBomTab = this.featureVisibility.isVisible('projectDetailsBomTab');
+  readonly showActivityTab = this.featureVisibility.isVisible('projectDetailsActivityTab');
   readonly showProjectSettings = this.featureVisibility.isVisible('projectSettings');
-  readonly showProjectEdit = this.featureVisibility.isVisible('projectEdit');
-  readonly showProjectInfoPanel = this.featureVisibility.isVisible('projectInfoPanel');
+  readonly showProjectEdit = this.featureVisibility.isVisible('projectDetailsEdit');
+  readonly showProjectInfoPanel = this.featureVisibility.isVisible('projectDetailsInfoPanel');
   readonly showWorkPackagesCreate = this.featureVisibility.isVisible('workPackagesCreate');
   readonly showWorkPackagesFilterToolbar = this.featureVisibility.isVisible('workPackagesFilterToolbar');
   showViewToggle = signal(true); // Show view toggle (grid/list)
@@ -218,14 +223,21 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Tabs configuration for modus-wc-tabs
   tabs = computed(() => {
     const tabList: { id: string; label: string }[] = [];
-    tabList.push({ id: 'dashboard', label: 'Dashboard' });
+    if (this.showDashboardTab()) {
+      tabList.push({ id: 'dashboard', label: 'Dashboard' });
+    }
     if (this.showCorsaViews()) {
       tabList.push({ id: 'corsa-views', label: 'Corsa Views' });
     }
     if (this.showFilesTab()) {
       tabList.push({ id: 'files', label: 'Files' });
     }
-    tabList.push({ id: 'work-packages', label: 'Work Packages' });
+    if (this.showWorkPackagesTab()) {
+      tabList.push({ id: 'work-packages', label: 'Work Packages' });
+    }
+    if (this.showBomTab()) {
+      tabList.push({ id: 'bom', label: 'Bill of Materials' });
+    }
     if (this.showActivityTab()) {
       tabList.push({ id: 'activity', label: 'Activity' });
     }
@@ -413,6 +425,12 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Work packages stats from the service (for sidebar)
   private projectWorkPackages = signal<WpWorkPackage[]>([]);
 
+  // Read-only BOM tab data (prototype seed data)
+  private readonly bomMockData = generateMockBOMData(1000);
+  readonly bomItems = signal<BOMItem[]>(this.bomMockData.items);
+  readonly bomWorkPackages = signal(this.bomMockData.workPackages);
+  readonly bomSpools = signal(this.bomMockData.spools);
+
   // Computed values
   filteredFiles = computed(() => {
     let files = this.allFiles();
@@ -576,6 +594,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       'models',
       'files',
       'work-packages',
+      'bom',
       'activity',
       'settings',
     ];
@@ -583,14 +602,17 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       return;
     }
     if (
+      (raw === 'dashboard' && !this.showDashboardTab()) ||
       (raw === 'corsa-views' && !this.showCorsaViews()) ||
       (raw === 'files' && !this.showFilesTab()) ||
+      (raw === 'work-packages' && !this.showWorkPackagesTab()) ||
+      (raw === 'bom' && !this.showBomTab()) ||
       (raw === 'activity' && !this.showActivityTab())
     ) {
       return;
     }
     this.activeTab.set(
-      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'
+      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings'
     );
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -644,6 +666,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSwitchToWorkPackagesTab(): void {
+    if (!this.showWorkPackagesTab()) return;
     this.activeTab.set('work-packages');
   }
 
@@ -697,7 +720,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     const index = typeof event === 'number' ? event : event.detail.newTab;
     const tab = this.tabs()[index];
     if (tab) {
-      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
+      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings');
     }
   }
 
