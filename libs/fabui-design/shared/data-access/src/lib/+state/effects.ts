@@ -6,6 +6,14 @@ import * as DataAccessActions from './actions';
 import { formatApiError } from './api-error.util';
 import { DataAccessService } from './service';
 
+function classifyProjectsError(error: unknown): string {
+  const maybeError = error as { status?: number; error?: unknown };
+  if (maybeError?.status === 0) {
+    return 'Unable to reach project API (network/CORS). Verify corsaURI and backend CORS policy.';
+  }
+  return formatApiError('getProjects', error);
+}
+
 @Injectable()
 export class DataAccessEffects {
   getPicklists$ = createEffect(() =>
@@ -50,7 +58,7 @@ export class DataAccessEffects {
             });
           }),
           catchError((error) => {
-            const userMsg = 'Error retrieving projects - ' + formatApiError('getProjects', error);
+            const userMsg = 'Error retrieving projects - ' + classifyProjectsError(error);
             this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
             return of(DataAccessActions.getProjectsFailure({ error }));
           })

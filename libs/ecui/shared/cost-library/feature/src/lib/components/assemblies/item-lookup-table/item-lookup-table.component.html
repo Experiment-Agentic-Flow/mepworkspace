@@ -1,0 +1,35 @@
+<div 
+  class="row h-100" 
+  (click)="spreadsheet?.hideContextMenu();" 
+  (keyup)="spreadsheet?.hideContextMenu();" 
+  [style.backgroundColor]="'white'" 
+  *transloco="let tl; prefix: 'costLibrary.createAssembly.itemLookupTable'">
+  <div class="col row-header h-100">
+
+    <div class="row justify-content-between variables-checkbox" style="align-items: center;">
+      <div class="col">
+        <div>
+          <input-label
+            [label]="variablesLabel"
+            [inputId]="'spec-variables-checkbox-droplist'"
+            [alwaysShowLabel]="true"
+          ></input-label>
+          <bs-check-box-combo-box
+            [id]="'spec-variables-checkbox-droplist'"
+            icon="arrow_drop_down"
+            iconSize="24px"
+            fontSize="14px"
+            height="36px"
+            width="100%"
+            menuWidth="100%"
+            [placeholder]="variablesPlaceholder"
+            [cssBorderBottom]="'#EAEAEF'"
+            [itemsSource]="specificationVariablesSource"
+            [checkedItemIds]="specificationVariablesCheckedItemIds"
+            (checkBoxChanged)="onSpecificationVariablesChanged()"
+          ></bs-check-box-combo-box>
+        </div>
+      </div>
+    </div>    
+  </div>      
+</div>      

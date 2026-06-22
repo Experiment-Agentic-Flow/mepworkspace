@@ -87,6 +87,10 @@ describe('TableComponent', () => {
     it('should create', () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
+
+    it('should default smallTable to false when not explicitly set', () => {
+      expect(component.smallTable).toBe(false);
+    });
   });
 
   describe('loadButtonMenu', () => {
@@ -470,7 +474,7 @@ describe('TableComponent', () => {
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
 
-      component.textInputEditComplete({} as Event, 0, 0);
+      component.textInputEditComplete(true, 0, 0);
       component.validateInputField = new TableValidateInputField();
 
       let error = { errorCode: "", errorArgs: {}};
@@ -478,10 +482,10 @@ describe('TableComponent', () => {
         return error;
       };
 
-      component.textInputEditComplete({} as Event, 0, 0);
+      component.textInputEditComplete(true, 0, 0);
 
       error = { errorCode: "oops", errorArgs: {}};
-      component.textInputEditComplete({} as Event, 0, 0);
+      component.textInputEditComplete(true, 0, 0);
     });
   });
 
