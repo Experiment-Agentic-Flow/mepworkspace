@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BidBreakdownDefinition, BidBreakdownResponse, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition, BidBreakdownResponse } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { Observable } from 'rxjs';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import { HttpClient } from '@angular/common/http';
@@ -30,5 +30,4 @@ export class BidBreakdownService {
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
   }
-
-  
+}
