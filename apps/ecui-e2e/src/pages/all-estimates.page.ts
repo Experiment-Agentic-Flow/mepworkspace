@@ -18,7 +18,7 @@ export class AllEstimatesPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.createEstimateButton = page.locator('#add-estimateButton');
+    this.createEstimateButton = page.locator('#add-estimate');
   }
 
   /**

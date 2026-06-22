@@ -1,13 +1,12 @@
-/*!
+﻿/*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-
 // spec: specs/add-cost-library-item.md
 // seed: src/tests/libraries/add-cost-library-item.seed.spec.ts
 
-import { test, expect, AUTH_FILE } from "../../fixtures/index";
-import { extractBearerToken } from "../../auth/token-helper";
-import { CostLibraries } from "../../apis/cost-libraries/cost-libraries";
+import { test, expect } from "../../fixtures/index";
+import { CostLibraryItemPage } from "../../pages/cost-library-item.page";
+import { ADD_COST_LIBRARY_ITEM_DATA as data } from "./add-cost-library-item.data";
 
 test.setTimeout(180_000);
 
@@ -22,277 +21,185 @@ test.describe("Add Item in Cost Library", () => {
     costLibraryItemId = null;
   });
 
-  test.afterEach(async ({ page, request, envConfig }) => {
+  test.afterEach(async ({ page, costLibrariesApi }) => {
     // Always attempt API cleanup regardless of test outcome.
-    // Read token from AUTH_FILE on disk (hcui-e2e pattern) — does not depend
-    // on the page being in a valid state after a test failure.
-    let token: string;
-    try {
-      token = extractBearerToken(AUTH_FILE);
-    } catch (e) {
-      console.warn(`[afterEach] Could not extract bearer token: ${e instanceof Error ? e.message : String(e)}`);
-      return;
-    }
-    if (token) {
-      const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
-      const api = new CostLibraries(request, token, apiBaseUrl);
-
-      if (costLibraryId && costLibraryItemId) {
-        try {
-          await api.deleteCostLibraryItem(costLibraryId, costLibraryItemId);
-        } catch (e) {
-          console.warn(`[afterEach] Failed to delete item "${costLibraryItemId}": ${e instanceof Error ? e.message : String(e)}`);
-        }
+    // The costLibrariesApi fixture provides a pre-authenticated client —
+    // no need to re-read the token from AUTH_FILE here.
+    if (costLibraryId && costLibraryItemId) {
+      try {
+        await costLibrariesApi.deleteCostLibraryItem(costLibraryId, costLibraryItemId);
+      } catch (e) {
+        console.warn(`[afterEach] Failed to delete item "${costLibraryItemId}": ${e instanceof Error ? e.message : String(e)}`);
       }
+    }
 
-      if (costLibraryId) {
-        try {
-          // Verify the cost library exists in the UI before deletion
-          const verified = await api.verifyCostLibraryExistsBeforeDeletion(page, costLibraryName);
-          if (verified) {
-            await api.deleteCostLibrary(costLibraryId);
-            console.log(`[afterEach] Successfully deleted cost library "${costLibraryName}"`);
-          } else {
-            console.warn(`[afterEach] Cost library "${costLibraryName}" not found in UI; skipping API deletion to prevent orphaning other libraries.`);
-          }
-        } catch (e) {
-          console.warn(`[afterEach] Failed to delete library "${costLibraryId}": ${e instanceof Error ? e.message : String(e)}`);
-        }
+    if (costLibraryId) {
+      try {
+        await costLibrariesApi.deleteCostLibrary(costLibraryId);
+        console.log(`[afterEach] Successfully deleted cost library "${costLibraryName}" (id: ${costLibraryId})`);
+      } catch (e) {
+        // 404 means the test itself already removed the library — safe to ignore.
+        if (e instanceof Error && e.message.includes('404')) return;
+        console.warn(
+          `[afterEach] Failed to clean up cost library "${costLibraryName}" (id: ${costLibraryId}). ` +
+            `Error: ${e instanceof Error ? e.message : String(e)}`,
+        );
       }
     }
   });
 
   test("Add item to Cost Library and verify all fields persist", async ({
     page,
-    request,
-    envConfig,
+    costLibrariesApi,
   }) => {
-    // ── 1. Navigate to /libraries ────────────────────────────────────────────
-    await page.goto("/libraries");
-    await page.locator("#add-cost-libraryButton").waitFor({ state: "visible", timeout: 15_000 });
+    const libraryPage = new CostLibraryItemPage(page);
 
-    // ── 2. Create Cost Library via API ───────────────────────────────────────
-    const token = extractBearerToken(AUTH_FILE);
-    const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
-    const api = new CostLibraries(request, token, apiBaseUrl);
-    costLibraryId = await api.createCostLibrary(costLibraryName);
-
-    // ── 3. Navigate to the library detail page ───────────────────────────────
-    await page.goto(`/libraries/costs/${costLibraryId}`);
-    await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 });
-
-    // ── 4 & 5. Click "Create" — form opens inline ────────────────────────────
-    await page.getByRole("button", { name: /create/i }).click();
-    await page.getByRole("textbox", { name: /item code/i }).waitFor({ state: "visible", timeout: 30_000 });
-
-    // ── 6. Fill Item Code then Tab ───────────────────────────────────────────
-    // Tab commits the code, triggers auto-save, generates item ID, and enables the form
-    await page.getByRole("textbox", { name: /item code/i }).fill("0000");
-    await page.keyboard.press("Tab");
-
-    // The app has no /items/:id route — the URL stays at /libraries/costs/{libId}
-    // throughout the item lifecycle. Item ID capture is deferred to the DOM below.
-
-    // Wait for the form to become interactable (Description is a reliable gate)
-    await expect(page.locator('[data-test-field="edit-item-description"]')).toBeEnabled({ timeout: 15_000 });
-
-    // ── 7. Fill Description ──────────────────────────────────────────────────
-    await page.locator('[data-test-field="edit-item-description"]').fill("Test Description for Pipe");
-    await page.keyboard.press("Tab");
-
-    // ── 8. Select Cost Types: Labor and Material ─────────────────────────────
-    // Multi-select checkbox dropdown — open once, click both (dropdown stays open), Escape to close
-    const costTypesBtn  = page.locator('[data-test-field="edit-item-costTypes-button"]');
-    const costTypesList = page.locator('[data-test-field="edit-item-costTypes-list"]');
-    await costTypesBtn.click();
-    await costTypesList.waitFor({ state: "visible", timeout: 10_000 });
-    await costTypesList.getByText("Labor",    { exact: true }).click();
-    await costTypesList.getByText("Material", { exact: true }).click();
-    await page.keyboard.press("Escape");
-
-    // ── 9. Select Takeoff Unit = LF ──────────────────────────────────────────
-    // Type-ahead input: click to open, type to filter, click the matching suggestion
-    const takeoffInput = page.locator('[data-test-field="edit-item-takeoffUnit"]');
-    const takeoffList  = page.locator('#item\\:\\:takeoffUnitDropDown');
-    await takeoffInput.click();
-    await takeoffList.waitFor({ state: "visible", timeout: 10_000 });
-    await takeoffInput.fill("LF");
-    // getByText traverses child elements and matches exactly "LF" (case-sensitive)
-    await takeoffList.getByText("LF", { exact: true }).first().click();
-
-    // Wait for the spinner to hide (auto-save of cost types + takeoff unit completes)
-    await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 });
-
-    // ── 10. Click the "Costs" tab to load cost rows ──────────────────────────
-    // The Costs tab is enabled after the item is created (isNewRow = false).
-    // Clicking it triggers the API to return cost items for the selected cost types,
-    // which causes the Labor and Material input rows to render.
-    //
-    // NOTE: The tab uses the attribute "datatestfield" (no hyphens), which differs
-    // from the "data-test-field" (hyphenated) convention used everywhere else.
-    // This matches the actual DOM attribute emitted by the costs-tab host element.
-    await page.locator('[datatestfield="costs-tab"]').click();
-
-    // Wait for the first cost row input to become available.
-    // Labor Productivity uses fieldName "conversionByUnit" → data-test-field="edit-item-cost-conversionByUnit"
-    await page.locator('[data-test-field="edit-item-cost-conversionByUnit"]').waitFor({ state: "visible", timeout: 30_000 });
-
-    // Extract item ID from the cost-row element ID attribute.
-    // The app has no /items/:id route so the URL never changes; the element ID on every
-    // cost-row input reliably encodes the item ID: "item:{itemId}:cost:{type}:{field}".
-    if (!costLibraryItemId) {
-      const inputId = await page
-        .locator('[data-test-field="edit-item-cost-conversionByUnit"]')
-        .getAttribute("id");
-      const idMatch = inputId?.match(/^item:([^:]+):/);
-      if (idMatch) costLibraryItemId = idMatch[1];
-    }
-
-    // Wait for all in-flight API requests (auto-saves from Cost Types + Takeoff Unit) to settle
-    // before filling cost values — avoids a race condition where the API response resets Labor rows.
-    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch((e: Error) => {
-      console.warn("[test] networkidle timeout:", e.message);
+    await test.step("1. Navigate to /libraries", async () => {
+      await page.goto("/libraries");
+      await libraryPage.addCostLibraryButton.waitFor({ state: "visible", timeout: 15_000 });
     });
 
-    // Scope cost-field locators to their respective cost-type rows to avoid
-    // relying on DOM order when both Labor and Material share the "edit-item-cost-rate" attribute.
-    // NOTE: The filter relies on the CSS class ".cost-row-label" — an implementation detail of
-    // item-form-cost-row. If the component is restyled and the class renamed, replace with a
-    // data-test attribute filter once one is available on the cost-row label element.
-    const laborRow    = page.locator("item-form-cost-row").filter({ has: page.locator(".cost-row-label", { hasText: "Labor" }) });
-    const materialRow = page.locator("item-form-cost-row").filter({ has: page.locator(".cost-row-label", { hasText: "Material" }) });
+    await test.step("2. Create Cost Library via API", async () => {
+      costLibraryId = await costLibrariesApi.createCostLibrary(costLibraryName);
+    });
 
-    // ── 11-12. Cost values: Labor Productivity/Rate and Material Price/Conversion ─
-    // Use pressSequentially() so keydown/keyup events fire, keeping Angular's
-    // hasChanges in sync (fill() skips those events causing silent value drops).
-    // click() first so onFocus() → input.select() clears any existing content.
-    //
-    // Field order: Productivity BEFORE Rate / Price BEFORE Conversion.
-    //   conversionFieldChange("conversionByUnit") transforms the field to "conversion"
-    //   before creating the JSON Patch, so itemServiceUpdateSuccess("conversion", 5)
-    //   sets costItem.conversion = 5. Because conversionByUnit is a getter that reads
-    //   costItem.conversion, it also returns 5 automatically.
-    //   When Rate is committed, recalcCostItem reads costItem.conversion = 5 and
-    //   computes unitCost = 2 × 5 = 10. Same logic applies to Material.
-    //     Labor:    unitCost = rate × conversion = 2 × 5  = 10.00
-    //     Material: unitCost = rate × conversion = 20 × 5 = 100.00
-    //
-    // awaitCostPatch(pathSuffix) uses body-specific matching: it only resolves when
-    // a PATCH response to costlibraries/items/ contains a JSON Patch op whose path
-    // ends with the given suffix (e.g. '/conversion' matches "/costs/Labor/conversion"
-    // but not "/costs/Labor/conversionByUnit"). Parsing postData as JSON Patch prevents
-    // false matches from concurrent in-flight PATCHes that share a substring.
-    //
-    // waitForResponse() resolves on the CDP network event, which fires before the
-    // browser dispatches the XHR load event into Angular's zone. flushAngularZone()
-    // gives Angular 1000 ms to run the XHR load macrotask so that
-    // itemServiceUpdateSuccess() updates costItem.conversion / costItem.rate before
-    // the next field's recalculation reads those values.
-    const PATCH_CONVERSION = '/conversion';
-    const PATCH_RATE       = '/rate';
+    await test.step("3. Navigate to library detail page", async () => {
+      await libraryPage.goto(costLibraryId);
+    });
 
-    const awaitCostPatch = (pathSuffix: string) =>
-      page.waitForResponse(
-        (res) => {
-          if (
-            res.request().method() !== "PATCH" ||
-            !res.url().includes("costlibraries/items/") ||
-            !res.ok()
-          ) {
-            return false;
-          }
-          try {
-            const ops = JSON.parse(res.request().postData() ?? "[]") as Array<{ path: string }>;
-            return ops.some((op) => op.path.endsWith(pathSuffix));
-          } catch {
-            return false;
-          }
-        },
-        { timeout: 30_000 }
-      );
-    // 1000 ms comfortably covers the full macrotask cycle (XHR load → Angular zone
-    // run → itemServiceUpdateSuccess → change detection) even on slow API responses.
-    const flushAngularZone = () =>
-      page.evaluate(() => new Promise<void>((r) => setTimeout(r, 1000)));
+    await test.step("4–5. Click Create and wait for item form", async () => {
+      await libraryPage.createButton.click();
+      await libraryPage.itemCodeInput.waitFor({ state: "visible", timeout: 30_000 });
+    });
 
-    // Labor Productivity = 5
-    // conversionByUnit → conversionFieldChange transforms it to fieldName="conversion"
-    // PATCH body: [{"op":"replace","path":"/costs/{code}/conversion","value":5}]
-    await expect(laborRow.locator('[data-test-field="edit-item-cost-conversionByUnit"]')).toBeEditable({ timeout: 10_000 });
-    await laborRow.locator('[data-test-field="edit-item-cost-conversionByUnit"]').click();
-    await laborRow.locator('[data-test-field="edit-item-cost-conversionByUnit"]').pressSequentially("5");
-    // Tab fires onFocusOut → valueChanged → HTTP PATCH; listener is active before Tab fires
-    const [firstCostPatch] = await Promise.all([awaitCostPatch(PATCH_CONVERSION), page.keyboard.press("Tab")]);
-    // Fallback: capture item ID from PATCH response URL if DOM extraction above failed.
-    if (!costLibraryItemId) {
-      const urlMatch = firstCostPatch.url().match(/costlibraries\/items\/([^/?]+)/);
-      if (urlMatch) costLibraryItemId = urlMatch[1];
-    }
-    await flushAngularZone(); // wait for itemServiceUpdateSuccess → costItem.conversion = 5
+    await test.step("6. Fill Item Code — commits code, triggers auto-save, enables form", async () => {
+      await libraryPage.itemCodeInput.fill(data.itemCode);
+      await page.keyboard.press("Tab");
+      await expect(libraryPage.descriptionField).toBeEnabled({ timeout: 15_000 });
+    });
 
-    // Labor Rate = 2 — recalc: costItem.conversion = 5 → unitCost = 2 × 5 = 10
-    // PATCH body: [{"op":"replace","path":"/costs/{code}/rate","value":2}, ...]
-    await laborRow.locator('[data-test-field="edit-item-cost-rate"]').click();
-    await laborRow.locator('[data-test-field="edit-item-cost-rate"]').pressSequentially("2");
-    await Promise.all([awaitCostPatch(PATCH_RATE), page.keyboard.press("Tab")]);
-    await flushAngularZone(); // wait for itemServiceUpdateSuccess → costItem.unitCost = 10
+    await test.step("7. Fill Description", async () => {
+      await libraryPage.descriptionField.fill(data.description);
+      await page.keyboard.press("Tab");
+    });
 
-    // Material Price = 20 — recalc: costItem.conversion = 0 → unitCost = 0 (not yet)
-    // PATCH body: [{"op":"replace","path":"/costs/{code}/rate","value":20}]
-    await materialRow.locator('[data-test-field="edit-item-cost-rate"]').click();
-    await materialRow.locator('[data-test-field="edit-item-cost-rate"]').pressSequentially("20");
-    await Promise.all([awaitCostPatch(PATCH_RATE), page.keyboard.press("Tab")]);
-    await flushAngularZone(); // wait for itemServiceUpdateSuccess → costItem.rate = 20
+    await test.step("8. Fill Part Number", async () => {
+      await libraryPage.partNumberField.fill(data.partNumber);
+      await page.keyboard.press("Tab");
+    });
 
-    // Material Conversion = 5 — recalc: costItem.rate = 20 → unitCost = 20 × 5 = 100
-    // PATCH body: [{"op":"replace","path":"/costs/{code}/conversion","value":5}, ...]
-    await materialRow.locator('[data-test-field="edit-item-cost-conversion"]').click();
-    await materialRow.locator('[data-test-field="edit-item-cost-conversion"]').pressSequentially("5");
-    await Promise.all([awaitCostPatch(PATCH_CONVERSION), page.keyboard.press("Tab")]);
-    await flushAngularZone(); // wait for itemServiceUpdateSuccess → costItem.unitCost = 100
+    await test.step("9. Select Cost Types: Labor and Material", async () => {
+      await libraryPage.costTypesButton.click();
+      await libraryPage.costTypesList.waitFor({ state: "visible", timeout: 10_000 });
+      await libraryPage.costTypesList.getByText(data.costTypes.labor, { exact: true }).click();
+      await libraryPage.costTypesList.getByText(data.costTypes.material, { exact: true }).click();
+      await page.keyboard.press("Escape");
+    });
 
-    // Guard: item ID should have been captured from the DOM above; warn if not.
+    await test.step("10. Select Takeoff Unit", async () => {
+      await libraryPage.takeoffUnitInput.click();
+      await libraryPage.takeoffUnitDropdown.waitFor({ state: "visible", timeout: 10_000 });
+      await libraryPage.takeoffUnitInput.fill(data.takeoffUnit);
+      await libraryPage.takeoffUnitDropdown.getByText(data.takeoffUnit, { exact: true }).first().click();
+      await libraryPage.spinner.waitFor({ state: "hidden", timeout: 30_000 });
+    });
+
+    await test.step("11. Select Formula Name — filtered by Takeoff Unit, must follow unit save", async () => {
+      await libraryPage.formulaInput.click();
+      await libraryPage.formulaDropdown.waitFor({ state: "visible", timeout: 10_000 });
+      await libraryPage.formulaInput.fill(data.formulaName);
+      await libraryPage.formulaDropdown.getByText(data.formulaName, { exact: true }).first().click();
+      await libraryPage.spinner.waitFor({ state: "hidden", timeout: 30_000 });
+    });
+
+    await test.step("12. Open Costs tab", async () => {
+      await libraryPage.costsTab.click();
+      await libraryPage.costConversionByUnitField.waitFor({ state: "visible", timeout: 30_000 });
+      // Wait for all in-flight auto-saves to settle before filling cost values —
+      // avoids a race condition that resets Labor rows.
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch((e: Error) => {
+        console.warn("[test] networkidle timeout:", e.message);
+      });
+    });
+
+    await test.step("13. Enter Labor costs", async () => {
+      // conversionByUnit → conversionFieldChange transforms it to fieldName="conversion"
+      // PATCH body: [{"op":"replace","path":"/costs/{code}/conversion","value":5}]
+      // pressSequentially() fires keydown/keyup so Angular's hasChanges stays in sync.
+      await expect(libraryPage.laborConversionField()).toBeEditable({ timeout: 10_000 });
+      await libraryPage.laborConversionField().click();
+      await libraryPage.laborConversionField().pressSequentially(data.costs.laborProductivity);
+      const [firstCostPatch] = await Promise.all([
+        libraryPage.awaitCostPatch("/conversion"),
+        page.keyboard.press("Tab"),
+      ]);
+      // Capture item ID from the PATCH response URL (primary strategy).
+      if (!costLibraryItemId) {
+        const urlMatch = firstCostPatch.url().match(/costlibraries\/items\/([^/?]+)/);
+        if (urlMatch) costLibraryItemId = urlMatch[1];
+      }
+      // Wait for Angular to process the XHR load event before the next field
+      // fires its own recalculation.
+      await libraryPage.waitForAutoSave();
+
+      // Labor Rate — recalc: unitCost = laborRate × laborProductivity
+      await libraryPage.laborRateField().click();
+      await libraryPage.laborRateField().pressSequentially(data.costs.laborRate);
+      await Promise.all([libraryPage.awaitCostPatch("/rate"), page.keyboard.press("Tab")]);
+      await libraryPage.waitForAutoSave();
+    });
+
+    await test.step("14. Enter Material costs", async () => {
+      // Material Price
+      await libraryPage.materialRateField().click();
+      await libraryPage.materialRateField().pressSequentially(data.costs.materialPrice);
+      await Promise.all([libraryPage.awaitCostPatch("/rate"), page.keyboard.press("Tab")]);
+      await libraryPage.waitForAutoSave();
+
+      // Material Conversion — recalc: unitCost = materialPrice × materialConversion
+      await libraryPage.materialConversionField().click();
+      await libraryPage.materialConversionField().pressSequentially(data.costs.materialConversion);
+      await Promise.all([libraryPage.awaitCostPatch("/conversion"), page.keyboard.press("Tab")]);
+      await libraryPage.waitForAutoSave();
+    });
+
     if (!costLibraryItemId) {
       console.warn(
-        "[test] Could not extract costLibraryItemId from cost-row element ID. " +
-        "The item will NOT be individually deleted by afterEach — the library delete will cascade."
+        "[test] Could not extract costLibraryItemId from PATCH response URL. " +
+          "The item will NOT be individually deleted by afterEach — the library delete will cascade.",
       );
     }
 
-    // ── Assertions on the item detail page ──────────────────────────────────
+    await test.step("Assertions — item detail page", async () => {
+      await expect(libraryPage.itemCodeField).toHaveValue(data.itemCode);
+      await expect(libraryPage.descriptionField).toHaveValue(data.description);
+      await expect(libraryPage.partNumberField).toHaveValue(data.partNumber);
+      await expect(libraryPage.costTypesButton).toContainText(data.costTypes.labor);
+      await expect(libraryPage.costTypesButton).toContainText(data.costTypes.material);
+      await expect(libraryPage.takeoffUnitInput).toHaveValue(data.takeoffUnit);
+      await expect(libraryPage.formulaInput).toHaveValue(data.formulaName);
 
-    await expect(page.locator('[data-test-field="edit-item-code"]')).toHaveValue("0000");
-    await expect(page.locator('[data-test-field="edit-item-description"]')).toHaveValue("Test Description for Pipe");
-    await expect(costTypesBtn).toContainText("Labor");
-    await expect(costTypesBtn).toContainText("Material");
-    await expect(takeoffInput).toHaveValue("LF");
+      await expect(libraryPage.laborConversionField()).toHaveValue(data.costs.laborProductivity);
+      await expect(libraryPage.laborRateField()).toHaveValue(data.costs.laborRate);
+      await expect(libraryPage.materialRateField()).toHaveValue(data.costs.materialPrice);
+      await expect(libraryPage.materialConversionField()).toHaveValue(data.costs.materialConversion);
 
-    await expect(laborRow.locator('[data-test-field="edit-item-cost-conversionByUnit"]')).toHaveValue("5");
-    await expect(laborRow.locator('[data-test-field="edit-item-cost-rate"]')).toHaveValue("2");
-    await expect(materialRow.locator('[data-test-field="edit-item-cost-rate"]')).toHaveValue("20");
-    await expect(materialRow.locator('[data-test-field="edit-item-cost-conversion"]')).toHaveValue("5");
+      // Unit cost is auto-calculated server-side
+      await expect(libraryPage.laborUnitCostField()).toHaveValue(data.expectedUnitCosts.labor, { timeout: 15_000 });
+      await expect(libraryPage.materialUnitCostField()).toHaveValue(data.expectedUnitCosts.material, { timeout: 15_000 });
+    });
 
-    // Unit Cost is auto-calculated server-side when rate and conversion are both committed:
-    //   Labor:    2 (rate) × 5 (conversionByUnit → conversion) = 10.00
-    //   Material: 20 (price/rate) × 5 (conversion)             = 100.00
-    // The API response updates the local model, which then propagates to the UI via costItemUpdated$.
-    await expect(laborRow.locator('[data-test-field="edit-item-cost-unitCost"]')).toHaveValue("10.00", { timeout: 15_000 });
-    await expect(materialRow.locator('[data-test-field="edit-item-cost-unitCost"]')).toHaveValue("100.00", { timeout: 15_000 });
+    await test.step("Breadcrumb navigation back to library detail", async () => {
+      await libraryPage.breadcrumb.click();
+      await libraryPage.spinner.waitFor({ state: "hidden", timeout: 30_000 });
+      await expect(page).toHaveURL(new RegExp(`/libraries/costs/${costLibraryId}`));
+    });
 
-    // ── Breadcrumb navigation back to library detail ─────────────────────────
-    await page.locator("#bcrumb1").click();
-    await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 });
-
-    // Assert we are on the library detail page
-    await expect(page).toHaveURL(new RegExp(`/libraries/costs/${costLibraryId}`));
-
-    // ── Assertions in the library item list ─────────────────────────────────
-    // The items list renders each row as a div with [data-test-id^="item-row:"].
-    // Scope to the row that contains "0000" so the "LF" assertion cannot
-    // accidentally match column headers or other rows.
-    const itemRow = page.locator('[data-test-id^="item-row:"]').filter({ hasText: "0000" });
-    await expect(itemRow.getByText("0000")).toBeVisible();
-    await expect(itemRow.getByText("Test Description for Pipe")).toBeVisible();
-    await expect(itemRow.getByText("LF", { exact: true })).toBeVisible();
+    await test.step("Assertions — library item list", async () => {
+      const itemRow = libraryPage.itemRow(data.itemCode);
+      await expect(itemRow.getByText(data.itemCode)).toBeVisible();
+      await expect(itemRow.getByText(data.description)).toBeVisible();
+      await expect(itemRow.getByText(data.takeoffUnit, { exact: true })).toBeVisible();
+    });
   });
 });

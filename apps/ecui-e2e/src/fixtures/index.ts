@@ -9,15 +9,31 @@ import {
 
 import { test as base, expect } from "../core/configuration/fixtures";
 import { AUTH_FILE } from "../auth/constants";
+import { extractBearerToken } from "../auth/token-helper";
+import { CostLibraries } from "../apis/cost-libraries/cost-libraries";
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export type AppFixtures = {};
+export type AppFixtures = {
+  /** Pre-configured Cost Libraries API client authenticated with the current session's Bearer token. */
+  costLibrariesApi: CostLibraries;
+};
 
 export type AppWorkerFixtures = {
   /** Worker-scoped BrowserContext restored from the cached auth state written by global-setup. */
   loggedInContext: BrowserContext;
   /** The single Page belonging to {@link loggedInContext}, shared across all tests in the worker. */
   loggedInPage: Page;
+  /**
+   * Bearer token read from AUTH_FILE exactly once per worker, after {@link loggedInContext}
+   * has written the refreshed storageState. All API fixtures must consume this instead
+   * of calling `extractBearerToken(AUTH_FILE)` directly.
+   */
+  bearerToken: string;
+  /**
+   * Resolved API base URL for the Cost Libraries service, computed once per worker
+   * from the active environment config. Falls back to `baseUrl` when
+   * `platformServicesApiBaseUrl` is not set.
+   */
+  apiBaseUrl: string;
 };
 
 /**
@@ -63,7 +79,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // Use an explicit 90s timeout (matching login-helper.ts) so Cognito's redirect
       // chain and Angular's app-init do not hit the 30s navigationTimeout from config.
       await page.goto("/estimates", { timeout: 90_000, waitUntil: "domcontentloaded" });
-      await page.locator("#add-estimateButton").waitFor({
+      await page.locator("#add-estimate").waitFor({
         state: "visible",
         timeout: 60_000,
       });
@@ -114,6 +130,38 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    */
   page: async ({ loggedInPage }, use) => {
     await use(loggedInPage);
+  },
+
+  /**
+   * Read the Bearer token from AUTH_FILE once per worker, after loggedInContext
+   * has written the refreshed storageState to disk. Consumed by API fixtures —
+   * tests and API fixtures must never call `extractBearerToken` directly.
+   */
+  bearerToken: [
+    async ({ loggedInContext: _ }, use) => {
+      await use(extractBearerToken(AUTH_FILE));
+    },
+    { scope: 'worker' },
+  ],
+
+  /**
+   * API base URL resolved once per worker from the active environment config.
+   * Uses `platformServicesApiBaseUrl` when available, falling back to `baseUrl`.
+   */
+  apiBaseUrl: [
+    async ({ envConfig }, use) => {
+      await use(envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl);
+    },
+    { scope: 'worker' },
+  ],
+
+  /**
+   * Pre-configured Cost Libraries API client authenticated with the current
+   * session's Bearer token. Token and base URL are resolved once per worker
+   * via the worker fixtures above.
+   */
+  costLibrariesApi: async ({ request, bearerToken, apiBaseUrl }, use) => {
+    await use(new CostLibraries(request, bearerToken, apiBaseUrl));
   },
 });
 
