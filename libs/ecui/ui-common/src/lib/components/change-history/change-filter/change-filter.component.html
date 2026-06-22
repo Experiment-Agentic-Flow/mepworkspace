@@ -28,7 +28,7 @@
             [searchProvider]="filterProvider"
             [items]="group.filters"
             (suggestionSelected)="onFilterSelected($event)"
-            (editingComplete)="onSuggestionEntered($event)">
+            (editingComplete)="onSuggestionEntered(group.id + '-combo')">
         </auto-complete>
     </div>
 </div>

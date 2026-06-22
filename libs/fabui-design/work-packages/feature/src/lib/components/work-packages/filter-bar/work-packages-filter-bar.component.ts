@@ -64,6 +64,8 @@ export class WorkPackagesFilterBarComponent {
   readonly currentCount = input<number>(0);
   readonly totalCount = input<number>(0);
   readonly showViewToggle = input<boolean>(true);
+  readonly canShowBoardView = input<boolean>(true);
+  readonly canUseReleaseActions = input<boolean>(true);
 
   // Keep outputs as EventEmitters for compatibility
   @Output() viewModeChange = new EventEmitter<ViewMode>();

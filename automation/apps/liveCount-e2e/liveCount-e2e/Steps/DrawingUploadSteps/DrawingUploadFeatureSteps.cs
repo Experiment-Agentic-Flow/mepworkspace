@@ -83,7 +83,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     public void ThenTheUploadedDateIsDefined()
     {
       DateTime date = DateTime.Now;
-      string uploadedDate = date.ToString("MM/dd/yyyy");
+      string uploadedDate = date.ToString("'Uploaded 'MM/dd/yyyy");
       Assert.Equal(uploadedDate, _drawingsPage.ReturnTextUploadedDate(0));
     }
 
@@ -91,7 +91,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     public void ThenTheUploadedDateIsDefinedForEachDrawing()
     {
       DateTime date = DateTime.Now;
-      string uploadedDate = date.ToString("MM/dd/yyyy");
+      string uploadedDate = date.ToString("'Uploaded 'MM/dd/yyyy");
       string[] ExpectedUploadedDate = { uploadedDate, uploadedDate, uploadedDate, uploadedDate };
       Assert.Equal(ExpectedUploadedDate, _drawingsHelper.ReturnTextActualUploadedDate());
     }

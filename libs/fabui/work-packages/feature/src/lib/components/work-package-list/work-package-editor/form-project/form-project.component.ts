@@ -41,6 +41,8 @@ export class WpFormProjectComponent {
   readonly projectId = input<string | null>(null);
   /** Pre-selected project name (displayed as the initial autocomplete value). */
   readonly projectName = input<string | null>(null);
+  /** When true, disables the project autocomplete (e.g., while defaults are being fetched). */
+  readonly disabled = input<boolean>(false);
 
   readonly valueChange = output<ProjectFormValue>();
   readonly validityChange = output<boolean>();
@@ -69,6 +71,15 @@ export class WpFormProjectComponent {
       );
 
   constructor() {
+    // Disable/enable the project control based on the disabled input
+    effect(() => {
+      if (this.disabled()) {
+        this.form.controls.project.disable({ emitEvent: false });
+      } else {
+        this.form.controls.project.enable({ emitEvent: false });
+      }
+    });
+
     // Pre-populate when a projectId + projectName are provided (e.g., from route context)
     effect(() => {
       const id = this.projectId();

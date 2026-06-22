@@ -34,6 +34,25 @@
           </modus-wc-button>
         }
       </div>
+      @if (focusType() === 'workPackage') {
+        <div class="shop-focus-header">
+          <div class="shop-focus-title">
+            <strong>{{ wpName() || focusedWorkPackage()?.name }}</strong>
+            <span>Assembly {{ activeAssemblyIndex() + 1 }} / {{ sortedWpAssemblies().length }}</span>
+          </div>
+          <div class="shop-focus-actions">
+            <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="openPreviousAssembly()">
+              Prev
+            </modus-wc-button>
+            <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="openNextAssembly()">
+              Next
+            </modus-wc-button>
+            <modus-wc-button variant="fill" color="success" size="sm" (buttonClick)="completeActiveAssemblyForCurrentCheckpoint()">
+              Complete
+            </modus-wc-button>
+          </div>
+        </div>
+      }
     }
     <fabui-viewer-3d [embedded]="true" [focusPage]="true" />
   </div>
@@ -185,7 +204,7 @@
         } @else {
           <div class="empty-state">
             <div class="empty-state-icon">
-              <modus-wc-icon name="bolt" decorative size="lg"></modus-wc-icon>
+              <modus-wc-icon name="group_items" decorative size="lg"></modus-wc-icon>
             </div>
             <span class="empty-state-title">No item selected</span>
             <span class="empty-state-description"

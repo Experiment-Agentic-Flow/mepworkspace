@@ -136,6 +136,8 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   readonly panelOpen = signal(false);
   readonly selectedRowIndex = signal<number | null>(null);
+  readonly pkColumns = signal<{ caption: string; dataField: string }[]>([]);
+  readonly columns = signal<{ caption: string; dataField: string }[]>([]);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly showChangedOnly = signal(false);
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
@@ -154,7 +156,8 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
       return cols;
     }
     const changed = this.changedColumnNames();
-    return cols.filter((col) => changed.has(col.dataField));
+
+    return [...this.pkColumns(), ...this.columns().filter((col) => changed.has(col.dataField))];
   });
 
   readonly changedRowIndexes = computed(() =>
@@ -196,7 +199,9 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
         race(
           this.fileProcessingFacade.getComparisonResultsSuccess$.pipe(
             map(({ results }) => {
-              this.dynamicColumns.set(results.columns.map((col) => ({ caption: col, dataField: col })));
+              this.pkColumns.set(results.primaryKeyColumns.map((col) => ({ caption: col, dataField: col })));
+              this.columns.set(results.columns.map((col) => ({ caption: col, dataField: col })));
+              this.dynamicColumns.set([...this.pkColumns(), ...this.columns()]);
 
               const rows: ComparisonGridRow[] = (results.products.items ?? []).map((product) => ({
                 status: product.status,

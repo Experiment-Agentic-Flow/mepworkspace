@@ -22,4 +22,11 @@ export interface IEnvironment {
    * Omit to rely on staging defaults in mock/seed code fallbacks.
    */
   protoTcProjectMap?: Record<string, ProtoTcProjectEntry>;
+  /** Development-only escape hatch to run locally without OAuth redirects. */
+  localAuthBypass?: boolean;
+  /**
+   * When localAuthBypass is true there is no OAuth token and no real user name.
+   * Set this to your own name so the office-mode navbar shows something meaningful.
+   */
+  mockUserName?: string;
 }

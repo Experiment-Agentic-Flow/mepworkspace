@@ -1147,6 +1147,16 @@ describe('ItemRowContainerComponent', () => {
     })
   });
 
+  describe('testItemUniqueItemCode', () => {
+    it('should accept and invoke a uniqueness checker function via the testItemUniqueItemCode input', () => {
+      const checker = { isUnique: (item: any, value: string) => value !== 'dup' };
+      comp.testItemUniqueItemCode = checker;
+      expect(comp.testItemUniqueItemCode).toBe(checker);
+      expect(comp.testItemUniqueItemCode.isUnique(comp.item, 'unique')).toBe(true);
+      expect(comp.testItemUniqueItemCode.isUnique(comp.item, 'dup')).toBe(false);
+    });
+  });
+
   afterAll(() => {
     comp.ngOnDestroy();
     TestBed.resetTestingModule();
