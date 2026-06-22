@@ -113,7 +113,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'home',
-    loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
+    loadComponent: () => import('@hcworkspace/fabui/home/feature').then((m) => m.HomePageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
