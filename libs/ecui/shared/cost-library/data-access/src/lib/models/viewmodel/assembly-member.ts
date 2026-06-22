@@ -9,7 +9,7 @@ export class AssemblyMember {
   code: string;
   description: string; // Lookup table name, item description, or pick item prompt
   unit: string;
-  memberType: AssemblyMemberType; // The type of this assembly member
+  memberType = AssemblyMemberType.Item; // make sure we always have a member type
   lookupVariables: string[]; // The variables (names) to be used for specifications if this is a lookup, or to control whether a pick item or pick list is needed
   formulaDefinition: string; // Overrides regular item formulas. Uses the assembly variables.
   formulaMetaData: FormulaMetaData;
@@ -41,7 +41,7 @@ export class AssemblyMember {
     this.code = dto.code;
     this.description = dto.description ?? "";
     this.unit = dto.unit ?? "";
-    this.memberType = dto.memberType;
+    this.memberType = dto.memberType ?? AssemblyMemberType.Item;  // make sure we always have a member type
     this.lookupVariables = dto.lookupVariables ? [...dto.lookupVariables] : [];
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);

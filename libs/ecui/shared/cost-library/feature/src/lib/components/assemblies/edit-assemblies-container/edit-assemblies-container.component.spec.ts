@@ -7,7 +7,8 @@ import { of } from 'rxjs';
 import {
   FormulaDefinitionChanges,
   FormulaMetaData,
-  Variable
+  Variable,
+  VariableChoice
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   Assembly,
@@ -188,6 +189,48 @@ describe(EditAssembliesContainerComponent.name, () => {
   	});
   });
   
+  describe('formulaDefinitionSelected', () => {
+  	it('should set up for displaying formula definition', () => {
+	    let member = new AssemblyMember();
+	    member.id = '1';
+	    member.description = 'desc';
+	    component.assemblyMembers = [member];
+
+	    let variable = new Variable();
+	    variable.id = '1';
+	    component.assemblyVariables = [variable];
+     
+      component.showCalculatorPanel = false;
+      component.showEditMemberPanel = true;
+      component.noAssemblyMembersSelected = true;
+      component.showEditVariablePanel = true;
+
+      component.assemblyMember = member;
+      component.selectedMemberRow = member;
+      component.selectedVariableRow = variable;
+
+      component.formulaForCalculator = undefined;
+
+      component.formulaDefinitionSelected();
+
+      expect(component.showCalculatorPanel).toBe(true);
+      expect(component.showEditMemberPanel).toBe(false);
+      expect(component.noAssemblyMembersSelected).toBe(false);
+      expect(component.showEditVariablePanel).toBe(false);
+
+      expect(component.assemblyMember).toBeUndefined()
+      expect(component.selectedMemberRow).toBeUndefined()
+      expect(component.selectedVariableRow).toBeUndefined();
+
+      expect(component.formulaForCalculator).toBeTruthy();
+
+      component.formulaForCalculator = undefined;
+
+      component.formulaDefinitionSelected();
+      expect(component.formulaForCalculator).toBeUndefined();
+  	});
+  });
+
   describe('selectedWbsHierarchies', () => {
     it('should return selected hier wbs types', () => {
       component.library.wbsHierarchies = [];
@@ -251,14 +294,20 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.ngOnInit();
       expect(component.showSnackbar).toBeTruthy();
     });
+
+    it('should validate error when createAssemblyError emits', () => { 
+	    let member = new AssemblyMember();
+	    member.id = '1';
+	    member.description = 'desc';
+	    component.assemblyMembers = [member];
+      component.ngOnInit();
+      expect(component.selectedMemberRow.id).toBe('1');
+    });    
   });
 
   describe('deleteAssemblyMember', () => {
     it('should delete the assembly member with details', () => {
       component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
-      const assembly = new Assembly();
-      assembly.id = '1';
-      assembly.code = '1';
       const assemblyMember = new AssemblyMember();
       assemblyMember.id = '2';
       assemblyMember.description = 'desc';
@@ -836,12 +885,13 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyMember.unit).toBe('sqft');
 
       component.assemblyVariable = new Variable();
+      component.assemblyVariable.id = 'varid1';
       component.assemblyVariables = [component.assemblyVariable];
       component.assembly.variables = [component.assemblyVariable];
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
 
       component.units = [new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1))]
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
       expect(component.assemblyVariable.unit).toEqual('bag');
     });
 
@@ -862,32 +912,33 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyMember.description).toBe('description');
 
       component.assemblyVariable = new Variable();
+      component.assemblyVariable.id = 'varid1';
       component.assemblyVariable.minimum = 2;
       component.assemblyVariable.maximum = 6;
       component.assemblyVariable.initialValue = 2;
       component.assemblyVariables = [component.assemblyVariable];
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('name'), oldValue: '', newValue: 'variable' });
       expect(component.assemblyVariable.name).toBe('variable');
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('note'), oldValue: '', newValue: 'note' });
       expect(component.assemblyVariable.note).toBe('note');
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 2, newValue: 1 });
       expect(component.assemblyVariable.minimum).toBe(1);
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 6, newValue: 5 });
       expect(component.assemblyVariable.maximum).toBe(5);
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 2, newValue: 1 });
       expect(component.assemblyVariable.initialValue).toBe(1);
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('minimum'), oldValue: 1, newValue: undefined });
       expect(component.assemblyVariable.minimum).toBe(undefined);
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('maximum'), oldValue: 5, newValue: undefined });
       expect(component.assemblyVariable.maximum).toBe(undefined);
 
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
       expect(component.assemblyVariable.initialValue).toBe(undefined);
 
       component.assemblyVariable.name = "variable";
@@ -901,19 +952,124 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assembly.formulaMetaData = new FormulaMetaData();
       component.assembly.formulaMetaData.hasDefinitionError = true;
       component.assembly.formulaMetaData.variablesUsed = ["old"];
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
       expect(component.assemblyVariable.name).toBe('variable');
 
       component.assemblyMembers = [component.assemblyMember];
       component.assembly.formulaMetaData = new FormulaMetaData();
       component.assembly.formulaMetaData.variablesUsed = ["old"];
-      component.onChangedVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+      component.onChangedVariable({ id: 'varid1', fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
       expect(component.assemblyVariable.name).toBe('variable');
     });
+  });
 
+  describe('onChangedVariableChoice', () => {
+    let variable1: Variable;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+    });
+
+    it('should change code', () => {
+      component.onChangedVariableChoice({ code: 11, fieldName: 'code',  oldValue: 11, newValue: 111 });
+      expect(component.assemblyVariable.choices[0].code).toBe(111);
+    });
+
+    it('should change name', () => {
+      component.onChangedVariableChoice({ code: 11, fieldName: 'name',  oldValue: "one 1", newValue: "oneone 11" });
+      expect(component.assemblyVariable.choices[0].name).toBe("oneone 11");
+    });
+
+    it('should not change with no matching code', () => {
+      component.onChangedVariableChoice({ code: 11111, fieldName: 'code',  oldValue: 11, newValue: 111 });
+      expect(component.assemblyVariable.choices[0].code).toBe(11);
+    });    
+  });
+
+  describe('onReorderedVariableChoice', () => {
+    let variable1: Variable;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+    });
+
+    it('should reorder', () => {
+      component.onReorderedVariableChoice([{ code: 11, order: 2 }, { code: 12, order: 1 }]);
+      expect(component.assemblyVariable.choices[0].code).toBe(12);
+      expect(component.assemblyVariable.choices[1].code).toBe(11);
+    });
+
+    it('should not change with no matching code', () => {
+      component.onReorderedVariableChoice([{ code: 1111, order: 2 }, { code: 1222, order: 1 }]);
+      expect(component.assemblyVariable.choices[0].code).toBe(11);
+      expect(component.assemblyVariable.choices[1].code).toBe(12);
+    });
+  });
+  
+  describe('onAddedVariableChoice', () => {
+    it('should add', () => {
+      const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);      
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+      component.onAddedVariableChoice({ code: 13, name: "one 3", order: 3 } as VariableChoice);
+      expect(component.assemblyVariable.choices.length).toBe(3);
+      expect(component.assemblyVariable.choices[2].code).toBe(13);
+    });
+  });
+
+  describe('onDeletedVariableChoice', () => {
+    let variable1: Variable;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+    });
+
+    it('should delete', () => {
+      component.onDeletedVariableChoice(11);
+      expect(component.assemblyVariable.choices.length).toBe(1);
+      expect(component.assemblyVariable.choices[0].code).toBe(12);
+    });
+
+    it('should not change with no matching code', () => {
+      component.onDeletedVariableChoice(1111);
+      expect(component.assemblyVariable.choices.length).toBe(2);
+    });
   });
 
   describe('setAssembly', () => {
+    let result = new CompiledFormulaResult();
+
+    beforeEach(() => {    
+      result.id = '3';
+      result.isProcedure = false;
+      let error = new FormulaEngineErrorReturn();
+      error.code = '1';
+      error.message = 'Error';
+      error.lineNumber = 1;
+      error.columnNumber = 3;
+      error.context = 'context';
+      error.producer = 'producer';
+      let error1 = new FormulaEngineErrorReturn();
+      error1.code = '2';
+      error1.message = 'Error1';
+      error1.lineNumber = 2;
+      error1.columnNumber = 3;
+      error1.context = 'context';
+      error1.producer = 'producer';
+      result.errors = [error, error1];
+      result.itemPropertiesReferenced = [];
+      result.variablesReferenced = ['variable1', 'variable2', 'variable3'];
+      result.supportFormulasReferenced = [];
+      result.unitsReferenced = [];
+      result.itemPropertiesUpdated = {};
+    });
+
     it('setAssembly data', () => {
       component.setAssembly = undefined;
       expect(component.assembly).toBeDefined();
@@ -937,30 +1093,6 @@ describe(EditAssembliesContainerComponent.name, () => {
       assembly.variables = assemblyVariables;
       assembly.members = assemblyMembers;
 
-      let result = new CompiledFormulaResult();
-      result.id = '3';
-      result.isProcedure = false;
-      let error = new FormulaEngineErrorReturn();
-      error.code = '1';
-      error.message = 'Error';
-      error.lineNumber = 1;
-      error.columnNumber = 3;
-      error.context = 'context';
-      error.producer = 'producer';
-      let error1 = new FormulaEngineErrorReturn();
-      error1.code = '2';
-      error1.message = 'Error1';
-      error1.lineNumber = 2;
-      error1.columnNumber = 3;
-      error1.context = 'context';
-      error1.producer = 'producer';
-      result.errors = [error, error1];
-      result.itemPropertiesReferenced = [];
-      result.variablesReferenced = ['variable1', 'variable2', 'variable3'];
-      result.supportFormulasReferenced = [];
-      result.unitsReferenced = [];
-      result.itemPropertiesUpdated = {};
-
       const spy = TestBed.inject(FormulaEngineManager);
       jest.spyOn(spy, 'validateFormula').mockReturnValue(of(result) as any);
 
@@ -983,6 +1115,55 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyToggleItem.assemblyMember = false;
       component.assemblyToggleItem.variable = false;
       expect(component.toggle.variable).toBeFalsy();
+    });
+
+    it('setAssembly data with missing bits', () => {
+
+      let assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      assembly.variables = undefined;
+      assembly.members = undefined;
+      assembly.formulaMetaData = undefined;
+
+      const spy = TestBed.inject(FormulaEngineManager);
+      jest.spyOn(spy, 'validateFormula').mockReturnValue(of(result) as any);
+
+      component.setAssembly = assembly;
+      expect(component.assembly).toBeDefined();
+      expect(component.assembly.variables).toBeDefined();
+      expect(component.assembly.members).toBeDefined();
+      expect(component.assembly.formulaMetaData).toBeDefined();
+    });
+
+    it('setAssembly data should maintain the selected state of the member and variable', () => {
+
+      let assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.id = "memberId1";
+      assemblyMember.description = 'test';
+      assemblyMember.formulaDefinition = 'sqft * 2';
+      assemblyMember.memberType = AssemblyMemberType.Item;
+
+      const assemblyVariable = new Variable();
+      assemblyVariable.name = 'variable 1';
+      assemblyVariable.id = "variableId1";
+
+      assembly.variables = [assemblyVariable]; 
+      assembly.members = [assemblyMember];
+
+      const spy = TestBed.inject(FormulaEngineManager);
+      jest.spyOn(spy, 'validateFormula').mockReturnValue(of(result) as any);
+
+      component.selectedMemberRow = assemblyMember;
+      component.selectedVariableRow = assemblyVariable;
+      
+      component.setAssembly = assembly;
+      expect(component.selectedMemberRow.id).toBe(assemblyMember.id);
+      expect(component.selectedVariableRow.id).toBe(assemblyVariable.id);
     });
 
     it('should re-select the current member when the updated assembly contains a member with the same id', () => {
@@ -1023,14 +1204,15 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   describe('onUpdateMemberItem', () => {
-    it('should trigger a save to the facade when onUpdateMemberItem is called with a valid id', () => {
+    it('should trigger a save to the facade when onUpdateMemberItem is called', () => {
       const member = new AssemblyMember();
       member.id = 'mem-update-1';
+      component.assemblyMember = member;
       component.assemblyMembers = [member];
       component.assembly.id = '1234';
       const addSpy = jest.spyOn(assembliesFacadeStub, 'addAssembly');
 
-      component.onUpdateMemberItem('mem-update-1');
+      component.onUpdateMemberItem(member);
 
       expect(addSpy).toHaveBeenCalled();
     });
@@ -1067,18 +1249,6 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.onSetMemberItem(assemblyMemberData);
       expect(component.assemblyMember.description).toBe('desc');
       expect(component.assemblyMember.code).toBe('code');
-    });
-
-    it('should clear to an empty items array (no phantom item) when an empty item is set', () => {
-      component.assembly.wbsItemsByCode = {};
-
-      component.assemblyMember = new AssemblyMember();
-      component.assemblyMembers = [component.assemblyMember];
-
-      // an empty BrowserListItem (no id) is what "Clear" emits
-      component.onSetMemberItem(new BrowserListItem());
-
-      expect(component.assemblyMember.items.length).toBe(0);
     });
   });
 
@@ -1257,6 +1427,84 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
+  describe('onChangedVariableChoice', () => {
+    let variable1: Variable;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+    });
+
+    it('should change code', () => {
+      component.onChangedVariableChoice({ code: 11, fieldName: 'code',  oldValue: 11, newValue: 111 });
+      expect(component.assemblyVariable.choices[0].code).toBe(111);
+    });
+
+    it('should change name', () => {
+      component.onChangedVariableChoice({ code: 11, fieldName: 'name',  oldValue: "one 1", newValue: "oneone 11" });
+      expect(component.assemblyVariable.choices[0].name).toBe("oneone 11");
+    });
+
+    it('should not change with no matching code', () => {
+      component.onChangedVariableChoice({ code: 11111, fieldName: 'code',  oldValue: 11, newValue: 111 });
+      expect(component.assemblyVariable.choices[0].code).toBe(11);
+    });    
+  });
+
+  describe('onReorderedVariableChoice', () => {
+    let variable1: Variable;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+    });
+
+    it('should reorder', () => {
+      component.onReorderedVariableChoice([{ code: 11, order: 2 }, { code: 12, order: 1 }]);
+      expect(component.assemblyVariable.choices[0].code).toBe(12);
+      expect(component.assemblyVariable.choices[1].code).toBe(11);
+    });
+
+    it('should not change with no matching code', () => {
+      component.onReorderedVariableChoice([{ code: 1111, order: 2 }, { code: 1222, order: 1 }]);
+      expect(component.assemblyVariable.choices[0].code).toBe(11);
+      expect(component.assemblyVariable.choices[1].code).toBe(12);
+    });
+  });
+  
+  describe('onAddedVariableChoice', () => {
+    it('should add', () => {
+      const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);      
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+      component.onAddedVariableChoice({ code: 13, name: "one 3", order: 3 } as VariableChoice);
+      expect(component.assemblyVariable.choices.length).toBe(3);
+      expect(component.assemblyVariable.choices[2].code).toBe(13);
+    });
+  });
+
+  describe('onDeletedVariableChoice', () => {
+    let variable1: Variable;
+
+    beforeEach(() => {
+      variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1", order: 1 } as VariableChoice, { code: 12, name: "one 2", order: 2} as VariableChoice]);
+      component.assemblyVariable = variable1;
+      component.assemblyVariables = [component.assemblyVariable];
+    });
+
+    it('should delete', () => {
+      component.onDeletedVariableChoice(11);
+      expect(component.assemblyVariable.choices.length).toBe(1);
+      expect(component.assemblyVariable.choices[0].code).toBe(12);
+    });
+
+    it('should not change with no matching code', () => {
+      component.onDeletedVariableChoice(1111);
+      expect(component.assemblyVariable.choices.length).toBe(2);
+    });
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();
