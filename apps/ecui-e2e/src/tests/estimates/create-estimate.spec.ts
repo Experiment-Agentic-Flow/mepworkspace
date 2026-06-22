@@ -13,6 +13,9 @@ import {
   extractDisplayNameFromPage,
   deleteLeftoverEstimates,
 } from "./estimates-cleanup.helper";
+import { EstimatesPage } from "../../pages/estimates.page";
+import { CreateEstimateDialog, EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
+import { CREATE_ESTIMATE_DATA as data } from "./create-estimate.data";
 
 /**
  * Matches a UUID v4 (RFC-4122) in a URL path segment.
@@ -81,10 +84,14 @@ test.describe("Create Estimate", () => {
     getLogin,
     envConfig,
   }) => {
+    const estimatesPage = new EstimatesPage(page);
+    const createDialog = new CreateEstimateDialog(page);
+    const spreadsheetPage = new EstimateSpreadsheetPage(page);
+
     // Login
     const login = getLogin("ProjectOwner");
     await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-    await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
+    await estimatesPage.content.waitFor({ state: "visible", timeout: 30_000 });
 
     // Cache the bearer token and display name from the same localStorage entry —
     // both helpers read mepauthenticate once; extractDisplayNameFromPage decodes
@@ -100,30 +107,26 @@ test.describe("Create Estimate", () => {
     }
 
     // 1. Navigate to /estimates and wait for the estimates grid to fully render
-    await page.goto("/estimates");
-    await page.locator("#content").waitFor({ state: "visible" });
+    await estimatesPage.goto();
 
     // 2. Click the Create Estimate button
-    await page.getByRole("button", { name: "Create Estimate" }).click();
+    await estimatesPage.createEstimateButton.click();
 
     // 3. Enter the estimate name
-    await page.getByRole("textbox", { name: /name/i }).fill(estimateName);
+    await createDialog.nameInput.fill(estimateName);
 
-    // 4. Enter the size (1000)
-    const sizeInput = page
-      .getByRole("spinbutton", { name: /size/i })
-      .or(page.getByRole("textbox", { name: /size/i }));
-    await sizeInput.fill("1000");
+    // 4. Enter the size
+    await createDialog.sizeInput.fill(data.jobSize);
 
     // 5. Open the Units custom SelectBox and choose "ton"
     // The Units field renders as a custom SelectBox: click the input (placeholder="Choose")
     // to open the popup list, then click the listitem with the exact text "ton".
-    await page.locator('input[placeholder="Choose"]').click();
-    await page.getByRole("listitem", { name: "ton", exact: true }).click();
+    await createDialog.unitsSelectTrigger.click();
+    await createDialog.unitOption(data.jobUnit).click();
 
     // 6. Click the Create button to confirm creation
     createdAt = new Date();
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await createDialog.createButton.click();
 
     // Wait for navigation to the new estimate's spreadsheet page (URL contains a UUID)
     await page.waitForURL(
@@ -138,53 +141,30 @@ test.describe("Create Estimate", () => {
     expect(estimateId, "Expected a valid UUID estimate ID in the URL").toBeTruthy();
 
     // 7. Wait for the spreadsheet page to fully load — dismiss any loading indicator
-    await page.locator(".spinner-container").waitFor({ state: "hidden", timeout: 30_000 }).catch(() => {
-      // spinner may not be present on all loading states — continue
-    });
+    await spreadsheetPage.waitForLoad();
 
-    // 8. Open the Estimate Info side panel
-    // icon-button renders an inner div with id = <inputId> + "Button" (e.g. "ptb-estimateInfoButton").
-    // Clicking it fires the button's own click → bubbles to panel-toolbar's (click)="toolbarClick(name)".
-    await page.locator('#ptb-estimateInfoButton').click();
-
-    // Wait for the Estimate Info panel content to become visible.
-    // The side-panel component renders content inside #panel-content (its inner div).
-    // The estimate name appears as a heading[level=1] inside the panel.
-    const panelContent = page.locator('#panel-content');
-    await panelContent.waitFor({ state: "visible", timeout: 15_000 });
+    // 8. Open the Estimate Info side panel and wait for it to become visible
+    await spreadsheetPage.openEstimateInfoPanel();
 
     // 9. Assert: estimate name is shown in the Estimate Info panel heading
-    // The name is rendered as an h1 (text-input component inside name-input h1)
-    await expect(page.getByRole("heading", { level: 1, name: estimateName })).toBeVisible();
+    await expect(spreadsheetPage.estimateNameHeading(estimateName)).toBeVisible();
 
     // 10. Assert: size "1,000" is shown in the Estimate Info panel
-    // Job Size renders as a labeled textbox (input). The entered 1000 is formatted to "1,000".
-    await expect(page.getByRole("textbox", { name: "Job Size" })).toHaveValue(/^1[,.]000$/);
+    // Job Size renders as a labeled textbox (input). The entered value is formatted per locale.
+    await expect(spreadsheetPage.jobSizeInput).toHaveValue(data.jobSizeFormatted);
 
-    // 11. Assert: unit "ton" is shown in the Estimate Info panel
-    // TODO: request a data-testid="job-unit-input" attribute from the app team to
-    // replace this structural traversal. Until then: the DevExtreme autocomplete
-    // renders no accessible label on its <input>; the nearest stable anchor is the
-    // "Job Unit" text label two DOM levels up. Any wrapping div change in a
-    // DevExtreme upgrade will break this selector silently.
-    const unitInput = page.getByText("Job Unit", { exact: true }).locator("../..").locator("input").first();
-    await expect(unitInput).toHaveValue("ton");
+    // 11. Assert: unit is shown in the Estimate Info panel
+    await expect(spreadsheetPage.jobUnitInput).toHaveValue(data.jobUnit);
 
     // 12. Navigate back to /estimates and wait for the grid to render
-    await page.goto("/estimates");
-    await page.locator("#content").waitFor({ state: "visible" });
+    await estimatesPage.goto();
 
     // 13-14. Assert: the estimate name is visible in the grid
-    // The estimates grid renders rows as generic <div> elements with no ARIA
-    // role="row" — getByRole("row") returns nothing. Row scoping is achieved
-    // by locating the name cell then walking one level up to its parent div.
-    // TODO: request a data-testid="estimate-row" attribute on the row element
-    // to replace this positional traversal and make it resilient to layout changes.
-    const estimateNameCell = page.getByText(estimateName, { exact: true });
+    const estimateNameCell = estimatesPage.estimateNameCell(estimateName);
     await expect(estimateNameCell).toBeVisible();
 
     // One level up from the name cell is the row container div.
-    const estimateRow = estimateNameCell.locator("..");
+    const estimateRow = estimatesPage.estimateRow(estimateName);
 
     // 15. Assert: Owner column shows the logged-in user's identity
     // The grid shows the owner's display name / email; use the portion before "@" as a partial match
