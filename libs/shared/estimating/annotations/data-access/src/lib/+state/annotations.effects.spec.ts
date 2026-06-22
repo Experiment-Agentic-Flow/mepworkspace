@@ -28,7 +28,7 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take, toArray } from 'rxjs/operators';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature'
+import { NotifyDetachedWindowService } from '../services/annotations-notify-detached-window.service';
 import { AnnotationsService } from '../services/annotations.service';
 import * as AnnotationsActions from './annotations.actions';
 import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from './annotations.actions';

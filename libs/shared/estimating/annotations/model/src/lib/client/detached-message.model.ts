@@ -1,4 +1,4 @@
 export type DetachedMessage = {
   event: 'annotationsUpdated';
-  data: { drawingId: string };
+  data: { drawingId: string |undefined};
 };

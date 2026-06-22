@@ -35,7 +35,7 @@ import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature'
+import { NotifyDetachedWindowService } from '../services/annotations-notify-detached-window.service';
 
 @Injectable()
 export class AnnotationsEffects implements OnInitEffects, OnDestroy {
