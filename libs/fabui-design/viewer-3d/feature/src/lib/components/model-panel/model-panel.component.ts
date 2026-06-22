@@ -183,6 +183,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   position = input<PanelPosition>('right');
   panelId = input<string>('model-panel');
 
+  /** When true, the project was pre-selected from a dashboard click and the selector is hidden. */
+  projectLocked = input<boolean>(false);
+
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
   isClosing = signal<boolean>(false);

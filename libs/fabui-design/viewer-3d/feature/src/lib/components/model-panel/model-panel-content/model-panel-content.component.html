@@ -1,7 +1,7 @@
 <!-- Project Selector - only visible in Models view -->
-@if (activeView() === 'models') {
+@if (activeView() === 'models' && !projectLocked()) {
   <fabui-model-panel-project-selector
-    [projects]="tcProjects()"
+    [projects]="linkedProjects()"
     [selectedProject]="selectedProject()"
     [loadingProjects]="loadingProjects()"
     (projectSelected)="onProjectSelected($event)"
