@@ -6,7 +6,7 @@ import { InsertColumnManager } from './insert-column-manager';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { UiCommonModule, FieldInfoSelectionMode } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, FieldInfoSelectionMode, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 describe('InsertColumnComponent', () => {
   let component: InsertColumnComponent;
@@ -89,6 +89,48 @@ describe('InsertColumnComponent', () => {
 
       expect(component.selectedIds).toEqual([]);
       expect(component.searchTextLogic.value).toBe('');
+    });
+
+    it('should request focus on the search input when called', () => {
+      const focusSpy = jest.spyOn(component.focusHelper, 'requestFocusOnId');
+
+      component.init();
+
+      expect(focusSpy).toHaveBeenCalledWith('searchTextInput');
+    });
+  });
+
+  describe('onKeyDown', () => {
+    it('should emit close when the Escape key is pressed', () => {
+      const closeSpy = jest.spyOn(component.close, 'emit');
+
+      component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit close when a non-Escape key is pressed', () => {
+      const closeSpy = jest.spyOn(component.close, 'emit');
+
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('hiddenMembers', () => {
+    it('should return hiddenMembers from the manager when manager is set', () => {
+      const manager = new InsertColumnManager();
+      manager.hiddenMembers = ['hidden1', 'hidden2'];
+      component.insertColumnManager = manager;
+
+      expect(component.hiddenMembers).toBe(manager.hiddenMembers);
+    });
+
+    it('should return empty array when manager is undefined', () => {
+      component.insertColumnManager = undefined;
+
+      expect(component.hiddenMembers).toEqual([]);
     });
   });
 
