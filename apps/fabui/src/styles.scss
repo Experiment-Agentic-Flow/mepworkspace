@@ -4,23 +4,15 @@
 @use './styles/_global-variables.scss' as *;
 @use './styles/_global-mixins.scss' as *;
 
+@use './styles/fabui-data-grid.scss' as *;
+
+
+
+
 
 // review this file and move styles to the relevant component stylesheets,
 // this file should only contain global styles that are shared across multiple components or styles that need to be applied globally (e.g. body, html, etc.)
 @use './styles/viewer3d-side-panel-overrides.scss' as *;
-
-
-// TODO: rename the main class to something more generic (the projects override is pretty good) and create two main classes:
-// one for page-level main tables (e.g. .work-packages-page main table, projects page - main table)
-// and one for data tables that live inside secondary containers (panels, modals, etc.)
-// for main tables we have multiple views (list, grid, table, group)
-// e.g. PROJECTS__PROJECT-LIST--TABLE, PROJECTS__PROJECT-LIST--LIST, PROJECTS__PROJECT-LIST--GRID
-// .fabui-main-dx--table, .fabui-main-dx--list, .fabui-main-dx--grid, .fabui-main-dx--group
-// for secondary tables we only have one view (table), e.g. the table inside bom panel, etc.
-// .fabui-secondary-dx--table
-// In the end we should end-up with only two styles for our dx data, one for main context and one for secondary context
-// rename the file as well
-@use './styles/projects-overrides.scss' as *;
 
 
 // TODO: review this file and get rid of it
@@ -29,6 +21,7 @@
 // fabui-modus-wc-autocomplete doesn't belong here, should be moved to the autocomplete component styles
 // fabui-panel-resizable doesn't belong here, should be moved to the panel component styles or the new layout templates could be used instead
 @use './styles/shared-components-overrides.scss' as *;
+
 
 
 // CRITICAL FIX: DevExtreme icons are broken by modus-wc-styles.css, this is a global fix to reset the font-family for all DevExtreme icons back to inherit so that they can work correctly, this should be kept in this global styles file since it needs to be applied globally and cannot be scoped to a specific component stylesheet
