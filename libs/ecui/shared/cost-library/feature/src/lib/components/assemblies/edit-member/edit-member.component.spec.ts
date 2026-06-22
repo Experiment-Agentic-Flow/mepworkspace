@@ -8,6 +8,8 @@ import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from 
 import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AutoCompleteComponent, BsComponentModalComponent, InputLabelComponent, MoreKeys, SnackbarEntryMessageType, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
+import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
+import { ItemLookupTableComponent } from '../item-lookup-table/item-lookup-table.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
@@ -73,11 +75,8 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [
-        EditAssemblyMemberComponent,
-        MockComponent(EditFormulaDefinitionComponent),
-      ],
       imports: [
+        EditAssemblyMemberComponent,
         AutoCompleteComponent,
         TabComponent,
         TabsComponent,
@@ -101,7 +100,18 @@ describe('EditAssemblyMemberComponent', () => {
         provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA]
-    }).compileComponents();
+    });
+
+    // EditAssemblyMemberComponent is standalone and imports its child components
+    // directly. Swap the heavy children for mocks so this spec stays focused on the
+    // member component (matching the previous behaviour where these were unknown
+    // elements ignored via NO_ERRORS_SCHEMA).
+    TestBed.overrideComponent(EditAssemblyMemberComponent, {
+      remove: { imports: [AssembliesFormulaCalculatorComponent, EditFormulaDefinitionComponent, ItemLookupTableComponent] },
+      add: { imports: [MockComponent(AssembliesFormulaCalculatorComponent), MockComponent(EditFormulaDefinitionComponent), MockComponent(ItemLookupTableComponent)] },
+    });
+
+    await TestBed.compileComponents();
   });
 
   beforeEach(() => {

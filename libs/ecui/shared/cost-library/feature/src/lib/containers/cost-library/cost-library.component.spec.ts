@@ -342,6 +342,7 @@ describe(CostLibraryComponent.name, () => {
         UiCommonModule,
         UtilsCommonModule,
         FormatDatePipe,
+        MockComponent(EditAssembliesContainerComponent),
       ],
       // Don't declare UiCommonModule's components here
       declarations: [
@@ -352,7 +353,6 @@ describe(CostLibraryComponent.name, () => {
         ItemFormCostRowComponent,
         ItemFormGrandRowComponent,
         MockComponent(CostLibrarySettingsComponent),
-        EditAssembliesContainerComponent,
       ],
       providers: [
         {

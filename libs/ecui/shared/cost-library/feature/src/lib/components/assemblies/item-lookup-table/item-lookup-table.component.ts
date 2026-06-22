@@ -12,10 +12,12 @@ import {
   Output,
 } from '@angular/core';
 import { HostListener } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { SelectionMode } from '@mescius/wijmo.grid';
 import { Subject, Subscription } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
-import { IsChoosable, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { IsChoosable, UiCommonModule, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import {
   FieldPath,
   TranslationLanguageChanged,
@@ -61,14 +63,18 @@ import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
 import { ItemLookupTableCommands } from "./item-lookup-table-commands";
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "twineworkspace-item-lookup-table",
   templateUrl: "./item-lookup-table.component.html",
   styleUrls: ["./item-lookup-table.component.scss"],
-  standalone: false
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    UiCommonModule,
+    TwineSharedComponentsModule,
+    SpreadsheetComponent,
+  ],
 })
 export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterViewChecked {
-
   @Input() costLibraryId: string;
   @Input() assemblyMember: AssemblyMember;
   @Input() variables: Variable[] = [];
@@ -430,21 +436,27 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       // we are removing variables
       unCheckedIds.forEach((variableName) => {
         if (this.assemblyMember.lookupVariables.find(name => name == variableName)) {
-          const variable = this.itemLookupTable.variables.find((v) => v.name == variableName);
+          // variableName is sourced from itemLookupTable.variables, so the lookup always resolves
+          const variable = this.itemLookupTable.variables.find((v) => v.name == variableName)!;
           this.assemblyMember.lookupVariables.remove(variableName);
 
           // find the table rows that use the first choice code for this variable - we'll keep those rows.  And remove cells associated with this variable
-          const newTableRows:ItemLookupTableRow[] = [];
-          this.itemLookupTable.tableRows.forEach((row) => {
-            const firstCellRow = row.variableCells.find((cell) => (cell.variableName === variableName && cell.choiceCode === variable.choices[0].code));
-            if (firstCellRow) {
-              const cell = row.variableCells.find((c) => c.variableName == variableName);
-              row.variableCells.remove(cell);
-              newTableRows.push(row);
-            }
-          });
+          if (variable.choices.length) {
+            const newTableRows:ItemLookupTableRow[] = [];
+            this.itemLookupTable.tableRows.forEach((row) => {
+              const firstCellRow = row.variableCells.find((cell) => (cell.variableName === variableName && cell.choiceCode === variable.choices[0].code));
+              if (firstCellRow) {
+                const cell = row.variableCells.find((c) => c.variableName == variableName);
+                row.variableCells.remove(cell);
+                newTableRows.push(row);
+              }
+            });
 
-          this.itemLookupTable.tableRows = newTableRows;
+            this.itemLookupTable.tableRows = newTableRows;
+          }
+
+          // keep itemLookupTable.variables in sync with the pruned rows so the columns rebuild correctly
+          this.itemLookupTable.variables.remove(variable);
           changed = true;
         }
       });
@@ -630,7 +642,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       const width = this.viewInfo.columns[0].width;
       if (typeof width === "number" && width != this.defaultItemColumnWidth) {
         this.userAppSettingManager.setSettingByKeys(
-          this.itemCellColumnWidth, 
+          width,
           FieldPath.nameof<UserDataModelValue>("itemLookupTable"), 
           FieldPath.nameof<UserAppSettingsItemLookupTable>("itemCellColumnWidth")
         );

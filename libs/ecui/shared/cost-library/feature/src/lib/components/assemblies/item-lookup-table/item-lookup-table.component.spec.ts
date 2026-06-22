@@ -104,10 +104,10 @@ describe(ItemLookupTableComponent.name, () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        ItemLookupTableComponent,
       ],
       declarations: [
-        ItemLookupTableComponent,         
         WjMenu,
         WjContextMenu,
         WjFlexGrid,
@@ -359,6 +359,14 @@ describe(ItemLookupTableComponent.name, () => {
 
       expect(component.itemLookupTable.tableRows.length).toEqual(2);
 
+      // the removed variable must also be pruned from itemLookupTable.variables so the
+      // rebuilt columns stay in sync with each row's (now pruned) variableCells
+      expect(component.itemLookupTable.variables.length).toEqual(1);
+      expect(component.itemLookupTable.variables[0].name).toEqual(variable1.name);
+      component.itemLookupTable.tableRows.forEach((row) => {
+        expect(row.variableCells.length).toEqual(component.itemLookupTable.variables.length);
+      });
+
       expect(spy).toHaveBeenCalled();
     });
 
@@ -389,8 +397,21 @@ describe(ItemLookupTableComponent.name, () => {
       expect(component.assemblyMember.lookupVariables[0]).toEqual(variable1.name);
       expect(component.assemblyMember.lookupVariables[1]).toEqual(variable2.name);
 
-      expect(spy).toHaveBeenCalled();      
-    });    
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should remove a variable with no choices without throwing on check off', () => {
+      component.assemblyMember.lookupVariables = [variable3.name];
+      component.itemLookupTable.variables = [variable3];
+
+      component.specificationVariablesCheckedItemIds = [];
+
+      // variable3 has zero choices - the prune step must be skipped (no choices[0] deref)
+      expect(() => component.onSpecificationVariablesChanged()).not.toThrow();
+
+      expect(component.assemblyMember.lookupVariables.length).toEqual(0);
+      expect(component.itemLookupTable.variables.length).toEqual(0);
+    });
   });
 
   describe('getSelectedRow', () => {
