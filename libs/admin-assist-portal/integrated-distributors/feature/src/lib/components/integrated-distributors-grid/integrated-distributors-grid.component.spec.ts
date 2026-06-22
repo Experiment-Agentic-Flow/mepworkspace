@@ -64,7 +64,7 @@ describe('IntegratedDistributorsGridComponent', () => {
         { provide: IntegratedDistributorsGridConfig, useValue: gridConfigStub },
         { provide: IntegratedDistributorsTranslocoLoadService, useValue: translocoLoadServiceStub }
       ],
-      schemas: [NO_ERRORS_SCHEMA,  NO_ERRORS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).overrideComponent(IntegratedDistributorsGridComponent, {
       set: {
         providers: [
