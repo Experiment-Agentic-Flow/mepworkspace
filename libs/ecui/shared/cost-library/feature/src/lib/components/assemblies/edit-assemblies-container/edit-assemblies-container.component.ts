@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter, signal, ElementRef, AfterViewChecked } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Formula, FormulaMetaData, Variable, VariableChoice, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
@@ -9,7 +10,7 @@ import {
   AssemblyMember,
   BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -21,7 +22,7 @@ import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspac
 import { BsConfirmModalComponent, BsSimpleModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
-import { TableComponent } from '@hcworkspace/ecui/ui-common';
+import { TableComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMemberType, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -31,6 +32,11 @@ import { FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/share
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../wbs-type.interface';
 import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
+import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
+import { EditAssemblyMemberComponent } from '../edit-member/edit-member.component';
+import { EditVariableComponent } from '../edit-variable/edit-variable.component';
 
 // This is a poorly named component.  It should (at minumum) be EditAssemblyContainerComponent and 
 // <edit-assembly-container>, that is to say, not use the plural.  It should be renamed at some point.
@@ -39,7 +45,16 @@ import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
   selector: 'edit-assemblies-container',
   templateUrl: './edit-assemblies-container.component.html',
   styleUrls: ['./edit-assemblies-container.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    UiCommonModule,
+    TwineSharedComponentsModule,
+    AssembliesFormulaCalculatorComponent,
+    EditFormulaDefinitionComponent,
+    EditAssemblyMemberComponent,
+    EditVariableComponent,
+  ],
 })
 export class EditAssembliesContainerComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild(TableComponent) tableComponent: TableComponent;

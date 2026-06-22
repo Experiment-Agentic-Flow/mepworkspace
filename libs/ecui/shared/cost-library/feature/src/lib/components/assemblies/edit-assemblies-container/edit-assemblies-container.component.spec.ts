@@ -112,9 +112,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         RouterTestingModule,
         FormsModule,
         UiCommonModule,
-        UtilsCommonModule
-      ],
-      declarations: [
+        UtilsCommonModule,
         EditAssembliesContainerComponent
       ],
       providers: [

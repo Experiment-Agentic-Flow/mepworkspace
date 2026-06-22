@@ -1,11 +1,16 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy, signal, ElementRef, AfterViewChecked, DestroyRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AssemblyMember, AssemblyDto, Item, BrowserListItem, AssemblyMemberType, AssemblyMemberItem, AssemblyMemberItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData, BrowserSingleSelectData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, FocusHelper, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
-import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, ButtonTypes, DropdownItem, EmptyStateData, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
+import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
+import { ItemLookupTableComponent } from '../item-lookup-table/item-lookup-table.component';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -16,7 +21,15 @@ import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model
   selector: 'edit-assembly-member',
   templateUrl: './edit-member.component.html',
   styleUrls: ['./edit-member.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    UiCommonModule,
+    TwineSharedComponentsModule,
+    AssembliesFormulaCalculatorComponent,
+    EditFormulaDefinitionComponent,
+    ItemLookupTableComponent,
+  ],
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;

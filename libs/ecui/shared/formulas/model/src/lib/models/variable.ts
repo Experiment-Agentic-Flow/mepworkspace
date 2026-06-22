@@ -50,7 +50,7 @@ export class Variable {
       return false;
     }
 
-    for (let index; index < this.choices.length; index++) {
+    for (let index = 0; index < this.choices.length; index++) {
       const choice = this.choices[index];
       const choice2 = variable.choices[index];
       if (choice.code !== choice2.code || choice.name !== choice2.name) {

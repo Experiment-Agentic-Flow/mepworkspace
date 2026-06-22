@@ -1,10 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, OnDestroy, AfterViewChecked, OnChanges } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
-import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent, ButtonTypes } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic, TextInputLogicMode, UiCommonModule, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent, ButtonTypes } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { VariableChoiceRow } from './variable-choice-row';
@@ -14,7 +16,12 @@ import { cloneDeep } from 'lodash';
   selector: 'edit-variable',
   templateUrl: './edit-variable.component.html',
   styleUrls: ['./edit-variable.component.scss'],
-  standalone: false
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    UiCommonModule,
+  ],
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
   @Input() variableToEdit: Variable;

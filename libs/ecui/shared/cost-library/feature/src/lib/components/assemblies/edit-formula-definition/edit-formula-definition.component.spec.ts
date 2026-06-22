@@ -70,8 +70,8 @@ describe('EditFormulaDefinitionComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [EditFormulaDefinitionComponent],
       imports: [
+        EditFormulaDefinitionComponent,
         AutoCompleteComponent,
         TextInputErrorComponent,
         InputLabelComponent,

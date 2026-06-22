@@ -51,10 +51,8 @@ describe('EditVariableComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
-        EditVariableComponent,
-      ],
       imports: [
+        EditVariableComponent,
         TextInputComponent,
         AutoCompleteComponent,
         TabsComponent,
