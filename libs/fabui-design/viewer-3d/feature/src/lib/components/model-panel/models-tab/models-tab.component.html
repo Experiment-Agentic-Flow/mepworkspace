@@ -68,7 +68,7 @@
               <div class="models-section-new-header-row">
                 <button type="button" class="models-section-toggle models-section-toggle--stretch" (click)="toggleNewSection()">
                   <modus-wc-icon [name]="newSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
-                  <span>New model ({{ filteredNewFiles().length }})</span>
+                  <span>New model</span>
                   <span class="new-count-badge">{{ filteredNewFiles().length }}</span>
                 </button>
                 <modus-wc-button
@@ -214,7 +214,7 @@
           <modus-wc-icon [name]="corsaSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
           <span>{{ simplifiedIngestion() ? 'Fabrication models' : 'Corsa models' }} ({{ filteredCorsaFiles().length }})</span>
           @if (corsaOutdatedFiles().length > 0) {
-            <span class="models-section-update-badge" title="Outdated models in Trimble Connect">
+            <span class="models-section-update-badge" title="New version available in Trimble Connect">
               <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
               {{ corsaOutdatedFiles().length }}
             </span>
@@ -226,7 +226,7 @@
           </p>
           @if (corsaOutdatedFiles().length > 0) {
             <div class="models-subsection-updates">
-              <div class="models-subsection-label">Outdated ({{ corsaOutdatedFiles().length }})</div>
+              <div class="models-subsection-label">New version available ({{ corsaOutdatedFiles().length }})</div>
               @for (file of corsaOutdatedFiles(); track file.id) {
                 <ng-container
                   *ngTemplateOutlet="modelRow; context: { $implicit: file, showUpdateWarning: true, lastInSection: $last && regularCorsaFiles().length === 0 }"
@@ -252,7 +252,7 @@
           <modus-wc-icon [name]="otherSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
           <span>Other models ({{ filteredOtherFiles().length }})</span>
           @if (otherOutdatedFiles().length > 0) {
-            <span class="models-section-update-badge" title="Outdated models in Trimble Connect">
+            <span class="models-section-update-badge" title="New version available in Trimble Connect">
               <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
               {{ otherOutdatedFiles().length }}
             </span>
@@ -264,7 +264,7 @@
           </p>
           @if (otherOutdatedFiles().length > 0) {
             <div class="models-subsection-updates">
-              <div class="models-subsection-label">Outdated ({{ otherOutdatedFiles().length }})</div>
+              <div class="models-subsection-label">New version available ({{ otherOutdatedFiles().length }})</div>
               @for (file of otherOutdatedFiles(); track file.id) {
                 <ng-container
                   *ngTemplateOutlet="modelRow; context: { $implicit: file, showUpdateWarning: true, lastInSection: $last && regularOtherFiles().length === 0 }"
@@ -321,15 +321,6 @@
       <div class="model-details">
         <div class="model-name">
           {{ file.nm || 'Unnamed' }}
-          @if (showUpdateWarning) {
-            <span
-              class="model-update-warning"
-              title="A newer version of this model is available in Trimble Connect."
-              aria-label="Model out of date"
-            >
-              <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
-            </span>
-          }
           @if (isIngesting(file.id)) {
             <span class="classification-badge badge-ingesting">INGESTING</span>
           } @else {
