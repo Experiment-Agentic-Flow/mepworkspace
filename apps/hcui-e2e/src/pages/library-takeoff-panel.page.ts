@@ -179,39 +179,6 @@ export class LibraryTakeoffPanelPage extends BasePage {
   }
 
   /**
-   * Verify the measure-type dropdown is on "Count Based", and switch to
-   * it explicitly if it is not. Idempotent — no-ops on the happy path,
-   * recovers cleanly on the rare path where the catalog item or a
-   * prior session set the dropdown to a different value.
-   *
-   * Why we verify rather than assume the default
-   *   The default measure type comes from the catalog item's metadata
-   *   (`coreTakeoff.measureType`) which the library-takeoff state
-   *   service initialises on `contentSelected`. For count-based
-   *   catalog items (TP7102 falls here) the default is "Count Based".
-   *   The verify-then-switch pattern protects against:
-   *     (a) the catalog data shifting underneath the test (e.g. TP7102
-   *         re-categorised to length-based in a backend migration),
-   *     (b) a future spec on the same worker that altered the form
-   *         state and is being re-driven via fixture reuse, or
-   *     (c) the ng-select retaining a last-selected value via
-   *         `[searchable]="false"` (rare on this surface but free to
-   *         guard against).
-   *
-   * Locator strategy mirrors `LibraryTabPage.ensureProvider`: read the
-   * active value text first, switch only on mismatch, and use
-   * `getByRole('listbox')` for the option lookup (ng-select 20.x has
-   * no `role="option"` per the AssembliesTabPage empirical-bundle
-   * note — see that POM's JSDoc for the verification record).
-   *
-   * Translation key for the option label:
-   * `coreTakeoffFeature.takeoffMeasure.countBased` (en-US "Count Based",
-   * en-GB "Count Based"; see
-   * `libs/hcui/takeoff/core/feature/src/lib/components/takeoff-measure/`
-   * `takeoff-measure.component.html` line 17 — the template applies
-   * the `Based` suffix at render time to a value-key of `count` / `length`).
-   */
-  /**
    * Shared implementation for all measure-type ensure helpers.
    *
    * Reads the dropdown's current value; no-ops if it already matches
