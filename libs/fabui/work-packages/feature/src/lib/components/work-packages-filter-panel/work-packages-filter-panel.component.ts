@@ -36,7 +36,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { combineLatest, debounceTime, skip, take } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import {
-	WORK_PACKAGE_CHECKBOX_SECTION_CONFIG,
 	WORK_PACKAGE_DATE_SECTION_CONFIG,
 	WORK_PACKAGE_SECTION_IDS,
 } from './work-packages-filter-panel.config';
@@ -115,9 +114,9 @@ export class WorkPackagesFilterPanelComponent implements OnInit {
 		const sections: FilterSectionConfig[] = [
 			this.buildStatusSection(selected[SECTION_STATUS] ?? []),
 			this.buildWorkshopSection(selected[SECTION_WORKSHOP] ?? []),
-			this.buildDateSection(WORK_PACKAGE_DATE_SECTION_CONFIG[0].id, WORK_PACKAGE_DATE_SECTION_CONFIG[0].title, dates[SECTION_DUE_DATE]),
-			this.buildDateSection(WORK_PACKAGE_DATE_SECTION_CONFIG[1].id, WORK_PACKAGE_DATE_SECTION_CONFIG[1].title, dates[SECTION_VDC_DUE_DATE]),
-			this.buildDateSection(WORK_PACKAGE_DATE_SECTION_CONFIG[2].id, WORK_PACKAGE_DATE_SECTION_CONFIG[2].title, dates[SECTION_FAB_START]),
+			...WORK_PACKAGE_DATE_SECTION_CONFIG.map(({ id, title }) =>
+        this.buildDateSection(id, title, dates[id])
+        ),
 			this.buildProjectSection(selected[SECTION_PROJECT] ?? []),
 			this.buildTagsSection(selected[SECTION_TAGS] ?? []),
 		];
