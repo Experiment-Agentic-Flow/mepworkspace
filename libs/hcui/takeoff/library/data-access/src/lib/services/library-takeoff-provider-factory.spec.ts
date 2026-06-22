@@ -4,7 +4,7 @@ import {
   TrimbleLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MockService } from 'ng-mocks';
@@ -14,14 +14,14 @@ import { LibraryTakeoffProviderFactory } from './library-takeoff-provider-factor
 describe('LibraryTakeoffProviderFactory', () => {
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let itemLibraryProvider: ItemLibraryContentProvider;
-  let estimatesFacade: EstimatesFacade;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     jest.resetAllMocks();
 
     trimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider);
     itemLibraryProvider = MockService(ItemLibraryContentProvider);
-    estimatesFacade = MockService(EstimatesFacade, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of({ industry: Industry.Electrical } as Estimate),
     });
 
@@ -30,7 +30,7 @@ describe('LibraryTakeoffProviderFactory', () => {
         LibraryTakeoffProviderFactory,
         { provide: TrimbleLibraryContentProvider, useValue: trimbleLibraryContentProvider },
         { provide: ItemLibraryContentProvider, useValue: itemLibraryProvider },
-        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
   });
@@ -51,8 +51,8 @@ describe('LibraryTakeoffProviderFactory', () => {
     });
 
     it('should not emit when estimate is null or undefined', () => {
-      const facade = TestBed.inject(EstimatesFacade);
-      facade.selectedEstimate$ = of(null as any);
+      const api = TestBed.inject(EstimatesApi);
+      api.selectedEstimate$ = of(null as any);
 
       const subject = TestBed.inject(LibraryTakeoffProviderFactory);
       let emitted = false;
