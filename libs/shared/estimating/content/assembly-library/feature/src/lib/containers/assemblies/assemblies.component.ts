@@ -22,7 +22,7 @@ import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedu
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus, DesignationType } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-assemblies',
@@ -194,6 +194,7 @@ export class AssembliesComponent {
       designations: schedule.designations.map(designation => ({
         ...designation,
         scheduleCategory: schedule.category,
+        designationType: DesignationType.Designation,
       })),
       contentList: {
         description: schedule.name,
