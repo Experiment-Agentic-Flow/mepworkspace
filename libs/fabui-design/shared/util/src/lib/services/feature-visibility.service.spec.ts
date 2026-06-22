@@ -910,13 +910,15 @@ describe('FeatureVisibilityService', () => {
 
 describe('environment-mode.helper', () => {
   it('should resolve visibility environment mode', () => {
-    expect(resolveEnvironmentMode('dev')).toBe('internal');
+    expect(resolveEnvironmentMode('local')).toBe('internal');
     expect(resolveEnvironmentMode('prod-local')).toBe('internal');
+    expect(resolveEnvironmentMode('dev')).toBe('dev-deployed');
     expect(resolveEnvironmentMode('stg')).toBe('external');
     expect(resolveEnvironmentMode('prod')).toBe('external');
   });
 
   it('should resolve platform environment type', () => {
+    expect(resolvePlatformEnvironmentType('local')).toBe('dev');
     expect(resolvePlatformEnvironmentType('dev')).toBe('dev');
     expect(resolvePlatformEnvironmentType('stg')).toBe('stg');
     expect(resolvePlatformEnvironmentType('prod')).toBe('prod');
