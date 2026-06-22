@@ -55,16 +55,18 @@ export class NavigationStateService implements StateService {
   private defaultMenu(menuTranslations: Record<string, string>, featureFlags: Record<string, boolean>): MenuOptions {
     const menuBottom: Menu[] = [this.settings(menuTranslations)];
 
-    if (this.getFeatureFlagStatus(featureFlags, 'Corsa_Sandbox')) {
-      menuBottom.push({
-        id: 'sandbox',
-        text: this.getMenuLabel(menuTranslations, 'sandbox'),
-        link: '/sandbox',
-        icon: 'labs.svg',
-        items: [this.viewer3d()],
-        dataProductId: 'sandbox',
-      });
-    }
+    // Use "sandbox" bottom menu item to show POC (usually behind a Feature Flag)
+    // Example:
+    // if (this.getFeatureFlagStatus(featureFlags, 'Corsa_Sandbox')) {
+    //   menuBottom.push({
+    //     id: 'sandbox',
+    //     text: this.getMenuLabel(menuTranslations, 'sandbox'),
+    //     link: '/sandbox',
+    //     icon: 'labs.svg',
+    //     items: [this.viewer3d()],
+    //     dataProductId: 'sandbox',
+    //   });
+    // }
 
     return {
       menuTop: [
@@ -105,16 +107,17 @@ export class NavigationStateService implements StateService {
     };
   }
 
-  private viewer3d(): Menu {
-    return {
-      id: 'viewer3d',
-      text: '3D Viewer',
-      link: '/sandbox/viewer-3d',
-      icon: 'cube',
-      items: [],
-      dataProductId: 'viewer3d',
-    };
-  }
+  // Example "sandbox" bottom menu item...
+  // private viewer3d(): Menu {
+  //   return {
+  //     id: 'viewer3d',
+  //     text: '3D Viewer',
+  //     link: '/sandbox/viewer-3d',
+  //     icon: 'cube',
+  //     items: [],
+  //     dataProductId: 'viewer3d',
+  //   };
+  // }
 
   private settings(menuTranslations: Record<string, string>): Menu {
     return {

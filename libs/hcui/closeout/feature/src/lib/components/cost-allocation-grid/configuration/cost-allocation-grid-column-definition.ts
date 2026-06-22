@@ -111,7 +111,7 @@ export class CostAllocationGridColumnDefinition {
   }
 
   private getCostCategoryColumn(): MEPColumnOptions {
-    return createColumnOptions({
+    const columnOptions = createColumnOptions({
       dataField: 'costGroupName',
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
       dataType: 'string',
@@ -123,6 +123,7 @@ export class CostAllocationGridColumnDefinition {
         displayExpr: 'text',
       },
     });
+    return { ...columnOptions, cellTemplate: 'costCategoryLinkTemplate' } as unknown as MEPColumnOptions;
   }
 
   private getCostColumn(): MEPColumnOptions {

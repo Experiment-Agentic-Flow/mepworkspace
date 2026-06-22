@@ -2,23 +2,12 @@
   <mep-connect-drawings-folders-dropdown
     class="connect-drawings-folders-dropdown"
   ></mep-connect-drawings-folders-dropdown>
-  <div class="drawings-count">{{ filteredDrawings.length }} / {{ allDrawingsCount }} {{ t('drawings') }}</div>
+  <div class="drawings-count">{{ filteredDrawings().length }} / {{ allDrawingsCount() }} {{ t('drawings') }}</div>
 
-  <div class="drawings-filter">
-    <div class="theme-input-icon ticons ticons-search"></div>
-    <input
-      id="txtSearch"
-      type="text"
-      class="theme-input input-with-icon"
-      placeholder="{{ t('findPlaceholder') }}"
-      [ngModel]="drawingSearchText"
-      (ngModelChange)="handleDrawingSearch($event)"
-      autocomplete="off"
-    />
-  </div>
+  <mep-drawing-filter-text />
 
   <cdk-virtual-scroll-viewport itemSize="57" (onResize)="onCdkVirtualScrollViewportResize()">
-    <div *cdkVirtualFor="let drawing of filteredDrawings; let index = index">
+    <div *cdkVirtualFor="let drawing of filteredDrawings(); let index = index">
       <mep-drawings-list-panel-item
         [drawing]="drawing"
         [activeDrawing]="activeDrawing"
@@ -26,7 +15,6 @@
         [index]="index"
         (openInDetachedWindow)="onOpenInDetachedWindow($event)"
         (setActiveDrawing)="setActiveDrawing($event)"
-        (drawingStatusChanged)="onDrawingStatusChanged($event)"
       ></mep-drawings-list-panel-item>
     </div>
   </cdk-virtual-scroll-viewport>

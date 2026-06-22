@@ -50,6 +50,10 @@ describe('SortingColumnHeaderComponent', () => {
     it('should create', () => { // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
+
+    it('should default align to left when not explicitly set', () => {
+      expect(component.align).toBe('left');
+    });
   });
 
   describe('onClick', () => {

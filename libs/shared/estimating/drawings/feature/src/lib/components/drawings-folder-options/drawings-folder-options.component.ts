@@ -1,15 +1,15 @@
+import { AsyncPipe } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import {
-  ConnectFileOrFolderItem,
-  DrawingsSelectionOptions
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-drawings-folder-options',
+  imports: [SharedPlatformProjectFilesFeatureModule, AsyncPipe, TranslocoDirective],
   templateUrl: './drawings-folder-options.component.html',
   styleUrls: ['./drawings-folder-options.component.scss'],
-  standalone: false
 })
 export class DrawingFolderOptionsComponent {
   @Output() closeDropdown: EventEmitter<any> = new EventEmitter<any>();
@@ -18,7 +18,7 @@ export class DrawingFolderOptionsComponent {
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   unmanagedActiveDrawings$ = this.drawingsFacade.unmanagedActiveDrawings$;
 
-  constructor(private drawingsFacade: DrawingsFacade) {}
+  constructor(protected drawingsFacade: DrawingsFacade) {}
 
   onUnmanagedDrawingSelection() {
     this.closeDropdown.emit();
