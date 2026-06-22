@@ -655,6 +655,8 @@ const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'workPackagesToolbarPanel',
 ]);
 
+
+
 const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'featureVisibilityControls',
   'focus',
@@ -698,10 +700,8 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'projectWizardIntegrations',
   'projectWizardLocation',
   'projectWizardTags',
-  'settingsBackupRecovery',
   'settingsDevPreferences',
   'settingsExtraMockProjects',
-  'settingsIntegrations',
   'settingsNotifications',
   'settingsPage',
   'settingsPreferences',
@@ -712,7 +712,6 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsShopSetup',
   'settingsShopStructure',
   'settingsStandards',
-  'settingsTrimbleConnect',
   'settingsViewerMode',
   'settingsWorkflows',
   'viewer3d',
