@@ -7,13 +7,13 @@ import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
  * Helper function to generate the BulkEditColumnOptions for the Load Type column in the Bulk Edit grid.
- * @param caption The caption to be displayed for the Load Type column header.
+ * @param textContent The text content to be displayed for the Load Type column header.
  * @return BulkEditColumnOptions configured for the Load Type column.
  */
-export function getLoadTypeColumn(caption: string): BulkEditColumnOptions {
+export function getLoadTypeColumn(textContent: string): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.loadTypeId,
-    caption: caption,
+    caption: textContent,
     allowEditing: true,
     allowFiltering: true,
     allowHeaderFiltering: true,
@@ -112,15 +112,15 @@ function createLoadTypeCustomStore(
 /**
  * Helper function to generate the BulkEditColumnOptions for the "Is Domestic Lighting" column.
  *
- * @param caption The translated caption for the column header.
+ * @param textContent The translated text content for the column header.
  * @param yesText The translated display text for the "Yes" option.
  * @param noText The translated display text for the "No" option.
  * @return BulkEditColumnOptions configured for the Is Domestic Lighting column.
  */
-export function getIsDomesticLightingColumn(caption: string, yesText: string, noText: string): BulkEditColumnOptions {
+export function getIsDomesticLightingColumn(textContent: string, yesText: string, noText: string): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.isDomesticLighting,
-    caption,
+    caption: textContent,
     allowEditing: false,
     cssClass: 'narrow-column-header',
     width: 110,
@@ -294,14 +294,14 @@ export function getInstalledInLocationWhichRequiresAfddColumn(textContent: strin
 /**
  * Helper function to generate the BulkEditColumnOptions for the "Length To First Fitting" column.
  *
- * @param caption The translated caption for the column header.
+ * @param textContent The translated text content for the column header.
  * @param translocoService The Transloco service used to translate validation error messages.
  * @return BulkEditColumnOptions configured for the Length To First Fitting column.
  */
-export function getLengthToFirstFittingColumn(caption: string, translocoService: TranslocoService): BulkEditColumnOptions {
+export function getLengthToFirstFittingColumn(textContent: string, translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.lengthToFirstFitting,
-    caption,
+    caption: textContent,
     dataType: 'number',
     cssClass: 'narrow-column-header',
     allowEditing: true,
@@ -313,7 +313,7 @@ export function getLengthToFirstFittingColumn(caption: string, translocoService:
         validationCallback: (options: { data: any; value: any; rule: any }) => {
           if (!options.data?.lengthToFirstFittingAvailable) return true;
           const validation = options.data?.lengthToFirstFittingValidation as NumberValidation | null;
-          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+          return validateNumber(options.value, validation, textContent, options.rule, translocoService);
         }
       },
     ],
