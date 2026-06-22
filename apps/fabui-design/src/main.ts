@@ -1,8 +1,6 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
-// Import fab-3d-viewer - it auto-registers the web component on import
-import '@trimble/fab-3d-viewer';
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 
