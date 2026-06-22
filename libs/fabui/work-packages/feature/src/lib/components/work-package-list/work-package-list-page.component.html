@@ -48,7 +48,13 @@
 
   <ng-container fabuiPageSplitPanel>
     @if (activeTool() === 'filter') {
-      load filter component...
+      <fabui-work-packages-filter-panel
+        [viewMode]="viewMode()"
+        [workPackages]="workPackages()"
+        [keywordSearchCriteria]="keywordSearchCriteria()"
+        [filterGroup]="filterGroup()"
+        (filterGroupChanged)="filterGroup.set($any($event))"
+      ></fabui-work-packages-filter-panel>
     }
     @if (activeTool() === 'settings') {
       load settings component...
