@@ -45,6 +45,7 @@ describe('WorkPackageListPageComponent', () => {
       getPickList: jest.fn(),
     });
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
+      deleteWorkPackage: jest.fn(),
       workPackages$: workPackagesSubject.asObservable(),
     });
     TestBed.configureTestingModule({
@@ -294,11 +295,67 @@ describe('WorkPackageListPageComponent', () => {
     expect(subject.activeTool()).toBeNull();
   });
 
-  it('should clear selectedWorkPackage and close panel on onEditorCancel', () => {
+  it('should open cancel edit confirm modal on onEditorCancel when editing', () => {
     subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    expect(subject.cancelEditConfirmOpen()).toBe(true);
+    expect(subject.selectedWorkPackage()).not.toBeNull();
+    expect(subject.isPanelOpen()).toBe(true);
+  });
+
+  it('should close panel immediately on onEditorCancel when creating', () => {
+    subject.onCreateClick();
     subject.onEditorCancel();
     expect(subject.selectedWorkPackage()).toBeNull();
     expect(subject.isPanelOpen()).toBe(false);
+  });
+
+  it('should dismiss cancel edit modal without closing panel on onCancelEditDismiss', () => {
+    subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    subject.onCancelEditDismiss();
+    expect(subject.cancelEditConfirmOpen()).toBe(false);
+    expect(subject.selectedWorkPackage()).not.toBeNull();
+    expect(subject.isPanelOpen()).toBe(true);
+  });
+
+  it('should clear selectedWorkPackage and close panel on onCancelEditConfirmed', () => {
+    subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    subject.onCancelEditConfirmed();
+    expect(subject.cancelEditConfirmOpen()).toBe(false);
+    expect(subject.selectedWorkPackage()).toBeNull();
+    expect(subject.isPanelOpen()).toBe(false);
+  });
+
+  it('should open delete confirm modal on onDeleteClick', () => {
+    subject.onDeleteClick(mockWp);
+    expect(subject.deleteConfirmOpen()).toBe(true);
+    expect(subject.pendingDeleteWorkPackage()).toEqual(mockWp);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-1');
+  });
+
+  it('should close delete confirm modal on onDeleteCancel', () => {
+    subject.onDeleteClick(mockWp);
+    subject.onDeleteCancel();
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should call deleteWorkPackage and close modal on onDeleteConfirm', () => {
+    subject.onDeleteClick(mockWp);
+    subject.onDeleteConfirm();
+    expect(workPackagesFacadeMock.deleteWorkPackage).toHaveBeenCalledWith('wp-1', 'work-packages.work-package-delete');
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should not call deleteWorkPackage when pending work package has no id', () => {
+    subject.pendingDeleteWorkPackage.set({ name: 'WP-001' } as any);
+    subject.deleteConfirmOpen.set(true);
+    subject.onDeleteConfirm();
+    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+    expect(subject.deleteConfirmOpen()).toBe(false);
   });
 
   it('onCreateClick should clear selectedWorkPackage, set active tool to add, and open panel', () => {
@@ -366,9 +423,6 @@ describe('WorkPackageListPageComponent', () => {
         picklist$: picklistSubjectInner.asObservable(),
         getPickList: jest.fn(),
       });
-      workPackagesFacadeMockInner = MockService(WorkPackagesFacade, {
-        workPackages$: workPackagesSubjectInner.asObservable(),
-      });
       routerNavigateSpy = jest.fn().mockResolvedValue(true);
       TestBed.configureTestingModule({
         providers: [
@@ -376,7 +430,7 @@ describe('WorkPackageListPageComponent', () => {
           { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMapSubject.asObservable() } },
           { provide: Router, useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() } },
           { provide: PickListFacade, useValue: pickListFacadeMockInner },
-          { provide: WorkPackagesFacade, useValue: workPackagesFacadeMockInner },
+          { provide: WorkPackagesFacade, useValue: MockService(WorkPackagesFacade, { deleteWorkPackage: jest.fn(), workPackages$: workPackagesSubjectInner.asObservable() }) },
         ],
       });
     });

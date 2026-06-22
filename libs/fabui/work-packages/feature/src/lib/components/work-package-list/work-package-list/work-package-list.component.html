@@ -8,6 +8,8 @@
       [showColumnLines]="false"
       [rowAlternationEnabled]="true"
       [hoverStateEnabled]="true"
+      [focusedRowEnabled]="true"
+      [autoNavigateToFocusedRow]="true"
       [columnAutoWidth]="false"
       [wordWrapEnabled]="true"
       [remoteOperations]="remoteOperations"
@@ -331,43 +333,6 @@
       </div>
     </dx-data-grid>
 
-    <fabui-modus-wc-modal
-      position="center"
-      [fullscreen]="false"
-      [visible]="deleteConfirmOpen()"
-      (modalClose)="onDeleteCancel()"
-      backdrop="static"
-    >
-      <div slot="header">
-        <h1 class="modal-title">
-          {{ t('deleteDialog.primaryText', { packageId: getPendingDeletePackageDisplayId() }) }}
-        </h1>
-      </div>
-
-      <div slot="content" class="modal-body">
-        {{ t('deleteDialog.secondaryText') }}
-      </div>
-
-      <div slot="footer" class="modal-actions">
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'outlined'"
-          [color]="'secondary'"
-          (buttonClick)="onDeleteCancel()"
-        >
-          <span>{{ t('deleteDialog.cancelButton') }}</span>
-        </modus-wc-button>
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'filled'"
-          [color]="'danger'"
-          (buttonClick)="onDeleteConfirm()"
-        >
-          <span>{{ t('deleteDialog.confirmButton') }}</span>
-        </modus-wc-button>
-      </div>
-    </fabui-modus-wc-modal>
-
     @if (error() && totalCount() === 0) {
       <div class="error-state-overlay">
         <h3>{{ t('errorState.title') }}</h3>
@@ -391,4 +356,5 @@
   @if (viewMode() === 'group') {
     <p>Group view coming soon...</p>
   }
+
 </div>

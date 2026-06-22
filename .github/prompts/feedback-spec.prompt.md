@@ -54,8 +54,10 @@ Feedback is appended to the Spec document's YAML frontmatter and logged to `docs
 
    **Row to append**:
    ```
-   | {date} | {JIRA_KEY} | {issueType | unknown} | feedback | {accuracy-level} | {section-number | —} | {qualityScore | N/A} | {comments | —} |
+   | {date} | {JIRA_KEY} | {issueType | unknown} | feedback | {accuracy-level} | {section-number | —} | {qualityScore | N/A} | {comments | —} | {workflowId from spec frontmatter | legacy} |
    ```
+
+   Note: `METRICS.md` uses the 9-column format with `WorkflowId` as the last column. If the file already exists with only 8 columns (legacy format), append a `WorkflowId` column header to the header row before appending your data row.
 
 5. **Surface actionable guidance** based on accuracy level:
 
