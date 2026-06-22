@@ -201,7 +201,7 @@ UI test starts from a deterministic blank Estimate.
     extraInvariants: {
       catalog: "Trade Service",
       count: 0,
-      length: Number(lengthQuantity),
+      length: lengthQuantity,
     },
   });
   ```
