@@ -147,6 +147,7 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackageListPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     providers: [provideWorkPackagesState()],
+    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

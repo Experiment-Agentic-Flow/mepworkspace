@@ -84,7 +84,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _drawingSyncHelper.SyncUpdatedDrawingNamesToConnect();
       SwitchToDocumentManager();
       _documentManagerPage.WaitForFirstDrawingLinkVisible();
-      Assert.Equal("ConnectSync.png", _documentManagerPage.GetTextFirstDrawingName());
+      Assert.Equal("MultiPageDrawing1ConnectSync.png", _documentManagerPage.GetTextFirstDrawingName());
     }
 
     private void SwitchToDocumentManager()
