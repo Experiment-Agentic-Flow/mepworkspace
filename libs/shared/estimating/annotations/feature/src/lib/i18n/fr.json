@@ -163,7 +163,6 @@
     }
   },
   "drawingsPanel": {
-    "findPlaceholder": "Trouver",
     "drawings": "Dessins",
     "scale": "Échelle",
     "status": "Statut",

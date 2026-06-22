@@ -1,0 +1,58 @@
+@if (currentDrawing().versionNumber > 1) {
+  <div class="version-dropdown" *transloco="let t; read: 'drawingsFeature.newDrawingList'">
+    <button #versionButton data-test-id="drawing-page-card-version-toggle">
+      <span>v{{ currentDrawing().versionNumber }}</span>
+      <i class="modus-icons">caret_down</i>
+    </button>
+
+    <dx-context-menu
+      data-test-id="drawing-page-card-version-menu"
+      width="auto"
+      [dataSource]="versionOptions()"
+      [target]="versionButton"
+      [position]="{ my: 'left top', at: 'left bottom', offset: '0 2' }"
+      showEvent="click"
+    >
+      <div *dxTemplate="let version of 'item'">
+        <div class="menu-item" data-test-id="drawing-page-card-version-option" (click)="$event.stopPropagation()">
+          <span class="option-label" data-test-id="drawing-page-card-version-option-label">
+            v{{ version.versionNumber }}
+          </span>
+
+          <span class="option-actions">
+            @if (version.id !== currentDrawing().id && restoreDrawingVersionEnabled()) {
+              <mep-icon-button
+                [size]="24"
+                [icon]="{ svgSrc: '/assets/estimation/images/restore.svg' }"
+                [dataTestId]="'restore-version-' + version.versionNumber"
+                [tooltip]="{ text: t('restoreVersion'), position: 'bottom' }"
+                (click)="drawingToRestore.set(version)"
+              />
+            }
+
+            <mep-icon-button
+              [size]="24"
+              [icon]="{ svgSrc: '/assets/estimation/images/download-drawing.svg' }"
+              [dataTestId]="'download-version-' + version.versionNumber"
+              [tooltip]="{ text: t('download'), position: 'bottom' }"
+              (click)="drawingToDownload.set(version)"
+            />
+          </span>
+        </div>
+      </div>
+    </dx-context-menu>
+  </div>
+}
+
+@if (drawingToDownload(); as _drawingToDownload) {
+  <mep-export-drawings [drawings]="[_drawingToDownload]" (done)="drawingToDownload.set(undefined)" />
+}
+
+@if (drawingToRestore(); as _drawingToRestore) {
+  <mep-restore-drawing
+    [currentDrawing]="currentDrawing()"
+    [previousDrawing]="_drawingToRestore"
+    (cancel)="onCancelRestoreDrawing()"
+    (complete)="onRestoreDrawingComplete()"
+  />
+}

@@ -2,18 +2,23 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { DistributorIntegrationsComponent } from './distributor-integrations.component';
 import { StateService } from '../application-services/state.service';
 import { Subject } from 'rxjs';
-import { DistributorOnboardingFacade, Integration, IntegrationStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { DistributorOnboardingFacade, Integration, IntegrationStatusEnum, Transition, TransitionStatusEnum, Comment, IntegrationDetails } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Report } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
-import { ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { OperationEnum } from '../assets/enums/operation.enum';
+import { TranslocoService } from "@jsverse/transloco";
 
 describe('DistributorIntegrationsComponent', () => {
   let component: DistributorIntegrationsComponent;
   let fixture: ComponentFixture<DistributorIntegrationsComponent>;
   let stateServiceMock: Partial<StateService>;
+  let translocoServiceStub: Partial<TranslocoService>;
   let distributorOnboardingFacadeMock: Partial<DistributorOnboardingFacade>;
   let failureSubject = new Subject<void>();
+  let succeedSubject = new Subject<void>();
   let integrationsSubject = new Subject<Array<Integration>>();
+  let integrationDetailsSubject = new Subject<IntegrationDetails>();
   let integrationsReportSubject = new Subject<any>();
 
   beforeEach(() => {
@@ -33,21 +38,34 @@ describe('DistributorIntegrationsComponent', () => {
       showToastMessage: jest.fn(),
     } as Partial<StateService>;
 
+    translocoServiceStub = {
+      translate: jest.fn()
+    } as Partial<TranslocoService>;
+
     distributorOnboardingFacadeMock = {
       getIntegrations: jest.fn(),
+      getIntegrationDetails: jest.fn(),
       generateIntegrationsReport: jest.fn(),
+      updateComment: jest.fn(),
       integrations$: integrationsSubject.asObservable(),
+      isModifyCommentSuccess$: succeedSubject.asObservable(),
+      isModifyCommentFailure$: failureSubject.asObservable(),
+      integrationDetails$: integrationDetailsSubject.asObservable(),
       integrationsReport$: integrationsReportSubject.asObservable(),
       isLoadIntegrationsFailure$: failureSubject.asObservable(),
+      isLoadIntegrationDetailsFailure$: failureSubject.asObservable(),
       isGenerateIntegrationsReportFailure$: failureSubject.asObservable()
     } as Partial<DistributorOnboardingFacade>;
 
     TestBed.configureTestingModule({
-      declarations: [DistributorIntegrationsComponent],
+      declarations: [
+        DistributorIntegrationsComponent
+      ],
       imports: [],
       providers: [
         { provide: StateService, useValue: stateServiceMock },
         { provide: DistributorOnboardingFacade, useValue: distributorOnboardingFacadeMock },
+        { provide: TranslocoService, useValue: translocoServiceStub },
         provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -186,7 +204,7 @@ describe('DistributorIntegrationsComponent', () => {
     it('should call showSpinner and generateIntegrationsReport with the right request', () => {
       let stateService = TestBed.inject(StateService);
       let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
-      
+
       let showSpinnerSpy = jest.spyOn(stateService, 'showSpinner');
       let generateReportSpy = jest.spyOn(distributorOnboardingFacade, 'generateIntegrationsReport');
 
@@ -204,9 +222,9 @@ describe('DistributorIntegrationsComponent', () => {
     it('should generate report and export to excel successfully', fakeAsync(() => {
       let stateService = TestBed.inject(StateService);
       let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
-      
+
       const report = [{ distributorName: 'Distributor 1' }] as Report[];
-    
+
       component.integrations = [
         { integrationId: 1 },
         { integrationId: 2 }
@@ -217,15 +235,15 @@ describe('DistributorIntegrationsComponent', () => {
       let hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
       let showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
       let generateReportSpy = jest.spyOn(distributorOnboardingFacade, 'generateIntegrationsReport');
-    
+
       component.onExportClick();
-    
+
       expect(showSpinnerSpy).toHaveBeenCalled();
       expect(generateReportSpy).toHaveBeenCalledWith({integrationIds: [1, 2]});
-    
+
       integrationsReportSubject.next(report);
       tick(100);
-    
+
       expect(exportToExcelSpy).toHaveBeenCalledWith(report);
       expect(hideSpinnerSpy).toHaveBeenCalled();
       expect(showToastMessageSpy).toHaveBeenCalledWith(
@@ -256,26 +274,29 @@ describe('DistributorIntegrationsComponent', () => {
     });
   });
 
-  describe('formatTime', () => {
-    it('should format time correctly', () => {
-      let formatTimeSpy = jest.spyOn(component as any, 'formatTime' as any);
+  describe('saveFile', () => {
+    it('should create a download link, click it, and revoke the URL', async () => {
+      const mockBuffer = new ArrayBuffer(8);
+      const mockWorkbook = {
+        xlsx: {
+          writeBuffer: jest.fn().mockResolvedValue(mockBuffer)
+        }
+      };
 
-      const result = (component as any).formatTime(90061);
+      const mockAnchor = { href: '', download: '', click: jest.fn() };
+      const createElementSpy = jest.spyOn(document, 'createElement').mockReturnValue(mockAnchor as any);
 
-      expect(formatTimeSpy).toHaveBeenCalledWith(90061);
-      expect(result).toBe('1d 1h 1m');
-    });
+      await (component as any).saveFile(mockWorkbook);
 
-    it('should return empty string when seconds is null', () => {
-      const formatTimeSpy = jest.spyOn(component as any, 'formatTime');
-        
-      const result = (component as any).formatTime(null);
-        
-      expect(formatTimeSpy).toHaveBeenCalledWith(null);
-      expect(result).toBe('');
+      expect(window.URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
+      expect(mockAnchor.click).toHaveBeenCalled();
+      expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('mock-url');
+
+      createElementSpy.mockRestore();
     });
   });
-  
+
+
   describe('filterIntegrations', () => {
     let service: DistributorIntegrationsComponent;
 
@@ -394,18 +415,18 @@ describe('DistributorIntegrationsComponent', () => {
           currentTransitionStatus: 'STAGE_1',
         },
       ] as any;
-    
+
       service.integrationTypes = ['TYPE_A'];
       service.progressStages = ['STAGE_1'];
       service.appliedFilters = [IntegrationStatusEnum.OnHold];
-    
+
       service['filterIntegrations']();
-    
+
       expect(service.integrations.length).toBe(1);
     });
 
     it('should filter by stageFilters when appliedFilters contains stage', () => {
-      service.selectedStatus = 'active';    
+      service.selectedStatus = 'active';
 
       service.allIntegrations = [
         {
@@ -518,6 +539,287 @@ describe('DistributorIntegrationsComponent', () => {
 
       expect(component.allIntegrations).toStrictEqual([]);
       expect(hideSpinnerSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadIntegrationDetails', () => {
+    let stateService: StateService;
+    let distributorOnboardingFacade: DistributorOnboardingFacade;
+
+    beforeEach(() => {
+      stateService = TestBed.inject(StateService);
+      distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+
+      failureSubject = new Subject<void>();
+      integrationDetailsSubject = new Subject<IntegrationDetails>();
+
+      distributorOnboardingFacade.integrationDetails$ = integrationDetailsSubject.asObservable();
+      distributorOnboardingFacade.isLoadIntegrationDetailsFailure$ = failureSubject.asObservable();
+    });
+
+    it('should call getIntegrationDetails', () => {
+      const getIntegrationDetailsSpy = jest.spyOn(distributorOnboardingFacade, 'getIntegrationDetails');
+
+      component['loadIntegrationDetails']("123");
+
+      expect(getIntegrationDetailsSpy).toHaveBeenCalledWith("123");
+    });
+
+    it('should show error toast when load integration details fails', () => {
+      const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
+
+      component.showInternalSpinner = true;
+      component['loadIntegrationDetails']("123");
+
+      failureSubject.next();
+
+      expect(component.showInternalSpinner).toBe(false);
+      expect(showToastMessageSpy).toHaveBeenCalledWith(
+        new ToastMessageConfig('Failed to load integration details.', 'error')
+      );
+    });
+
+    it('should ignore null integration details emitted by observable', () => {
+      component['loadIntegrationDetails']("123");
+
+      integrationDetailsSubject.next(null as unknown as IntegrationDetails);
+
+      expect(component.integrationDetails).toBeNull();
+    });
+  });
+
+  describe('onPanelOpened', () => {
+    it('should call loadIntegrationDetails with the right integrationId when different integrationId is emitted', () => {
+      const loadIntegrationDetailsSpy = jest.spyOn(component as any, 'loadIntegrationDetails');
+
+      component.integrationDetails = { integrationId: '123' } as IntegrationDetails;
+      component.onPanelOpened('456');
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalledWith('456');
+    });
+
+    it('should reset stepperItems and integrationDetails objects when different integrationId is emitted', () => {
+      component.integrationDetails = { integrationId: '123' } as IntegrationDetails;
+
+      component.onPanelOpened('456');
+
+      expect(component.integrationDetails).toBeNull();
+      expect(component.stepperItems).toEqual([]);
+    });
+
+    it('should not call loadIntegrationDetails when the same integrationId is emitted', () => {
+      const loadIntegrationDetailsSpy = jest.spyOn(component as any, 'loadIntegrationDetails');
+
+      component.integrationDetails = { integrationId: '123' } as IntegrationDetails;
+      component.onPanelOpened('123');
+
+      expect(loadIntegrationDetailsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should populate integrationDetails object properly when loadIntegrationDetails emits data', () => {
+      const integrationDetails = {
+        integrationId: '123',
+        distributorName: 'Distributor 1',
+        type: IntegrationTypeEnum.Manual,
+        transitions: [
+          {
+            transitionId: 't1',
+            isPaused: false,
+            totalPausedTimeSec: 0,
+            transitionStatus: TransitionStatusEnum.IntegrationStarted,
+          } as Transition,
+          {
+            transitionId: 't2',
+            isPaused: false,
+            totalPausedTimeSec: 0,
+            finishedDateTimeUtc: '2024-01-01T00:00:00Z',
+            transitionStatus: TransitionStatusEnum.KickoffCall,
+          } as Transition
+        ] as Array<Transition>
+      } as IntegrationDetails;
+
+      component.showInternalSpinner = true;
+
+      component.onPanelOpened('123');
+      integrationDetailsSubject.next(integrationDetails);
+
+      expect(component.showInternalSpinner).toBe(false);
+      expect(component.integrationDetails).toEqual(integrationDetails);
+    });
+  });
+
+  it('should emit an event to open the update history modal when onViewHistoryClick is called', () => {
+    const emitSpy = jest.spyOn(component.openUpdateHistoryModalEvent, 'emit');
+    const integrationId = "1234";
+
+    component.onViewHistoryClick(integrationId);
+
+    expect(emitSpy).toHaveBeenCalledWith(integrationId );
+  });
+
+  it('should emit the right event with the right payload when addCommentClick is called', () => {
+    const emitSpy = jest.spyOn(component.openManageCommentModalEvent, 'emit');
+    const integrationId = "1234";
+
+    component.addCommentClick(integrationId);
+
+    expect(emitSpy).toHaveBeenCalledWith({ operation: OperationEnum.Add, comment: undefined, integrationId: integrationId });
+  });
+
+  it('should emit the right event with the right payload when editCommentClick is called', () => {
+    const emitSpy = jest.spyOn(component.openManageCommentModalEvent, 'emit');
+    const comment = { commentId: '123', commentText: 'Test comment' } as Comment;
+
+    component.editCommentClick(comment);
+
+    expect(emitSpy).toHaveBeenCalledWith({ operation: OperationEnum.Edit, comment: comment, integrationId: undefined });
+  });
+
+  it('should set the commentId with the right value and emit the right event when deleteCommentClick is called', () => {
+    component.commentId = '';
+    const emitSpy = jest.spyOn(component.openInfoModalEvent, 'emit');
+
+    component.deleteCommentClick('123');
+
+    expect(component.commentId).toBe('123');
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should reset commentId on onCancelEvent', () => {
+    component.commentId = '123';
+
+    component.onCancelEvent();
+
+    expect(component.commentId).toBe('');
+  });
+
+  describe('onOperationCompleted', () => {
+    it('should call loadIntegrationDetails if integrationDetails is defined', () => {
+      component.integrationDetails = { integrationId: '123', isPaused: false, isPending: true } as IntegrationDetails;
+      const loadIntegrationDetailsSpy = jest.spyOn(component as any, 'loadIntegrationDetails');
+
+      component.onOperationCompleted();
+
+      expect(loadIntegrationDetailsSpy).toHaveBeenCalledWith('123');
+    });
+
+    it('should not call loadIntegrationDetails if integrationDetails is not defined', () => {
+      component.integrationDetails = null;
+      const loadIntegrationDetailsSpy = jest.spyOn(component as any, 'loadIntegrationDetails');
+
+      component.onOperationCompleted();
+
+      expect(loadIntegrationDetailsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onSubmitEvent', () => {
+    it('should call updateComment with the right parameters when onSubmitEvent is triggered', () => {
+      let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+      const updateCommentSpy = jest.spyOn(distributorOnboardingFacade, 'updateComment');
+
+      component.commentId = "123";
+      component.onSubmitEvent();
+
+      expect(component.showInternalSpinner ).toBe(true);
+      expect(updateCommentSpy).toHaveBeenCalledWith("123", [{ op: "add", path: "/IsDeleted", value: true }]);
+    });
+
+    it('should show error toast when updateComment fails', () => {
+      let stateService = TestBed.inject(StateService);
+      const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
+
+      let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+      const updateCommentSpy = jest.spyOn(distributorOnboardingFacade, 'updateComment');
+      distributorOnboardingFacade.isModifyCommentFailure$ = failureSubject.asObservable();
+
+      component.commentId = "123";
+      component.onSubmitEvent();
+
+      failureSubject.next();
+
+      expect(component.showInternalSpinner).toBe(false);
+      expect(showToastMessageSpy).toHaveBeenCalledWith(
+        new ToastMessageConfig('Failed to delete comment.', 'error')
+      );
+      expect(updateCommentSpy).toHaveBeenCalled();
+    });
+
+    it('should show success toast when updateComment succeeds', () => {
+      let stateService = TestBed.inject(StateService);
+      const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
+
+      let distributorOnboardingFacade = TestBed.inject(DistributorOnboardingFacade);
+      const updateCommentSpy = jest.spyOn(distributorOnboardingFacade, 'updateComment');
+      distributorOnboardingFacade.isModifyCommentSuccess$ = succeedSubject.asObservable();
+
+      component.commentId = "123";
+      component.onSubmitEvent();
+
+      succeedSubject.next();
+
+      expect(showToastMessageSpy).toHaveBeenCalledWith(
+        new ToastMessageConfig('Comment deleted successfully.', 'success')
+      );
+      expect(updateCommentSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('noIntegrationsMessage', () => {
+    let translocoService: TranslocoService;
+
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+
+      const translations: Record<string, string> = {
+        'distributorIntegrations.noIntegrations': 'No integrations found',
+        'distributorIntegrations.inactiveIntegrations': 'Inactive integrations found',
+        'distributorIntegrations.infoMessage': 'Info Message'
+      };
+
+      jest.spyOn(translocoService, 'translate').mockImplementation(
+        (key: string) => translations[key] ?? key
+      );
+    });
+
+    it('should return noIntegrations translation when searchTerm exists', () => {
+      component.searchTerm = 'test';
+
+      const result = component.noIntegrationsMessage;
+
+      expect(translocoService.translate).toHaveBeenCalledWith('distributorIntegrations.noIntegrations');
+      expect(result).toBe('No integrations found');
+    });
+
+    it('should return noIntegrations translation when appliedFilters has items', () => {
+      component.appliedFilters = ['filter1'];
+
+      const result = component.noIntegrationsMessage;
+
+      expect(translocoServiceStub.translate).toHaveBeenCalledWith('distributorIntegrations.noIntegrations');
+      expect(result).toBe('No integrations found');
+    });
+
+    it('should return inactiveIntegrations when status is inactive and no integrations', () => {
+      component.selectedStatus = 'inactive';
+      component.integrations = [];
+
+      const result = component.noIntegrationsMessage;
+
+      expect(translocoServiceStub.translate).toHaveBeenCalledWith('distributorIntegrations.inactiveIntegrations');
+      expect(result).toBe('Inactive integrations found');
+    });
+
+    it('should return infoMessage by default', () => {
+      component.searchTerm = '';
+      component.appliedFilters = [];
+      component.selectedStatus = 'active';
+      component.integrations = [1];
+
+      const result = component.noIntegrationsMessage;
+
+      expect(translocoServiceStub.translate).toHaveBeenCalledWith('distributorIntegrations.infoMessage');
+      expect(result).toBe('Info Message');
     });
   });
 });

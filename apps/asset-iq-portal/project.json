@@ -1,0 +1,147 @@
+{
+  "name": "asset-iq-portal",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "mep",
+  "sourceRoot": "apps/asset-iq-portal/src",
+  "tags": [],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/asset-iq-portal",
+        "index": "apps/asset-iq-portal/src/index.html",
+        "main": "apps/asset-iq-portal/src/main.ts",
+        "polyfills": "apps/asset-iq-portal/src/polyfills.ts",
+        "tsConfig": "apps/asset-iq-portal/tsconfig.app.json",
+        "assets": [ "apps/asset-iq-portal/src/assets" ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/asset-iq-portal/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/asset-iq-portal/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/asset-iq-portal/src/environments/environment.ts",
+              "with": "apps/asset-iq-portal/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/asset-iq-portal/src/environments/environment.ts",
+              "with": "apps/asset-iq-portal/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/asset-iq-portal/src/environments/environment.ts",
+              "with": "apps/asset-iq-portal/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "buildTarget": "asset-iq-portal:build"
+      },
+      "configurations": {
+        "dev": {
+          "buildTarget": "asset-iq-portal:build:dev"
+        },
+        "stg": {
+          "buildTarget": "asset-iq-portal:build:stg"
+        },
+        "prod": {
+          "buildTarget": "asset-iq-portal:build:prod"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "buildTarget": "asset-iq-portal:build"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "main": "apps/asset-iq-portal/src/test.ts",
+        "polyfills": "apps/asset-iq-portal/src/polyfills.ts",
+        "tsConfig": "apps/asset-iq-portal/tsconfig.spec.json",
+        "jestConfig": "apps/asset-iq-portal/jest.config.ts",
+        "styles": [],
+        "scripts": [],
+        "assets": ["apps/asset-iq-portal/src/assets"]
+      },
+      "outputs": ["{workspaceRoot}/testreports/asset-iq-portal"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/asset-iq-portal/**/*.ts", "apps/asset-iq-portal/**/*.html"]
+      }
+    }
+  }
+}

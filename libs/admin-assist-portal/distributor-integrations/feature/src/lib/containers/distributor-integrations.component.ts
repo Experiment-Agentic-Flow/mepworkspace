@@ -1,14 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import { DistributorOnboardingFacade, GenerateReport, Integration, IntegrationStatusEnum, Report, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { Component, OnInit, EventEmitter, OnDestroy } from '@angular/core';
+import { 
+  DistributorOnboardingFacade, 
+  GenerateReport, 
+  Integration, 
+  IntegrationDetails, 
+  IntegrationStatusEnum, 
+  Report, 
+  TransitionStatusEnum, 
+  UpdateComment, 
+  workflowByIntegrationType
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { StateService } from '../application-services/state.service';
-import { filter, take } from 'rxjs';
+import { filter, Subject, take, takeUntil } from 'rxjs';
 import * as ExcelJS from 'exceljs';
 import { formatDate } from '@angular/common';
 import { IntegrationTypeEnum, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
-import * as dayjs from 'dayjs';
-import * as duration from 'dayjs/plugin/duration';
-
-dayjs.extend(duration as any);
+import { OperationEnum } from '../assets/enums/operation.enum';
+import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
+import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
+import { CustomTimeFormatPipe } from '../assets/pipes/date-time.pipe';
+import { StepperItem } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-distributor-integrations',
@@ -16,34 +28,60 @@ dayjs.extend(duration as any);
   styleUrl: './distributor-integrations.component.scss',
   standalone: false,
 })
-export class DistributorIntegrationsComponent implements OnInit {
+export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+  
   isLoading = false;
   showFilterMenu = false;
+  showInternalSpinner = false;
   searchTerm = '';
+  commentId: string = '';
+  browserTimeZone: string = '';
   totalOfIntegrations = 0;
   totalOfActiveIntegrations = 0;
   totalOfInactiveIntegrations = 0;
   selectedStatus: string = 'active';
+  stepperItems: Array<StepperItem> = [];
   integrations: Array<Integration> = [];
   allIntegrations: Array<Integration> = [];
   appliedFilters: string[] = [];
+  integrationDetails: IntegrationDetails | null = null;
   progressStages = Object.keys(TransitionStatusEnum);
   integrationTypes = Object.keys(IntegrationTypeEnum);
   onHoldStatus: string = IntegrationStatusEnum.OnHold.toString();
 
+  openInfoModalEvent: EventEmitter<void> = new EventEmitter();
+  openUpdateHistoryModalEvent: EventEmitter<string> = new EventEmitter();
+  openManageCommentModalEvent: EventEmitter<{ operation: OperationEnum; integrationId?: string; comment?: Comment }> = new EventEmitter();
+
   constructor(
     private stateService: StateService,
+    private translocoService: TranslocoService,
     private distributorOnboardingFacade: DistributorOnboardingFacade
   ) {}
 
+  get noIntegrationsMessage(): string {
+    if (this.searchTerm || this.appliedFilters.length) {
+      return this.translocoService.translate('distributorIntegrations.noIntegrations');
+    }
+
+    if (this.selectedStatus === 'inactive' && this.integrations.length === 0) {
+      return  this.translocoService.translate('distributorIntegrations.inactiveIntegrations');
+    }
+
+    return this.translocoService.translate('distributorIntegrations.infoMessage');
+  }
+
   ngOnInit() {
     this.isLoading = true;
+    this.browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    
     this.loadIntegrations();
   }
   
   onSelectionChange(event: any) {
     const selectedButtons = event.detail.selectedButtons;
-    const buttonTexts = selectedButtons.map((btn) => btn.textContent.trim().split(':')[0].toLowerCase());
+    const buttonTexts = selectedButtons.map((btn: any) => btn.textContent.trim().split(':')[0].toLowerCase());
     
     this.selectedStatus = buttonTexts[0];
 
@@ -82,6 +120,10 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.filterIntegrations();
   }
 
+  onViewHistoryClick(integrationId: string) {
+    this.openUpdateHistoryModalEvent.emit(integrationId);
+  }
+
   onExportClick() {
     this.stateService.showSpinner();
 
@@ -104,6 +146,77 @@ export class DistributorIntegrationsComponent implements OnInit {
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to generate report.', 'error'));
     });
+  }
+
+  onPanelOpened(integrationId: string) {    
+    if(this.integrationDetails?.integrationId !== integrationId) {
+      this.stepperItems = [];
+      this.integrationDetails = null;
+
+      this.loadIntegrationDetails(integrationId);
+    }
+
+    this.distributorOnboardingFacade.integrationDetails$
+      .pipe(filter((integration): integration is IntegrationDetails => !!integration), takeUntil(this.destroy$)).subscribe((integration) => {
+      
+      this.integrationDetails = integration;
+      const workflow = workflowByIntegrationType[integration.type];
+
+      this.stepperItems = workflow.map((stage) => ({
+        label: new WorkflowPipe().transform(stage),
+        status: integration.transitions.find((t) => t.transitionStatus === stage)?.finishedDateTimeUtc ? 'Completed' : 'Pending',
+      }));
+      
+      this.showInternalSpinner = false;
+    });
+  }
+
+  addCommentClick(integrationId: string) {
+    var event = { operation: OperationEnum.Add, integrationId: integrationId };
+    this.openManageCommentModalEvent.emit(event);
+  }
+
+  editCommentClick(comment: Comment) {
+    var event = { operation: OperationEnum.Edit, comment: comment };
+    this.openManageCommentModalEvent.emit(event);
+  }
+
+  deleteCommentClick(commentId: string) {
+    this.commentId = commentId;
+    this.openInfoModalEvent.emit();
+  }
+
+  onSubmitEvent() {
+    this.showInternalSpinner = true;
+
+    const request = {
+      op: "add",
+      path: "/IsDeleted",
+      value: true
+    } as UpdateComment;
+
+    this.distributorOnboardingFacade.updateComment(this.commentId, [request]);
+
+    this.distributorOnboardingFacade.isModifyCommentSuccess$.pipe(take(1)).subscribe((_) => {
+      this.stateService.showToastMessage(new ToastMessageConfig('Comment deleted successfully.', 'success'));
+
+      this.loadIntegrationDetails(this.integrationDetails.integrationId);
+    });
+
+    this.distributorOnboardingFacade.isModifyCommentFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to delete comment.', 'error'));
+    });
+  }
+
+  onCancelEvent() {
+    this.commentId = '';
+  }
+
+  onOperationCompleted() {
+    if(this.integrationDetails) {
+      this.loadIntegrationDetails(this.integrationDetails.integrationId);
+    }
   }
 
   private exportToExcel(reports: Report[]): void {
@@ -129,9 +242,9 @@ export class DistributorIntegrationsComponent implements OnInit {
         tsDistributorId: report.tsDistributorId,
         integrationType: report.integrationType,
         currentStage: report.currentStage,
-        totalActiveTime: this.formatTime(report.totalActiveTime),
-        totalHoldTime: this.formatTime(report.totalHoldTime),
-        totalElapsedTime: this.formatTime(report.totalElapsedTime),
+        totalActiveTime: new CustomTimeFormatPipe().transform(report.totalActiveTime),
+        totalHoldTime: new CustomTimeFormatPipe().transform(report.totalHoldTime),
+        totalElapsedTime: new CustomTimeFormatPipe().transform(report.totalElapsedTime),
         lastUpdateBy: report.lastUpdateBy
       });
     });
@@ -139,25 +252,11 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.saveFile(workbook);
   }
 
-  private formatTime(seconds: number): string {
-    const time = dayjs.duration(seconds, "seconds");
-
-    const days = Math.floor(time.asDays());
-    const hours = time.hours();
-    const minutes = time.minutes();
-
-    return [
-      days > 0 ? `${days}d` : null,
-      hours > 0 ? `${hours}h` : null,
-      minutes > 0 ? `${minutes}m` : null,
-    ].filter(Boolean).join(" ");
-  };
-
   private saveFile(workbook: any) {
     const dateStr = formatDate(new Date(), 'MM-dd-yyyy', 'en');
     const fileName = `IntegrationsReport_${dateStr}.xlsx`;
 
-    workbook.xlsx.writeBuffer().then((buffer) => {
+    workbook.xlsx.writeBuffer().then((buffer: any) => {
       const blob = new Blob(
         [buffer], { type: 'application/octet-stream' }
       );
@@ -192,7 +291,7 @@ export class DistributorIntegrationsComponent implements OnInit {
     if(this.searchTerm) {
       this.integrations = this.integrations.filter((integration) => 
         integration.distributorName.toLowerCase().includes(this.searchTerm) ||
-        integration.tsDistributorId.toString().includes(this.searchTerm)
+        integration.tsDistributorId.toString() === this.searchTerm
       );
     }
 
@@ -215,22 +314,38 @@ export class DistributorIntegrationsComponent implements OnInit {
     this.stateService.showSpinner();
     this.distributorOnboardingFacade.getIntegrations();
 
-    this.distributorOnboardingFacade.isLoadIntegrationsFailure$.subscribe((_) => {
+    this.distributorOnboardingFacade.isLoadIntegrationsFailure$.pipe(take(1)).subscribe((_) => {
       this.isLoading = false;
       this.stateService.hideSpinner();
       this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integrations.', 'error'));
     });
 
-    this.distributorOnboardingFacade.integrations$.pipe(filter((integrations): integrations is Array<Integration> => !!integrations)).subscribe((integrations) => {
-      this.isLoading = false;
-      this.stateService.hideSpinner();
+    this.distributorOnboardingFacade.integrations$
+      .pipe(filter((integrations): integrations is Array<Integration> => !!integrations), takeUntil(this.destroy$)).subscribe((integrations) => {
+        this.isLoading = false;
+        this.stateService.hideSpinner();
+        
+        this.allIntegrations = integrations;
+        this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+        
+        this.totalOfIntegrations = integrations.length;
+        this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
+        this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
+      });
+  }
 
-      this.allIntegrations = integrations;
-      this.integrations = this.allIntegrations.filter(integration => integration.status !== IntegrationStatusEnum.Completed);
+  private loadIntegrationDetails(integrationId: string) {
+    this.showInternalSpinner = true;
+    this.distributorOnboardingFacade.getIntegrationDetails(integrationId);
 
-      this.totalOfIntegrations = integrations.length;
-      this.totalOfInactiveIntegrations = integrations.filter(integration => integration.status === IntegrationStatusEnum.Completed).length;
-      this.totalOfActiveIntegrations = this.totalOfIntegrations - this.totalOfInactiveIntegrations;
+    this.distributorOnboardingFacade.isLoadIntegrationDetailsFailure$.pipe(take(1)).subscribe((_) => {
+      this.showInternalSpinner = false;
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to load integration details.', 'error'));
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

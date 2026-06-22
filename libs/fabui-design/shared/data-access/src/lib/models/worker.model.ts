@@ -13,6 +13,8 @@ export interface Worker {
   email: string;
   role: string;
   active: boolean;
+  /** Hex color for the worker's avatar. Deterministic per worker for visual identity. */
+  avatarColor?: string;
 }
 
 export const COMMON_WORKER_ROLES = [

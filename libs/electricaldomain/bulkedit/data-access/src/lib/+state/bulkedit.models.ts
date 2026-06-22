@@ -1,6 +1,7 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditCanceledEvent,
   EditingStartEvent,
@@ -45,6 +46,8 @@ export type BulkEditFilterOperation =
   | 'anyof'
   | 'noneof';
 
+type BulkEditCellTemplate = string | ((container: HTMLElement, cellInfo: any) => void);
+
 export interface BulkEditColumnOptions {
   dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
@@ -52,6 +55,7 @@ export interface BulkEditColumnOptions {
   width?: number | string;
   minWidth?: number;
   allowEditing?: boolean;
+  disable?: boolean;
   allowFiltering?: boolean;
   allowHeaderFiltering?: boolean;
   filterOperations?: BulkEditFilterOperation[];
@@ -59,7 +63,7 @@ export interface BulkEditColumnOptions {
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
   visible?: boolean;
-  cellTemplate?: string;
+  cellTemplate?: BulkEditCellTemplate;
   editCellTemplate?: string;
   lookup?: {
     dataSource: any[] | (() => any[]);
@@ -161,6 +165,7 @@ export interface BulkEditGridOptions {
   };
 
   onCellValueChanged?: (event: any) => void;
+  onCellPrepared?: (event: CellPreparedEvent) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
@@ -536,17 +541,44 @@ export interface DisplayableViewLoad extends ViewLoad {
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
+  displayableDiversityFactor?: DisplayableDiversityFactor | null;
+  displayableTruePower?: DisplayableTruePower | null;
+  displayableLoading?: DisplayableLoading | null;
+  displayableVoltageDropPercentage?: number | null;
+  displayableMaxCableSize?: DisplayableMaxCableSize | null;
+}
+
+export interface DisplayableMaxCableSize {
+  maxCableSizeDisplayValue?: string | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableTruePower {
+  calculatedTruePowerDisplayValue?: number | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableDiversityFactor {
+  diversityFactorValidation?: NumberValidation | null;
+  calculatedDiversityFactor?: number | null;
 }
 
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
   isDomesticLightingAvailable?: boolean | null;
   lengthToFirstFittingAvailable?: boolean | null;
+  lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
   socketIsForSpecificEquipmentAvailable?: boolean | null;
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
   socketUsedUnderSupervisionAvailable?: boolean | null;
   socketNotInDwellingAvailable?: boolean | null;
+}
+
+export interface DisplayableLoading {
+  currentValidation?: NumberValidation | null;
+  powerFactorValidation?: NumberValidation | null;
+  thirdHarmonicValidation?: NumberValidation | null;
 }
 
 export interface CustomColumn {
