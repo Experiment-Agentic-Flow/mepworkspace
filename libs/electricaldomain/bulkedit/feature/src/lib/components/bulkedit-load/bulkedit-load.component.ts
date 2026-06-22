@@ -455,14 +455,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
     if (event.dataField === LOAD_COLUMNS.diversityFactor && !event.row?.data?.isDuty ||
       event.dataField === LOAD_COLUMNS.lengthToFirstFitting && !event.row?.data?.lengthToFirstFittingAvailable ||
-      event.dataField === LOAD_COLUMNS.maxCableSize && !event.row?.data?.maxCableSizeAvailable) {
+      event.dataField === LOAD_COLUMNS.maxCableSize && !event.row?.data?.maxCableSizeAvailable ||
+      event.dataField === LOAD_COLUMNS.isDomesticLighting && !event.row?.data?.isDomesticLightingAvailable) {
         event.cancel = true;
         return;
-    }
-
-    if (event.dataField === LOAD_COLUMNS.isDomesticLighting && !event.row?.data?.isDomesticLightingAvailable) {
-      event.cancel = true;
-      return;
     }
 
     setupLoadTypeEditorOptions(
@@ -508,14 +504,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
     // Apply readonly styling to maxCableSize cells when the load is not connected to an auto-sized cable.
     if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true ||
-      event.column?.dataField === LOAD_COLUMNS.maxCableSize &&!event.data.maxCableSizeAvailable
+      event.column?.dataField === LOAD_COLUMNS.maxCableSize &&!event.data.maxCableSizeAvailable ||
+      event.column?.dataField === LOAD_COLUMNS.isDomesticLighting && !event.data.isDomesticLightingAvailable
     ) {
-      event.cellElement.classList.add('readonly-column-header');
-      event.cellElement.style.pointerEvents = 'none';
-    }
-
-    // Apply readonly styling to isDomesticLighting cells when not available for the load type
-    if (event.column?.dataField === LOAD_COLUMNS.isDomesticLighting && !event.data.isDomesticLightingAvailable) {
       event.cellElement.classList.add('readonly-column-header');
       event.cellElement.style.pointerEvents = 'none';
     }
@@ -650,13 +641,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
           const otherLoad = this.bulkLoadsSignal().find((l) => l.id === otherKey);
           if (!otherLoad) continue;
 
-          // Skip rows where Length To First Fitting or Max Cable Size is not available
+          // Skip rows where Length To First Fitting, Max Cable Size or Domestic Lighting is not available
           if (LOAD_COLUMNS.lengthToFirstFitting in newData && !otherLoad.displayableLoadType?.lengthToFirstFittingAvailable ||
-            LOAD_COLUMNS.maxCableSize in newData && !(otherLoad as DisplayableViewLoad).displayableMaxCableSize?.available
-          ) continue;
-          
-          // Skip rows where Domestic Lighting is not available
-          if (LOAD_COLUMNS.isDomesticLighting in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.domesticLighting?.available) continue;
+            LOAD_COLUMNS.maxCableSize in newData && !(otherLoad as DisplayableViewLoad).displayableMaxCableSize?.available ||
+            LOAD_COLUMNS.isDomesticLighting in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.domesticLighting?.available
+          ) continue;        
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherLoad);
