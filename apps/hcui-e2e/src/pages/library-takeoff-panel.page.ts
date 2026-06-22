@@ -211,9 +211,23 @@ export class LibraryTakeoffPanelPage extends BasePage {
    * `takeoff-measure.component.html` line 17 — the template applies
    * the `Based` suffix at render time to a value-key of `count` / `length`).
    */
-  async ensureCountBasedMeasure(): Promise<void> {
-    const countBasedLabel = "Count Based";
-
+  /**
+   * Shared implementation for all measure-type ensure helpers.
+   *
+   * Reads the dropdown's current value; no-ops if it already matches
+   * `label`; otherwise opens the dropdown and selects the matching
+   * option. Same read-then-switch pattern as
+   * {@link ./library-tab.page.LibraryTabPage.ensureProvider}.
+   *
+   * @param label - User-facing option text (en-US), e.g. "Count Based".
+   * @param translationKey - Transloco key for the option, included in
+   *   the failure message so a locale mismatch is diagnosable without
+   *   opening the browser.
+   */
+  private async ensureMeasureType(
+    label: string,
+    translationKey: string
+  ): Promise<void> {
     const activeValueText = this.measureTypeDropdown.locator(
       ".ng-value-container .ng-value"
     );
@@ -223,31 +237,37 @@ export class LibraryTakeoffPanelPage extends BasePage {
         ? (await activeValueText.first().innerText()).trim()
         : "";
 
-    if (currentText === countBasedLabel) {
+    if (currentText === label) {
       return;
     }
 
-    // Open the dropdown and pick the Count Based option. Same
+    // Open the dropdown and pick the requested option. Same
     // selector strategy as the provider dropdown — see
     // `LibraryTabPage.ensureProvider` for the empirical
     // verification record on the `getByRole("listbox")` choice.
     await this.measureTypeDropdown.locator(".ng-select-container").click();
     const option = this.page
       .getByRole("listbox")
-      .getByText(countBasedLabel, { exact: true });
+      .getByText(label, { exact: true });
     await expect(option, {
       message:
-        '"Count Based" option not found in measure-type dropdown. ' +
-        "The catalog item's measure type may not include a count " +
-        "branch, or the measure-type dropdown is being rendered " +
-        "from a different translation pack. Check " +
+        `"${label}" option not found in measure-type dropdown. ` +
+        "The catalog item's measure type may not include this branch, " +
+        "or the dropdown is being rendered from a different translation " +
+        "pack. Check " +
         "`libs/hcui/takeoff/core/feature/src/lib/components/" +
         "takeoff-measure/takeoff-measure.component.html` (the " +
         "`measureTypes` input) and the active locale's transloco " +
-        "file for the `coreTakeoffFeature.takeoffMeasure.countBased` " +
-        "key.",
+        `file for the \`${translationKey}\` key.`,
     }).toBeVisible({ timeout: 10_000 });
     await option.click();
+  }
+
+  async ensureCountBasedMeasure(): Promise<void> {
+    await this.ensureMeasureType(
+      "Count Based",
+      "coreTakeoffFeature.takeoffMeasure.countBased"
+    );
   }
 
   /**
@@ -286,42 +306,10 @@ export class LibraryTakeoffPanelPage extends BasePage {
    * the `Based` suffix at render time to a value-key of `count` / `length`).
    */
   async ensureLengthBasedMeasure(): Promise<void> {
-    const lengthBasedLabel = "Length Based";
-
-    const activeValueText = this.measureTypeDropdown.locator(
-      ".ng-value-container .ng-value"
+    await this.ensureMeasureType(
+      "Length Based",
+      "coreTakeoffFeature.takeoffMeasure.lengthBased"
     );
-    const activeValueCount = await activeValueText.count();
-    const currentText =
-      activeValueCount > 0
-        ? (await activeValueText.first().innerText()).trim()
-        : "";
-
-    if (currentText === lengthBasedLabel) {
-      return;
-    }
-
-    // Open the dropdown and pick the Length Based option. Same
-    // selector strategy as the provider dropdown — see
-    // `LibraryTabPage.ensureProvider` for the empirical
-    // verification record on the `getByRole("listbox")` choice.
-    await this.measureTypeDropdown.locator(".ng-select-container").click();
-    const option = this.page
-      .getByRole("listbox")
-      .getByText(lengthBasedLabel, { exact: true });
-    await expect(option, {
-      message:
-        '"Length Based" option not found in measure-type dropdown. ' +
-        "The catalog item's measure type may not include a length " +
-        "branch, or the measure-type dropdown is being rendered " +
-        "from a different translation pack. Check " +
-        "`libs/hcui/takeoff/core/feature/src/lib/components/" +
-        "takeoff-measure/takeoff-measure.component.html` (the " +
-        "`measureTypes` input) and the active locale's transloco " +
-        "file for the `coreTakeoffFeature.takeoffMeasure.lengthBased` " +
-        "key.",
-    }).toBeVisible({ timeout: 10_000 });
-    await option.click();
   }
 
   /**

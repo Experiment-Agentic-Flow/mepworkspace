@@ -207,7 +207,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
         resp.request().method() === "POST",
-      { timeout: 60_000 }
+      { timeout: 30_000 }
     );
 
     const takeoffPanel = await itemsTab.clickTakeoff();
