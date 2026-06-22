@@ -146,6 +146,11 @@ async function ensureAuthState(): Promise<void> {
     const authDir = path.dirname(AUTH_FILE);
     if (!fs.existsSync(authDir)) fs.mkdirSync(authDir, { recursive: true });
     await context.storageState({ path: AUTH_FILE });
+    // Restrict permissions to owner read/write only (0o600).
+    // Playwright's storageState() does not accept a mode option, so the file
+    // would otherwise be created with the process umask (potentially 0o644 on
+    // Linux CI, making the session token world-readable).
+    fs.chmodSync(AUTH_FILE, 0o600);
     console.log(`[global-setup] Saved auth state to "${AUTH_FILE}".`);
   } finally {
     await browser.close();

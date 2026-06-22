@@ -5,7 +5,7 @@
 ECUI's Cost Library detail page (`/libraries/costs/<id>`) allows users to manage
 cost items within a cost library. Users can:
 
-- Create new cost items with a code, description, cost types, and takeoff unit.
+- Create new cost items with a code, description, part number, cost types, takeoff unit, and formula.
 - Configure labor and material cost components per item (productivity/rate and price/conversion).
 - After both rate and conversion are committed for a cost type, the **Unit Cost** is
   auto-calculated client-side (`rate × conversion`) and saved to the server.
@@ -42,22 +42,28 @@ navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
      (`id="item:{itemId}:cost:{type}:{field}"`) once the Costs tab is rendered.
 6. Wait for the **Description** field to become enabled (reliable gate that auto-save completed).
 7. In the **Description** field, enter `Test Description for Pipe`, then press **Tab**.
-8. Under **Cost Types**, open the multi-select dropdown, click **Labor** and **Material**
+8. In the **Part Number** field, enter `02`, then press **Tab**.
+9. Under **Cost Types**, open the multi-select dropdown, click **Labor** and **Material**
    (both checkboxes), then press **Escape** to close.
-9. Under **Takeoff Unit**, click the type-ahead input, type `LF` to filter,
-   then click the `LF` suggestion. Wait for the spinner to disappear
-   (auto-save of cost types + takeoff unit completes).
-10. Click the **Costs** tab to load the cost input rows for the selected cost types.
+10. Under **Takeoff Unit**, click the type-ahead input, type `LF` to filter,
+    then click the `LF` suggestion. Wait for the spinner to disappear
+    (auto-save of cost types + takeoff unit completes).
+11. Under **Formula Name**, click the type-ahead input, type `Area of Length x Height` to filter,
+    then click the `Area of Length x Height` suggestion. Wait for the spinner to disappear
+    (auto-save of formula completes).
+    > **Note:** The formula list is filtered by the active Takeoff Unit, so this step must occur
+    > after the Takeoff Unit auto-save has completed.
+12. Click the **Costs** tab to load the cost input rows for the selected cost types.
     Wait for the Labor Productivity input to become visible.
     Extract the item ID from the input's element ID (`item:{itemId}:cost:Labor:conversionByUnit`).
     Wait for all in-flight auto-saves to settle (`networkidle`).
-11. In the **Labor** cost row (scoped to `item-form-cost-row[label=Labor]`):
+13. In the **Labor** cost row (scoped to `item-form-cost-row[label=Labor]`):
     a. Enter **Productivity** = `5`, then press **Tab** to commit.
        Wait for the PATCH containing `/conversion` to complete, then flush Angular zone (1 s).
     b. Enter **Rate** = `2`, then press **Tab** to commit.
        Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
        → `unitCost = rate × conversion = 2 × 5 = 10.00`
-12. In the **Material** cost row (scoped to `item-form-cost-row[label=Material]`):
+14. In the **Material** cost row (scoped to `item-form-cost-row[label=Material]`):
     a. Enter **Price** = `20`, then press **Tab** to commit.
        Wait for the PATCH containing `/rate` to complete, then flush Angular zone (1 s).
     b. Enter **Conversion** = `5`, then press **Tab** to commit.
@@ -87,8 +93,10 @@ navigates directly to `/libraries/costs/<costLibraryId>` after authentication.
 
 - **Assert:** The **Item Code** field displays `0000`.
 - **Assert:** The **Description** field displays `Test Description for Pipe`.
+- **Assert:** The **Part Number** field displays `02`.
 - **Assert:** The **Cost Types** button text contains both `Labor` and `Material`.
 - **Assert:** The **Takeoff Unit** input displays `LF`.
+- **Assert:** The **Formula Name** input displays `Area of Length x Height`.
 - **Assert:** Labor **Productivity** (`conversionByUnit`) displays `5`.
 - **Assert:** Labor **Rate** displays `2`.
 - **Assert:** Labor **Unit Cost** displays `10.00` (auto-calculated: `2 × 5`).
