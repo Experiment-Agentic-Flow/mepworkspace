@@ -18,7 +18,7 @@ import {
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
 import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, BsSimpleModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
@@ -32,6 +32,9 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../wbs-type.interface';
 import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
 
+// This is a poorly named component.  It should (at minumum) be EditAssemblyContainerComponent and 
+// <edit-assembly-container>, that is to say, not use the plural.  It should be renamed at some point.
+//
 @Component({
   selector: 'edit-assemblies-container',
   templateUrl: './edit-assemblies-container.component.html',
@@ -42,6 +45,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   @ViewChild(TableComponent) tableComponent: TableComponent;
   @ViewChild('assemblyMemberDeleteConfirmModal') assemblyMemberDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('assemblyVariableDeleteConfirmModal') assemblyVariableDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('assemblyVariableDeleteNotAllowedModal') assemblyVariableDeleteNotAllowedModal: BsSimpleModalComponent;
 
   @Input() assemblyToggleItem: AssemblyToggleItem;
   @Input() library: LibraryData;
@@ -50,7 +54,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   protected sidePanelHeight = signal(800);
   @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
 
-  @Input() assembly: Assembly;
+  assembly: Assembly;
+
   @Output() assemblyChange: EventEmitter<Assembly> = new EventEmitter<Assembly>();
   @Output() wbsLoaded = new EventEmitter<boolean>();
   assemblyMember: AssemblyMember;
@@ -81,7 +86,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   selectedVariableRow: Variable;
   selectedVariableIsNew = false;
   updateVariable = false;
-  deleteVariable = false;
   deleteMember = false;
   units: UnitWithCode[];
   tableGetRowInfo: TableGetRowInfo;
@@ -94,8 +98,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   private _hierWbsTypes: WbsHierarchy[] = [];
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
   formulaForCalculator: Formula;
+  private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
-  protected ButtonTypes = ButtonTypes;
+  protected buttonTypePrimary = ButtonTypes.Primary;
 
   getFormulaForCalculator() {
     if (this.assembly) {
@@ -132,9 +137,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   createTypeTextMaps() {
     this.memberTypeTextMap = [
-      { value: AssemblyMemberType.Item, text: this.translate("item") }
-      //WHENREADY { value: AssemblyMemberType.Lookup, text: this.translate("lookup") },
-      //WHENREADY { value: AssemblyMemberType.PickItem, text: this.translate("pickItem") }
+      { value: AssemblyMemberType.Item, text: this.translate("normalMemberTypeColumn") },
+      { value: AssemblyMemberType.Lookup, text: this.translate("lookupMemberTypeColumn") },
+      { value: AssemblyMemberType.PickItem, text: this.translate("pickItemMemberTypeColumn") },
+      { value: AssemblyMemberType.PickList, text: this.translate("pickListMemberTypeColumn") }
     ];
   }
 
@@ -149,7 +155,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         this.memberTypeTextMap
       ),
       this.createColumnInfo(FieldPath.nameof<AssemblyMember>("costLibraryItemCode"), this.translate("itemCodeColumnLabel"), 30, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("description"), this.translate("nameColumnLabel"), 70, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("description"), this.translate("descriptionColumnLabel"), 70, DataType.String),
       this.createColumnInfo(
         FieldPath.nameof<AssemblyMember>("formulaDefinition"),
         this.translate("formulaColumnLabel"),
@@ -198,24 +204,50 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
 
   @Input("assembly") set setAssembly(assemblyValue: Assembly) {
     if (assemblyValue) {
-      this.assembly = assemblyValue;
+      this.assembly = assemblyValue.clone();
+
+      // we now get refreshed from the parent with assembly data which might not be what we have locally,
+      // so we have to reset the "current" member or the "current" variable if there is one.
+      const currentMemberId = this.selectedMemberRow?.id;
+      const currentVariableId = this.selectedVariableRow?.id;
+      
       if (this.assembly.formulaDefinition === undefined) {
         this.assembly.formulaDefinition = "";
       }
+      
       if (this.assembly.formulaMetaData === undefined) {
         this.assembly.formulaMetaData = new FormulaMetaData();
       }
 
+      this.assemblyVariable = undefined;    
       if (this.assembly.variables) {
-        this.assemblyVariables = this.assembly.variables.map(v => Variable.clone(v)).sort(item => item.order);
-      }
+        // easier to work with an empty array of choices 
+        this.assembly.variables.forEach(variable => {
+          if ( ! Array.isArray(variable.choices))
+            variable.choices = [];
+        });
 
-      if (this.assembly) {
-        if (this.assembly.members) {
-          this.initializeAssemblyMembers();
+        this.assemblyVariables = [...this.assembly.variables].sort((a, b) => a.order - b.order);
+
+        if (currentVariableId) {
+          const currentVariable = this.assemblyVariables.find(v => v.id === currentVariableId);
+          if (currentVariable) {
+            this.selectVariable(currentVariable);
+          }
+        }         
+      }      
+
+      if (this.assembly.members) {
+        this.initializeAssemblyMembers();
+        if (currentMemberId) {
+          const currentMember = this.assemblyMembers.find(m => m.id === currentMemberId);
+          if (currentMember) {
+            this.selectMember(currentMember);
+          }
         }
-        this.doAssemblyValidate(this.assembly);
       }
+ 
+      this.doAssemblyValidate(this.assembly);
     }
 
     this.formulaForCalculator = this.getFormulaForCalculator();
@@ -285,6 +317,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation"); 
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToAddForAssembly");
     this.setupTitleBarItem();
   }
@@ -308,18 +341,19 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   ngOnInit() {
-    this.assembliesFacade?.createAssemblyError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
-      if (error) {
-        this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.creatingAssembly'),
-          SnackbarEntryMessageType.Error,
-          SnackbarEntryActionType.None
-        );
-        this.deleteVariable = false;
-        this.deleteMember = false;
+    this.assembliesFacade.updatedAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(updatedAssembly => {
+      if (updatedAssembly) {
+        // TODO when we have patch on the service working
+        console.log("EditAssembliesContainerComponent this.assembliesFacade.updatedAssembly$ called")
       }
-      this.assembliesFacade.clearAssemblyError();
     });
+
+    this.assembliesFacade?.updateAssemblyError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+      if (error) {
+        // TODO when we have patch on the service working
+        console.log("EditAssembliesContainerComponent this.assembliesFacade.updateAssemblyError$ called")
+      }
+    });    
   }
 
   ngAfterViewChecked() {
@@ -346,8 +380,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.selectedMemberIsNew = true;
     this.selectMember(this.assemblyMember);
     this.scrollDown(this.assemblyMemberLabel);
-    this.updateMembers();
+    this.patchAddMember(this.assemblyMember);
     this.createTypeTextMaps();
+
+    // if we don't make the user browse and pick  the item, let's give an empty initial item here
+    this.assemblyMember.items = [];
   }
 
   addNewVariable() {
@@ -365,7 +402,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.selectedVariableIsNew = true;
     this.selectVariable(this.assemblyVariable);
     this.scrollDown(this.assemblyVariableLabel);
-    this.updateVariables();
+    this.patchAddVariable(this.assemblyVariable);
     this.onFormulaDefinitionChanged(this.formulaDefinitionChanges, true);
   }
 
@@ -414,7 +451,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.selectedMemberRow = undefined;
   }
 
-  onChangeMember(event: { fieldName: string; value: string | number | boolean; isAddItem?: boolean }) {
+  onChangeMember(event: { fieldName: string; value: string | number | boolean | object, isAddItem?: boolean }) {
     //const oldValue = this.assemblyMember[event.fieldName];
     this.assemblyMembers.forEach(element => {
       element.updateMember = true;
@@ -430,7 +467,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     } else {
       //if (oldValue !== event.value) {
       this.assemblyMember[event.fieldName] = event.value;
-      this.updateMembers();
+      this.patchUpdateMember(this.assemblyMember.id);
     }
   }
 
@@ -440,30 +477,39 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }) {
-    this.saveAssembly();
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
+    this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onReorderedVariableChoice(event: VariableChoice[]) {
-    this.saveAssembly();
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
+    this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onAddedVariableChoice(event: VariableChoice ) {
-    this.saveAssembly();
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
+    this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
   onDeletedVariableChoice(event: number ) {
-    this.saveAssembly();
+    // we will just replace the whole variable for now, the size of a variable with a typical numebr if choices is pretty small
+    this.patchUpdateVariable(this.assemblyVariable.id);
   }
 
-  onChangedVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
+  onChangedVariable(event: { id: string, fieldName: string; oldValue: string | number, newValue: string | number }) {
     let validate = false;
+    let assemblyChanged = false;
     let assemblyMembersChanged = false;
-    if (event.fieldName === "name") {
+    let patch = new JsonPatch();
+    let patchVariableIndex = this.assemblyVariables.findIndex(v => v.id === event.id);
+
+    if (event.fieldName === FieldPath.nameof<Variable>("name")) {
       const formulaNames = []; // TODO
       const oldName = this.toStringSafe(event.oldValue);
       const newName = this.toStringSafe(event.newValue);
       let formulaDefinition = "";
       let formulaMetaData: FormulaMetaData;
+      let patchAssembly = false;
 
       this.updateVariable = true;
 
@@ -480,18 +526,29 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         oldName,
         newName
       );
+
       let variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
       if (variableIndex > -1) {
         formulaMetaData.variablesUsed[variableIndex] = newName;
+        patchAssembly = true;
       }
 
       if (this.assembly.formulaDefinition !== formulaDefinition) {
+        patchAssembly = true;
+      }
+
+      if (patchAssembly) {
+        assemblyChanged = true;
         this.assembly.formulaDefinition = formulaDefinition;
         this.assembly.formulaMetaData = new FormulaMetaData(formulaMetaData);
+        patch.replace(FieldPath.nameof<Assembly>("formulaDefinition"), this.assembly.formulaDefinition);            
+        patch.replace(FieldPath.nameof<Assembly>("formulaMetaData"), this.assembly.formulaMetaData);            
       }
 
       if (this.assemblyMembers) {
         this.assemblyMembers.forEach(member => {
+          let patchMember = false;
+
           formulaMetaData = new FormulaMetaData(member.formulaMetaData);
           if (formulaMetaData.hasDefinitionError) {
             validate = true;
@@ -505,19 +562,30 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
             oldName,
             newName
           );
+
           variableIndex = formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
           if (variableIndex > -1) {
             formulaMetaData.variablesUsed[variableIndex] = newName;
+            patchMember = true;
           }
 
           if (member.formulaDefinition !== formulaDefinition) {
+            patchMember = true;
+          }
+
+          if (patchMember) {
             assemblyMembersChanged = true;
             member.formulaDefinition = formulaDefinition;
             member.formulaMetaData = new FormulaMetaData(formulaMetaData);
+
+            const index = this.assemblyMembers.indexOf(member);
+            const path = FieldPath.nameof<Assembly>("members") + "/";
+            patch.replace(path + index + FieldPath.nameof<AssemblyMember>("formulaDefinition"), member.formulaDefinition);            
+            patch.replace(path + index + FieldPath.nameof<AssemblyMember>("formulaMetaData"), member.formulaMetaData);            
           }
         });
       }
-    } else if (event.fieldName === "unit") {
+    } else if (event.fieldName === FieldPath.nameof<Variable>("unit")) {
       const oldUnit = this.toStringSafe(event.oldValue);
       const newUnit = this.toStringSafe(event.newValue);
 
@@ -536,22 +604,31 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.updateVariable = true;
     }
 
-    this.assemblyVariable[event.fieldName] = event.newValue;
+    if (this.assemblyVariable[event.fieldName] != event.newValue) {
+      this.assemblyVariable[event.fieldName] = event.newValue;
+      patch.replace(FieldPath.nameof<Assembly>("variables") + "/" + patchVariableIndex, this.assemblyVariable);
+    }
 
     if (!validate) {
       this.assembly.variables = this.assemblyVariables;
       if (assemblyMembersChanged && this.assembly) {
         this.assembly.members = this.assemblyMembers;
       }
-      this.saveAssembly();
     } else {
       this.doAssemblyValidate(this.assembly);
       this.assembly.variables = this.assemblyVariables;
       if (assemblyMembersChanged && this.assembly) {
         this.assembly.members = this.assemblyMembers;
       }
-      this.saveAssembly();
     }
+
+    if (patch.items.length > 0) {
+      this.patchUpdateToAssembly(this.assembly.id, patch);
+    }
+  }
+
+  get costLibraryItems() {
+    return this.library?.items ?? [];
   }
 
   onSetMemberItem(assemblyMemberAddedFromTakeoffItem: BrowserListItem) {
@@ -559,15 +636,30 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.assemblyMember.description = assemblyMemberAddedFromTakeoffItem.description ?? "";
     this.assemblyMember.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
     this.assemblyMember.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
-    this.assemblyMember.items = [];
-    const item = new AssemblyMemberItem();
-    item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
-    this.assemblyMember.items.push(item);
+
+    if (assemblyMemberAddedFromTakeoffItem.id) {
+      const item = new AssemblyMemberItem();
+      item.itemId = assemblyMemberAddedFromTakeoffItem.id;
+      item.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
+      item.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
+      item.costLibraryItemUnit = assemblyMemberAddedFromTakeoffItem.unit;
+
+      this.assemblyMember.items = [item];
+    } else {
+      // "Clear" emits an empty BrowserListItem (no id). A Pick Item member with no
+      // default must hold an empty array (per MEPTW-5419), not a phantom item with an
+      // empty itemId that could later be mistaken for a real default.
+      this.assemblyMember.items = [];
+    }
     this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
     const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
     changes.unit = this.assemblyMember.unit ?? "";
     this.onFormulaDefinitionChanged(changes, true);
-    this.updateMembers();
+    this.patchUpdateMember(this.assemblyMember.id);
+  }
+
+  onUpdateMemberItem(id: string) {
+    this.patchUpdateMember(id);
   }
 
   scrollDown(cardName: string) {
@@ -584,14 +676,17 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     // flush assemblyVariables into assembly.variables before saving as changes to variables are made to the assemblyVariables
     // and not directly to the assembly.variables to avoid frozen store issues
     if (this.assembly) {
-      this.assembly.variables = this.assemblyVariables;
+      this.assembly.variables = this.assemblyVariables.map(v => Variable.clone(v));
+      this.assembly.members = this.assemblyMembers.map(m => m.clone());
     }
+
     this.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
     if (this.assembly) {
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     }
+
     if (this.assembly?.variables) {
-      this.assemblyVariables = this.assembly.variables.map(v => Variable.clone(v));
+      //this.assemblyVariables = this.assembly.variables.map(v => Variable.clone(v));
       // Keep assemblyVariable in sync with the fresh mutable clones to avoid frozen NgRx store references
       if (this.assemblyVariable) {
         const updatedVar = this.assemblyVariables.find(v => v.id === this.assemblyVariable.id);
@@ -601,6 +696,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         }
       }
     }
+
     if (this.updateVariable) {
       // the formula definitions are listening to for variable changes, so we need to create a whole new array to trigger change
       this.updateVariable = false;
@@ -608,25 +704,101 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     }
   }
 
-  private updateMembers() {
-    //this.getUpdatedAssembly();
-    setTimeout(() => {
-      //this.assemblyMembers = [...this.membersColumnHeadersLogic.rows];
-      this.assemblyMembers = [...this.assemblyMembers];
-      if (this.assembly) {
-        this.assembly.members = this.assemblyMembers
-      }
-      this.saveAssembly();
-    },0)
+  patchUpdateToAssembly(id: string, patch: JsonPatch) {
+    //this.assembliesFacade.updateAssembly(id, patch);
+    this.saveAssembly(); // patch is not working on the service, so until it is fixed, we just save the whole assembly
   }
 
-  private updateVariables() {
-    //this.getUpdatedAssembly();
-    //this.assembly.variables = [...this.variablesColumnHeadersLogic.rows];
+  // this sends a patch to replace an entire variable - this does not patch fields within a variable
+  patchUpdateVariable(id: string) {
     this.assembly.variables = [...this.assemblyVariables];
-    this.formulaForCalculator = this.getFormulaForCalculator();
 
-    this.saveAssembly();
+    const variable = this.assembly.variables.find((variable) => variable.id === id);
+    const index = this.assembly.variables.indexOf(variable);
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("variables") + "/";
+
+    patch.replace(path + index, Variable.clone(variable));
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  patchAddVariable(variable: Variable) {
+    this.assembly.variables = [...this.assemblyVariables];
+
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("variables") + "/";
+    patch.add(path + "-", Variable.clone(variable));
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  patchDeleteVariable(index: number) {
+    this.assembly.variables = [...this.assemblyVariables];
+
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("variables") + "/";
+    patch.remove(path + index);
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  patchReorderVariable(previousIndex: number, currentIndex: number) {
+    this.assembly.variables = [...this.assemblyVariables];
+
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("variables") + "/";
+    patch.move(path + currentIndex, path + previousIndex);
+
+    // the variables should already be in order in the array
+    this.assemblyVariables.forEach((variable, index) => {
+      variable.order = index + 1; // we consider an order of 0 as not initialzed, so we start at 1
+      patch.replace(path + index + "/order", variable.order);
+    });
+
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  // this sends a patch to replace an entire member - this does not patch fields within a member
+  patchUpdateMember(id: string) {
+    this.assemblyMembers = [...this.assemblyMembers];
+
+    const member = this.assemblyMembers.find((member) => member.id === id);
+    const index = this.assemblyMembers.indexOf(member);
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("members") + "/";
+    patch.replace(path + index, member.clone());
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  patchAddMember(member: AssemblyMember) {
+    this.assemblyMembers = [...this.assemblyMembers];
+
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("members") + "/";
+    patch.add(path + "-", member.clone());
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  patchDeleteMember(index: number) {
+    this.assemblyMembers = [...this.assemblyMembers];
+
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("members") + "/";
+    patch.remove(path + index);
+    this.patchUpdateToAssembly(this.assembly.id, patch);
+  }
+
+  patchReorderMember(previousIndex: number, currentIndex: number) {
+    this.assemblyMembers = [...this.assemblyMembers];
+
+    const patch = new JsonPatch();
+    const path = FieldPath.nameof<Assembly>("members") + "/";
+    patch.move(path + currentIndex, path + previousIndex);
+
+    this.assemblyMembers.forEach((item, index) => {
+      item.order = index + 1; // we consider an order of 0 as not initialzed, so we start at 1
+      patch.replace(path + index + "/order", item.order);
+    });
+
+    this.patchUpdateToAssembly(this.assembly.id, patch);
   }
 
   collapseWbsLists() {
@@ -787,7 +959,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   handleAssemblyMemberDelete(index: number) {
-    this.updateMembers();
+    this.patchDeleteMember(index);
     if (this.assemblyMembers.length === 0) {
       this.selectedMemberRow = undefined;
       this.assemblyMember = undefined;
@@ -803,8 +975,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     }
   }
 
-  showAssemblyVariableDeleteConfirmModal(variableInUse: boolean) {
-    const messageKey = variableInUse ? "deleteConfirmationDescriptionInUseMulti" : "deleteConfirmationDescription";
+  showAssemblyVariableDeleteConfirmModal() {
+    const messageKey = "deleteConfirmationDescription";
 
     if (this.assemblyVariableDeleteConfirmModal) {
       const data = new ConfirmModalData();
@@ -836,12 +1008,29 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.handleVariableDelete(this.deleteDefinedVariable);
   }
 
-  handleVariableDelete(variable: Variable) {
-    const variableNames = this.assemblyVariables?.map(v => v.name);
-    const deletedVariableName = variable.name;
-    const formulaNames = []; // TODO
+  showAssemblyVariableDeleteNotAllowedModal(assemblyMemberIndex: number) {
+    const messageKey = assemblyMemberIndex > 0 ? "deleteConfirmationDescriptionInUseAssemblyMember" : "deleteConfirmationDescriptionInUseAssembly";
 
-    let index = this.assemblyVariables.indexOf(variable);
+    if (this.assemblyVariableDeleteNotAllowedModal) {
+      const data = new ConfirmModalData();
+      data.width = "500px";
+
+      data.title = this.translation.translate("costLibrary.deleteVariableModalPopup.deleteConfirmationTitle");
+      data.paragraphs = [this.translation.translate("costLibrary.deleteVariableModalPopup." + messageKey, {memberIndex: assemblyMemberIndex})];
+
+      data.okText = this.translation.translate("ok");
+      this.assemblyVariableDeleteNotAllowedModal.init(data);
+      this.assemblyVariableDeleteNotAllowedModal.show();
+    }
+  }
+
+  assemblyVariableDeleteNotAllowedOkClick() {
+    // nothing to do I guess
+  }  
+
+  handleVariableDelete(variable: Variable) {
+    let indexOfDeleted = this.assemblyVariables.indexOf(variable);
+    let index = indexOfDeleted;
     this.assemblyVariables.splice(index, 1);
     this.noAssemblyMembersSelected = true;
     this.isVariableAddDisabled = false;
@@ -860,49 +1049,50 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       this.assemblyVariable = this.selectedVariableRow;
     }
 
-    this.updateVariable = true;
-    let validate = false;
-    const replacementName = (
-      this.translation.translate("costLibrary.variables.deletedNamePrefix").trim() +
-      "_" +
-      deletedVariableName
-    ).toIdentifier();
+    // NOTE: we no longer allow deleting a variabe that is in use, so this is not needed - I think!
+    // this.updateVariable = true;
+    // let validate = false;
+    // const replacementName = (
+    //   this.translation.translate("costLibrary.variables.deletedNamePrefix").trim() +
+    //   "_" +
+    //   deletedVariableName
+    // ).toIdentifier();
 
-    let formulaDefinition = FormulaTools.updateDefinitionOnVariableDelete(
-      this.assemblyVariables,
-      formulaNames,
-      this.assembly.formulaDefinition,
-      new FormulaMetaData(this.assembly.formulaMetaData),
-      deletedVariableName,
-      replacementName
-    );
-    if (formulaDefinition !== this.assembly.formulaDefinition) {
-      this.assembly.formulaDefinition = formulaDefinition;
-      validate = true;
-    }
+    // let formulaDefinition = FormulaTools.updateDefinitionOnVariableDelete(
+    //   this.assemblyVariables,
+    //   formulaNames,
+    //   this.assembly.formulaDefinition,
+    //   new FormulaMetaData(this.assembly.formulaMetaData),
+    //   deletedVariableName,
+    //   replacementName
+    // );
+    // if (formulaDefinition !== this.assembly.formulaDefinition) {
+    //   this.assembly.formulaDefinition = formulaDefinition;
+    //   validate = true;
+    // }
 
-    if (this.assemblyMembers) {
-      this.assemblyMembers.forEach(member => {
-        formulaDefinition = FormulaTools.updateDefinitionOnVariableDelete(
-          this.assemblyVariables,
-          formulaNames,
-          member.formulaDefinition,
-          new FormulaMetaData(member.formulaMetaData),
-          deletedVariableName,
-          replacementName
-        );
-        if (formulaDefinition !== member.formulaDefinition) {
-          member.formulaDefinition = formulaDefinition;
-          validate = true;
-        }
-      });
-    }
+    // if (this.assemblyMembers) {
+    //   this.assemblyMembers.forEach(member => {
+    //     formulaDefinition = FormulaTools.updateDefinitionOnVariableDelete(
+    //       this.assemblyVariables,
+    //       formulaNames,
+    //       member.formulaDefinition,
+    //       new FormulaMetaData(member.formulaMetaData),
+    //       deletedVariableName,
+    //       replacementName
+    //     );
+    //     if (formulaDefinition !== member.formulaDefinition) {
+    //       member.formulaDefinition = formulaDefinition;
+    //       validate = true;
+    //     }
+    //   });
+    // }
+    //
+    // if (validate) {
+    //   this.doAssemblyValidate(this.assembly);
+    // }
 
-    if (validate) {
-      this.doAssemblyValidate(this.assembly);
-    }
-
-    this.updateVariables();
+    this.patchDeleteVariable(indexOfDeleted);
   }
 
   moreMenuItemSelectedOnVariable(event: { row: Variable; menuItem: string }) {
@@ -912,7 +1102,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   deleteAssemblyVariable(row: Variable) {
-    this.deleteVariable = true;
     const variable = this.assemblyVariables.find(v => v.id === row.id);
 
     if (!variable) {
@@ -920,42 +1109,39 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     }
 
     let formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
-    const variableHasDetail = variable.note || variable.minimum || variable.initialValue || variable.maximum;
+    const variableHasDetail = variable.note || variable.minimum || variable.initialValue || variable.maximum || variable.choices?.length;
     let variableInUse = false;
+    let variableInUseIndex = 0;
 
     if (formulaMetaData.variablesUsed.find(name => name === variable.name)) {
       variableInUse = true;
     } else if (this.assemblyMembers) {
-      this.assemblyMembers.forEach(member => {
+      for (let member of this.assemblyMembers) {
+        ++variableInUseIndex;
         formulaMetaData = new FormulaMetaData(member.formulaMetaData);
         if (formulaMetaData.variablesUsed.find(name => name === variable.name)) {
           variableInUse = true;
+          break;
         }
-      });
+      }
     }
 
-    if (variableHasDetail || variableInUse) {
+    if (variableInUse) {
+      this.showAssemblyVariableDeleteNotAllowedModal(variableInUseIndex);
+    } else if (variableHasDetail) {
       this.deleteDefinedVariable = variable;
-      this.showAssemblyVariableDeleteConfirmModal(variableInUse);
-    } else if (variable) {
+      this.showAssemblyVariableDeleteConfirmModal();
+    } else {
       this.handleVariableDelete(variable);
     }
   }
 
-  onMembersRowOrderChange() {
-    this.assemblyMembers.forEach((item, index) => {
-      item.order = index + 1; // we consider an order of 0 as not initialzed, so better to start at 1
-    });
-
-    this.updateMembers();
+  onMembersRowOrderChange(event: { previousIndex: number, currentIndex: number }) {
+    this.patchReorderMember(event.previousIndex, event.currentIndex);
   }
 
-  onVariablesRowOrderChange() {
-    this.assemblyVariables.forEach((item, index) => {
-      item.order = index + 1; // we consider an order of 0 as not initialzed, so better to start at 1
-    });
-
-    this.updateVariables();
+  onVariablesRowOrderChange(event: { previousIndex: number, currentIndex: number }) {
+    this.patchReorderVariable(event.previousIndex, event.currentIndex);
   }
 
   get toggle() {
@@ -1055,7 +1241,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     if (this.assembly && this.assembly.members) {
       this.assemblyMembers = this.assembly.members
         .map(m => new AssemblyMember(m.toDto(), this.library?.items))
-        .sort(item => item.order);
+        .sort((a, b) => a.order - b.order);
 
       this.assemblyMembers.forEach(assemblyMember => {
         if (assemblyMember.formulaDefinition === undefined) {
@@ -1066,7 +1252,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
           assemblyMember.formulaMetaData = new FormulaMetaData();
         }
 
-        // fix broken members
+        // for any existing members before picks and specs were added, the type should be AssemblyMemberType.Item
         if (assemblyMember.memberType === undefined) {
           assemblyMember.memberType = AssemblyMemberType.Item;
         }

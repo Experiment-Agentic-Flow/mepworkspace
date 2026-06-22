@@ -4,10 +4,11 @@ import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/mode
 import { VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
-import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent, ButtonTypes } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { VariableChoiceRow } from './variable-choice-row';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'edit-variable',
@@ -16,7 +17,6 @@ import { VariableChoiceRow } from './variable-choice-row';
   standalone: false
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
-  @Input() id: string;
   @Input() variableToEdit: Variable;
   @Input() autoSelectNameOnLoad = false;
   @Input() allVariables: Variable[];
@@ -46,8 +46,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   selectedVariableChoiceRow: VariableChoiceRow;
   validateChoiceInputField: TableValidateInputField;
   choicesColumnInfos: SimpleColumnInfo[] = [];
+  buttonTypePrimary = ButtonTypes.Primary;
 
-  @Output() fieldChanged = new EventEmitter<{ fieldName: string, oldValue: string | number, newValue: string | number }>();
+  @Output() fieldChanged = new EventEmitter<{ id: string, fieldName: string, oldValue: string | number, newValue: string | number }>();
   @Output() disableButtonOnError = new EventEmitter();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   @Output() choiceAdded = new EventEmitter<VariableChoice>();
@@ -103,6 +104,10 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.initialValueLogic.localeChanged();
   }
 
+  get id(): string {
+    return this.variable?.id ?? "";
+  }
+
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
   }
@@ -141,10 +146,11 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     // then this
     if (variableToEdit !== undefined) {
-      this.variable = variableToEdit;
+      this.variable = cloneDeep(variableToEdit);
 
       if (this.variables) {
-        this.variables.remove(this.variable);
+        const variableToRemove = this.variables.find((v) => v.name === this.variable.name);
+        this.variables.remove(variableToRemove);
       }
 
       this.setFieldValues(this.variable);
@@ -153,8 +159,8 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     // and finally this
     if (allVariables !== undefined) {
       this.variables = [...allVariables];
-
-      this.variables.remove(this.variable);
+      const variableToRemove = this.variables.find((v) => v.name === this.variable.name);
+      this.variables.remove(variableToRemove);
     }
   }
 
@@ -167,10 +173,10 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
   }
 
-  private onChange(fieldName: string, newValue: string | number) {
+  private applyFieldChange(fieldName: string, newValue: string | number) {
     const oldValue = this.variable[fieldName];
     if (oldValue !== newValue) {
-      this.fieldChanged.emit({ fieldName: fieldName, oldValue: oldValue, newValue: newValue });
+      this.fieldChanged.emit({ id: this.variable.id, fieldName: fieldName, oldValue: oldValue, newValue: newValue });
     }
   }
 
@@ -190,7 +196,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
   onNameChange() {
     if (! this.variableNameLogic.errorCode && this.checkName(this.variableNameLogic)) {
-      this.onChange(FieldPath.nameof<Variable>("name"), this.variableNameLogic.value);
+      this.applyFieldChange(FieldPath.nameof<Variable>("name"), this.variableNameLogic.value);
     }
   }
 
@@ -221,15 +227,15 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     if (logic.errorCode === "" || logic.errorCode === undefined) {
       if (this.variable.minimum !== minimum) {
-        this.onChange(FieldPath.nameof<Variable>("minimum"), minimum);
+        this.applyFieldChange(FieldPath.nameof<Variable>("minimum"), minimum);
       }
 
       if (this.variable.maximum !== maximum) {
-        this.onChange(FieldPath.nameof<Variable>("maximum"), maximum);
+        this.applyFieldChange(FieldPath.nameof<Variable>("maximum"), maximum);
       }
 
       if (this.variable.initialValue !== initialValue) {
-        this.onChange(FieldPath.nameof<Variable>("initialValue"), initialValue);
+        this.applyFieldChange(FieldPath.nameof<Variable>("initialValue"), initialValue);
       }
     }
   }
@@ -251,7 +257,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     const oldValue = this.variableToEdit.note ?? "";
 
     if (newValue !== oldValue) {
-      this.onChange(FieldPath.nameof<Variable>("note"), newValue);
+      this.applyFieldChange(FieldPath.nameof<Variable>("note"), newValue);
     }
   }
 
@@ -262,7 +268,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     const changed = oldValue !== newValue;
     if (changed) {
-      this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
+      this.fieldChanged.emit({ id: this.variable.id, fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
     }
   }
 

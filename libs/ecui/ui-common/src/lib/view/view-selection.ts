@@ -53,6 +53,10 @@ export class ViewSelection {
     return this.ranges.length === 1 && this.ranges[0].isBlockSelection;
   }
 
+  get isSingleColumnBlockSelection(): boolean {
+    return this.isSingleBlockSelection && this.ranges[0].column1 === this.ranges[0].column2;
+  }
+
   get isRowSelection(): boolean {
     let isRowSelection = false;
     if (this.ranges.length > 0) {
