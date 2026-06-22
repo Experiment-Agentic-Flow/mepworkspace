@@ -5,6 +5,7 @@ import {
   output,
   input,
   computed,
+  effect,
   AfterViewInit,
   OnDestroy,
 } from '@angular/core';
@@ -116,6 +117,8 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   projects = input<Project[]>([]);
   currentFilterState = input<ProjectsFilterState>();
   activeFilterCount = input<number>(0);
+  showFilters = input<boolean>(true);
+  showSettings = input<boolean>(true);
 
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
@@ -156,30 +159,39 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
       case 'filters':
         return 'Filters';
       case 'settings':
-        return 'Settings';
+        return 'Project Settings Panel';
       default:
         return 'Panel';
     }
   });
 
   // Toolbar items - Filters and Settings buttons
-  toolbarItems = computed<FloatingToolbarItem[]>(() => [
-    {
-      id: 'filters',
-      icon: 'filter',
-      label: 'Filters',
-      tooltip: this.activeFilterCount() > 0 ? `${this.activeFilterCount()} filter(s) active` : 'Filters',
-      active: this.isOpen() && this.activeView() === 'filters',
-      badge: this.activeFilterCount() > 0 ? 1 : undefined,
-    },
-    {
-      id: 'settings',
-      icon: 'tune',
-      label: 'Settings',
-      tooltip: 'Settings',
-      active: this.isOpen() && this.activeView() === 'settings',
-    },
-  ]);
+  toolbarItems = computed<FloatingToolbarItem[]>(() => {
+    const items: FloatingToolbarItem[] = [];
+
+    if (this.showFilters()) {
+      items.push({
+        id: 'filters',
+        icon: 'filter',
+        label: 'Filters',
+        tooltip: this.activeFilterCount() > 0 ? `${this.activeFilterCount()} filter(s) active` : 'Filters',
+        active: this.isOpen() && this.activeView() === 'filters',
+        badge: this.activeFilterCount() > 0 ? 1 : undefined,
+      });
+    }
+
+    if (this.showSettings()) {
+      items.push({
+        id: 'settings',
+        icon: 'tune',
+        label: 'Project Settings Panel',
+        tooltip: 'Project Settings Panel',
+        active: this.isOpen() && this.activeView() === 'settings',
+      });
+    }
+
+    return items;
+  });
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
@@ -285,6 +297,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
    */
   onToolbarItemClick(item: FloatingToolbarItem): void {
     if (item.id === 'filters') {
+      if (!this.showFilters()) return;
       if (this.isOpen() && this.activeView() === 'filters') {
         this.close();
       } else {
@@ -292,6 +305,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
         this.open();
       }
     } else if (item.id === 'settings') {
+      if (!this.showSettings()) return;
       if (this.isOpen() && this.activeView() === 'settings') {
         this.close();
       } else {
@@ -305,7 +319,23 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
    * Open filters panel programmatically
    */
   openFilters(): void {
+    if (!this.showFilters()) return;
     this.activeView.set('filters');
     this.open();
+  }
+
+  constructor() {
+    effect(() => {
+      const settingsVisible = this.showSettings();
+      const filtersVisible = this.showFilters();
+      const activeView = this.activeView();
+
+      if (activeView === 'settings' && !settingsVisible) {
+        this.activeView.set('filters');
+        if (!filtersVisible) {
+          this.close();
+        }
+      }
+    }, { allowSignalWrites: true });
   }
 }

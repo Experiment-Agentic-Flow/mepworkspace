@@ -187,6 +187,38 @@ describe('LaborComponent', () => {
       expect(setSpy).toHaveBeenCalledWith('mep-indirectlabor');
       expect(checkSpy).toHaveBeenCalled();
     });
+
+    it('should show indirect labor when navigated with laborSubSection state', () => {
+      // Arrange
+      component.subSection = "";
+      const originalState = history.state;
+      Object.defineProperty(history, 'state', {
+        value: { laborSubSection: 'IndirectLabor' },
+        writable: true,
+        configurable: true,
+      });
+      jest.spyOn(component, 'checkShowIndirectLaborTotals').mockImplementation(() => {});
+
+      // Act
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.indirectLaborVisible).toBe(true);
+      expect(component.directLaborMenuVisible).toBe(false);
+      expect(component.crewRateVisible).toBe(false);
+      expect(component.indirectLaborMenuVisible).toBe(false);
+      expect(component.breakdownLaborMenuVisible).toBe(false);
+      expect(component.breakMasterVisible).toBe(false);
+      expect(component.returnToLaborVisible).toBe(true);
+
+      // Cleanup
+      Object.defineProperty(history, 'state', {
+        value: originalState,
+        writable: true,
+        configurable: true,
+      });
+    });
   });
 
   it('onUpdateFooterNav() should emit', () => {

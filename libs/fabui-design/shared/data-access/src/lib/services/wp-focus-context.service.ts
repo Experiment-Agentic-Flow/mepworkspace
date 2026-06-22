@@ -115,6 +115,8 @@ function pickModelFileForWorkPackageOrFirst(
 export interface WpFocusReturnTarget {
   commands: readonly string[];
   queryParams?: Params;
+  /** Override the route used for the focus page. Defaults to '/focus'. */
+  focusPath?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -245,18 +247,21 @@ export class WpFocusContextService {
       return;
     }
 
+    const focusRoute = returnTarget?.focusPath ?? '/focus';
     const navigateToFocus = (
       resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string }
     ): void => {
       this.dashboardModelCtx.getAndClear();
+      const modelRef = { modelId: resolved.modelId, modelName: resolved.modelName };
       this.focusNav.setContext({
         focusType: 'workPackage',
         trimbleConnectProjectId: resolved.trimbleConnectProjectUuid,
-        models: [{ modelId: resolved.modelId, modelName: resolved.modelName }],
+        models: [modelRef],
+        bomScheduleModels: [modelRef],
         workPackageId: wp.id,
         workPackageName: wp.name,
       });
-      void router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
+      void router.navigate([focusRoute], { queryParams: { focusContext: 'true' } });
     };
 
     const finishNavigate = (

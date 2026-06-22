@@ -15,6 +15,7 @@
   } @else if (activeView() === 'filters') {
     <fabui-work-packages-filter-panel-content
       [currentFilter]="currentFilter()"
+      [showAdvancedFilters]="showAdvancedFilters()"
       (filterChange)="filterChange.emit($event)"
       (closeRequested)="onCloseRequested()"
     />

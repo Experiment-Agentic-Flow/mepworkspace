@@ -53,6 +53,7 @@
           </div>
           
           <!-- Settings Button -->
+          @if (showProjectEdit()) {
           <div class="header-actions">
             <modus-wc-button
               class="settings-button"
@@ -66,6 +67,7 @@
               <modus-wc-icon name="pencil" size="md"></modus-wc-icon>
             </modus-wc-button>
           </div>
+          }
         </div>
       </div>
 
@@ -189,7 +191,6 @@
             [tcProjectId]="resolvedTcProjectId()"
             (openViewer)="onOpenViewerFromDashboard()"
             (openModel)="onOpenModelFromDashboard($event)"
-            (openWorkPackageInViewer)="onOpenWorkPackageFromDashboard($event)"
             (viewAllWorkPackages)="onSwitchToWorkPackagesTab()"
           />
         </div>
@@ -507,8 +508,8 @@
         <fabui-work-packages
           [projectId]="proj.id"
           [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
-          [focusParentProject]="wpFocusParentRef(proj)"
           [embedded]="true"
+          [externalFilter]="wpFilter()"
           (createRequested)="onWpCreateRequested(proj)"
           (editRequested)="onWpEditRequested(proj, $event)"
         />
@@ -526,7 +527,7 @@
         </div>
       }
       
-      @if (activeTab() === 'activity') {
+      @if (activeTab() === 'activity' && showActivityTab()) {
         <div class="tab-content">
           <div class="coming-soon">
             <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
@@ -554,6 +555,7 @@
       [teamMembers]="teamMembers()"
       [projectManager]="projectManager()"
       [foreman]="foreman()"
+      [priority]="priority()"
       [projectTags]="projectTags()"
       [createdDate]="createdDate()"
       [lastModifiedDate]="lastModifiedDate()"
@@ -561,6 +563,11 @@
       [wpTrimbleConnectProjectId]="proj.trimbleConnect?.projectId"
       [wpCreateMode]="wpEditTarget() ? 'edit' : 'create'"
       [wpEditWorkPackage]="wpEditTarget()"
+      [wpCurrentFilter]="wpFilter()"
+      [wpActiveFilterCount]="wpActiveFilterCount()"
+      [showProjectInfoPanel]="showProjectInfoPanel()"
+      [showWorkPackageCreateAction]="showWorkPackagesCreate()"
+      [showWorkPackageFilterToolbar]="showWorkPackagesFilterToolbar()"
       (opened)="onToolbarPanelOpened()"
       (closing)="onToolbarPanelClosing()"
       (closed)="onToolbarPanelClosed()"
@@ -569,6 +576,7 @@
       (wpUpdated)="onEmbeddedWpUpdated($event)"
       (wpCreatedFor3D)="onEmbeddedWpCreatedFor3D($event)"
       (wpCancelled)="onEmbeddedWpCancelled()"
+      (wpFilterChange)="onWpFilterChange($event)"
     />
     
   }
