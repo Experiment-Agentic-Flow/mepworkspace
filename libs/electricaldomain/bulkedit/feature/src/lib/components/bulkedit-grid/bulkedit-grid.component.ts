@@ -5,10 +5,7 @@ import {
   input,
   output,
   ViewChild,
-  OnInit,
-  OnChanges,
   OnDestroy,
-  SimpleChanges,
   computed,
   effect,
   Signal,
@@ -450,6 +447,12 @@ private getRawRows(): any[] {
 
     // When the user escapes, the invalid edit is discarded — clear that row's error
     this.onValidationErrorsChanged.emit(false);
+  }
+
+  handleContextMenuPreparing(event: { target: string, items?: unknown[] }): void {
+    if (event.target === 'header') {
+      event.items = [];
+    }
   }
 
   private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
