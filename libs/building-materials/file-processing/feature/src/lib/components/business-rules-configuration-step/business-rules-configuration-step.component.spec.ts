@@ -274,10 +274,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       expect(c.isContinueDisabled()).toBe(true);
     });
 
-    it('should have isContinueDisabled as false when at least one PK field is selected', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['GTIN']),
-      });
+    it('should have isContinueDisabled as false when at least one PK field is selected and no pending rows', async () => {
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['COMPLETE']) }
+      );
 
       expect(c.isContinueDisabled()).toBe(false);
     });
@@ -311,13 +312,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('onContinue()', () => {
-    it('should set isSaving to true and call saveAndConfirmCalculations with fileId', async () => {
+    it('should set isSaving to true and call saveAndConfirmCalculations with fileId and excludedFields', async () => {
       const { component: c, mockFacade } = await setupComponent();
 
       c.onContinue();
 
       expect(c.isSaving()).toBe(true);
-      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id');
+      expect(mockFacade.saveAndConfirmCalculations).toHaveBeenCalledWith('test-file-id', []);
     });
 
     it('should not call saveAndConfirmCalculations when fileId is null', async () => {
@@ -476,18 +477,20 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
 
     it('should be false when PK is assigned and no pending rows exist', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['GTIN']),
-      });
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['COMPLETE']) }
+      );
 
       expect(c.pendingRows().length).toBe(0);
       expect(c.isContinueDisabled()).toBe(false);
     });
 
     it('should be true when an added row exists even when a PK is assigned', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['GTIN']),
-      });
+      const { component: c } = await setupComponent(
+        [{ targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['COMPLETE']) }
+      );
 
       c.addTargetField('NEW_FIELD');
 
@@ -535,17 +538,23 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('pendingRows() and pendingCount()', () => {
-    it('should return empty array and zero count when no rows are pending or required', () => {
-      expect(component.pendingRows()).toEqual([]);
-      expect(component.pendingCount()).toBe(0);
+    it('should return empty array and zero count when no rows are pending or required', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
+      expect(c.pendingRows()).toEqual([]);
+      expect(c.pendingCount()).toBe(0);
     });
 
-    it('should include added rows with isPending true', () => {
-      component.addTargetField('NEW_TARGET');
+    it('should include added rows with isPending true', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
+      c.addTargetField('NEW_TARGET');
 
-      expect(component.pendingRows().length).toBe(1);
-      expect(component.pendingRows()[0].targetField).toBe('NEW_TARGET');
-      expect(component.pendingCount()).toBe(1);
+      expect(c.pendingRows().length).toBe(1);
+      expect(c.pendingRows()[0].targetField).toBe('NEW_TARGET');
+      expect(c.pendingCount()).toBe(1);
     });
 
     it('should include rows with multiple source fields and no formula as required rule', async () => {
@@ -600,21 +609,47 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       expect(row.dataType).toBe('');
       expect(row.formula).toBeNull();
     });
+
+    it('should populate dataType from targetFields when field is found', async () => {
+      const { component: c } = await setupComponent([], {
+        targetFields$: of([{ name: 'FIELD_WITH_TYPE', dataType: 'number' }] as { name: string; dataType?: string }[]),
+      });
+
+      c.addTargetField('FIELD_WITH_TYPE');
+
+      const row = c.calculationRows().find((r) => r.targetField === 'FIELD_WITH_TYPE')!;
+      expect(row.dataType).toBe('number');
+    });
+
+    it('should set empty dataType when field is not found in targetFields', async () => {
+      const { component: c } = await setupComponent([], {
+        targetFields$: of([{ name: 'OTHER_FIELD', dataType: 'string' }] as { name: string; dataType?: string }[]),
+      });
+
+      c.addTargetField('NOT_IN_TARGET_FIELDS');
+
+      const row = c.calculationRows().find((r) => r.targetField === 'NOT_IN_TARGET_FIELDS')!;
+      expect(row.dataType).toBe('');
+    });
   });
 
-  describe('deleteAddedRow()', () => {
+  describe('deleteRow()', () => {
     it('should remove the added row from calculationRows', () => {
       component.addTargetField('TO_DELETE');
 
-      component.deleteAddedRow('TO_DELETE');
+      component.deleteRow({ targetField: 'TO_DELETE', isPending: true });
 
       expect(component.calculationRows().find((r) => r.targetField === 'TO_DELETE')).toBeUndefined();
     });
 
-    it('should not affect server-side rows', () => {
-      component.deleteAddedRow('GTIN');
+    it('should dismiss server-side row from calculationRows', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
 
-      expect(component.calculationRows().find((r) => r.targetField === 'GTIN')).toBeDefined();
+      c.deleteRow({ targetField: 'SERVER_ROW', isPending: false });
+
+      expect(c.calculationRows().find((r) => r.targetField === 'SERVER_ROW')).toBeUndefined();
     });
 
     it('should show a success toast with the field name and removal message', () => {
@@ -622,7 +657,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const showSpy = jest.spyOn(toastService, 'show');
       component.addTargetField('TO_DELETE');
 
-      component.deleteAddedRow('TO_DELETE');
+      component.deleteRow({ targetField: 'TO_DELETE', isPending: true });
 
       expect(showSpy).toHaveBeenCalledWith({
         fieldName: 'TO_DELETE',
@@ -656,116 +691,25 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
   });
 
-  describe('requestDeleteRequiredRow()', () => {
-    it('should set fieldPendingDelete to the targetField', () => {
-      const mockEvent = {
-        target: document.createElement('div'),
-        clientX: 200,
-        clientY: 300,
-      } as unknown as MouseEvent;
-
-      component.requestDeleteRequiredRow('GTIN', mockEvent);
-
-      expect(component.fieldPendingDelete()).toBe('GTIN');
-    });
-
-    it('should compute numeric top and left values for popupPosition', () => {
-      const mockEvent = {
-        target: document.createElement('div'),
-        clientX: 200,
-        clientY: 300,
-      } as unknown as MouseEvent;
-
-      component.requestDeleteRequiredRow('GTIN', mockEvent);
-
-      const pos = component.popupPosition();
-      expect(typeof pos.top).toBe('number');
-      expect(typeof pos.left).toBe('number');
-    });
-
-    it('should position popup above and left when there is not enough space below or to the right', () => {
-      const originalInnerHeight = window.innerHeight;
-      const originalInnerWidth = window.innerWidth;
-      try {
-        Object.defineProperty(window, 'innerHeight', { configurable: true, value: 500 });
-        Object.defineProperty(window, 'innerWidth', { configurable: true, value: 700 });
-
-        const btn = document.createElement('button');
-        btn.className = 'row-delete-btn';
-        jest.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
-          top: 420,
-          bottom: 440,
-          left: 500,
-          right: 520,
-          width: 20,
-          height: 20,
-          x: 500,
-          y: 420,
-          toJSON: jest.fn(),
-        });
-        const mockEvent = { target: btn, clientX: 520, clientY: 440 } as unknown as MouseEvent;
-
-        component.requestDeleteRequiredRow('GTIN', mockEvent);
-
-        expect(component.popupPosition()).toEqual({ top: 256, left: 133 });
-      } finally {
-        Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalInnerHeight });
-        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
-      }
-    });
-
-    it('should use getBoundingClientRect when target has .row-delete-btn class', () => {
-      const btn = document.createElement('button');
-      btn.className = 'row-delete-btn';
-      jest.spyOn(btn, 'getBoundingClientRect').mockReturnValue({
-        top: 400, bottom: 420, left: 600, right: 640, width: 40, height: 20, x: 600, y: 400, toJSON: jest.fn(),
-      });
-      const mockEvent = { target: btn, clientX: 620, clientY: 410 } as unknown as MouseEvent;
-
-      component.requestDeleteRequiredRow('VENDOR_CATALOG_NO', mockEvent);
-
-      expect(component.fieldPendingDelete()).toBe('VENDOR_CATALOG_NO');
-      const pos = component.popupPosition();
-      expect(typeof pos.top).toBe('number');
-      expect(typeof pos.left).toBe('number');
-    });
-  });
-
-  describe('onWindowScroll()', () => {
-    it('should clear fieldPendingDelete when it is set', () => {
-      component.fieldPendingDelete.set('GTIN');
-
-      component.onWindowScroll();
-
-      expect(component.fieldPendingDelete()).toBeNull();
-    });
-
-    it('should not throw when fieldPendingDelete is already null', () => {
-      component.fieldPendingDelete.set(null);
-
-      expect(() => component.onWindowScroll()).not.toThrow();
-      expect(component.fieldPendingDelete()).toBeNull();
-    });
-  });
-
   describe('confirmDeleteRequiredRow()', () => {
     it('should dismiss the server row from calculationRows', async () => {
       const { component: c } = await setupComponent([
-        { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+        { targetField: 'SERVER_ROW', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
       ]);
-      c.fieldPendingDelete.set('SERVER_ROW');
 
-      c.confirmDeleteRequiredRow();
+      c.confirmDeleteRequiredRow('SERVER_ROW');
 
       expect(c.calculationRows().find((r) => r.targetField === 'SERVER_ROW')).toBeUndefined();
     });
 
-    it('should show a success toast with fieldName and removal message', () => {
+    it('should show a success toast with fieldName and removal message', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'GTIN', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
       const toastService = TestBed.inject(FileProcessingToastService);
       const showSpy = jest.spyOn(toastService, 'show');
-      component.fieldPendingDelete.set('GTIN');
 
-      component.confirmDeleteRequiredRow();
+      c.confirmDeleteRequiredRow('GTIN');
 
       expect(showSpy).toHaveBeenCalledWith({
         fieldName: 'GTIN',
@@ -774,32 +718,49 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       });
     });
 
-    it('should clear fieldPendingDelete after confirmation', () => {
-      component.fieldPendingDelete.set('GTIN');
+    it('should close the dropdown menu by setting menuVisible to false', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'DROPDOWN_TEST', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
+      const mockDropdown = document.createElement('div') as unknown as HTMLElement & { menuVisible: boolean };
+      mockDropdown.setAttribute('data-field', 'DROPDOWN_TEST');
+      mockDropdown.menuVisible = true;
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropdown);
 
-      component.confirmDeleteRequiredRow();
+      c.confirmDeleteRequiredRow('DROPDOWN_TEST');
 
-      expect(component.fieldPendingDelete()).toBeNull();
+      expect(mockDropdown.menuVisible).toBe(false);
     });
 
-    it('should not show toast or remove rows when fieldPendingDelete is null', () => {
-      const toastService = TestBed.inject(FileProcessingToastService);
-      const showSpy = jest.spyOn(toastService, 'show');
-      component.fieldPendingDelete.set(null);
-
-      component.confirmDeleteRequiredRow();
-
-      expect(showSpy).not.toHaveBeenCalled();
+    afterEach(() => {
+      jest.restoreAllMocks();
     });
   });
 
   describe('cancelDeleteRequiredRow()', () => {
-    it('should clear fieldPendingDelete', () => {
-      component.fieldPendingDelete.set('GTIN');
+    it('should not throw when called with targetField', () => {
+      expect(() => component.cancelDeleteRequiredRow('GTIN')).not.toThrow();
+    });
 
-      component.cancelDeleteRequiredRow();
+    it('should close the dropdown menu by setting menuVisible to false', () => {
+      const mockDropdown = document.createElement('div') as unknown as HTMLElement & { menuVisible: boolean };
+      mockDropdown.setAttribute('data-field', 'CANCEL_TEST');
+      mockDropdown.menuVisible = true;
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropdown);
 
-      expect(component.fieldPendingDelete()).toBeNull();
+      component.cancelDeleteRequiredRow('CANCEL_TEST');
+
+      expect(mockDropdown.menuVisible).toBe(false);
+    });
+
+    it('should not throw when dropdown is not found', () => {
+      jest.spyOn(document, 'querySelector').mockReturnValue(null);
+
+      expect(() => component.cancelDeleteRequiredRow('NON_EXISTENT')).not.toThrow();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
     });
   });
 
@@ -821,7 +782,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
   describe('effect — setPendingCalculationFields', () => {
     it('should call setPendingCalculationFields with empty array on init when no pending rows', async () => {
-      const { mockFacade } = await setupComponent();
+      const { mockFacade } = await setupComponent([
+        { targetField: 'COMPLETE', dataType: 'string', sourceFields: [], formula: 'test', isPrimaryKey: false },
+      ]);
 
       expect(mockFacade.setPendingCalculationFields).toHaveBeenCalledWith([]);
     });
