@@ -86,10 +86,6 @@ const createContentReadyEvent = (selectRowsMock = jest.fn()): ContentReadyEvent 
     },
   }) as unknown as ContentReadyEvent;
 
-const getGridOptions = (
-  component: BulkEditProtectiveDeviceComponent,
-): ReturnType<BulkEditProtectiveDeviceComponent['gridOptions']> => component['gridOptions']();
-
 const mockOcpdDevice = {
   id: '92939344-7e2f-45d1-bd8e-5c86d3c614ab',
   family: 'BS1361 Fuse',
@@ -842,6 +838,22 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(true);
       expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(false);
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should preserve existing disabled styling for non-earth fault selectivity cells', () => {
+      const event = createCellPreparedEvent('displayableOwnerName', {
+        ocpd: null,
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('disabled-cell');
+      (event.cellElement as HTMLElement).setAttribute('title', 'existing');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('title')).toBe('existing');
       expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
     });
 
