@@ -151,13 +151,14 @@ describe('Distributor Onboarding Effects', () => {
     });
 
     it('should dispatch the AddCommentFailure action when add comment operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.AddComment({ comment: 'test', integrationId: '123' } as CreateComment));
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const createCommentSpy = jest
         .spyOn(distributorOnboardingService, 'createComment')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.addComment$.subscribe((result) => {
@@ -165,9 +166,12 @@ describe('Distributor Onboarding Effects', () => {
       });
 
       expect(createCommentSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Add Comment Error:', 'Fake Error');
       expect(emits[0]).toStrictEqual(
-        new DistributorOnboardingActions.AddCommentFailure('Error')
+        new DistributorOnboardingActions.AddCommentFailure('Fake Error')
       );
+
+      consoleSpy.mockRestore();
     });
 
     it('should dispatch the AddCommentFailure action when add comment operation returns invalid response', () => {
@@ -212,6 +216,7 @@ describe('Distributor Onboarding Effects', () => {
     });
 
     it('should dispatch the ModifyCommentFailure action when modify comment operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       const commentId = 'comment-123';
       const updateRequest: UpdateComment = { op: "Add", path: "/comment", value: "updated" };
       
@@ -221,7 +226,7 @@ describe('Distributor Onboarding Effects', () => {
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const updateCommentSpy = jest
         .spyOn(distributorOnboardingService, 'updateComment')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.modifyComment$.subscribe((result) => {
@@ -229,9 +234,12 @@ describe('Distributor Onboarding Effects', () => {
       });
 
       expect(updateCommentSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('Modify Comment Error:', 'Fake Error');
       expect(emits[0]).toStrictEqual(
-        new DistributorOnboardingActions.ModifyCommentFailure('Error')
+        new DistributorOnboardingActions.ModifyCommentFailure('Fake Error')
       );
+
+      consoleSpy.mockRestore();
     });
 
     [400, 401, 403, 500].forEach((statusCode) => {
@@ -298,13 +306,14 @@ describe('Distributor Onboarding Effects', () => {
     });
 
     it('should dispatch the LoadIntegrationsFailure action when load fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.LoadIntegrations());
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const loadIntegrationsSpy = jest
         .spyOn(distributorOnboardingService, 'getIntegrations')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.loadIntegrations$.subscribe((result) => {
@@ -312,7 +321,10 @@ describe('Distributor Onboarding Effects', () => {
       });
 
       expect(loadIntegrationsSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Load Integrations Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationsFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 
@@ -356,13 +368,14 @@ describe('Distributor Onboarding Effects', () => {
     });
 
     it('should dispatch the LoadActivitiesFailure action when load fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.LoadActivities('integration-123'));
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const loadActivitiesSpy = jest
         .spyOn(distributorOnboardingService, 'getActivities')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.loadActivities$.subscribe((result) => {
@@ -370,7 +383,10 @@ describe('Distributor Onboarding Effects', () => {
       });
 
       expect(loadActivitiesSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadActivitiesFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Load Activities Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadActivitiesFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 
@@ -414,13 +430,14 @@ describe('Distributor Onboarding Effects', () => {
     });
 
     it('should dispatch the LoadIntegrationDetailsFailure action when load fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.LoadIntegrationDetails("integration-123"));
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const loadIntegrationDetailsSpy = jest
         .spyOn(distributorOnboardingService, 'getIntegrationDetails')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.loadIntegrationDetails$.subscribe((result) => {
@@ -428,7 +445,10 @@ describe('Distributor Onboarding Effects', () => {
       });
 
       expect(loadIntegrationDetailsSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationDetailsFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Load Integration Details Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.LoadIntegrationDetailsFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 
@@ -472,13 +492,14 @@ describe('Distributor Onboarding Effects', () => {
     });
 
     it('should dispatch the GenerateIntegrationsReportFailure action when operation fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new DistributorOnboardingActions.GenerateIntegrationsReport(undefined as any));
 
       const emits = [] as any[];
       const distributorOnboardingService = TestBed.inject(DistributorOnboardingService);
       const generateIntegrationsReportSpy = jest
         .spyOn(distributorOnboardingService, 'generateIntegrationsReport')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(DistributorOnboardingEffects);
       effect.generateIntegrationsReport$.subscribe((result) => {
@@ -486,7 +507,10 @@ describe('Distributor Onboarding Effects', () => {
       });
 
       expect(generateIntegrationsReportSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.GenerateIntegrationsReportFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Generate Integrations Report Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new DistributorOnboardingActions.GenerateIntegrationsReportFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 });

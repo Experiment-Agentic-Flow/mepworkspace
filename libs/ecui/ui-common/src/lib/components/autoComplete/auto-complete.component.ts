@@ -115,7 +115,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   @Output() suggestionSelected = new EventEmitter<SuggestionSelection>();
   @Output() suggestionEntered = new EventEmitter<string>();
   @Output() focusEventAutoComplete = new EventEmitter();
-  @Output() editingComplete = new EventEmitter<string>();
+  @Output() editingComplete = new EventEmitter<boolean>();
 
   get backgroundColor() {
     if (this.inheritBackground) {
@@ -757,6 +757,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
 
   editingCompleted () {
-    this.editingComplete.emit(this.id);
+    this.editingComplete.emit(this.textInput.hasChanges || this.textInput.userTypedSinceLastCommit);
   }
 }
