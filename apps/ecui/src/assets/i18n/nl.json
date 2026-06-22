@@ -1056,6 +1056,9 @@
   },
   "sortingPanel": {
     "chipPanelTitle": "nl - Sorting and Grouping:",
+    "disabledText": "nl - Adding Sorts to this View is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View has a fixed sort.  Select a different View that you can sort.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View does not support sorting.  Select a different View that you can sort.",
     "addSort": "nl - Add Sort",
     "noSortApplied": "nl - No Sorts applied",
     "messageToAddSort": "nl - Click 'Add Sort' to select the field you want to sort this View by.",
@@ -1070,14 +1073,14 @@
   "filteringPanel": {
     "chipPanelTitle": "nl - Filtering:",
     "disabledText": "nl - Adding Filters is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered.  Select a different View that you can filter.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "nl - Add Filter",
     "noFiltersApplied": "nl - No Filters applied",
     "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
     "placeholderToSelectField": "nl - Select a field to filter",
     "and": "nl - AND",
-    "or": "nl - OR",
-    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered",
-    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered"
+    "or": "nl - OR"
   },
   "printOptions": {
     "title": "nl - Print Options",
@@ -1455,7 +1458,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
         "wbsItem": "nl - WBS Item Quantities",
-        "totalsPage": "nl - Totals",
+        "totalsPageTabular": "nl - Totals - Tabular",
+        "totalsPageLedger": "nl - Totals - Ledger",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
         "labor": "nl - Labor",
@@ -1545,13 +1549,19 @@
       "isAlternateActive": "nl - TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentOfNetCostsRowName": "nl - Percent of Net Costs",
+      "netCostsPerUnitRowName": "nl - Net Costs per Project Unit",
+      "hoursRowName": "nl - Hours",
+      "percentOfGrandCostsRowName": "nl - Percent of Grand Total",
+      "grandCostsPerUnitRowName": "nl - Grand Total per Project Unit",
       "id": "nl - Id",
-      "value": "nl - Value",
       "name": "nl - Name",
+      "value": "nl - Markup Value",
       "calculated_total": "nl - Total",
       "percent": "nl - Percent",
       "calculated_quantity": "nl - Hours",
       "tag": "nl - Tag",
+      "calcType": "nl - Markup Type",      
       "calculatedByCostTypeCode_total": "nl - [[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "nl - [[costTypeName]] [[displayNameQuantity]]"
     },
@@ -2363,7 +2373,7 @@
       "allBaseRateColumns": "nl - All Base Rate columns",
       "type": "nl - Type",
       "percentRate": "nl - % Rate",
-      "applyTo": "nl - Apply to",
+      "applyTo": "nl - Percent of",
       "name": "nl - Name",
       "chooseRateColumns": "nl - Choose rate columns"
     },
