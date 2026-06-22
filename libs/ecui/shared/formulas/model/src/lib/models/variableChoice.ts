@@ -5,8 +5,6 @@ export class VariableChoice {
   };
 
   order: number;
-  constructor(
-    public code = 0, 
-    public name = "") {
-  }
+  code: number; 
+  name: string;
 }

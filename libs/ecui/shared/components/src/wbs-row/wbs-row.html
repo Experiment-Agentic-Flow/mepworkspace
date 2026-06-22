@@ -1,6 +1,6 @@
 @if (wbsItems?.length == 1) {
   <div style="display: inline-block;" [id]="'flat' + id">
-    @for (wbs of wbsItems; track wbs; let i = $index) {
+    @for (wbs of wbsItems; track wbs.id; let i = $index) {
       <div [ngClass]= "updateToService || updateToAssemblyService ? 'flat-wbs-block': 'est-flat-wbs-block'" >
         <div>
           <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
@@ -57,7 +57,7 @@
       <div class="hierarchy-name">{{wbsItems?.length > 1 ? wbsHierarchy?.name : ""}}</div>
     </div>
     <div>
-      @for (wbs of wbsItems; track wbs; let i = $index) {
+      @for (wbs of wbsItems; track wbs.id; let i = $index) {
         <div [ngClass]= "updateToService || updateToAssemblyService? 'hier-wbs-block': 'est-hier-wbs-block'">
           <div class="wbs-type-name">{{wbs?.wbsType?.name}}</div>
           <div class="wbs-combo" [ngClass]="isDisable ? 'isDisable' : ''">

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection, SimpleChange, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssemblyMember, AssemblyMemberItem, AssemblyMemberType, BrowserListItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -146,6 +146,20 @@ describe('EditAssemblyMemberComponent', () => {
     });
   });
 
+  describe('ngOnChanges', () => {
+    it('should update the costLibrary if it changes', () => {
+      const library = {id: 'testId', name: 'Test Name', items: [ { id: 'itemId' } as Item ] } as LibraryData;
+      let simpleChanges = {} as SimpleChanges;
+      let simpleChange = new SimpleChange(undefined, library, false);
+      simpleChanges['library'] = simpleChange;
+
+      component.ngOnChanges(simpleChanges);
+      expect(component.costLibraryId).toBe(library.id)
+      expect(component.costLibraryItems.length).toBe(1);
+      expect(component.costLibraryItems[0].id).toBe('itemId');
+    });
+  });
+
   describe('onDescriptionChange', () => {
     it('should emit fieldChanged when description changes', () => {
 
@@ -183,6 +197,8 @@ describe('EditAssemblyMemberComponent', () => {
       item.id = "1";
       item.takeoffUnit = "ft";
       component.library.items.push(item);
+
+      component.costLibraryItems = component.library.items;
 
       // diff id
       changes.id = "100";
@@ -288,7 +304,7 @@ describe('EditAssemblyMemberComponent', () => {
       // Hide it
       const spy2 = jest.spyOn(component.addPickListMemberPopup, 'hide');
 
-      const spyEmit = jest.spyOn(component.itemUpdate, 'emit');
+      const spyEmit = jest.spyOn(component.memberUpdate, 'emit');
 
       component.closeAddPickListMemberBrowserPopup({takeoffItems: [item1]}, true);
       expect(spy2).toHaveBeenCalled();
@@ -307,77 +323,49 @@ describe('EditAssemblyMemberComponent', () => {
     });
   });
 
-  describe('validateItemDescriptionBlur', () => {
-    it('should set an error when the description is too long on blur', () => {
-      component.itemDescriptionLogic.value = '';
-      component.validateItemDescriptionBlur();
-      component.itemDescriptionLogic.validatorBlur();
-      expect(component.itemDescriptionLogic.errorCode).toBe('');
-
-      component.itemDescriptionLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
-      component.validateItemDescriptionBlur();
-      expect(component.itemDescriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
-      expect(component.itemDescriptionLogic.validateBlur()).toBeFalsy();
-
-      component.itemDescriptionLogic.value = 'abc';
-      component.validateItemDescriptionBlur();
-      expect(component.itemDescriptionLogic.errorCode).toBe('');
-    });
-  });
-
-  describe('validateItemDescriptionKey', () => {
-    it('should set an error when the description is too long on key', () => {
-      component.itemDescriptionLogic.value = '';
-      component.validateItemDescriptionKey();
-      expect(component.itemDescriptionLogic.errorCode).toBe('');
-
-      component.itemDescriptionLogic.value = 'description';
-      component.validateItemDescriptionKey();
-      expect(component.itemDescriptionLogic.errorCode).toBe('');
-
-      component.itemDescriptionLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
-      component.validateItemDescriptionKey();
-      component.ngOnDestroy();
-      expect(component.itemDescriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
-      expect(component.itemDescriptionLogic.validateKey()).toBeFalsy();
-    });
-  });
-
   describe('itemDescriptionLabel', () => {
-    it('should return the correct itemDescriptionLabel', () => {
+    it('should return the correct description text', () => {
       component.assemblyMember.memberType = AssemblyMemberType.Item;
-      expect(component.itemDescriptionLabel).toBe('costLibrary.createAssembly.general.itemDescriptionLabel');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionLabelText).toBe('costLibrary.createAssembly.member.itemDescriptionLabel');
 
       component.assemblyMember.memberType = AssemblyMemberType.PickItem;
-      expect(component.itemDescriptionLabel).toBe('costLibrary.createAssembly.general.itemDescriptionPickItemLabel');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionLabelText).toBe('costLibrary.createAssembly.member.pickItemDescriptionLabel');
 
       component.assemblyMember.memberType = AssemblyMemberType.PickList;
-      expect(component.itemDescriptionLabel).toBe('costLibrary.createAssembly.general.itemDescriptionPickListLabel');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionLabelText).toBe('costLibrary.createAssembly.member.pickListDescriptionLabel');
 
       component.assemblyMember.memberType = AssemblyMemberType.Lookup;
-      expect(component.itemDescriptionLabel).toBe('costLibrary.createAssembly.general.itemDescriptionLookupLabel');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionLabelText).toBe('costLibrary.createAssembly.member.lookupDescriptionLabel');
     });
   });
 
-  describe('getItemDescriptionPlaceholder', () => {
-    it('should return the correct itemDescriptionPlaceholder', () => {
+  describe('itemDescriptionPlaceholder', () => {
+    it('should return the correct placeholder text', () => {
       component.assemblyMember.memberType = AssemblyMemberType.Item;
-      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionPlaceholder');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.member.itemDescriptionPlaceholder');
 
       component.assemblyMember.memberType = AssemblyMemberType.PickItem;
-      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionPickItemPlaceholder');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.member.pickItemDescriptionPlaceholder');
 
       component.assemblyMember.memberType = AssemblyMemberType.PickList;
-      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionPickListPlaceholder');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.member.pickListDescriptionPlaceholder');
 
       component.assemblyMember.memberType = AssemblyMemberType.Lookup;
-      expect(component.getItemDescriptionPlaceholder()).toBe('costLibrary.createAssembly.general.itemDescriptionLookupPlaceholder');
+      component.initFromMemberType(component.assemblyMember.memberType);
+      expect(component.itemDescriptionPlaceholder).toBe('costLibrary.createAssembly.member.lookupDescriptionPlaceholder');
     });
   });
 
   describe('onMemberTypeChanged', () => {
     it('should not change when bad data ', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.Item;
 
       component.onMemberTypeChanged("A");
@@ -385,7 +373,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should not do anything when change to same', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.Item;        
 
       component.onMemberTypeChanged((AssemblyMemberType.Item).toString());
@@ -393,7 +381,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should change to Item', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.PickItem;     
 
       component.onMemberTypeChanged((AssemblyMemberType.Item).toString());
@@ -402,7 +390,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should change to PickItem', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.Item;     
 
       component.onMemberTypeChanged((AssemblyMemberType.PickItem).toString());
@@ -411,7 +399,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should change to PickList', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.Item;
 
       component.onMemberTypeChanged((AssemblyMemberType.PickList).toString());
@@ -420,7 +408,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should change from PickList to PickItem and keep the first from the list', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.PickList;
 
       component.assemblyMember.items = [ new AssemblyMemberItem(), new AssemblyMemberItem() ];
@@ -457,7 +445,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should change from PickList to Lookup and not keep anything from the list', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.PickList;      
 
       component.assemblyMember.items = [ new AssemblyMemberItem(), new AssemblyMemberItem() ];
@@ -468,7 +456,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should change from Item to Lookup', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.Item;
 
       component.onMemberTypeChanged((AssemblyMemberType.Lookup).toString());
@@ -477,7 +465,7 @@ describe('EditAssemblyMemberComponent', () => {
     });
 
     it('should fail to change from Lookup if there are spec variables selected', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       component.assemblyMember.memberType = AssemblyMemberType.Lookup;
 
       component.assemblyMember.lookupVariables = ["A", "B"];
@@ -500,34 +488,76 @@ describe('EditAssemblyMemberComponent', () => {
 
   describe('onPickListRowMoreMenu', () => {
     it('should do nothing if not delete', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
+      const spyUpdateUnitTypeError = jest.spyOn(component, "setupMemberItemsUnitErrorText");
       const row = new AssemblyMemberItem();
       component.assemblyMember.items = [row];
 
       component.onPickListRowMoreMenu({ row: undefined, menuItem: MoreKeys.Duplicate });
       expect(spyEmit).toHaveBeenCalledTimes(0);
+      expect(spyUpdateUnitTypeError).toHaveBeenCalledTimes(0);      
     });
 
     it('should emit if delete', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
+      const spyUpdateUnitTypeError = jest.spyOn(component, "setupMemberItemsUnitErrorText");
       const row = new AssemblyMemberItem();
       component.assemblyMember.items = [row];
 
       component.onPickListRowMoreMenu({ row: row, menuItem: MoreKeys.Delete });
       expect(spyEmit).toHaveBeenCalled();
+      expect(spyUpdateUnitTypeError).toHaveBeenCalled();
       expect(component.assemblyMember.items.length).toBe(0);
     });  
   });  
 
   describe('onPickListRowOrderChange', () => {
     it('should do nothing if not delete', () => {
-      const spyEmit = jest.spyOn(component.itemUpdate, "emit");
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
       const row = new AssemblyMemberItem();
       component.assemblyMember.items = [row];
 
       component.onPickListRowOrderChange();
       expect(spyEmit).toHaveBeenCalled();
     });
+  });
+
+  describe('onAssemblyMemberSpecTableChanged', () => {
+    it('should do nothing if not delete', () => {
+      const spyEmit = jest.spyOn(component.memberUpdate, "emit");
+      const spySetup = jest.spyOn(component, "setupMemberItemsUnitErrorText");
+      const row = new AssemblyMemberItem();
+      component.assemblyMember.items = [row];
+
+      component.onAssemblyMemberSpecTableChanged();
+      expect(spyEmit).toHaveBeenCalled();
+      expect(spySetup).toHaveBeenCalled();
+    });
+  });
+
+
+  describe('setupMemberItemsUnitErrorText', () => {
+    it('should clear the text if units match', () => {
+      jest.spyOn(component, "memberItemsHaveDifferentUnitType").mockReturnValue(false);
+      component.setupMemberItemsUnitErrorText();
+      expect(component.memberItemsUnitErrorText).toBeFalsy();
+    });
+
+    it('should set the text if units do not match', () => {
+      jest.spyOn(component, "memberItemsHaveDifferentUnitType").mockReturnValue(true);
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+      component.initFromMemberType(component.assemblyMember.memberType);
+      component.setupMemberItemsUnitErrorText();
+      expect(component.memberItemsUnitErrorText).toBe('costLibrary.createAssembly.member.pickListItemsHaveDifferentUnitType');
+    });
+
+    it('should set the text if units do not match', () => {
+      jest.spyOn(component, "memberItemsHaveDifferentUnitType").mockReturnValue(true);
+      component.assemblyMember.memberType = AssemblyMemberType.Lookup;
+      component.initFromMemberType(component.assemblyMember.memberType);
+      component.setupMemberItemsUnitErrorText();
+      expect(component.memberItemsUnitErrorText).toBe('costLibrary.createAssembly.member.lookupItemsHaveDifferentUnitType');
+    });    
   });
 
   describe('membersHaveDifferentUnitType', () => {
@@ -558,12 +588,13 @@ describe('EditAssemblyMemberComponent', () => {
   });
 
   describe('onAssemblyMemberSpecTableChanged', () => {
-    it('should emit itemUpdate with the component id when onAssemblyMemberSpecTableChanged is called', () => {
+    it('should emit memberUpdate with the component id when onAssemblyMemberSpecTableChanged is called', () => {
       component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.memberType = AssemblyMemberType.Lookup;
       component.assemblyMember.id = 'spec-member-1';
-      const spy = jest.spyOn(component.itemUpdate, 'emit');
+      const spy = jest.spyOn(component.memberUpdate, 'emit');
       component.onAssemblyMemberSpecTableChanged();
-      expect(spy).toHaveBeenCalledWith('spec-member-1');
+      expect(spy).toHaveBeenCalledWith(component.assemblyMember);
     });
   });
 
@@ -575,21 +606,23 @@ describe('EditAssemblyMemberComponent', () => {
     });
   });
 
-  describe('updatePickListErrorText', () => {
-    it('should set pickListErrorText to empty when member items have the same unit type', () => {
+  describe('setupMemberItemsUnitErrorText', () => {
+    it('should set memberItemsUnitErrorText to empty when member items have the same unit type', () => {
       component.units = [UnitWithCode.createBasic("ft", "feet", "Length", "")];
       const item1 = new AssemblyMemberItem();
       item1.costLibraryItemUnit = "ft";
       const item2 = new AssemblyMemberItem();
       item2.costLibraryItemUnit = "ft";
       component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+      component.initFromMemberType(component.assemblyMember.memberType);        
       component.assemblyMember.items = [item1, item2];
 
-      component.updatePickListErrorText();
-      expect(component.pickListErrorText).toBe('');
+      component.setupMemberItemsUnitErrorText();
+      expect(component.memberItemsUnitErrorText).toBe('');
     });
 
-    it('should set pickListErrorText to error message when member items have different unit types', () => {
+    it('should set memberItemsUnitErrorText to error message when member items have different unit types', () => {
       component.units = [
         UnitWithCode.createBasic("ft", "feet", "Length", ""),
         UnitWithCode.createBasic("sqft", "squarefeet", "Area", "")
@@ -599,10 +632,12 @@ describe('EditAssemblyMemberComponent', () => {
       const item2 = new AssemblyMemberItem();
       item2.costLibraryItemUnit = "sqft";
       component.assemblyMember = new AssemblyMember();
+      component.assemblyMember.memberType = AssemblyMemberType.PickList;
+      component.initFromMemberType(component.assemblyMember.memberType);      
       component.assemblyMember.items = [item1, item2];
 
-      component.updatePickListErrorText();
-      expect(component.pickListErrorText).not.toBe('');
+      component.setupMemberItemsUnitErrorText();
+      expect(component.memberItemsUnitErrorText).not.toBe('');
     });
   });
 });

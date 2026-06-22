@@ -78,8 +78,8 @@ describe(ItemLookupTable.name, () => {
   });
 
   describe('loadFromAssemblyMember', () => {
-    const variable1 = new Variable("id1", "twoChoices", "ft", [new VariableChoice(11, "one 1"), new VariableChoice(12, "one 2")]);
-    const variable2 = new Variable("id2", "threeChoices", "ft", [new VariableChoice(21, "two 1"), new VariableChoice(22, "two 2"), new VariableChoice(23, "two 3")]);
+    const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1" } as VariableChoice, { code: 12, name: "one 2"} as VariableChoice]);
+    const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
     const variable3 = new Variable("id3", "zeroChoices", "ft");
     const variables = [variable1, variable2, variable3];
     const costLibraryItem = { id: "itemId1", code: "abc", description: "descr"};
