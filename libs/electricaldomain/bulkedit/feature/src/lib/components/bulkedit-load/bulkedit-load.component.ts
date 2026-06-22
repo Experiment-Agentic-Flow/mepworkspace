@@ -65,7 +65,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   //Columns that support multi-edit propagation to other selected rows.
   private readonly multiEditColumns = [LOAD_COLUMNS.name, LOAD_COLUMNS.description, LOAD_COLUMNS.loadTypeId, LOAD_COLUMNS.earthFaultValue, LOAD_COLUMNS.isDuty,
   LOAD_COLUMNS.diversityFactor, LOAD_COLUMNS.connectionType, LOAD_COLUMNS.designCurrent, LOAD_COLUMNS.powerFactor, LOAD_COLUMNS.thirdHarmonic,
-  LOAD_COLUMNS.lengthToFirstFitting] as const;
+  LOAD_COLUMNS.lengthToFirstFitting, LOAD_COLUMNS.isDomesticLighting] as const;
 
   private readonly columnStrings = {
     name: this.translocoService.translate('bulkedit.load.columns.name'),
@@ -89,6 +89,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     maxCableSize: this.translocoService.translate('bulkedit.load.columns.maxCableSize'),
     useGlobalVoltageDropLimit: this.translocoService.translate('bulkedit.load.columns.useGlobalVoltageDropLimit'),
     voltageDropLimitPercentage: this.translocoService.translate('bulkedit.load.columns.voltageDropLimitPercentage'),
+    is30mARcdRequired: this.translocoService.translate('bulkedit.load.columns.is30mARcdRequired'),
     duty: this.translocoService.translate('bulkedit.load.dutyOrStandby.duty'),
     standby: this.translocoService.translate('bulkedit.load.dutyOrStandby.standby'),
     yes: this.translocoService.translate('bulkedit.common.yes'),
@@ -112,8 +113,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         loadTypeId: load.loadType?.id ?? null,
         loadTypeDisplayName: displayable.displayableLoadType?.descriptionDisplayName ?? '',
 
-        isDomesticLighting: (displayable.displayableLoadType?.isDomesticLightingAvailable ?? false)
-          ? (load.loadType?.isDomesticLighting ?? null)
+        isDomesticLightingAvailable: displayable.displayableLoadType?.domesticLighting?.available ?? false,
+        isDomesticLighting: (displayable.displayableLoadType?.domesticLighting?.available ?? false)
+          ? (displayable.displayableLoadType?.domesticLighting?.domesticLightingValue ?? null)
           : null,
         lengthToFirstFitting: (displayable.displayableLoadType?.lengthToFirstFittingAvailable ?? false)
           ? (load.loadType?.lengthToFirstFitting ?? null)
@@ -167,6 +169,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
           ? (load.loadType?.installedInLocationWhichRequiresAfdd ?? null)
           : null,
+
+        is30mARcdRequired: (displayable.displayableLoadType?.domesticLighting?.available ?? false)
+          ? (displayable.displayableLoadType?.domesticLighting?.domesticLightingValue ?? null)
+          : null,
+
         // Spread extra column values for this load row (keyed by column name)
         ...(this.extraColumnsValuesSignal()?.[load.id ?? ''] ?? {}),
       };
@@ -231,6 +238,22 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       // ── Load Type
       getLoadTypeColumn(this.columnStrings.loadType),
       getIsDomesticLightingColumn(this.columnStrings.isDomesticLighting, this.columnStrings.yes, this.columnStrings.no),
+      {
+        dataField: LOAD_COLUMNS.is30mARcdRequired,
+        caption: this.columnStrings.is30mARcdRequired,
+        cssClass: 'narrow-column-header readonly-column-header',
+        allowEditing: false,
+        width: 110,
+        minWidth: 90,
+        lookup: {
+          dataSource: [
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+      },
       getSocketUsedByInstructedOrSkilledPersonColumn(this.columnStrings.socketUsedByInstructedOrSkilledPerson, this.columnStrings.yes, this.columnStrings.no),
       getSocketNotInDwellingColumn(this.columnStrings.socketNotInDwelling, this.columnStrings.yes, this.columnStrings.no),
       getSocketUsedUnderSupervisionColumn(this.columnStrings.socketUsedUnderSupervision, this.columnStrings.yes, this.columnStrings.no),
@@ -437,6 +460,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (event.dataField === LOAD_COLUMNS.isDomesticLighting && !event.row?.data?.isDomesticLightingAvailable) {
+      event.cancel = true;
+      return;
+    }
+
     setupLoadTypeEditorOptions(
       event, loadId,
       () => this.bulkEditFacade.loadRowOptionsSignal(),
@@ -465,12 +493,19 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   /**
    * Fired for every prepared cell. Applies conditional CSS classes based on row data.
    * For the diversityFactor column in Standby mode (isDuty === false), applies readonly styling.
+   * For the isDomesticLighting column when unavailable for the load type, applies readonly styling.
    */
   private onCellPrepared(event: any): void {
     if (event.rowType !== 'data' || !event.data) return;
 
     // Apply readonly styling to diversityFactor cells when in Standby mode (isDuty === false)
     if (event.column?.dataField === LOAD_COLUMNS.diversityFactor && event.data.isDuty !== true) {
+      event.cellElement.classList.add('readonly-column-header');
+      event.cellElement.style.pointerEvents = 'none';
+    }
+
+    // Apply readonly styling to isDomesticLighting cells when not available for the load type
+    if (event.column?.dataField === LOAD_COLUMNS.isDomesticLighting && !event.data.isDomesticLightingAvailable) {
       event.cellElement.classList.add('readonly-column-header');
       event.cellElement.style.pointerEvents = 'none';
     }
@@ -523,6 +558,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Load Type
     if (LOAD_COLUMNS.loadTypeId in newData) {
       patch.loadType = { ...patch.loadType, id: newData.loadTypeId };
+    }
+
+    // Is Domestic Lighting
+    if (LOAD_COLUMNS.isDomesticLighting in newData) {
+      patch.loadType = { ...patch.loadType, isDomesticLighting: newData.isDomesticLighting };
     }
 
     // Length to First Fitting
@@ -597,6 +637,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
           // Skip rows where Length To First Fitting is not available
           if (LOAD_COLUMNS.lengthToFirstFitting in newData && !otherLoad.displayableLoadType?.lengthToFirstFittingAvailable) continue;
+
+          // Skip rows where Domestic Lighting is not available
+          if (LOAD_COLUMNS.isDomesticLighting in newData && !(otherLoad as DisplayableViewLoad).displayableLoadType?.domesticLighting?.available) continue;
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherLoad);
@@ -757,6 +800,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       loadTypeId: rowData[LOAD_COLUMNS.loadTypeId] ?? null,
       connectionType: rowData[LOAD_COLUMNS.connectionType] ?? null,
       useGlobalVoltageDropLimit: rowData[LOAD_COLUMNS.useGlobalVoltageDropLimit] ?? null,
+      isDomesticLighting: rowData[LOAD_COLUMNS.isDomesticLighting] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
