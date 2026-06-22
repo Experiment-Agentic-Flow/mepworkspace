@@ -1482,7 +1482,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "Item Totals by {{wbsName}}",
         "wbsItem": "WBS Item Quantities",
-        "totalsPage": "Totals",
+        "totalsPageTabular": "Totals - Tabular",
+        "totalsPageLedger": "Totals - Ledger",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
         "labor": "Labor",
@@ -1574,12 +1575,19 @@
       "isAlternateActive": "TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentOfNetCostsRowName": "Percent of Net Costs",
+      "netCostsPerUnitRowName": "Net Costs per Project Unit",
+      "hoursRowName": "Hours",
+      "percentOfGrandCostsRowName": "Percent of Grand Total",
+      "grandCostsPerUnitRowName": "Grand Total per Project Unit",
       "id": "Id",
       "name": "Name",
+      "value": "Markup Value",
       "calculated_total": "Total",
       "percent": "Percent",
       "calculated_quantity": "Hours",
       "tag": "Tag",
+      "calcType": "Markup Type",
       "calculatedByCostTypeCode_total": "[[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "[[costTypeName]] [[displayNameQuantity]]"
     },
