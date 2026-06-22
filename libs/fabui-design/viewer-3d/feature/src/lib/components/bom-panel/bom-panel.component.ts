@@ -148,6 +148,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // State
   bomItems = signal<BOMItem[]>([]);
+  /** Latches to true once bomItems first receives data; prevents the DX grid from
+   *  mounting with an empty DataSource that immediately gets replaced (race condition). */
+  bomGridMountable = signal(false);
   /** WPs from the loaded BOM payload (mock or Westminster). */
   private loadedWorkPackages = signal<WorkPackage[]>([]);
   /** Spools from the loaded BOM payload. */
@@ -296,13 +299,22 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     const vis = this.modelVisibility();
     const files = this.tcFilesFromStore() ?? [];
 
+    // When a schedule override is provided (e.g. focus view navigated from shop floor),
+    // always use it as the authoritative model list. hasLoadedFabricationCorsaModel falls
+    // back to m.modelName when tcFilesFromStore lacks the entry — crucial because the
+    // visibility-map branch (hasVisibleFabricationCorsaModel) only looks up file?.nm and
+    // drops to empty string when the file is missing, causing the classification to flip
+    // from 'corsa' to 'other' the moment the model finishes loading.
+    const scheduleOverride = this.scheduleModelsForBom();
+    if (scheduleOverride && scheduleOverride.length > 0) {
+      return this.modelClassification.hasLoadedFabricationCorsaModel(pid, scheduleOverride, files);
+    }
+
     if (vis.size > 0) {
       return this.modelClassification.hasVisibleFabricationCorsaModel(pid, vis, files);
     }
 
-    const scheduleOverride = this.scheduleModelsForBom();
-    const loaded =
-      scheduleOverride && scheduleOverride.length > 0 ? scheduleOverride : this.modelLoading.getLoadedModels();
+    const loaded = this.modelLoading.getLoadedModels();
     return this.modelClassification.hasLoadedFabricationCorsaModel(pid, loaded, files);
   });
 
@@ -603,7 +615,8 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       // Docked BOM in the main viewer: avoid duplicate viewer↔BOM forwarding when the detached bridge is active
       this.bomViewerBridge.deactivate();
-      this.loadBOM();
+      // Do NOT call loadBOM() here. The effect gated on hasLoadedModel() + fabricationBomAllowed()
+      // handles the initial load, ensuring BOM data is set only after the model is ready.
     }
   }
 
@@ -672,6 +685,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.bomItems.set(data.items);
       this.itemCount.set(data.items.length);
+      this.bomGridMountable.set(true);
       if (data.workPackages) this.loadedWorkPackages.set(data.workPackages);
       if (data.assemblies) this.loadedAssemblies.set(data.assemblies);
       if (data.spools) this.loadedSpools.set(data.spools);
@@ -785,6 +799,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         this.bomItems.set(result.data);
         this.bomUsesWorkerQuery.set(false);
         this.itemCount.set(result.totalCount);
+        if (result.data.length > 0) {
+          this.bomGridMountable.set(true);
+        }
 
         const elapsed = Math.round(performance.now() - startTime);
         this.dataLoadTime.set(elapsed);
@@ -823,6 +840,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.bomItems.set(items);
     this.itemCount.set(items.length);
+    if (items.length > 0) {
+      this.bomGridMountable.set(true);
+    }
 
     const elapsed = Math.round(performance.now() - startTime);
     this.dataLoadTime.set(elapsed);
@@ -1155,6 +1175,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         if (payload.items?.length) {
           this.bomItems.set(payload.items);
           this.itemCount.set(payload.items.length);
+          this.bomGridMountable.set(true);
         }
         if (payload.workPackages) this.loadedWorkPackages.set(payload.workPackages);
         if (payload.assemblies) this.loadedAssemblies.set(payload.assemblies);

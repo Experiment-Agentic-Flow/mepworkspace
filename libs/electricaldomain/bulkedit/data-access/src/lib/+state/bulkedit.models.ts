@@ -45,6 +45,8 @@ export type BulkEditFilterOperation =
   | 'anyof'
   | 'noneof';
 
+type BulkEditCellTemplate = string | ((container: HTMLElement, cellInfo: any) => void);
+
 export interface BulkEditColumnOptions {
   dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
@@ -59,7 +61,7 @@ export interface BulkEditColumnOptions {
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
   visible?: boolean;
-  cellTemplate?: string;
+  cellTemplate?: BulkEditCellTemplate;
   editCellTemplate?: string;
   lookup?: {
     dataSource: any[] | (() => any[]);
@@ -541,6 +543,12 @@ export interface DisplayableViewLoad extends ViewLoad {
   displayableTruePower?: DisplayableTruePower | null;
   displayableLoading?: DisplayableLoading | null;
   displayableVoltageDropPercentage?: number | null;
+  displayableMaxCableSize?: DisplayableMaxCableSize | null;
+}
+
+export interface DisplayableMaxCableSize {
+  maxCableSizeDisplayValue?: string | null;
+  available?: boolean | null;
 }
 
 export interface DisplayableTruePower {

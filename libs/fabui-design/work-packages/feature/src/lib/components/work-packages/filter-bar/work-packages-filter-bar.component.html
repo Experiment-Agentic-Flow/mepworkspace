@@ -14,6 +14,7 @@
         <modus-wc-button
           [pressed]="vm === 'board'"
           ariaLabel="Prioritize view"
+          [disabled]="!canShowBoardView()"
           (buttonClick)="onViewModeClick('board')"
         >
           <modus-wc-icon [name]="boardPrioritizeIconName()" decorative></modus-wc-icon>
@@ -64,7 +65,7 @@
         <span class="selection-count">{{ selectedCount() }} selected</span>
         <modus-wc-button variant="borderless" size="sm" (buttonClick)="onClearSelection()"> Clear </modus-wc-button>
         <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
-        @if (viewMode() === 'table') {
+        @if (viewMode() === 'table' && canUseReleaseActions()) {
           @if (selectedReleasableCount() > 0) {
             <modus-wc-button variant="fill" color="primary" size="sm" (buttonClick)="onReleaseToShop()">
               Release to Shop

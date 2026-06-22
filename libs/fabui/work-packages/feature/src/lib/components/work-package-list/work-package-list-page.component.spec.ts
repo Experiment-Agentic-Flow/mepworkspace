@@ -5,12 +5,14 @@ import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackageListPageComponent } from './work-package-list-page.component';
 
 describe('WorkPackageListPageComponent', () => {
   let subject: WorkPackageListPageComponent;
   let pickListFacadeMock: PickListFacade;
+  let workPackagesFacadeMock: WorkPackagesFacade;
   let picklistSubject: Subject<any[]>;
   let mockWp: IWorkPackage;
 
@@ -40,10 +42,14 @@ describe('WorkPackageListPageComponent', () => {
       picklist$: picklistSubject.asObservable(),
       getPickList: jest.fn(),
     });
+    workPackagesFacadeMock = MockService(WorkPackagesFacade, {
+      deleteWorkPackage: jest.fn(),
+    });
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: PickListFacade, useValue: pickListFacadeMock },
+        { provide: WorkPackagesFacade, useValue: workPackagesFacadeMock },
       ],
     });
     subject = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
@@ -256,11 +262,67 @@ describe('WorkPackageListPageComponent', () => {
     expect(subject.activeTool()).toBeNull();
   });
 
-  it('should clear selectedWorkPackage and close panel on onEditorCancel', () => {
+  it('should open cancel edit confirm modal on onEditorCancel when editing', () => {
     subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    expect(subject.cancelEditConfirmOpen()).toBe(true);
+    expect(subject.selectedWorkPackage()).not.toBeNull();
+    expect(subject.isPanelOpen()).toBe(true);
+  });
+
+  it('should close panel immediately on onEditorCancel when creating', () => {
+    subject.onCreateClick();
     subject.onEditorCancel();
     expect(subject.selectedWorkPackage()).toBeNull();
     expect(subject.isPanelOpen()).toBe(false);
+  });
+
+  it('should dismiss cancel edit modal without closing panel on onCancelEditDismiss', () => {
+    subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    subject.onCancelEditDismiss();
+    expect(subject.cancelEditConfirmOpen()).toBe(false);
+    expect(subject.selectedWorkPackage()).not.toBeNull();
+    expect(subject.isPanelOpen()).toBe(true);
+  });
+
+  it('should clear selectedWorkPackage and close panel on onCancelEditConfirmed', () => {
+    subject.onEditClick(mockWp);
+    subject.onEditorCancel();
+    subject.onCancelEditConfirmed();
+    expect(subject.cancelEditConfirmOpen()).toBe(false);
+    expect(subject.selectedWorkPackage()).toBeNull();
+    expect(subject.isPanelOpen()).toBe(false);
+  });
+
+  it('should open delete confirm modal on onDeleteClick', () => {
+    subject.onDeleteClick(mockWp);
+    expect(subject.deleteConfirmOpen()).toBe(true);
+    expect(subject.pendingDeleteWorkPackage()).toEqual(mockWp);
+    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-1');
+  });
+
+  it('should close delete confirm modal on onDeleteCancel', () => {
+    subject.onDeleteClick(mockWp);
+    subject.onDeleteCancel();
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should call deleteWorkPackage and close modal on onDeleteConfirm', () => {
+    subject.onDeleteClick(mockWp);
+    subject.onDeleteConfirm();
+    expect(workPackagesFacadeMock.deleteWorkPackage).toHaveBeenCalledWith('wp-1', 'work-packages.work-package-delete');
+    expect(subject.deleteConfirmOpen()).toBe(false);
+    expect(subject.pendingDeleteWorkPackage()).toBeNull();
+  });
+
+  it('should not call deleteWorkPackage when pending work package has no id', () => {
+    subject.pendingDeleteWorkPackage.set({ name: 'WP-001' } as any);
+    subject.deleteConfirmOpen.set(true);
+    subject.onDeleteConfirm();
+    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+    expect(subject.deleteConfirmOpen()).toBe(false);
   });
 
   it('onCreateClick should clear selectedWorkPackage, set active tool to add, and open panel', () => {
@@ -332,6 +394,7 @@ describe('WorkPackageListPageComponent', () => {
           { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMapSubject.asObservable() } },
           { provide: Router, useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() } },
           { provide: PickListFacade, useValue: pickListFacadeMockInner },
+          { provide: WorkPackagesFacade, useValue: MockService(WorkPackagesFacade, { deleteWorkPackage: jest.fn() }) },
         ],
       });
     });
