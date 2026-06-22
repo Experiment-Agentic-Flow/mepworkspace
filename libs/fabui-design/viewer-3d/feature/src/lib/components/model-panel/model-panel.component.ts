@@ -40,6 +40,7 @@ import { ModeSettingsDropdownComponent } from './mode-settings-dropdown/mode-set
 import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
 import { ColorByMode } from './appearance-tab/appearance.models';
 import { firstValueFrom, map } from 'rxjs';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -77,6 +78,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   private readonly assemblyFacade = inject(AssemblyFacade);
   private readonly viewerStateMachine = inject(ViewerStateMachineService);
   private readonly viewerIntegration = inject(ViewerIntegrationService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
 
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
@@ -297,43 +299,64 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   });
 
   // Toolbar items - Project Data, Assemblies (Spools), Work Packages, Filters, and BOM buttons
+  readonly showViewerFiltersTab = this.featureVisibility.isVisible('viewerFiltersTab');
+  readonly showViewerBomTab = this.featureVisibility.isVisible('viewerBomTab');
+  readonly showViewerAppearanceTab = this.featureVisibility.isVisible('viewerAppearanceTab');
+  readonly showViewerProjectDataPanel = this.featureVisibility.isVisible('viewerProjectDataPanel');
+  readonly showViewerAssembliesPanel = this.featureVisibility.isVisible('viewerAssembliesPanel');
+  readonly showViewerWorkPackagesPanel = this.featureVisibility.isVisible('viewerWorkPackagesPanel');
+
   toolbarItems = computed<FloatingToolbarItem[]>(() => [
-    {
-      id: 'master-data',
-      icon: 'master_data',
-      label: 'Project Data',
-      tooltip: 'Project Data',
-      active: this.isOpen() && this.activeView() === 'models',
-    },
-    {
-      id: 'assemblies',
-      icon: 'bolt',
-      label: 'Assemblies',
-      tooltip: 'Assemblies',
-      active: this.isOpen() && this.activeView() === 'assemblies',
-    },
-    {
-      id: 'work-packages',
-      icon: 'package',
-      label: 'Work Packages',
-      tooltip: 'Work Packages',
-      active: this.isOpen() && this.activeView() === 'workPackages',
-    },
-    {
-      id: 'filters',
-      icon: 'filter',
-      label: 'Filters',
-      tooltip: this.activeFilterCount() > 0 ? 'Filters are active' : 'Filters',
-      active: this.isOpen() && this.activeView() === 'filters',
-      badge: this.activeFilterCount() > 0 ? 1 : undefined, // Use badge as flag for indicator (1 = active, undefined = inactive)
-    },
-    {
-      id: 'bom',
-      icon: 'clipboard_planning',
-      label: 'Bill of Materials',
-      tooltip: 'Bill of Materials',
-      active: this.isOpen() && this.activeView() === 'bom',
-    },
+    ...(this.showViewerProjectDataPanel()
+      ? [{
+          id: 'master-data',
+          icon: 'master_data',
+          label: 'Project Data',
+          tooltip: 'Project Data',
+          active: this.isOpen() && this.activeView() === 'models',
+        } as FloatingToolbarItem]
+      : []),
+    ...(this.showViewerAssembliesPanel()
+      ? [{
+          id: 'assemblies',
+          icon: 'group_items',
+          label: 'Assemblies',
+          tooltip: 'Assemblies',
+          active: this.isOpen() && this.activeView() === 'assemblies',
+        } as FloatingToolbarItem]
+      : []),
+    ...(this.showViewerWorkPackagesPanel()
+      ? [{
+          id: 'work-packages',
+          icon: 'package',
+          label: 'Work Packages',
+          tooltip: 'Work Packages',
+          active: this.isOpen() && this.activeView() === 'workPackages',
+        } as FloatingToolbarItem]
+      : []),
+    ...(this.showViewerFiltersTab()
+      ? [
+          {
+            id: 'filters',
+            icon: 'filter',
+            label: 'Filters',
+            tooltip: this.activeFilterCount() > 0 ? 'Filters are active' : 'Filters',
+            active: this.isOpen() && this.activeView() === 'filters',
+            badge: this.activeFilterCount() > 0 ? 1 : undefined, // Use badge as flag for indicator (1 = active, undefined = inactive)
+          } as FloatingToolbarItem,
+        ]
+      : []),
+    ...(this.showViewerBomTab()
+      ? [
+          {
+            id: 'bom',
+            icon: 'clipboard_planning',
+            label: 'Bill of Materials',
+            tooltip: 'Bill of Materials',
+            active: this.isOpen() && this.activeView() === 'bom',
+          } as FloatingToolbarItem,
+        ]
+      : []),
   ]);
 
   // Header actions for SidePanel
@@ -555,6 +578,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   onToolbarItemClick(item: FloatingToolbarItem): void {
     this.showModeSettings.set(false);
     if (item.id === 'master-data') {
+      if (!this.showViewerProjectDataPanel()) return;
       // Toggle panel and set view to models
       if (this.isOpen() && this.activeView() === 'models') {
         this.close();
@@ -563,6 +587,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.open();
       }
     } else if (item.id === 'assemblies') {
+      if (!this.showViewerAssembliesPanel()) return;
       // If already open and showing assemblies, close it; otherwise open and switch to assemblies
       if (this.isOpen() && this.activeView() === 'assemblies') {
         this.close();
@@ -571,6 +596,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.open();
       }
     } else if (item.id === 'work-packages') {
+      if (!this.showViewerWorkPackagesPanel()) return;
       // If already open and showing work packages, close it; otherwise open and switch to work packages
       if (this.isOpen() && this.activeView() === 'workPackages') {
         this.close();
@@ -579,6 +605,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.open();
       }
     } else if (item.id === 'filters') {
+      if (!this.showViewerFiltersTab()) return;
       // If already open and showing filters, close it; otherwise open and switch to filters
       if (this.isOpen() && this.activeView() === 'filters') {
         this.close();
@@ -587,6 +614,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.open();
       }
     } else if (item.id === 'bom') {
+      if (!this.showViewerBomTab()) return;
       // If already open and showing BOM, close it; otherwise open and switch to BOM
       if (this.isOpen() && this.activeView() === 'bom') {
         this.close();

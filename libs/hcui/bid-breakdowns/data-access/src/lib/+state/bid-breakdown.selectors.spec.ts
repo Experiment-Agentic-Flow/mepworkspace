@@ -107,4 +107,17 @@ describe('BidBreakdown Selectors', () => {
       expect(result).toEqual(mockBidBreakdowns);
     });
   });
+
+  describe('getCalculationStatus', () => {
+    it('should return  null from initial state', () => {
+      const result = bidBreakdownQuery.getCalculationStatus(storeState);
+      expect(result).toBe(null);
+    });
+
+    it('should return the current calculation status', () => {
+      initialState.calculationStatus = 'Completed';
+      const result = bidBreakdownQuery.getCalculationStatus(storeState);
+      expect(result).toBe('Completed');
+    });
+  });
 });

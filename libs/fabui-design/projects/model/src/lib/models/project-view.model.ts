@@ -1,4 +1,6 @@
 import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/models';
+import type { MaterialType } from './project-material-type.model';
+import type { ProjectPriority } from './project-priority.model';
 import type { ProjectSettings } from './project-settings.model';
 
 /**
@@ -80,6 +82,11 @@ export interface ProjectViewModel extends Omit<FabuiProject, 'generalContractor'
   additionalCountry?: string;
 
   buildingType?: string;
+
+  /** Corsa demo / sandbox UI (see apps/fabui-design/docs/CORSA_DEMO_API_SPEC.md) */
+  priority?: ProjectPriority | string;
+  materialType?: MaterialType | string;
+  primaryMaterial?: string | null;
 
   settings?: ProjectSettings;
 }

@@ -24,6 +24,7 @@ import {
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import {
   ModusWcIconComponent,
   ModusWcButtonComponent,
@@ -60,6 +61,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly statusConfig = STATUS_CONFIG;
 
   private shopStructure = inject(ShopStructureService);
+  private featureVisibility = inject(FeatureVisibilityService);
   private elRef = inject(ElementRef);
   private ngZone = inject(NgZone);
   private destroyRef = inject(DestroyRef);
@@ -81,6 +83,9 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly loading = input<boolean>(false);
   readonly loadingMore = input<boolean>(false);
   readonly hideProjectColumn = input<boolean>(false);
+  readonly showCreateAction = input<boolean>(true);
+  readonly showEditAction = input<boolean>(true);
+  readonly showDeleteAction = input<boolean>(true);
 
   // Outputs matching the Modus table API
   readonly selectionChange = output<Set<string>>();
@@ -232,7 +237,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
+    return this.featureVisibility.isVisible('focus')() && canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
   }
 
   // DX event handlers

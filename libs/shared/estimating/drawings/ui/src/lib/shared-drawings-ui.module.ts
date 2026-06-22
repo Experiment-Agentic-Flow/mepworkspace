@@ -8,12 +8,8 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { AIDetectionsCellTemplateComponent } from './components/templates/ai-detections-cell-template/ai-detections-cell-template.component';
-import { DownloadPreviousVersionCellTemplateComponent } from './components/templates/download-previous-version-cell-template/download-previous-version-cell-template.component';
 import { HasAnnotationsCellTemplateComponent } from './components/templates/has-annotations-cell-template/has-annotations-cell-template.component';
 import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
-import { ShowHidePreviousVersionsCellTemplateComponent } from './components/templates/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
-import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail-cell-template/thumbnail-cell-template.component';
 
 @NgModule({
   imports: [
@@ -32,21 +28,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
     }),
     SharedUserInterfaceMepSpinnerModule,
   ],
-  declarations: [
-    ThumbnailCellTemplateComponent,
-    HasAnnotationsCellTemplateComponent,
-    AIDetectionsCellTemplateComponent,
-    ScalesWithoutDropdownCellTemplateComponent,
-    ShowHidePreviousVersionsCellTemplateComponent,
-    DownloadPreviousVersionCellTemplateComponent,
-  ],
-  exports: [
-    ThumbnailCellTemplateComponent,
-    HasAnnotationsCellTemplateComponent,
-    AIDetectionsCellTemplateComponent,
-    ScalesWithoutDropdownCellTemplateComponent,
-    ShowHidePreviousVersionsCellTemplateComponent,
-    DownloadPreviousVersionCellTemplateComponent
-  ],
+  declarations: [HasAnnotationsCellTemplateComponent, ScalesWithoutDropdownCellTemplateComponent],
+  exports: [HasAnnotationsCellTemplateComponent, ScalesWithoutDropdownCellTemplateComponent],
 })
 export class SharedDrawingsUiModule {}

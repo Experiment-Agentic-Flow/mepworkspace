@@ -2,7 +2,10 @@ import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { Route } from '@angular/router';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  LinkEstimateWithoutProjectComponent,
+  SharedEstimatingEstimatesFeatureModule,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { AttachmentsConfig } from './config/attachments.config';
 import { AttachmentsComponent } from './containers/attachments/attachments.component';
@@ -17,7 +20,7 @@ export const attachmentsFeatureRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, SharedEstimatingEstimatesFeatureModule, TranslocoModule],
+  imports: [CommonModule, SharedEstimatingEstimatesFeatureModule, TranslocoModule, LinkEstimateWithoutProjectComponent],
   declarations: [AttachmentsComponent],
   exports: [AttachmentsComponent],
 })
