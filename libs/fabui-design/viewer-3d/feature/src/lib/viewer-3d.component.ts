@@ -1478,7 +1478,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Create the assembly button using Connect icon font
         const assemblyButton = document.createElement('button');
         assemblyButton.className = 'connect-icon';
-        assemblyButton.setAttribute('data-icon', 'bolt');
+        assemblyButton.setAttribute('data-icon', 'group_items');
         assemblyButton.title = 'Assembly Manager';
         assemblyButton.style.cssText = `
           background: none;
@@ -1495,7 +1495,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Use Material Icons font (already loaded via Connect)
         const icon = document.createElement('i');
         icon.className = 'modus-icons';
-        icon.textContent = 'bolt';
+        icon.textContent = 'group_items';
         icon.style.fontSize = '1.25rem';
         icon.style.color = '#474655';
 

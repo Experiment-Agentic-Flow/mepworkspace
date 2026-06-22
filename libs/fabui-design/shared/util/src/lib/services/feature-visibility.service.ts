@@ -102,7 +102,10 @@ export type FeatureFlagKey =
   | 'viewerAssembliesPanel'
   | 'viewerWorkPackagesPanel'
   | 'viewerProjectDataPanel'
-  | 'viewerModelIngestion';
+  | 'viewerModelIngestion'
+  | 'viewerSimplifiedIngestion'
+  | 'viewerOutdatedModelDemo'
+  | 'viewerNewModelDemo';
 
 export interface FeatureFlagDefinition {
   key: FeatureFlagKey;
@@ -185,6 +188,9 @@ const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   viewerWorkPackagesPanel: 'viewer3d',
   viewerProjectDataPanel: 'viewer3d',
   viewerModelIngestion: 'viewer3d',
+  viewerSimplifiedIngestion: 'viewer3d',
+  viewerOutdatedModelDemo: 'viewer3d',
+  viewerNewModelDemo: 'viewer3d',
 
   shopFloorKanban: 'shopFloor',
   shopFloorFocusView: 'shopFloor',
@@ -337,6 +343,9 @@ export const FLAG_DEFS: readonly FeatureFlagDefinition[] = [
   { key: 'viewerWorkPackagesPanel', label: 'Viewer — Work Packages Panel', description: 'Shows the Work Packages collapsible panel in the 3D viewer.', external: false },
   { key: 'viewerProjectDataPanel', label: 'Viewer — Project Data Panel', description: 'Shows the Project Data collapsible panel in the 3D viewer.', external: false },
   { key: 'viewerModelIngestion', label: 'Viewer — Model Ingestion', description: 'Shows the model upload and ingestion flow in the 3D viewer.', external: false },
+  { key: 'viewerSimplifiedIngestion', label: 'Viewer — Simplified Ingestion', description: 'Replaces reference triage with a Yes/No import flow and renames Corsa to Fabrication.', external: false },
+  { key: 'viewerOutdatedModelDemo', label: 'Viewer — Outdated Model Demo', description: 'Forces the Westminster Pipe Demo 2024 model to appear as outdated for previewing the update pattern.', external: false },
+  { key: 'viewerNewModelDemo', label: 'Viewer — New Model Demo', description: 'Forces the WCO 4th Floor Coordination View model to appear in the new model triage section for previewing the triage flow.', external: false },
 ] as const;
 const FLAG_KEY_SET = new Set<FeatureFlagKey>(FLAG_DEFS.map((def) => def.key));
 
@@ -427,71 +436,13 @@ function mergePreferences(
 
 
 
-const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
-  'focus',
-  'homeActiveProjects',
-  'homeActiveWorkPackages',
-  'homeIssuesWidget',
-  'homePage',
-  'homeStats',
-  'navbarNotifications',
-  'projectCreate',
-  'projectDashboard3dModels',
-  'projectDashboardStats',
-  'projectDashboardWorkPackages',
-  'projectEdit',
-  'projectInfoPanel',
-  'projectsCardEdit',
-  'projectsCardPreview',
-  'projectsCardView',
-  'projectSettings',
-  'projectSettingsDangerZone',
-  'projectSettingsGeneral',
-  'projectSettingsIntegrations',
-  'projectSettingsKeyContacts',
-  'projectSettingsLocation',
-  'projectSettingsMoreDetails',
-  'projectSettingsNotifications',
-  'projectSettingsTags',
-  'projectsFilterBar',
-  'projectsPage',
-  'projectsSideFilters',
-  'projectsTableView',
-  'projectsToolbarPanel',
-  'projectWizardContacts',
-  'projectWizardDecisionPage',
-  'projectWizardIntegrations',
-  'projectWizardLocation',
-  'projectWizardTags',
-  'settingsPage',
-  'settingsPreferences',
-  'settingsProfile',
-  'settingsRoutingRules',
-  'settingsShopSetup',
-  'settingsShopStructure',
-  'shopFloor',
-  'shopFloorFiltersPanel',
-  'shopFloorFocusView',
-  'shopFloorKanban',
-  'viewer3d',
-  'viewerAssembliesPanel',
-  'viewerBomTab',
-  'viewerFiltersTab',
-  'viewerModelIngestion',
-  'viewerProjectDataPanel',
-  'viewerWorkPackagesPanel',
-  'workPackagesBoardView',
-  'workPackagesCreate',
-  'workPackagesDelete',
-  'workPackagesEdit',
-  'workPackagesFilterBar',
-  'workPackagesFilterToolbar',
-  'workPackagesPage',
-  'workPackagesReleaseToShop',
-  'workPackagesSettingsToolbar',
-  'workPackagesTableView',
-  'workPackagesToolbarPanel',
-]);
+
+
+
+
+
+
+
 
 
 
@@ -584,8 +535,79 @@ const INTERNAL_ALL_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'viewerAssembliesPanel',
   'viewerBomTab',
   'viewerFiltersTab',
-  'viewerModelIngestion',
+  'viewerNewModelDemo',
   'viewerProjectDataPanel',
+  'viewerSimplifiedIngestion',
+  'viewerWorkPackagesPanel',
+  'workPackagesBoardView',
+  'workPackagesCreate',
+  'workPackagesDelete',
+  'workPackagesEdit',
+  'workPackagesFilterBar',
+  'workPackagesFilterToolbar',
+  'workPackagesPage',
+  'workPackagesReleaseToShop',
+  'workPackagesSettingsToolbar',
+  'workPackagesTableView',
+  'workPackagesToolbarPanel',
+]);
+
+
+
+
+const MAY26_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
+  'focus',
+  'homeActiveProjects',
+  'homeActiveWorkPackages',
+  'homeIssuesWidget',
+  'homePage',
+  'homeStats',
+  'navbarNotifications',
+  'projectCreate',
+  'projectDashboard3dModels',
+  'projectDashboardStats',
+  'projectDashboardWorkPackages',
+  'projectEdit',
+  'projectInfoPanel',
+  'projectsCardEdit',
+  'projectsCardPreview',
+  'projectsCardView',
+  'projectSettings',
+  'projectSettingsDangerZone',
+  'projectSettingsGeneral',
+  'projectSettingsIntegrations',
+  'projectSettingsKeyContacts',
+  'projectSettingsLocation',
+  'projectSettingsMoreDetails',
+  'projectSettingsNotifications',
+  'projectSettingsTags',
+  'projectsFilterBar',
+  'projectsPage',
+  'projectsSideFilters',
+  'projectsTableView',
+  'projectsToolbarPanel',
+  'projectWizardContacts',
+  'projectWizardDecisionPage',
+  'projectWizardIntegrations',
+  'projectWizardLocation',
+  'projectWizardTags',
+  'settingsPage',
+  'settingsPreferences',
+  'settingsProfile',
+  'settingsRoutingRules',
+  'settingsShopSetup',
+  'settingsShopStructure',
+  'shopFloor',
+  'shopFloorFiltersPanel',
+  'shopFloorFocusView',
+  'shopFloorKanban',
+  'viewer3d',
+  'viewerAssembliesPanel',
+  'viewerBomTab',
+  'viewerFiltersTab',
+  'viewerNewModelDemo',
+  'viewerProjectDataPanel',
+  'viewerSimplifiedIngestion',
   'viewerWorkPackagesPanel',
   'workPackagesBoardView',
   'workPackagesCreate',
@@ -643,11 +665,6 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'projectWizardIntegrations',
   'projectWizardLocation',
   'projectWizardTags',
-  'settingsAiApi',
-  'settingsAiBehavior',
-  'settingsAiConfig',
-  'settingsAiFeatures',
-  'settingsAiTraining',
   'settingsBackupRecovery',
   'settingsCadBim',
   'settingsDevPreferences',
@@ -672,18 +689,13 @@ const DEVELOPER_DEFAULT_VISIBLE_FLAGS = new Set<FeatureFlagKey>([
   'settingsUsersRoles',
   'settingsViewerMode',
   'settingsWorkflows',
-  'shopFloor',
-  'shopFloorFiltersPanel',
-  'shopFloorFocusView',
-  'shopFloorKanban',
-  'uiComponentsDemo',
   'viewer3d',
   'viewerAppearanceTab',
   'viewerAssembliesPanel',
   'viewerBomTab',
   'viewerFiltersTab',
-  'viewerModelIngestion',
   'viewerProjectDataPanel',
+  'viewerSimplifiedIngestion',
   'viewerWorkPackagesPanel',
   'workPackagesBoardView',
   'workPackagesCreate',
@@ -777,9 +789,9 @@ export function generatePresetSummary(presetId: FeatureVisibilityPresetId): stri
 
 @Injectable({ providedIn: 'root' })
 export class FeatureVisibilityService {
-  private readonly environmentType = inject(FEATURE_VISIBILITY_ENV_TYPE, { optional: true }) ?? 'dev';
+  private readonly environmentType = inject(FEATURE_VISIBILITY_ENV_TYPE, { optional: true }) ?? 'local';
   readonly baseMode: EnvMode = resolveEnvironmentMode(this.environmentType);
-  readonly canUseLocalOverrides = this.baseMode === 'internal';
+  readonly canUseLocalOverrides = this.baseMode === 'internal' || this.baseMode === 'dev-deployed';
 
   private readonly previewExternalMode = signal(this.loadPreviewMode());
   private readonly overrides = signal<Partial<Record<FeatureFlagKey, boolean>>>(this.loadOverrides());
@@ -790,7 +802,7 @@ export class FeatureVisibilityService {
     prod: PROD_PRESET_ID,
   });
 
-  readonly isExternalMode = computed(() => this.baseMode === 'external' || this.previewExternalMode());
+  readonly isExternalMode = computed(() => this.baseMode === 'external' || this.baseMode === 'dev-deployed' || this.previewExternalMode());
   readonly isInternalMode = computed(() => !this.isExternalMode());
 
   readonly isPreviewExternalMode = computed(() => this.previewExternalMode());
@@ -801,6 +813,9 @@ export class FeatureVisibilityService {
   readonly devDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().dev));
   readonly prodDeploymentPreset = computed(() => this.getPresetById(this.deploymentPresetIds().prod));
   readonly activePreferences = computed<DeploymentPreferences>(() => {
+    if (this.baseMode === 'dev-deployed') {
+      return this.devDeploymentPreset()?.preferences ?? {};
+    }
     if (this.isExternalMode()) {
       return this.prodDeploymentPreset()?.preferences ?? {};
     }
@@ -1058,14 +1073,19 @@ export class FeatureVisibilityService {
   }
 
   private resolveOwnFlag(key: FeatureFlagKey): boolean {
-    // featureVisibilityControls is never resolvable on external/prod deployments,
-    // but in internal mode it follows the normal override/preset logic.
-    if (key === 'featureVisibilityControls' && !this.canUseLocalOverrides) {
+    // featureVisibilityControls is always hidden on stg/prod external builds,
+    // but allowed on the dev-deployed site so the team can inspect and adjust presets.
+    if (key === 'featureVisibilityControls' && this.baseMode === 'external') {
       return false;
     }
 
     const override = this.overrides()[key];
     if (override !== undefined) return override;
+
+    if (this.baseMode === 'dev-deployed') {
+      const devPreset = this.devDeploymentPreset();
+      return devPreset?.overrides[key] ?? false;
+    }
 
     if (this.isExternalMode()) {
       const externalPreset = this.prodDeploymentPreset();
@@ -1164,7 +1184,15 @@ export class FeatureVisibilityService {
           } satisfies FeatureVisibilityPreset;
         });
 
-      return [...mergedCore, ...customPresets];
+      // Deduplicate: last occurrence wins (guards against previously polluted storage).
+      const seen = new Set<string>();
+      const all = [...mergedCore, ...customPresets];
+      const deduped = all.filter((p) => {
+        if (seen.has(p.id)) return false;
+        seen.add(p.id);
+        return true;
+      });
+      return deduped;
     } catch {
       return PRESETS;
     }

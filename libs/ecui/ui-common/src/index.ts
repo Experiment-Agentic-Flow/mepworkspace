@@ -187,6 +187,7 @@ export * from './lib/view/default-view-rec-manager';
 export * from './lib/view/flexgrid-updatable-wrapper';
 export * from './lib/view/view-column';
 export * from './lib/view/view-info';
+export * from './lib/view/view-info-row-formatting-rule';
 export * from './lib/view/view-column-info';
 export * from './lib/view/group-mode';
 export * from './lib/view/combine-like-items-info';
