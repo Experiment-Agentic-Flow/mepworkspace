@@ -389,11 +389,22 @@
                   }
                 </div>
                 @for (group of featureVisibilityGroups(); track group.id) {
-                  @if (group.flags.length > 0) {
-                    <div class="visibility-group-header" (click)="toggleVisibilityGroup(group.id)" [attr.aria-expanded]="!isVisibilityGroupCollapsed(group.id)">
+                  @if (group.flags.length > 0 || group.variantGroups.length > 0) {
+                    <div
+                      class="visibility-group-header"
+                      [class.visibility-group-header--scenario]="group.isScenarios"
+                      (click)="toggleVisibilityGroup(group.id)"
+                      [attr.aria-expanded]="!isVisibilityGroupCollapsed(group.id)"
+                    >
                       <modus-wc-icon [name]="isVisibilityGroupCollapsed(group.id) ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
-                      <span><strong>{{ group.label }}</strong> ({{ group.flags.length }})</span>
+                      @if (group.isScenarios) {
+                        <modus-wc-icon name="science" decorative size="sm" class="visibility-group-scenario-icon"></modus-wc-icon>
+                      }
+                      <span><strong>{{ group.label }}</strong> ({{ group.flags.length + group.variantGroups.length }})</span>
                     </div>
+                    @if (group.description && !isVisibilityGroupCollapsed(group.id)) {
+                      <p class="visibility-group-description">{{ group.description }}</p>
+                    }
                     @if (!isVisibilityGroupCollapsed(group.id)) {
                       @for (flag of group.flags; track flag.key) {
                         <div
@@ -422,6 +433,40 @@
                             [disabled]="!(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)"
                             (inputChange)="onToggleEditingPresetFlag(flag.key)"
                           ></modus-wc-switch>
+                        </div>
+                      }
+                      @for (variantGroup of group.variantGroups; track variantGroup.label) {
+                        <div class="feature-visibility-variant-group">
+                          <div class="feature-visibility-variant-group-header">
+                            <span class="feature-visibility-variant-group-label">{{ variantGroup.label }}</span>
+                            <span class="feature-visibility-chip feature-visibility-chip--variant">choose at most one</span>
+                          </div>
+                          @if (variantGroup.description) {
+                            <p class="feature-visibility-flag-description feature-visibility-variant-group-description">{{ variantGroup.description }}</p>
+                          }
+                          @for (flag of variantGroup.flags; track flag.key) {
+                            <div
+                              class="setting-row feature-visibility-row feature-visibility-row--child"
+                              [style.--toggle-depth]="1"
+                            >
+                              <div class="setting-info">
+                                <div class="feature-visibility-row-label">
+                                  <modus-wc-input-label [attr.label-text]="flag.label" size="md"></modus-wc-input-label>
+                                  @if (editingPresetDeploymentDiffs().has(flag.key)) {
+                                    <span class="feature-visibility-chip feature-visibility-chip--diff">changed</span>
+                                  }
+                                </div>
+                                @if (flag.description) {
+                                  <p class="feature-visibility-flag-description">{{ flag.description }}</p>
+                                }
+                              </div>
+                              <modus-wc-switch
+                                [value]="editingPresetOverrides()?.[flag.key] ?? false"
+                                [disabled]="!(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)"
+                                (inputChange)="onToggleEditingPresetFlag(flag.key)"
+                              ></modus-wc-switch>
+                            </div>
+                          }
                         </div>
                       }
                     }
