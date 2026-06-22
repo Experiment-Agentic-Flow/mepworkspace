@@ -47,7 +47,6 @@ loadRemote(`${remoteName}/fab-3d-wc`, {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './fabui-3d-viewer.component.html',
   styleUrls: ['./fabui-3d-viewer.component.scss', './fabui-3d-viewer-formatting-fix.scss'],
-  styles: ['trb-fab-3d-viewer { height: 100%; }'],
 })
 export class Viewer3DComponent {
   readonly authFacade = inject(MepAuthenticateFacade);
