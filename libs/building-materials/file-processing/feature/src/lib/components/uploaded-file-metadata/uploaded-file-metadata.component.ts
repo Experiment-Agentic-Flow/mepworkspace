@@ -1,16 +1,30 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { IAutocompleteItem } from '@trimble-oss/moduswebcomponents';
 import { Manufacturer, COUNTRIES, Country, Currency } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  ModusWcAutocomplete,
+  ModusWcDate,
+  ModusWcIcon,
+  ModusWcInputLabel,
+  ModusWcRadio,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-uploaded-file-metadata',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ModusWcAutocomplete,
+    ModusWcDate,
+    ModusWcIcon,
+    ModusWcInputLabel,
+    ModusWcRadio,
+  ],
   templateUrl: './uploaded-file-metadata.component.html',
   styleUrls: ['./uploaded-file-metadata.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class UploadedFileMetadataComponent {
   readonly manufacturers = input<Manufacturer[]>([]);

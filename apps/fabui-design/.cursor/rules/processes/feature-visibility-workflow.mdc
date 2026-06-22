@@ -1,0 +1,26 @@
+---
+description: Ask two visibility scoping questions before implementing any fabui-design feature change.
+---
+
+# Feature Visibility Workflow
+
+For every new feature/design request in fabui-design, ask these before coding:
+
+1. Is this intended for external shareout users now, or internal/WIP only?
+2. Does this change behavior external users currently rely on?
+
+If internal/WIP only:
+- Add a `FLAG_DEFS` entry with `external: false`
+- Gate new UI with `featureVisibility.isVisible('<flag>')()`
+- Gate full routes with `canActivateFeature('<flag>')`
+- If behavior differs (seed/demo vs generic path), branch once at service/effect entrypoint via `isExternalMode()`
+
+If touching existing external behavior:
+- Call out risk and confirm approach before proceeding:
+  - Ship now for both internal/external
+  - Run old/new paths side-by-side behind a flag
+  - Defer external shareout until redesign stabilizes
+
+Keep flags temporary:
+- Default rule: features not in `FLAG_DEFS` are visible everywhere
+- Remove flags and dead gated branches when stabilized

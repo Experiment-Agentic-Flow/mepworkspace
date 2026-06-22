@@ -15,6 +15,7 @@ import {
   Project,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 
@@ -52,6 +53,7 @@ export interface DashboardModel {
 export class ProjectDashboardComponent {
   private readonly modelClassification = inject(ModelClassificationService);
   private readonly newModelScan = inject(NewModelScanService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
 
   /** CSS var `--scan-duration` for progress bar (matches {@link NEW_MODEL_SCAN_DURATION_MS}). */
   readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
@@ -76,6 +78,11 @@ export class ProjectDashboardComponent {
   openWorkPackageInViewer = output<WorkPackage>();
 
   readonly statusConfig = STATUS_CONFIG;
+  readonly showViewer3d = this.featureVisibility.isVisible('viewer3d');
+  readonly showProjectDashboardStats = this.featureVisibility.isVisible('projectDashboardStats');
+  readonly showProjectDashboardWorkPackages = this.featureVisibility.isVisible('projectDashboardWorkPackages');
+  readonly showProjectDashboard3dModels = this.featureVisibility.isVisible('projectDashboard3dModels');
+  readonly simplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
 
   readonly newSectionModels = computed(() => {
     void this.modelClassification.stateVersion();
@@ -90,7 +97,7 @@ export class ProjectDashboardComponent {
     const pid = this.tcProjectId();
     return this.models().filter((m) => {
       const t = this.modelClassification.getEffectiveClassification(pid, m.id, m.name);
-      return t === 'corsa' || t === 'reference';
+      return t === 'corsa' || (t === 'reference' && !this.simplifiedIngestion());
     });
   });
 
@@ -99,9 +106,27 @@ export class ProjectDashboardComponent {
     const pid = this.tcProjectId();
     return this.models().filter((m) => {
       const t = this.modelClassification.getEffectiveClassification(pid, m.id, m.name);
-      return t !== 'new' && t !== 'corsa' && t !== 'reference';
+      if (t === 'new' || t === 'corsa') return false;
+      if (t === 'reference') return this.simplifiedIngestion();
+      return true;
     });
   });
+
+  readonly outdatedCorsaModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.corsaSectionModels().filter((m) => this.modelClassification.isModelOutdated(pid, m.id, m.name));
+  });
+
+  readonly outdatedOtherModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.otherSectionModels().filter((m) => this.modelClassification.isModelOutdated(pid, m.id, m.name));
+  });
+
+  isModelOutdated(model: DashboardModel): boolean {
+    return this.modelClassification.isModelOutdated(this.tcProjectId(), model.id, model.name);
+  }
 
   readonly otherSectionCollapsed = signal(true);
 
@@ -164,7 +189,7 @@ export class ProjectDashboardComponent {
   getClassificationBadge(model: DashboardModel): 'CORSA' | 'REF' | null {
     const t = this.modelClassification.getEffectiveClassification(this.tcProjectId(), model.id, model.name);
     if (t === 'corsa') return 'CORSA';
-    if (t === 'reference') return 'REF';
+    if (t === 'reference' && !this.simplifiedIngestion()) return 'REF';
     return null;
   }
 
@@ -191,10 +216,12 @@ export class ProjectDashboardComponent {
   }
 
   onOpenViewer(): void {
+    if (!this.showViewer3d()) return;
     this.openViewer.emit();
   }
 
   onOpenModel(model: DashboardModel): void {
+    if (!this.showViewer3d()) return;
     this.openModel.emit(model);
   }
 

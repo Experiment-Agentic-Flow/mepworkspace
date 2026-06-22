@@ -9,6 +9,9 @@
   position: absolute;
   bottom: 32px;
 
+  // example where higher z-index is required: drawing versioning snackbar in front of drawings page cdk scrolling viewport
+  z-index: 1;
+
   & .snackbar {
     z-index: 9999;
     height: auto;

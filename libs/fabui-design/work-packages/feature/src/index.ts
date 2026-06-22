@@ -23,5 +23,8 @@ export * from './lib/components/work-packages/card/work-package-card.component';
 // Work Packages Feature - Create / edit panel content
 export * from './lib/components/work-packages/create-panel/work-package-create-panel-content.component';
 
+// Work Packages Feature - Filter panel content (used by host pages embedding the WP component)
+export * from './lib/components/work-packages/toolbar-panel/filter-panel-content/work-packages-filter-panel-content.component';
+
 // Work Packages Feature - Modals
 export * from './lib/components/work-packages/modals/release-to-shop-modal.component';

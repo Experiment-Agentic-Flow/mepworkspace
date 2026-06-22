@@ -1,6 +1,7 @@
 import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditCanceledEvent,
   EditingStartEvent,
@@ -13,7 +14,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -45,6 +46,8 @@ export type BulkEditFilterOperation =
   | 'anyof'
   | 'noneof';
 
+type BulkEditCellTemplate = string | ((container: HTMLElement, cellInfo: any) => void);
+
 export interface BulkEditColumnOptions {
   dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
@@ -52,6 +55,7 @@ export interface BulkEditColumnOptions {
   width?: number | string;
   minWidth?: number;
   allowEditing?: boolean;
+  disable?: boolean;
   allowFiltering?: boolean;
   allowHeaderFiltering?: boolean;
   filterOperations?: BulkEditFilterOperation[];
@@ -59,7 +63,7 @@ export interface BulkEditColumnOptions {
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
   visible?: boolean;
-  cellTemplate?: string;
+  cellTemplate?: BulkEditCellTemplate;
   editCellTemplate?: string;
   lookup?: {
     dataSource: any[] | (() => any[]);
@@ -80,10 +84,15 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  fixed?: boolean; 
+  fixedPosition?: 'left' | 'right';
   visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
+  columnFixing?: {
+    enabled: boolean;
+  };
   columns: BulkEditColumnOptions[];
   keyExpr?: string;
   dataSource?: any[];
@@ -156,6 +165,7 @@ export interface BulkEditGridOptions {
   };
 
   onCellValueChanged?: (event: any) => void;
+  onCellPrepared?: (event: CellPreparedEvent) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
@@ -334,7 +344,7 @@ export interface BulkEditCableRowOptions {
 export interface ViewCablePatch {
   name?: string | null;
   description?: string | null;
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   cableType?: { id?: number | null } | null;
   size?: { id?: number | null; isAuto?: boolean | null } | null;
   installationMethod?: { id?: number | null } | null;
@@ -431,6 +441,29 @@ export interface ApplyResponseForMultipleCables {
   eventIds: string[];
 }
 
+export interface ApplyResponseForMultipleLoads {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by load ID.
+  warningsByLoadId: { [loadId: string]: string[] };
+
+  // Errors keyed by load ID.
+  errorsByLoadId: { [loadId: string]: string[] };
+
+  // Load IDs that were successfully updated.
+  updatedLoadIds: string[];
+
+  // Load IDs that failed to update.
+  failedLoadIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
+}
+
 // The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
 export interface BulkEditFilter {
   include? : any;
@@ -508,17 +541,44 @@ export interface DisplayableViewLoad extends ViewLoad {
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
+  displayableDiversityFactor?: DisplayableDiversityFactor | null;
+  displayableTruePower?: DisplayableTruePower | null;
+  displayableLoading?: DisplayableLoading | null;
+  displayableVoltageDropPercentage?: number | null;
+  displayableMaxCableSize?: DisplayableMaxCableSize | null;
+}
+
+export interface DisplayableMaxCableSize {
+  maxCableSizeDisplayValue?: string | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableTruePower {
+  calculatedTruePowerDisplayValue?: number | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableDiversityFactor {
+  diversityFactorValidation?: NumberValidation | null;
+  calculatedDiversityFactor?: number | null;
 }
 
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
   isDomesticLightingAvailable?: boolean | null;
   lengthToFirstFittingAvailable?: boolean | null;
+  lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
   socketIsForSpecificEquipmentAvailable?: boolean | null;
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
   socketUsedUnderSupervisionAvailable?: boolean | null;
   socketNotInDwellingAvailable?: boolean | null;
+}
+
+export interface DisplayableLoading {
+  currentValidation?: NumberValidation | null;
+  powerFactorValidation?: NumberValidation | null;
+  thirdHarmonicValidation?: NumberValidation | null;
 }
 
 export interface CustomColumn {
@@ -551,7 +611,7 @@ export interface BulkEditExtraInfo {
 
 // Patch object for ViewLoad — all properties nullable for partial updates.
 export interface ViewLoadPatch {
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   loadType?: {
     id?: number | null;
     isDomesticLighting?: boolean | null;

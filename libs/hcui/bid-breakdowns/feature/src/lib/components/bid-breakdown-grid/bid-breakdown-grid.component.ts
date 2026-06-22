@@ -248,7 +248,6 @@ export class BidBreakdownGridComponent implements OnInit {
       markupCost: item.markupCost,
       materialPerQty: 0,
       totalLaborPerQty: 0,
-      totalMaterialAndLaborPerQty: 0,
       equipmentPerQty: 0,
       genExpPerQty: 0,
       subcontractorsPerQty: 0,

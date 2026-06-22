@@ -204,6 +204,11 @@ export class MainComponent {
     this.jsonLegacyDrawingsDialog()?.nativeElement.showModal();
   }
 
+  async createPhysicalDrawing() {
+    await this.legacyHttpApi.createPhysicalDrawing(this.jobId());
+    // TODO: alert on error
+  }
+
   readonly jobsInitialRequest = (page: { index: number; size: number }) => {
     return this.internalApi.getJobs(page).then(async (response) => {
       if (!response.ok) {

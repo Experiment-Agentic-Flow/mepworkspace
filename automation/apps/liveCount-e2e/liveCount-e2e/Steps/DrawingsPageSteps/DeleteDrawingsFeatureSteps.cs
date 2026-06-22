@@ -9,6 +9,7 @@ using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using OpenQA.Selenium;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -62,13 +63,16 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"the estimator validates the drawing deletion completes")]
     public void ThenTheEstimatorValidatesTheDrawingDeletionCompletes()
     {
-      Assert.Equal(alertMessages.noDrawings, _drawingsPage.ReturnTextNoDrawingsMessage());
+      _drawingsPage.WaitForNoDrawingsMessage();
     }
 
     [Then(@"the estimator validates the drawing deletion is restricted")]
     public void ThenTheEstimatorValidatesTheDrawingDeletionIsRestricted()
     {
-      Assert.Equal(alertMessages.drawingDeleteRestricted, _drawingsPage.ReturnTextDrawingRestrictedPrompt());
+      _drawingsPage.WaitForTextDrawingRestrictedPrompt(
+        "You cannot delete the selected drawing(s) because there are takeoffs or annotations already associated with " +
+        "one or more of the selected drawings. Please delete all annotations from the drawing in order to delete the " +
+        "drawing");
     }
 
     [When(@"the estimator deletes a drawing with annotations")]
@@ -78,11 +82,12 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
         new(85, 85),
         new(200, 200)
       };
-      
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilAllElementsArePresent(By.CssSelector("[data-test-id=\"has-annotations-icon\"]"));
       _drawingsHelper.DeleteDrawings();
     }
 

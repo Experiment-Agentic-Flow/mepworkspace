@@ -112,4 +112,17 @@ describe('FilesService', () => {
       expect(result).toEqual(mockFile);
     });
   });
+
+  describe('downloadRawFile', () => {
+    it('should GET from /Files/{fileId}/Raw with responseType blob and observe response', () => {
+      const fileId = 'abc-123';
+
+      service.downloadRawFile(fileId).subscribe();
+
+      const req = httpController.expectOne(`${baseUri}/Files/${fileId}/Raw`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.responseType).toBe('blob');
+      req.flush(new Blob(['file content'], { type: 'application/octet-stream' }));
+    });
+  });
 });

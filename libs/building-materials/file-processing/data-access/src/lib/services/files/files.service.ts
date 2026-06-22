@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { FileJob, FileMetadata } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
@@ -30,5 +30,12 @@ export class FilesService {
 
   getFile(fileId: string): Observable<FileJob> {
     return this.httpClient.get<FileJob>(`${this.baseUri}/Files/${fileId}`);
+  }
+
+  downloadRawFile(fileId: string): Observable<HttpResponse<Blob>> {
+    return this.httpClient.get(`${this.baseUri}/Files/${fileId}/Raw`, {
+      responseType: 'blob',
+      observe: 'response',
+    });
   }
 }

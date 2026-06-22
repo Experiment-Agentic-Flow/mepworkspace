@@ -33,6 +33,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0101',
     role: 'Electrician',
     active: true,
+    avatarColor: '#0063a3',
   },
   {
     id: 'WRK-002',
@@ -42,6 +43,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0102',
     role: 'Plumber',
     active: true,
+    avatarColor: '#1e8a44',
   },
   {
     id: 'WRK-003',
@@ -51,6 +53,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0103',
     role: 'HVAC Technician',
     active: true,
+    avatarColor: '#6336a3',
   },
   {
     id: 'WRK-004',
@@ -60,6 +63,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0104',
     role: 'General Contractor',
     active: true,
+    avatarColor: '#c4571a',
   },
   {
     id: 'WRK-005',
@@ -69,6 +73,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0105',
     role: 'Project Manager',
     active: true,
+    avatarColor: '#a31e2f',
   },
   {
     id: 'WRK-006',
@@ -77,6 +82,7 @@ export const MOCK_WORKERS: Worker[] = [
     email: 'jessica.martinez@example.com',
     role: 'Welder',
     active: false,
+    avatarColor: '#1e7a8a',
   },
   {
     id: 'WRK-007',
@@ -86,6 +92,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0107',
     role: 'Carpenter',
     active: true,
+    avatarColor: '#8a6a1e',
   },
   {
     id: 'WRK-008',
@@ -95,6 +102,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0108',
     role: 'Site Supervisor',
     active: true,
+    avatarColor: '#2e7a6e',
   },
   {
     id: 'WRK-009',
@@ -104,6 +112,7 @@ export const MOCK_WORKERS: Worker[] = [
     // phone: '+1-555-0109',
     role: 'Quality Inspector',
     active: true,
+    avatarColor: '#5a3a8a',
   },
   {
     id: 'WRK-010',
@@ -570,6 +579,40 @@ const generateTestProjects = (): ProjectSeed[] => {
   const testProjects: ProjectSeed[] = [];
   const statuses = [ProjectStatus.Active, ProjectStatus.Planning, ProjectStatus.OnHold, ProjectStatus.Completed];
   const projectTypes = ['Mechanical', 'HVAC', 'Plumbing', 'Electrical', 'Fire Protection'];
+  const projectNamePrefixes = [
+    'North Ridge',
+    'Westbrook',
+    'Cedar Point',
+    'Rivergate',
+    'Summit View',
+    'Maple Grove',
+    'Harborline',
+    'Pinecrest',
+    'Granite Bay',
+    'Oak Valley',
+  ];
+  const projectNameTypes = [
+    'Medical Office Building',
+    'Distribution Center',
+    'Civic Center Expansion',
+    'Mixed-Use Tower',
+    'Data Center Upgrade',
+    'Transit Maintenance Facility',
+    'Science Annex',
+    'Manufacturing Plant Retrofit',
+    'Airport Support Building',
+    'Public Safety Complex',
+  ];
+  const projectNameQualifiers = [
+    'Phase A',
+    'Phase B',
+    'North Wing',
+    'South Wing',
+    'East Campus',
+    'West Campus',
+    'Annex',
+    'Operations Block',
+  ];
   const cities = [
     'New York',
     'Chicago',
@@ -583,6 +626,7 @@ const generateTestProjects = (): ProjectSeed[] => {
     'Phoenix',
   ];
   const states = ['NY', 'IL', 'MA', 'CA', 'WA', 'TX', 'CO', 'FL', 'OR', 'AZ'];
+  const cityCodes = ['NYC', 'CHI', 'BOS', 'LAX', 'SEA', 'ATX', 'DEN', 'MIA', 'PDX', 'PHX'];
 
   // Pool of construction/building project photos from Unsplash
   const projectPhotos = [
@@ -599,20 +643,29 @@ const generateTestProjects = (): ProjectSeed[] => {
   ];
 
   for (let i = 13; i <= 200; i++) {
+    const generatedIndex = i - 13;
     const paddedNum = String(i).padStart(3, '0');
     const statusIndex = i % statuses.length;
     const typeIndex = i % projectTypes.length;
     const cityIndex = i % cities.length;
     const photoIndex = i % projectPhotos.length;
+    // Decouple prefix/type indexing so name pairs don't repeat in short ranges.
+    const namePrefix = projectNamePrefixes[Math.floor(generatedIndex / projectNameTypes.length) % projectNamePrefixes.length];
+    const nameType = projectNameTypes[generatedIndex % projectNameTypes.length];
+    const qualifier = projectNameQualifiers[Math.floor(generatedIndex / 3) % projectNameQualifiers.length];
+    const projectName = `${namePrefix} ${nameType} - ${qualifier}`;
+    const year = i % 2 === 0 ? '2024' : '2025';
+    const cityCode = cityCodes[cityIndex];
+    const sequenceCode = String(100 + i);
 
     testProjects.push({
       id: `PROJ-${paddedNum}`,
-      name: `Test Project ${i}`,
-      number: `TEST-2024-${paddedNum}`,
-      prefix: 'TEST',
-      sequence: '2024',
-      suffix: paddedNum,
-      description: `This is a test project ${i} for pagination testing. Contains standard MEP work.`,
+      name: projectName,
+      number: `${cityCode}-${year}-${sequenceCode}`,
+      prefix: cityCode,
+      sequence: year,
+      suffix: sequenceCode,
+      description: `${projectName} in ${cities[cityIndex]} with coordinated ${projectTypes[typeIndex]} scope and phased fabrication planning.`,
       location: `${cities[cityIndex]}, District ${i % 10}`,
       status: statuses[statusIndex],
       startDate: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T00:00:00Z`),
@@ -656,6 +709,7 @@ const DOWNTOWN_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorI
   { suffix: 'HF', company: 'Harrell Fish', colorIndex: 17 },
   { suffix: 'KC', company: 'K Company', colorIndex: 18 },
   { suffix: 'TR', company: 'TS Raulston', colorIndex: 19 },
+  { suffix: 'MW', company: 'MillerWorks', colorIndex: 8 },
 ];
 
 const downtownBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-001')! as ProjectSeed;
@@ -690,6 +744,7 @@ const UNIVERSITY_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colo
   { suffix: 'HF', company: 'Harrell Fish', colorIndex: 5 },
   { suffix: 'KC', company: 'K Company', colorIndex: 6 },
   { suffix: 'TR', company: 'TS Raulston', colorIndex: 7 },
+  { suffix: 'MW', company: 'MillerWorks', colorIndex: 9 },
 ];
 
 const universityBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-006')! as ProjectSeed;
@@ -724,6 +779,45 @@ export const PROTOTYPE_PROJECT_IDS: readonly string[] = [
 export const MOCK_PROJECTS: Project[] = (MOCK_PROJECTS_SEED as ProjectSeed[])
   .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id))
   .map((p) => normalizeMockProject(p) as Project);
+
+const EXTRA_MOCK_PROJECT_IDS = [
+  'PROJ-002',
+  'PROJ-003',
+  'PROJ-004',
+  'PROJ-005',
+  'PROJ-007',
+  'PROJ-008',
+  'PROJ-009',
+  'PROJ-010',
+  'PROJ-011',
+  'PROJ-012',
+];
+
+function mapExtraMockStatus(seed: ProjectSeed): ProjectSeed {
+  return seed.status === ProjectStatus.Active ? { ...seed, status: ProjectStatus.Planning } : seed;
+}
+
+/**
+ * Extra sandbox projects that can be toggled on from Settings.
+ * These projects intentionally have no Trimble Connect links and no WP/assembly seeds.
+ */
+export const EXTRA_MOCK_PROJECTS: Project[] = [
+  ...(MOCK_PROJECTS_SEED as ProjectSeed[])
+    .filter((project) => EXTRA_MOCK_PROJECT_IDS.includes(project.id))
+    .map((project) =>
+      normalizeMockProject(
+        mapExtraMockStatus({
+          ...project,
+          trimbleConnectProjectId: undefined,
+          trimbleConnectProjectName: undefined,
+          trimbleConnectMode: undefined,
+        })
+      ) as Project
+    ),
+  ...generateTestProjects()
+    .slice(0, 30)
+    .map((project) => normalizeMockProject(mapExtraMockStatus(project)) as Project),
+];
 
 /**
  * Restrict prototype mock Corsa projects to those whose `trimbleConnect.projectId` is in the

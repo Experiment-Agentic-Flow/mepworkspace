@@ -43,6 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void CreateNewSecondaryAutoCountSearchAreaWithParameters(RectangleCoords secondarySearchxyCoords, string secondarySearchName, string rotationOption)
     {
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
       _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon();
       _graphicalTakeoffAutoCountPage.WaitForInvisibilityOfPrimarySearchResultsModal();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
@@ -55,7 +56,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
       _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
       _graphicalTakeoffAutoCountPage.ClickCreateSecondarySearchButton();
-      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
     }
 
@@ -67,8 +67,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
         new(900, 500),
         new(1080, 500),
       };
-      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
-      Assert.True(_graphicalTakeoffAutoCountPage.IsDisabledCanvasToolBarDisplayed());
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 

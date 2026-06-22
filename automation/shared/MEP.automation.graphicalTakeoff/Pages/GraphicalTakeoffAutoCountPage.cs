@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -18,7 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byAddMissedSymbolsToggle = By.Id("toggle");
+    private By _byAddMissedSymbolsToggle = By.Id("addMissedSymbolsToggle");
     private By _byAutoCountLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byAutoCountLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
@@ -36,8 +37,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
     private By _byDeleteSecondaryAutoCountButton = By.CssSelector("[class=\"ticons ticons-trash_outline searchItemDelete\"]");
     private By _byDeselectedResultCheckbox = By.CssSelector("[class=\"ticons ticons-check_box_outline_blank\"]");
-    private By _byDrawAndCloseButton = By.Id("autoCountSearchDrawAndCloseResultsButton");
-    private By _byEditSearchAreaButton = By.Id("createSearchEditSelectionButton");
+    private By _byDrawAndCloseButton = By.CssSelector("[data-product-id='autoCountSearchDrawAndCloseResultsButton']"); private By _byEditSearchAreaButton = By.Id("createSearchEditSelectionButton");
     private By _byEditSearchButton = By.Id("autoCountSearchResultEditSearchButton");
     private By _byEndRotationSlider = By.Id("createSearchCustomRotationEnd");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
@@ -48,11 +48,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
     private By _byRerunSearchButton = By.Id("rerunSearchButton");
-    private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"uncounted-results-title\"]");
-    private By _byReturnedSearchConfidenceSlider = By.XPath("(//div[@class='confidence-slider-container']/input[@type='range'])[2]");
-    private By _byReviewInGridButton = By.Id("autoCountReviewInGridButton");
-    private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
-    private By _byReviewOnDrawingUncountedResults = By.Id("remainingSelectionCount");
+    private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"selected-count-value\"]");
+    private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='searchConfidence']//input[@type='range']");
+    private By _byReviewInGridButton = By.CssSelector(".view-toggle-btn img[alt='Grid view']");
+    private By _byReviewOnDrawingButton = By.CssSelector(".view-toggle-btn img[alt='Review on drawing']");
+    private By _byReviewOnDrawingUncountedResults = By.CssSelector("[class=\"selected-count-value\"]");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySearchAreaImage = By.CssSelector("[class=\"search-pattern-image\"]");
     private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
@@ -60,6 +60,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
     private By _byStartRotationSlider = By.Id("createSearchCustomRotationStart");
     private By _byPrimarySearchResultsModal = By.Id("autoCountSearchResult");
+    private By _byReviewOnDrawingUncountedResultsSecondary = By.CssSelector("mep-autocount-review-panel .selected-count-value");
 
     #endregion By Locators
 
@@ -112,9 +113,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickDrawAndCloseButton() => ActionsHelper.Click(_byDrawAndCloseButton, index: 1);
+    public void ClickDrawAndCloseButton(int index = 0) => ActionsHelper.Click(_byDrawAndCloseButton, index);
 
-    public void ClickDrawAndContinueButton() => ActionsHelper.Click(_byClickDrawAndContinueButton, index: 1);
+    public void ClickDrawAndContinueButton(int index =0) => ActionsHelper.Click(_byClickDrawAndContinueButton, index);
 
     public void ClickEditSearchAreaButton() => ActionsHelper.Click(_byEditSearchAreaButton);
 
@@ -156,7 +157,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickReviewInGridButton() => ActionsHelper.Click(_byReviewInGridButton);
 
-    public void ClickReviewOnDrawingButton() => ActionsHelper.Click(_byReviewOnDrawingButton);
+    public void ClickReviewOnDrawingButton(int index = 0) => ActionsHelper.Click(_byReviewOnDrawingButton, index: index);
 
     public void ClickRotationOption(string rotationOption) => ActionsHelper.ClickOnEqualText(_byItemToSelectInRotationOptionDropdown, rotationOption);
 
@@ -275,11 +276,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       try
       {
-        WaitHelper.WaitUntilTextIsPresentInElementLocated(_byReviewOnDrawingUncountedResults, "4 uncounted search results");
+        WaitHelper.WaitUntilTextIsPresentInElementLocated(_byReviewOnDrawingUncountedResults, "0 / 4");
       }
       catch (StaleElementReferenceException)
       {
-        WaitHelper.WaitUntilTextIsPresentInElementLocated(_byReviewOnDrawingUncountedResults, "4 uncounted search results");
+        WaitHelper.WaitUntilTextIsPresentInElementLocated(_byReviewOnDrawingUncountedResults, "0 / 4");
       }
     }
 
@@ -309,6 +310,23 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 600000);
     public void WaitForDrawCountToUpdate(string drawCount) => WaitHelper.WaitUntilElementWithEqualTextIsClickable(_byReviewOnDrawingUncountedResults, drawCount);
+
+    public void WaitForTextReviewOnDrawingUncountedResultsSecondary()
+    {
+      var js = (IJavaScriptExecutor)WebDriver;
+      WaitHelper.WaitUntil(_ =>
+      {
+        var text = js.ExecuteScript("return document.querySelector('mep-autocount-review-panel .selected-count-value')?.textContent?.trim();") as string;
+        Console.WriteLine($"[POLLING] Current value: '{text}'");
+        return text == "0 / 4";
+      });
+    }
+
+    public string ReturnTextReviewOnDrawingUncountedResultsSecondary()
+    {
+      var js = (IJavaScriptExecutor)WebDriver;
+      return js.ExecuteScript("return document.querySelector('mep-autocount-review-panel .selected-count-value')?.textContent?.trim();") as string;
+    }
     #endregion Methods
   }
 }
