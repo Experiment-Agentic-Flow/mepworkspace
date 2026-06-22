@@ -20,7 +20,7 @@ export class DistributorOnboardingEffects {
             return new CreateIntegrationSuccess(response);
           }),
           catchError((error) => {
-            console.error('Failed to create new Integration', error);
+            console.error('Failed to create new Integration:', error);
             return of(new CreateIntegrationFailure(error));
           })
         );
