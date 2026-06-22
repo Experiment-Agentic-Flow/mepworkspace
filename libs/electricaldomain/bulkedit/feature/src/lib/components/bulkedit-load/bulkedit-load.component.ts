@@ -15,7 +15,7 @@ import { decodeEarthFaultValue, encodeEarthFaultValue, getEarthFaultColumn, setu
 import { LOAD_COLUMNS } from './bulkedit-load.constants';
 import { getDiversityFactorColumn, getIsDutyColumn } from './diversity/bulkedit-diversity-helper';
 import { getDesignCurrentColumn, getPowerFactorColumn, getThirdHarmonicColumn, getTruePowerColumn } from './loading/bulkedit-loading-helper';
-import { getInstalledInLocationWhichRequiresAfddColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
+import { getInstalledInLocationWhichRequiresAfddColumn, getIs30mARcdRequiredColumn, getIsDomesticLightingColumn, getLengthToFirstFittingColumn, getLoadTypeColumn, getSocketIsForSpecificEquipmentColumn, getSocketNotInDwellingColumn, getSocketUsedByInstructedOrSkilledPersonColumn, getSocketUsedUnderSupervisionColumn, setupLoadTypeEditorOptions } from './loadtype/bulkedit-loadtype-helper';
 import { getMaxCableSizeColumn, setupMaxCableSizeEditorOptions } from './cablesizing/bulkedit-cablesizing-helper';
 
 @Component({
@@ -241,22 +241,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       // ── Load Type
       getLoadTypeColumn(this.columnStrings.loadType),
       getIsDomesticLightingColumn(this.columnStrings.isDomesticLighting, this.columnStrings.yes, this.columnStrings.no),
-      {
-        dataField: LOAD_COLUMNS.is30mARcdRequired,
-        caption: this.columnStrings.is30mARcdRequired,
-        cssClass: 'narrow-column-header readonly-column-header',
-        allowEditing: false,
-        width: 110,
-        minWidth: 90,
-        lookup: {
-          dataSource: [
-            { value: true, text: this.columnStrings.yes },
-            { value: false, text: this.columnStrings.no },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
+      getIs30mARcdRequiredColumn(this.columnStrings.is30mARcdRequired, this.columnStrings.yes, this.columnStrings.no),
       getSocketUsedByInstructedOrSkilledPersonColumn(this.columnStrings.socketUsedByInstructedOrSkilledPerson, this.columnStrings.yes, this.columnStrings.no),
       getSocketNotInDwellingColumn(this.columnStrings.socketNotInDwelling, this.columnStrings.yes, this.columnStrings.no),
       getSocketUsedUnderSupervisionColumn(this.columnStrings.socketUsedUnderSupervision, this.columnStrings.yes, this.columnStrings.no),

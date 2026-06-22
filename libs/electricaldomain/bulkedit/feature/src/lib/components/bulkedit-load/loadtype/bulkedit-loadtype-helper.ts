@@ -110,6 +110,33 @@ function createLoadTypeCustomStore(
 }
 
 /**
+ * Helper function to generate the BulkEditColumnOptions for the "30mA RCD Required" read-only column.
+ *
+ * @param caption The translated caption for the column header.
+ * @param yesText The translated display text for the "Yes" option.
+ * @param noText The translated display text for the "No" option.
+ * @return BulkEditColumnOptions configured for the 30mA RCD Required column.
+ */
+export function getIs30mARcdRequiredColumn(caption: string, yesText: string, noText: string): BulkEditColumnOptions {
+  return {
+    dataField: LOAD_COLUMNS.is30mARcdRequired,
+    caption,
+    cssClass: 'narrow-column-header readonly-column-header',
+    allowEditing: false,
+    width: 110,
+    minWidth: 90,
+    lookup: {
+      dataSource: [
+        { value: true, text: yesText },
+        { value: false, text: noText },
+      ],
+      valueExpr: 'value',
+      displayExpr: 'text',
+    },
+  };
+}
+
+/**
  * Helper function to generate the BulkEditColumnOptions for the "Is Domestic Lighting" column.
  *
  * @param caption The translated caption for the column header.
