@@ -543,6 +543,12 @@ export interface DisplayableViewLoad extends ViewLoad {
   displayableTruePower?: DisplayableTruePower | null;
   displayableLoading?: DisplayableLoading | null;
   displayableVoltageDropPercentage?: number | null;
+  displayableMaxCableSize?: DisplayableMaxCableSize | null;
+}
+
+export interface DisplayableMaxCableSize {
+  maxCableSizeDisplayValue?: string | null;
+  available?: boolean | null;
 }
 
 export interface DisplayableTruePower {
