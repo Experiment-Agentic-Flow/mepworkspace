@@ -37,6 +37,7 @@ import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estima
 import { DrawingCompareAlignV2ContainerComponent } from './containers/drawing-compare-align-v2/drawing-compare-align-v2-container.component';
 import { OverlayCanvasControlsComponent } from './components/overlay-canvas-controls/overlay-canvas-controls.component';
 import { ColorPickerInputComponent } from './components/color-picker-input/color-picker-input.component';
+import { MepEditableFieldComponent } from '@hcworkspace/shared/user-interface/mep-editable-field';
 
 @NgModule({
   imports: [
@@ -75,6 +76,7 @@ import { ColorPickerInputComponent } from './components/color-picker-input/color
     DrawingFullNameCellTemplateComponent,
     OverlayCanvasControlsComponent,
     ColorPickerInputComponent,
+    MepEditableFieldComponent,
   ],
   declarations: [
     ExportOverlayPopupComponent,

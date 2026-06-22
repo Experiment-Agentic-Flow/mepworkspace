@@ -5,6 +5,7 @@ import { CostItem } from './cost-item';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { EstimateItem } from './estimate-item';
 import { TypeId } from './TypeId';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('EstimateFieldInfoTemplates', () => {
   beforeEach(async() => {
@@ -22,6 +23,28 @@ describe('EstimateFieldInfoTemplates', () => {
         { provide: TranslocoService, useValue: <any>{translate() {}} }
       ]
     }).compileComponents();
+  });
+
+  describe('templateFieldsTotalsPageRowItems cost-type predicates', () => {
+    it('should expand the per-cost-category total columns via predicate functions, one per category', () => {
+      const costTypeTemplates = EstimateFieldInfoTemplates.templateFieldsTotalsPageRowItems
+        .filter(t => t.templateTableTypeId === TypeId.CostType);
+
+      // five computed cost-category total columns: Labor, Material, Equipment, Subcontractor, Other
+      expect(costTypeTemplates.length).toBe(5);
+
+      // each uses a predicate function for templateTestProperty (not a string property name)
+      costTypeTemplates.forEach(t => expect(typeof t.templateTestProperty).toBe('function'));
+
+      const matchCount = (category: CostCategory) =>
+        costTypeTemplates.filter(t => (t.templateTestProperty as (ct: any) => boolean)({ costCategory: category })).length;
+
+      expect(matchCount(CostCategory.Labor)).toBe(1);
+      expect(matchCount(CostCategory.Material)).toBe(1);
+      expect(matchCount(CostCategory.Equipment)).toBe(1);
+      expect(matchCount(CostCategory.Subcontractor)).toBe(1);
+      expect(matchCount(CostCategory.Other)).toBe(1);
+    });
   });
 
   describe('translateDisplayNames', () => {
