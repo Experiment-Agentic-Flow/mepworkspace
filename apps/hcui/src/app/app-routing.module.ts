@@ -5,7 +5,6 @@ import {
   BidBreakdownDefinitionsComponent,
   BidBreakdownComponent,
   bidBreakdownBreadcrumbResolver,
-  BidBreakdownCalculationReadyGuard,
   BidBreakdownViewGuard,
   BID_BREAKDOWN_ROUTE_PATHS,
 } from '@hcworkspace/hcui/bid-breakdowns/feature';
@@ -826,7 +825,7 @@ export const appRoutes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
-      canActivateWithFeatureFlag,      
+      canActivateWithFeatureFlag,
       BidBreakdownViewGuard,
     ],
     data: {
