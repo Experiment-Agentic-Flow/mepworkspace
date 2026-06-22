@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
@@ -9,6 +10,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAnnotation, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
 import { of, zip } from 'rxjs';
@@ -18,6 +20,7 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../takeoff-orchestrator.facade';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
@@ -29,6 +32,9 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
   private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
   private readonly takeoffOrchestrator = inject(TakeoffOrchestratorFacade);
+  private readonly assemblyMapperService = inject(AssemblyMapperService);
+  private readonly estimateLineItemMapper = inject(EstimateLineItemMapper);
+  private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
 
   constructor() {}
 
@@ -82,7 +88,7 @@ export class GenerateLineItemOrchestratorEffects {
                 annotationProperties: { annotationSourceName },
               };
 
-              if(action.estimateLineItem.itemDescription) {
+              if (action.estimateLineItem.itemDescription) {
                 partialEstimateLineItem.itemDescription = action.estimateLineItem.itemDescription;
               }
 
@@ -157,7 +163,15 @@ export class GenerateLineItemOrchestratorEffects {
               //Dispatch an action to save the takeoff outside of the saga flow (for now).
               else {
                 if (estimateLineItem.isAssembly) {
-                  return EstimateTakeoffAction.createAssembly({ assembly: estimateLineItem });
+                  return EstimateTakeoffAction.createAssembly({
+                    estimateId: estimateLineItem.estimateId,
+                    request: {
+                      header: this.assemblyMapperService.mapEstimateLineItemToNewAssemblyHeader(estimateLineItem),
+                      components: (estimateLineItem.children ?? []).map((child) =>
+                        this.estimateLineItemMapper.mapToNewAssemblyComponent(child)
+                      ),
+                    },
+                  });
                 } else {
                   return EstimateTakeoffAction.createLineItem({ item: estimateLineItem });
                 }
