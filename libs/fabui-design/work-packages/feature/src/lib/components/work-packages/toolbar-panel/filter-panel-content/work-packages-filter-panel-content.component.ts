@@ -54,6 +54,10 @@ export class WorkPackagesFilterPanelContentComponent {
 
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
+  /** When true, hides the Project filter section (e.g. when already scoped to a single project) */
+  readonly hideProjectFilter = input<boolean>(false);
+  /** When false, hide shop-operations facets for external profiles. */
+  readonly showAdvancedFilters = input<boolean>(true);
 
   // Outputs
   readonly filterChange = output<WorkPackageFilter>();
@@ -172,20 +176,22 @@ export class WorkPackagesFilterPanelContentComponent {
     // Build filter sections
     const sections = [];
 
-    // Project Filter
-    const projectOptions = MOCK_PROJECTS.map((project) => ({
-      value: project.id,
-      label: project.name,
-    }));
+    // Project Filter (hidden when already scoped to a single project)
+    if (!this.hideProjectFilter()) {
+      const projectOptions = MOCK_PROJECTS.map((project) => ({
+        value: project.id,
+        label: project.name,
+      }));
 
-    sections.push({
-      id: 'project',
-      title: 'Project',
-      options: projectOptions,
-      selectedValues: state['project'] || [],
-      expanded: false,
-      showSearch: projectOptions.length > 8,
-    });
+      sections.push({
+        id: 'project',
+        title: 'Project',
+        options: projectOptions,
+        selectedValues: state['project'] || [],
+        expanded: false,
+        showSearch: projectOptions.length > 8,
+      });
+    }
 
     // Status Filter
     const statusOptions = Object.entries(STATUS_CONFIG).map(([value, config]) => ({
@@ -201,36 +207,38 @@ export class WorkPackagesFilterPanelContentComponent {
       expanded: false,
     });
 
-    // Workshop Filter
-    const workshopOptions = [
-      { value: 'pipe-shop', label: 'Pipe Shop' },
-      { value: 'sheet-shop', label: 'Sheet Shop' },
-    ];
+    if (this.showAdvancedFilters()) {
+      // Workshop Filter
+      const workshopOptions = [
+        { value: 'pipe-shop', label: 'Pipe Shop' },
+        { value: 'sheet-shop', label: 'Sheet Shop' },
+      ];
 
-    sections.push({
-      id: 'workshop',
-      title: 'Workshop',
-      options: workshopOptions,
-      selectedValues: state['workshop'] || [],
-      expanded: false,
-    });
+      sections.push({
+        id: 'workshop',
+        title: 'Workshop',
+        options: workshopOptions,
+        selectedValues: state['workshop'] || [],
+        expanded: false,
+      });
 
-    // Work Area Filter
-    const workAreaOptions = [
-      { value: 'copper', label: 'Copper' },
-      { value: 'carbon-steel', label: 'Carbon Steel' },
-      { value: 'pvc', label: 'PVC' },
-      { value: 'hangers', label: 'Hangers' },
-      { value: 'duct', label: 'Duct' },
-    ];
+      // Work Area Filter
+      const workAreaOptions = [
+        { value: 'copper', label: 'Copper' },
+        { value: 'carbon-steel', label: 'Carbon Steel' },
+        { value: 'pvc', label: 'PVC' },
+        { value: 'hangers', label: 'Hangers' },
+        { value: 'duct', label: 'Duct' },
+      ];
 
-    sections.push({
-      id: 'workArea',
-      title: 'Work Area',
-      options: workAreaOptions,
-      selectedValues: state['workArea'] || [],
-      expanded: false,
-    });
+      sections.push({
+        id: 'workArea',
+        title: 'Work Area',
+        options: workAreaOptions,
+        selectedValues: state['workArea'] || [],
+        expanded: false,
+      });
+    }
 
     // Material Filter
     const materialOptions: Material[] = ['Carbon', 'Stainless', 'Copper', 'PVC', 'Aluminum', 'Alloy', 'Malleable'];
@@ -618,6 +626,7 @@ export class WorkPackagesFilterPanelContentComponent {
 
   // Computed: Should show Released to Shop section based on search
   readonly showReleasedToShopSection = computed(() => {
+    if (!this.showAdvancedFilters()) return false;
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
     return 'released'.includes(search) || 'shop'.includes(search) || 'release'.includes(search);
@@ -625,6 +634,7 @@ export class WorkPackagesFilterPanelContentComponent {
 
   // Computed: Should show Assignment section based on search
   readonly showAssignmentSection = computed(() => {
+    if (!this.showAdvancedFilters()) return false;
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
     return 'assigned'.includes(search) || 'unassigned'.includes(search) || 'assignment'.includes(search);
