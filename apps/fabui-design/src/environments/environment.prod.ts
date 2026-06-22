@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://corsaapi.trimbleplatform.net/corsaservice',
+  localAuthBypass: false,
   protoTcProjectMap: {
     'PROJ-001': { projectId: 'mhwSyBGKZc4', fileId: '9fVQggOQEVo' },
     'PROJ-001-BR': { projectId: 'JiiuYogHUaA' },

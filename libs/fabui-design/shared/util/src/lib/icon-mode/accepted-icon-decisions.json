@@ -277,7 +277,7 @@
     {
       "section": "main-toolbar",
       "functionality": "Assemblies",
-      "currentIcon": "bolt",
+      "currentIcon": "group_items",
       "selectedIcon": "lightning",
       "selectedFrom": "alternative",
       "usage": "",
@@ -3363,7 +3363,7 @@
     {
       "section": "focus-mode",
       "functionality": "Bolt",
-      "currentIcon": "bolt",
+      "currentIcon": "group_items",
       "selectedIcon": "<i-class=\"modus-icon-lightning\"></i>",
       "selectedFrom": "custom",
       "usage": "",
@@ -3701,7 +3701,7 @@
     {
       "section": "viewer-model-panel-assemblies-tab",
       "functionality": "Bolt",
-      "currentIcon": "bolt",
+      "currentIcon": "group_items",
       "selectedIcon": "<i-class=\"modus-icon-lightning\"></i>",
       "selectedFrom": "custom",
       "usage": "",

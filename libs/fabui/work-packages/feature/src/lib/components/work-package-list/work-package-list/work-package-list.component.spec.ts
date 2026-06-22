@@ -69,87 +69,22 @@ describe('WorkPackageListComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(workPackage);
   });
 
-  it('should open delete confirmation state on delete click', () => {
-    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-
-    expect(subject.deleteConfirmOpen()).toBe(true);
-    expect(subject.pendingDeleteWorkPackage()).toEqual({ id: 'wp-1', name: 'WP-001' });
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
-  });
-
-  it('should not open delete modal when work package has no id', () => {
-    const workPackage = { name: 'WP-001' } as any;
-
-    subject.onDeleteClick(workPackage);
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-  });
-
-  it('should delete when confirmation is accepted', () => {
+  it('should emit deleteClick when work package has a valid id', () => {
     const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
-
     subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-    subject.onDeleteConfirm();
-
-    expect(workPackagesFacadeMock.deleteWorkPackage).toHaveBeenCalledWith('wp-1', 'work-packages.work-package-delete');
     expect(emitSpy).toHaveBeenCalledWith({ id: 'wp-1', name: 'WP-001' });
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
   });
 
-  it('should not delete when confirmation is canceled', () => {
+  it('should not emit deleteClick when work package has no id', () => {
     const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
-
-    subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-    subject.onDeleteCancel();
-
-    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
+    subject.onDeleteClick({ name: 'WP-001' } as any);
     expect(emitSpy).not.toHaveBeenCalled();
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
   });
 
-  it('should delete with null work package in onDeleteConfirm', () => {
-    subject.pendingDeleteWorkPackage.set(null);
-    subject.deleteConfirmOpen.set(true);
-
-    subject.onDeleteConfirm();
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
-  });
-
-  it('should delete with invalid id in onDeleteConfirm', () => {
-    subject.pendingDeleteWorkPackage.set({ name: 'WP-001' } as any);
-    subject.deleteConfirmOpen.set(true);
-
-    subject.onDeleteConfirm();
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-    expect(workPackagesFacadeMock.deleteWorkPackage).not.toHaveBeenCalled();
-  });
-
-  it('should handle onDeleteClick with null id gracefully', () => {
-    const workPackage = { name: 'WP-001', id: null } as any;
-
-    subject.onDeleteClick(workPackage);
-
-    expect(subject.deleteConfirmOpen()).toBe(false);
-    expect(subject.pendingDeleteWorkPackage()).toBeNull();
-  });
-
-  it('should return display id for pending delete package', () => {
-    subject.pendingDeleteWorkPackage.set({ id: 'wp-1', name: 'WP-001' } as any);
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('WP-001');
-
-    subject.pendingDeleteWorkPackage.set({ id: 'wp-2' } as any);
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('wp-2');
-
-    subject.pendingDeleteWorkPackage.set(null);
-    expect(subject.getPendingDeletePackageDisplayId()).toBe('');
+  it('should not emit deleteClick when work package id is null', () => {
+    const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
+    subject.onDeleteClick({ name: 'WP-001', id: null } as any);
+    expect(emitSpy).not.toHaveBeenCalled();
   });
 
   it('should clear retry state and refresh grid when present', () => {
