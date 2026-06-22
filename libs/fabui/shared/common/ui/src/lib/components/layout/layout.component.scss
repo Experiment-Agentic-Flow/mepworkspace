@@ -1,17 +1,116 @@
 :host {
+  @mixin pad {
+    .pad {
+      &.pad-md {
+        padding: 1rem;
+        @media (max-width: 768px) {
+          padding: 0.5rem;
+        }
+      }
+      &.pad-xs {
+        padding: 0.25rem;
+        @media (max-width: 768px) {
+          padding: 0.125rem;
+        }
+      }
+      &.pad-sm {
+        padding: 0.5rem;
+        @media (max-width: 768px) {
+          padding: 0.25rem;
+        }
+      }
+      &.pad-lg {
+        padding: 2rem;
+        @media (max-width: 768px) {
+          padding: 1rem;
+        }
+      }
+    }
+  }
+  @mixin gap {
+    .gap {
+      &.gap-md {
+        gap: 1rem;
+        @media (max-width: 768px) {
+          gap: 0.5rem;
+        }
+      }
+      &.gap-xs {
+        gap: 0.25rem;
+        @media (max-width: 768px) {
+          gap: 0.125rem;
+        }
+      }
+      &.gap-sm {
+        gap: 0.5rem;
+        @media (max-width: 768px) {
+          gap: 0.25rem;
+        }
+      }
+      &.gap-lg {
+        gap: 2rem;
+        @media (max-width: 768px) {
+          gap: 1rem;
+        }
+      }
+    }
+  }
+
+  @mixin page-header() {
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      align-self: flex-start;
+      @include gap();
+      @include pad();
+      @extend .gap, .gap-xs;
+      @extend .pad, .pad-md;
+      .header-text--title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 2rem;
+        color: var(--fab-color-text-primary);
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .header-text--subtitle {
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.2rem;
+        color: var(--fab-color-text-secondary);
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
   box-sizing: border-box;
   display: flex;
   width: 100%;
   height: 100%;
-}
 
-.fabui-layout__slot {
-  box-sizing: border-box;
-  // Prevent flex items from overflowing their container
-  min-width: 0;
-  min-height: 0;
+  .fabui-layout__slot {
+    box-sizing: border-box;
+    // Prevent flex items from overflowing their container
+    min-width: 0;
+    min-height: 0;
 
-  &:not(:has(*)) {
-    display: none;
+    &:not(:has(*)) {
+      display: none;
+    }
+
+    ::ng-deep {
+      @include pad();
+      @include gap();
+      @include page-header();
+    }
   }
 }
