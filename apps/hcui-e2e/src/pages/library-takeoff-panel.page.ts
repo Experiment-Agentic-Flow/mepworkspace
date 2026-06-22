@@ -173,6 +173,16 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *   `isMeasureTypeVisible="false"` and mount both inputs together —
    *   on the Library panel only one of length/count mounts at a time,
    *   so neither input is a generic readiness signal.
+   *
+   *   For graphical-takeoff callers that need to place canvas annotations
+   *   immediately after this resolves, the caller is responsible for
+   *   waiting until the canvas draw tool is active — see the
+   *   `button[data-product-id="manualCountTakeoffToolbarButton"].selected`
+   *   wait in `graphical-trade-service-takeoff.spec.ts`. That wait is
+   *   kept in the spec rather than here because it is canvas-specific and
+   *   non-graphical callers (e.g. `estimate-trade-service-item-takeoff.
+   *   spec.ts`) commit via the panel's own Commit button with no canvas
+   *   interaction at all.
    */
   async expectVisible(): Promise<void> {
     await this.measureTypeDropdown.waitFor({ state: "visible" });
