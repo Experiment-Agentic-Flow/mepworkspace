@@ -179,6 +179,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   modelPanelOpen = signal<boolean>(false);
   modelPanelClosing = signal<boolean>(false);
 
+  /** True when the viewer was opened from a specific project context (e.g. dashboard model click). */
+  projectLocked = signal<boolean>(false);
+
   // Delegate to model loading service
   readonly hasLoadedModel = this.modelLoading.hasLoadedModel;
   readonly isModelLoading = this.modelLoading.isModelLoading;
@@ -645,6 +648,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         void this.initFromWpFocusContext();
       }
       if (params['dashboardModel'] === 'true') {
+        this.projectLocked.set(true);
         this.initFromDashboardModelContext();
       }
       if (params['restoreFromFocus'] === 'true') {

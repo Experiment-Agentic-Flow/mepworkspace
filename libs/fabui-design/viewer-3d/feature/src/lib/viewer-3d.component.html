@@ -5,6 +5,7 @@
         #modelPanel
         [mode]="'docked'"
         [position]="'right'"
+        [projectLocked]="projectLocked()"
         (opened)="onModelPanelOpened()"
         (closing)="onModelPanelClosing()"
         (closed)="onModelPanelClosed()"
