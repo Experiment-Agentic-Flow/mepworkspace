@@ -46,7 +46,6 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { NotifyDetachedWindowService } from './services/notify-detached-window.service';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -122,7 +121,6 @@ import { featureScopeFactory } from './transloco.scope';
     AnnotationDetailsStyleCreator,
   ],
   providers: [
-    NotifyDetachedWindowService,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
