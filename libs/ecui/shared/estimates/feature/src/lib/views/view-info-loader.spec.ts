@@ -178,7 +178,7 @@ describe('ViewInfoLoader', () => {
 
       const views = subject.getViewInfoList(undefined);
       expect(views).toBeDefined();
-      expect(views.length).toBe(10);
+      expect(views.length).toBe(11);
 
       // Clone TV since they aren't
       const tv = ViewInfo.deepClone(views[0]);
