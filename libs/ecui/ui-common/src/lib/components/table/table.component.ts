@@ -201,6 +201,10 @@ export class TableComponent implements OnInit {
   }
 
   getMoremenuVisible(row: {id: string }): boolean {
+    if (!this.moreMenuItems?.length) {
+      return false;
+    }
+
     if (!this.getRowInfo?.getToggleInfo) {
       return true;
     }
