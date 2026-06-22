@@ -24,6 +24,11 @@ import { BasePage } from "./base.page";
  *   await canvas.commitViaContextMenu();
  */
 export class GraphicalTakeoffCanvasPage extends BasePage {
+  // Tracks the last annotation click position so commitViaContextMenu()
+  // always right-clicks where the final annotation landed, regardless of
+  // how many annotations were placed.
+  private _lastAnnotationPos: { x: number; y: number } | undefined;
+
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {}
 
@@ -83,11 +88,15 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    * Places `count` left-click annotations on the canvas.
    *
    * Uses `page.mouse` directly — Fabric.js renders a transparent upper-canvas
-   * overlay that blocks `element.click()`. Offsets (+100 px, +150 px, …) land
-   * well inside the drawing area, clear of toolbar buttons at the top edge and
-   * the sidebar at the left edge. The exact pixel values are not meaningful;
-   * Fabric.js only requires the clicks to hit the drawing background so it can
-   * register count-circle annotations.
+   * overlay that blocks `element.click()`. Each annotation is placed at a
+   * unique coordinate (+100 + i*50 px from the canvas origin) so that a second
+   * click never lands on an existing annotation circle and is never interpreted
+   * by Fabric.js as a selection/deselection rather than a new annotation.
+   *
+   * Also records the last click position so that `commitViaContextMenu()` can
+   * right-click at the exact same coordinate, matching the current canvas
+   * context-menu trigger semantics regardless of how many annotations were
+   * placed.
    *
    * Each left-click produces one annotation → one unit of count.
    */
@@ -101,16 +110,16 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       );
     }
 
-    const offsets = [
-      { x: bbox.x + 100, y: bbox.y + 100 },
-      { x: bbox.x + 150, y: bbox.y + 150 },
-      { x: bbox.x + 200, y: bbox.y + 200 },
-      { x: bbox.x + 250, y: bbox.y + 250 },
-    ];
+    // Generate a unique coordinate per annotation — spacing of 50 px keeps
+    // all clicks inside the drawing area for any reasonable count value.
+    const offsets = Array.from({ length: count }, (_, i) => ({
+      x: bbox.x + 100 + i * 50,
+      y: bbox.y + 100 + i * 50,
+    }));
 
-    for (let i = 0; i < count; i++) {
-      const { x, y } = offsets[i % offsets.length];
+    for (const { x, y } of offsets) {
       await this.page.mouse.click(x, y);
+      this._lastAnnotationPos = { x, y };
     }
   }
 
@@ -126,19 +135,19 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    * not produce through the Fabric.js upper-canvas overlay.
    */
   async commitViaContextMenu(): Promise<void> {
-    const bbox = await this.page
-      .locator("#canvasContainer")
-      .boundingBox();
-    if (!bbox) {
+    if (!this._lastAnnotationPos) {
       throw new Error(
-        "[GraphicalTakeoffCanvasPage] #canvasContainer bounding box not found"
+        "[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations()"
       );
     }
 
-    // Right-click at the last annotation offset to open the context menu.
-    await this.page.mouse.click(bbox.x + 150, bbox.y + 150, {
-      button: "right",
-    });
+    // Right-click at the exact position of the last annotation so the
+    // context menu is triggered in the correct canvas state.
+    await this.page.mouse.click(
+      this._lastAnnotationPos.x,
+      this._lastAnnotationPos.y,
+      { button: "right" }
+    );
 
     const commitMenuItem = this.page.locator("#commitRunMenuItem");
     await commitMenuItem.waitFor({ state: "visible", timeout: 10_000 });

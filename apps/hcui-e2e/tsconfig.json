@@ -8,10 +8,11 @@
   },
   "include": [
     "src/apis/**/*.ts",
-    "src/auth/**/*.ts", 
+    "src/auth/**/*.ts",
     "src/core/**/*.ts",
     "src/fixtures/**/*.ts",
     "src/pages/**/*.ts",
+    "src/tests/**/*.ts",
     "src/utils/**/*.ts",
     "playwright.config.ts",
     "global-setup.ts",
