@@ -20,7 +20,6 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../takeoff-orchestrator.facade';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
