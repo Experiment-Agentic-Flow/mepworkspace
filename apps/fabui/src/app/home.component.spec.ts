@@ -10,7 +10,6 @@ describe('HomeComponent', () => {
   let fixture: ComponentFixture<HomeComponent>;
 
   beforeEach(async () => {
-
     await TestBed.configureTestingModule({
       imports: [
         HomeComponent,
@@ -24,9 +23,7 @@ describe('HomeComponent', () => {
         }),
       ],
       //declarations: [HomeComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeComponent);
@@ -52,8 +49,8 @@ describe('HomeComponent', () => {
     // Get the H1 element
     const h1Element = fixture.nativeElement.querySelector('h1');
 
-    // In TranslocoTestingModule test environment, the pipe returns the key
-    expect(h1Element.textContent?.trim()).toEqual('home.title');
+    // TranslocoTestingModule resolves translations from the provided langs
+    expect(h1Element.textContent?.trim()).toEqual('Welcome to Corsa');
   });
 
   it('should have the correct selector', () => {

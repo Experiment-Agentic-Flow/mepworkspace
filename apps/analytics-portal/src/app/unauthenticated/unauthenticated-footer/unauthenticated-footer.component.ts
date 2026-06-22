@@ -1,19 +1,18 @@
 import { Component, OnInit } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 
 @Component({
   selector: 'app-unauthenticated-footer',
   templateUrl: './unauthenticated-footer.component.html',
   styleUrls: ['./unauthenticated-footer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class UnauthenticatedFooterComponent implements OnInit {
   public currentYear = '';
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
     this.currentYear = moment().format('YYYY');
   }
-
 }
