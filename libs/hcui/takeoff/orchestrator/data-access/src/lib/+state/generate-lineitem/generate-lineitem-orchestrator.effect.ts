@@ -34,7 +34,6 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly takeoffOrchestrator = inject(TakeoffOrchestratorFacade);
   private readonly assemblyMapperService = inject(AssemblyMapperService);
   private readonly estimateLineItemMapper = inject(EstimateLineItemMapper);
-  private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
 
   constructor() {}
 
@@ -164,8 +163,8 @@ export class GenerateLineItemOrchestratorEffects {
               else {
                 if (estimateLineItem.isAssembly) {
                   return EstimateTakeoffAction.createAssembly({
-                    estimateId: estimateLineItem.estimateId,
                     request: {
+                      estimateId: estimateLineItem.estimateId,
                       header: this.assemblyMapperService.mapEstimateLineItemToNewAssemblyHeader(estimateLineItem),
                       components: (estimateLineItem.children ?? []).map((child) =>
                         this.estimateLineItemMapper.mapToNewAssemblyComponent(child)

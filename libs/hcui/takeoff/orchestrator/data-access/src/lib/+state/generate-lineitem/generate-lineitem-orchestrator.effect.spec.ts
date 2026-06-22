@@ -10,6 +10,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import {
   TakeoffOrchestratorAction,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -43,6 +44,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   let stateService: TakeoffOrchestratorDataAccessStateServiceInterface;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let estimateLineItemMapperService: EstimateLineItemMapperService;
+  let estimateLineItemMapper: EstimateLineItemMapper;
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let effect: GenerateLineItemOrchestratorEffects;
 
@@ -87,6 +89,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         ),
     } as any;
 
+    estimateLineItemMapper = MockService(EstimateLineItemMapper, {
+      mapToNewAssemblyComponent: (lineItem: EstimateLineItem) => lineItem as any,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
@@ -97,6 +103,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: EstimateLineItemMapperService, useValue: estimateLineItemMapperService },
+        { provide: EstimateLineItemMapper, useValue: estimateLineItemMapper },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],
@@ -427,10 +434,29 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.createAssembly({
-          assembly: expect.objectContaining({
-            ...mappedLineItem,
-            annotationGroupId: undefined,
-          }),
+          request: {
+            estimateId: mappedLineItem.estimateId,
+            header: {
+              annotationGroupId: undefined,
+              assemblyCategory: mappedLineItem.assemblyCategory,
+              assemblyType: mappedLineItem.assemblyType,
+              assemblyCount: mappedLineItem.assemblyCount ?? 0,
+              assemblyLength: mappedLineItem.assemblyLength ?? 0,
+              catalog: mappedLineItem.catalog,
+              description: mappedLineItem.itemDescription,
+              drawingId: mappedLineItem.drawingId,
+              id: mappedLineItem.id,
+              itemId: mappedLineItem.itemId,
+              workBreakdown1: mappedLineItem.workBreakdown1,
+              workBreakdown2: mappedLineItem.workBreakdown2,
+              workBreakdown3: mappedLineItem.workBreakdown3,
+              workBreakdown4: mappedLineItem.workBreakdown4,
+              workBreakdown5: mappedLineItem.workBreakdown5,
+              workBreakdown6: mappedLineItem.workBreakdown6,
+              wbsMetadata: mappedLineItem.wbsMetadata,
+            },
+            components: [],
+          },
         })
       );
     });
