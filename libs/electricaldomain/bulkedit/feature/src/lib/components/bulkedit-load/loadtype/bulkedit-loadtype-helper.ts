@@ -121,7 +121,7 @@ export function getIsDomesticLightingColumn(caption: string, yesText: string, no
   return {
     dataField: LOAD_COLUMNS.isDomesticLighting,
     caption,
-    allowEditing: false,
+    allowEditing: true,
     cssClass: 'narrow-column-header',
     width: 110,
     minWidth: 90,

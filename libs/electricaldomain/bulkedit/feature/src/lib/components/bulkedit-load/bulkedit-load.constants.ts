@@ -26,4 +26,5 @@ export const LOAD_COLUMNS = {
   voltageDropLimitPercentage: 'voltageDropLimitPercentage',
   installedInLocationWhichRequiresAfdd: 'installedInLocationWhichRequiresAfdd',
   truePower: 'truePower',
+  is30mARcdRequired: 'is30mARcdRequired',
 } as const;
