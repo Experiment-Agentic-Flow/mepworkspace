@@ -31,7 +31,6 @@ import {
 } from '@hcworkspace/electricaldomain/common/data-access';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
@@ -39,13 +38,13 @@ import { filter, pairwise } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
-  imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
+  imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
-
+  
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
@@ -54,6 +53,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
+  private readonly linkableDeviceFields = new Set([OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()]);
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
   private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
@@ -132,14 +132,16 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   bulkEditFilter: DeviceOwnershipFilter[] | undefined = undefined;
 
-  gridDataSource = computed(() => {const devices = this.bulkProtectiveDevicesSignal();
+  gridDataSource = computed(() => {
+    const devices = this.bulkProtectiveDevicesSignal();
     const extraValues = this.extraColumnsValuesSignal();
     return devices.map(device => ({
     ...device,
     compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
     ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
-  } 
-  ))});
+      } 
+    ))
+  });
 
   /**
    * Converts extra columns from the store into grid column definitions.
@@ -148,9 +150,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'compositeKey',
-    columnFixing: {
-      enabled: true,
-    },
     columns: [
       {
         dataField: 'displayableOwnerName',
@@ -209,6 +208,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
         // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
         dataType: 'string', 
+        cellTemplate: this.createProtectiveDeviceCellTemplate(OCPD.toLowerCase() as 'ocpd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
@@ -230,6 +230,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: RCD.toLowerCase(),
         dataType: 'string',
+        cellTemplate: this.createProtectiveDeviceCellTemplate(RCD.toLowerCase() as 'rcd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
@@ -247,6 +248,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       {
         dataField: AFDD.toLowerCase(),
         dataType: 'string',
+        cellTemplate: this.createProtectiveDeviceCellTemplate(AFDD.toLowerCase() as 'afdd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
@@ -271,9 +273,13 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
       showScrollbar: 'never',
+    },
+    columnFixing: {
+      enabled: true,
     },
     onRowUpdating: (event) => this.onRowUpdating(event),
     onCellPrepared: (event) => this.onCellPrepared(event),
@@ -724,6 +730,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       default:
         return null;
     }
+  }
+
+  private createProtectiveDeviceCellTemplate(deviceField: 'ocpd' | 'rcd' | 'afdd'): BulkEditColumnOptions['cellTemplate'] {
+    return ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
+      const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, deviceField);
+      const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
+
+      container.textContent = '';
+
+      const span = document.createElement('span');
+      span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
+      span.textContent = value;
+      container.appendChild(span);
+    }) as BulkEditColumnOptions['cellTemplate'];
   }
   
   // The whole object needs to be built to avoid the coercions in the backend

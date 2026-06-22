@@ -247,27 +247,6 @@ describe('DrawingService', () => {
     });
   });
 
-  describe('drawingNameAndNumberExists', () => {
-    it('should check for duplicate drawing name and number', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      let emittedResult = null;
-      subject
-        .drawingNameAndNumberExists('estimate-id', 'drawing-Id', 'drawing-name', 'drawing-number')
-        .subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        drawingsBaseUri +
-        '/drawing/records/exists?estimateId=estimate-id&name=drawing-name&numberText=drawing-number&excludeId=drawing-Id';
-      const request = httpTestingController.expectOne(expectedUrl);
-
-      expect(request.request.method).toEqual('GET');
-      request.flush('true');
-      expect(emittedResult).toBeTruthy();
-    });
-  });
-
   describe('restoreDrawing', () => {
     it('should restore deleted drawing', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

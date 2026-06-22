@@ -1,0 +1,16 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: $col_neutral_gray_light; // TODO: this should be on body, but need to check other places such as breadcrumbs if we change the color there
+}
+
+mep-no-drawings {
+  margin-top: 6vh; // ~64px for viewport height of 1080px
+}
+
+cdk-virtual-scroll-viewport {
+  flex: 1;
+}

@@ -25,6 +25,12 @@
     "confirmButton": "Delete",
     "cancelButton": "Cancel"
   },
+  "cancelEditDialog": {
+    "primaryText": "Discard changes to {{packageId}}?",
+    "secondaryText": "Your unsaved changes will be lost.",
+    "confirmButton": "Discard",
+    "cancelButton": "Keep Editing"
+  },
   "form": {
     "sections": {
       "overview": "Overview",

@@ -81,7 +81,7 @@ export class ProjectsFilterComponent {
   selectedSiteSuperintendent = signal<string>('all');
   selectedTags = signal<string[]>([]);
   hideCompleted = signal(false);
-  sortBy = signal<string>('number');
+  sortBy = signal<string>('status');
 
   // UI state signals
   showFilterPanel = signal(false);
@@ -138,6 +138,7 @@ export class ProjectsFilterComponent {
     { value: 'number', label: 'Project Number' },
     { value: 'name', label: 'Project Name' },
     { value: 'dueDate', label: 'Due Date' },
+    { value: 'status', label: 'Status' },
     { value: 'projectType', label: 'Project Type' },
   ];
 

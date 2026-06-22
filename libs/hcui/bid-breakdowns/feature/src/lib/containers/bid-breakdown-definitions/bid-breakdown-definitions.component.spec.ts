@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
@@ -11,6 +11,7 @@ describe('BidBreakdownDefinitionsComponent', () => {
   let component: BidBreakdownDefinitionsComponent;
   let fixture: ComponentFixture<BidBreakdownDefinitionsComponent>;
   let bidBreakdownFacade: BidBreakdownFacade;
+  let calculationStatus: WritableSignal<string>;
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
@@ -32,10 +33,15 @@ describe('BidBreakdownDefinitionsComponent', () => {
   ];
 
   beforeEach(async () => {
+    calculationStatus = signal('');
+
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
       bidBreakdownDefinitionsLoaded: signal(true),
+      calculationStatus,
       loadBidBreakdownDefinitions: jest.fn(),
+      getCalculationStatus: jest.fn(),
+      startCalculation: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
 
@@ -57,6 +63,12 @@ describe('BidBreakdownDefinitionsComponent', () => {
       fixture.detectChanges();
 
       expect(bidBreakdownFacade.loadBidBreakdownDefinitions).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call getCalculationStatus from bidBreakdownFacade', () => {
+      fixture.detectChanges();
+
+      expect(bidBreakdownFacade.getCalculationStatus).toHaveBeenCalledTimes(1);
     });
   });
 

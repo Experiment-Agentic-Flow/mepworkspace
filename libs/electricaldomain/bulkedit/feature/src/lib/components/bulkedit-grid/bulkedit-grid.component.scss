@@ -405,6 +405,10 @@
     }
   }
 
+  dx-data-grid.grid-selection-disabled ::ng-deep .dx-command-select {
+    pointer-events: none;
+  }
+
  :host-context(.cable-bulk-edit-grid) .bulkedit-grid ::ng-deep .dx-datagrid {
     .dx-datagrid-rowsview .dx-scrollable-content {
       width: max-content !important;

@@ -33,30 +33,30 @@ export interface IAuditInfo {
 // ─── Status ──────────────────────────────────────────────────────────────────
 
 /** 'Hold' is intentionally excluded — reserved for a future story with a separate isOnHold flag. */
-export type WorkPackageStatus = 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete';
+export type WorkPackageStatus = 'draft' | 'ready' | 'in-progress' | 'at-risk' | 'complete';
 
 export const STATUS_CONFIG: Record<WorkPackageStatus, { label: string; color: string; textColor: string }> = {
-  Draft: {
+  draft: {
     label: 'Draft',
     color: 'var(--fab-color-text-secondary, #6a6e79)',
     textColor: '#ffffff',
   },
-  Ready: {
+  ready: {
     label: 'Ready',
     color: 'var(--fab-color-status-info-alt, #0891b2)',
     textColor: '#ffffff',
   },
-  'In Progress': {
+  'in-progress': {
     label: 'In Progress',
     color: 'var(--fab-color-status-info, #0063a3)',
     textColor: '#ffffff',
   },
-  'At Risk': {
+  'at-risk': {
     label: 'At Risk',
     color: 'var(--fab-color-status-warning, #e87722)',
     textColor: '#ffffff',
   },
-  Complete: {
+  complete: {
     label: 'Complete',
     color: 'var(--fab-color-status-success, #1e8a44)',
     textColor: '#ffffff',

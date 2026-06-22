@@ -1,4 +1,6 @@
-import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, NumberValidation } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { validateNumber } from '../../common/helper';
 import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 
 /**
@@ -34,8 +36,9 @@ export function getIsDutyColumn(caption: string, dutyText: string, standbyText: 
  * from the backend options. Read-only styling is applied dynamically in onCellPrepared based on row data.
  * 
  * @param caption The translated caption for the column header.
+ * @param translocoService The Transloco service used to translate validation error messages
  */
-export function getDiversityFactorColumn(caption: string): BulkEditColumnOptions {
+export function getDiversityFactorColumn(caption: string, translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.diversityFactor,
     caption,
@@ -44,5 +47,15 @@ export function getDiversityFactorColumn(caption: string): BulkEditColumnOptions
     allowEditing: true,
     width: 120,
     minWidth: 100,
+    validationRules: [
+      {
+        type: 'custom',
+        validationCallback: (options: { data: any; value: any; rule: any }) => {
+          if (!options.data?.isDuty) return true;
+          const validation = options.data?.diversityFactorValidation as NumberValidation | null;
+          return validateNumber(options.value, validation, caption, options.rule, translocoService);
+        }
+      },
+    ],
   };
 }
