@@ -40,6 +40,11 @@ const getCalculationStatus = createSelector(
   (state: BidBreakdownState) => state.calculationStatus
 );
 
+const getIsLoading = createSelector(
+  getBidBreakdownState,
+  (state: BidBreakdownState) => state.isLoading
+);
+
 
 export const bidBreakdownQuery = {
   getBidBreakdownState,
@@ -48,5 +53,6 @@ export const bidBreakdownQuery = {
   getSelectedBidBreakdownDefinition,
   getBidBreakdownsLoaded,
   getBidBreakdowns,
-  getCalculationStatus
+  getCalculationStatus,
+  getIsLoading
 };

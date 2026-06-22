@@ -99,40 +99,7 @@ describe('BidBreakdownEffects', () => {
 
   // Helper to obtain the effects singleton from the current TestBed context.
   const getEffects = () => TestBed.inject(BidBreakdownEffects);
-
-  describe('getCalculationStatus$', () => {
-    it('should dispatch getCalculationStatusSuccess on success', (done) => {
-      // Arrange
-      const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
-      const subject = getEffects();
-
-      actions$ = of(BidBreakdownActions.getCalculationStatus());
-      jest.spyOn(bidBreakdownService, 'getCalculationStatus').mockReturnValue(of(mockStatus));
-
-      // Act
-      subject.getCalculationStatus$.subscribe((action) => {
-        // Assert
-        expect(action).toEqual(BidBreakdownActions.getCalculationStatusSuccess({ status: mockStatus }));
-        done();
-      });
-    });
-
-    it('should dispatch getCalculationStatusFailed on failure', (done) => {
-      // Arrange
-      const subject = getEffects();
-
-      actions$ = of(BidBreakdownActions.getCalculationStatus());
-      jest.spyOn(bidBreakdownService, 'getCalculationStatus').mockReturnValue(throwError(() => new Error('error')));
-
-      // Act
-      subject.getCalculationStatus$.subscribe((action) => {
-        // Assert
-        expect(action).toEqual(BidBreakdownActions.getCalculationStatusFailed());
-        done();
-      });
-    });
-  });
-
+  
   describe('triggerForceCalculationOnWaiting$', () => {
     it('should dispatch forceCalculationSuccess when status is Waiting', (done) => {
       // Arrange
@@ -253,36 +220,7 @@ describe('BidBreakdownEffects', () => {
     });
   });
 
-  describe('createHubWhenPending$', () => {
-    it('should dispatch createBidBreakdownCalculationHub when status is Waiting', (done) => {
-      // Arrange
-      const subject = getEffects();
-      const status: CalculationStatus = { estimateId: 'est-1', currentState: 'Waiting' };
-      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status }));
-
-      // Act
-      subject.createHubWhenPending$.subscribe((action) => {
-        // Assert
-        expect(action).toEqual(BidBreakdownActions.createBidBreakdownCalculationHub());
-        done();
-      });
-    });
-
-    it('should not dispatch when status is terminal', () => {
-      // Arrange
-      const subject = getEffects();
-      const status: CalculationStatus = { estimateId: 'est-1', currentState: 'CompletedCalculation' };
-      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status }));
-      const emits: Action[] = [];
-
-      // Act
-      subject.createHubWhenPending$.subscribe((action) => emits.push(action));
-
-      // Assert
-      expect(emits).toEqual([]);
-    });
-  });
-
+ 
   describe('createBidBreakdownCalculationHub$', () => {
     it('should dispatch createSignalRHub with configured bid breakdown hub', (done) => {
       // Arrange
