@@ -149,13 +149,14 @@ describe('AdminAssistEffects', () => {
     });
 
     it('should dispatch the LoadDistributorSummaryFailure action when loading fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new AdminAssistActions.LoadDistributorSummary());
 
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
       const getDistributorSummarySpy = jest
         .spyOn(adminAssistService, 'getDistributorSummary')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(AdminAssistEffects);
       effect.loadDistributorSummary$.subscribe((result) => {
@@ -163,7 +164,10 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(getDistributorSummarySpy).toHaveBeenCalled();
-      expect(emits[1]).toStrictEqual(new AdminAssistActions.LoadDistributorSummaryFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Distributor Summary Load Error:', 'Fake Error');
+      expect(emits[1]).toStrictEqual(new AdminAssistActions.LoadDistributorSummaryFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
 
     it('should return cached data if it is still valid', () => {
@@ -230,13 +234,14 @@ describe('AdminAssistEffects', () => {
     });
 
     it('should dispatch the SearchDistributorBranchesFailure action when search fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new AdminAssistActions.SearchDistributorBranches(undefined));
 
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
       const searchDistributorBranchesSpy = jest
         .spyOn(adminAssistService, 'searchDistributorBranches')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(AdminAssistEffects);
       effect.searchDistributorBranches$.subscribe((result) => {
@@ -244,7 +249,10 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(searchDistributorBranchesSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new AdminAssistActions.SearchDistributorBranchesFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Search Distributor Branches Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.SearchDistributorBranchesFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 
@@ -370,7 +378,7 @@ describe('AdminAssistEffects', () => {
 
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
-      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport').mockReturnValue(throwError('Error'));
+      const extractReportSpy = jest.spyOn(adminAssistService, 'extractReport').mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(AdminAssistEffects);
       effect.extractReport$.subscribe((result) => {
@@ -378,7 +386,7 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(extractReportSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new AdminAssistActions.ExtractReportFailure('Error'));
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.ExtractReportFailure('Fake Error'));
     });
   });
 
@@ -422,13 +430,14 @@ describe('AdminAssistEffects', () => {
     });
 
     it('should dispatch the LoadCompanyDetailFailure action when load fails', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       actions$ = of(new AdminAssistActions.LoadCompanyDetail(undefined));
 
       const emits = [];
       const adminAssistService = TestBed.inject(AdminAssistService);
       const loadCompanyDetailSpy = jest
         .spyOn(adminAssistService, 'getCompanyDetail')
-        .mockReturnValue(throwError('Error'));
+        .mockReturnValue(throwError('Fake Error'));
 
       const effect = TestBed.inject(AdminAssistEffects);
       effect.loadCompanyDetail$.subscribe((result) => {
@@ -436,7 +445,10 @@ describe('AdminAssistEffects', () => {
       });
 
       expect(loadCompanyDetailSpy).toHaveBeenCalled();
-      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadCompanyDetailFailure('Error'));
+      expect(consoleSpy).toHaveBeenCalledWith('Load Company Detail Error:', 'Fake Error');
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadCompanyDetailFailure('Fake Error'));
+
+      consoleSpy.mockRestore();
     });
   });
 });
