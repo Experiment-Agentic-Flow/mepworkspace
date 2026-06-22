@@ -101,7 +101,10 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
   viewerReady = output<void>();
 
   readonly remoteUrl: string;
+  readonly remoteOrigin: string;
   readonly state = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly errorHint = signal<string>('');
+  readonly iframeLoaded = signal<boolean>(false);
 
   safeSrc: SafeResourceUrl | null = null;
 
@@ -114,6 +117,7 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
   /** Queue messages that arrive before the iframe signals ready. */
   private pendingMessages: object[] = [];
   private messageHandler = this.handleMessage.bind(this);
+  private readinessTimeoutId?: ReturnType<typeof setTimeout>;
   /** Pending connectivity index request resolvers, keyed by requestId. */
   private pendingConnectivityRequests = new Map<
     string,
@@ -122,6 +126,7 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
 
   constructor(@Inject(FABUI_DESIGN_3D_VIEWER_REMOTE_URL) remoteUrl: string) {
     this.remoteUrl = remoteUrl || 'http://localhost:4202';
+    this.remoteOrigin = this.toOrigin(this.remoteUrl);
   }
 
   async ngOnInit(): Promise<void> {
@@ -136,27 +141,31 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
         this.sendToIframe({ type: 'fab3d:auth', authToken: token });
       });
 
-    try {
-      // Probe the remote to verify it's alive
-      await fetch(this.remoteUrl, {
-        method: 'HEAD',
-        mode: 'no-cors',
-        signal: AbortSignal.timeout(4000),
-      });
-      // bypassSecurityTrustResourceUrl is required for iframe src binding.
-      // The URL comes from the environment config, not user input.
-      this.safeSrc = this.sanitizer.bypassSecurityTrustResourceUrl(this.remoteUrl);
-      this.state.set('ready');
-      window.addEventListener('message', this.messageHandler);
-    } catch {
-      this.state.set('error');
-    }
+    // Avoid preflight probing (cross-origin HEAD can fail while iframe navigation still works).
+    // Bind iframe src immediately and wait for the runtime handshake (`fab3d:ready`).
+    // bypassSecurityTrustResourceUrl is required for iframe src binding.
+    // The URL comes from environment config, not user input.
+    this.safeSrc = this.sanitizer.bypassSecurityTrustResourceUrl(this.remoteUrl);
+    this.state.set('ready');
+    window.addEventListener('message', this.messageHandler);
+
+    // If the iframe never sends "fab3d:ready", show a concrete error instead of hanging indefinitely.
+    this.readinessTimeoutId = setTimeout(() => {
+      if (!this.iframeReady) {
+        this.state.set('error');
+        this.errorHint.set(this.iframeLoaded() ? this.remoteCrashHint() : this.remoteEmbedHint());
+      }
+    }, 15000);
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
     window.removeEventListener('message', this.messageHandler);
+    if (this.readinessTimeoutId) {
+      clearTimeout(this.readinessTimeoutId);
+      this.readinessTimeoutId = undefined;
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -286,7 +295,7 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
 
   private handleMessage(event: MessageEvent): void {
     // Only accept messages from the expected origin
-    if (!this.remoteUrl.startsWith(event.origin)) return;
+    if (event.origin !== this.remoteOrigin) return;
 
     const data = event.data as Fab3dInboundMessage;
     if (!data || typeof data !== 'object' || !data.type) return;
@@ -295,6 +304,11 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
     switch (data.type) {
       case 'fab3d:ready':
         this.iframeReady = true;
+        if (this.readinessTimeoutId) {
+          clearTimeout(this.readinessTimeoutId);
+          this.readinessTimeoutId = undefined;
+        }
+        this.errorHint.set('');
         // Send auth token
         if (this.currentToken) {
           this.sendToIframeImmediate({ type: 'fab3d:auth', authToken: this.currentToken });
@@ -376,6 +390,37 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
   private sendToIframeImmediate(message: object): void {
     const contentWindow = this.iframeRef?.nativeElement?.contentWindow;
     if (!contentWindow) return;
-    contentWindow.postMessage(message, this.remoteUrl);
+    contentWindow.postMessage(message, this.remoteOrigin);
+  }
+
+  onIframeLoad(): void {
+    this.iframeLoaded.set(true);
+  }
+
+  onIframeError(): void {
+    this.state.set('error');
+    this.errorHint.set(this.remoteEmbedHint());
+  }
+
+  private toOrigin(url: string): string {
+    try {
+      return new URL(url).origin;
+    } catch {
+      return url;
+    }
+  }
+
+  private remoteEmbedHint(): string {
+    return (
+      `No ready handshake received from ${this.remoteOrigin}. ` +
+      'The iframe may be blocked by embed headers (X-Frame-Options / frame-ancestors) or the remote is unavailable.'
+    );
+  }
+
+  private remoteCrashHint(): string {
+    return (
+      `The iframe loaded from ${this.remoteOrigin}, but no ready handshake arrived. ` +
+      'This usually means the remote app crashed during startup before posting fab3d:ready.'
+    );
   }
 }

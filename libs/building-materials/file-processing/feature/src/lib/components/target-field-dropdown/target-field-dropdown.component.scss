@@ -1,0 +1,101 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.target-field-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-semi-bold;
+  color: $col_trimble_brand_blue;
+}
+
+::ng-deep .target-field-btn {
+  .dx-button {
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: $col_trimble_brand_blue;
+    border-radius: 8px !important;
+
+    .dx-button-content {
+      padding: 0 16px;
+    }
+
+    &:hover,
+    &.dx-state-active {
+      background: rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  &.dx-dropdownbutton-active .dx-button {
+    background: rgba(0, 0, 0, 0.25) !important;
+  }
+
+  .dx-popup-wrapper > .dx-overlay-content {
+    border-radius: 16px;
+    border: 1px solid $col_neutral_gray_0;
+    padding-bottom: 8px;
+  }
+}
+
+::ng-deep .dx-dropdownbutton-popup-wrapper {
+  .dx-popup-content {
+    padding: 0;
+  }
+
+  .panel-scroll .dx-scrollable-container {
+    max-height: 300px;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    border: none;
+  }
+
+  .field-dropdown-panel {
+    .panel-search {
+      padding: 0 16px;
+
+      .search-input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid $col_neutral_gray_6;
+        border-radius: 8px;
+        padding: 0 8px;
+        background: $col_neutral_white;
+      }
+
+      .search-icon {
+        color: $col_neutral_gray_6;
+        flex-shrink: 0;
+      }
+
+      .panel-search-input {
+        flex: 1;
+      }
+    }
+
+    .panel-list {
+      list-style: none;
+      margin: 0;
+      padding: 4px 0;
+    }
+
+    .panel-item {
+      padding: 8px 0 8px 16px;
+      font-size: $font-size-regular;
+      color: $col_neutral_gray_10;
+      cursor: pointer;
+
+      &:hover {
+        background: $col_neutral_gray_0;
+      }
+    }
+
+    .panel-no-results {
+      padding: 10px 16px;
+      font-size: $font-size-regular;
+      color: $col_neutral_gray_6;
+    }
+  }
+}

@@ -496,6 +496,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             caption: this.columnStrings.isInGroundDisplay,
             cssClass: 'column-header readonly-column-header',
             allowEditing: false,
+            disable: true,
             width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
@@ -582,6 +583,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                   ? this.columnStrings.manualThermalInsulation
                   : this.columnStrings.auto
             },
+            visible: false, // Hide the column by default;
           },
           {
             dataField: 'ciOverride',
@@ -604,6 +606,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 }
               },
             ],
+            visible: false, // Hide the column by default;
           },
       //   ]
       // },
@@ -814,6 +817,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: this.columnStrings.numberOfSupportsPerGroup,
         cssClass: 'column-header readonly-column-header',
         allowEditing: false,
+        disable: true,
         width: 150,
         minWidth: 120,
       },
