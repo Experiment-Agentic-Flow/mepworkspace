@@ -95,6 +95,10 @@ export class HomeComponent implements OnInit {
     window.open(this.stateService.sourcingReportsUrl, '_blank');
   }
 
+  comingSoonWarning() {
+    
+  }
+
   private populatePie() {
     const expiredRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsExpiredCount);
     const authorizedForApprovalRelationships = this.getCounterValue(this.distributorSummary.summaryCounters, CounterTypeEnum.RelationshipsAuthorizedForApprovalCount);
