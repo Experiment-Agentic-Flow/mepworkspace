@@ -30,7 +30,7 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
 
   @Input() isDisable: boolean;
   @Output() onSelect = new EventEmitter();
-  @Output() onChanges = new EventEmitter<{ id: string }>();
+  @Output() onChanges = new EventEmitter<FormulaDefinitionChanges>();
   @Input('id') set setId(id: string) {
     /**
          * MEPTW-3018

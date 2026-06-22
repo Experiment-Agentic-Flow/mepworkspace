@@ -188,8 +188,8 @@ describe('FeatureVisibilityService', () => {
 
   it('should expose available presets', () => {
     const presetIds = service.getPresets().map((preset) => preset.id);
-    expect(presetIds).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
-    expect(service.presets().map((preset) => preset.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
+    expect(presetIds).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
+    expect(service.presets().map((preset) => preset.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
   });
 
   it('should apply preset overrides deterministically', () => {
@@ -337,11 +337,11 @@ describe('FeatureVisibilityService', () => {
     if (!service.canUseLocalOverrides) return;
     localStorage.setItem('fabui_feature_visibility_preset_definitions', '{bad-json');
     service = createService();
-    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
+    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
 
     localStorage.setItem('fabui_feature_visibility_preset_definitions', JSON.stringify({ nope: true }));
     service = createService();
-    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default', 'may26-shareout-copy']);
+    expect(service.getPresets().map((p) => p.id)).toEqual(['internal-all', 'may26-shareout', 'developer-default']);
   });
 
   it('should ignore preset definitions containing unknown override keys', () => {
