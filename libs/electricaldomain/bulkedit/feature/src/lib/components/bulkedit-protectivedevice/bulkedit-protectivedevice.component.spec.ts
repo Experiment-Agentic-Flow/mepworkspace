@@ -845,6 +845,32 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
     });
 
+    it('should add readonly styling when RCBO EFS availability is false in store-backed options', () => {
+      bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
+        createProtectiveDeviceRowOptionsState(
+          'owner-123',
+          createMockDeviceCombinationOptions({
+            ocpd: {
+              hasRcd: true,
+              hasAfdd: false,
+              isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'n/a'),
+            },
+          })
+        )
+      );
+
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ownerId: 'owner-123',
+        ocpd: { family: 'RCBO' },
+        rcd: null,
+      });
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
     it('should clear readonly styling from merged earth fault selectivity cells when they are editable', () => {
       const event = createCellPreparedEvent('earthFaultSelectivity', {
         ocpd: { family: 'RCBO' },

@@ -470,7 +470,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const deviceField = this.getEarthFaultSelectivityDeviceField(currentRow);
+    const deviceField = this.getAvailableEarthFaultSelectivityDeviceField(currentRow);
     if (!deviceField || !currentRow?.[deviceField]) {
       return;
     }
@@ -857,7 +857,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private getEarthFaultSelectivityValue(
     rowData: EarthFaultSelectivityRowData | null | undefined,
     ): boolean | null {
-    const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
+    const deviceField = this.getAvailableEarthFaultSelectivityDeviceField(rowData);
     if (!deviceField) {
       return null;
     }
@@ -872,7 +872,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     value: unknown,
   ): void {
     const checked = Boolean(value);
-    const deviceField = this.getEarthFaultSelectivityDeviceField(currentRowData);
+    const deviceField = this.getAvailableEarthFaultSelectivityDeviceField(currentRowData);
     newData['earthFaultSelectivity'] = checked;
 
     if (!deviceField) {
@@ -890,28 +890,46 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     };
   }
 
+  private getAvailableEarthFaultSelectivityDeviceField(
+    rowData: EarthFaultSelectivityRowData | null | undefined,
+  ): EarthFaultSelectivityDeviceField | null {
+    const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
+    return deviceField && this.hasEarthFaultSelectivityOptionAvailable(rowData, deviceField) ? deviceField : null;
+  }
+
+  private hasEarthFaultSelectivityOptionAvailable(
+    rowData: EarthFaultSelectivityRowData | null | undefined,
+    deviceField: EarthFaultSelectivityDeviceField,
+  ): boolean {
+    const protectiveDeviceOptions = rowData?.ownerId
+      ? this.getProtectiveDeviceOptions(rowData.ownerId.toString())
+      : null;
+
+    if (deviceField === (OCPD.toLowerCase() as EarthFaultSelectivityDeviceField)) {
+      const ocpdOptions = rowData?.ocpdOptions ?? protectiveDeviceOptions?.ocpd ?? null;
+      return Boolean(ocpdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
+    }
+
+    const rcdOptions = rowData?.rcdOptions ?? protectiveDeviceOptions?.rcdOptions ?? null;
+    return Boolean(rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
+  }
+
   private getEarthFaultSelectivityDeviceField(
     rowData: EarthFaultSelectivityRowData | null | undefined,
   ): EarthFaultSelectivityDeviceField | null {
-    const protectiveDeviceOptions = rowData?.ownerId ? this.getProtectiveDeviceOptions(rowData.ownerId.toString()) : null;
-    const rcdOptions = rowData?.rcdOptions ?? protectiveDeviceOptions?.rcdOptions ?? null;
-    const ocpdOptions = rowData?.ocpdOptions ?? protectiveDeviceOptions?.ocpd ?? null;
-    const rcdEfsAvailable = Boolean(rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
-    const ocpdEfsAvailable = Boolean(ocpdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
-
     if (!rowData?.ocpd && !rowData?.rcd) {
       return null;
     }
 
     if (rowData?.ocpd?.family?.includes('RCBO')) {
-      return ocpdEfsAvailable ? OCPD.toLowerCase() as EarthFaultSelectivityDeviceField : null;
+      return OCPD.toLowerCase() as EarthFaultSelectivityDeviceField;
     }
 
     if (!rowData?.rcd) {
       return null;
     }
 
-    if (rowData?.rcd && rcdEfsAvailable) {
+    if (rowData?.rcd) {
       return RCD.toLowerCase() as EarthFaultSelectivityDeviceField;
     }
 
@@ -921,7 +939,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private isEarthFaultSelectivityEditable(
     rowData: EarthFaultSelectivityRowData | null | undefined
   ): boolean {
-     return this.getEarthFaultSelectivityDeviceField(rowData) !== null;
+    return this.getAvailableEarthFaultSelectivityDeviceField(rowData) !== null;
   }
 
   private isRcdSelectionDisabled(rowData: RcdSelectionRowData | null | undefined): boolean {
