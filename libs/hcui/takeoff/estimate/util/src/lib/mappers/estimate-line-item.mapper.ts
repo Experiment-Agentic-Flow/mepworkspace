@@ -19,6 +19,7 @@ export class EstimateLineItemMapper {
       calculationBaseType: lineItem.assemblyProperties?.calculationBase,
       itemFrequency: lineItem.assemblyProperties?.itemFrequency ?? 0,
       itemQuantity: lineItem.assemblyProperties?.itemQuantity ?? 0,
+      id: lineItem.id,
     };
   }
 

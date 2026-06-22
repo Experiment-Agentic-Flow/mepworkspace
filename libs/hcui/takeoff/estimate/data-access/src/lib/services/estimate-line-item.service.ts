@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Inject, Injectable } from '@angular/core';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AssemblyView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
@@ -15,6 +16,7 @@ import { take, tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
+import { CreateAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({
   providedIn: 'root',
@@ -32,8 +34,11 @@ export class EstimateLineItemService {
     private authenticateApi: AuthenticateApi
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem`, assembly);
+  createAssembly(request: CreateAssemblyRequest) {
+    return this.httpClient.post<AssemblyView>(
+      `${this.estimateLineItemBaseURI}/v1/${request.estimateId}/assemblies/create`,
+      request
+    );
   }
 
   editAssembly(assembly: EstimateLineItem) {
@@ -232,5 +237,4 @@ export class EstimateLineItemService {
       this.toastService.error(error.message);
     }
   }
-
 }
