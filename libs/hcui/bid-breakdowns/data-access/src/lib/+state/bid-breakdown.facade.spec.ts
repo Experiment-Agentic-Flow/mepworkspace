@@ -158,24 +158,6 @@ describe('BidBreakdownFacade', () => {
     });
   });
 
-  describe('getCalculationStatus', () => {
-    it('should dispatch getCalculationStatus action', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.getCalculationStatus();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.getCalculationStatus());
-    });
-
-    it('should select calculationStatus from store', () => {
-      const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
-      store.overrideSelector(bidBreakdownQuery.getCalculationStatus, mockStatus.currentState);
-      store.refreshState();
-
-      expect(facade.calculationStatus()).toEqual(mockStatus.currentState);
-    });
-  });
-
   describe('createBidBreakdownCalculationHub', () => {
     it('should dispatch createBidBreakdownCalculationHub action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');

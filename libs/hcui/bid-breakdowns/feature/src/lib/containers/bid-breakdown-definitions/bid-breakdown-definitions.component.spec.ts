@@ -40,7 +40,6 @@ describe('BidBreakdownDefinitionsComponent', () => {
       bidBreakdownDefinitionsLoaded: signal(true),
       calculationStatus,
       loadBidBreakdownDefinitions: jest.fn(),
-      getCalculationStatus: jest.fn(),
       startCalculation: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
@@ -63,12 +62,6 @@ describe('BidBreakdownDefinitionsComponent', () => {
       fixture.detectChanges();
 
       expect(bidBreakdownFacade.loadBidBreakdownDefinitions).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call getCalculationStatus from bidBreakdownFacade', () => {
-      fixture.detectChanges();
-
-      expect(bidBreakdownFacade.getCalculationStatus).toHaveBeenCalledTimes(1);
     });
   });
 

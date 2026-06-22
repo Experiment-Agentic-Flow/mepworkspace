@@ -826,8 +826,7 @@ export const appRoutes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
       canActivateWithSelectedEstimate,
-      canActivateWithFeatureFlag,
-      BidBreakdownCalculationReadyGuard,
+      canActivateWithFeatureFlag,      
       BidBreakdownViewGuard,
     ],
     data: {

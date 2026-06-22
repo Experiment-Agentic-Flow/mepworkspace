@@ -11,6 +11,7 @@ export interface BidBreakdownState {
   bidBreakdowns: BidBreakdown[];
   bidBreakdownsLoaded: boolean;
   calculationStatus: CalculationStatusState | null;
+  isLoading: boolean;
 }
 
 export interface BidBreakdownPartialState {
@@ -24,6 +25,7 @@ export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdowns: [],
   bidBreakdownsLoaded: false,
   calculationStatus: null,
+  isLoading: false,
 };
 
 export const bidBreakdownReducer = createReducer(
@@ -52,29 +54,19 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     bidBreakdownsLoaded: false,
     bidBreakdowns: [],
+    isLoading: true,
   })),
-  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdowns }) => ({
+  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdowns, currentState }) => ({
     ...state,
     bidBreakdowns: bidBreakdowns,
     bidBreakdownsLoaded: true,
+    calculationStatus: currentState,
+    isLoading: currentState === 'PendingCalculation' || currentState === 'Waiting'
   })),
   on(BidBreakdownActions.bidBreakdownsLoadError, (state) => ({
     ...state,
     bidBreakdowns: [],
     bidBreakdownsLoaded: false,
-  })),
-
-  on(BidBreakdownActions.getCalculationStatus, (state) => ({
-    ...state,
-    calculationStatus: null,
-  })),
-  on(BidBreakdownActions.getCalculationStatusSuccess, (state, { status }) => ({
-    ...state,
-    calculationStatus: status.currentState,
-  })),
-  on(BidBreakdownActions.getCalculationStatusFailed, (state) => ({
-    ...state,
-    calculationStatus: 'FailedCalculation',
   })),
   on(BidBreakdownActions.bidBreakdownCalculationCompleted, (state) => ({
     ...state,

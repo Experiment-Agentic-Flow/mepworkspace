@@ -1,4 +1,9 @@
-<div class="bid-breakdown-container hasBreadcrumbs mep-grid mep-grid-compact">
+<div
+  class="bid-breakdown-container hasBreadcrumbs mep-grid mep-grid-compact"
+  [mepSpinner]="isLoading()"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
   @if (bidBreakdownsLoaded()) {
     <mep-bid-breakdown-grid [bidBreakdowns]="bidBreakdowns()" />
   }

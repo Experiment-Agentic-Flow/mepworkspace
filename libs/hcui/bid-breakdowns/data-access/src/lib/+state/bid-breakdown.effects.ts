@@ -8,6 +8,7 @@ import {
   HubAction,
   createSignalRHub,
   signalrHubUnstarted,
+  signalrConnected,
   startSignalRHub,
   stopSignalRHub,
   switchMapHubToAction,
@@ -24,6 +25,7 @@ export const ngrxSignalr = {
   createSignalRHub,
   stopSignalRHub,
   signalrHubUnstarted,
+  signalrConnected,
 };
 
 @Injectable()
@@ -58,7 +60,12 @@ export class BidBreakdownEffects {
       ofType(BidBreakdownActions.loadBidBreakdowns),
       switchMap((action) =>
         this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
-          map((bidBreakdowns) => BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns })),
+          map((bidBreakdowns) =>
+            BidBreakdownActions.bidBreakdownsLoaded({
+              bidBreakdowns: bidBreakdowns.items,
+              currentState: bidBreakdowns.currentState,
+            })
+          ),
           catchError((error) => {
             return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
           })
@@ -67,37 +74,22 @@ export class BidBreakdownEffects {
     )
   );
 
-  getCalculationStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(BidBreakdownActions.getCalculationStatus),
-      switchMap(() =>
-        this.bidBreakdownService.getCalculationStatus().pipe(
-          map((status) => BidBreakdownActions.getCalculationStatusSuccess({ status })),
-          catchError(() => {
-            return of(BidBreakdownActions.getCalculationStatusFailed());
-          })
-        )
-      )
-    )
-  );
+  // triggerForceCalculationOnWaiting$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(BidBreakdownActions.getCalculationStatusSuccess),
+  //     filter(({ status }) => status.currentState === 'Waiting'),
+  //     switchMap(() =>
+  //       this.bidBreakdownService.forceCalculation().pipe(
+  //         map(() => BidBreakdownActions.forceCalculationSuccess()),
+  //         catchError(() => of(BidBreakdownActions.forceCalculationFailed()))
+  //       )
+  //     )
+  //   )
+  // );
 
-  triggerForceCalculationOnWaiting$ = createEffect(() =>
+  initBidBreakdownView$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(BidBreakdownActions.getCalculationStatusSuccess),
-      filter(({ status }) => status.currentState === 'Waiting'),
-      switchMap(() =>
-        this.bidBreakdownService.forceCalculation().pipe(
-          map(() => BidBreakdownActions.forceCalculationSuccess()),
-          catchError(() => of(BidBreakdownActions.forceCalculationFailed()))
-        )
-      )
-    )
-  );
-
-  createHubWhenPending$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(BidBreakdownActions.getCalculationStatusSuccess),
-      filter(({ status }) => status.currentState === 'Waiting' || status.currentState === 'PendingCalculation'),
+      ofType(BidBreakdownActions.initBidBreakdownView),
       map(() => BidBreakdownActions.createBidBreakdownCalculationHub())
     )
   );
@@ -114,6 +106,16 @@ export class BidBreakdownEffects {
 
         return ngrxSignalr.createSignalRHub(hub);
       })
+    )
+  );
+
+  loadDataAfterHubStarts$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrConnected), // specific action from ngrx-signalr-core
+      filter((action: any) => action.hubName === this.bidBreakdownCalculationHub.hubName),
+      map(() => this.bidBreakdownFacade.selectedBidBreakdownDefinition()),
+      filter((definition) => definition !== null),
+      map((definition) => BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: definition.id }))
     )
   );
 
@@ -143,6 +145,18 @@ export class BidBreakdownEffects {
   stopHubOnCompletion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.bidBreakdownCalculationCompleted, BidBreakdownActions.bidBreakdownCalculationFailed),
+      map(() => BidBreakdownActions.stopBidBreakdownCalculationHub())
+    )
+  );
+
+  // Disconnect the hub immediately if the data lands in a terminal state
+  stopHubOnTerminalState$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.bidBreakdownsLoaded),
+      filter(
+        ({ currentState }) =>
+          currentState === 'NotFound' || currentState === 'CompletedCalculation' || currentState === 'FailedCalculation'
+      ),
       map(() => BidBreakdownActions.stopBidBreakdownCalculationHub())
     )
   );

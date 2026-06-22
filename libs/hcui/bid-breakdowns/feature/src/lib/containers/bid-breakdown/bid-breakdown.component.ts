@@ -1,22 +1,30 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdown-grid/bid-breakdown-grid.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'hcui-bid-breakdown',
   templateUrl: './bid-breakdown.component.html',
   styleUrls: ['./bid-breakdown.component.scss'],
   standalone: true,
-  imports: [CommonModule, BidBreakdownGridComponent],
+  imports: [CommonModule, BidBreakdownGridComponent, SharedUserInterfaceMepSpinnerModule],
 })
-export class BidBreakdownComponent implements OnInit {
+export class BidBreakdownComponent implements OnInit, OnDestroy {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
   readonly bidBreakdownsLoaded = this.bidBreakdownFacade.bidBreakdownsLoaded;
+  readonly isLoading = this.bidBreakdownFacade.isLoading;
   readonly bidBreakdowns = this.bidBreakdownFacade.bidBreakdowns;
 
   ngOnInit(): void {
-    this.bidBreakdownFacade.loadBidBreakdowns(this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.id);
+    // this.bidBreakdownFacade.loadBidBreakdowns(this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.id);
+    this.bidBreakdownFacade.initBidBreakdownView();
+  }
+
+  ngOnDestroy(): void {
+    // Stop the hub connection when the component is destroyed to prevent memory leaks and unnecessary connections
+    this.bidBreakdownFacade.stopBidBreakdownCalculationHub();
   }
 }
