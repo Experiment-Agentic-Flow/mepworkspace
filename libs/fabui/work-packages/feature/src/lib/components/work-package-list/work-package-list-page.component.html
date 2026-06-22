@@ -1,0 +1,128 @@
+<fabui-panel-toolbar-layout
+  [tools]="toolbarTools()"
+  [activeTool]="activeTool()"
+  [(isPanelOpen)]="isPanelOpen"
+  (toolSelected)="onToolbarToolSelected($event)"
+>
+  <ng-container fabuiPageSplitContent>
+    <fabui-layout [direction]="'column'" [fill]="'content'">
+      <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="work-packages-page__header">
+        <!--<div fabuiLeft class="work-packages-page__header--left"></div>-->
+        <div fabuiContent class="work-packages-page__header--content">
+          <h1>Work Packages</h1>
+          <h2>Manage and prioritize fabrication work packages</h2>
+        </div>
+        <div fabuiRight class="work-packages-page__header--right">
+          <!--header right...-->
+        </div>
+      </fabui-layout>
+
+      <div fabuiContent class="work-packages-page__body">
+        <fabui-layout [direction]="'column'" [fill]="'content'">
+          <div fabuiHeader class="work-packages-page__body--controls">
+            <fabui-work-package-list-controls
+              [viewMode]="viewMode()"
+              [searchTerm]="searchTerm()"
+              [paginationLoaded]="paginationLoaded()"
+              [paginationTotal]="paginationTotal()"
+              (showColumnChooser)="showColumnChooser.set($event)"
+              (viewModeChange)="viewMode.set($event)"
+              (searchTermChange)="searchTerm.set($event)"
+            ></fabui-work-package-list-controls>
+          </div>
+          <div fabuiContent class="work-packages-page__body--content">
+            <fabui-work-package-list
+              [showColumnChooser]="showColumnChooser()"
+              [viewMode]="viewMode()"
+              [searchCriteria]="searchCriteria()"
+              [mappedPickLists]="mappedPickLists()"
+              (createClick)="onCreateClick()"
+              (editClick)="onEditClick($event)"
+              (deleteClick)="onDeleteClick($event)"
+              (paginationLoadedChange)="paginationLoaded.set($event)"
+              (paginationTotalChange)="paginationTotal.set($event)"
+            ></fabui-work-package-list>
+          </div>
+        </fabui-layout>
+        <!--
+        <fabui-work-packages-grid [showProjectColumn]="true"></fabui-work-packages-grid>
+        -->
+      </div>
+    </fabui-layout>
+  </ng-container>
+
+  <ng-container fabuiPageSplitPanel>
+    @if (activeTool() === 'filter') {
+      load filter component...
+    }
+    @if (activeTool() === 'settings') {
+      load settings component...
+    }
+    @if (activeTool() === 'add' || activeTool() === 'edit') {
+      <fabui-work-package-editor
+        [editorStyle]="'accordion'"
+        [workPackage]="selectedWorkPackage()"
+        (saved)="onEditorSaved()"
+        (cancel)="onEditorCancel()"
+      ></fabui-work-package-editor>
+    }
+  </ng-container>
+</fabui-panel-toolbar-layout>
+
+<fabui-modus-wc-modal
+  *transloco="let t; prefix: 'workPackages'"
+  position="center"
+  [modalId]="'WPCancelEditConfirmModal'"
+  [fullscreen]="false"
+  [visible]="cancelEditConfirmOpen()"
+  (modalClose)="onCancelEditDismiss()"
+  backdrop="static"
+>
+  <div slot="header">
+    <h1 class="modal-title">
+      {{ t('cancelEditDialog.primaryText', { packageId: selectedWorkPackage()?.name ?? selectedWorkPackage()?.id ?? '' }) }}
+    </h1>
+  </div>
+
+  <div slot="content" class="modal-body">
+    {{ t('cancelEditDialog.secondaryText') }}
+  </div>
+
+  <div slot="footer" class="modal-actions">
+    <modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (buttonClick)="onCancelEditDismiss()">
+      <span>{{ t('cancelEditDialog.cancelButton') }}</span>
+    </modus-wc-button>
+    <modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (buttonClick)="onCancelEditConfirmed()">
+      <span>{{ t('cancelEditDialog.confirmButton') }}</span>
+    </modus-wc-button>
+  </div>
+</fabui-modus-wc-modal>
+
+<fabui-modus-wc-modal
+  *transloco="let t; prefix: 'workPackages'"
+  position="center"
+  [modalId]="'WPDeleteConfirmModal'"
+  [fullscreen]="false"
+  [visible]="deleteConfirmOpen()"
+  (modalClose)="onDeleteCancel()"
+  backdrop="static"
+>
+  <div slot="header">
+    <h1 class="modal-title">
+      {{ t('deleteDialog.primaryText', { packageId: getPendingDeletePackageDisplayId() }) }}
+    </h1>
+  </div>
+
+  <div slot="content" class="modal-body">
+    {{ t('deleteDialog.secondaryText') }}
+  </div>
+
+  <div slot="footer" class="modal-actions">
+    <modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (buttonClick)="onDeleteCancel()">
+      <span>{{ t('deleteDialog.cancelButton') }}</span>
+    </modus-wc-button>
+    <modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (buttonClick)="onDeleteConfirm()">
+      <span>{{ t('deleteDialog.confirmButton') }}</span>
+    </modus-wc-button>
+  </div>
+</fabui-modus-wc-modal>

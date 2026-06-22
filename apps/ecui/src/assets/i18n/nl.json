@@ -72,6 +72,23 @@
     "drawingsAlreadyOpened": "nl - Drawings/Graphical Takeoff is already opened in another tab. Only one tab is currently supported.",
     "alertMessage": "nl - The Parent Tab has been closed or the estimate was closed. Please close this tab and reopen it from the estimate to use drawings again!"
   },
+  "settingsMenu": {
+    "termsOfService": "nl - Terms of Service",
+    "signOut": "nl - Sign Out",
+    "signOutConfirm": "nl - Are you sure you want to sign out?",
+    "signOutCancel": "nl - Cancel",
+    "amp": "nl - Account Management",
+    "myContent": "nl - My Content",
+    "companySettings": "nl - Company Settings",
+    "contacts": "nl - Contacts",
+    "manageAccount": "nl - Manage Account",
+    "tooltip": {
+      "mainMenu": "nl - Main menu",
+      "home": "nl - Home",
+      "help": "nl - Help",
+      "profile": "nl - Profile"
+    }
+  },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
     "gatewayTimeout": "nl - License - Timeout!",
@@ -1039,6 +1056,9 @@
   },
   "sortingPanel": {
     "chipPanelTitle": "nl - Sorting and Grouping:",
+    "disabledText": "nl - Adding Sorts to this View is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View has a fixed sort.  Select a different View that you can sort.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View does not support sorting.  Select a different View that you can sort.",
     "addSort": "nl - Add Sort",
     "noSortApplied": "nl - No Sorts applied",
     "messageToAddSort": "nl - Click 'Add Sort' to select the field you want to sort this View by.",
@@ -1053,14 +1073,14 @@
   "filteringPanel": {
     "chipPanelTitle": "nl - Filtering:",
     "disabledText": "nl - Adding Filters is disabled",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered.  Select a different View that you can filter.",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "nl - Add Filter",
     "noFiltersApplied": "nl - No Filters applied",
     "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
     "placeholderToSelectField": "nl - Select a field to filter",
     "and": "nl - AND",
-    "or": "nl - OR",
-    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered",
-    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered"
+    "or": "nl - OR"
   },
   "printOptions": {
     "title": "nl - Print Options",
@@ -1409,6 +1429,10 @@
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
+    "duplicateEstimateFailed": {
+      "title": "nl - Duplicate Estimate Failed",
+      "message": "nl - The estimate was not duplicated because of one or more errors:"
+    },
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
@@ -1434,7 +1458,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
         "wbsItem": "nl - WBS Item Quantities",
-        "totalsPage": "nl - Totals",
+        "totalsPageTabular": "nl - Totals - Tabular",
+        "totalsPageLedger": "nl - Totals - Ledger",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
         "labor": "nl - Labor",
@@ -1524,13 +1549,19 @@
       "isAlternateActive": "nl - TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentOfNetCostsRowName": "nl - Percent of Net Costs",
+      "netCostsPerUnitRowName": "nl - Net Costs per Project Unit",
+      "hoursRowName": "nl - Hours",
+      "percentOfGrandCostsRowName": "nl - Percent of Grand Total",
+      "grandCostsPerUnitRowName": "nl - Grand Total per Project Unit",
       "id": "nl - Id",
-      "value": "nl - Value",
       "name": "nl - Name",
+      "value": "nl - Markup Value",
       "calculated_total": "nl - Total",
       "percent": "nl - Percent",
       "calculated_quantity": "nl - Hours",
       "tag": "nl - Tag",
+      "calcType": "nl - Markup Type",      
       "calculatedByCostTypeCode_total": "nl - [[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "nl - [[costTypeName]] [[displayNameQuantity]]"
     },
@@ -1847,8 +1878,6 @@
   "drawings": {
     "title": "nl - Drawings",
     "convertDrawing": "nl - Failed to process drawing",
-    "physicalDrawing": "nl - Physical Drawing",
-    "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "nl - The drawing has been successfully downloaded."
   },
@@ -1955,6 +1984,7 @@
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
       "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
       "estimate.AddEstimateItems": "nl - Add items",
+      "estimate.openDrawings": "nl - Drawings",
       "estimate.settings": "nl - Grid settings",
       "estimate.ManageTotalsPageItems": "nl - Manage",
       "find.ToggleFind": "nl - Find in spreadsheet",
@@ -2105,6 +2135,18 @@
       "viewDeleteSuccess": "nl - View successfully deleted."
     }
   },
+  "typeName": {
+    "estimateItem": "nl - Estimate Item",
+    "estimateItems": "nl - Estimate Items",
+    "totalsPageItem": "nl - Totals Page Item",
+    "totalsPageItems": "nl - Totals Page Items",
+    "wbsHierarchy": "nl - WBS Hierarchy",
+    "wbsHierarchies": "nl - WBS Hierarchies",
+    "wbsItem": "nl - WBS Item",
+    "wbsItems": "nl - WBS Items",
+    "wbsEstimateIntersect": "nl - WBS Estimate Intersect",
+    "wbsEstimateIntersects": "nl - WBS Estimate Intersects"
+  },
   "errorMessageForServiceFailures": {
     "loadingData": "nl - Failed to load data",
     "gettingData": "nl - Error getting data",
@@ -2135,6 +2177,7 @@
     "updatingItems": "nl - Failed to update items",
     "creatingItems": "nl - Failed to create items",
     "deletingItems": "nl - Failed to delete items",
+    "loadingItems": "nl - Failed to load items",
     "creatingWbsItems": "nl - Failed to create {{count}} WBS items",
     "creatingWbsHierarchies": "nl - Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "nl - Failed to create, update, and or delete items",

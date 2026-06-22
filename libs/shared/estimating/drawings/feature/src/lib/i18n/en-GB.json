@@ -3,6 +3,8 @@
   "create": "Create",
   "cancel": "Cancel",
   "drawings": {
+    "noDrawingsAdded": "No drawings have been added",
+    "selected": "selected",
     "deleteDrawing": "Delete drawing",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "cannotDeleteHeader": "Unable to delete drawing",
@@ -11,6 +13,8 @@
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
+    "uploadedOldestFirst": "Uploaded (oldest first)",
+    "uploadedMostRecentFirst": "Uploaded (most recent first)",
     "takeOffWithDrawings": "Takeoff with drawings",
     "takeOffWithoutDrawings": "Takeoff without drawings",
     "continue": "Continue",
@@ -21,7 +25,8 @@
     "scaleNotDetected": "Scale could not be detected automatically",
     "calibrateDrawing": "Calibrate Drawing",
     "drawingsConvertedProgressText": "{{drawingsConverted}} of {{totalDrawingToConvert}} converted",
-    "drawingsText": "Drawings",
+    "drawings": "drawings",
+    "displayingXOfYDrawings": "Displaying {{x}} of {{y}} drawings",
     "drawingsConverted": "drawings converted",
     "drawingsSuccessfullyConverted": "drawings successfully converted.",
     "conversionsFailed": "conversions failed",
@@ -157,7 +162,6 @@
     "drawingsSelected": "drawings selected",
     "cancel": "Cancel",
     "dateFormat": "dd/MM/yyyy",
-    "search": "Search",
     "drawingNameRequired": "Drawing name is required",
     "noScaleSelected": "No Scale Selected",
     "uniqueNameValidation": "Drawing number and name combination must be unique",
@@ -210,7 +214,6 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filter list",
-    "searchDrawings": "Search Drawings",
     "footer": {
       "scale": "Scale"
     },

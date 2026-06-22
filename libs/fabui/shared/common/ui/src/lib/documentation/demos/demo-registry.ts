@@ -1,5 +1,4 @@
 import type { DocEntry } from '../doc-entry.model';
-import { DOC_ENTRIES as FABUI_MODAL_DOC_ENTRIES, FabuiModalDemoComponent } from './fabui-modal-demo/fabui-modal-demo.component';
 import { DOC_ENTRIES as FABUI_PANEL_DOC_ENTRIES, FabuiPanelDemoComponent } from './fabui-panel-demo/fabui-panel-demo.component';
 import { DOC_ENTRIES as FABUI_TOOLBAR_DOC_ENTRIES, FabuiToolbarDemoComponent } from './fabui-toolbar-demo/fabui-toolbar-demo.component';
 import {
@@ -18,7 +17,6 @@ import { DOC_ENTRIES as MODUS_WC_TIME_DOC_ENTRIES, FabuiModusWcTimeDemoComponent
 import { DOC_ENTRIES as MODUS_WC_MODAL_DOC_ENTRIES, FabuiModusWcModalDemoComponent } from './fabui-modus-wc-modal-demo/fabui-modus-wc-modal-demo.component';
 
 export const DEMO_COMPONENTS = [
-	FabuiModalDemoComponent,
 	FabuiPanelDemoComponent,
 	FabuiToolbarDemoComponent,
 	FabuiModusWcCheckboxDemoComponent,
@@ -35,7 +33,6 @@ export const DEMO_COMPONENTS = [
 ];
 
 export const DEMO_DOC_ENTRIES: DocEntry[] = [
-	...FABUI_MODAL_DOC_ENTRIES,
 	...FABUI_PANEL_DOC_ENTRIES,
 	...FABUI_TOOLBAR_DOC_ENTRIES,
 	...MODUS_WC_CHECKBOX_DOC_ENTRIES,

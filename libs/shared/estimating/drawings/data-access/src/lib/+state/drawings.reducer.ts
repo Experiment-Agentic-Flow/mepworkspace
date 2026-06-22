@@ -1,4 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConvertedDrawingStatus,
   Drawing,
@@ -6,7 +7,6 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
-  FileBoundingBoxResult,
   FileCountResult,
   FileSearchMatch,
   RenameDrawingContext,
@@ -17,7 +17,6 @@ import {
   beginConversionError,
   clearDrawings,
   clearSelectedDrawing,
-  clearSelectedDrawingIds,
   convertDrawingError,
   convertDrawingSuccess,
   convertDrawings,
@@ -35,8 +34,6 @@ import {
   editDrawingScaleError,
   editDrawingStatus,
   editDrawingStatusError,
-  editDrawingVersionText,
-  editDrawingVersionTextError,
   editMultipleDrawingsScale,
   editMultipleDrawingsScaleError,
   editMultipleDrawingsScaleSuccess,
@@ -76,7 +73,6 @@ import {
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -104,7 +100,11 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
   busy?: boolean;
 
-  selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
+  /**
+   * List of selected active drawings. May temporarily contain inactive or deleted drawings which are only filtered out
+   * in selectors.
+   */
+  selectedDrawingIds: Set<string>;
   idsOfDrawingsWithAnnotations: string[];
   isLoadDrawingsWithAnnotationsSuccess: boolean;
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[];
@@ -134,11 +134,9 @@ export interface TextSearchState {
 
 export interface AllDrawingsTextSearchState {
   countStatus: 'idle' | 'loading' | 'success' | 'failure';
-  searchStatus: 'idle' | 'loading' | 'success' | 'failure';
   query: string | null;
   estimateId: string | null;
   counts: FileCountResult[];
-  results: FileBoundingBoxResult[];
   error: unknown;
 }
 
@@ -153,7 +151,7 @@ export const initialState: DrawingsState = {
   currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
 
   estimateId: null,
-  selectedDrawingIds: [],
+  selectedDrawingIds: new Set([]),
   busy: false,
 
   idsOfDrawingsWithAnnotations: [],
@@ -181,11 +179,9 @@ export const initialState: DrawingsState = {
 
   allDrawingsTextSearch: {
     countStatus: 'idle',
-    searchStatus: 'idle',
     query: null,
     estimateId: null,
     counts: [],
-    results: [],
     error: null,
   },
 };
@@ -323,7 +319,6 @@ const reducer = createReducer(
         ...state,
         estimateId: action.estimateId,
         drawingsList: [],
-        selectedDrawingIds: [],
         totalDrawingsToConvert: 0,
         convertingList: [],
         drawingsConverted: [],
@@ -331,7 +326,6 @@ const reducer = createReducer(
     }
     return {
       ...state,
-      selectedDrawingIds: [],
     };
   }),
   on(refreshDrawingsSuccess, (state, action) => {
@@ -346,7 +340,7 @@ const reducer = createReducer(
     const previousSelectedIds = state.previousSelectedIds.filter((d) => drawingIds.includes(d));
     const nextSelectedIds = state.nextSelectedIds.filter((d) => drawingIds.includes(d));
     const selectedIdExists = drawingsList.find((d) => d.id === state.selectedId);
-    const noDrawingId = drawingsList.find((drawing) => drawing.order === 1000000)?.id;
+    const noDrawingId = null;
     const selectedId =
       noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
         ? getDigitalDrawingIdOrDefault(drawingsList)
@@ -361,17 +355,21 @@ const reducer = createReducer(
     };
   }),
   on(drawingsLoaded, (state, action) => {
-    //filter the drawings that are already added from converting drawings
-    const drawingPaths = action.drawings.map((drawing) => drawing.imagePath || drawing.pngPath);
+    const drawingsList = action.drawings.map((drawing) => {
+      return { ...drawing, hasAnnotations: state.idsOfDrawingsWithAnnotations?.includes(drawing.id) };
+    });
+
+    const drawingPaths = drawingsList.map((drawing) => drawing.imagePath || drawing.pngPath);
     const convertingList = state.convertingList.filter((c) =>
       drawingPaths.every((imgPath) => !imgPath?.includes(c.id))
     );
-    const selectedIdExists = action.drawings.find((d) => d.id === state.selectedId);
-    const noDrawingId = action.drawings.find((drawing) => drawing.order === 1000000)?.id;
-    const drawingIds = action.drawings.map((x) => x.id);
+
+    const selectedIdExists = drawingsList.find((d) => d.id === state.selectedId);
+    const noDrawingId = null;
+    const drawingIds = drawingsList.map((x) => x.id);
     const selectedId =
       noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
-        ? getDigitalDrawingIdOrDefault(action.drawings)
+        ? getDigitalDrawingIdOrDefault(drawingsList)
         : state.selectedId;
     const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
       state.selectedId,
@@ -379,10 +377,11 @@ const reducer = createReducer(
       state.previousSelectedIds,
       state.nextSelectedIds
     );
+
     return {
       ...state,
-      convertingList: convertingList,
-      drawingsList: action.drawings,
+      convertingList,
+      drawingsList,
       previousSelectedIds: previousSelectedIds.filter((d) => drawingIds.includes(d)),
       nextSelectedIds: nextSelectedIds.filter((d) => drawingIds.includes(d)),
       selectedId,
@@ -421,7 +420,6 @@ const reducer = createReducer(
     drawingsList: [],
     previousSelectedIds: [],
     nextSelectedIds: [],
-    selectedDrawingIds: [],
     selectedId: null,
   })),
   on(deleteDrawingSuccess, (state, action) => {
@@ -538,14 +536,6 @@ const reducer = createReducer(
       drawingsList: setProperties(state.drawingsList, changes),
     };
   }),
-  on(editDrawingVersionText, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),
-  })),
-  on(editDrawingVersionTextError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.oldVersionText),
-  })),
   on(editDrawingStatus, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.newStatus),
@@ -633,10 +623,6 @@ const reducer = createReducer(
   on(selectDrawingIds, (state, action) => ({
     ...state,
     selectedDrawingIds: action.drawingIds,
-  })),
-  on(clearSelectedDrawingIds, (state, action) => ({
-    ...state,
-    selectedDrawingIds: [],
   })),
   on(getDrawingsWithAnnotations, (state, action) => ({
     ...state,
@@ -798,7 +784,7 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(scaleChange, DrawingCommands.scaleChangeInProgress,(state, action) => {
+  on(scaleChange, DrawingCommands.scaleChangeInProgress, (state, action) => {
     const changes = [
       {
         drawingId: action.drawing.id,
@@ -901,44 +887,13 @@ const reducer = createReducer(
       error: action.error,
     },
   })),
-  on(AllDrawingsTextSearchActions.searchAllDrawings, (state, action) => ({
-    ...state,
-    allDrawingsTextSearch: {
-      ...state.allDrawingsTextSearch,
-      searchStatus: 'loading' as const,
-      estimateId: action.estimateId,
-      query: action.query,
-      results: [],
-      error: null,
-    },
-  })),
-  on(AllDrawingsTextSearchActions.searchAllDrawingsSuccess, (state, action) => ({
-    ...state,
-    allDrawingsTextSearch: {
-      ...state.allDrawingsTextSearch,
-      searchStatus: 'success' as const,
-      results: action.results,
-      error: null,
-    },
-  })),
-  on(AllDrawingsTextSearchActions.searchAllDrawingsFailure, (state, action) => ({
-    ...state,
-    allDrawingsTextSearch: {
-      ...state.allDrawingsTextSearch,
-      searchStatus: 'failure' as const,
-      results: [],
-      error: action.error,
-    },
-  })),
   on(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch, (state) => ({
     ...state,
     allDrawingsTextSearch: {
       countStatus: 'idle' as const,
-      searchStatus: 'idle' as const,
       query: null,
       estimateId: null,
       counts: [],
-      results: [],
       error: null,
     },
   }))

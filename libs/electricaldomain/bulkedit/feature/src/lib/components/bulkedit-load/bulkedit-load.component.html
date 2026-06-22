@@ -11,6 +11,8 @@
           [dataSource]="gridDataSource()"
           [gridOptions]="gridOptions()"
           [loading]="gridLoadingMessage()"
+          (onValidationErrorsChanged)="onValidationErrorsChanged($event)"
+          [locked]="gridLocked()"
         >
         </bulkedit-grid>
       }

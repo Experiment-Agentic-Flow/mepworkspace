@@ -1,0 +1,142 @@
+// ─── Associations ────────────────────────────────────────────────────────────
+
+export interface IProjectAssociation {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface IWorkshopAssociation {
+  id: string;
+  name: string;
+}
+
+export interface IWorkPackageAssemblyInfo {
+  id: string | null;
+  name: string | null;
+}
+
+export interface IWorkPackagePartInfo {
+  id: string | null;
+  name: string | null;
+}
+
+export interface IAuditInfo {
+  timestamp: string | null;
+  trimbleId: string | null;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  fullName: string | null;
+}
+
+// ─── Status ──────────────────────────────────────────────────────────────────
+
+/** 'Hold' is intentionally excluded — reserved for a future story with a separate isOnHold flag. */
+export type WorkPackageStatus = 'draft' | 'ready' | 'in-progress' | 'at-risk' | 'complete';
+
+export const STATUS_CONFIG: Record<WorkPackageStatus, { label: string; color: string; textColor: string }> = {
+  draft: {
+    label: 'Draft',
+    color: 'var(--fab-color-text-secondary, #6a6e79)',
+    textColor: '#ffffff',
+  },
+  ready: {
+    label: 'Ready',
+    color: 'var(--fab-color-status-info-alt, #0891b2)',
+    textColor: '#ffffff',
+  },
+  'in-progress': {
+    label: 'In Progress',
+    color: 'var(--fab-color-status-info, #0063a3)',
+    textColor: '#ffffff',
+  },
+  'at-risk': {
+    label: 'At Risk',
+    color: 'var(--fab-color-status-warning, #e87722)',
+    textColor: '#ffffff',
+  },
+  complete: {
+    label: 'Complete',
+    color: 'var(--fab-color-status-success, #1e8a44)',
+    textColor: '#ffffff',
+  },
+};
+
+// ─── Core Model ──────────────────────────────────────────────────────────────
+
+export interface IWorkPackage {
+  id: string;
+  /** Immutable after creation. */
+  prefix: string;
+  /** Integer; immutable after creation. */
+  number: number;
+  /** Incremented by the API on every update. */
+  version: number;
+  /** Computed by API as {prefix}-{number}; immutable after creation. */
+  name: string;
+  /** Nested association — replaces flat projectId/projectName/projectColor. Immutable after creation. */
+  project: IProjectAssociation;
+  description: string | null;
+  status: WorkPackageStatus;
+  /** Resolved association object; null = unassigned. */
+  workshop: IWorkshopAssociation | null;
+  /** ISO 8601. Form layer maps to/from Date. */
+  dueDate: string | null;
+  /** ISO 8601. */
+  vdcDueDate: string | null;
+  /** ISO 8601. */
+  fabricationStartDate: string | null;
+  tags: string[];
+  /** Assembly groups assigned to this work package. */
+  assemblies: IWorkPackageAssemblyInfo[] | null;
+  /** Loose (ungrouped) parts assigned to this work package. */
+  looseParts: IWorkPackagePartInfo[] | null;
+  /** Who created this record and when. */
+  createInfo: IAuditInfo | null;
+  /** Who last updated this record and when. */
+  updateInfo: IAuditInfo | null;
+}
+
+// ─── Request Models ───────────────────────────────────────────────────────────
+
+/**
+ * Max 5 tags; each tag max 20 chars.
+ * prefix: max 10 chars, no '-' allowed.
+ * number: auto-computed by API if omitted.
+ * workshopId: required if status = 'Ready'.
+ * dueDate: required if status = 'Ready'.
+ */
+export interface ICreateWorkPackageRequest {
+  projectId: string;
+  prefix: string;
+  number?: number | null;
+  dueDate?: string | null;
+  status?: string;
+  workshopId?: string | null;
+  description?: string | null;
+  vdcDueDate?: string | null;
+  fabricationStartDate?: string | null;
+  tags?: string[];
+}
+
+/**
+ * Same as ICreateWorkPackageRequest minus projectId, prefix, and number (read-only after creation).
+ * Full-replacement semantics: null = clear the field.
+ */
+export interface IUpdateWorkPackageRequest {
+  dueDate?: string | null;
+  status?: string;
+  workshopId?: string | null;
+  description?: string | null;
+  vdcDueDate?: string | null;
+  fabricationStartDate?: string | null;
+  tags?: string[];
+}
+
+// ─── Search / Pagination ─────────────────────────────────────────────────────
+
+export interface WorkPackageCreationDefaults {
+  lastPrefix: string;
+  nextNumber: number;
+}

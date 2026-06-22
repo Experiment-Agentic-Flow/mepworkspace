@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   BulkEditApplyService,
@@ -31,20 +31,20 @@ import {
 } from '@hcworkspace/electricaldomain/common/data-access';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
+import { filter, pairwise } from 'rxjs';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
-  imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
+  imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
-
+  
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
@@ -52,11 +52,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'earthFaultSelectivity'];
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase(), 'earthFaultSelectivity'];
+  private readonly linkableDeviceFields = new Set([OCPD.toLowerCase(), RCD.toLowerCase(), AFDD.toLowerCase()]);
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
-
-  private regulation: Regulation = DefaultRegulation;
+  private readonly batchApplying$ = toObservable(this.bulkEditFacade.batchApplyingProtectiveDevicesSignal);
 
   readonly gridLocked = computed(() =>
     this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal() || this.bulkEditFacade.batchApplyingProtectiveDevicesSignal()
@@ -102,21 +102,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly defaultColumnCaptions = {
     displayableOwnerName: 'Owner Name',
     protectedComponentName: 'Protected Component Name',
-    ocpd: 'OCPD', 
+    ocpd: OCPD,
     earthFaultSelectivity: 'Earth Fault Selectivity',
-    rcd: 'RCD', 
-    afdd: 'AFDD', 
+    rcd: RCD,
+    afdd: AFDD,
   } as const;
-  private pendingBatchUpdate : {
-    devices: DisplayableDeviceCombination[],
-    perRowAppliedStates: DisplayableDeviceCombination[],
-    selectedKeys: string[],
-  } | null = null; 
- 
-  private readonly yesNoLookup = [
-    { value: true, text: 'Yes' },
-    { value: false, text: 'No' },
-  ];
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -124,6 +114,17 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+  
+  private regulation: Regulation = DefaultRegulation;
+  private pendingBatchUpdate : {
+    devices: DisplayableDeviceCombination[],
+    perRowAppliedStates: DisplayableDeviceCombination[],
+    selectedKeys: string[],
+  } | null = null; 
+  private readonly yesNoLookup = [
+    { value: true, text: 'Yes' },
+    { value: false, text: 'No' },
+  ];
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
@@ -131,14 +132,16 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   bulkEditFilter: DeviceOwnershipFilter[] | undefined = undefined;
 
-  gridDataSource = computed(() => {const devices = this.bulkProtectiveDevicesSignal();
+  gridDataSource = computed(() => {
+    const devices = this.bulkProtectiveDevicesSignal();
     const extraValues = this.extraColumnsValuesSignal();
     return devices.map(device => ({
     ...device,
     compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
     ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
-  } 
-  ))});
+      } 
+    ))
+  });
 
   /**
    * Converts extra columns from the store into grid column definitions.
@@ -153,20 +156,27 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ownerName', this.defaultColumnCaptions.displayableOwnerName),
         allowEditing: false,
         allowFiltering: true,
+        disable: true,
         width: 150,
         minWidth: 100,
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'protectedComponentName',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.protectedComponentName', this.defaultColumnCaptions.protectedComponentName),
         allowEditing: false,
         allowFiltering: true,
+        visible: false,
+        disable: true,
         width: 200,
         minWidth: 150,
         sortOrder: 'asc',
         sortIndex: 1,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'earthFaultSelectivity',
@@ -183,8 +193,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         cssClass: 'narrow-column-header',
         allowEditing: true,
         allowFiltering: true,
-        // TODO Will be implement in ELCAP-573
-        //disable: this.shouldShowEarthFaultSelectivityColumn(),
         width: 100,
         minWidth: 80,
         lookup: {
@@ -196,10 +204,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         setCellValue: (newData, value, currentRowData) => this.setEarthFaultSelectivityValue(newData, currentRowData, value),
       },
       {
-        dataField: 'ocpd',
+        dataField: OCPD.toLowerCase(),
         // OCPD's raw field value is an object(ProtectiveDevice), since DevExtreme sees objects it does not know how to render a text input(magnifiying glass filter)
         // Thefore, I force it the datatype to be string and use calculateDisplayValue to show the correct text in the cell, and calculateFilterExpression to enable filtering based on the display value. 
         dataType: 'string', 
+        cellTemplate: this.createProtectiveDeviceCellTemplate(OCPD.toLowerCase() as 'ocpd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
@@ -208,7 +217,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showOcpd(),
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, OCPD.toLowerCase() as EarthFaultSelectivityDeviceField),
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null)),
         // The source is required for the header filter row lookup to work, even if the filter itself is not a dropdown. 
         // DevExtreme applies the filter expression function to the values in the data source to determine which rows match the filter.
@@ -219,8 +228,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         }
       }, 
       {
-        dataField: 'rcd',
+        dataField: RCD.toLowerCase(),
         dataType: 'string',
+        cellTemplate: this.createProtectiveDeviceCellTemplate(RCD.toLowerCase() as 'rcd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
@@ -228,7 +238,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showRcd(),
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, RCD.toLowerCase() as EarthFaultSelectivityDeviceField),
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null)),
         headerFilter: {
           dataSource: (options: any) => { options.dataSource = this.rcdHeaderFilterDataSource()},
@@ -236,8 +246,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         }
       },
       {
-        dataField: 'afdd',
+        dataField: AFDD.toLowerCase(),
         dataType: 'string',
+        cellTemplate: this.createProtectiveDeviceCellTemplate(AFDD.toLowerCase() as 'afdd'),
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
@@ -245,7 +256,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         width: 350,
         minWidth: 300,
         visible: this.deviceQpProvider.showAfdd(),
-        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
+        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData, AFDD.toLowerCase() as EarthFaultSelectivityDeviceField),
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null)),
         headerFilter: {
           dataSource: (options: any) => { options.dataSource = this.afddHeaderFilterDataSource()},
@@ -262,12 +273,17 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     },
     selection: {
       mode: 'multiple',
+      showCheckBoxesMode: 'always',
     },
     scrolling: {
-      showScrollbar: 'onHover',
+      showScrollbar: 'never',
     },
-    width: '100%',
+    columnFixing: {
+      enabled: true,
+    },
     onRowUpdating: (event) => this.onRowUpdating(event),
+    onCellPrepared: (event) => this.onCellPrepared(event),
+    onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
     onCellClick: (event) => this.onCellClick(event),
@@ -328,7 +344,20 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         selectedKeys: [...this.navigationService.bulkEditSelectedKeys],
       };
     }
+    
+    /* 
+      Observe the batchApplyingSignal transition from true → false to know when the batch apply has completed 
+      and repaint the grid to reflect any changes from the batch apply.
+    */
+    this.batchApplying$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
+
   ngOnInit(): void {
     const projectId = this.projectId;
     if (projectId && this.navigationService.shouldLoadFresh() && !this.filterProvider.shouldWaitForFilter) {
@@ -420,7 +449,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         continue;
       }
 
-      if (isEarthFaultSelectivityChange && ['ocpd', 'rcd'].includes(column)) {
+      if (isEarthFaultSelectivityChange && [OCPD.toLowerCase(), RCD.toLowerCase()].includes(column)) {
         continue;
       }
 
@@ -441,7 +470,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const deviceField = this.getEarthFaultSelectivityDeviceField(currentRow);
+    const deviceField = this.getAvailableEarthFaultSelectivityDeviceField(currentRow);
     if (!deviceField || !currentRow?.[deviceField]) {
       return;
     }
@@ -509,9 +538,46 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     if (event.dataField === 'earthFaultSelectivity') {
       event.editorOptions = {
         ...event.editorOptions,
-        disabled: !this.isEarthFaultSelectivityEditable(event.row?.data, protectiveDeviceOptions),
+        disabled: !this.isEarthFaultSelectivityEditable(event.row?.data),
       };
     }
+  }
+
+  private onCellPrepared(event: CellPreparedEvent): void {
+    if (event.rowType !== 'data' || !event.cellElement) {
+      return;
+    }
+
+    const cellElement = event.cellElement as HTMLElement;
+
+    if (event.column?.dataField === 'earthFaultSelectivity') {
+      const isEditable = this.isEarthFaultSelectivityEditable(
+        event.data as EarthFaultSelectivityRowData | undefined,
+      );
+
+      cellElement.classList.toggle('readonly-column', !isEditable);
+      cellElement.classList.remove('disabled-cell');
+
+      if (!isEditable) {
+        cellElement.removeAttribute('title');
+        cellElement.setAttribute('aria-disabled', 'true');
+        return;
+      }
+
+      cellElement.removeAttribute('title');
+      cellElement.removeAttribute('aria-disabled');
+    }
+  }
+
+  private onEditingStart(event: EditingStartEvent): void {
+    if (
+      event.column?.dataField === 'earthFaultSelectivity' &&
+      !this.isEarthFaultSelectivityEditable(event.data as EarthFaultSelectivityRowData | undefined)
+    ) {
+      event.cancel = true;
+      return;
+    }
+
   }
 
   /**
@@ -621,6 +687,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       this.restoreFilterState(event.component, updatedField);
       return;
     }
+
     if (this.navigationService.isReturningWithCancel()) {
       this.preserveGridSelection(event.component, this.navigationService.bulkEditSelectedKeys);
       this.restoreFilterState(event.component);
@@ -633,6 +700,47 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         component.selectRows(keys, false);
         this.selectedRowKeys.set(keys);
       }
+  }
+
+  private getProtectiveDeviceDisplayValue(
+    rowData: DisplayableDeviceCombination | null | undefined,
+    deviceField: 'ocpd' | 'rcd' | 'afdd',
+  ): string {
+    return getDeviceName(
+      rowData?.[deviceField] ?? null,
+      this.translocoService.translate('common.device.auto'),
+      this.getDeviceOptions(rowData, deviceField)?.calculatedNominalRating ?? null,
+    );
+  }
+
+  private getDeviceOptions(
+    rowData: DisplayableDeviceCombination | null | undefined,
+    deviceField: 'ocpd' | 'rcd' | 'afdd',
+  ) {
+    switch (deviceField) {
+      case OCPD.toLowerCase():
+        return rowData?.ocpdOptions ?? null;
+      case RCD.toLowerCase():
+        return rowData?.rcdOptions ?? null;
+      case AFDD.toLowerCase():
+        return rowData?.afddOptions ?? null;
+      default:
+        return null;
+    }
+  }
+
+  private createProtectiveDeviceCellTemplate(deviceField: 'ocpd' | 'rcd' | 'afdd'): BulkEditColumnOptions['cellTemplate'] {
+    return ((container: HTMLElement, cellInfo: { data?: DisplayableDeviceCombination | null | undefined }): void => {
+      const value = this.getProtectiveDeviceDisplayValue(cellInfo?.data, deviceField);
+      const hasDevice = Boolean(cellInfo?.data?.[deviceField]);
+
+      container.textContent = '';
+
+      const span = document.createElement('span');
+      span.className = hasDevice ? 'protective-device-selector protective-device-selector--link' : 'protective-device-selector';
+      span.textContent = value;
+      container.appendChild(span);
+    }) as BulkEditColumnOptions['cellTemplate'];
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
@@ -658,7 +766,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     } as ProtectiveDevice;
   }
 
-  private applyDevicesChanges(): void {
+  private async applyDevicesChanges(): Promise<void> {
+    const gridInstance = this.bulkEditGrid()?.gridInstance;
+     if (gridInstance?.hasEditData()) {
+      // If there are pending changes in the grid, save them before applying to ensure the latest changes are included in the batch apply.
+      await gridInstance.saveEditData();
+    }
     const projectId = this.projectId;
     if(!projectId) {
       return;
@@ -741,7 +854,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private getEarthFaultSelectivityValue(
     rowData: EarthFaultSelectivityRowData | null | undefined,
     ): boolean | null {
-    const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
+    const deviceField = this.getAvailableEarthFaultSelectivityDeviceField(rowData);
     if (!deviceField) {
       return null;
     }
@@ -756,7 +869,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     value: unknown,
   ): void {
     const checked = Boolean(value);
-    const deviceField = this.getEarthFaultSelectivityDeviceField(currentRowData);
+    const deviceField = this.getAvailableEarthFaultSelectivityDeviceField(currentRowData);
     newData['earthFaultSelectivity'] = checked;
 
     if (!deviceField) {
@@ -774,48 +887,56 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     };
   }
 
+  private getAvailableEarthFaultSelectivityDeviceField(
+    rowData: EarthFaultSelectivityRowData | null | undefined,
+  ): EarthFaultSelectivityDeviceField | null {
+    const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
+    return deviceField && this.hasEarthFaultSelectivityOptionAvailable(rowData, deviceField) ? deviceField : null;
+  }
+
+  private hasEarthFaultSelectivityOptionAvailable(
+    rowData: EarthFaultSelectivityRowData | null | undefined,
+    deviceField: EarthFaultSelectivityDeviceField,
+  ): boolean {
+    const protectiveDeviceOptions = rowData?.ownerId
+      ? this.getProtectiveDeviceOptions(rowData.ownerId.toString())
+      : null;
+
+    if (deviceField === (OCPD.toLowerCase() as EarthFaultSelectivityDeviceField)) {
+      const ocpdOptions = rowData?.ocpdOptions ?? protectiveDeviceOptions?.ocpd ?? null;
+      return Boolean(ocpdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
+    }
+
+    const rcdOptions = rowData?.rcdOptions ?? protectiveDeviceOptions?.rcdOptions ?? null;
+    return Boolean(rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
+  }
+
   private getEarthFaultSelectivityDeviceField(
     rowData: EarthFaultSelectivityRowData | null | undefined,
   ): EarthFaultSelectivityDeviceField | null {
-    const protectiveDeviceOptions = rowData?.ownerId ? this.getProtectiveDeviceOptions(rowData.ownerId.toString()) : null;
-    const rcdOptions = rowData?.rcdOptions ?? protectiveDeviceOptions?.rcdOptions ?? null;
-    const ocpdOptions = rowData?.ocpdOptions ?? protectiveDeviceOptions?.ocpd ?? null;
-    const rcdEfsAvailable = Boolean(rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
-    const ocpdEfsAvailable = Boolean(ocpdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
-
     if (!rowData?.ocpd && !rowData?.rcd) {
       return null;
     }
 
-    if (rowData?.ocpd?.family === 'RCBO') {
-      return ocpdEfsAvailable ? 'ocpd' : null;
+    if (rowData?.ocpd?.family?.includes('RCBO')) {
+      return OCPD.toLowerCase() as EarthFaultSelectivityDeviceField;
     }
 
     if (!rowData?.rcd) {
       return null;
     }
 
-    if (rowData?.rcd && rcdEfsAvailable) {
-      return 'rcd';
+    if (rowData?.rcd) {
+      return RCD.toLowerCase() as EarthFaultSelectivityDeviceField;
     }
 
     return null;
   }
 
   private isEarthFaultSelectivityEditable(
-    rowData: EarthFaultSelectivityRowData | null | undefined,
-    protectiveDeviceOptions: DeviceCombinationOptions,
+    rowData: EarthFaultSelectivityRowData | null | undefined
   ): boolean {
-    const deviceField = this.getEarthFaultSelectivityDeviceField(rowData);
-    if (!deviceField) {
-      return false;
-    }
-
-    if (deviceField === 'ocpd') {
-      return Boolean(protectiveDeviceOptions.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available);
-    }
-
-    return Boolean(protectiveDeviceOptions.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available);
+    return this.getAvailableEarthFaultSelectivityDeviceField(rowData) !== null;
   }
 
   private isRcdSelectionDisabled(rowData: RcdSelectionRowData | null | undefined): boolean {

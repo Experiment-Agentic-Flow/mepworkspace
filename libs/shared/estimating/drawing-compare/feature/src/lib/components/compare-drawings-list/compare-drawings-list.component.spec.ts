@@ -1,36 +1,18 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { CompareDrawingsListComponent } from './compare-drawings-list.component';
-import { TranslocoService } from '@jsverse/transloco';
-import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { EMPTY, of } from 'rxjs';
 import { DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
+import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
+import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { CompareDrawingsListComponent } from './compare-drawings-list.component';
+import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
 
 describe('CompareDrawingsListComponent', () => {
-  const DrawingGridColumnDefinitionMock = {
-    name: {
-      dataField: 'name',
-    },
-    hasAnnotations: {
-      dataField: 'hasAnnotations',
-    },
-    scale: {
-      dataField: 'scale',
-    },
-    uploaded: {
-      dataField: 'uploaded',
-    },
-  };
-
   const mockList = <any>[
     {
       id: '7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8',
@@ -122,7 +104,6 @@ describe('CompareDrawingsListComponent', () => {
     },
   };
 
-
   const getMockGridOptions = () => {
     return {
       editing: {
@@ -150,7 +131,7 @@ describe('CompareDrawingsListComponent', () => {
         editing: {},
         hoverStateEnabled: false,
         scrolling: { showScrollbar: '' },
-        toolbarOptions: { 
+        toolbarOptions: {
           visible: false,
           elementAttr: {},
         },
@@ -161,39 +142,45 @@ describe('CompareDrawingsListComponent', () => {
   let component: CompareDrawingsListComponent;
   let fixture: ComponentFixture<CompareDrawingsListComponent>;
 
-  afterEach(() => {    
+  afterEach(() => {
     jest.clearAllMocks();
   });
 
   beforeEach(async () => {
     const drawingsFacade = {
+      allActiveDrawings$: of([]),
       currentActiveDrawings$: of([]),
       selectedDrawing$: EMPTY,
     };
 
-    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => DrawingGridColumnDefinitionMock }); // Required when overiding providers at component level.
-    TestBed.overrideProvider(CompareDrawingsListGridConfig, { useFactory: () => compareDrawingsListGridConfigStub }); // Required when overiding providers at component level.
+    TestBed.overrideComponent(CompareDrawingsListComponent, {
+      set: {
+        providers: [{ provide: CompareDrawingsListGridConfig, useValue: compareDrawingsListGridConfigStub }],
+      },
+    });
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule, 
+      imports: [
+        TranslocoLocaleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
         CompareDrawingsListComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
-        MockComponent(FoldersTreeViewComponent)
+        MockComponent(FoldersTreeViewComponent),
       ],
       providers: [
         TranslocoService,
         { provide: CompareDrawingsListGridConfig, useFactory: () => compareDrawingsListGridConfigStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -221,9 +208,9 @@ describe('CompareDrawingsListComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.gridOptions.dataSource).toEqual([ 
+      expect(component.gridOptions.dataSource).toEqual([
         { id: '2', name: 'dummy2', isDigitalDrawing: true },
-        { id: '3', name: 'dummy3', isDigitalDrawing: true }
+        { id: '3', name: 'dummy3', isDigitalDrawing: true },
       ]);
     });
   });
@@ -232,10 +219,12 @@ describe('CompareDrawingsListComponent', () => {
     it('should set the Current Drawings Selection to unmanaged', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.setCurrentDrawingsSelection = jest.fn();
-      
+
       component.onUnmanagedDrawingSelection();
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.unmanaged  });
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({
+        type: DrawingsSelectionOptions.unmanaged,
+      });
     });
   });
 
@@ -243,36 +232,40 @@ describe('CompareDrawingsListComponent', () => {
     it('should set the Current Drawings Selection to all when the folder is null', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.setCurrentDrawingsSelection = jest.fn();
-      
+
       component.onFolderSelectionChanged(null);
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.all  });
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.all });
     });
 
     it('should set the Current Drawings Selection to all when the folder is not selected', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.setCurrentDrawingsSelection = jest.fn();
-      
-      component.onFolderSelectionChanged(<any>{selected: false});
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.all  });
+      component.onFolderSelectionChanged(<any>{ selected: false });
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.all });
     });
 
     it('should set the Current Drawings Selection to folder wit the name and id', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.setCurrentDrawingsSelection = jest.fn();
-      
-      component.onFolderSelectionChanged(<any>{id: '1', name: 'Folder123', selected: true});
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({ type: DrawingsSelectionOptions.folder, id: '1', name: 'Folder123' });
+      component.onFolderSelectionChanged(<any>{ id: '1', name: 'Folder123', selected: true });
+
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledWith({
+        type: DrawingsSelectionOptions.folder,
+        id: '1',
+        name: 'Folder123',
+      });
     });
   });
 
   describe('Unmanaged Drawings Link', () => {
     it('should show the unmanaged drawings link if unmanagedDrawings is greater than 0', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.unmanagedActiveDrawings$ = of(<any>[{id: "123"}]);
-      
+      drawingsFacade.unmanagedActiveDrawings$ = of(<any>[{ id: '123' }]);
+
       const fixture = TestBed.createComponent(CompareDrawingsListComponent);
       fixture.detectChanges();
 
@@ -284,7 +277,7 @@ describe('CompareDrawingsListComponent', () => {
     it('should hide the unmanaged drawings link if unmanagedDrawings is 0', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.unmanagedActiveDrawings$ = of(<any>[]);
-      
+
       const fixture = TestBed.createComponent(CompareDrawingsListComponent);
       fixture.detectChanges();
 
@@ -348,27 +341,29 @@ describe('CompareDrawingsListComponent', () => {
       const compareDrawingsListGridConfig = TestBed.inject(CompareDrawingsListGridConfig);
       jest.spyOn(compareDrawingsListGridConfig, 'getGridOptions').mockReturnValue(<any>{
         scrolling: { showScrollbar: '' },
-        toolbarOptions: { 
+        toolbarOptions: {
           visible: false,
           elementAttr: {},
         },
       });
-      
+
       const fixture = TestBed.createComponent(CompareDrawingsListComponent);
       component = fixture.componentInstance;
       component.getGridConfigs();
 
-      expect(component.gridOptions).toEqual(expect.objectContaining({                 
-        toolbarOptions: {
-          visible: true,
-          elementAttr: { id: 'drawingCompareList' }
-        },
-        searchPanel: { 
-          visible: true, 
-          width: 240, 
-          placeholder: 'sharedDrawingCompareFeature.compareDrawingsList.searchPlaceholder'
-        }
-      }));
+      expect(component.gridOptions).toEqual(
+        expect.objectContaining({
+          toolbarOptions: {
+            visible: true,
+            elementAttr: { id: 'drawingCompareList' },
+          },
+          searchPanel: {
+            visible: true,
+            width: 240,
+            placeholder: 'sharedDrawingCompareFeature.compareDrawingsList.searchPlaceholder',
+          },
+        })
+      );
     });
   });
 });

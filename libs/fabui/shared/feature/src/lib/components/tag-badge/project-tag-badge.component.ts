@@ -1,7 +1,7 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 import { TagBadgeComponent } from './tag-badge.component';
-import { TagCategory } from '@hcworkspace/fabui/shared/data-access';
+import { TagCategory } from '@hcworkspace/fabui/shared/tags/data-access';
 
 /**
  * Project Tag Badge Component

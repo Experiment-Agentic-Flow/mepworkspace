@@ -1,0 +1,17 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: inline-flex;
+}
+
+label {
+  margin: 0 8px;
+  display: inline-flex;
+  gap: 8px;
+  user-select: none;
+  cursor: pointer;
+
+  input {
+    cursor: pointer;
+  }
+}

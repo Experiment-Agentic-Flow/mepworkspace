@@ -5,11 +5,11 @@ tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'search/t
 user-invocable: true
 disable-model-invocation: false
 handoffs:
-  - label: "Step 2: Review Implementation"
+  - label: "Step 5: Review Implementation"
     agent: Angular Reviewer
     prompt: "Review the local implementation changeset (not a PR diff). Check Nx boundaries, Angular 21+ patterns, security, and test adequacy."
     send: false
-  - label: "Step 3: Commit"
+  - label: "Step 6: Commit"
     agent: Git Operator
     prompt: "Stage and commit the implementation files confirmed by the user."
     send: false
@@ -74,14 +74,37 @@ Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace c
 
 ## Core Workflow
 
-### Step 0: Initialize Workflow
+### Step 1: Session Resume Check
 
-**Action**: Create initial workflow state
+**Action**: Before initializing, check for an existing state file.
+
+1. Check for `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml` (or derive key from attached spec path if no key was passed).
+2. If **not found**: proceed to Step 2 (Initialize) normally.
+3. If **found**: read `currentStep` and `resumable`.
+   - **Terminal state** (`complete`, `error`): display run summary and ask "Start fresh? (y/n)". If yes: proceed to Step 2 (Initialize).
+   - **Resumable state**: display resume prompt:
+     ```
+     ⏸ Interrupted implementation found for {issueKey}
+     Last step: {currentStep}  |  Interrupted at: {interruptedAt}
+     Completed: {completedSteps}
+
+     Resume from {currentStep}? (resume/restart/cancel)
+     ```
+   - If `resume`: skip completed steps (PREFLIGHT, IMPLEMENT, REVIEW as applicable).
+   - If `restart`: proceed to Step 2 (Initialize).
+   - If `cancel`: exit.
+
+### Step 2: Initialize Workflow
+
+**Action**: Create initial workflow state and persist to file.
 
 ```yaml
-workflowId: impl-{JIRA_KEY}-{timestamp}
+workflowId: wf-{JIRA_KEY}-{YYYYMMDDTHHmmssZ}
 workflowType: implementation
 currentStep: preflight
+resumable: true
+interruptedAt: null
+completedSteps: []
 spec:
   filePath: {user-provided}
   issueKey: pending
@@ -91,7 +114,9 @@ spec:
   qualityBucket: pending
 ```
 
-### Step 1: Pre-Flight Spec Quality Check (PREFLIGHT)
+Write this state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
+
+### Step 3: Pre-Flight Spec Quality Check (PREFLIGHT)
 
 **Action**:
 1. Resolve the spec file path:
@@ -119,15 +144,23 @@ Backend API:   {✅ Validated | ⚠️ Override — Swagger unavailable at spec 
 
 5. **Pre-flight is non-blocking**: warnings are informational. Proceed to IMPLEMENT after display.
 
+   **Exception — Epic/Spike guard**: If `issueType` is `Epic` or `Spike`, HARD STOP: "❌ This orchestrator implements Story-level specs only. Epic/Spike specs have no Implementation Plan. Redirect to the appropriate workflow or decompose the Epic into Story tickets first."
+
 6. If frontmatter fields are absent (spec not produced by `/create-specs`): log "Spec metadata not available — pre-flight skipped" and proceed.
 
-7. Capture `git status --porcelain` output as the pre-implementation baseline. Record in `artifacts.gitBaseline`. This is used in COMMIT to isolate files changed by this session only.
+7. **Lessons Surfacing**: Load relevant lessons before the developer begins implementation.
+   - Infer the primary app from the SPEC/CONTEXT predicted file list: the app is the most frequently occurring `apps/{app}/` path prefix in the Implementation Plan's file list. If no single app dominates (e.g., a pure shared-lib change), fall back to workspace-root lessons only.
+   - Read `apps/{app}/.github/lessons.md` (if it exists for the inferred app) and `.github/lessons.md` (workspace root, if it exists). If neither file exists, skip silently.
+   - Include any entries whose topic matches the current ticket's domain or issue type in the pre-flight output under a `### Lessons` section. If no relevant entries are found, skip the section.
 
-8. Update workflow state: `currentStep: implement`
+8. Capture `git status --porcelain` output as the pre-implementation baseline. Record in `artifacts.gitBaseline`. This is used in COMMIT to isolate files changed by this session only.
+
+9. Update workflow state: `currentStep: implement`. Add `preflight` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
 ```yaml
 currentStep: implement
+completedSteps: [preflight]
 spec:
   filePath: {path}
   issueKey: {extracted | unknown}
@@ -141,30 +174,52 @@ artifacts:
   gitBaseline: {git status output}
 ```
 
-### Step 2: Implementation & Tests (IMPLEMENT)
+### Step 4: Implementation & Tests (IMPLEMENT)
 
 **Action**:
 1. Follow the implementation rules defined in `.github/skills/implementation-rules/SKILL.md` (Sections 1–3: Pre-Implementation Validation, Controlled Implementation, Verification & Definition of Done).
    > **⚠️ SYNC WARNING**: The skill file owns the canonical implementation rules. Do not duplicate or override them here — always defer to that skill.
+   - **Read both artifacts**: Use `spec.filePath` (resolved in Step 3 via `SPEC-{JIRA_KEY}*.md` glob) and `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`. Both must be read before writing any code. The SPEC's Implementation Plan links to specific sections in the CONTEXT via Markdown anchors — follow those links.
    - Validate implementation plan against existing codebase
    - Implement all changes; maintain a running list of every created/modified file
    - Generate or update unit tests to achieve 100% coverage
    - Run tests to confirm all pass
 
-2. Record every created/modified file in `artifacts.changedFiles`. This list must NOT include the spec file itself or any `docs/specs/` files.
+2. **Lesson Capture** — evaluate after every IMPLEMENT iteration (including mid-run user corrections):
 
-3. Update workflow state: `currentStep: review`
+   A **confirmed correction event** is any of the following:
+   - (a) The user explicitly corrects generated code or an architecture choice mid-run.
+   - (b) A test run fails due to a code pattern mistake (not a test-setup issue).
+   - (c) The Angular Reviewer flags a code issue and the agent accepts the fix (`reviewIterations > 0`).
+   - Reviewer comments accepted without modification do NOT trigger lesson capture.
+
+   When a confirmed correction event occurs, **immediately** (before proceeding to the next step) append one lesson to the appropriate file:
+   - **App-scoped lesson**: write to `apps/{app}/.github/lessons.md` (inferred from SPEC/CONTEXT predicted file list as in PREFLIGHT). Create the file if absent.
+   - **Cross-cutting lesson** (shared lib patterns, Nx boundary rules, NgRx conventions, testing patterns, or if no single app is identifiable): write to `.github/lessons.md` at the workspace root. Create if absent.
+   - When a run touches both, write to both — the cross-cutting entry should be general, the app-scoped entry may include specifics.
+
+   Lesson format (one paragraph max):
+   ```
+   **[Situation]**: [Mistake made or pattern observed] → [Rule to apply next time]
+   ```
+
+   Example: `**[NgRx selector in template]**: Used selector directly in component template instead of exposing it via a facade method → Always expose store state through facade methods; components must not import selectors directly.`
+
+3. Record every created/modified file in `artifacts.changedFiles`. This list must NOT include the spec file itself or any `docs/specs/` files.
+
+4. Update workflow state: `currentStep: review`. Add `implement` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
 ```yaml
 currentStep: review
+completedSteps: [preflight, implement]
 artifacts:
   changedFiles: [{list of source, test, and config files}]
 ```
 
 **Blocking Condition**: Do NOT proceed to REVIEW unless tests pass and 100% coverage is confirmed.
 
-### Step 3: Local Implementation Review (REVIEW)
+### Step 5: Local Implementation Review (REVIEW)
 
 **Action**:
 1. Invoke the Angular Reviewer as a subagent on the local changeset (not a PR diff). MUST pass the list of changed files explicitly:
@@ -195,17 +250,19 @@ const reviewResult = await runSubagent({
    - If "skip": proceed with warning recorded in state
 
 3. **Spec Accuracy Check** (if `spec.issueKey` is known):
-   - Compare `artifacts.changedFiles` against the spec's "Impacted Components" file list.
+   - Extract the predicted file list from the SPEC's **Implementation Plan section** — collect every file path that appears in the phase steps (e.g., `libs/shared/estimating/grid-views/data-access/src/lib/+state/grid-views.effects.ts`). Also check the Technical Context's `## Data Layer Changes`, `## Component Changes`, and `## Component Impacted` sections for additional predicted paths.
+   - Compare `artifacts.changedFiles` against this combined predicted file list.
    - Report divergences to the user (non-blocking):
      - Modified but not in spec: files changed during implementation that the spec did not predict
      - In spec but not modified: files the spec listed but that were not touched
    - Record divergence summary in `artifacts.specAccuracySignal`
 
-4. Update workflow state: `currentStep: commit`
+4. Update workflow state: `currentStep: commit`. Add `review` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
 ```yaml
 currentStep: commit
+completedSteps: [preflight, implement, review]
 review:
   riskRating: Low | Moderate | High | Critical
   reviewIterations: {0-2}
@@ -217,7 +274,7 @@ artifacts:
     inSpecNotModified: [{file paths}]
 ```
 
-### Step 4: Commit (COMMIT)
+### Step 6: Commit (COMMIT)
 
 **Action**:
 1. Present the final file list to the user and **WAIT for explicit confirmation**:
@@ -242,6 +299,7 @@ Type "commit" to proceed or "skip" to defer.
    - `issueType`: `spec.issueType`
    - `files`: `artifacts.changedFiles` (filtered against `artifacts.gitBaseline`)
    - `specTitle`: `spec.title`
+   - `pushPolicy`: `confirm`
 
 3. If `artifacts.specAccuracySignal` has any entries and `spec.issueKey` is known, append a row to `docs/specs/METRICS.md`:
    ```
@@ -270,9 +328,9 @@ Type "commit" to proceed or "skip" to defer.
    ```
    If the spec file cannot be written, log a warning and continue — do NOT fail the workflow.
 
-5. Update workflow state: `currentStep: complete`
+5. Update workflow state: `currentStep: complete`. Add `commit` to `completedSteps`. Write final state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`. Then **archive**: move `implementation-workflow-state.yml` to `docs/specs/{JIRA_KEY}/archive/implementation-workflow-state-{workflowId}.yml` (create `archive/` directory if absent).
 
-### Step 5: Complete Workflow (COMPLETE)
+### Step 7: Complete Workflow (COMPLETE)
 
 **Output Format**:
 ```markdown
@@ -352,6 +410,27 @@ errors:
   errorMessage: {message | null}
 ---
 ```
+
+---
+
+## Audit Log Policy
+
+The orchestrator maintains `docs/specs/{JIRA_KEY}/audit.log` (append-only, never overwrite — same file used by the specs workflow for the same key). Append an entry at each significant decision point:
+
+- After PREFLIGHT: record spec quality gate results and any warnings
+- After REVIEW: record reviewer risk rating and user decision (fix/skip)
+- At user override decisions (reviewer risk escalation, spec accuracy divergences)
+- At COMPLETE: record final summary
+
+Entry format:
+```
+## {workflowId} | {ISO-8601-timestamp} | implementation-workflow-orchestrator
+Decision: {e.g., "PREFLIGHT complete; qualityScore=82; backendValidationOverride=false" | "REVIEW: riskRating=Moderate; user=skip"}
+Output: {state file updated | committed files list}
+Warnings: {any warnings or "none"}
+```
+
+The `workflowId` is generated in Step 2 (Initialize) following the canonical format `wf-{JIRA_KEY}-{YYYYMMDDTHHmmssZ}`.
 
 ---
 

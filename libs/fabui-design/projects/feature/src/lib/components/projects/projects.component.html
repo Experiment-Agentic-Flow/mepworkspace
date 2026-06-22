@@ -1,23 +1,27 @@
 <!-- FAB-6: Enhanced Projects UI with granular feature flags -->
 <!-- Toolbar Panel (right side - filters) -->
-<fabui-projects-toolbar-panel
-  #toolbarPanel
-  [projects]="projects()"
-  [currentFilterState]="currentFilterState()"
-  [activeFilterCount]="activeFilterCount()"
-  (opened)="onToolbarPanelOpened()"
-  (closing)="onToolbarPanelClosing()"
-  (closed)="onToolbarPanelClosed()"
-  (filterChange)="onFilterPanelChange($event)"
-  (resizeChanged)="onToolbarPanelResizeChanged($event)"
-/>
+@if (showProjectsToolbarPanel() && (showProjectsSideFilters() || showProjectsSettings())) {
+  <fabui-projects-toolbar-panel
+    #toolbarPanel
+    [showFilters]="showProjectsSideFilters()"
+    [showSettings]="showProjectsSettings()"
+    [projects]="projects()"
+    [currentFilterState]="currentFilterState()"
+    [activeFilterCount]="activeFilterCount()"
+    (opened)="onToolbarPanelOpened()"
+    (closing)="onToolbarPanelClosing()"
+    (closed)="onToolbarPanelClosed()"
+    (filterChange)="onFilterPanelChange($event)"
+    (resizeChanged)="onToolbarPanelResizeChanged($event)"
+  />
+}
 
 <div
   class="page-container"
   [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
   [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
   [style.margin-right.px]="
-    isMobileViewport() ? 0 : toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth
+    isMobileViewport() ? 0 : showProjectsToolbarPanel() ? (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth) : 0
   "
 >
   <!-- Fixed Header Container -->
@@ -30,16 +34,18 @@
           <p class="subtitle">Manage your fabrication projects and track progress</p>
         </div>
         <div class="header-actions">
-          <modus-wc-button
-            class="new-project-btn"
-            color="primary"
-            size="md"
-            variant="fill"
-            (buttonClick)="openCreateModal()"
-          >
-            <modus-wc-icon name="add" decorative size="sm" class="button-icon"></modus-wc-icon>
-            <span class="button-text">New Project</span>
-          </modus-wc-button>
+          @if (showProjectCreate()) {
+            <modus-wc-button
+              class="new-project-btn"
+              color="primary"
+              size="md"
+              variant="fill"
+              (buttonClick)="openCreateModal()"
+            >
+              <modus-wc-icon name="add" decorative size="sm" class="button-icon"></modus-wc-icon>
+              <span class="button-text">New Project</span>
+            </modus-wc-button>
+          }
         </div>
       </div>
     </div>
@@ -85,7 +91,7 @@
           <div class="stat-card-wrapper">
             <div class="stat-card">
               <div class="stat-icon assemblies">
-                <modus-wc-icon name="view_list" decorative size="md"></modus-wc-icon>
+                <modus-wc-icon name="group_items" decorative size="md"></modus-wc-icon>
               </div>
               <div class="stat-content">
                 <div class="stat-value">{{ totalProjects() * 12 }}</div>
@@ -110,14 +116,14 @@
     }
 
     <!-- FAB_6_FILTERS_TOOLBAR: Filter Toolbar -->
-    @if (showFiltersToolbar) {
+    @if (showFiltersToolbar && showProjectsFilterBar()) {
       <fabui-projects-filter
         [projects]="projects()"
         [totalProjects]="totalProjects()"
         [filteredCount]="filteredCount()"
         [loading]="initialLoad() && loading()"
         [viewMode]="viewMode()"
-        [showViewToggle]="showViewToggle"
+        [showViewToggle]="showViewToggle && (showProjectsCardView() || showProjectsTableView())"
         [filterPanelOpenInput]="filterPanelOpen()"
         [externalActiveFilterCount]="activeFilterCount()"
         (filterChange)="onFilterChange($event)"
@@ -135,7 +141,7 @@
     <!-- Initial Loading with Skeleton -->
     @if (initialLoad() && loading()) {
       <!-- Grid View Skeleton -->
-      @if (viewMode() === 'grid') {
+      @if (viewMode() === 'grid' && showProjectsCardView()) {
         <div class="projects-grid">
           @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
             <div class="enhanced-card skeleton-card-shell">
@@ -222,7 +228,7 @@
       }
 
       <!-- Table View Skeleton -->
-      @if (viewMode() === 'table') {
+      @if (viewMode() === 'table' && showProjectsTableView()) {
         <div class="skeleton-table-shell">
           @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track skeleton) {
             <div class="skeleton-table-row-shell">
@@ -246,6 +252,8 @@
           [cards]="cards()"
           [viewMode]="viewMode()"
           [showEnhancedCards]="showEnhancedCards"
+          [showSettingsAction]="showProjectsCardEdit() && showProjectSettingsRoute()"
+          [showQuickViewAction]="showProjectsCardPreview()"
           [projectSummaries]="projectSummaries()"
           tableTitle="Project"
           (cardClicked)="onCardClick($event)"
@@ -263,9 +271,11 @@
               <modus-wc-icon name="search" decorative size="lg" class="empty-state-icon"></modus-wc-icon>
               <h3>No projects found</h3>
               <p>Try reloading app or</p>
-              <modus-wc-button color="primary" size="sm" variant="outlined" (buttonClick)="openCreateModal()">
-                Create New Project
-              </modus-wc-button>
+              @if (showProjectCreate()) {
+                <modus-wc-button color="primary" size="sm" variant="outlined" (buttonClick)="openCreateModal()">
+                  Create New Project
+                </modus-wc-button>
+              }
             </div>
           </div>
         }
@@ -274,7 +284,7 @@
       <!-- Loading More - Show skeleton cards for next page -->
       @if (loadingMore() && !initialLoad()) {
         <!-- Grid View Skeleton -->
-        @if (viewMode() === 'grid') {
+        @if (viewMode() === 'grid' && showProjectsCardView()) {
           <div class="projects-grid">
             @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
               <div class="enhanced-card skeleton-card-shell">
@@ -369,7 +379,7 @@
         }
 
         <!-- Table View Skeleton -->
-        @if (viewMode() === 'table') {
+        @if (viewMode() === 'table' && showProjectsTableView()) {
           <div class="skeleton-table-shell">
             @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track skeleton) {
               <div class="skeleton-table-row-shell">

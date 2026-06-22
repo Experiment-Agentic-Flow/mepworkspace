@@ -13,6 +13,8 @@ export class VersionDrawingsSelectionGridColumnDefinition {
       dataField: 'name', // drawing name
       caption: this.translocoService.translate(`${featureScopeName}.batchDrawingVersioning.currentVersionsColumnLabel`),
       sortOrder: 'asc',
+      sortingMethod: this.sortingMethod,
+      allowSorting: true,
       width: '100%',
       allowSearch: true,
       allowFiltering: true,
@@ -25,4 +27,11 @@ export class VersionDrawingsSelectionGridColumnDefinition {
       },
     });
   }
+
+  readonly sortingMethod = (value1: string, value2: string): number => {
+    if (!value1 && value2) return -1;
+    if (!value1 && !value2) return 0;
+    if (value1 && !value2) return 1;
+    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
+  };
 }

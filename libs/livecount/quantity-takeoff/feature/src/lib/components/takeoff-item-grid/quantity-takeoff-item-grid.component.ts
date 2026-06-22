@@ -33,7 +33,6 @@ import {
   ConnectFileItem,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
-  TakeoffDataPublishRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, map, pairwise, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, Subject } from 'rxjs';
@@ -230,20 +229,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onElementUpdated() {
     this.endCustomLoading();
     (this.itemsGrid.dxGrid.dataSource as DataSource).reload();
-  }
-
-  async publishTakeoffData() {
-    this.beginCustomLoading();
-
-    const publishTakeoffDataRequest = this.buildPublishTakeoffDataRequest();
-
-    this.quantityTakeoffManagerFacade.publishTakeoffData(publishTakeoffDataRequest);
-
-    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
-
-    this.endCustomLoading();
-
-    this.handlePublishResponse(response);
   }
 
   downloadTakeoffItems() {
@@ -943,7 +928,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       // Skip 3D properties as they will be handled separately
       if (!is3DProperty(column.dataField)) {
         if (column.name === 'count') {
-          activeColumns.push(this.createPropertyInfo(column.caption, column.name, PropertyType.Number));
+          activeColumns.push(this.createPropertyInfo(column.caption, column.name, PropertyType.Count));
         } else {
           activeColumns.push(this.createPropertyInfo(column.caption, column.name));
         }
@@ -1177,9 +1162,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   };
 
   private onCellPrepared(e: CellPreparedEvent) {
-    if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
-      this.ExpandedRowKeys.push(e.row.key);
-      this.beginCustomLoading();
+    if (!!e.row && e.row.isExpanded) {
+      if (!this.ExpandedRowKeys.includes(e.row.key)) {
+        this.ExpandedRowKeys.push(e.row.key);
+        this.beginCustomLoading();
+      }
+      this.quantityTakeoffGridsCoordinatorService.itemGridExpanded(e.row.key);
     }
 
     this.quantityTakeoffGridsCoordinatorService.makeCellsReadOnlyIfAnnotated(e);
@@ -1240,17 +1228,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'toggle3DViewButton',
         location: 'before',
         htmlTemplateRef: this.threeDViewToggleTemplate,
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        id: 'publishTakeoffDataButton',
-        imageSrc: 'assets/images/sync-pending.svg',
-        disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
-        itemClicked: () => this.publishTakeoffData(),
-        hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
-          map((workflow) => workflow !== AddTakeoffWorkflow.None)
-        ),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -1336,29 +1313,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ),
       },
     ];
-  }
-
-  private buildPublishTakeoffDataRequest(): TakeoffDataPublishRequest {
-    const requiredTakeoffProperties = ['id', 'jobModelId', 'estimateId'];
-    return {
-      estimateId: this.selectedEstimateId,
-      activeColumns: [
-        ...requiredTakeoffProperties,
-        ...this.activeColumnsList
-          .filter((col) => col.id !== 'documentName' && col.id !== 'origin' && col.id !== this.gridConfig.rowSelector)
-          .map((col) => col.id),
-      ],
-    };
-  }
-
-  private handlePublishResponse(response: { isSuccess: boolean }) {
-    if (response.isSuccess) {
-      this.toastService.success(
-        this.translocoService.translate(featureScopeName + '.publishTakeoffData.successMessage')
-      );
-    } else {
-      this.toastService.error(this.translocoService.translate(featureScopeName + '.publishTakeoffData.failureMessage'));
-    }
   }
 
   private addNewRowToGrid(): void {
