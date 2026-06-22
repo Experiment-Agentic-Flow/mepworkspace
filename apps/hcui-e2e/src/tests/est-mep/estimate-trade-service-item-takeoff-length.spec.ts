@@ -143,7 +143,10 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // We capture that description from the create POST response
     // (below) and use it to match the audit-trail row.
     const searchTerm = "THHN-2-RED-STR-AL-1000R";
-    const lengthQuantity = "10";
+    // Numeric constant so fillLength(String(lengthQuantity)) and
+    // extraInvariants: { length: lengthQuantity } share a single
+    // source of truth — no Number("...") conversion needed.
+    const lengthQuantity = 10;
 
     // Step 2 — Land on /all-estimates, wait for the seeded estimate
     // row, and double-click into it. Same orchestration chain HON-38253
@@ -190,12 +193,11 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // future refactor that consolidates the two clicks into one
     // step does not need to revisit the predicate placement.
     //
-    // 60 s timeout (rather than 30 s) gives a comfortable margin for
-    // the takeoff orchestrator saga to round-trip on cold paths. The
-    // sibling assembly spec uses 60 s for the same reason — the
-    // saga can hold the request for a moment while WBS suggestion
-    // dispatches resolve. Custom-item specs use 30 s because their
-    // saga is shorter (no content-details load step).
+    // 30 s: this path goes through the library-takeoff saga
+    // (content-details GET → generateLineItem → createLineItem) but
+    // does NOT dispatch WBS suggestion actions, so it settles faster
+    // than the assembly path (which uses 60 s). Matches the timeout
+    // used by the sibling count-based spec (HON-38344).
     //
     // The predicate matches on URL + method only, NOT on status —
     // including `resp.status() >= 200 && < 300` would mean a 4xx
@@ -222,7 +224,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // Step 6b — Type the length quantity. The fillLength helper handles
     // the DevExtreme `dx-number-box` keyup/Tab dance so the model
     // commits before we click Commit.
-    await takeoffPanel.fillLength(lengthQuantity);
+    await takeoffPanel.fillLength(String(lengthQuantity));
 
     // Step 6c — Submit the takeoff. The Commit click fires the
     // create POST captured above.
@@ -282,6 +284,9 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // panel's animation. (This is a stability gate, not a functional
     // assertion — the only functional verification HON-38343 needs
     // is the audit-trail grid.)
+    // 15 s: panel closes synchronously on the success signal from the
+    // saga; shorter than the Playwright default (30 s) because no
+    // additional network round-trip occurs after the create POST.
     await expect(takeoffPanel.panel).toBeHidden({ timeout: 15_000 });
 
     // Step 7 — Verify the audit-trail grid was updated.
@@ -313,8 +318,15 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
         // `assemblyLength → length`, which is correct for count-based
         // items but inverted here. Override both columns so the
         // validator matches what the grid actually displays.
+        //
+        // count: 0 — the backend returns count: 0 (not null) for
+        // length-based components; verified against the POST response
+        // shape during HON-38343 acceptance testing. extraInvariants
+        // entries bypass the null-skip gate in verifyRowFromBackend
+        // (they go directly into expectedNumericCells — line 783 of
+        // audit-trail-grid.page.ts), so 0 is an active assertion.
         count: 0,
-        length: Number(lengthQuantity),
+        length: lengthQuantity,
       },
     });
 

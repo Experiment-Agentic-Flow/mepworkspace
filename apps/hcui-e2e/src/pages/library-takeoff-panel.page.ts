@@ -356,8 +356,8 @@ export class LibraryTakeoffPanelPage extends BasePage {
    * Type a numeric length value into the length input. Caller must
    * have ensured the measure type is "Length Based" (the dual of
    * {@link ensureCountBasedMeasure}) so the length input is mounted.
-   * Not used by HON-38344 — exposed for symmetry with future
-   * length-based Trade Service scenarios.
+   * Used by HON-38343 (length-based Trade Service takeoff); mirrored
+   * by {@link fillCount} for count-based paths.
    */
   async fillLength(value: string): Promise<void> {
     await this.fillDxNumberBox(this.lengthInput, value);
