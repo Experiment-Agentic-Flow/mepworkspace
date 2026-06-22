@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
@@ -11,11 +11,11 @@ import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Step0SelectionComponent {
-  // Outputs
+  readonly connectExistingEnabled = input(true);
   readonly modeSelected = output<'new' | 'existing'>();
 
-  // Methods
   selectMode(mode: 'new' | 'existing'): void {
+    if (mode === 'existing' && !this.connectExistingEnabled()) return;
     this.modeSelected.emit(mode);
   }
 }
