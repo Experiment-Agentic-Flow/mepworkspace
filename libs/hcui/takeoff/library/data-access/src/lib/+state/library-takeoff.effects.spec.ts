@@ -24,7 +24,7 @@ describe('LibraryTakeoffEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const mockProviderFactory = MockService(LibraryTakeoffProviderFactory, {
-      contentProviders$: of([]),
+      libraryTakeoffProviders$: of([]),
     });
 
     TestBed.configureTestingModule({
@@ -92,7 +92,7 @@ describe('LibraryTakeoffEffects', () => {
         };
 
         const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
-        mockProviderFactory.contentProviders$ = of([
+        mockProviderFactory.libraryTakeoffProviders$ = of([
           expectedProvider,
           { providerKey: 'other-provider', getContentDetails: () => undefined },
         ] as any);
@@ -124,7 +124,7 @@ describe('LibraryTakeoffEffects', () => {
         };
 
         const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
-        mockProviderFactory.contentProviders$ = of([expectedProvider] as any);
+        mockProviderFactory.libraryTakeoffProviders$ = of([expectedProvider] as any);
 
         const selectedContent = { catalog: 'item-catalog', itemId: 'item-id' };
         actions$.next(testCaseAction(selectedContent));
@@ -153,7 +153,7 @@ describe('LibraryTakeoffEffects', () => {
       };
 
       const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
-      mockProviderFactory.contentProviders$ = of([
+      mockProviderFactory.libraryTakeoffProviders$ = of([
         expectedProvider,
         { providerKey: 'other-provider', getContentDetails: () => undefined },
       ] as any);
@@ -189,7 +189,7 @@ describe('LibraryTakeoffEffects', () => {
       };
 
       const mockProviderFactory = TestBed.inject(LibraryTakeoffProviderFactory);
-      mockProviderFactory.contentProviders$ = of([expectedProvider] as any);
+      mockProviderFactory.libraryTakeoffProviders$ = of([expectedProvider] as any);
 
       const selectedContent = {
         catalog: 'item-catalog',

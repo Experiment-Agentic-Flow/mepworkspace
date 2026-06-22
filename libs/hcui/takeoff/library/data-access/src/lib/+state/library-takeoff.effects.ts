@@ -35,7 +35,7 @@ export class LibraryTakeoffEffects {
   loadRecommendedContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
-      withLatestFrom(this.providerFactory.contentProviders$),
+      withLatestFrom(this.providerFactory.libraryTakeoffProviders$),
       switchMap(([action, providers]) => {
         return providers
           .find((p) => p.providerKey === action.catalog)
@@ -59,7 +59,7 @@ export class LibraryTakeoffEffects {
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
-      withLatestFrom(this.providerFactory.contentProviders$),
+      withLatestFrom(this.providerFactory.libraryTakeoffProviders$),
       switchMap(([action, providers]) => {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
       }),
