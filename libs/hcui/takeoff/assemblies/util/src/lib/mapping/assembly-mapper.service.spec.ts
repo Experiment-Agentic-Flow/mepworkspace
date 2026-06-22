@@ -859,4 +859,49 @@ describe('AssemblyMapperService', () => {
       }),
     ]);
   });
+
+  it('should map an estimate line item to a new assembly header', () => {
+    const lineItem: EstimateLineItem = {
+      id: 'line-item-id',
+      estimateId: 'estimate-id',
+      annotationGroupId: 'annotation-group-id',
+      assemblyType: AssemblyType.Count,
+      assemblyCategory: AssemblyCategory.Assembly,
+      catalog: Catalog.Custom,
+      itemDescription: 'Assembly description',
+      itemId: 'item-id',
+      assemblyCount: 5,
+      assemblyLength: 10.5,
+      drawingId: 'drawing-id',
+      workBreakdown1: 'wbs1',
+      workBreakdown2: 'wbs2',
+      workBreakdown3: 'wbs3',
+      workBreakdown4: 'wbs4',
+      workBreakdown5: 'wbs5',
+      workBreakdown6: 'wbs6',
+      wbsMetadata: { key: { nodeId: 'wbs-id', treeId: 'tree-id', forestId: 'forest-id', categoryName: 'WBS Name' } },
+    };
+
+    const result = subject.mapEstimateLineItemToNewAssemblyHeader(lineItem);
+
+    expect(result).toEqual({
+      annotationGroupId: lineItem.annotationGroupId,
+      assemblyCategory: lineItem.assemblyCategory,
+      assemblyType: lineItem.assemblyType,
+      assemblyCount: lineItem.assemblyCount,
+      assemblyLength: lineItem.assemblyLength,
+      catalog: lineItem.catalog,
+      description: lineItem.itemDescription,
+      drawingId: lineItem.drawingId,
+      id: lineItem.id,
+      itemId: lineItem.itemId,
+      workBreakdown1: lineItem.workBreakdown1,
+      workBreakdown2: lineItem.workBreakdown2,
+      workBreakdown3: lineItem.workBreakdown3,
+      workBreakdown4: lineItem.workBreakdown4,
+      workBreakdown5: lineItem.workBreakdown5,
+      workBreakdown6: lineItem.workBreakdown6,
+      wbsMetadata: lineItem.wbsMetadata,
+    });
+  });
 });

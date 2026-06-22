@@ -137,6 +137,7 @@ describe('EstimateLineItemMapper', () => {
         calculationBaseType: CalculationBaseType.Count,
         itemFrequency: 5,
         itemQuantity: 10,
+        id: 'line-item-1',
       });
     });
 
@@ -151,6 +152,7 @@ describe('EstimateLineItemMapper', () => {
       expect(result.upc).toBeUndefined();
       expect(result.tsi).toBeUndefined();
       expect(result.calculationBaseType).toBeUndefined();
+      expect(result.id).toBe('line-item-1');
     });
   });
 
