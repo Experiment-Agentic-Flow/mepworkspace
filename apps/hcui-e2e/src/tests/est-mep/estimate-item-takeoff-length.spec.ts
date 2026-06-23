@@ -232,7 +232,10 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     //                         The create commit IS the takeoff, so this
     //                         value lands directly on the audit-trail
     //                         row — no separate Takeoff cycle needed.
-    //   - priceQuantity     → typed Price Unit value.
+    //   - priceQuantity     → the Price Unit value typed in the Create panel
+    //                         (the audit-trail column stores the raw unit value,
+    //                         not a derived length × priceUnit + labor × laborUnit
+    //                         quantity).
     //   - laborQuantity     → typed Labor Unit value.
     //   - unitPrice         → typed price (the audit-trail column is
     //                         called `unitPrice`; the panel labels it
