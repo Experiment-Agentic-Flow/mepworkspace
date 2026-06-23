@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data-access.config';
@@ -95,7 +95,43 @@ export class MepCredentialService {
     };
   }
 
-  private showApiError(error: any): void {
-    this.router.navigate(['apiError']);
+  private showApiError(error: unknown): void {
+    const queryParams: Record<string, string> = { source: 'auth' };
+
+    if (error instanceof HttpErrorResponse) {
+      if (error.status) {
+        queryParams['status'] = String(error.status);
+      }
+
+      const errorMessage = this.resolveHttpErrorMessage(error);
+      if (errorMessage) {
+        queryParams['errorMessage'] = errorMessage;
+      }
+    }
+
+    this.router.navigate(['apiError'], { queryParams });
+  }
+
+  private resolveHttpErrorMessage(error: HttpErrorResponse): string | undefined {
+    if (typeof error.error === 'string') {
+      const trimmed = error.error.trim();
+      return trimmed ? trimmed.slice(0, 500) : undefined;
+    }
+
+    if (error.error && typeof error.error === 'object') {
+      const payload = error.error as { error_description?: string; message?: string };
+      if (payload.error_description) {
+        return String(payload.error_description).slice(0, 500);
+      }
+      if (payload.message) {
+        return String(payload.message).slice(0, 500);
+      }
+    }
+
+    if (error.message) {
+      return error.message.slice(0, 500);
+    }
+
+    return undefined;
   }
 }

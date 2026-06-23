@@ -620,3 +620,43 @@ Builds are triggered automatically when commits land on `develop`.
 1. Check the latest `MEPPTF-FABUIDESIGN` build is green
 2. Open `dev-fabui-design.mepdevelopment.net` in an incognito window (avoids service worker cache)
 3. Go to **Settings → Feature Visibility** → click a preset card — the **Deployment Preferences** section confirms the new build is live
+
+---
+
+## External Pilot via URL
+
+Allows client-facing A/B testing by sharing preset URLs that work on **stg** and **prod** deployments (where full local overrides are normally blocked). Any known preset can be applied via URL on external environments — no allowlist required.
+
+### How it works
+
+1. **Share menu** (internal/dev only): On each preset card, click the **link icon** to open a share menu with Local / Dev / Stg / Prod options.
+2. **Copy for environment**: Pick the target environment — the URL is generated for that host and copied to the clipboard.
+3. **Share with clients**: When the user opens the URL on stg/prod, the preset is applied if it exists in the preset definitions. Raw `fv-state` params are silently ignored on external environments.
+4. **Persistence**: Once applied, the external override persists in `localStorage` under a dedicated key so it survives page refreshes.
+
+### Environment matrix
+
+| Environment | URL | Accepts all `fv-*` params? | Preset URLs? |
+|---|---|---|---|
+| Local | `localhost:4200` | Yes | Yes |
+| Dev-deployed | `dev-fabui-design.mepdevelopment.net` | Yes | Yes |
+| Staging | `stg-fabui-design.mepdevelopment.net` | No (preset only) | Yes |
+| Production | `fabui-design.trimbleplatform.net` | No (preset only) | Yes |
+
+### Key storage keys
+
+| Key | Purpose |
+|---|---|
+| `fabui_feature_visibility_external_preset_override` | Currently applied external preset ID (on stg/prod) |
+
+### Typical workflow
+
+```
+Developer (local/dev)                          Client (stg/prod)
+─────────────────────                          ──────────────────
+1. Click link icon on preset card
+2. Choose "Copy for Stg" or "Copy for Prod"
+3. Share URL with client           ───────►   4. Opens URL
+                                              5. Preset applied
+                                              6. Override persists across refreshes
+```

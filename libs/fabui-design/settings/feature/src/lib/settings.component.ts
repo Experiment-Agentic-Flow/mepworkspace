@@ -18,6 +18,8 @@ import {
   ModusWcNumberInputComponent,
   ModusWcTooltipComponent,
   ModusWcModalComponent,
+  ModusWcDropdownMenuComponent,
+  ModusWcMenuItemComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModalComponent,
@@ -44,6 +46,7 @@ import {
   ThemePreference,
   STORAGE_KEYS,
   extractModusValue,
+  PresetShareTarget,
 } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -454,6 +457,8 @@ const DEFAULT_COLLAPSED_VISIBILITY_GROUP_IDS = new Set(FEATURE_VISIBILITY_GROUPS
     MiniSidenavComponent,
     ModusWcNumberInputComponent,
     ModusWcModalComponent,
+    ModusWcDropdownMenuComponent,
+    ModusWcMenuItemComponent,
     SettingsShopStructureComponent,
     SettingsRoutingRulesComponent,
     SettingsTeamMembersComponent,
@@ -741,6 +746,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
   readonly canUseFeatureVisibilityLocalOverrides = this.featureVisibilityService.canUseLocalOverrides;
+
+  getPresetShareMenuLabel(target: PresetShareTarget): string {
+    const labels: Record<PresetShareTarget, string> = {
+      local: 'Copy Local URL',
+      dev: 'Copy for Dev',
+      stg: 'Copy for Stg',
+      prod: 'Copy for Prod',
+    };
+    return labels[target];
+  }
+
   openCreatePresetModal(): void {
     (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.showModal();
   }
@@ -2184,10 +2200,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.toastService.info(`Reset "${preset.label}" preset to defaults`);
   }
 
-  onCopyPresetShareUrl(preset: FeatureVisibilityPreset): void {
+  onSharePresetUrl(preset: FeatureVisibilityPreset, target: PresetShareTarget): void {
     if (!this.featureVisibilityService.canUseLocalOverrides) return;
-    const url = this.featureVisibilityService.generateShareableUrl('preset', preset.id);
-    void this.copyFeatureVisibilityShareUrl(url, `Copied preset URL for "${preset.label}"`);
+
+    const url = this.featureVisibilityService.generateShareableUrlForEnv(preset.id, target);
+    const envLabel = target === 'local' ? 'local' : target.charAt(0).toUpperCase() + target.slice(1);
+    void this.copyFeatureVisibilityShareUrl(url, `Copied ${envLabel} URL for "${preset.label}"`);
   }
 
   onCopyCurrentFeatureVisibilityStateUrl(): void {

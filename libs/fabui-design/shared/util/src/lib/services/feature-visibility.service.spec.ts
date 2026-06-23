@@ -5,6 +5,7 @@ import {
   FeatureFlagKey,
   EXTERNAL_PRESET_ID,
   FEATURE_VISIBILITY_URL_PARAMS,
+  EXTERNAL_SHARE_BASE_URLS,
   decodeFeatureVisibilityPreferences,
   decodeFeatureVisibilityState,
   encodeFeatureVisibilityPreferences,
@@ -1025,6 +1026,52 @@ describe('FeatureVisibilityService', () => {
       expect(service.isVisible('viewer3d')()).toBe(
         service.presets().find((preset) => preset.id === 'may26-shareout')?.overrides.viewer3d
       );
+    });
+  });
+
+  describe('external preset sharing', () => {
+    it('should generate preset URL with target env base via generateShareableUrlForEnv', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const prodUrl = service.generateShareableUrlForEnv('may26-shareout', 'prod');
+      expect(prodUrl).toContain(EXTERNAL_SHARE_BASE_URLS.prod);
+      expect(prodUrl).toContain('fv-preset=may26-shareout');
+
+      const stgUrl = service.generateShareableUrlForEnv('may26-shareout', 'stg');
+      expect(stgUrl).toContain(EXTERNAL_SHARE_BASE_URLS.stg);
+
+      const devUrl = service.generateShareableUrlForEnv('may26-shareout', 'dev');
+      expect(devUrl).toContain(EXTERNAL_SHARE_BASE_URLS.dev);
+    });
+
+    it('should generate local preset URL via generateShareableUrlForEnv', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const url = service.generateShareableUrlForEnv('may26-shareout', 'local');
+      expect(url).toContain(window.location.origin);
+      expect(url).toContain('fv-preset=may26-shareout');
+    });
+
+    it('should not use external base URL when baseUrl is explicitly provided', () => {
+      service = createService();
+      if (!service.canUseLocalOverrides) return;
+
+      const url = service.generateShareableUrl('preset', 'may26-shareout', { baseUrl: 'http://localhost/home' });
+      expect(url).toContain('http://localhost/home');
+      expect(url).not.toContain(EXTERNAL_SHARE_BASE_URLS.prod);
+    });
+
+    it('should clear external preset override', () => {
+      service = createService();
+      window.localStorage.setItem('fabui_feature_visibility_external_preset_override', 'may26-shareout');
+      window.localStorage.setItem('fabui_feature_visibility_overrides', JSON.stringify({ homePage: true }));
+
+      service.clearExternalPresetOverride();
+
+      expect(window.localStorage.getItem('fabui_feature_visibility_external_preset_override')).toBeNull();
+      expect(window.localStorage.getItem('fabui_feature_visibility_overrides')).toBeNull();
     });
   });
 });
