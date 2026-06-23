@@ -2,8 +2,9 @@ import {
   Component,
   ViewChild,
   OnDestroy,
-  ElementRef,
   ChangeDetectorRef,
+  ChangeDetectionStrategy,
+  afterNextRender,
   EventEmitter,
   AfterViewChecked,
   Input,
@@ -73,8 +74,10 @@ import { ItemLookupTableCommands } from "./item-lookup-table-commands";
     TwineSharedComponentsModule,
     SpreadsheetComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterViewChecked {
+  // Inputs/outputs are bound by the parent (edit-member) template, so they are public.
   @Input() costLibraryId: string;
   @Input() assemblyMember: AssemblyMember;
   @Input() variables: Variable[] = [];
@@ -82,58 +85,59 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   @Output() assemblyMemberChanged = new EventEmitter();
 
-  @ViewChild("spreadsheet") spreadsheet: SpreadsheetComponent;
-  @ViewChild("gridDiv") gridDiv: ElementRef;
-  @ViewChild("changeItemBrowserModal") changeItemBrowserModal: BsComponentModalComponent;
+  // The template references the #spreadsheet / #changeItemBrowserModal template
+  // variables, not these properties, so the view-child handles are private.
+  @ViewChild("spreadsheet") private spreadsheet: SpreadsheetComponent;
+  @ViewChild("changeItemBrowserModal") private changeItemBrowserModal: BsComponentModalComponent;
 
-  itemLookupTable = new ItemLookupTable();
-  showingUpdateItemBrowserDialog: boolean;
-  itemLookupTableCommands: ItemLookupTableCommands;  
-  focusHelper = new FocusHelper();
-  unsubscribe = new Subject<void>();
-  selectionChangedSubscription: Subscription;
-  selectedItemChangedSubscription: Subscription;
-  changeSubject: Subscription;
-  
-  viewRecManager: ItemLookupTableViewRecManager;
-  activeGridRow: ViewRow;
-  itemCellColumnWidth: number;
-  readonly defaultItemColumnWidth = 250;
-  currentlySelectedItemId: string;
+  private itemLookupTable = new ItemLookupTable();
+  protected showingUpdateItemBrowserDialog: boolean;
+  private itemLookupTableCommands: ItemLookupTableCommands;
+  private focusHelper = new FocusHelper();
+  private unsubscribe = new Subject<void>();
+  private selectionChangedSubscription: Subscription;
+  private selectedItemChangedSubscription: Subscription;
+  private changeSubject: Subscription;
 
-  setActiveTabIndex = -1;
-  backgroundColor = "#FFFFFF";
+  private viewRecManager: ItemLookupTableViewRecManager;
+  private activeGridRow: ViewRow;
+  private itemCellColumnWidth: number;
+  private readonly defaultItemColumnWidth = 250;
+  private currentlySelectedItemId: string;
 
-  selectionMode = SelectionMode.CellRange;
-  findState: FindState;
+  private setActiveTabIndex = -1;
+  private backgroundColor = "#FFFFFF";
 
-  modalAdapters: ModalAdapter[] = [];
-  
-  specificationVariables: Variable[] = [];
-  specificationVariablesSource: { id: string, name: string}[];
-  specificationVariablesCheckedItemIds: string[] = [];
+  protected selectionMode = SelectionMode.CellRange;
+  protected findState: FindState;
 
-  viewInfo: ViewInfo;
-  rateTableIsLoading = false;
-  disabled = false;
+  private modalAdapters: ModalAdapter[] = [];
 
-  memberSpreadCmdExecuter: ItemLookupTableSpreadsheetRowCellCommandExecuter;
-  browserSingleSelectData = new BrowserSingleSelectData();
+  private specificationVariables: Variable[] = [];
+  protected specificationVariablesSource: { id: string, name: string}[];
+  protected specificationVariablesCheckedItemIds: string[] = [];
 
-  findCmdExecuter: FindCommandExecuter;
-  translationLanguageChanged: TranslationLanguageChanged;
-  variablesLabel = "";
-  variablesPlaceholder = "";
-  chooseItemDialogLabel = "";
-  itemColumnName = "";
+  private viewInfo: ViewInfo;
+  private rateTableIsLoading = false;
+  protected disabled = false;
+
+  private memberSpreadCmdExecuter: ItemLookupTableSpreadsheetRowCellCommandExecuter;
+  private browserSingleSelectData = new BrowserSingleSelectData();
+
+  private findCmdExecuter: FindCommandExecuter;
+  private translationLanguageChanged: TranslationLanguageChanged;
+  protected variablesLabel = "";
+  protected variablesPlaceholder = "";
+  protected chooseItemDialogLabel = "";
+  private itemColumnName = "";
 
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn"t select current view if these ops need to.
-  viewMenuResult: ViewOperationData;
+  private viewMenuResult: ViewOperationData;
 
-  public undoRedoStack = new UndoRedoStack();
+  private undoRedoStack = new UndoRedoStack();
   private undoRedoActiveEntryChangedSubject: Subscription;
 
-  readonly toolbarItems = [
+  private readonly toolbarItems = [
     new ToolbarItem("undo", "undo", SpreadsheetRowCellCommandNames.Undo),
     new ToolbarItem("redo", "redo", SpreadsheetRowCellCommandNames.Redo),
     new ToolbarItem("filldown", "arrow_downward_outline", SpreadsheetRowCellCommandNames.Filldown),
@@ -142,20 +146,20 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     new ToolbarItem("paste", "content_paste", SpreadsheetRowCellCommandNames.ClipboardPaste),
   ];
 
-  readonly toolbarHelper: ToolbarHelper;
+  protected readonly toolbarHelper: ToolbarHelper;
 
   @HostListener("window:focus", ["$event"])
-  onFocus(event: FocusEvent): void {
+  private onFocus(event: FocusEvent): void {
     this.gridSelectionChanged();
     this.itemLookupTableCommands.spreadSheetSelectionChanged();
   }
 
   constructor(
-    public viewState: ViewState,
-    public translation: TranslocoService,
-    public readonly snackbarService: SnackbarService,
+    protected viewState: ViewState,
+    private translation: TranslocoService,
+    private readonly snackbarService: SnackbarService,
     private changeDetectionRef: ChangeDetectorRef,
-    public readonly clipboard: SpreadsheetClipboard,
+    private readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
     private userAppSettingManager: UserAppSettingManager,
   ) {
@@ -168,7 +172,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       translation,
       this.undoRedoStack
     );
- 
+
     this.viewRecManager.saveChanges = () => {
       this.saveChangesToAssemblyMember();
     }
@@ -200,7 +204,10 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       this.clipboard,
       this.undoRedoStack,
       this.toolbarHelper,
-      this.commandRouter);    
+      this.commandRouter,
+      // OnPush: the command helper mutates toolbar state from deferred (setTimeout)
+      // callbacks, so it must mark this view for re-check when it does.
+      () => this.changeDetectionRef.markForCheck());
 
     this.commandRouter.addCommandExecuter(this.memberSpreadCmdExecuter);
     this.selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => {
@@ -214,6 +221,32 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
+
+    // Initialize grid-dependent state once the view has rendered. afterNextRender
+    // runs outside change detection, so seeding the toolbar/selection here does not
+    // trigger ExpressionChangedAfterItHasBeenChecked the way doing it in
+    // ngAfterViewInit did (which is what the blanket detectChanges() was masking).
+    afterNextRender(() => this.initializeGridInteractions());
+  }
+
+  // Wires up the spreadsheet context menu and seeds selection-derived state.
+  // Invoked from afterNextRender so it runs after the grid child exists.
+  private initializeGridInteractions(): void {
+    if (!this.spreadsheet) {
+      return;
+    }
+
+    const keepers = [
+      SpreadsheetRowCellCommandNames.Filldown,
+      SpreadsheetRowCellCommandNames.Delete,
+      SpreadsheetRowCellCommandNames.ClipboardCut,
+      SpreadsheetRowCellCommandNames.ClipboardCopy,
+      SpreadsheetRowCellCommandNames.ClipboardPaste,
+    ];
+    this.spreadsheet.menu.menuItemFilter = (item: ContextMenuCommand) =>
+      keepers.includes(item.name);
+
+    this.gridSelectionChanged(true);
   }
 
   private translate(key: string, params?: Record<string, any>): string {
@@ -226,6 +259,8 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     this.variablesPlaceholder = this.translate("variablesPlaceholder");
     this.itemColumnName = this.translate("itemColumnName");
     this.updateToolbarButtonTooltips(undefined);
+    // Fired from the translation-change subscription, outside any template event.
+    this.changeDetectionRef.markForCheck();
   }
 
   ngOnDestroy() {
@@ -239,37 +274,15 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     this.unsubscribeAndClearSubscriptions();
   }
 
-  ngAfterViewInit(): void {
-    if (this.spreadsheet) {
-      let keepers = [
-        SpreadsheetRowCellCommandNames.Filldown,
-        SpreadsheetRowCellCommandNames.Delete,
-        SpreadsheetRowCellCommandNames.ClipboardCut,
-        SpreadsheetRowCellCommandNames.ClipboardCopy,
-        SpreadsheetRowCellCommandNames.ClipboardPaste,
-      ];
-      this.spreadsheet.menu.menuItemFilter = (item: ContextMenuCommand) => {
-        return keepers.includes(item.name);
-      };
-    
-    this.gridSelectionChanged(true);
-    }
-  }
-
   ngAfterViewChecked() {
-    this.calculateHeight();
-    this.changeDetectionRef.detectChanges();
     this.focusHelper.setFocusOnPendingId();
-  }
-
-  ngOnInit() {
   }
 
   ngOnChanges(changes: SimpleChanges) {
     const newItemLookupTable = new ItemLookupTable();
     newItemLookupTable.loadFromAssemblyMember(this.assemblyMember, this.variables, this.costLibraryItems);
 
-    // When we save changes to the assembly, we get some change detection back that 
+    // When we save changes to the assembly, we get some change detection back that
     // can causes unnecessary refreshing, so skip if we have same itemLookupTable data
     const changed = !this.itemLookupTable.same(newItemLookupTable);
 
@@ -284,12 +297,12 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
     if (changed) {
       this.undoRedoStack.clear();
-      this.onRefreshGrid(); 
+      this.onRefreshGrid();
       this.gridSelectionChanged(true);
     }
   }
 
-  unsubscribeAndClearSubscriptions() {
+  private unsubscribeAndClearSubscriptions() {
     // Make sure this code can be called twice, for Units test code coverage.
     // That is to say, every thing here needs to follow the pattern
     // of if-test, unsubscribe, clear
@@ -315,23 +328,24 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  gridSelectedItemChanged(row?: ViewRow) {
+  private gridSelectedItemChanged(row?: ViewRow) {
     if (row && ViewRow.isDataItemRow(row)) {
       const item = row.dataItem as ItemLookupTableRow
       this.currentlySelectedItemId = item.itemCell.itemId;
     }
 
     this.itemLookupTableCommands.spreadSheetSelectionChanged();
+    this.changeDetectionRef.markForCheck();
   }
 
-  updateToolbarButtonTooltips(selection: ViewSelection) {
+  private updateToolbarButtonTooltips(selection: ViewSelection) {
     this.toolbarHelper.updateTooltips(selection, this.clipboard, this.undoRedoStack); //, this.clipboard.entryOnBrowser);
   }
 
-  gridSelectionChanged(forceRefresh = false) {
+  private gridSelectionChanged(forceRefresh = false) {
     const selection = this.viewState.getSelection();
     this.updateToolbarButtonTooltips(selection);
-    if (this.spreadsheet) 
+    if (this.spreadsheet)
       this.spreadsheet.updateMenuForSelection(selection);
 
     const row = this.viewState.getActiveRow();
@@ -342,27 +356,30 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     } else {
       this.itemLookupTableCommands.spreadSheetSelectionChanged();
     }
+    // May be invoked from selectionChanged$, window focus or the post-render init,
+    // none of which run inside a template event, so OnPush needs an explicit mark.
+    this.changeDetectionRef.markForCheck();
   }
 
-  setFocusOnGrid() {
+  private setFocusOnGrid() {
     const element = document.activeElement as HTMLElement;
-    if (element) 
+    if (element)
       element.blur();
 
     this.viewState.setFocusOnGrid();
   }
 
-  isChoosable: IsChoosable = (
+  protected isChoosable: IsChoosable = (
     item: object,
     fieldName: string
   ): { isChoosableColumn: boolean; canOpenChooser: boolean; isReadOnly: boolean } => {
     const isItemCell = ItemLookupTableRow.isItemCellFieldName(fieldName);
     const obj = { isChoosableColumn: isItemCell, canOpenChooser: isItemCell, isReadOnly: false };
-  
+
     return obj;
   }
 
-  createItemColumnInfo(): ViewColumnInfo {
+  private createItemColumnInfo(): ViewColumnInfo {
     const fieldName = FieldPath.nameof<ItemLookupTableRow>("itemCell");
     const fieldDisplayName = this.itemColumnName;
     const itemColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Object, this.itemCellColumnWidth ?? this.defaultItemColumnWidth);
@@ -370,21 +387,21 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     return itemColumnInfo;
     }
 
-  createVariableColumnInfo(index: number, variableName: string): ViewColumnInfo {
+  private createVariableColumnInfo(index: number, variableName: string): ViewColumnInfo {
     const fieldName = FieldPath.nameof<ItemLookupTableRow>("variableCells") + "[" + index + "]";
     const fieldDisplayName = variableName;
     const specColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Object, 120);
     specColumnInfo.dataEntryMode = DataEntryMode.None;
     return specColumnInfo;
   }
-  
+
   private initializeVariablesSourceItemLookupTable(itemLookupTable: ItemLookupTable, variables: Variable[]) {
     const allSpecVariables = variables.filter((variable) => variable.choices?.length > 0);
     this.specificationVariablesSource = allSpecVariables.map((variable) => { return {id: variable.name, name: variable.name }});
     this.specificationVariablesCheckedItemIds = itemLookupTable.variables.map(v => v.name);
   }
 
-  initializeColumnsFromItemLookupTable(itemLookupTable: ItemLookupTable) {
+  private initializeColumnsFromItemLookupTable(itemLookupTable: ItemLookupTable) {
     const columns: ViewColumnInfo[] = [this.createItemColumnInfo()];
 
     itemLookupTable.variables.forEach((variable, index) => {
@@ -397,7 +414,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     this.viewState.setFrozenColumnCount(1);
   }
 
-  onSpecificationVariablesChanged() {
+  protected onSpecificationVariablesChanged() {
     const currentIds = this.itemLookupTable.variables.map(v => v.name);
     let unCheckedIds: string[] = [];
     let checkedIds: string[] = [];
@@ -427,7 +444,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
           changed = true;
         }
       });
-      
+
       if (changed) {
         // just build the lists again and this will copy the itemCells across the variable choice cells
         this.itemLookupTable.loadFromAssemblyMember(this.assemblyMember, this.variables, this.costLibraryItems);
@@ -474,26 +491,13 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private saveChangesToAssemblyMember() {
     this.itemLookupTable.loadIntoAssemblyMember(this.assemblyMember);
     this.assemblyMemberChanged.emit();
-  }  
-
-  calculateHeight() {
-    if (!this.gridDiv) 
-      return;
-    
-    // TODO: get correct numbers
-    let heightToolbar = 50;
-    let heightCheckbox = 50;
-    let heightTitle = 50;
-    let height = (heightTitle + heightCheckbox + heightToolbar);
-
-    this.gridDiv.nativeElement.style.height = `calc(100% - ${height}px)`;
   }
 
-  onRefreshGrid() {
+  protected onRefreshGrid() {
     this.viewState.refreshGrid(ViewTableRowsChangedReason.refresh);
   }
 
-  onContextMenuItemClicked(sender: ContextMenu) {
+  protected onContextMenuItemClicked(sender: ContextMenu) {
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
       if (command && !command.disabled) {
@@ -502,49 +506,49 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
+  private showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
     this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType, undefined, undefined);
   }
 
-  onSpreadSheetSelectionChanged() {
+  protected onSpreadSheetSelectionChanged() {
     this.itemLookupTableCommands.spreadSheetSelectionChanged();
   }
 
-  onGridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
-    const selection = this.viewState.getSelection();    
+  protected onGridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
+    const selection = this.viewState.getSelection();
     if (selection.isSingleCell && selection.range.column1 === 0) {
       this.chooseItemForRow();
     }
   }
 
-  onGridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {
-    const selection = this.viewState.getSelection();    
+  protected onGridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {
+    const selection = this.viewState.getSelection();
     if (selection.isSingleRowSelection) {
       this.chooseItemForRow();
     }
   }
 
-  onGridClipboardChanged() {
+  protected onGridClipboardChanged() {
     this.itemLookupTableCommands.spreadSheetClipboardChanged();
   }
 
-  onGridCommandKeyPressed(event: KeyboardEvent) {
+  protected onGridCommandKeyPressed(event: KeyboardEvent) {
     this.itemLookupTableCommands.gridCommandKeyPressed(event);
   }
 
-  executeCommand(cmdName: string, arg?: any): boolean {
+  protected executeCommand(cmdName: string, arg?: any): boolean {
     return this.itemLookupTableCommands.executeCommand(cmdName, arg);
   }
 
-  queryCommand(cmdName: string, reloadCommandState = false) {
+  private queryCommand(cmdName: string, reloadCommandState = false) {
     return this.itemLookupTableCommands.queryCommand(cmdName, reloadCommandState);
   }
 
-  onToolbarButton(buttonId: string) {
+  protected onToolbarButton(buttonId: string) {
     this.itemLookupTableCommands.onToolbarButton(buttonId);
   }
 
-  findTextOnKeyDown(event: KeyboardEvent) {
+  private findTextOnKeyDown(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
 
@@ -562,12 +566,12 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  findTextInputEscaped() {
+  private findTextInputEscaped() {
     this.findState.findIsExpanded = false;
     this.setFocusOnGrid();
   }
 
-  getSelectedRow(): ItemLookupTableRow {
+  private getSelectedRow(): ItemLookupTableRow {
     let row: ItemLookupTableRow;
     const selection = this.viewState.getSelection();
     if (selection && (selection.isSingleRowSelection || selection.isSingleCell)) {
@@ -578,21 +582,21 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     return row;
   }
 
-  get chooseItemButtonIsDisabled(): boolean {
+  protected get chooseItemButtonIsDisabled(): boolean {
     // give the user a chance to click the button whenthere os no data so we can give them advice
     if (this.itemLookupTable.tableRows.length === 0)
       return false;
-      
+
     const selection = this.viewState.getSelection();
     if ( ! (selection.isSingleCell || selection.isSingleRowSelection))
       return true;
 
     const row = this.viewState.getRowAtIndex(selection.range.row1);
-    
+
     return !ViewRow.isDataItemRow(row);
   }
-  
-  chooseItemForRow() {
+
+  protected chooseItemForRow() {
     if (this.changeItemBrowserModal) {
       if (this.itemLookupTable.tableRows.length === 0) {
         const message = this.translate("selectOneOrMoreSpecVariable", { variablesLabel: this.variablesLabel });
@@ -612,7 +616,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  closeUpdateItemDialog(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
+  protected closeUpdateItemDialog(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
     let takeoffItems = event.takeoffItems;
     this.showingUpdateItemBrowserDialog = false;
     // Hide it first or it'll cover busy spinner
@@ -627,9 +631,9 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  loadUserSettings() {
+  private loadUserSettings() {
     this.userAppSettingManager.getSettingByKeys(
-      FieldPath.nameof<UserDataModelValue>("itemLookupTable"), 
+      FieldPath.nameof<UserDataModelValue>("itemLookupTable"),
       FieldPath.nameof<UserAppSettingsItemLookupTable>("itemCellColumnWidth"))
       .subscribe((width: number) => {
         if (width)
@@ -637,13 +641,13 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       });
   }
 
-  writeUserSettings() {
+  private writeUserSettings() {
     if (this.viewInfo && this.viewInfo.changedByUser && this.viewInfo.columns.length) {
       const width = this.viewInfo.columns[0].width;
       if (typeof width === "number" && width != this.defaultItemColumnWidth) {
         this.userAppSettingManager.setSettingByKeys(
           width,
-          FieldPath.nameof<UserDataModelValue>("itemLookupTable"), 
+          FieldPath.nameof<UserDataModelValue>("itemLookupTable"),
           FieldPath.nameof<UserAppSettingsItemLookupTable>("itemCellColumnWidth")
         );
       }

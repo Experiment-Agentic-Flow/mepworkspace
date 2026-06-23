@@ -213,3 +213,9 @@ background-color:#BBBDC6;
   margin-top: 10px;
   margin-bottom: 10px;
 }
+
+// Grid height = full height minus the title/checkbox/toolbar rows above it.
+// Previously set imperatively in calculateHeight() on every ngAfterViewChecked.
+#gridDiv {
+  height: calc(100% - 150px);
+}

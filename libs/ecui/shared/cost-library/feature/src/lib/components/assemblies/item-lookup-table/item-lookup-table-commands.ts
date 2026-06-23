@@ -22,13 +22,18 @@ export class ItemLookupTableCommands {
     public readonly clipboard: SpreadsheetClipboard,
     public readonly undoRedoStack: UndoRedoStack,
     public readonly toolbarHelper: ToolbarHelper,
-    public readonly commandRouter: CommandRouter) {
+    public readonly commandRouter: CommandRouter,
+    // Lets an OnPush host re-check after toolbar state is mutated from the
+    // deferred (setTimeout) callbacks below. Defaults to a no-op for callers
+    // that drive change detection themselves.
+    private readonly notifyToolbarChanged: () => void = () => {}) {
   }
 
   refreshUndoRedoButtons(selection?: ViewSelection) {
     this.queryCommand(SpreadsheetRowCellCommandNames.Undo, true);
     this.queryCommand(SpreadsheetRowCellCommandNames.Redo, true);
     this.toolbarHelper.updateTooltips(selection, this.clipboard, this.undoRedoStack);
+    this.notifyToolbarChanged();
   }
 
   spreadSheetSelectionChanged() {
@@ -38,6 +43,7 @@ export class ItemLookupTableCommands {
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, true);
+      this.notifyToolbarChanged();
     }, 1);
   }
 
@@ -45,7 +51,8 @@ export class ItemLookupTableCommands {
     setTimeout(() => {
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
       this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
-      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);      
+      this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, true);
+      this.notifyToolbarChanged();
     }, 1);
   }
 
