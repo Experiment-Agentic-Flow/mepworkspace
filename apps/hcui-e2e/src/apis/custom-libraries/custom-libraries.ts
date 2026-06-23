@@ -403,6 +403,11 @@ export class CustomLibraries {
    * {@link createLengthBasedCustomLibrary}) — exposing it publicly would
    * invite test authors to invent a second naming scheme (different list /
    * item descriptions) which the search step does not support.
+   *
+   * @remarks Each new `measureType` MUST be exposed through a dedicated
+   *   named public wrapper (e.g. `createAreaBasedCustomLibrary`) with a
+   *   matching `deleteResidualLists` prefix. Do NOT call this method
+   *   directly from test code.
    */
   private async createCustomLibraryWithItem(
     name: string,

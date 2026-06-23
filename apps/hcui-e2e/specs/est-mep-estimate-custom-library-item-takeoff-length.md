@@ -1,6 +1,6 @@
 # EstMep - Custom Library Length-Based Item Takeoff (UI) Test Plan
 
-Jira: HON-38496-LengthCustomLib
+Jira: HON-38418
 
 ## Application overview
 
@@ -197,17 +197,17 @@ deletes the list (cascading to the item) in `afterEach`.
      length `<dx-number-box>` input.
    - Call `takeoffPanel.clickCommit()`.
 
-8. **(Step 8 — Capture response)** Await `createLineItemResponse`. Assert
+8. **(Step 8a — Capture response)** Await `createLineItemResponse`.
    `createResponse.ok()`. Parse `created = await createResponse.json()`.
    Assert `created.id` is truthy, then assign `createdLineItemId = created.id`.
    Assert `created.itemDescription === customLibraryName` (equality, not
    just truthy — guards against residual-item collision and server-side
    description mutations).
 
-9. **(Step 8 — Audit-trail verification)**
+9. **(Step 8b — Verify the audit-trail grid)**
    - Wait for `takeoffPanel.panel` to be hidden (`toBeHidden`, timeout 15 s).
    - Open the Audit Trail tab via `estimatePage.openAuditTrailTab()`.
-   - Call `auditTrail.verifyRowFromBackend(created, { extraInvariants: { catalog: "Custom Library" } })`.
+   - Call `auditTrail.verifyRowFromBackend(created, { extraInvariants: { catalog: "Custom Library", count: 0, length: 10 } })`.
    - Call `auditTrail.expectWbsCellsEmpty(created)`.
 
 10. **(Step 9 — Cleanup in afterEach)**
@@ -221,10 +221,13 @@ deletes the list (cascading to the item) in `afterEach`.
 - The Library Takeoff panel becomes hidden once the commit succeeds.
 - A new audit-trail row exists whose `itemDescription` cell equals the
   description returned by the POST.
-- `AuditTrailGridPage.verifyRowFromBackend(created, { extraInvariants: { catalog: "Custom Library" } })`
+- `AuditTrailGridPage.verifyRowFromBackend(created, { extraInvariants: { catalog: "Custom Library", count: 0, length: 10 } })`
   matches every column the validator covers. The `catalog` invariant pins
   the Source column to its UI-translated value (`"ItemLibrary"` raw →
-  `"Custom Library"` en-US).
+  `"Custom Library"` en-US). The `count: 0` and `length: 10` invariants
+  are required for length-based items — the default `BACKEND_TO_GRID_FIELD`
+  mapping routes `quantity → count` and `assemblyLength → length`, which
+  is inverted for this scenario, so explicit overrides are needed.
 - The audit-trail row's `assemblyLength` cell reflects the entered length
   value (`10`); the `count` cell is `0` / empty.
 - `AuditTrailGridPage.expectWbsCellsEmpty(created)` confirms every WBS
