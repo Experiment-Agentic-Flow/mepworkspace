@@ -236,7 +236,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
         }
       });
 
-      this.assemblyVariables = [...this.assembly.variables].sort(item => item.order);
+      this.assemblyVariables = [...this.assembly.variables].sort((a, b) => a.order - b.order);
 
       if (currentVariableId) {
         const currentVariable = this.assemblyVariables.find(v => v.id === currentVariableId);
