@@ -91,6 +91,25 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     estimateLineItemMapper = MockService(EstimateLineItemMapper, {
       mapToNewAssemblyComponent: jest.fn((lineItem: EstimateLineItem) => lineItem as any),
+      mapToNewAssemblyHeader: jest.fn((lineItem: EstimateLineItem) => ({
+        annotationGroupId: lineItem.annotationGroupId,
+        assemblyCategory: lineItem.assemblyCategory,
+        assemblyType: lineItem.assemblyType,
+        assemblyCount: lineItem.assemblyCount ?? 0,
+        assemblyLength: lineItem.assemblyLength ?? 0,
+        catalog: lineItem.catalog,
+        description: lineItem.itemDescription,
+        drawingId: lineItem.drawingId,
+        id: lineItem.id,
+        itemId: lineItem.itemId,
+        workBreakdown1: lineItem.workBreakdown1,
+        workBreakdown2: lineItem.workBreakdown2,
+        workBreakdown3: lineItem.workBreakdown3,
+        workBreakdown4: lineItem.workBreakdown4,
+        workBreakdown5: lineItem.workBreakdown5,
+        workBreakdown6: lineItem.workBreakdown6,
+        wbsMetadata: lineItem.wbsMetadata,
+      })),
     });
 
     TestBed.configureTestingModule({
