@@ -135,6 +135,7 @@
             "description": "Description",
             "loadType": "Load Type",
             "isDomesticLighting": "Domestic Lighting Circuit",
+            "is30mARcdRequired": "30mA RCD Required",
             "socketUsedByInstructedOrSkilledPerson": "Socket — Instructed/Skilled Person",
             "socketNotInDwelling": "Socket Not in Dwelling",
             "socketUsedUnderSupervision": "Socket Under Supervision",
