@@ -19,7 +19,6 @@ import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } fro
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
-import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import {
@@ -200,7 +199,6 @@ import { DistributorManagementFeatureStateService } from './module-services/dist
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
-import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -278,7 +276,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
-  { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
   { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },

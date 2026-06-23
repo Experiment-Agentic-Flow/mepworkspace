@@ -673,6 +673,30 @@ describe('SearchTextPopupComponent', () => {
       expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
     });
 
+    it('should call clearTextSearchHighlights when the toolbar deactivates the search (external signal change)', () => {
+      isSearchTextVisibleSignal.set(true);
+      component.searchText.set('panel');
+      component.performSearch();
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      // Simulate toolbar icon click: toggleSearchText() sets isSearchTextVisible to false
+      isSearchTextVisibleSignal.set(false);
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call clearTextSearchHighlights when the popup closes before any search was performed', () => {
+      isSearchTextVisibleSignal.set(true);
+      fixture.detectChanges();
+
+      isSearchTextVisibleSignal.set(false);
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
+    });
+
     it('should not apply highlights after search is aborted by clearSearch', () => {
       component.searchText.set('panel');
       component.clearSearch(); // aborts before search runs

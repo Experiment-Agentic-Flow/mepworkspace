@@ -177,6 +177,13 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     this.realignDrawingsClicked.emit();
   }
 
+  onSaveOverlayName(newName: string, overlay: DrawingOverlay) {
+    const trimmed = newName.trim();
+    if (trimmed && trimmed !== overlay.name) {
+      this.drawingsApi.updateDrawingOverlay({ ...overlay, name: trimmed });
+    }
+  }
+
   deselectAll(){
     this.lastItemClicked = undefined;
     this.currentToggledOnId = undefined;

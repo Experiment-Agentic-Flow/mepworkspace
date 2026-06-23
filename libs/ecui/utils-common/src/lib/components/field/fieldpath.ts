@@ -200,7 +200,7 @@ export class FieldPath {
 
     let result = 0;
     for (let index = 0; index < count; ++index) {
-      if (string1Parts[index] != string2Parts[index]) {
+      if (string1Parts[index] != string2Parts[index] && string1Parts[index] != "*" && string2Parts[index] != "*") {
         break;
       }
 

@@ -1,9 +1,11 @@
 import { Injectable, Signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureFlagKey, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 
@@ -20,19 +22,22 @@ export class NavigationStateService implements StateService {
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private navigationFacade: NavigationFacade,
-    private featureFlagsApi: FeatureFlagsApiService
+    private featureFlagsApi: FeatureFlagsApiService,
+    private featureVisibility: FeatureVisibilityService
   ) {
-    // Combine menuType$ with feature flags data to make menu reactive
+    // Combine menuType$ with feature-flag data and feature visibility state
+    // so side-nav updates immediately when local preview/override toggles change.
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
       this.featureFlagsApi.featureFlagData$,
+      toObservable(this.featureVisibility.flags),
     ]).pipe(
-      // Only rebuild menu when feature flags actually change (deep comparison)
+      // Only rebuild when feature flags or visibility flags actually change.
       distinctUntilChanged((prev, curr) => {
-        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
+        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2]);
       }),
-      map(([menuType, featureFlags]) => {
-        return this.defaultMenu();
+      map(() => {
+        return this.filterMenuByVisibility(this.defaultMenu());
       })
     );
 
@@ -81,11 +86,37 @@ export class NavigationStateService implements StateService {
           text: 'Developer Tools',
           link: undefined, // No direct link when it has sub-items - only expandable
           icon: 'labs.svg',
-          items: [this.settingsMenu()],
+          items: [this.settingsMenu(), this.uiComponentsDemo()],
           dataProductId: 'developerTools',
         },
       ],
     };
+  }
+
+  private readonly menuFlagById: Partial<Record<string, FeatureFlagKey>> = {
+    home: 'homePage',
+    projects: 'projectsPage',
+    settings: 'settingsPage',
+    uiComponentsDemo: 'uiComponentsDemo',
+    workPackages: 'workPackagesPage',
+  };
+
+  private filterMenuByVisibility(menu: MenuOptions): MenuOptions {
+    return {
+      menuTop: menu.menuTop.filter((item) => this.shouldShowMenuItem(item)),
+      menuBottom: menu.menuBottom
+        .map((item) => ({
+          ...item,
+          items: item.items?.filter((subItem) => this.shouldShowMenuItem(subItem)) ?? [],
+        }))
+        .filter((item) => this.shouldShowMenuItem(item) && (!item.items || item.items.length > 0)),
+    };
+  }
+
+  private shouldShowMenuItem(item: Menu): boolean {
+    const flagKey = this.menuFlagById[item.id];
+    if (!flagKey) return true;
+    return this.featureVisibility.isVisible(flagKey)();
   }
 
   private settingsMenu(): Menu {

@@ -800,7 +800,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       expect(drawingsApi.updateDrawingMatrix).toHaveBeenCalledWith('rev-id', matrix);
     });
 
-    it('should deactivate and dispatch realignDrawingDeactivated when drawingsRealigned$ emits true', () => {
+    it('should deactivate and dispatch realignDrawingDeactivated when drawingsRealigned$ emits true', fakeAsync(() => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       drawingCompareFacade.drawingCompareConfig = signal({
         originalDrawing: { id: 'orig-id', transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 } },
@@ -812,17 +812,18 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         revisedDrawingId: 'rev-id',
       };
       (drawingsApi as any).drawingOverlays$ = of([existingOverlay as DrawingOverlay]);
-      (drawingsApi as any).drawingsRealigned$ = of(true, true);
+      (drawingsApi as any).drawingsRealigned$ = of(true);
       jest.spyOn(drawingCompareFacade, 'realignDrawingDeactivated');
       createComponent();
       jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
       component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       component.onDrawingsRealigned();
-      expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(null);
+      tick(0);
+      expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(true);
       expect(drawingCompareFacade.realignDrawingDeactivated).toHaveBeenCalled();
-    });
+    }));
 
-    it('should emit toggleSpinner false when drawingsRealigned$ emits true', () => {
+    it('should emit toggleSpinner false when drawingsRealigned$ emits true', fakeAsync(() => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       drawingCompareFacade.drawingCompareConfig = signal({
         originalDrawing: { id: 'orig-id', transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 } },
@@ -834,13 +835,69 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         revisedDrawingId: 'rev-id',
       };
       (drawingsApi as any).drawingOverlays$ = of([existingOverlay as DrawingOverlay]);
-      (drawingsApi as any).drawingsRealigned$ = of(true, true);
+      (drawingsApi as any).drawingsRealigned$ = of(true);
       createComponent();
       jest.spyOn(component.toggleSpinner, 'emit');
       jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
       component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       component.onDrawingsRealigned();
+      tick(0);
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(false);
+    }));
+
+    it('should NOT call selectDrawing when drawingsRealigned$ emits true', fakeAsync(() => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal({
+        originalDrawing: { id: 'orig-id', transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 } },
+        revisedDrawing: { id: 'rev-id' },
+      } as DrawingCompareConfig);
+      const existingOverlay: Partial<DrawingOverlay> = {
+        id: 'overlay-id',
+        initialDrawingId: 'orig-id',
+        revisedDrawingId: 'rev-id',
+      };
+      (drawingsApi as any).drawingOverlays$ = of([existingOverlay as DrawingOverlay]);
+      (drawingsApi as any).drawingsRealigned$ = of(true);
+      jest.spyOn(drawingsApi, 'selectDrawing');
+      createComponent();
+      jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
+      component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      component.onDrawingsRealigned();
+      tick(0);
+      expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+    }));
+
+    it('should NOT deactivate when drawingsRealigned$ only emits false', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal({
+        originalDrawing: { id: 'orig-id', transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 } },
+        revisedDrawing: { id: 'rev-id' },
+      } as DrawingCompareConfig);
+      const existingOverlay: Partial<DrawingOverlay> = {
+        id: 'overlay-id',
+        initialDrawingId: 'orig-id',
+        revisedDrawingId: 'rev-id',
+      };
+      (drawingsApi as any).drawingOverlays$ = of([existingOverlay as DrawingOverlay]);
+      (drawingsApi as any).drawingsRealigned$ = of(false);
+      createComponent();
+      jest.spyOn(component, 'deactivateDrawingCompareMode');
+      component.currentMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      component.onDrawingsRealigned();
+      expect(component.deactivateDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    it('should call saveOverlayColorsToUserSettings regardless of whether an overlay exists', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareConfig = signal({
+        originalDrawing: { id: 'orig-id' },
+        revisedDrawing: { id: 'rev-id' },
+      } as DrawingCompareConfig);
+      (drawingsApi as any).drawingOverlays$ = of([]);
+      jest.spyOn(userSettingsApi, 'updateUserSettings');
+      createComponent();
+      component.onDrawingsRealigned();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should not call realignDrawingOverlay when no matching overlay exists', () => {
@@ -1034,6 +1091,37 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         component.onManualAlignComplete();
         expect(component.isInManualAlignMode).toBe(true);
       });
+
+      it('should NOT set currentMatrix', () => {
+        createComponent();
+        component.currentMatrix = undefined as any;
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(component.currentMatrix).toBeUndefined();
+      });
+
+      it('should NOT call updateDrawingMatrix', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        component.onManualAlignComplete();
+        expect(drawingsApi.updateDrawingMatrix).not.toHaveBeenCalled();
+      });
+
+      it('should NOT call deactivateDrawingCompareMode directly', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        jest.spyOn(component, 'deactivateDrawingCompareMode');
+        component.onManualAlignComplete();
+        expect(component.deactivateDrawingCompareMode).not.toHaveBeenCalled();
+      });
+
+      it('should NOT emit toggleSpinner false', () => {
+        createComponent();
+        jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
+        jest.spyOn(component.toggleSpinner, 'emit');
+        component.onManualAlignComplete();
+        expect(component.toggleSpinner.emit).not.toHaveBeenCalledWith(false);
+      });
     });
 
     describe('when realignMode is false', () => {
@@ -1070,6 +1158,33 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         jest.spyOn(component, 'onDrawingsRealigned').mockReturnValue();
         component.onManualAlignComplete();
         expect(component.onDrawingsRealigned).not.toHaveBeenCalled();
+      });
+
+      it('should NOT set currentMatrix', () => {
+        createComponent();
+        component.currentMatrix = undefined as any;
+        component.onManualAlignComplete();
+        expect(component.currentMatrix).toBeUndefined();
+      });
+
+      it('should NOT call updateDrawingMatrix', () => {
+        createComponent();
+        component.onManualAlignComplete();
+        expect(drawingsApi.updateDrawingMatrix).not.toHaveBeenCalled();
+      });
+
+      it('should NOT emit toggleSpinner false', () => {
+        createComponent();
+        jest.spyOn(component.toggleSpinner, 'emit');
+        component.onManualAlignComplete();
+        expect(component.toggleSpinner.emit).not.toHaveBeenCalledWith(false);
+      });
+
+      it('should NOT call deactivateDrawingCompareMode', () => {
+        createComponent();
+        jest.spyOn(component, 'deactivateDrawingCompareMode');
+        component.onManualAlignComplete();
+        expect(component.deactivateDrawingCompareMode).not.toHaveBeenCalled();
       });
     });
   });

@@ -346,6 +346,11 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.initEditAutoCountSearchPopup();
           break;
         }
+        case AutocountContextType.DefiningRepeatSearch: {
+          // Repeat Search Popup is shown via @if in the template
+          // Keep right canvas panel open so closeRightCanvasPanel does not call resetContext
+          break;
+        }
         default: {
           this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
           break;
