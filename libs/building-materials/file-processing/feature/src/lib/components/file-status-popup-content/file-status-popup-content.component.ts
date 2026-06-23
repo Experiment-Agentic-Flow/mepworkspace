@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/building-materials/file-processing/model';
 import { Router } from '@angular/router';
 import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
-import { ModusWcIcon, ModusWcModal, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 
 @Component({
@@ -33,10 +33,9 @@ export class FileStatusPopupContentComponent {
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
   private readonly fileJobStepStatusLabel = FILE_JOB_STEP_STATUS_LABEL;
 
-  selectedStep = signal<FileJobStep | null>(null);
+  private readonly selectedStep = signal<FileJobStep | null>(null);
 
   onStepClick(step: FileJobStep): void {
-    this.selectedStep.set(step);
     if (step.status === FileJobStepStatus.NotStarted) {
       return;
     }
@@ -45,6 +44,7 @@ export class FileStatusPopupContentComponent {
       return;
     }
 
+    this.selectedStep.set(step);
     this.redirectToStep(step);
   }
 
