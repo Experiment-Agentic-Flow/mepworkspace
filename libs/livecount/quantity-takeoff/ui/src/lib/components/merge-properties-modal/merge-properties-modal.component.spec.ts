@@ -4,7 +4,7 @@ import { MergePropertiesModalComponent } from './merge-properties-modal.componen
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MockModule } from 'ng-mocks';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
 
 describe('MergePropertiesModalComponent', () => {
@@ -54,19 +54,48 @@ describe('MergePropertiesModalComponent', () => {
     })
       .overrideComponent(MergePropertiesModalComponent, {
         set: {
-          imports: [CommonModule, TranslocoModule, MockModule(DxScrollViewModule), MockModule(DxTextBoxModule)],
+          imports: [NgClass, TranslocoModule, MockModule(DxScrollViewModule), MockModule(DxTextBoxModule)],
         },
       })
       .compileComponents();
 
     fixture = TestBed.createComponent(MergePropertiesModalComponent);
     component = fixture.componentInstance;
-    component.activeColumnsList = mockActiveProperties;
+    fixture.componentRef.setInput('activeColumnsList', mockActiveProperties);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('buildMergeablePropertiesList', () => {
+    it('should initialize all mergeable properties with selected false and disabled false', () => {
+      // Assert
+      component.mergeableProperties().forEach((p) => {
+        expect(p.selected).toBe(false);
+        expect(p.disabled).toBe(false);
+      });
+    });
+
+    it('should exclude default LiveCount property ids from the list', () => {
+      // Assert
+      const ids = component.mergeableProperties().map((p) => p.id);
+      expect(ids).not.toContain('itemDescription');
+      expect(ids).not.toContain('itemType');
+      expect(ids).not.toContain('origin');
+      expect(ids).not.toContain('documentName');
+    });
+
+    it('should include non-excluded properties in the list', () => {
+      // Assert
+      const ids = component.mergeableProperties().map((p) => p.id);
+      expect(ids).toContain('propLength');
+      expect(ids).toContain('propArea');
+      expect(ids).toContain('propVolume');
+      expect(ids).toContain('propCount');
+      expect(ids).toContain('propDescriptive');
+    });
   });
 
   describe('getPropertyTypeLabel', () => {
@@ -112,7 +141,7 @@ describe('MergePropertiesModalComponent', () => {
 
     it('should render "Descriptive" chip with type-descriptive class when property type is undefined', () => {
       // Arrange
-      component.activeColumnsList = [{ id: 'propUndefined', name: 'Unknown Prop', type: undefined as unknown as PropertyType }];
+      fixture.componentRef.setInput('activeColumnsList', [{ id: 'propUndefined', name: 'Unknown Prop', type: undefined as unknown as PropertyType }]);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -139,11 +168,10 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('onMerge', () => {
-
-    it('should call onMerge when merge button is clicked and button is enabled', () => {
+    it('should emit close when merge button is clicked and button is enabled', () => {
       // Arrange
-      jest.spyOn(component, 'onMerge');
-      component.isMergeButtonDisabled = false;
+      jest.spyOn(component.close, 'emit');
+      component.isMergeButtonDisabled.set(false);
       fixture.detectChanges();
 
       // Act
@@ -151,19 +179,31 @@ describe('MergePropertiesModalComponent', () => {
       mergeButton.triggerEventHandler('click', null);
 
       // Assert
-      expect(component.onMerge).toHaveBeenCalledTimes(1);
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('isMergeButtonDisabled', () => {
     it('should be true by default', () => {
-      expect(component.isMergeButtonDisabled).toBe(true);
+      expect(component.isMergeButtonDisabled()).toBe(true);
     });
 
     it('should render merge button as disabled', () => {
       // Assert
       const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
       expect(mergeButton.nativeElement.disabled).toBe(true);
+    });
+  });
+
+  describe('isMergedNameDisabled', () => {
+    it('should be true by default when no properties are selected', () => {
+      expect(component.isMergedNameDisabled()).toBe(true);
+    });
+  });
+
+  describe('mergedName', () => {
+    it('should be empty string by default', () => {
+      expect(component.mergedName()).toBe('');
     });
   });
 
@@ -198,7 +238,7 @@ describe('MergePropertiesModalComponent', () => {
     });
 
     it('should not render set-chip when setName is absent on a property', () => {
-      // Assert — customProp3 has no setName and maps to the last row
+      // Assert — last row has no setName
       const rows = fixture.debugElement.queryAll(By.css('.property-row'));
       const lastRow = rows[rows.length - 1];
       expect(lastRow.query(By.css('.set-chip'))).toBeNull();
@@ -212,7 +252,7 @@ describe('MergePropertiesModalComponent', () => {
     });
 
     it('should not render model-name when modelName is absent on a property', () => {
-      // Assert — customProp3 has no modelName and maps to the last row
+      // Assert — last row has no modelName
       const rows = fixture.debugElement.queryAll(By.css('.property-row'));
       const lastRow = rows[rows.length - 1];
       expect(lastRow.query(By.css('.model-name'))).toBeNull();
@@ -222,7 +262,7 @@ describe('MergePropertiesModalComponent', () => {
   describe('checkbox interaction', () => {
     it('should toggle property selected state when checkbox change event is triggered', () => {
       // Arrange
-      const property = component.mergeableProperties[0] as PropertyInfo & { selected: boolean };
+      const propertyId = component.mergeableProperties()[0].id;
       const checkbox = fixture.debugElement.query(By.css('#merge-checkbox-propLength'));
 
       // Act
@@ -230,7 +270,7 @@ describe('MergePropertiesModalComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(property.selected).toBe(true);
+      expect(component.mergeableProperties().find((p) => p.id === propertyId)!.selected).toBe(true);
     });
 
     it('should reflect checked state in DOM after property selected is toggled', () => {
@@ -243,6 +283,144 @@ describe('MergePropertiesModalComponent', () => {
 
       // Assert
       expect((checkbox.nativeElement as HTMLInputElement).checked).toBe(true);
+    });
+  });
+
+  describe('onPropertySelectionChange', () => {
+    describe('when first property is selected', () => {
+      it('should set isMergedNameDisabled to false', () => {
+        const property = component.mergeableProperties()[0];
+        component.onPropertySelectionChange(property);
+        expect(component.isMergedNameDisabled()).toBe(false);
+      });
+
+      it('should keep isMergeButtonDisabled true when only one property is selected', () => {
+        const property = component.mergeableProperties()[0];
+        component.onPropertySelectionChange(property);
+        expect(component.isMergeButtonDisabled()).toBe(true);
+      });
+
+      it('should set mergedName to the selected property name', () => {
+        const property = component.mergeableProperties()[0]; // Length Prop
+        component.onPropertySelectionChange(property);
+        expect(component.mergedName()).toBe('Length Prop');
+      });
+
+      it('should disable properties with mismatched types', () => {
+        const lengthProperty = component.mergeableProperties().find((p) => p.id === 'propLength')!;
+        component.onPropertySelectionChange(lengthProperty);
+        // Area, Volume, Count, Descriptive should be disabled
+        const areaProperty = component.mergeableProperties().find((p) => p.id === 'propArea')!;
+        const volumeProperty = component.mergeableProperties().find((p) => p.id === 'propVolume')!;
+        const countProperty = component.mergeableProperties().find((p) => p.id === 'propCount')!;
+        const descriptiveProperty = component.mergeableProperties().find((p) => p.id === 'propDescriptive')!;
+        expect(areaProperty.disabled).toBe(true);
+        expect(volumeProperty.disabled).toBe(true);
+        expect(countProperty.disabled).toBe(true);
+        expect(descriptiveProperty.disabled).toBe(true);
+      });
+
+      it('should not disable properties with matching type', () => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        const firstLength = component.mergeableProperties().find((p) => p.id === 'propLength1')!;
+        component.onPropertySelectionChange(firstLength);
+        const secondLength = component.mergeableProperties().find((p) => p.id === 'propLength2')!;
+        expect(secondLength.disabled).toBe(false);
+      });
+    });
+
+    describe('when second property of same type is selected', () => {
+      it('should set isMergeButtonDisabled to false when two properties are selected', () => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        const first = component.mergeableProperties()[0];
+        const second = component.mergeableProperties()[1];
+        component.onPropertySelectionChange(first);
+        component.onPropertySelectionChange(second);
+        expect(component.isMergeButtonDisabled()).toBe(false);
+      });
+
+      it('should not change mergedName when selecting additional properties beyond the first', () => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        const first = component.mergeableProperties()[0];
+        const second = component.mergeableProperties()[1];
+        component.onPropertySelectionChange(first);
+        component.onPropertySelectionChange(second);
+        expect(component.mergedName()).toBe('Length Prop 1');
+      });
+    });
+
+    describe('when deselecting from 2+ selections down to 1', () => {
+      it('should keep mergedName unchanged when deselecting one property leaving one still selected', () => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        const first = component.mergeableProperties()[0];
+        const second = component.mergeableProperties()[1];
+        component.onPropertySelectionChange(first);
+        component.onPropertySelectionChange(second);
+        component.onPropertySelectionChange(second); // deselect second, leaving first still selected
+        expect(component.mergedName()).toBe('Length Prop 1');
+      });
+
+      it('should set isMergeButtonDisabled back to true when below 2 selections', () => {
+        fixture.componentRef.setInput('activeColumnsList', [
+          { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+          { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        ]);
+        component.ngOnInit();
+        const first = component.mergeableProperties()[0];
+        const second = component.mergeableProperties()[1];
+        component.onPropertySelectionChange(first);
+        component.onPropertySelectionChange(second);
+        component.onPropertySelectionChange(second);
+        expect(component.isMergeButtonDisabled()).toBe(true);
+      });
+    });
+
+    describe('when all properties are deselected', () => {
+      it('should reset mergedName to empty string', () => {
+        const property = component.mergeableProperties()[0];
+        component.onPropertySelectionChange(property); // select
+        component.onPropertySelectionChange(property); // deselect
+        expect(component.mergedName()).toBe('');
+      });
+
+      it('should set isMergedNameDisabled to true', () => {
+        const property = component.mergeableProperties()[0];
+        component.onPropertySelectionChange(property); // select
+        component.onPropertySelectionChange(property); // deselect
+        expect(component.isMergedNameDisabled()).toBe(true);
+      });
+
+      it('should set isMergeButtonDisabled to true', () => {
+        const property = component.mergeableProperties()[0];
+        component.onPropertySelectionChange(property); // select
+        component.onPropertySelectionChange(property); // deselect
+        expect(component.isMergeButtonDisabled()).toBe(true);
+      });
+
+      it('should re-enable all previously disabled properties', () => {
+        const lengthProperty = component.mergeableProperties().find((p) => p.id === 'propLength')!;
+        component.onPropertySelectionChange(lengthProperty); // select — disables mismatched types
+        component.onPropertySelectionChange(lengthProperty); // deselect all
+        component.mergeableProperties().forEach((p) => {
+          expect(p.disabled).toBe(false);
+        });
+      });
     });
   });
 });
