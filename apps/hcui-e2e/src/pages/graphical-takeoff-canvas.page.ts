@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page } from "@playwright/test";
+import { type Page, type Response as PlaywrightResponse } from "@playwright/test";
 import { BasePage } from "./base.page";
 
 /**
@@ -33,6 +33,15 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // instance. Each call gets its own y-row so re-takeoff annotations never
   // land on seed annotation circles from a previous call (HON-38499).
   private _callCount = 0;
+
+  /**
+   * Resets annotation-session state for callers that intentionally reuse the
+   * same POM instance across independent flows/retries.
+   */
+  resetAnnotationSession(): void {
+    this._lastAnnotationPos = undefined;
+    this._callCount = 0;
+  }
 
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
@@ -181,7 +190,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
 
   /**
    * Places count-circle annotations on the canvas and commits them via the
-   * context menu, returning a Promise for the orchestrator response.
+    * context menu, returning a Promise for the matching orchestrator response.
    *
    * Encapsulates the common pattern of:
    *   1. `placeCountAnnotations(count)`
@@ -189,19 +198,35 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *   3. `commitViaContextMenu()`
    *   4. Await and return the response
    *
-   * This method handles the full lifecycle of a canvas-based assembly takeoff
-   * or re-takeoff, eliminating boilerplate in tests that need to validate the
-   * orchestrator's 202 response.
+  * This method handles the full lifecycle of a canvas-based takeoff,
+  * eliminating boilerplate in tests that need to validate an orchestrator
+  * response.
    *
    * Usage:
    *   const resp = await canvas.placeCountAnnotationsAndCommit(5);
    *   if (resp.status() !== 202) throw new Error(...);
    *   const body = await resp.json();
+
+   * For non-assembly takeoff flows, pass the matching endpoint pattern, e.g.:
+   *   await canvas.placeCountAnnotationsAndCommit(
+   *     2,
+   *     /\/takeofforchestrators\/takeofforchestrator\/estimate-item-line-item/
+   *   );
+
+   * @invariant The response listener MUST be registered before
+   * `commitViaContextMenu()` is called (HON-38228 race-prevention).
    *
    * @param count Number of count-circle annotations to place
-   * @returns Promise<Response> The orchestrator endpoint's response (202)
+   * @param orchestratorUrlPattern Endpoint matcher used by waitForResponse
+   * @param timeoutMs Listener timeout for the matching response
+   * @returns Promise<PlaywrightResponse> The matched response
    */
-  async placeCountAnnotationsAndCommit(count: number): Promise<Response> {
+  async placeCountAnnotationsAndCommit(
+    count: number,
+    orchestratorUrlPattern: RegExp =
+      /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/,
+    timeoutMs = 90_000
+  ): Promise<PlaywrightResponse> {
     await this.placeCountAnnotations(count);
 
     // Register response listener BEFORE commitViaContextMenu so the race
@@ -209,10 +234,9 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     //   POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
     const respPromise = this.page.waitForResponse(
       (resp) =>
-        /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
-      { timeout: 90_000 }
+        orchestratorUrlPattern.test(resp.url()) &&
+        resp.request().method() === "POST",
+      { timeout: timeoutMs }
     );
 
     await this.commitViaContextMenu();
