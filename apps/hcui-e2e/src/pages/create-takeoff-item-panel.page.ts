@@ -281,10 +281,15 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    *      DevExtreme then replaces the cell template with a dx-number-box
    *      editor, focuses it, and selects any existing text so a fresh
    *      `type()` overwrites cleanly.
-   *   3. Type the value via the focused page (we deliberately don't bind
-   *      to a specific input locator here — the editor's input element is
-   *      created on-the-fly during the click and a pre-bound locator would
-   *      be stale).
+   *   3. Wait for the DX number-box input to appear inside the grid and
+   *      type into it DIRECTLY via `pressSequentially`. The previous
+   *      implementation used `page.keyboard.type` (keystrokes go to
+   *      whatever is focused at the moment). That approach silently
+   *      drops characters into the wrong element when Tab from the
+   *      preceding cell shifts focus to an element outside the grid
+   *      (e.g. back to the length quantity input) between the 3-second
+   *      `waitFor` window and the type call. Using the scoped editor
+   *      locator removes the dependency on ambient focus state.
    *   4. Press Tab — commits the cell edit and blurs the editor.
    *
    * Scoping: pass the parent grid locator (e.g. `this.pricingGrid`) so the
@@ -297,9 +302,56 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     value: string
   ): Promise<void> {
     await grid.scrollIntoViewIfNeeded();
-    await grid.locator(`[data-test-field="${dataField}"]`).first().click();
-    await this.page.keyboard.type(value, { delay: 20 });
-    await this.page.keyboard.press("Tab");
+    const displayCell = grid.locator(`[data-test-field="${dataField}"]`).first();
+    // DX Grid cell-edit mode: when Tab commits the previous cell, the grid
+    // moves the editor to the next cell and removes the display template
+    // (which carries the `data-test-field` attribute) from the DOM. Skip
+    // the click when the cell is already in edit mode — the editor is
+    // already focused and ready to accept keyboard input.
+    //
+    // Use waitFor with a short timeout rather than the instant isVisible()
+    // check: isVisible() returns false immediately if Angular's change
+    // detection has not yet rendered the cell after scrollIntoViewIfNeeded,
+    // which would incorrectly skip the click and leave keyboard input going
+    // to whatever element currently has focus (often the description
+    // textarea). waitFor retries until the cell appears or the timeout
+    // elapses, so a cell that is merely late to render still gets clicked,
+    // while a cell that is genuinely absent because DX already moved the
+    // editor there causes the wait to expire and the click to be skipped.
+    const displayCellVisible = await displayCell
+      .waitFor({ state: "visible", timeout: 3_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (displayCellVisible) {
+      await displayCell.click();
+    }
+    // After activating the editor (click above) or detecting it is already
+    // active (display template removed by DX), locate the DX number-box
+    // input that is now visible inside the grid and type into it directly.
+    // `page.keyboard.type` is intentionally NOT used here: it sends
+    // keystrokes to whichever element happens to have focus at the moment
+    // of each keystroke. When the Tab from a preceding editCell moves
+    // focus to an element outside this grid (e.g. the length quantity
+    // number-box or the commit button), the 3-second waitFor above fires,
+    // and by the time typing begins the focused element may no longer be
+    // the DX editor — silently dropping characters into the wrong input
+    // (causing observed values like laborQuantity=5 instead of 50 when
+    // "50" splits across two elements). Targeting the editor input by its
+    // scoped locator removes the dependency on ambient focus state entirely.
+    const editorInput = grid.locator(DX_NUMBER_BOX_INPUT_SELECTOR).first();
+    await editorInput.waitFor({ state: "visible", timeout: 5_000 });
+    // Click the editor input directly so the browser gives it real DOM
+    // focus before the Ctrl+A. Without this click, when the editor was
+    // opened by a Tab from the previous cell (display cell skipped above),
+    // Ctrl+A can be intercepted by the DX Grid keyboard handler and never
+    // reaches the <input> — leaving a default value such as "1" unselected
+    // so that subsequent pressSequentially appends rather than replaces
+    // (e.g. laborQuantity "1" + "50" → "150"). Mirrors the explicit click
+    // in fillDxNumberBox which has the same pre-Ctrl+A focus requirement.
+    await editorInput.click();
+    await editorInput.press("Control+a");
+    await editorInput.pressSequentially(value);
+    await editorInput.press("Tab");
   }
 
   /**
@@ -330,6 +382,14 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    * description + length + price/labor.
    */
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
+    // Switch the measure type BEFORE filling the description so that any
+    // Angular form reconfiguration triggered by the type change does not
+    // discard values already entered into the description input. The count
+    // variant inherits the panel default and skips the dropdown interaction.
+    if (fields.measureType === "length") {
+      await this.selectMeasureType("length");
+    }
+
     await this.descriptionInput.fill(fields.description);
 
     // Narrow on the discriminator (`fields.measureType`). Both branches
@@ -344,7 +404,6 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // default measure type (count) so we don't pay the dropdown-open
     // cost for a no-op selection.
     if (fields.measureType === "length") {
-      await this.selectMeasureType("length");
       if (fields.length === undefined) {
         throw new Error(
           "[CreateTakeoffItemPanelPage] fillForm: `length` is required when measureType is 'length' " +
