@@ -133,6 +133,16 @@ const PREVIEW_MODE_STORAGE_KEY = 'fabui_feature_visibility_preview_external_mode
 const FEATURE_OVERRIDES_STORAGE_KEY = 'fabui_feature_visibility_overrides';
 const ACTIVE_PRESET_STORAGE_KEY = 'fabui_feature_visibility_active_preset';
 const PRESET_DEFINITIONS_STORAGE_KEY = 'fabui_feature_visibility_preset_definitions';
+const EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY = 'fabui_feature_visibility_external_preset_override';
+
+export type ShareTargetEnvironment = 'dev' | 'stg' | 'prod';
+export type PresetShareTarget = 'local' | ShareTargetEnvironment;
+
+export const EXTERNAL_SHARE_BASE_URLS: Readonly<Record<ShareTargetEnvironment, string>> = {
+  dev: 'https://dev-fabui-design.mepdevelopment.net',
+  stg: 'https://stg-fabui-design.mepdevelopment.net',
+  prod: 'https://fabui-design.trimbleplatform.net',
+};
 
 export const FEATURE_VISIBILITY_URL_PARAMS = {
   preset: 'fv-preset',
@@ -1141,6 +1151,14 @@ export class FeatureVisibilityService {
     this.deploymentPresetIds.update((current) => ({ ...current, [target]: presetId }));
   }
 
+
+  clearExternalPresetOverride(): void {
+    if (typeof window === 'undefined') return;
+    window.localStorage.removeItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY);
+    window.localStorage.removeItem(FEATURE_OVERRIDES_STORAGE_KEY);
+    this.overrides.set({});
+  }
+
   saveCurrentStateToPreset(presetId: FeatureVisibilityPresetId): void {
     if (!this.canUseLocalOverrides) return;
     const preset = this.getPresetById(presetId);
@@ -1185,7 +1203,9 @@ export class FeatureVisibilityService {
   ): string {
     const resolvedOptions: FeatureVisibilityShareUrlOptions =
       mode === 'preset' ? (options ?? {}) : ((presetIdOrOptions as FeatureVisibilityShareUrlOptions | undefined) ?? {});
+
     const baseUrl = resolvedOptions.baseUrl ?? this.getDefaultShareBaseUrl();
+
     const params = new URLSearchParams();
     const includePreferences = resolvedOptions.includePreferences !== false;
 
@@ -1214,6 +1234,14 @@ export class FeatureVisibilityService {
     return query ? `${baseUrl}?${query}` : baseUrl;
   }
 
+  generateShareableUrlForEnv(presetId: FeatureVisibilityPresetId, target: PresetShareTarget): string {
+    const baseUrl =
+      target === 'local'
+        ? this.getDefaultShareBaseUrl()
+        : `${EXTERNAL_SHARE_BASE_URLS[target]}/home`;
+    return this.generateShareableUrl('preset', presetId, { baseUrl });
+  }
+
   applyFromUrlParams(search: string): boolean {
     if (typeof window === 'undefined') return false;
     if (!hasFeatureVisibilityUrlParams(search)) return false;
@@ -1239,6 +1267,14 @@ export class FeatureVisibilityService {
         const preferences = decodeFeatureVisibilityPreferences(prefsParam);
         if (preferences) {
           this.persistPreferences(preferences);
+        }
+      }
+    } else if (this.baseMode === 'external') {
+      const presetId = params.get(FEATURE_VISIBILITY_URL_PARAMS.preset);
+      if (presetId) {
+        const preset = this.getPresetById(presetId);
+        if (preset) {
+          this.applyExternalPresetOverride(preset);
         }
       }
     }
@@ -1294,7 +1330,12 @@ export class FeatureVisibilityService {
   }
 
   private loadOverrides(): Partial<Record<FeatureFlagKey, boolean>> {
-    if (!this.canUseLocalOverrides || typeof window === 'undefined') return {};
+    if (typeof window === 'undefined') return {};
+
+    if (!this.canUseLocalOverrides) {
+      const externalPresetId = window.localStorage.getItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY);
+      if (!externalPresetId) return {};
+    }
 
     const raw = window.localStorage.getItem(FEATURE_OVERRIDES_STORAGE_KEY);
     if (!raw) return {};
@@ -1442,6 +1483,16 @@ export class FeatureVisibilityService {
   private getDefaultShareBaseUrl(): string {
     if (typeof window === 'undefined') return '/';
     return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  private applyExternalPresetOverride(preset: FeatureVisibilityPreset): void {
+    if (typeof window === 'undefined') return;
+    this.overrides.set({ ...preset.overrides });
+    window.localStorage.setItem(EXTERNAL_PRESET_OVERRIDE_STORAGE_KEY, preset.id);
+    window.localStorage.setItem(FEATURE_OVERRIDES_STORAGE_KEY, JSON.stringify(preset.overrides));
+    if (preset.preferences) {
+      this.persistPreferences(preset.preferences);
+    }
   }
 
   private applyOverridesSnapshot(overrides: Record<FeatureFlagKey, boolean>): void {

@@ -2,6 +2,11 @@
   "errorPageTitle": "Oups! Une erreur s'est produite.",
   "errorPageCardMessage": "Une erreur s'est produite dans votre session. Veuillez vous déconnecter et vous reconnecter pour continuer. Nous nous excusons pour le désagrément occasionné !",
   "errorPageButtonText": "Se déconnecter",
+  "errorPageDetailAuth": "La connexion n'a pas pu être effectuée. Veuillez réessayer.",
+  "errorPageDetailCustomers": "Impossible de charger vos comptes sous licence. Veuillez réessayer ou contacter le support.",
+  "errorPageDetailLicense": "Impossible d'activer votre licence. Veuillez réessayer ou contacter le support.",
+  "errorPageDetailNoCustomer": "Aucune licence FAB UI n'a été trouvée pour votre compte. Contactez votre administrateur pour demander l'accès.",
+  "errorPageTechnicalDetail": "Détails (HTTP {{status}}) : {{errorMessage}}",
   "accessDenied": {
     "accessDeniedMessage": "Une erreur s'est produite dans votre session. Veuillez vous déconnecter et vous reconnecter pour continuer. Nous nous excusons pour le désagrément occasionné !",
     "accessDeniedTitle": "Oups! Une erreur s'est produite."

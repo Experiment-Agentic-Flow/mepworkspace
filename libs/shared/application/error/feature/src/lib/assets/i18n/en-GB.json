@@ -2,6 +2,11 @@
   "errorPageTitle": "Oops! Something went wrong.",
   "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue. We're very sorry for the inconvenience!",
   "errorPageButtonText": "Log Out",
+  "errorPageDetailAuth": "Sign-in could not be completed. Please try signing in again.",
+  "errorPageDetailCustomers": "We could not load your licensed accounts. Please try again or contact support.",
+  "errorPageDetailLicense": "We could not activate your license. Please try again or contact support.",
+  "errorPageDetailNoCustomer": "No FAB UI license was found for your account. Contact your administrator to request access.",
+  "errorPageTechnicalDetail": "Details (HTTP {{status}}): {{errorMessage}}",
   "accessDenied": {
     "accessDeniedMessage": "There was an error with your session. Please log out and sign in again to continue. We're very sorry for the inconvenience!",
     "accessDeniedTitle": "Oops! Something went wrong."
