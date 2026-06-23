@@ -22,6 +22,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
     DxTooltipModule,
     MultiSelectDropdownComponent,
   ],
+  standalone: true,
 })
 export class ManagePropertyRowComponent implements OnChanges {
   readonly FilterCategoryType = FilterCategoryType;
