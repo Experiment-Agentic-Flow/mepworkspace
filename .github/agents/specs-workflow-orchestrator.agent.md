@@ -171,6 +171,10 @@ artifacts:
 - Read `.github/skills/specs-workflow-routing/SKILL.md` and use the Routing Matrix to look up `techResearcherAgent`, `specsWriterAgent`, and `specFilename` for the detected `issueType`.
 - Populate `routing.techResearcherAgent` and `routing.specsWriterAgent` with the typed agent names from the matrix (e.g., `Tech Researcher (Story)`, `Specs Writer (Epic)`). **Do NOT hardcode agent names here** — always derive them from the routing skill.
 
+**Disk-Existence Gate** (REQUIRED before ROUTE completes):
+- Verify `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` exists on disk.
+- If missing → return to ANALYZE with error: `"BRIEF file not found on disk. Re-run Jira Analyst before routing."`
+
 **State Update**:
 ```yaml
 currentStep: research
@@ -182,10 +186,6 @@ routing:
   specsWriterAgent: Specs Writer (Story|Epic|Spike)        # from routing matrix
   specFilename: {determined}
 ```
-
-**Disk-Existence Gate** (REQUIRED before ROUTE completes):
-- Verify `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` exists on disk.
-- If missing → return to ANALYZE with error: `"BRIEF file not found on disk. Re-run Jira Analyst before routing."`
 
 **Validation Gate**: If `issueType` is missing or invalid, return to ANALYZE with error.
 
