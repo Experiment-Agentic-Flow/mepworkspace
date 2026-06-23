@@ -740,6 +740,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }))
   );
   readonly selectedFeatureVisibilityPreset = computed(() => this.activeFeatureVisibilityPreset()?.id ?? '');
+  readonly canUseFeatureVisibilityLocalOverrides = this.featureVisibilityService.canUseLocalOverrides;
   openCreatePresetModal(): void {
     (document.getElementById('create-preset-modal') as HTMLDialogElement | null)?.showModal();
   }
@@ -2181,6 +2182,41 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!preset) return;
     this.featureVisibilityService.resetPresetToDefault(preset.id);
     this.toastService.info(`Reset "${preset.label}" preset to defaults`);
+  }
+
+  onCopyPresetShareUrl(preset: FeatureVisibilityPreset): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+    const url = this.featureVisibilityService.generateShareableUrl('preset', preset.id);
+    void this.copyFeatureVisibilityShareUrl(url, `Copied preset URL for "${preset.label}"`);
+  }
+
+  onCopyCurrentFeatureVisibilityStateUrl(): void {
+    if (!this.featureVisibilityService.canUseLocalOverrides) return;
+    const url = this.featureVisibilityService.generateShareableUrl('state');
+    void this.copyFeatureVisibilityShareUrl(url, 'Copied current feature visibility URL');
+  }
+
+  private async copyFeatureVisibilityShareUrl(url: string, successMessage: string): Promise<void> {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else if (typeof document !== 'undefined') {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+      this.toastService.success(successMessage);
+    } catch {
+      this.toastService.info('Could not copy URL to clipboard');
+    }
   }
 
   // Preview mode removed to reduce UX ambiguity; selection now opens editor directly.

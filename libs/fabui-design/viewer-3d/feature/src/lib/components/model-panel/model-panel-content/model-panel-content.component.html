@@ -29,6 +29,7 @@
         [ingestingFileIds]="modelIngestionInProgress()"
         [ingestionDurationMs]="ingestionSimulationMs"
         (refreshRequested)="selectedProject() && loadProjectFiles(selectedProject()!.id)"
+        (noNewModelsFound)="onNoNewModelsFound()"
         (uploadRequested)="onUploadRequested()"
         (visibilityToggled)="onModelVisibilityToggled($event)"
         (conversionRequested)="triggerFileConversion($event)"

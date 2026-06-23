@@ -670,6 +670,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     this.activeTab.set('work-packages');
   }
 
+  onNoNewModelsFound(): void {
+    this.toastService.info('No new models found — Corsa is up to date.');
+  }
+
   onOpenViewerFromDashboard(): void {
     const proj = this.project();
     if (proj) {

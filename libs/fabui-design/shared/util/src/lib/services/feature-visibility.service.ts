@@ -134,6 +134,17 @@ const FEATURE_OVERRIDES_STORAGE_KEY = 'fabui_feature_visibility_overrides';
 const ACTIVE_PRESET_STORAGE_KEY = 'fabui_feature_visibility_active_preset';
 const PRESET_DEFINITIONS_STORAGE_KEY = 'fabui_feature_visibility_preset_definitions';
 
+export const FEATURE_VISIBILITY_URL_PARAMS = {
+  preset: 'fv-preset',
+  state: 'fv-state',
+  prefs: 'fv-prefs',
+} as const;
+
+export interface FeatureVisibilityShareUrlOptions {
+  baseUrl?: string;
+  includePreferences?: boolean;
+}
+
 const FLAG_DEPENDENCIES: Partial<Record<FeatureFlagKey, FeatureFlagKey>> = {
   homeStats: 'homePage',
   homeActiveProjects: 'homePage',
@@ -434,6 +445,82 @@ function sanitizePreferences(raw: unknown): DeploymentPreferences | undefined {
     result.viewerMode = obj['viewerMode'] as ViewerMode;
   }
   return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function base64UrlEncode(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlDecode(value: string): string | null {
+  try {
+    const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+    const padding = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+    const binary = atob(base64 + padding);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/** Encodes enabled flag keys as a compact base64url JSON array. */
+export function encodeFeatureVisibilityState(enabledKeys: readonly FeatureFlagKey[]): string {
+  const validKeys = enabledKeys.filter((key) => FLAG_KEY_SET.has(key));
+  return base64UrlEncode(JSON.stringify(validKeys));
+}
+
+/** Decodes a base64url state payload into a full flag override map. */
+export function decodeFeatureVisibilityState(encoded: string): Record<FeatureFlagKey, boolean> | null {
+  const json = base64UrlDecode(encoded);
+  if (!json) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!Array.isArray(parsed)) return null;
+
+    const enabledKeys = new Set(
+      parsed.filter((key): key is FeatureFlagKey => typeof key === 'string' && FLAG_KEY_SET.has(key as FeatureFlagKey))
+    );
+
+    return FLAG_DEFS.reduce<Record<FeatureFlagKey, boolean>>((acc, def) => {
+      acc[def.key] = enabledKeys.has(def.key);
+      return acc;
+    }, {} as Record<FeatureFlagKey, boolean>);
+  } catch {
+    return null;
+  }
+}
+
+export function encodeFeatureVisibilityPreferences(preferences: DeploymentPreferences): string | null {
+  const sanitized = sanitizePreferences(preferences);
+  if (!sanitized || Object.keys(sanitized).length === 0) return null;
+  return base64UrlEncode(JSON.stringify(sanitized));
+}
+
+export function decodeFeatureVisibilityPreferences(encoded: string): DeploymentPreferences | null {
+  const json = base64UrlDecode(encoded);
+  if (!json) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(json);
+    return sanitizePreferences(parsed) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasFeatureVisibilityUrlParams(search: string): boolean {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  return (
+    params.has(FEATURE_VISIBILITY_URL_PARAMS.preset) ||
+    params.has(FEATURE_VISIBILITY_URL_PARAMS.state) ||
+    params.has(FEATURE_VISIBILITY_URL_PARAMS.prefs)
+  );
 }
 
 function mergePreferences(
@@ -813,6 +900,14 @@ export function generatePresetSummary(presetId: FeatureVisibilityPresetId): stri
   return lines.join('\n');
 }
 
+/** Applies feature visibility URL params during app bootstrap. */
+export function featureVisibilityUrlInitializerFactory(featureVisibility: FeatureVisibilityService): () => void {
+  return () => {
+    if (typeof window === 'undefined') return;
+    featureVisibility.applyFromUrlParams(window.location.search);
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class FeatureVisibilityService {
   private readonly environmentType = inject(FEATURE_VISIBILITY_ENV_TYPE, { optional: true }) ?? 'local';
@@ -1081,6 +1176,77 @@ export class FeatureVisibilityService {
     }
   }
 
+  generateShareableUrl(mode: 'preset', presetId: FeatureVisibilityPresetId, options?: FeatureVisibilityShareUrlOptions): string;
+  generateShareableUrl(mode: 'state', options?: FeatureVisibilityShareUrlOptions): string;
+  generateShareableUrl(
+    mode: 'preset' | 'state',
+    presetIdOrOptions?: FeatureVisibilityPresetId | FeatureVisibilityShareUrlOptions,
+    options?: FeatureVisibilityShareUrlOptions,
+  ): string {
+    const resolvedOptions: FeatureVisibilityShareUrlOptions =
+      mode === 'preset' ? (options ?? {}) : ((presetIdOrOptions as FeatureVisibilityShareUrlOptions | undefined) ?? {});
+    const baseUrl = resolvedOptions.baseUrl ?? this.getDefaultShareBaseUrl();
+    const params = new URLSearchParams();
+    const includePreferences = resolvedOptions.includePreferences !== false;
+
+    if (mode === 'preset') {
+      const presetId = presetIdOrOptions as FeatureVisibilityPresetId;
+      params.set(FEATURE_VISIBILITY_URL_PARAMS.preset, presetId);
+      if (includePreferences) {
+        const preset = this.getPresetById(presetId);
+        const encodedPrefs = preset?.preferences ? encodeFeatureVisibilityPreferences(preset.preferences) : null;
+        if (encodedPrefs) {
+          params.set(FEATURE_VISIBILITY_URL_PARAMS.prefs, encodedPrefs);
+        }
+      }
+    } else {
+      const enabledKeys = FLAG_DEFS.filter((def) => this.resolveFlag(def.key)).map((def) => def.key);
+      params.set(FEATURE_VISIBILITY_URL_PARAMS.state, encodeFeatureVisibilityState(enabledKeys));
+      if (includePreferences) {
+        const encodedPrefs = encodeFeatureVisibilityPreferences(this.activePreferences());
+        if (encodedPrefs) {
+          params.set(FEATURE_VISIBILITY_URL_PARAMS.prefs, encodedPrefs);
+        }
+      }
+    }
+
+    const query = params.toString();
+    return query ? `${baseUrl}?${query}` : baseUrl;
+  }
+
+  applyFromUrlParams(search: string): boolean {
+    if (typeof window === 'undefined') return false;
+    if (!hasFeatureVisibilityUrlParams(search)) return false;
+
+    const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+
+    if (this.canUseLocalOverrides) {
+      const presetId = params.get(FEATURE_VISIBILITY_URL_PARAMS.preset);
+      if (presetId && this.getPresetById(presetId)) {
+        this.applyPreset(presetId);
+      } else {
+        const stateParam = params.get(FEATURE_VISIBILITY_URL_PARAMS.state);
+        if (stateParam) {
+          const overrides = decodeFeatureVisibilityState(stateParam);
+          if (overrides) {
+            this.applyOverridesSnapshot(overrides);
+          }
+        }
+      }
+
+      const prefsParam = params.get(FEATURE_VISIBILITY_URL_PARAMS.prefs);
+      if (prefsParam) {
+        const preferences = decodeFeatureVisibilityPreferences(prefsParam);
+        if (preferences) {
+          this.persistPreferences(preferences);
+        }
+      }
+    }
+
+    this.stripFeatureVisibilityParamsFromUrl();
+    return true;
+  }
+
   private resolveFlag(key: FeatureFlagKey): boolean {
     return this.resolveFlagWithDependencies(key, new Set());
   }
@@ -1271,5 +1437,28 @@ export class FeatureVisibilityService {
   private getPresetById(presetId: FeatureVisibilityPresetId | null | undefined): FeatureVisibilityPreset | null {
     if (!presetId) return null;
     return this.presetDefinitions().find((preset) => preset.id === presetId) ?? null;
+  }
+
+  private getDefaultShareBaseUrl(): string {
+    if (typeof window === 'undefined') return '/';
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  private applyOverridesSnapshot(overrides: Record<FeatureFlagKey, boolean>): void {
+    if (!this.canUseLocalOverrides) return;
+    this.previewExternalMode.set(false);
+    this.overrides.set({ ...overrides });
+    this.persistPreviewMode();
+    this.persistOverrides();
+  }
+
+  private stripFeatureVisibilityParamsFromUrl(): void {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete(FEATURE_VISIBILITY_URL_PARAMS.preset);
+    url.searchParams.delete(FEATURE_VISIBILITY_URL_PARAMS.state);
+    url.searchParams.delete(FEATURE_VISIBILITY_URL_PARAMS.prefs);
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState({}, '', nextUrl);
   }
 }

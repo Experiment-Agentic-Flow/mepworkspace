@@ -575,7 +575,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       fileName: ctx.modelName,
     }).catch(() => {
       this.pendingWpContext = null;
-      this.toastService.error(`Failed to load model "${ctx.modelName}". You can load it manually from Project Data.`);
+      this.toastService.error(`Failed to load model "${ctx.modelName}". You can load it manually from Project Models.`);
     });
   }
 
@@ -933,7 +933,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Opens the Project Data panel from the empty state
+   * Opens the Project Models panel from the empty state
    */
   /** Returns to Projects or Work Packages (whichever opened this viewer). */
   onNavigateBackToOrigin(): void {

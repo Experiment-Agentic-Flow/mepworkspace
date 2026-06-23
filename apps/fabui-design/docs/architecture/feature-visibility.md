@@ -155,6 +155,48 @@ Preset behavior:
 
 Presets control two things: **feature visibility** (which flags are on/off) and **deployment preferences** (behavior configuration like data source, viewer mode). See [Deployment preferences](#deployment-preferences) below.
 
+### Shareable URLs
+
+On internal and dev-deployed builds, feature visibility can be shared via URL query parameters. This is useful for demos, design reviews, and handing off a specific visibility profile to another teammate.
+
+**URL formats:**
+
+| Param | Purpose | Example |
+|---|---|---|
+| `fv-preset` | Apply a named preset | `?fv-preset=may26-shareout` |
+| `fv-state` | Apply an exact flag snapshot (base64url JSON array of enabled keys) | `?fv-state=WyJob21lUGFnZSJd` |
+| `fv-prefs` | Optional deployment preferences (base64url JSON) | `?fv-prefs=eyJwcm9qZWN0RGF0YVNvdXJjZSI6Im1vY2sifQ` |
+
+`fv-preset` takes priority when both `fv-preset` and `fv-state` are present. `fv-prefs` can accompany either format.
+
+**Apply behavior:**
+
+1. On app bootstrap, `APP_INITIALIZER` reads `fv-*` params via `FeatureVisibilityService.applyFromUrlParams()`.
+2. Params are applied to localStorage-backed overrides (same as choosing a preset in Settings).
+3. `fv-*` params are stripped from the URL via `history.replaceState` (other query params are preserved).
+4. No page reload is required — Angular signals update the UI reactively.
+
+**Copy from Settings:**
+
+- **Copy Current State URL** — encodes the currently resolved visibility (all effective on/off flags).
+- **Copy preset URL** (link icon on each preset card) — encodes a preset ID plus its deployment preferences.
+
+**Guards:**
+
+- On stg/prod (`canUseLocalOverrides === false`), `fv-*` params are ignored and stripped. Share links are for internal/dev testing only.
+
+**Code:**
+
+```typescript
+// Generate URLs
+service.generateShareableUrl('preset', 'may26-shareout');
+service.generateShareableUrl('state');
+
+// Low-level encode/decode helpers (also used in tests)
+encodeFeatureVisibilityState(['homePage', 'projectsPage']);
+decodeFeatureVisibilityState(encoded);
+```
+
 ### Deployment preferences
 
 Each preset can also declare **behavior preferences** — configuration values that affect how the app behaves, not just which UI elements are visible:
@@ -555,6 +597,7 @@ private resolve(key: FeatureFlagKey): boolean {
 | Route guard | `apps/fabui-design/src/app/app.routes.ts` |
 | Nav filtering | `apps/fabui-design/src/app/module-services/navigation-state.service.ts` |
 | Settings UI | `libs/fabui-design/settings/feature/src/lib/settings.component.ts` |
+| URL bootstrap (`fv-*` params) | `apps/fabui-design/src/app/app.module.ts` (`featureVisibilityUrlInitializerFactory`) |
 | Preview banner | `apps/fabui-design/src/app/layout/fabui-layout.component.ts` |
 | Companion sync server | `apps/fabui-design/tools/fv-sync-server.ts` (`npx nx fv-watch fabui-design`) |
 | One-shot sync (Playwright) | `apps/fabui-design/tools/sync-may26-from-app.ts` (`npx nx fv-sync fabui-design`) |

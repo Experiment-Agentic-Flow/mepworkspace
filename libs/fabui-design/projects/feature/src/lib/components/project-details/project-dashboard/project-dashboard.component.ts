@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -55,6 +55,22 @@ export class ProjectDashboardComponent {
   private readonly newModelScan = inject(NewModelScanService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
 
+  /** When true, emit {@link noNewModelsFound} after a simplified-ingestion fetch finds no candidates. */
+  private pendingToastAfterFetch = false;
+
+  constructor() {
+    effect(() => {
+      if (!this.simplifiedIngestion()) return;
+      if (this.newModelScanState() !== 'scanned') return;
+      if (!this.pendingToastAfterFetch) return;
+
+      this.pendingToastAfterFetch = false;
+      if (this.newSectionModels().length === 0) {
+        this.noNewModelsFound.emit();
+      }
+    });
+  }
+
   /** CSS var `--scan-duration` for progress bar (matches {@link NEW_MODEL_SCAN_DURATION_MS}). */
   readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
 
@@ -74,6 +90,7 @@ export class ProjectDashboardComponent {
   openViewer = output<void>();
   openModel = output<DashboardModel>();
   viewAllWorkPackages = output<void>();
+  noNewModelsFound = output<void>();
   /** Opens main viewer with soft WP focus (dashboard recent WP row). */
   openWorkPackageInViewer = output<WorkPackage>();
 
@@ -244,6 +261,9 @@ export class ProjectDashboardComponent {
   }
 
   onFetchNewModels(): void {
+    if (this.simplifiedIngestion()) {
+      this.pendingToastAfterFetch = true;
+    }
     this.newModelScan.startScan(this.tcProjectId());
   }
 }
