@@ -639,25 +639,25 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
                 ).trim(),
               }))
             );
-          // Find the re-takeoff row: matches description + reTakeoffCount
+          // Find the re-takeoff row ONLY when the expected count is present.
           for (const row of rows) {
             if (
               row.description === editedDescription &&
-              (row.count === String(reTakeoffCount) || row.count === "")
+              row.count === String(reTakeoffCount)
             ) {
               return row.drawingId;
             }
           }
-          return "";
+          return null;
         },
         {
           timeout: 30_000,
           message:
             "[GraphicalAssemblyEditAndReTakeoff] Re-takeoff row drawingId " +
-            "should not be 'No drawing' after a canvas annotation commit.",
+            "must be present and linked to a drawing.",
         }
       )
-      .not.toBe("No drawing");
+      .toMatch(/^(?!$)(?!No drawing$).+/);
 
     // Resolve re-takeoff line item ID from audit trail API if orchestrator
     // body was empty. Must not collide with the seed's ID.
