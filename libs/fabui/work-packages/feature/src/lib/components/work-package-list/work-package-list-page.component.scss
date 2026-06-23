@@ -68,3 +68,9 @@
     overflow: hidden;
   }
 }
+
+.modal-actions {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}

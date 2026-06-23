@@ -8,6 +8,8 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
+  inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +22,7 @@ import {
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { getProjectAddress, STORAGE_KEYS, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 import {
@@ -43,6 +45,8 @@ import {
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import { projectMatchesSearch } from './projects-search.util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 // Select options interfaces
 interface SelectOption {
@@ -83,6 +87,7 @@ interface SelectOption {
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly featureVisibility = inject(FeatureVisibilityService);
   private scrollContainer: HTMLElement | null = null;
   private scrollHandler: (() => void) | null = null;
   /**
@@ -94,6 +99,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   showViewToggle = true; // Show view toggle?
   showAdvancedModal = true; // Show advanced modal?
   showEnhancedCards = true; // Show enhanced cards?
+  readonly showProjectCreate = this.featureVisibility.isVisible('projectCreate');
+  readonly showProjectsFilterBar = this.featureVisibility.isVisible('projectsFilterBar');
+  readonly showProjectsCardView = this.featureVisibility.isVisible('projectsCardView');
+  readonly showProjectsTableView = this.featureVisibility.isVisible('projectsTableView');
+  readonly showProjectsToolbarPanel = this.featureVisibility.isVisible('projectsToolbarPanel');
+  readonly showProjectsSideFilters = this.featureVisibility.isVisible('projectsSideFilters');
+  readonly showProjectsSettings = this.featureVisibility.isVisible('projectsSettings');
+  readonly showProjectsCardEdit = this.featureVisibility.isVisible('projectsCardEdit');
+  readonly showProjectsCardPreview = this.featureVisibility.isVisible('projectsCardPreview');
+  readonly showProjectSettingsRoute = this.featureVisibility.isVisible('projectSettings');
 
   projects = signal<Project[]>([]);
   filteredProjects = signal<Project[]>([]);
@@ -118,7 +133,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     selectedSiteSuperintendent: 'all',
     selectedTags: [],
     hideCompleted: false,
-    sortBy: 'number',
+    sortBy: 'status',
   });
 
   // Filter panel state (left side - legacy)
@@ -447,8 +462,19 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     public dataAccessFacade: DataAccessFacade,
     private router: Router,
-    private modusWcDateFormatPipe: ModusWcDateFormatPipe
+    private modusWcDateFormatPipe: ModusWcDateFormatPipe,
+    private toastService: MepToastService
   ) {
+    effect(() => {
+      const mode = this.viewMode();
+      if (mode === 'grid' && !this.showProjectsCardView()) {
+        this.viewMode.set(this.showProjectsTableView() ? 'table' : 'list');
+      }
+      if (mode === 'table' && !this.showProjectsTableView()) {
+        this.viewMode.set(this.showProjectsCardView() ? 'grid' : 'list');
+      }
+    }, { allowSignalWrites: true });
+
     // Use the persisted mock data mode from localStorage (loaded by facade)
     const mockDataEnabled = this.dataAccessFacade.mockDataMode();
     this.dataAccessFacade.setMockDataMode(mockDataEnabled);
@@ -800,65 +826,34 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Apply search filter
     if (filterState.searchTerm) {
-      filtered = filtered.filter((p) => {
-        const search = filterState.searchTerm.toLowerCase();
-        const matchesBasic =
-          p.name.toLowerCase().includes(search) ||
-          p.location.toLowerCase().includes(search) ||
-          p.description.toLowerCase().includes(search);
-
-        const matchesAddress =
-          (p.shippingStreetAddress && p.shippingStreetAddress.toLowerCase().includes(search)) ||
-          (p.shippingCity && p.shippingCity.toLowerCase().includes(search)) ||
-          (p.shippingProvinceState && p.shippingProvinceState.toLowerCase().includes(search)) ||
-          (p.shippingCountry && p.shippingCountry.toLowerCase().includes(search));
-
-        const matchesDetails =
-          (p.buildingType && p.buildingType.toLowerCase().includes(search)) ||
-          (p.company && p.company.toLowerCase().includes(search)) ||
-          (p.generalContractor && p.generalContractor.toLowerCase().includes(search)) ||
-          (p.projectType && p.projectType.toLowerCase().includes(search));
-
-        const matchesContacts =
-          (p.foreman && p.foreman.toLowerCase().includes(search)) ||
-          (p.projectManager && p.projectManager.toLowerCase().includes(search)) ||
-          (p.architect && p.architect.toLowerCase().includes(search)) ||
-          (p.constructionManager && p.constructionManager.toLowerCase().includes(search));
-
-        const matchesStatusPriority =
-          (p.status && p.status.toLowerCase().includes(search));
-
-        const matchesProjectNumber =
-          (p.number && p.number.toLowerCase().includes(search)) ||
-          (p.prefix && p.prefix.toLowerCase().includes(search)) ||
-          (p.sequence && p.sequence.toLowerCase().includes(search)) ||
-          (p.suffix && p.suffix.toLowerCase().includes(search));
-
-        // Search through tags
-        const matchesTags = p.tags && Array.isArray(p.tags) && p.tags.some((tag) => tag.toLowerCase().includes(search));
-
-        return (
-          matchesBasic ||
-          matchesAddress ||
-          matchesDetails ||
-          matchesContacts ||
-          matchesStatusPriority ||
-          matchesProjectNumber ||
-          matchesTags
-        );
-      });
+      filtered = filtered.filter((p) => projectMatchesSearch(p, filterState.searchTerm));
     }
 
     // Apply sorting
     filtered = [...filtered].sort((a, b) => {
+      const statusOrder: Record<string, number> = {
+        [ProjectStatus.Active]: 1,
+        [ProjectStatus.OnHold]: 2,
+        [ProjectStatus.Planning]: 3,
+        [ProjectStatus.Completed]: 4,
+      };
+
       switch (filterState.sortBy) {
         case 'number':
           return (a.number || '').localeCompare(b.number || '');
         case 'name':
-          return a.name.localeCompare(b.name);
+          return (a.name || '').localeCompare(b.name || '');
         case 'dueDate':
           if (!a.estimatedCompletion || !b.estimatedCompletion) return 0;
           return new Date(a.estimatedCompletion).getTime() - new Date(b.estimatedCompletion).getTime();
+        case 'status': {
+          const aRank = statusOrder[a.status || ''] ?? Number.MAX_SAFE_INTEGER;
+          const bRank = statusOrder[b.status || ''] ?? Number.MAX_SAFE_INTEGER;
+          if (aRank !== bRank) {
+            return aRank - bRank;
+          }
+          return (a.name || '').localeCompare(b.name || '');
+        }
         case 'projectType':
           return (a.projectType || '').localeCompare(b.projectType || '');
         default:
@@ -873,6 +868,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Handler for filter changes from child component
   // Filter panel toggle - now opens the right-side toolbar panel
   onFilterPanelToggle(): void {
+    if (!this.showProjectsSideFilters()) return;
     // Use the new toolbar panel on the right instead of the old left panel
     if (this.toolbarPanel) {
       this.toolbarPanel.openFilters();
@@ -1013,7 +1009,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
       case ProjectStatus.OnHold:
         return '#e49325'; // Modus Yellow/Warning
       case ProjectStatus.Planning:
-        return '#6a6e79'; // Modus Gray
+        return '#0063a3'; // Modus Trimble Blue
       default:
         return '#6a6e79'; // Modus Gray
     }
@@ -1442,6 +1438,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onSettingsClick(card: ICard): void {
+    if (!this.showProjectsCardEdit() || !this.showProjectSettingsRoute()) return;
     const project = this.projects().find((p) => p.id === card.id);
     if (project) {
       this.router.navigate(['/projects', project.id, 'settings']);
@@ -1455,6 +1452,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to project details
   onProjectClick(project: Project): void {
+    if (project?.status === ProjectStatus.Planning) {
+      this.toastService.info('Project is still in planning');
+    }
     this.router.navigate(['/projects', project.id]);
   }
 
@@ -1479,6 +1479,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   private mapProjectsToCards(projects: Project[]): ICard[] {
     return projects.length > 0
       ? projects.map((project) => {
+          const completion = project.status === ProjectStatus.Planning ? 0 : (project.completion ?? 0);
           if (this.showEnhancedCards) {
             return {
               id: project.id,
@@ -1491,7 +1492,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
               teamSize: project.teamSize,
               estimatedCompletion: project.estimatedCompletion,
               actualCompletion: project.actualCompletion,
-              completion: project.completion,
+              completion,
               cardPhoto: project.projectPhoto,
               color: project.color,
               generalContractor: project.generalContractor,
