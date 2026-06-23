@@ -14,7 +14,7 @@ export class BidBreakdownFacade {
   bidBreakdownDefinitionsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitionsLoaded);
   bidBreakdownDefinitions = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownDefinitions);
   selectedBidBreakdownDefinition = this.store.selectSignal(bidBreakdownQuery.getSelectedBidBreakdownDefinition);
-  bidBreakdownsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownsLoaded);  
+  bidBreakdownsLoaded = this.store.selectSignal(bidBreakdownQuery.getBidBreakdownsLoaded);
   bidBreakdowns = this.store.selectSignal(bidBreakdownQuery.getBidBreakdowns);
   readonly calculationStatus = this.store.selectSignal(bidBreakdownQuery.getCalculationStatus);
   readonly isLoading = this.store.selectSignal(bidBreakdownQuery.getIsLoading);
@@ -25,14 +25,6 @@ export class BidBreakdownFacade {
 
   selectBidBreakdownDefinition(bidBreakdownDefinition: BidBreakdownDefinition): void {
     this.store.dispatch(BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition }));
-  }
-
-  loadBidBreakdowns(bidBreakdownDefinitionId: string): void {
-    this.store.dispatch(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
-  }
-
-  createBidBreakdownCalculationHub(): void {
-    this.store.dispatch(BidBreakdownActions.createBidBreakdownCalculationHub());
   }
 
   stopBidBreakdownCalculationHub(): void {

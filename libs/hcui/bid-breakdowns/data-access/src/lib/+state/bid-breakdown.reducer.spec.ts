@@ -1,4 +1,4 @@
-import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatusState } from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { bidBreakdownReducer, BidBreakdownState, initialBidBreakdownState } from './bid-breakdown.reducer';
 
@@ -95,7 +95,7 @@ describe('BidBreakdown Reducer', () => {
         bidBreakdowns: mockBidBreakdown,
         bidBreakdownsLoaded: true,
       };
-      const action = BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: '1' });
+      const action = BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' });
       const result = bidBreakdownReducer(state, action);
 
       expect(result.bidBreakdownsLoaded).toBe(false);
@@ -107,13 +107,14 @@ describe('BidBreakdown Reducer', () => {
     it('should set bidBreakdowns and bidBreakdownsLoaded on true', () => {
       let state = bidBreakdownReducer(
         initialBidBreakdownState,
-        BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: '1' })
+        BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: '1' })
       );
       expect(state.bidBreakdownsLoaded).toBe(false);
 
-      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown }));
+      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdown, currentState: 'CompletedCalculation' }));
       expect(state.bidBreakdownsLoaded).toBe(true);
       expect(state.bidBreakdowns).toEqual(mockBidBreakdown);
+      expect(state.calculationStatus).toEqual('CompletedCalculation');
     });
   });
 

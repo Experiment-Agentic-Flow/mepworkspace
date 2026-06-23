@@ -147,27 +147,6 @@ describe('BidBreakdownFacade', () => {
     });
   });
 
-  describe('loadBidBreakdowns', () => {
-    it('should dispatch loadBidBreakdowns action with the provided bidBreakdownDefinitionId', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const bidBreakdownDefinitionId = 'definition-1';
-
-      facade.loadBidBreakdowns(bidBreakdownDefinitionId);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
-    });
-  });
-
-  describe('createBidBreakdownCalculationHub', () => {
-    it('should dispatch createBidBreakdownCalculationHub action', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      facade.createBidBreakdownCalculationHub();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.createBidBreakdownCalculationHub());
-    });
-  });
-
   describe('stopBidBreakdownCalculationHub', () => {
     it('should dispatch stopBidBreakdownCalculationHub action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');

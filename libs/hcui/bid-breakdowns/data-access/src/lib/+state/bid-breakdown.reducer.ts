@@ -50,7 +50,7 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     selectedBidBreakdownDefinition: bidBreakdownDefinition,
   })),
-  on(BidBreakdownActions.loadBidBreakdowns, (state) => ({
+  on(BidBreakdownActions.loadBidBreakdownsWithSagaState, (state) => ({
     ...state,
     bidBreakdownsLoaded: false,
     bidBreakdowns: [],
@@ -61,7 +61,7 @@ export const bidBreakdownReducer = createReducer(
     bidBreakdowns: bidBreakdowns,
     bidBreakdownsLoaded: true,
     calculationStatus: currentState,
-    isLoading: currentState === 'PendingCalculation' || currentState === 'Waiting'
+    isLoading: currentState === 'PendingCalculation' || currentState === 'Waiting',
   })),
   on(BidBreakdownActions.bidBreakdownsLoadError, (state) => ({
     ...state,
@@ -71,9 +71,20 @@ export const bidBreakdownReducer = createReducer(
   on(BidBreakdownActions.bidBreakdownCalculationCompleted, (state) => ({
     ...state,
     calculationStatus: 'CompletedCalculation',
+    isLoading: true, //still waiting for bidBreakdownsLoaded
+    bidBreakdownsLoaded: false,
   })),
   on(BidBreakdownActions.bidBreakdownCalculationFailed, (state) => ({
     ...state,
     calculationStatus: 'FailedCalculation',
+    isLoading: false,
+    bidBreakdownsLoaded: false,
+  })),
+  on(BidBreakdownActions.initBidBreakdownView, (state) => ({
+    ...state,
+    bidBreakdowns: [],
+    bidBreakdownsLoaded: false,
+    calculationStatus: null,
+    isLoading: false,
   }))
 );

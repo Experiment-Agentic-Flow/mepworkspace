@@ -55,11 +55,11 @@ export class BidBreakdownEffects {
     )
   );
 
-  loadBidBreakdowns$ = createEffect(() =>
+  loadBidBreakdownsWithSagaState$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(BidBreakdownActions.loadBidBreakdowns),
+      ofType(BidBreakdownActions.loadBidBreakdownsWithSagaState),
       switchMap((action) =>
-        this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
+        this.bidBreakdownService.getBidBreakdownsWithSagaState(action.bidBreakdownDefinitionId).pipe(
           map((bidBreakdowns) =>
             BidBreakdownActions.bidBreakdownsLoaded({
               bidBreakdowns: bidBreakdowns.items,
@@ -115,7 +115,9 @@ export class BidBreakdownEffects {
       filter((action: any) => action.hubName === this.bidBreakdownCalculationHub.hubName),
       map(() => this.bidBreakdownFacade.selectedBidBreakdownDefinition()),
       filter((definition) => definition !== null),
-      map((definition) => BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: definition.id }))
+      map((definition) =>
+        BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: definition.id })
+      )
     )
   );
 
@@ -182,6 +184,20 @@ export class BidBreakdownEffects {
       filter((bidBreakdownDefinition) => bidBreakdownDefinition !== null),
       map((bidBreakdownDefinition) =>
         BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: bidBreakdownDefinition.id })
+      )
+    )
+  );
+
+  loadBidBreakdowns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.loadBidBreakdowns),
+      switchMap((action) =>
+        this.bidBreakdownService.getBidBreakdowns(action.bidBreakdownDefinitionId).pipe(
+          map((bidBreakdowns) => BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns, currentState: 'NotFound' })),
+          catchError((error) => {
+            return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
+          })
+        )
       )
     )
   );
