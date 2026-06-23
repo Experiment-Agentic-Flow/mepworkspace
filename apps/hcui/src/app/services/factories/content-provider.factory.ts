@@ -16,24 +16,14 @@ export class ContentProviderFactory {
   readonly unsubscribe$ = new Subject<void>();
 
   contentProviders$: Observable<ContentProvider[]>;
-  favoritesContentProviders$: Observable<ContentProvider[]>;
-  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  libraryTakeoffProviders$: Observable<ContentProvider[]>;
+  favoritesContentProviders$: Observable<ContentProvider[]> | undefined;
+  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]> | undefined;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
   ) {
-
-    this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
-      filter((estimate) => !!estimate),
-      takeUntil(this.unsubscribe$),
-      map((_) => {
-        return this.getLibraryContentProviders();
-      })
-    );
-
     this.contentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
       takeUntil(this.unsubscribe$),
