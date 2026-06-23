@@ -56,7 +56,9 @@ import { generateRunId } from "../../utils/run-id";
  *   6. Step 6 — Click the first result row, then click Takeoff.
  *   7. Step 7 — Select Length Based from the measure-type dropdown,
  *      enter the length quantity, click Commit.
- *   8. Step 8 — Verify the audit-trail row.
+ *   8a. Step 8a — Await the create response, assert ok(), parse the
+ *       line item id and description.
+ *   8b. Step 8b — Open the Audit Trail tab and verify the row.
  *   9. Step 9 — Delete the estimate line item and the Custom Library
  *      list via API. Runs in `afterEach` so it happens even on
  *      mid-test failure.
@@ -153,7 +155,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // assertion passes.
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
-    const lengthQuantity = 10;
+    const lengthQuantity = "10";
 
     // Per-invocation runId
     // Custom Library descriptions. Sourced from the shared
@@ -316,11 +318,11 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // POST captured above.
     // -------------------------------------------------------------------------
     await takeoffPanel.ensureLengthBasedMeasure();
-    await takeoffPanel.fillLength(String(lengthQuantity));
+    await takeoffPanel.fillLength(lengthQuantity);
     await takeoffPanel.clickCommit();
 
     // -------------------------------------------------------------------------
-    // Step 8 — Capture and validate the create response.
+    // Step 8a — Capture and validate the create response.
     // -------------------------------------------------------------------------
     const createResponse = await createLineItemResponse;
     if (!createResponse.ok()) {
@@ -369,7 +371,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     await expect(takeoffPanel.panel).toBeHidden({ timeout: 15_000 });
 
     // -------------------------------------------------------------------------
-    // Step 8 — Verify the audit-trail grid was updated.
+    // Step 8b — Verify the audit-trail grid was updated.
     //
     // Coverage is driven by the `created` POST response shape — same
     // backend-driven strategy as HON-38417. One per-call invariant
@@ -400,7 +402,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // Same pattern used by estimate-trade-service-item-takeoff-length
         // (HON-38343).
         count: 0,
-        length: Number(lengthQuantity),
+        length: Number(lengthQuantity), // string → number for the numeric cell assertion
       },
     });
 
