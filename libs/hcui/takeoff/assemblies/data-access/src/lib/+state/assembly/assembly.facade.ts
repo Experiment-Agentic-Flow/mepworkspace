@@ -20,6 +20,8 @@ export class AssemblyFacade {
   assemblyKey$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
   specializedAssemblyDescription: Signal<string>;
+  specializedItems: Signal<SpecializedStageItem[]>;
+  selectedStageItem: Signal<SpecializedStageItem | undefined>;
   specializedAccessoriesItems: Signal<SpecializedStageItem[]>;
   specializedWiringItems: Signal<SpecializedStageItem[]>;
   assemblyCategory: Signal<AssemblyCategory | undefined>;
@@ -50,6 +52,8 @@ export class AssemblyFacade {
     this.specializedAssemblyDescription = this.store.selectSignal(
       AssemblyTakeoffQuery.getSpecializedAssemblyDescription
     );
+    this.specializedItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedItems);
+    this.selectedStageItem = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageItem);
     this.specializedAccessoriesItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAccessoriesItems);
     this.specializedWiringItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedWiringItems);
     this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
