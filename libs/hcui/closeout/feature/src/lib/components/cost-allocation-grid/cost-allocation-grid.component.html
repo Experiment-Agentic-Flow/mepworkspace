@@ -1,4 +1,14 @@
 <mep-grid class="mep-grid-compact mep-grid-compact-selector" id="costAllocationGrid" [gridOptions]="gridOptions">
+  <div *mepTemplate="let data of 'costCategoryLinkTemplate'">
+    <span
+      class="cost-category-link"
+      role="link"
+      tabindex="0"
+      (click)="onCostCategoryClick($event, data.value)"
+      (keydown.enter)="onCostCategoryClick($event, data.value)">
+      {{ data.text }}
+    </span>
+  </div>
   <div *mepTemplate="let data of 'allocationStatusChipTemplate'">
     <span
       class="allocation-status-chip"

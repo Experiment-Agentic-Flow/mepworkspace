@@ -6,22 +6,32 @@
       [size]="'md'"
       [required]="true"
       [maxlength]="10"
+      [bordered]="true"
     ></fabui-modus-wc-text>
     <fabui-modus-wc-text
       formControlName="number"
       [customLabel]="t('editor.details.number')"
       [size]="'md'"
       type="number"
+      [readOnly]="true"
+      [bordered]="true"
     ></fabui-modus-wc-text>
   } @else {
-    <div class="wp-form-details__readonly-field">
-      <span class="wp-form-details__readonly-label">{{ t('editor.details.prefix') }}</span>
-      <span class="wp-form-details__readonly-value">{{ form.controls.prefix.value }}</span>
-    </div>
-    <div class="wp-form-details__readonly-field">
-      <span class="wp-form-details__readonly-label">{{ t('editor.details.number') }}</span>
-      <span class="wp-form-details__readonly-value">{{ form.controls.number.value }}</span>
-    </div>
+    <fabui-modus-wc-text
+      formControlName="prefix"
+      [customLabel]="t('editor.details.prefix')"
+      [size]="'md'"
+      [readOnly]="true"
+      [bordered]="true"
+    ></fabui-modus-wc-text>
+    <fabui-modus-wc-text
+      formControlName="number"
+      [customLabel]="t('editor.details.number')"
+      [size]="'md'"
+      type="number"
+      [readOnly]="true"
+      [bordered]="true"
+    ></fabui-modus-wc-text>
   }
 
   <fabui-modus-wc-select
@@ -30,6 +40,7 @@
     [size]="'md'"
     [required]="true"
     [options]="statusOptions()"
+    [bordered]="true"
   ></fabui-modus-wc-select>
 
   <fabui-modus-wc-autocomplete
@@ -38,6 +49,7 @@
     [size]="'md'"
     [searchFn]="searchWorkshops"
     [includeClear]="true"
+    [bordered]="true"
   ></fabui-modus-wc-autocomplete>
 
   <fabui-modus-wc-textarea
@@ -45,5 +57,6 @@
     [customLabel]="t('editor.details.description')"
     [size]="'md'"
     [maxlength]="2000"
+    [bordered]="true"
   ></fabui-modus-wc-textarea>
 </form>

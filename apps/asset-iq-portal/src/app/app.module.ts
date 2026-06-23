@@ -18,6 +18,8 @@ import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-an
 import * as env from '../environments/environment';
 import { AppEndpointModule } from "./app-endpoint.module";
 import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from "@hcworkspace/shared/platform/mep-authenticate/tokens";
+import { RouterModule } from "@angular/router";
+import { CommonModule } from "@angular/common";
 
 
 @NgModule({
@@ -41,10 +43,12 @@ import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from "@hcworkspace/sh
     },
   ],
   imports: [
+    AppRoutingModule,
     AppEndpointModule,
     AssetIqPortalHomeFeatureModule,
     BrowserModule,
-    AppRoutingModule,
+    CommonModule,
+    RouterModule.forRoot([], {}),
     AssetIqPortalLoginFeatureModule,
     AssetIqPortalTransitionFeatureModule,
     ModusAngularComponentsModule,

@@ -5,11 +5,11 @@ import { EstimateDataSource } from './estimate-data-source';
 import { TrackableChangeUpdate, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimatingEntity } from './estimating-entity';
-import { TotalsPageRowItem } from './totals-page-row-item';
-import { TotalsPageItem } from './totalspageitem';
-import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { TotalsPageRowItem, TotalsPageRowItemType } from './totals-page-row-item';
+import { TotalsPageItem, MarkupCalcType } from './totalspageitem';
+import { DataType, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { CostCategory, CostTypeFlags, ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
-import { ViewRecGroupType, ViewRow, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
+import { ViewConditionInfo, ViewRecGroupType, ViewRow, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
 import { CostItem } from './cost-item';
 import { CostType } from './cost-type';
@@ -498,6 +498,68 @@ describe('EstimateViewRecManager', () => {
         expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costTypeMaterial, 'quantityAdjustment'), DataType.Number, '', undefined)).toBe('10');
 
         expect(estimateViewRecManager.fieldValueFormatter(dataItemCombinedTotalItem, 10, EstimateItem.composeCostItemFieldName(costType, 'notRealFieldName' as keyof CostItem), DataType.Number, '', undefined)).toBe('');
+      });
+    });
+
+    describe('TotalsPageRowItem', () => {
+      const calcTypeField = TotalsPageRowItem.nameof('calcType');
+      const totalField = TotalsPageRowItem.totalFieldPath;
+
+      it('should render the markup calc-type text from the valueToTextMap for a markup row', () => {
+        const row = new TotalsPageRowItem(new Estimate('1'), 'id');
+        row.type = TotalsPageRowItemType.Markup;
+        const map = [{ value: MarkupCalcType.Percent, text: 'Percent', translationKey: '' }];
+
+        const text = estimateViewRecManager.fieldValueFormatter(row, MarkupCalcType.Percent, calcTypeField, DataType.Number, '', map);
+
+        expect(text).toBe('Percent');
+      });
+
+      it('should fall back to value.toString() for a markup row when no valueToTextMap is supplied', () => {
+        const row = new TotalsPageRowItem(new Estimate('1'), 'id');
+        row.type = TotalsPageRowItemType.Markup;
+
+        const text = estimateViewRecManager.fieldValueFormatter(row, 3, calcTypeField, DataType.Number, '', undefined);
+
+        expect(text).toBe('3');
+      });
+
+      it('should render calc-type as blank for a non-markup row', () => {
+        const row = new TotalsPageRowItem(new Estimate('1'), 'id');
+        row.type = TotalsPageRowItemType.NetCosts;
+
+        const text = estimateViewRecManager.fieldValueFormatter(row, MarkupCalcType.Percent, calcTypeField, DataType.Number, '', undefined);
+
+        expect(text).toBe('');
+      });
+
+      it('should append the job unit suffix for a per-unit tabular row', () => {
+        const est = new Estimate('1');
+        est.estimateInfo.sections.jobEstimate.jobUnit = 'sqft';
+        const row = new TotalsPageRowItem(est, 'id');
+        row.type = TotalsPageRowItemType.TabularNetCostsPerUnit;
+        estimateViewRecManager.estimate = est;
+        estimateViewRecManager.viewState = { getViewInfo: () => ({ rowFormattingRules: [] }) } as any;
+
+        const text = estimateViewRecManager.fieldValueFormatter(row, 5, totalField, DataType.Number, 'N2:Z-', undefined);
+
+        expect(text).toContain('/ sqft');
+      });
+
+      it('should apply a matching rowFormattingRule format over the passed-in format', () => {
+        const est = new Estimate('1');
+        const row = new TotalsPageRowItem(est, 'id');
+        row.type = TotalsPageRowItemType.TabularPercentOfNetCosts;
+        estimateViewRecManager.estimate = est;
+
+        const cond = new ViewConditionInfo(TypeId.TotalsPageRowItem, TotalsPageRowItem.nameof('type'), '', DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularPercentOfNetCosts);
+        const rule = { conditions: [cond], matchColumnFieldNames: [totalField], format: 'P1:Z-' };
+        estimateViewRecManager.viewState = { getViewInfo: () => ({ rowFormattingRules: [rule] }) } as any;
+
+        // passed-in format 'N2:Z-' would render "0.50"; the rule's percent format must win
+        const text = estimateViewRecManager.fieldValueFormatter(row, 0.5, totalField, DataType.Number, 'N2:Z-', undefined);
+
+        expect(text).toContain('%');
       });
     });
   });

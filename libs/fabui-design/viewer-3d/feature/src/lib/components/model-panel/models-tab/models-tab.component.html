@@ -84,7 +84,11 @@
                 </modus-wc-button>
               </div>
               @if (!newSectionCollapsed()) {
-                <p class="models-section-hint">New models — classify them to add to your Corsa project.</p>
+                @if (simplifiedIngestion()) {
+                  <p class="models-section-hint">New models — decide if each should be imported for fabrication.</p>
+                } @else {
+                  <p class="models-section-hint">New models — classify them to add to your Corsa project.</p>
+                }
                 @for (file of filteredNewFiles(); track file.id) {
                   <div
                     class="model-item model-item--triage"
@@ -114,9 +118,6 @@
                     </div>
                     <div class="model-meta">
                       {{ getFileSize(file) }} • {{ getFileSource(file) }}
-                      @if (!isIngesting(file.id)) {
-                        <span class="triage-suggestion">• Suggested: {{ getSuggestionLabel(file) }}</span>
-                      }
                     </div>
                   </div>
                 </div>
@@ -149,33 +150,55 @@
                     <ng-container *ngTemplateOutlet="moreMenu; context: { $implicit: file }"></ng-container>
                   </div>
                   <div class="triage-actions">
-                    <modus-wc-button
-                      variant="outlined"
-                      color="primary"
-                      size="xs"
-                      title="Ingest as Fab model (extracts bill of materials)"
-                      (buttonClick)="emitClassification(file, 'corsa', $event)"
-                    >
-                      Ingest as Fab
-                    </modus-wc-button>
-                    <modus-wc-button
-                      variant="outlined"
-                      color="primary"
-                      size="xs"
-                      title="Add as reference overlay"
-                      (buttonClick)="emitClassification(file, 'reference', $event)"
-                    >
-                      Set as Reference
-                    </modus-wc-button>
-                    <modus-wc-button
-                      variant="outlined"
-                      color="primary"
-                      size="xs"
-                      title="Keep in other models"
-                      (buttonClick)="emitClassification(file, 'other', $event)"
-                    >
-                      Keep as Other
-                    </modus-wc-button>
+                    @if (simplifiedIngestion()) {
+                      <span class="triage-question">Import this model for fabrication?</span>
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="xs"
+                        title="Import model to Corsa"
+                        (buttonClick)="emitClassification(file, 'corsa', $event)"
+                      >
+                        Yes
+                      </modus-wc-button>
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="xs"
+                        title="Keep model in other models"
+                        (buttonClick)="emitClassification(file, 'other', $event)"
+                      >
+                        No
+                      </modus-wc-button>
+                    } @else {
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="xs"
+                        title="Ingest as Fab model (extracts bill of materials)"
+                        (buttonClick)="emitClassification(file, 'corsa', $event)"
+                      >
+                        Ingest as Fab
+                      </modus-wc-button>
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="xs"
+                        title="Add as reference overlay"
+                        (buttonClick)="emitClassification(file, 'reference', $event)"
+                      >
+                        Set as Reference
+                      </modus-wc-button>
+                      <modus-wc-button
+                        variant="outlined"
+                        color="primary"
+                        size="xs"
+                        title="Keep in other models"
+                        (buttonClick)="emitClassification(file, 'other', $event)"
+                      >
+                        Keep as Other
+                      </modus-wc-button>
+                    }
                   </div>
                 }
               </div>
@@ -189,12 +212,32 @@
       <section class="models-section models-section-corsa">
         <button type="button" class="models-section-toggle" (click)="toggleCorsaSection()">
           <modus-wc-icon [name]="corsaSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
-          <span>Corsa models ({{ filteredCorsaFiles().length }})</span>
+          <span>{{ simplifiedIngestion() ? 'Fabrication models' : 'Corsa models' }} ({{ filteredCorsaFiles().length }})</span>
+          @if (corsaOutdatedFiles().length > 0) {
+            <span class="models-section-update-badge" title="Outdated models in Trimble Connect">
+              <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+              {{ corsaOutdatedFiles().length }}
+            </span>
+          }
         </button>
         @if (!corsaSectionCollapsed()) {
-          <p class="models-section-hint">Fabrication and reference overlays</p>
-          @for (file of filteredCorsaFiles(); track file.id) {
-            <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: file, lastInSection: $last }"></ng-container>
+          <p class="models-section-hint">
+            {{ simplifiedIngestion() ? 'Ingested fabrication models' : 'Fabrication and reference overlays' }}
+          </p>
+          @if (corsaOutdatedFiles().length > 0) {
+            <div class="models-subsection-updates">
+              <div class="models-subsection-label">Outdated ({{ corsaOutdatedFiles().length }})</div>
+              @for (file of corsaOutdatedFiles(); track file.id) {
+                <ng-container
+                  *ngTemplateOutlet="modelRow; context: { $implicit: file, showUpdateWarning: true, lastInSection: $last && regularCorsaFiles().length === 0 }"
+                ></ng-container>
+              }
+            </div>
+          }
+          @for (file of regularCorsaFiles(); track file.id) {
+            <ng-container
+              *ngTemplateOutlet="modelRow; context: { $implicit: file, lastInSection: $last }"
+            ></ng-container>
           }
           @if (filteredCorsaFiles().length === 0) {
             <div class="empty-state-compact section-empty">
@@ -208,11 +251,31 @@
         <button type="button" class="models-section-toggle" (click)="toggleOtherSection()">
           <modus-wc-icon [name]="otherSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
           <span>Other models ({{ filteredOtherFiles().length }})</span>
+          @if (otherOutdatedFiles().length > 0) {
+            <span class="models-section-update-badge" title="Outdated models in Trimble Connect">
+              <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+              {{ otherOutdatedFiles().length }}
+            </span>
+          }
         </button>
         @if (!otherSectionCollapsed()) {
-          <p class="models-section-hint">Preview-only until ingested as Fab or Reference.</p>
-          @for (file of filteredOtherFiles(); track file.id) {
-            <ng-container *ngTemplateOutlet="modelRow; context: { $implicit: file, lastInSection: $last }"></ng-container>
+          <p class="models-section-hint">
+            {{ simplifiedIngestion() ? 'Preview-only — not imported for fabrication.' : 'Preview-only until ingested as Fab or Reference.' }}
+          </p>
+          @if (otherOutdatedFiles().length > 0) {
+            <div class="models-subsection-updates">
+              <div class="models-subsection-label">Outdated ({{ otherOutdatedFiles().length }})</div>
+              @for (file of otherOutdatedFiles(); track file.id) {
+                <ng-container
+                  *ngTemplateOutlet="modelRow; context: { $implicit: file, showUpdateWarning: true, lastInSection: $last && regularOtherFiles().length === 0 }"
+                ></ng-container>
+              }
+            </div>
+          }
+          @for (file of regularOtherFiles(); track file.id) {
+            <ng-container
+              *ngTemplateOutlet="modelRow; context: { $implicit: file, lastInSection: $last }"
+            ></ng-container>
           }
           @if (filteredOtherFiles().length === 0) {
             <div class="empty-state-compact section-empty">
@@ -233,7 +296,7 @@
   </div>
 </div>
 
-<ng-template #modelRow let-file let-lastInSection="lastInSection">
+<ng-template #modelRow let-file let-lastInSection="lastInSection" let-showUpdateWarning="showUpdateWarning">
   <div
     class="model-item"
     [class.model-item--last-in-section]="lastInSection"
@@ -258,6 +321,15 @@
       <div class="model-details">
         <div class="model-name">
           {{ file.nm || 'Unnamed' }}
+          @if (showUpdateWarning) {
+            <span
+              class="model-update-warning"
+              title="A newer version of this model is available in Trimble Connect."
+              aria-label="Model out of date"
+            >
+              <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+            </span>
+          }
           @if (isIngesting(file.id)) {
             <span class="classification-badge badge-ingesting">INGESTING</span>
           } @else {
@@ -266,7 +338,9 @@
                 <span class="classification-badge badge-corsa">FAB</span>
               }
               @case ('REF') {
-                <span class="classification-badge badge-ref">REF</span>
+                @if (!simplifiedIngestion()) {
+                  <span class="classification-badge badge-ref">REF</span>
+                }
               }
             }
           }
@@ -306,12 +380,42 @@
       </div>
     } @else {
       <div class="model-actions">
+        @if (showUpdateWarning) {
+          <modus-wc-button
+            variant="outlined"
+            color="warning"
+            size="xs"
+            title="Update model"
+            (buttonClick)="openModelUpdater(file, $event)"
+          >
+            <modus-wc-icon name="update" decorative size="xs"></modus-wc-icon>
+            Update
+          </modus-wc-button>
+        }
         <ng-container *ngTemplateOutlet="visibilityAction; context: { $implicit: file }"></ng-container>
         <ng-container *ngTemplateOutlet="moreMenu; context: { $implicit: file }"></ng-container>
       </div>
     }
   </div>
 </ng-template>
+
+@if (pendingModelUpdate()) {
+  <fabui-modal
+    [visible]="true"
+    title="Model Updater"
+    [subtitle]="pendingModelUpdate()?.nm || ''"
+    width="440px"
+    (closed)="closeModelUpdater()"
+  >
+    <div class="model-updater-coming-soon">
+      <modus-wc-icon name="info" size="lg"></modus-wc-icon>
+      <p>Model updater coming soon.</p>
+    </div>
+    <div footer class="model-updater-footer">
+      <modus-wc-button color="primary" (buttonClick)="closeModelUpdater()">Close</modus-wc-button>
+    </div>
+  </fabui-modal>
+}
 
 <ng-template #moreMenu let-file>
   <div class="models-more-wrap" [class.models-more-wrap--open]="isMenuOpen(file)" [attr.data-file-id]="file.id">

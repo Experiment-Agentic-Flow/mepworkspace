@@ -144,11 +144,12 @@ describe('LoginOrchestrationEffects', () => {
         });
 
         it('should dispatch the LoadUserProfileFailure action when user profile load fails', () => {
+            const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
             actions$ = of(new LoginOrchestrationActions.LoadUserProfile());
 
             const emits = [];
             const adminAssistService = TestBed.inject(AdminAssistService);
-            const getInternalMeSpy = jest.spyOn(adminAssistService, 'getInternalMe').mockReturnValue(throwError('Error'));
+            const getInternalMeSpy = jest.spyOn(adminAssistService, 'getInternalMe').mockReturnValue(throwError('Fake Error'));
 
             const effect = TestBed.inject(LoginOrchestrationEffects);
             effect.loadUserProfile$.subscribe((result) => {
@@ -156,7 +157,10 @@ describe('LoginOrchestrationEffects', () => {
             });
 
             expect(getInternalMeSpy).toHaveBeenCalled();
-            expect(emits[0]).toStrictEqual(new LoginOrchestrationActions.LoadUserProfileFailure('Error'));
+            expect(consoleSpy).toHaveBeenCalledWith('User Profile Load Error:', 'Fake Error');
+            expect(emits[0]).toStrictEqual(new LoginOrchestrationActions.LoadUserProfileFailure('Fake Error'));
+
+            consoleSpy.mockRestore();
         });
     });
     

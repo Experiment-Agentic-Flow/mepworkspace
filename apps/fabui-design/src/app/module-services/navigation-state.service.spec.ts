@@ -4,6 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { BehaviorSubject } from 'rxjs';
 import { NavigationStateService } from './navigation-state.service';
 
@@ -12,8 +13,10 @@ describe('NavigationStateService', () => {
   let mockMepAuthenticateFacade: any;
   let mockNavigationFacade: any;
   let mockFeatureFlagsApi: any;
+  let mockFeatureVisibility: any;
   let menuTypeSubject: BehaviorSubject<string>;
   let featureFlagDataSubject: BehaviorSubject<any>;
+  let visibilityFlagsSignal: ReturnType<typeof signal>;
 
   beforeEach(() => {
     // Create subjects for reactive streams
@@ -41,12 +44,19 @@ describe('NavigationStateService', () => {
       getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     };
 
+    visibilityFlagsSignal = signal([]);
+    mockFeatureVisibility = {
+      flags: visibilityFlagsSignal,
+      isVisible: jest.fn().mockReturnValue(signal(true)),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         NavigationStateService,
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: FeatureFlagsApiService, useValue: mockFeatureFlagsApi },
+        { provide: FeatureVisibilityService, useValue: mockFeatureVisibility },
       ],
     });
 
@@ -281,20 +291,19 @@ describe('NavigationStateService', () => {
 
     it('should rebuild menu when both menuType and featureFlags change', (done) => {
       let emissionCount = 0;
-      const expectedEmissions = 2;
-
       service.menuOptions$.subscribe((menuOptions) => {
         emissionCount++;
         expect(menuOptions).toBeDefined();
 
-        if (emissionCount === expectedEmissions) {
+        if (emissionCount === 1) {
+          setTimeout(() => {
+            featureFlagDataSubject.next({ newFlag: true });
+            menuTypeSubject.next('Projects');
+          }, 10);
+        } else if (emissionCount === 2) {
           done();
         }
       });
-
-      // Change both values to trigger menu rebuild
-      featureFlagDataSubject.next({ newFlag: true });
-      menuTypeSubject.next('Projects');
     });
   });
 
@@ -323,6 +332,21 @@ describe('NavigationStateService', () => {
         } else if (emissionCount === 2) {
           // Second emission confirms menu reactivity to feature flag changes
           expect(menuOptions.menuTop.length).toBeGreaterThan(0);
+          done();
+        }
+      });
+    });
+
+    it('should rebuild menu when visibility flags are updated', (done) => {
+      let emissionCount = 0;
+      service.menuOptions$.subscribe((menuOptions) => {
+        emissionCount++;
+        expect(menuOptions).toBeDefined();
+        if (emissionCount === 1) {
+          setTimeout(() => {
+            visibilityFlagsSignal.set([{ key: 'viewer3d', visible: false }]);
+          }, 10);
+        } else if (emissionCount === 2) {
           done();
         }
       });

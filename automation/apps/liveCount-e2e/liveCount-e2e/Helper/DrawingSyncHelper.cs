@@ -55,7 +55,7 @@ namespace liveCount_e2e.Helper
 
     public void UploadIndividualDrawingsToConnect()
     {
-      _drawingsPage.ClickDrawingCheckboxByindex(1);
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickTrimbleConnectButton();
       _drawingsPage.WaitForUploadIndividualDrawingsClickable();
       _drawingsPage.ClickUploadIndividualDrawingsToConnect();
