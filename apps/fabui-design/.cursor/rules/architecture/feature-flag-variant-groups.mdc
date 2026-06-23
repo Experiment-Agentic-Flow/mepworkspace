@@ -1,0 +1,68 @@
+---
+description: Pattern for mutually exclusive feature flags (variant groups). Use when asked to make two flags mutually exclusive, add an "at most one" constraint, or group competing flag implementations together.
+globs: libs/fabui-design/settings/feature/src/lib/settings.component.ts,libs/fabui-design/shared/util/src/lib/services/feature-visibility.service.ts
+alwaysApply: false
+---
+
+# Feature Flag Variant Groups
+
+Use this pattern when two or more flags represent **competing implementations** of the same feature — enabling one should automatically disable the others, but having none active must also be valid ("at most one", not "exactly one").
+
+## When to use
+
+- Two flags control alternative UIs for the same surface (e.g. legacy vs. simplified ingestion flow)
+- The user asks to "make these flags mutually exclusive" or "turn one off when the other turns on"
+- A new variant/mode of an existing feature is added alongside the original
+
+## Where the pattern lives
+
+All changes go in `settings.component.ts`. No changes needed in `FeatureVisibilityService`.
+
+## Step 1 — Move flags from `keys` into a `variantGroups` entry
+
+```typescript
+// BEFORE — both flags are independent toggles in flat keys[]
+{
+  id: 'viewer-3d',
+  label: 'Viewer 3D',
+  keys: ['viewer3d', 'viewerModelIngestion', 'viewerSimplifiedIngestion'],
+}
+
+// AFTER — competing flags move into variantGroups
+{
+  id: 'viewer-3d',
+  label: 'Viewer 3D',
+  keys: ['viewer3d'],  // independent flags stay here
+  variantGroups: [
+    {
+      label: 'Ingestion Mode',
+      description: 'At most one ingestion mode can be active at a time. Enabling one disables the other.',
+      keys: ['viewerModelIngestion', 'viewerSimplifiedIngestion'],
+    },
+  ],
+},
+```
+
+A flag must appear in **either** `keys` **or** `variantGroups[].keys`, never both.
+
+## Step 2 — No changes needed to the toggle handler
+
+`onToggleEditingPresetFlag` already handles variant groups automatically. When a flag is turned **on**, it reads `FEATURE_VISIBILITY_GROUPS`, finds the flag's variant group, and turns off all siblings in both `editingPresetOverrides` and (for the active preset) `FeatureVisibilityService.setOverride`.
+
+Turning a flag **off** has no side-effect — the "none active" state is always valid.
+
+## Step 3 — The template renders automatically
+
+The `@for (variantGroup of group.variantGroups)` block in the template already handles rendering. Variant flags appear in a bordered card with a `"choose at most one"` chip.
+
+## Adding a third (or more) variant
+
+Just append to the `keys` array — no other changes needed:
+
+```typescript
+keys: ['viewerModelIngestion', 'viewerSimplifiedIngestion', 'viewerNewMode'],
+```
+
+## Reference
+
+Full architecture doc: `apps/fabui-design/docs/architecture/feature-visibility.md` → *Variant groups* section.

@@ -35,4 +35,15 @@ export class LiveCountLegacyHttpApi {
       },
     });
   }
+
+  createPhysicalDrawing(jobId: string) {
+    return fetch(`${lcLegacyApiUrl()}/takeoff/drawing`, {
+      method: 'PUT',
+      body: JSON.stringify({ friendlyName: 'LC Studio Physical Drawing', jobId, drawingType: 'Physical' }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tidAccessToken()}`,
+      },
+    });
+  }
 }

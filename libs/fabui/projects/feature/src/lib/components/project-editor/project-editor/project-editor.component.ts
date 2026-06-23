@@ -3,7 +3,7 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
+import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectEditorBasicsComponent } from '../project-editor-basics/project-editor-basics.component';

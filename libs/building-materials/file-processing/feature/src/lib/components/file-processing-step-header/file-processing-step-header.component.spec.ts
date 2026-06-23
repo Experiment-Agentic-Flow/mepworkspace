@@ -34,7 +34,11 @@ function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): Fi
 
 function createMockStrategyWithComparisonFilter(): FileProcessingStepStrategy {
   const _filter = signal<Set<string>>(new Set());
-  const ALL = new Set([ComparisonProductStatus.New, ComparisonProductStatus.Updated, ComparisonProductStatus.Unchanged]);
+  const ALL = new Set([
+    ComparisonProductStatus.New,
+    ComparisonProductStatus.Updated,
+    ComparisonProductStatus.Unchanged,
+  ]);
   return {
     ...createMockStrategy(),
     statusFilter: _filter.asReadonly(),
@@ -45,7 +49,7 @@ function createMockStrategyWithComparisonFilter(): FileProcessingStepStrategy {
     },
     onSelectAllFilters: () => {
       const cur = _filter();
-      const allActive = cur.size === ALL.size && [...ALL].every(s => cur.has(s));
+      const allActive = cur.size === ALL.size && [...ALL].every((s) => cur.has(s));
       _filter.set(allActive ? new Set() : new Set(ALL));
     },
   };
@@ -70,6 +74,8 @@ describe('FileProcessingStepHeaderComponent', () => {
   let mockFacade: jest.Mocked<FileProcessingFacade>;
   let router: jest.Mocked<Router>;
   let registry: StepStrategyRegistryService;
+  let primaryKeyTargetFieldsSubject: BehaviorSubject<string[]>;
+  let pendingCalculationFieldsSubject: BehaviorSubject<string[]>;
 
   const initComponent = () => {
     fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
@@ -80,14 +86,19 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    primaryKeyTargetFieldsSubject = new BehaviorSubject<string[]>([]);
+    pendingCalculationFieldsSubject = new BehaviorSubject<string[]>([]);
 
     const routerStub = { navigate: jest.fn() };
     const facadeStub = {
       mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
       unmappedRequiredFields$: of([]),
+      primaryKeyTargetFields$: primaryKeyTargetFieldsSubject.asObservable(),
+      pendingCalculationFields$: pendingCalculationFieldsSubject.asObservable(),
       fileProcessingJob$: EMPTY,
       hasMappingChanged$: EMPTY,
       comparisonResults$: EMPTY,
+      setPendingCalculationFields: jest.fn(),
       getFile: jest.fn(),
     };
 
@@ -222,6 +233,21 @@ describe('FileProcessingStepHeaderComponent', () => {
       registry.register(createMockStrategy({ isSaving: signal(true) }));
 
       expect(component.isSaving()).toBe(true);
+    });
+  });
+
+  describe('isPrimaryKeyMissing', () => {
+    it('should return true when primaryKeyTargetFields is empty', () => {
+      initComponent();
+
+      expect(component.isPrimaryKeyMissing()).toBe(true);
+    });
+
+    it('should return false when primaryKeyTargetFields has at least one field', () => {
+      primaryKeyTargetFieldsSubject.next(['GTIN']);
+      initComponent();
+
+      expect(component.isPrimaryKeyMissing()).toBe(false);
     });
   });
 
@@ -403,6 +429,76 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
+  describe('isBusinessRulesStep', () => {
+    it('should return false when on Mapping step', () => {
+      initComponent();
+
+      expect(component.isBusinessRulesStep()).toBe(false);
+    });
+
+    it('should return true when on BusinessRules step', () => {
+      initComponent();
+      component.selectStep(ProcessingStep.BusinessRules);
+
+      expect(component.isBusinessRulesStep()).toBe(true);
+    });
+  });
+
+  describe('businessRulesPendingCount', () => {
+    it('should be 0 when pendingCalculationFields$ emits empty array', () => {
+      initComponent();
+
+      expect(component.businessRulesPendingCount()).toBe(0);
+    });
+
+    it('should reflect the number of fields emitted by pendingCalculationFields$', () => {
+      pendingCalculationFieldsSubject.next(['GTIN', 'UPC', 'PRICE']);
+      initComponent();
+
+      expect(component.businessRulesPendingCount()).toBe(3);
+    });
+
+    it('should update reactively when pendingCalculationFields$ emits a new value', () => {
+      initComponent();
+
+      pendingCalculationFieldsSubject.next(['GTIN']);
+
+      expect(component.businessRulesPendingCount()).toBe(1);
+    });
+
+    it('should return 0 after pendingCalculationFields$ emits empty array following a non-empty emit', () => {
+      pendingCalculationFieldsSubject.next(['GTIN']);
+      initComponent();
+
+      pendingCalculationFieldsSubject.next([]);
+
+      expect(component.businessRulesPendingCount()).toBe(0);
+    });
+  });
+
+  describe('businessRulesPendingFields', () => {
+    it('should be empty array when pendingCalculationFields$ emits empty array', () => {
+      initComponent();
+
+      expect(component.businessRulesPendingFields()).toEqual([]);
+    });
+
+    it('should reflect the fields emitted by pendingCalculationFields$', () => {
+      pendingCalculationFieldsSubject.next(['GTIN', 'UPC']);
+      initComponent();
+
+      expect(component.businessRulesPendingFields()).toEqual(['GTIN', 'UPC']);
+    });
+
+    it('should update reactively when pendingCalculationFields$ emits a new value', () => {
+      initComponent();
+
+      pendingCalculationFieldsSubject.next(['FIELD_A', 'FIELD_B']);
+
+      expect(component.businessRulesPendingFields()).toEqual(['FIELD_A', 'FIELD_B']);
+    });
+  });
+
   describe('currentStepStatus', () => {
     it('should return null when file is null', () => {
       initComponent();
@@ -535,6 +631,23 @@ describe('FileProcessingStepHeaderComponent', () => {
       component.hideRequiredFieldsPopup();
 
       expect(component.isRequiredFieldsPopupOpen()).toBe(false);
+    });
+  });
+
+  describe('isPendingFieldsPopupOpen() and hidePendingFieldsPopup()', () => {
+    it('should set isPendingFieldsPopupOpen to true when showPendingFieldsPopup is called', () => {
+      initComponent();
+
+      component.showPendingFieldsPopup();
+      expect(component.isPendingFieldsPopupOpen()).toBe(true);
+    });
+
+    it('should set isPendingFieldsPopupOpen to false when hidePendingFieldsPopup is called', () => {
+      initComponent();
+      component.showPendingFieldsPopup();
+
+      component.hidePendingFieldsPopup();
+      expect(component.isPendingFieldsPopupOpen()).toBe(false);
     });
   });
 
@@ -783,7 +896,8 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('refreshFile() null guard', () => {    it('should not call getFile when fileId is absent from route params', async () => {
+  describe('refreshFile() null guard', () => {
+    it('should not call getFile when fileId is absent from route params', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [FileProcessingStepHeaderComponent],
@@ -791,18 +905,27 @@ describe('FileProcessingStepHeaderComponent', () => {
           provideRouter([]),
           { provide: ActivatedRoute, useValue: { params: of({}) } },
           { provide: Router, useValue: { navigate: jest.fn() } },
-          { provide: FileProcessingFacade, useValue: {
-            mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
-            unmappedRequiredFields$: of([]),
-            fileProcessingJob$: EMPTY,
-            hasMappingChanged$: EMPTY,
-            comparisonResults$: EMPTY,
-            getFile: jest.fn(),
-          }},
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+              unmappedRequiredFields$: of([]),
+              primaryKeyTargetFields$: of([]),
+              fileProcessingJob$: EMPTY,
+              hasMappingChanged$: EMPTY,
+              comparisonResults$: EMPTY,
+              pendingCalculationFields$: pendingCalculationFieldsSubject.asObservable(),
+              setPendingCalculationFields: jest.fn(),
+              getFile: jest.fn(),
+            },
+          },
           StepStrategyRegistryService,
           FileProcessingToastService,
           FileProcessingStepLoadingService,
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+          },
         ],
       }).compileComponents();
 
@@ -1070,5 +1193,4 @@ describe('FileProcessingStepHeaderComponent', () => {
       });
     });
   });
-
 });

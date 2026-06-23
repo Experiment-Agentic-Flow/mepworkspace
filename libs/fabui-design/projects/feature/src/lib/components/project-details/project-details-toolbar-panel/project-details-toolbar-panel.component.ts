@@ -21,9 +21,17 @@ import {
   StaticToolbarDockPosition,
 } from '@hcworkspace/fabui-design/shared/feature';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
+import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  WorkPackageCreatePanelContentComponent,
+  WorkPackagesFilterPanelContentComponent,
+  CreateWorkPackageFormData,
+  CreatedFor3DEvent,
+} from '@hcworkspace/fabui-design/work-packages/feature';
+import { WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
 
-export type ProjectDetailsToolbarView = 'info' | 'settings';
+export type ProjectDetailsToolbarView = 'info' | 'settings' | 'create-wp' | 'filters';
 
 /**
  * ProjectDetailsToolbarPanelComponent - Docked panel with attached toolbar for the Project Details page
@@ -39,6 +47,8 @@ export type ProjectDetailsToolbarView = 'info' | 'settings';
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
     ProjectDetailsSidebarComponent,
+    WorkPackageCreatePanelContentComponent,
+    WorkPackagesFilterPanelContentComponent,
   ],
   templateUrl: './project-details-toolbar-panel.component.html',
   styleUrls: ['./project-details-toolbar-panel.component.scss'],
@@ -109,6 +119,9 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
   mode = input<PanelMode>('docked');
   position = input<PanelPosition>('right');
 
+  /** Active tab on the project details page — controls which toolbar icons are visible */
+  readonly activeTab = input<string>('dashboard');
+
   // Project data inputs (passed through to sidebar)
   project = input.required<Project>();
   totalModels = input<number>(0);
@@ -123,6 +136,20 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
   projectTags = input<string[]>([]);
   createdDate = input<string>('Not available');
   lastModifiedDate = input<string>('Not available');
+
+  // WP create/edit inputs
+  readonly wpProjectId = input<string | undefined>();
+  readonly wpTrimbleConnectProjectId = input<string | undefined>();
+  readonly wpCreateMode = input<'create' | 'edit'>('create');
+  readonly wpEditWorkPackage = input<WorkPackage | null>(null);
+
+  // WP filter inputs/outputs
+  readonly wpCurrentFilter = input<WorkPackageFilter>({});
+  readonly wpActiveFilterCount = input<number>(0);
+  readonly showProjectInfoPanel = input<boolean>(true);
+  readonly showWorkPackageCreateAction = input<boolean>(true);
+  readonly showWorkPackageFilterToolbar = input<boolean>(true);
+  readonly wpFilterChange = output<WorkPackageFilter>();
 
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
@@ -159,26 +186,65 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
   closed = output<void>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
 
+  // WP create/edit outputs
+  readonly wpCreated = output<CreateWorkPackageFormData>();
+  readonly wpUpdated = output<{ id: string; data: CreateWorkPackageFormData }>();
+  readonly wpCreatedFor3D = output<CreatedFor3DEvent>();
+  readonly wpCancelled = output<void>();
+
   // Panel title based on active view
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'info':
         return 'Project Info';
+      case 'create-wp':
+        return this.wpCreateMode() === 'edit' ? 'Edit Work Package' : 'New Work Package';
+      case 'filters':
+        return 'Filters';
       default:
         return 'Panel';
     }
   });
 
-  // Toolbar items - Info button
-  toolbarItems = computed<FloatingToolbarItem[]>(() => [
-    {
-      id: 'info',
-      icon: 'info',
-      label: 'Project Info',
-      tooltip: 'Project Info',
-      active: this.isOpen() && this.activeView() === 'info',
-    },
-  ]);
+  // Toolbar items — the create-wp and filters items only show on the work-packages tab
+  toolbarItems = computed<FloatingToolbarItem[]>(() => {
+    const items: FloatingToolbarItem[] = this.showProjectInfoPanel()
+      ? [
+          {
+            id: 'info',
+            icon: 'info',
+            label: 'Project Info',
+            tooltip: 'Project Info',
+            active: this.isOpen() && this.activeView() === 'info',
+          },
+        ]
+      : [];
+
+    if (this.activeTab() === 'work-packages') {
+      if (this.showWorkPackageFilterToolbar()) {
+        items.push({
+          id: 'filters',
+          icon: 'filter',
+          label: 'Filters',
+          tooltip: 'Filter Work Packages',
+          active: this.isOpen() && this.activeView() === 'filters',
+          badge: this.wpActiveFilterCount() > 0 ? this.wpActiveFilterCount() : undefined,
+        });
+      }
+
+      if (this.showWorkPackageCreateAction()) {
+        items.push({
+          id: 'create-wp',
+          icon: 'add',
+          label: 'New',
+          tooltip: 'New Work Package',
+          active: this.isOpen() && this.activeView() === 'create-wp',
+        });
+      }
+    }
+
+    return items;
+  });
 
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
@@ -277,21 +343,44 @@ export class ProjectDetailsToolbarPanelComponent implements AfterViewInit, OnDes
    * Otherwise, open panel and switch to that view
    */
   onToolbarItemClick(item: FloatingToolbarItem): void {
-    if (item.id === 'info') {
-      if (this.isOpen() && this.activeView() === 'info') {
-        this.close();
-      } else {
-        this.activeView.set('info');
-        this.open();
-      }
+    const view = item.id as ProjectDetailsToolbarView;
+    if (view === 'info' && !this.showProjectInfoPanel()) return;
+    if (view === 'filters' && !this.showWorkPackageFilterToolbar()) return;
+    if (view === 'create-wp' && !this.showWorkPackageCreateAction()) return;
+    if (this.isOpen() && this.activeView() === view) {
+      this.close();
+    } else {
+      this.activeView.set(view);
+      this.open();
     }
   }
 
-  /**
-   * Open info panel programmatically
-   */
   openInfo(): void {
     this.activeView.set('info');
     this.open();
+  }
+
+  openFilters(): void {
+    this.activeView.set('filters');
+    this.open();
+  }
+
+  openCreateWp(): void {
+    this.activeView.set('create-wp');
+    this.open();
+  }
+
+  reopenCreateWp(): void {
+    if (this.isOpen()) {
+      this.close();
+      setTimeout(() => this.openCreateWp(), this.panelAnimationMs + 30);
+    } else {
+      this.openCreateWp();
+    }
+  }
+
+  onWpCreateCancelled(): void {
+    this.wpCancelled.emit();
+    this.close();
   }
 }

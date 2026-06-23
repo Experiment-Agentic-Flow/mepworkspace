@@ -1,6 +1,66 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .business-rules-configuration-step {
+  .required-asterisk {
+    color: $col_red_dark;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    line-height: 1;
+  }
+
+  .row-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background: $col_red_pale;
+      color: $col_red_dark;
+    }
+  }
+
+  .target-field-cell {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+
+    .target-field-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+
+      .source-field-name {
+        font-size: $font-size-14;
+        font-weight: $font-weight-regular;
+        line-height: 24px;
+      }
+
+      .sample-values {
+        color: $col_neutral_gray_6;
+        font-size: $font-size-12;
+        font-weight: $font-weight-regular;
+        line-height: 20px;
+      }
+    }
+
+    .row-delete-wrapper {
+      position: relative;
+    }
+  }
+
   .source-field-cell {
     display: flex;
     flex-direction: column;
@@ -84,18 +144,79 @@
 
   .grid-actions {
     display: flex;
-    margin-top: 16px;
+    margin: 14px 0 18px 5px;
+  }
 
-    ::ng-deep modus-wc-button .modus-wc-btn {
-      color: $col_blue;
+  .delete-confirmation-popup {
+    position: fixed;
+    z-index: 9999;
+    width: 370px;
+    background: $col_neutral_white;
+    border-radius: 16px;
+    box-shadow: 0px 4px 6px -4px #0000001a;
+    box-shadow: 0px 10px 15px -3px #0000001a;
+    padding: 24px;
+
+    .delete-confirmation-title {
+      font-size: $font-size-18;
+      font-weight: $font-weight-bold;
+      color: $col_neutral_gray_10;
+      margin-bottom: 16px;
+    }
+
+    .delete-confirmation-body {
       font-size: $font-size-16;
-      font-weight: $font-weight-semi-bold;
+      color: $col_neutral_gray_10;
+      margin-bottom: 32px;
+    }
 
-      modus-wc-icon,
-      .modus-icons {
-        color: $col_blue;
+    .delete-confirmation-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  }
+
+  .pk-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    height: 100%;
+
+    .pk-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background-color: transparent;
+      transition: background-color 0.15s ease;
+
+      .pk-icon {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        color: $col_neutral_gray_6;
+      }
+    }
+
+    &:hover .pk-icon-wrapper {
+      background-color: #f1f1f6;
+
+      .pk-icon {
+        opacity: 1;
+        color: #6a6e79;
+      }
+    }
+
+    &.pk-assigned .pk-icon-wrapper {
+      background-color: $col_blue;
+
+      .pk-icon {
+        opacity: 1;
+        color: #ffffff;
       }
     }
   }
 }
-

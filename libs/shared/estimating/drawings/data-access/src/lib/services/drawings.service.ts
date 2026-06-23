@@ -81,25 +81,6 @@ export class DrawingsService {
     return this.httpClient.post(`${this.drawingsBaseUri}/drawing/scale`, { scale, drawingIds });
   }
 
-  drawingNameAndNumberExists(
-    estimateId: string,
-    excludeId: string,
-    drawingName: string,
-    numberText: string
-  ): Observable<boolean> {
-    const encodedDrawingName = encodeURIComponent(drawingName);
-    const encodedNumberText = numberText ? encodeURIComponent(numberText) : '';
-    const encodedExcludeId = excludeId ? encodeURIComponent(excludeId) : '';
-
-    return this.httpClient.get<boolean>(
-      `${this.drawingsBaseUri}/drawing/records/exists` +
-        `?estimateId=${estimateId}` +
-        `&name=${encodedDrawingName}` +
-        `&numberText=${encodedNumberText}` +
-        `&excludeId=${encodedExcludeId}`
-    );
-  }
-
   restoreDrawing(drawingId: string) {
     return this.httpClient.post<boolean>(`${this.drawingsBaseUri}/drawing/restore/${drawingId}`, {});
   }

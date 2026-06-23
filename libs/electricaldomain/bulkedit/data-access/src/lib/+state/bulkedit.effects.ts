@@ -4,11 +4,11 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { from, merge, of } from 'rxjs';
 import { catchError, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 import { BulkEditService } from '../services/bulkedit-service';
 import * as BulkEditActions from './bulkedit.actions';
 import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest, BatchUpdateLoadsRequest, BulkEditExtraColumnInfo, CustomColumn } from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
-import { BulkEditExtraInfoProviderService } from '../services/bulkedit-extraInfo-provider-service';
 
 @Injectable()
 export class BulkEditEffects {
@@ -134,6 +134,23 @@ export class BulkEditEffects {
     )
   );
 
+  // Sends the current state of the loads that were modified to the batch-apply endpoint.
+  batchApplyLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoads),
+      /**
+       * exhaustMap: Prevent double-click on the Apply button from sending
+       * duplicate requests. Ignore subsequent clicks until the first completes.
+       */
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyLoads(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyLoadsSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyLoadsFailure({ error })))
+        )
+      )
+    )
+  );
+
   //#region Bulk protective devices effects
 
   getBulkProtectiveDevices$ = createEffect(() =>
@@ -191,7 +208,7 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
       switchMap((action) =>
-        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }))
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
       )
     )
   );
@@ -238,6 +255,30 @@ export class BulkEditEffects {
     )
   );
 
+  batchApplyLoadsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyLoadsSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkLoadTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkLoadTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkLoadTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkLoadTriggeredEventsSuccess());
+      })
+    )
+  );
+
   waitForExtraInfo$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BulkEditActions.waitForExtraInfo),
@@ -254,7 +295,7 @@ export class BulkEditEffects {
       switchMap((action) =>
         merge(
           of(BulkEditActions.waitForExtraInfo({ discriminator: 'load' })),
-          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+          this.bulkEditService.getBulkLoads(action.projectId, action.loadIds ?? undefined).pipe(
             map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
             catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
           )

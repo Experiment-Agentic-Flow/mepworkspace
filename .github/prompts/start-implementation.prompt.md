@@ -49,6 +49,14 @@ This skill is the single source of truth. Any change to implementation behavior 
 
 ---
 
+## Lessons System
+
+The orchestrator maintains a workspace-wide lessons system to prevent recurring mistakes:
+
+- **Lessons surfaced at PREFLIGHT**: relevant entries from `apps/{app}/.github/lessons.md` (app inferred from the spec's Implementation Plan file paths) and `.github/lessons.md` (workspace root) are included in the pre-flight report before implementation begins.
+- **Lessons captured during IMPLEMENT**: when a confirmed correction event occurs (user correction, test failure from a code pattern mistake, Angular Reviewer fix accepted), one lesson is appended to the appropriate file immediately — before proceeding to the next step.
+- **Lesson ownership**: app-scoped mistakes → `apps/{app}/.github/lessons.md`; shared-lib patterns, Nx boundaries, NgRx conventions, testing patterns → `.github/lessons.md`. Both files are created on demand.
+
 ## Workspace Policy References
 
 - [implementation-rules/SKILL.md](../skills/implementation-rules/SKILL.md) — Canonical implementation rules (single source of truth)

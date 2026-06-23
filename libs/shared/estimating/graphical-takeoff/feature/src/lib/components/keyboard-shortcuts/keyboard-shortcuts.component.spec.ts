@@ -229,4 +229,79 @@ describe('KeyboardShortcutsComponent', () => {
     otherHotkey.callback(otherEvent, '');
     expect(otherEvent.returnValue).toBe(false); // bubbling prevented
   });
+
+  it('should not prevent bubbling when target tag is in allowIn', () => {
+    const data: KeyboardShortcutData = {
+      callback: jest.fn(),
+      combo$: of('a'),
+      description: 'allow input typing',
+      allowIn: ['INPUT'],
+    };
+    createComponent([data]);
+
+    const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
+
+    const event = {
+      code: 'KeyA',
+      ctrlKey: false,
+      returnValue: true,
+      target: { tagName: 'input' } as any,
+    } as ExtendedKeyboardEvent;
+
+    hotkey.callback(event, 'a');
+
+    expect(event.returnValue).toBeTrue();
+  });
+
+  it('should prevent bubbling when target tag is not in allowIn', () => {
+    const data: KeyboardShortcutData = {
+      callback: jest.fn(),
+      combo$: of('a'),
+      description: 'block non allowed tag',
+      allowIn: ['INPUT'],
+    };
+    createComponent([data]);
+
+    const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
+
+    const event = {
+      code: 'KeyA',
+      ctrlKey: false,
+      returnValue: undefined,
+      target: { tagName: 'div' } as any,
+    } as ExtendedKeyboardEvent;
+
+    hotkey.callback(event, 'a');
+
+    expect(event.returnValue).toBe(false);
+  });
+
+  it('should prevent bubbling when allowIn is an empty array', () => {
+    const data: KeyboardShortcutData = {
+      callback: jest.fn(),
+      combo$: of('a'),
+      description: 'empty allowIn should not bypass prevention',
+      allowIn: [],
+    };
+    createComponent([data]);
+
+    const hotkey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
+
+    const event = {
+      code: 'KeyA',
+      ctrlKey: false,
+      returnValue: undefined,
+      target: { tagName: 'input' } as any,
+    } as ExtendedKeyboardEvent;
+
+    hotkey.callback(event, 'a');
+
+    expect(event.returnValue).toBe(false);
+  });
 });

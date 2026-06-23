@@ -1,4 +1,4 @@
-import { AfterViewInit, Directive, ElementRef, inject, signal } from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, inject, Input, signal, WritableSignal } from '@angular/core';
 
 @Directive({
   selector: '[mepSampleValuesOverflow]',
@@ -8,8 +8,8 @@ import { AfterViewInit, Directive, ElementRef, inject, signal } from '@angular/c
 export class SampleValuesOverflowDirective implements AfterViewInit {
   private readonly host = inject(ElementRef<HTMLElement>);
 
-  readonly collapsedSampleValues = signal<Record<string, boolean>>({});
-  readonly visibleValuesCount = signal<Record<string, number>>({});
+  @Input() collapsedSampleValues: WritableSignal<Record<string, boolean>> = signal({});
+  @Input() visibleValuesCount: WritableSignal<Record<string, number>> = signal({});
 
   ngAfterViewInit(): void {
     setTimeout(() => this.initializeDisplayState(), 100);
@@ -24,6 +24,10 @@ export class SampleValuesOverflowDirective implements AfterViewInit {
       return;
     }
 
+    if (this.collapsedSampleValues()[rowId] !== undefined) {
+      return;
+    }
+
     if (container.scrollWidth <= container.clientWidth) {
       return;
     }
@@ -35,7 +39,7 @@ export class SampleValuesOverflowDirective implements AfterViewInit {
 
     const overflowAmount = container.scrollWidth - container.clientWidth;
     const avgChipWidth = container.scrollWidth / chips.length;
-    
+
     const itemsToHide = Math.ceil(overflowAmount / avgChipWidth) + 1;
 
     const visibleCount = Math.max(1, chips.length - itemsToHide);

@@ -98,6 +98,23 @@ describe('ViewSelection', () => {
       expect(subject.isSingleBlockSelection).toBe(true);
     });
 
+    it('should report isSingleColumnBlockSelection as true when block spans a single column', () => {
+      const subject = new ViewSelection();
+      subject.ranges.push(SelectionCellRange.createCellSelection(0, 2, 3, 2));
+      expect(subject.isSingleColumnBlockSelection).toBe(true);
+    });
+
+    it('should report isSingleColumnBlockSelection as false when block spans multiple columns', () => {
+      const subject = new ViewSelection();
+      subject.ranges.push(SelectionCellRange.createCellSelection(0, 1, 2, 3));
+      expect(subject.isSingleColumnBlockSelection).toBe(false);
+    });
+
+    it('should report isSingleColumnBlockSelection as false when ranges is empty', () => {
+      const subject = new ViewSelection();
+      expect(subject.isSingleColumnBlockSelection).toBe(false);
+    });
+
     it('should report isRowSelection as true when all ranges are row selections', () => {
       const subject = new ViewSelection();
       subject.ranges.push(SelectionCellRange.createRowSelection(0));

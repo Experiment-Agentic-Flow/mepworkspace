@@ -5,13 +5,13 @@ import {
   signal,
   inject,
   effect,
-  CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   input,
   computed,
   AfterViewInit,
   OnInit,
   untracked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -51,8 +51,8 @@ interface WbsCategoryTab {
   styleUrls: ['./cost-allocation-wbs-tabs.component.scss'],
   standalone: true,
   imports: [TranslocoModule, DxToolbarModule, SharedUserInterfaceMepGridModule, CreateWbsTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [CostAllocationWbsGridConfig, CostAllocationWbsGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
@@ -249,24 +249,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     this.initializeTabs();
-    this.gridOptions = this.gridConfig.getGridOptions(
-      [],
-      () => this.onCreateNewTagClick(),
-      () => this.onClearClick(),
-      () => this.onFillBalanceClick(),
-      (event) => this.onSelectionChanged(event),
-      this.selectedItemKeys,
-      this.selectedCostAllocations,
-      this.isFillBalanceDisabled,
-      this.costAllocationHeaderText,
-      {
-        percentageText: () => this.percentageTotalDisplay().text,
-        costText: () => this.costTotalDisplay(),
-      },
-      (e) => this.onRowUpdating(e)
-    );
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) =>
-      this.handleReadOnlyCellClick(e);
   }
 
   ngOnInit(): void {

@@ -63,6 +63,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
   public enableKeyQuantityTypes = true;
   public enableRateTables = true;
+  public enableEquipmentFleetTables = false;
   public enableAlternates = true;
 
   public testAssembly123: boolean;
@@ -260,6 +261,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     return value;
   }
 
+  netCosts: TotalsPageItemCalculatedValue;
   netCostsByCostCode: { [costTypeCode: string]: TotalsPageItemCalculatedValue };
 
   public loadNetCostsFromItems() {
@@ -271,8 +273,10 @@ export class Estimate extends EstimateBase implements ViewRecParent {
           const cost = ei.costItemsByCode[code];
           if (cost /*&& ! cost.costType.isDeleted*/) { //we could have costs in an estimate associated with a deleted cost type
             this.netCostsByCostCode[code].total += cost.totalAdjusted;
+            this.netCosts.total += cost.totalAdjusted;
             if (cost.costType.hasHours) {
               this.netCostsByCostCode[code].quantity += cost.quantityAdjusted;
+              this.netCosts.quantity += cost.quantityAdjusted;
             }
           }
         });
@@ -282,6 +286,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
   public initNetCosts(toNaN = false) {
     const init = toNaN ? NaN : 0;
+    this.netCosts = { total: init, quantity: init};
     this.netCostsByCostCode = {};
     this.costTypes.forEach(ct => {
       this.netCostsByCostCode[ct.code] = { total: init, quantity: init};
