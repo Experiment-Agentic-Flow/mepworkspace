@@ -7,21 +7,9 @@
 @use './styles/fabui-data-grid.scss' as *;
 
 
-
-
-
 // review this file and move styles to the relevant component stylesheets,
 // this file should only contain global styles that are shared across multiple components or styles that need to be applied globally (e.g. body, html, etc.)
 @use './styles/viewer3d-side-panel-overrides.scss' as *;
-
-
-// TODO: review this file and get rid of it
-// Column Chooser Checkbox Visuals - fixed by fixing the root cause - modus-wc-styles.css (see fix below)
-// DX DataGrid Overrides (Wrapper Host Scoped) - should be split into main table vs secondary table styles (see above TODO)
-// fabui-modus-wc-autocomplete doesn't belong here, should be moved to the autocomplete component styles
-// fabui-panel-resizable doesn't belong here, should be moved to the panel component styles or the new layout templates could be used instead
-@use './styles/shared-components-overrides.scss' as *;
-
 
 
 // CRITICAL FIX: DevExtreme icons are broken by modus-wc-styles.css, this is a global fix to reset the font-family for all DevExtreme icons back to inherit so that they can work correctly, this should be kept in this global styles file since it needs to be applied globally and cannot be scoped to a specific component stylesheet
