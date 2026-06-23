@@ -10,10 +10,17 @@ import {
   FileJobStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileStatusPopupContentComponent } from './file-status-popup-content.component';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
+import { Router } from '@angular/router';
 
 describe('FileStatusPopupContentComponent', () => {
   let component: FileStatusPopupContentComponent;
   let fixture: ComponentFixture<FileStatusPopupContentComponent>;
+
+  const routerMock: Partial<Router> = {
+    navigateByUrl: jest.fn(),
+    url: '/file-processing/file-1/mapping',
+  };
 
   const makeFile = (overrides: Partial<FileJob> = {}): FileJob =>
     ({
@@ -40,6 +47,13 @@ describe('FileStatusPopupContentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [FileStatusPopupContentComponent],
+      providers: [
+        {
+          provide: FileProcessingNavigationService,
+          useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+        },
+        { provide: Router, useValue: routerMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileStatusPopupContentComponent);
@@ -104,6 +118,86 @@ describe('FileStatusPopupContentComponent', () => {
       const result = component.getStepTooltip(step as any);
 
       expect(result).toBe(`${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`);
+    });
+  });
+
+  describe('onStepClick()', () => {
+    it('should return if step is Not Started', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted };
+
+      const result = component.onStepClick(step as any);
+
+      expect(fixture.componentInstance.selectedStep()).toEqual(step);
+      expect(result).toBeUndefined();
+    });
+
+    it('should trigger discard changes modal', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.componentRef.setInput('hasUnsavedChanges', true);
+      const confirmationModal = (component as any).confirmationModalComponent() as any;
+      jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      const result = component.onStepClick(step as any);
+
+      expect(confirmationModal.open).toHaveBeenCalled();
+      expect(result).toBeUndefined();
+    });
+
+    it('should redirect to step', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      const result = component.onStepClick(step as any);
+
+      expect((component as any).redirectToStep).toHaveBeenCalledWith(step);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('onDiscardConfirmed()', () => {
+    it('should return if isContinue is false', () => {
+      const result = component.onDiscardConfirmed(false);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should navigate to step', () => {
+      jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
+      jest.spyOn((component as any).navigationService, 'setSkipGuard').mockImplementation(() => {});
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      component.selectedStep.set(step);
+
+      const result = component.onDiscardConfirmed(true);
+
+      expect((component as any).redirectToStep).toHaveBeenCalledWith(step);
+      expect((component as any).navigationService.setSkipGuard).toHaveBeenCalled();
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('redirectToStep()', () => {
+    it('should return if current url is same as one to redirect to', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      (component as any).redirectToStep(step as any);
+
+      expect((component as any).router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('should redirect to step if current url is different from one to redirect to', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
+      (component as any).redirectToStep(step as any);
+
+      expect((component as any).router.navigateByUrl).toHaveBeenCalled();
     });
   });
 });
