@@ -3,13 +3,14 @@
 
   <div class="property-list-container">
     <dx-scroll-view [showScrollbar]="'onScroll'" height="100%">
-      @for (property of mergeableProperties; track property.id) {
-        <div class="property-row">
+      @for (property of mergeableProperties(); track property.id) {
+        <div class="property-row" [class.disabled-row]="property.disabled">
           <div class="checkbox-section">
             <input
               type="checkbox"
               [id]="'merge-checkbox-' + property.id"
               [checked]="property.selected"
+              [disabled]="property.disabled"
               (change)="onPropertySelectionChange(property)"
             />
           </div>
@@ -37,13 +38,17 @@
   <div class="modal-bottom">
     <div class="merged-name-row">
       <label class="merged-name-label">{{ t('mergedName') }}</label>
-      <dx-text-box class="merged-name-input"></dx-text-box>
+      <dx-text-box
+        class="merged-name-input"
+        [value]="mergedName()" (valueChange)="mergedName.set($event)"
+        [disabled]="isMergedNameDisabled()">
+      </dx-text-box>
     </div>
     <div class="modal-footer">
       <button type="button" class="theme-button-outline" (click)="onCancel()">
         {{ t('cancel') }}
       </button>
-      <button type="button" class="theme-button-primary" [disabled]="isMergeButtonDisabled" (click)="onMerge()">
+      <button type="button" class="theme-button-primary" [disabled]="isMergeButtonDisabled()" (click)="onMerge()">
         {{ t('merge') }}
       </button>
     </div>
