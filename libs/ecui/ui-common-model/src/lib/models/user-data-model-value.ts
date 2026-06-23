@@ -23,5 +23,5 @@ export interface UserDataModelValue {
   reprice: UserAppSettingsReprice;
   chooseWbsItem: UserAppChooseWbsItem;
   graphicalTakeoff: UserAppSettingsGraphicalTakeoff;
-  itemLookupTable: UserAppSettingsItemLookupTable;  
+  itemLookupTable: UserAppSettingsItemLookupTable;
 }

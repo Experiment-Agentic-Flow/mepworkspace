@@ -5,6 +5,6 @@ export class VariableChoice {
   };
 
   order: number;
-  code: number; 
+  code: number;
   name: string;
 }

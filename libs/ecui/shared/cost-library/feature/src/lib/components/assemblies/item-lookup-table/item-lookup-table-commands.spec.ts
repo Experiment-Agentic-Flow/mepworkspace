@@ -133,5 +133,57 @@ describe('ItemLookupTableCommands', () => {
       expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.ClipboardCopy, true);
       expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.ClipboardPaste, true);
     });
-  });  
+  });
+
+  describe('notifyToolbarChanged callback (OnPush host support)', () => {
+    afterEach(() => jest.useRealTimers());
+
+    it('should notify only after the spreadSheetSelectionChanged timer fires', () => {
+      const notify = jest.fn();
+      const subjectWithNotify = new ItemLookupTableCommands(
+        viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter, notify);
+
+      jest.useFakeTimers();
+      subjectWithNotify.spreadSheetSelectionChanged();
+      expect(notify).not.toHaveBeenCalled();
+
+      jest.runAllTimers();
+      expect(notify).toHaveBeenCalledTimes(1);
+    });
+
+    it('should notify only after the spreadSheetClipboardChanged timer fires', () => {
+      const notify = jest.fn();
+      const subjectWithNotify = new ItemLookupTableCommands(
+        viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter, notify);
+
+      jest.useFakeTimers();
+      subjectWithNotify.spreadSheetClipboardChanged();
+      expect(notify).not.toHaveBeenCalled();
+
+      jest.runAllTimers();
+      expect(notify).toHaveBeenCalledTimes(1);
+    });
+
+    it('should notify synchronously on refreshUndoRedoButtons', () => {
+      jest.useRealTimers();
+      const notify = jest.fn();
+      const subjectWithNotify = new ItemLookupTableCommands(
+        viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter, notify);
+
+      subjectWithNotify.refreshUndoRedoButtons();
+
+      expect(notify).toHaveBeenCalledTimes(1);
+    });
+
+    it('should default to a no-op when no callback is supplied', () => {
+      jest.useFakeTimers();
+
+      expect(() => {
+        subject.spreadSheetSelectionChanged();
+        subject.spreadSheetClipboardChanged();
+        jest.runAllTimers();
+        subject.refreshUndoRedoButtons();
+      }).not.toThrow();
+    });
+  });
 });
