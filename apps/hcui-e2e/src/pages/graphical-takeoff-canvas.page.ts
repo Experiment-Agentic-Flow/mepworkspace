@@ -30,7 +30,12 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   private _lastAnnotationPos: { x: number; y: number } | undefined;
 
   // BasePage requires goto() — the canvas has no standalone URL.
-  async goto(): Promise<void> {}
+  async goto(): Promise<void> {
+    throw new Error(
+      "GraphicalTakeoffCanvasPage does not support direct navigation. " +
+      "Navigate to the estimate via AllEstimatesPage and the drawings resolver will route to the canvas."
+    );
+  }
 
   /**
    * Waits for #canvasContainer to be visible and for the toolbar to shed
