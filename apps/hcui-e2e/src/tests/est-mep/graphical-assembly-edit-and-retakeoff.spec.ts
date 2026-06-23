@@ -333,18 +333,10 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
       timeout: 60_000,
     });
     await canvas.waitForReady();
-    await canvas.placeCountAnnotations(seedCount);
 
-    const seedOrchPromise = page.waitForResponse(
-      (resp) =>
-        /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
-      { timeout: 90_000 }
+    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(
+      seedCount
     );
-    await canvas.commitViaContextMenu();
-
-    const seedOrchResp = await seedOrchPromise;
     if (seedOrchResp.status() !== 202 || !seedOrchResp.ok()) {
       const body = await seedOrchResp.text().catch(() => "<unreadable body>");
       throw new Error(
@@ -561,18 +553,10 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     //   right-click context menu shows no "Commit" item.
     await canvas.waitForReady();
     await canvas.waitForCountTool();
-    await canvas.placeCountAnnotations(reTakeoffCount);
 
-    const reTakeoffOrchPromise = page.waitForResponse(
-      (resp) =>
-        /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
-      { timeout: 90_000 }
+    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(
+      reTakeoffCount
     );
-    await canvas.commitViaContextMenu();
-
-    const reTakeoffOrchResp = await reTakeoffOrchPromise;
     if (reTakeoffOrchResp.status() !== 202 || !reTakeoffOrchResp.ok()) {
       const body = await reTakeoffOrchResp
         .text()
@@ -622,6 +606,58 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
       seedCount,
       reTakeoffCount,
     ]);
+
+    // Verify the re-takeoff row's columns match the expected values.
+    // The re-takeoff row is the newer one (higher sequence), but we verify
+    // it independently by count to ensure all columns are correct.
+    await assertSingleAuditRowMatches(auditTrail, editedDescription, {
+      text: {},
+      numeric: { length: 0, count: reTakeoffCount },
+    });
+
+    // Canvas annotation links the re-takeoff row to the drawing — verify
+    // that drawingId is not the sentinel "No drawing" value (same check
+    // as the seed row).
+    await expect
+      .poll(
+        async () => {
+          const rows = await auditTrail.grid
+            .locator(".dx-data-row")
+            .evaluateAll((rowEls) =>
+              rowEls.map((row) => ({
+                description: (
+                  row.querySelector('[data-test-field="itemDescription"]')
+                    ?.textContent ?? ""
+                ).trim(),
+                drawingId: (
+                  row.querySelector('[data-test-field="drawingId"]')
+                    ?.textContent ?? ""
+                ).trim(),
+                count: (
+                  row.querySelector('[data-test-field="count"]')?.textContent ??
+                  ""
+                ).trim(),
+              }))
+            );
+          // Find the re-takeoff row: matches description + reTakeoffCount
+          for (const row of rows) {
+            if (
+              row.description === editedDescription &&
+              (row.count === String(reTakeoffCount) || row.count === "")
+            ) {
+              return row.drawingId;
+            }
+          }
+          return "";
+        },
+        {
+          timeout: 30_000,
+          message:
+            "[GraphicalAssemblyEditAndReTakeoff] Re-takeoff row drawingId " +
+            "should not be 'No drawing' after a canvas annotation commit.",
+        }
+      )
+      .not.toBe("No drawing");
 
     // Resolve re-takeoff line item ID from audit trail API if orchestrator
     // body was empty. Must not collide with the seed's ID.

@@ -52,14 +52,16 @@ UI surfaces used (all verified in the `/graphical-takeoff` URL context):
 
 ### Backend flow
 
-Three endpoints are exercised, same base path as HON-38421:
+Three request cycles are exercised:
 
 | Step                 | Action                            | Endpoint                                                |
 |----------------------|-----------------------------------|---------------------------------------------------------|
-| 3 — Seed             | Initial assembly takeoff          | `POST /estimatelineitem/v2/assemblylineitem`            |
+| 3 — Seed             | Canvas annotation commit          | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` (202 async)|
 | 5 — Edit             | Update existing assembly          | `POST /estimatelineitem/v2/assemblylineitem/update`     |
-| 7 — Re-takeoff       | Create new assembly line item     | `POST /estimatelineitem/v2/assemblylineitem` (same as 3)|
+| 7 — Re-takeoff       | Canvas annotation commit          | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` (202 async)|
 | 9 — Delete (Step 9)  | Bulk-delete all created items     | `POST /takeofforchestrators/takeofforchestrator/delete` |
+
+The orchestrator endpoints (Steps 3 and 7) are **async 202 accepted** — the response body may be empty or carry partial IDs. Line item IDs are extracted from the response when available and resolved via `estimatesApi.getAuditTrailItems()` API fallback once the audit-trail row appears.
 
 ### Why `sharedDrawingTakeoffEstimate`
 
@@ -72,21 +74,35 @@ the Fabric.js canvas stack lives in the same host frame). Running the
 same scenario on both surfaces ensures no regression is masked by the
 surface split.
 
-### Why panel-based commit for the seed (not canvas annotation)
+### Canvas annotation commit for seed and re-takeoff (drawing-bearing variant)
 
-The seed in Step 3 uses `AssemblyTakeoffPanelPage.fillCount() +
-clickCommit()` rather than placing canvas annotations:
+Both the seed (Step 3) and re-takeoff (Step 7) use **canvas annotation**
+commit — the user places count-circle annotations on the drawing and
+right-clicks to Commit — rather than filling a panel field:
 
-- The goal of this spec is the **edit + re-takeoff** path, not graphical
-  annotation. Canvas annotation takeoff is covered by
-  `graphical-assembly-takeoff.spec.ts` (HON-38494).
-- Panel-based commit fires `POST /estimatelineitem/v2/assemblylineitem`
-  (the same endpoint HON-38421 uses), returning a full
-  `IEstimateLineItem` with parent + children that the cleanup `Set` can
-  consume directly. Canvas annotation fires the async orchestrator
-  (202) whose body may not carry a full `IEstimateLineItem`.
-- Keeping the seed path identical to HON-38421 isolates the test's only
-  structural variable to the fixture/URL context.
+- **Graphical workflow coverage**: On a drawing-bearing estimate, the
+  natural user workflow is to annotate the drawing directly. This spec
+  exercises that path end-to-end with the async orchestrator endpoint
+  (202), validating that canvas interactions + orchestrator commit work
+  correctly on the `/graphical-takeoff` surface.
+- **Async orchestrator**: Canvas annotation triggers
+  `POST /takeofforchestrators/takeofforchestrator/assembly-line-item`
+  (async 202) rather than the synchronous
+  `/estimatelineitem/v2/assemblylineitem` endpoint. The 202 response may
+  carry partial or no IDs — the test includes fallback resolution via
+  `estimatesApi.getAuditTrailItems()` once the audit-trail row appears.
+- **Annotation timing**: The re-takeoff uses `waitForCountTool()` to gate
+  canvas interactions — the panel is pre-populated from local state (no
+  content-details network round-trip), so the canvas draw-tool activation
+  is asynchronous relative to panel visibility and must be explicitly
+  waited for. This gate is not needed for the seed (the Assemblies tab
+  panel path blocks on content details, giving the canvas tool time to
+  activate).
+- **Annotation coordinate tracking**: Each call to
+  `placeCountAnnotations()` uses a distinct y-row (60 px vertical offset
+  per call) so that re-takeoff annotations never land on seed annotation
+  circles. This prevents Fabric.js from interpreting subsequent clicks as
+  selection/deselection of existing circles rather than new annotations.
 
 ### Why we MUST mutate the description in the Edit step
 
@@ -148,28 +164,37 @@ row-id-based disambiguator.
    estimate. Assert URL matches `/graphical-takeoff|drawings` — confirms
    the drawing routing is active.
 
-3. **Seed the count assembly** via the Assemblies tab:
+3. **Seed the count assembly** via canvas annotation (Assemblies tab path):
    1. `EstimatePage.openAssembliesTab()`.
    2. `AssembliesTabPage.ensureTrimbleAssembliesProvider()`.
    3. `AssembliesTabPage.search(assemblyDescription)`.
    4. `AssembliesTabPage.selectResultByDescription(assemblyDescription)`.
-   5. Register `waitForResponse` listener for
-      `POST /estimatelineitem/v2/assemblylineitem(?:\?|$)` BEFORE commit.
-   6. `clickTakeoff()` → `fillCount(seedCount)` → `clickCommit()`.
-   7. Assert response `ok()`. Parse as `IEstimateLineItem`; assert parent
-      `id` is truthy and `itemDescription === assemblyDescription`.
-   8. Stash parent id + every child id via `stashIdsForCleanup`.
-   9. Stability gate: `assemblyTakeoffPanel` hidden.
+   5. `AssembliesTabPage.clickTakeoff()` → enters canvas draw mode.
+   6. `GraphicalTakeoffCanvasPage.waitForReady()`.
+   7. `GraphicalTakeoffCanvasPage.placeCountAnnotationsAndCommit(seedCount)`.
+      - Places `seedCount` count-circle annotations on distinct y-coordinates.
+      - Right-clicks the last annotation to open context menu.
+      - Clicks the Commit menu item.
+      - Returns the orchestrator 202 response.
+   8. Assert response `status() === 202` and `ok()`. Parse response body;
+      extract `id` and `annotationGroupId` if present.
+   9. Fallback ID resolution: if orchestrator body was empty, poll the
+      audit trail API via `estimatesApi.getAuditTrailItems()` to extract
+      the line item ID once the row appears (same fallback as
+      `graphical-assembly-takeoff.spec.ts`).
 
-4. **Verify seed in Audit Trail.** Switch to Audit Trail tab; poll until
-   the row keyed on `assemblyDescription` appears; assert stable subset:
+4. **Verify seed row in Audit Trail** — stable-subset verification:
+   1. Switch to Audit Trail tab; poll until the row keyed on
+      `assemblyDescription` has `count > 0` (row appeared).
+   2. Assert stable subset (numeric normalization: empty → 0):
 
-   | Column      | Expected      |
-   |-------------|---------------|
-   | `count`     | `seedCount`   |
-   | `origin`    | `Manual`      |
-   | `drawingId` | `No drawing`  |
-   | `length`    | `0`           |
+      | Column  | Expected    |
+      |---------|-------------|
+      | `count` | `seedCount` |
+      | `length`| `0`         |
+
+   3. Assert `drawingId ≠ "No drawing"` — canvas annotation links the row
+      to the actual drawing (not the sentinel "No drawing" value).
 
 5. **Open the Edit Takeoff Assembly modal.**
    1. `AuditTrailGridPage.selectRowByDescription(assemblyDescription)`.
@@ -187,52 +212,63 @@ row-id-based disambiguator.
 7. **Verify edited row in Audit Trail.** Re-open Audit Trail tab; poll
    until row keyed on `editedDescription` appears; assert:
 
-   | Column      | Expected      |
-   |-------------|---------------|
-   | `count`     | `seedCount`   |
-   | `origin`    | `Manual`      |
-   | `drawingId` | `No drawing`  |
-   | `length`    | `0`           |
+   | Column  | Expected    |
+   |---------|-------------|
+   | `count` | `seedCount` |
+   | `length`| `0`         |
 
    Count must still be `seedCount` — the edit was description-only.
 
-8. **Re-takeoff via Estimate Assemblies tab.**
+8. **Re-takeoff via Estimate Assemblies tab** with canvas annotation:
    1. `EstimatePage.openEstimateAssembliesTab()`.
    2. `EstimateAssembliesTabPage.selectRowByDescription(editedDescription)`.
-   3. Register `waitForResponse` listener for
-      `POST /estimatelineitem/v2/assemblylineitem(?:\?|$)`.
-   4. `clickTakeoff()` → `fillCount(reTakeoffCount)` → `clickCommit()`.
-   5. Assert response `ok()`. Parse as `IEstimateLineItem`; assert new
-      `id` is truthy AND `id !== seedLineItem.id`.
-   6. Stash new parent id + children via `stashIdsForCleanup`.
-   7. Stability gate: panel hidden.
+   3. `EstimateAssembliesTabPage.clickTakeoff()` → enters canvas draw mode.
+   4. `GraphicalTakeoffCanvasPage.waitForReady()`.
+   5. `GraphicalTakeoffCanvasPage.waitForCountTool()` — the panel is
+      pre-populated from local state (no network round-trip), so the canvas
+      draw-tool activation is asynchronous. This gate is required here but
+      skipped for the seed (content-details block provides the delay).
+   6. `GraphicalTakeoffCanvasPage.placeCountAnnotationsAndCommit(reTakeoffCount)`.
+      - Places `reTakeoffCount` annotations on distinct y-coordinates
+        (call 2 offset: y + 60 px from call 1 to avoid landing on seed
+        annotation circles).
+      - Commits via right-click context menu.
+      - Returns the orchestrator 202 response.
+   7. Assert response `status() === 202` and `ok()`. Parse response body;
+      extract `id` and `annotationGroupId` if present.
+   8. Fallback ID resolution: same pattern as Step 3.
 
-9. **Verify the audit trail carries TWO rows.**
+9. **Verify the audit trail carries TWO rows** with distinct counts:
    1. Re-open Audit Trail tab; poll until `editedDescription` row count
       reaches `2`.
-   2. Assert the two rows carry the distinct counts `{seedCount,
-      reTakeoffCount}` order-independently via
-      `assertRowCountsForDescription`.
+   2. Assert row counts match `{seedCount, reTakeoffCount}`
+      order-independently via `assertRowCountsForDescription`.
+   3. **Verify re-takeoff row columns** — stable-subset check:
+
+      | Column  | Expected         |
+      |---------|------------------|
+      | `count` | `reTakeoffCount` |
+      | `length`| `0`              |
+
+   4. Assert re-takeoff row `drawingId ≠ "No drawing"` — canvas annotation
+      links this row to the actual drawing as well.
 
 10. **Delete all created line items via API (Step 7 in user request).**
-    Call `estimatesApi.deleteLineItems(estimateId, Array.from(lineItemIdsForCleanup))`.
-    Clear `lineItemIdsForCleanup` so the `afterEach` safety net is a
-    no-op.
+    Call `estimatesApi.deleteLineItems(estimateId, lineItemIds, annotationGroupIds)`.
+    Clear stashed IDs so the `afterEach` safety net is a no-op.
 
-11. **(afterEach safety net)** If `lineItemIdsForCleanup` is non-empty
-    (Step 10 not reached — test failed partway through), bulk-delete
-    remaining ids via `estimatesApi.deleteLineItems`. Log failures via
-    `console.error` without re-throwing — stale line items matter only
-    in aggregate and must not mask the real test failure.
+11. **(afterEach safety net)** If any line item / annotation group IDs
+    remain (Step 10 not reached — test failed partway through),
+    bulk-delete via `estimatesApi.deleteLineItems`. Log failures via
+    `console.error` without re-throwing — stale items must not mask the
+    real test failure.
 
 **Non-goals for this spec**
 
-- Graphical canvas annotation for the seed — covered by
-  `graphical-assembly-takeoff.spec.ts` (HON-38494).
 - WBS / Designation / Typical edit flows — covered by HON-38421.
 - Verifying the drawing tile renders on the graphical-takeoff surface —
   covered by `graphical-takeoff-foundation.spec.ts`.
 - `verifyRowFromBackend` (dynamic API-vs-grid field-by-field verifier)
   for assembly parents — blocked by the same two issues as HON-38421
   (field-rename collision on `quantity → count`, precision floor on
-  rendered numerics). Tracked as a follow-up.
+  rendered numerics).
