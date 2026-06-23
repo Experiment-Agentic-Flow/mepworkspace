@@ -99,7 +99,7 @@ describe('BidBreakdownEffects', () => {
 
   // Helper to obtain the effects singleton from the current TestBed context.
   const getEffects = () => TestBed.inject(BidBreakdownEffects);
-  
+
   describe('triggerForceCalculationOnWaiting$', () => {
     it('should dispatch forceCalculationSuccess when status is Waiting', (done) => {
       // Arrange
@@ -191,7 +191,7 @@ describe('BidBreakdownEffects', () => {
 
       const bidBreakdownDefinitionId = 'def-1';
       const mockBidBreakdowns: BidBreakdown[] = [{ id: 'bd-1', description: 'Test Breakdown' }];
-      actions$ = of(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
+      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(mockBidBreakdowns));
 
       // Act
@@ -208,7 +208,7 @@ describe('BidBreakdownEffects', () => {
 
       const error = { message: 'Network error' };
       const bidBreakdownDefinitionId = 'def-1';
-      actions$ = of(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId }));
+      actions$ = of(BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId }));
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(throwError(() => error));
 
       // Act
@@ -220,7 +220,6 @@ describe('BidBreakdownEffects', () => {
     });
   });
 
- 
   describe('createBidBreakdownCalculationHub$', () => {
     it('should dispatch createSignalRHub with configured bid breakdown hub', (done) => {
       // Arrange
@@ -394,7 +393,9 @@ describe('BidBreakdownEffects', () => {
       // Act
       subject.reloadBidBreakdownsOnCompleted$.subscribe((action) => {
         // Assert
-        expect(action).toEqual(BidBreakdownActions.loadBidBreakdowns({ bidBreakdownDefinitionId: 'def-123' }));
+        expect(action).toEqual(
+          BidBreakdownActions.loadBidBreakdownsWithSagaState({ bidBreakdownDefinitionId: 'def-123' })
+        );
         done();
       });
     });
