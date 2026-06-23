@@ -23,20 +23,20 @@
  * Output:
  *   .auth/resolved-config.json — gitignored; read by the `envConfig` worker fixture
  *
- * @see src/Core/Configuration/configuration-helper.ts  credential resolution logic
- * @see src/Core/Configuration/fixtures.ts              envConfig / getLogin fixtures
+ * @see src/core/configuration/configuration-helper.ts  credential resolution logic
+ * @see src/core/configuration/fixtures.ts              envConfig / getLogin fixtures
  * @see config/app-execution-env.json                   environment selector
  */
 
 import * as fs from "fs";
 import * as path from "path";
 import { chromium } from "@playwright/test";
-import { ConfigurationHelper } from "./src/Core/Configuration/configuration-helper";
-import { RESOLVED_CONFIG_PATH } from "./src/Core/Configuration/fixtures";
-import { AUTH_FILE } from "./src/Auth/constants";
-import { readTokenExpiry } from "./src/Auth/token-helper";
-import { loginToSite } from "./src/Auth/login-helper";
-import { AllEstimatesPage } from "./src/Pages/all-estimates.page";
+import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
+import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
+import { AUTH_FILE } from "./src/auth/constants";
+import { readTokenExpiry } from "./src/auth/token-helper";
+import { loginToSite } from "./src/auth/login-helper";
+import { AllEstimatesPage } from "./src/pages/all-estimates.page";
 
 /**
  * Playwright global setup — runs once before the first test in the main process.

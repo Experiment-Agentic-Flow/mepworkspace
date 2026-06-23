@@ -7,9 +7,11 @@
     <p>{{ t('bulkedit.cable.emptyState') }}</p>
     } @else {
       <bulkedit-grid
+        class="cable-bulk-edit-grid"
         [dataSource]="gridDataSource()"
         [gridOptions]="gridOptions()"
         [loading]="gridLoadingMessage()"
+        [locked]="gridLocked()"
         (onValidationErrorsChanged)="onValidationErrorsChanged($event)"
         >
       </bulkedit-grid>

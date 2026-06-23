@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
+import { Component, HostListener, OnInit, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import jwt_decode from 'jwt-decode';
@@ -6,6 +6,16 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ModusWcAvatar,
+  ModusWcCard,
+  ModusWcIcon,
+  ModusWcMenu,
+  ModusWcMenuItem,
+  ModusWcNavbar,
+  ModusWcSideNavigation,
+  ModusWcTooltip,
+} from '@trimble-oss/moduswebcomponents-angular';
 
 validateDevExtremeLicense();
 
@@ -14,8 +24,18 @@ validateDevExtremeLicense();
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [RouterModule, CommonModule],
+  imports: [
+    RouterModule,
+    CommonModule,
+    ModusWcAvatar,
+    ModusWcCard,
+    ModusWcIcon,
+    ModusWcMenu,
+    ModusWcMenuItem,
+    ModusWcNavbar,
+    ModusWcSideNavigation,
+    ModusWcTooltip,
+  ],
 })
 export class AppComponent implements OnInit {
   private destroyRef = inject(DestroyRef);

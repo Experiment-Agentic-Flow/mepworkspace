@@ -2,6 +2,7 @@ import { FormulaMetaData, FormulaMetaDataDto } from '@hcworkspace/ecui/shared/fo
 import { AssemblyMemberDto, AssemblyMemberType } from "../assembly-member";
 import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
 import { AssemblyMember } from "./assembly-member";
+import { AssemblyMemberItem } from './assembly-member-item';
 
 describe('AssemblyMember', () => {
   let subject: AssemblyMember;
@@ -65,6 +66,61 @@ describe('AssemblyMember', () => {
       expect(subject.title).toBe("B");
     });
   });
+  
+  describe('clone', () => {
+	  it('should clone', () => {
+	    let member = new AssemblyMember();
+	    
+	    member.id = 'id1';
+	    member.code = 'code1';
+	    member.description = 'description1';
+	    member.lookupVariables = ['v1', 'v2'];
+      member.formulaMetaData = new FormulaMetaData();
+      member.formulaDefinition = "v1 + v2";
+	    member.items = [new AssemblyMemberItem()];
+	    member.items[0].id = '1';
+	    member.items[0].itemId = 'id1';
+	    member.items[0].costLibraryItemCode = 'clic1';
+	    member.items[0].costLibraryItemDescription = 'clid1';
+	    member.items[0].costLibraryItemUnit = 'cliu1';
+	    member.items[0].itemId = 'iid1';
+	
+	    let cloned = member.clone();
+	    
+	    expect(cloned.id).toBe(member.id);
+	    expect(cloned.description).toBe(member.description);
+	    expect(cloned.code).toBe(member.code);
+      expect(cloned.formulaMetaData).toEqual(expect.objectContaining(member.formulaMetaData));
+      expect(cloned.formulaDefinition).toBe(member.formulaDefinition);
+	    expect(cloned.lookupVariables?.length).toBe(member.lookupVariables?.length);
+	    expect(cloned.lookupVariables[0]).toBe(member.lookupVariables[0]);
+	    expect(cloned.lookupVariables[1]).toBe(member.lookupVariables[1]);
+	    
+	    expect(cloned.items?.length).toBe(member.items?.length);
+	    expect(cloned.items[0].id).toBe(member.items[0].id);
+	    expect(cloned.items[0].itemId).toBe(member.items[0].itemId);
+	    expect(cloned.items[0].costLibraryItemCode).toBe(member.items[0].costLibraryItemCode);
+	    expect(cloned.items[0].costLibraryItemDescription).toBe(member.items[0].costLibraryItemDescription);
+	    expect(cloned.items[0].costLibraryItemUnit).toBe(member.items[0].costLibraryItemUnit);
+	  });  
+
+	  it('should clone sparse - do not create data that is not there', () => {
+	    let member = new AssemblyMember();
+	    
+	    member.id = 'id1';
+	    member.code = 'code1';
+	
+	    let cloned = member.clone();
+	    
+	    expect(cloned.id).toBe(member.id);
+	    expect(cloned.description).toBeUndefined();
+      expect(cloned.formulaDefinition).toBeUndefined();
+      expect(cloned.formulaMetaData).toBeUndefined();
+	    expect(cloned.code).toBe(member.code);
+	    expect(cloned.lookupVariables).toBeUndefined();
+	    expect(cloned.items).toBeUndefined();
+	  });     
+   });  
 
   describe('loadFromDto', () => {
     it('should map all scalar fields from dto when called with a fully populated dto', () => {
@@ -194,6 +250,7 @@ describe('AssemblyMember', () => {
       subject.formulaMetaData = new FormulaMetaData();
       subject.formulaMetaData.isProcedure = true;
       subject.formulaMetaData.variablesUsed = ["x"];
+      subject.updateMember = true;
 
       const dto = subject.toDto();
 
@@ -209,6 +266,7 @@ describe('AssemblyMember', () => {
       expect(dto.formulaMetaData).toBeDefined();
       expect(dto.formulaMetaData.isProcedure).toBe(true);
       expect(dto.formulaMetaData.variablesUsed).toEqual(["x"]);
+      expect(dto.updateMember).toBe(true);
     });
 
     it('should map items to dto items when items are present', () => {

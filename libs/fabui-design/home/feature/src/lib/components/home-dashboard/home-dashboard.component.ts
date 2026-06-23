@@ -1,8 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  findRuntimeModelKeyForWorkPackageId,
+  WpFocusContextService,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { DashboardService, DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
-import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardMetricsComponent } from '../dashboard-metrics/dashboard-metrics.component';
 import { ActiveProjectsSectionComponent } from '../active-projects-section/active-projects-section.component';
@@ -35,6 +40,12 @@ export class HomeDashboardComponent implements OnInit {
   private router = inject(Router);
   private wpFocusContext = inject(WpFocusContextService);
   private toastService = inject(MepToastService);
+  private featureVisibility = inject(FeatureVisibilityService);
+  readonly showHomeStats = this.featureVisibility.isVisible('homeStats');
+  readonly showHomeActiveProjects = this.featureVisibility.isVisible('homeActiveProjects');
+  readonly showHomeActiveWorkPackages = this.featureVisibility.isVisible('homeActiveWorkPackages');
+  readonly showHomeIssuesWidget = this.featureVisibility.isVisible('homeIssuesWidget');
+  readonly showHomeIssuesContent = this.featureVisibility.isVisible('homeIssuesContent');
 
   ngOnInit(): void {
     this.dashboardService.loadDashboardData();
@@ -50,6 +61,14 @@ export class HomeDashboardComponent implements OnInit {
   }
 
   onActiveWorkPackageClick(wp: DashboardWorkPackage): void {
+    if (!this.featureVisibility.isVisible('focus')()) {
+      this.toastService.info('Focus workflow is hidden in the current visibility profile');
+      return;
+    }
+
+    if (!canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))) {
+      return;
+    }
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);
     this.wpFocusContext.navigateWorkPackageToFocusPage(wp, parent, this.router, this.toastService);
   }

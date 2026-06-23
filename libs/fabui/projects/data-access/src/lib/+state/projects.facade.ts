@@ -6,7 +6,7 @@ import {
   SearchProjectsRequest,
   TCProject,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';

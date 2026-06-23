@@ -10,6 +10,7 @@ import {
   input,
   ElementRef,
   effect,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -21,7 +22,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
-import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
+import { AllocationStatus, CostAllocation, CostAllocationSource, CostGroupType } from '@hcworkspace/hcui/closeout/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
@@ -32,6 +33,7 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
   standalone: true,
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule],
   providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
@@ -198,6 +200,27 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     return statusMap[status] || status;
   }
 
+  private readonly costGroupRouteMap: Record<string, string> = {
+    [CostGroupType.IndirectLabor]: '/estimate-closeout/labor',
+    [CostGroupType.Overhead]: '/estimate-closeout/general-expenses',
+    [CostGroupType.Prelims]: '/estimate-closeout/rental-equipment',
+    [CostGroupType.SubContractor]: '/estimate-closeout/sub-contractors',
+    [CostGroupType.Quotes]: '/estimate-closeout/quotes',
+  };
+
+  onCostCategoryClick(event: Event, costGroupName: string): void {
+    event.stopPropagation();
+    const route = this.costGroupRouteMap[costGroupName];
+    if (route) {
+      const extras: { state?: Record<string, string> } = {};
+      //This is necessary to ensure that the labor sub-section is set when navigating to the labor page from the cost allocation grid.
+      if (costGroupName === CostGroupType.IndirectLabor) {
+        extras.state = { laborSubSection: 'IndirectLabor' };
+      }
+      this.router.navigate([route], extras);
+    }
+  }
+
   private addNoDataText(): void {
     this.messageElement = document.querySelector('#noDataInfographic .infographic-message');
     if (!this.messageElement || this.messageElement.querySelector('a')) return;
@@ -277,6 +300,9 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     if (e.column?.type === 'selection') {
       e.event?.stopPropagation?.();
       e.event?.stopImmediatePropagation?.();
+      return;
+    }
+    if (e.column?.dataField === 'costGroupName') {
       return;
     }
 

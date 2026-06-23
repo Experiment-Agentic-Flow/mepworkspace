@@ -1,5 +1,5 @@
 {
-  "name": "work-packages-feature",
+  "name": "fabui-work-packages-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui/work-packages/feature/src",
   "prefix": "lib",

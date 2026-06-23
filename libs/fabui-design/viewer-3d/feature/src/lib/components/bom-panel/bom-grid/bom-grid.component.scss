@@ -342,10 +342,9 @@
   }
 }
 
-// Summary Bar - Hidden for now
+// Summary Bar - Hidden for now (footer column totals used instead)
 .summary-bar {
   display: none !important;
-  // display: flex;
   align-items: center;
   gap: 12px;
   padding: 6px 16px;
@@ -699,6 +698,10 @@
         overflow-x: auto !important;
         overflow-y: hidden !important;
         max-height: 36px !important;
+
+        .dx-header-row td {
+          border-right: 1px solid var(--fab-color-border-default) !important;
+        }
 
         .dx-datagrid-scroll-container {
           overflow-x: auto !important;
@@ -1939,7 +1942,6 @@ $cell-content-height: 24px;
 
 // Bottom panel layout - ultra compact
 :host-context(.layout-bottom) {
-  // Hide summary bar in bottom layout mode
   .summary-bar {
     display: none !important;
   }
@@ -2002,8 +2004,6 @@ $cell-content-height: 24px;
       }
     }
   }
-
-  // Summary bar is hidden in bottom layout mode (see above)
 
   // Compact group panel
   .grid-wrapper {

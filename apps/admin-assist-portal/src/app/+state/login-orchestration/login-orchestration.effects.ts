@@ -42,7 +42,7 @@ export class LoginOrchestrationEffects {
             return new LoadUserProfileSuccess(userProfile);
           }),
           catchError((error) => {
-            console.error('User Profile Load Error', error);
+            console.error('User Profile Load Error:', error);
             return of(new LoadUserProfileFailure(error));
           })
         );

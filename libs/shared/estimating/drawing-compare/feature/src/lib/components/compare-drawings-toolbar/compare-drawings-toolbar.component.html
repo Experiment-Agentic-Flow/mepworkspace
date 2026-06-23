@@ -20,24 +20,7 @@
       </div>
     }
 
-    @if (drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
-      <div id="drawing1Div" class="drawing-name-row">
-        @if (drawingCompareConfig().originalDrawing.numberText) {
-          <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.numberText }} -&nbsp;</div>
-        }
-        <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
-      </div>
-    }
-    @if (drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2) {
-      <div id="drawing2Div" class="drawing-name-row">
-        @if (drawingCompareConfig().revisedDrawing.numberText) {
-          <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.numberText }} -&nbsp;</div>
-        }
-        <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
-      </div>
-    }
-
-     @if (isInManualAlignMode && newManualDrawingAlignmentEnabled()) {
+     @if (isInManualAlignMode) {
        <div id="manualAlignLabel" class="drawing-name-label">
         {{ t('manualAlign') }}
       </div>
@@ -71,17 +54,7 @@
       </button>
     }
 
-    @if (isInManualAlignMode && !newManualDrawingAlignmentEnabled()) {
-      <button id="nextButton" [disabled]="isNextBtnDisabled" class="theme-button-primary" (click)="onManualAlignNext()">
-        {{
-          drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2
-            ? t('finishButton')
-            : t('nextButton')
-        }}
-      </button>
-    }
-
-    @if (isInManualAlignMode && newManualDrawingAlignmentEnabled()) {
+    @if (isInManualAlignMode) {
       <button id="doneButton"  class="theme-button-primary" (click)="onManualAlignDoneClicked()">
          {{ t('doneButton') }} 
       </button>
@@ -108,16 +81,6 @@
         {{ t('copyAnnotationsToNewVersionButton') }}
       </button>
     }
-
-    @if (!isInManualAlignMode && drawingCompareConfig().realignMode && !newManualDrawingAlignmentEnabled()) {
-      <button
-        id="realignDrawingsButton"
-        data-product-id="realignDrawingsButton"
-        class="theme-button-primary"
-        (click)="onRealignDrawingOverlay()"
-      >
-        {{ t('finishRealignButton') }}
-      </button>
-    }
+    
   </div>
 </div>

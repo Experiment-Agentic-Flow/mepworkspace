@@ -1,0 +1,11 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h3 {
+  @include h3text;
+}

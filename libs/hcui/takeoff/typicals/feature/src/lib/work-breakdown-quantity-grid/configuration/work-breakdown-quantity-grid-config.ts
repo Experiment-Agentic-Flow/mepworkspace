@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createEditingOptions, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quantity-grid-column-definition';
 import { Subject } from 'rxjs';
 
@@ -12,6 +12,7 @@ export class TypicalWbsGridConfig implements OnDestroy {
   ) {
       this.options = createGridOptions({
         columns: this.getGridColumns(),
+        editing: createEditingOptions({ mode: 'cell' }),
       });
   }
 

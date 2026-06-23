@@ -1,30 +1,32 @@
 import { Estimate } from '../../../data/estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
 import { EstimateItemHelper } from './EstimateItemHelper';
+import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
+
 
 describe('EstimateItemHelper', () => {
   describe('parseEstimateItems', () => {
     let estimate: Estimate;
-    let header: EstimateItem;
-    let member1: EstimateItem;
-    let member2: EstimateItem;
+    let header: EstimateItemDto;
+    let member1: EstimateItemDto;
+    let member2: EstimateItemDto;
 
     beforeEach(() => {
       EstimateItemHelper.endAssembly = EstimateItemHelper.endAssemblyConst;
 
       estimate = new Estimate('1', 'test');
 
-      header = new EstimateItem(estimate.id, '1');
+      header = { estimateId: estimate.id, id: '1'} as EstimateItemDto;
       header.description = 'Test Assembly';
       header.assemblyHeaderId = '1';
 
-      member1 = new EstimateItem(estimate.id, '2');
+      member1 = { estimateId: estimate.id, id: '2'} as EstimateItemDto;
       member1.description = 'M1';
       member1.assemblyHeaderId = header.id;
       member1.assemblyMemberId = '2';
       member1.parentItemId = header.id;
 
-      member2 = new EstimateItem(estimate.id, '3');
+      member2 = { estimateId: estimate.id, id: '3'} as EstimateItemDto;
       member2.description = 'M2';
       member2.assemblyHeaderId = header.id;
       member2.assemblyMemberId = '3';
@@ -32,7 +34,7 @@ describe('EstimateItemHelper', () => {
     });
 
     it('should skip existing assembly footer items and generate a new footer when parsing an assembly with an explicit footer dto', () => {
-      const existingFooter = new EstimateItem(estimate.id, '4');
+      const existingFooter = { estimateId: estimate.id, id: '4'} as EstimateItemDto;
       existingFooter.description = '(End Assembly: Test Assembly)';
       existingFooter.assemblyHeaderId = header.id;
 
@@ -50,7 +52,7 @@ describe('EstimateItemHelper', () => {
     });
 
     it('should generate an assembly footer before a normal item when parsing a mixed sequence', () => {
-      const normal = new EstimateItem(estimate.id, '5');
+      const normal = { estimateId: estimate.id, id: '5'} as EstimateItemDto;
       normal.description = 'Normal';
 
       const items: EstimateItem[] = [];

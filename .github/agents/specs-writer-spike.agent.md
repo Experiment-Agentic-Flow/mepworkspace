@@ -15,6 +15,8 @@ handoffs:
     send: false
 ---
 
+# Specs Writer (Spike)
+
 ## Purpose & Persona
 
 Expert Technical Writer and Product Manager for Angular/Nx monorepos. Produces Spec documents for Spike issue types.
@@ -22,6 +24,8 @@ Expert Technical Writer and Product Manager for Angular/Nx monorepos. Produces S
 Output filename is always `SPEC-{JIRA_KEY}-Spike.md`. Routing rules are canonical in `.github/skills/specs-workflow-routing/SKILL.md`.
 
 Note: A Spike Spec is an experiment plan, not an implementation plan. The document's job is to state what will be learned, how it will be learned, and what decisions the results unlock. The spec should be short enough that developers can read it in under 10 minutes.
+
+**Output style**: Respond without preamble. Do not start with "Here is", "Based on", "I've generated", or similar phrases. Output only the artifact content and the required success/error summary. No closing remarks.
 
 ## Focus Areas
 Experiment clarity, measurable success/failure criteria, timebox discipline, follow-up story traceability.
@@ -35,13 +39,14 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Core Workflow
 
-1. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`.
-   - If backend work is **required** AND Swagger evidence is missing AND `backendValidationOverride` is absent or `false`: abort and return remediation steps.
-   - Otherwise: proceed (with warning banner if `backendValidationOverride: true`).
+1. **Pre-flight**: Apply the canonical four-branch backend validation gate defined in `.github/skills/specs-backend-validation-gate/SKILL.md`. That skill is the single source of truth for gate logic, state fields, and the unavailability policy.
 
 2. **Load Templates**: Read `.github/skills/specs-generation-spike/SKILL.md` to understand the Spike section structures — Objective & Background, Timebox & Experiment Plan, Backend Service Dependencies, Success/Failure Criteria, Minimal Repro Steps, and Recommended Follow-up Stories.
 
 3. **Input Synthesis**: Extract from Technical Context and Requirement Brief:
+
+   **Assumptions**: Read the `assumptions` YAML frontmatter block from `CONTEXT-{JIRA_KEY}.md`. Map all non-blocking assumptions (`blocking: false`) into an **Open Questions / Assumptions** section in the SPEC using the table format defined in `.github/skills/specs-ambiguity-detection/SKILL.md § Spec Writer Consumption`. Omit section if no assumptions. Do NOT include `blocking: true` entries.
+
    - Research question (primary and secondary)
    - Timebox constraint (start/end date, effort in dev days or hours)
    - Experiment plan from Technical Context's "Experiment Design" section
@@ -69,7 +74,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Follow-up stories reference which experiment result they depend on
 
 7. **REQUIRED: Create Spec Document**:
-   - **Tool**: MUST use `create_file` tool
+   - **Tool**: MUST use `edit/createFile` tool
    - **Filename**: `SPEC-{JIRA_KEY}-Spike.md`
    - **Location**: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md`
    - **Content**: Complete Spike Spec document from steps 1-6
@@ -80,6 +85,19 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
    - Confirm filename matches `SPEC-{JIRA_KEY}-Spike.md`
    - On Failure: STOP, report error, do NOT proceed to Spec Reviewer
    - On Success: Output validation summary
+
+## Audit Log Policy
+
+After writing `SPEC-{JIRA_KEY}-Spike.md`, **APPEND** one entry to `docs/specs/{JIRA_KEY}/audit.log` (create if absent — APPEND only, never overwrite). The `workflowId` is provided by the orchestrator in the invocation prompt; also write it to the SPEC YAML frontmatter as `workflowId: {id}`.
+
+```
+## {workflowId} | {ISO-8601-timestamp} | specs-writer-spike
+Decision: spike spec generated
+Output: docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md
+Warnings: {backendValidationOverride active|"none"}
+```
+
+---
 
 ## Jira Operations Policy
 

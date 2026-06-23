@@ -1,9 +1,9 @@
 import { KeyValue } from '@angular/common';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { PaginationMetadata, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
+import { FeatureVisibilityService, PaginationMetadata, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { Project } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
@@ -40,8 +40,11 @@ export class DataAccessFacade {
   public readonly updateProjectSuccess$: Observable<{ project: Project }>;
   public readonly updateProjectFailure$: Observable<void>;
 
+  private readonly featureVisibility = inject(FeatureVisibilityService, { optional: true });
+
   public readonly sandboxMode = signal<boolean>(false);
   public readonly mockDataMode = signal<boolean>(this.loadMockDataMode());
+  public readonly extraMockProjectsMode = signal<boolean>(this.loadExtraMockProjectsMode());
 
   constructor(
     private store: Store,
@@ -74,10 +77,20 @@ export class DataAccessFacade {
     this.updateProjectFailure$ = this.actions$.pipe(ofType(DataAccessActions.updateProjectFailure));
   }
 
-  // Load mock data mode from localStorage
   private loadMockDataMode(): boolean {
     const saved = localStorage.getItem(STORAGE_KEYS.mockDataMode);
-    return saved !== null ? saved === 'true' : true; // Default to true (mock mode)
+    if (saved !== null) return saved === 'true';
+    const presetSource = this.featureVisibility?.getActivePreference('projectDataSource');
+    if (presetSource !== undefined) return presetSource === 'mock';
+    return true;
+  }
+
+  private loadExtraMockProjectsMode(): boolean {
+    const saved = localStorage.getItem(STORAGE_KEYS.extraMockProjects);
+    if (saved !== null) return saved === 'true';
+    const presetExtra = this.featureVisibility?.getActivePreference('extraMockProjects');
+    if (presetExtra !== undefined) return presetExtra;
+    return false;
   }
 
   public getPicklists(listNames: string[]): void {
@@ -124,6 +137,11 @@ export class DataAccessFacade {
   public setMockDataMode(enabled: boolean): void {
     this.mockDataMode.set(enabled);
     localStorage.setItem(STORAGE_KEYS.mockDataMode, String(enabled));
+  }
+
+  public setExtraMockProjectsMode(enabled: boolean): void {
+    this.extraMockProjectsMode.set(enabled);
+    localStorage.setItem(STORAGE_KEYS.extraMockProjects, String(enabled));
   }
 
   // Reset sandbox mode
