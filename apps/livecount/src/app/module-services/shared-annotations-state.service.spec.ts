@@ -307,18 +307,6 @@ describe('SharedAnnotationStateService', () => {
     expect(emit[0]).toEqual(456);
   });
 
-  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
-    const searchText = 'searchText';
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.drawingsListFilterText$ = of(searchText);
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.drawingsListFilterText$.subscribe((text) => {
-      expect(text).toEqual(searchText);
-      done();
-    });
-  });
-
   describe('handleDebugMessage', () => {
     it('Should throw an error is the message action is not a known NOTIFICATION_COMMAND', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);

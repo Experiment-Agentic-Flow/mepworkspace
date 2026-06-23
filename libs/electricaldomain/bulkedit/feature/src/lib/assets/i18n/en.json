@@ -16,7 +16,12 @@
         "cancel": "Cancel",
         "loadingEditor": "Loading editor...",
         "auto": "Auto",
-        "notApplicable": "N/A"
+        "notApplicable": "N/A",
+        "validation": {
+            "required": "{{propertyName}} is required.",
+            "mustBeNumber": "{{propertyName}} must be a valid number.",
+            "mustBeInteger": "{{propertyName}} must be a whole number."
+        }
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
@@ -64,11 +69,6 @@
             "noOfSupports": "No. of Supports",
             "numberOfSupportsPerGroup": "Number of supports per group",
             "spacing": "Spacing"
-        },
-        "validation": {
-            "required": "{{propertyName}} is required.",
-            "mustBeNumber": "{{propertyName}} must be a valid number.",
-            "mustBeInteger": "{{propertyName}} must be a whole number."
         },
         "cpc": {
             "cpc": "Cpc",
@@ -134,7 +134,8 @@
             "name": "Name",
             "description": "Description",
             "loadType": "Load Type",
-            "isDomesticLighting": "Domestic Lighting",
+            "isDomesticLighting": "Domestic Lighting Circuit",
+            "is30mARcdRequired": "30mA RCD Required",
             "socketUsedByInstructedOrSkilledPerson": "Socket — Instructed/Skilled Person",
             "socketNotInDwelling": "Socket Not in Dwelling",
             "socketUsedUnderSupervision": "Socket Under Supervision",
@@ -150,8 +151,16 @@
             "diversityFactor": "Diversity",
             "connectionType": "Connection Type",
             "maxCableSize": "Max Cable Size (mm²)",
-            "useGlobalVoltageDropLimit": "Use Global VD Limit",
+            "applyGlobalLimit": "Apply Global Limit",
             "voltageDropLimitPercentage": "Voltage Drop Limit (%)"
+        },
+        "tooltips": {
+            "socketUsedByInstructedOrSkilledPerson": "Used by instructed (BA4) or skilled (BA5) person and documented risk assessment.",
+            "socketIsForSpecificEquipment": "The socket is only intended for the connection of a certain electrical appliance.\nIdentified for use with a particular item of equipment.",
+            "socketUsedUnderSupervision": "The socket is in use under the supervision of qualified or adequately instructed persons.",
+            "socketNotInDwelling": "Not in a dwelling and documented risk assessment.",
+            "designCurrent": "The total load at board is calculated by doubling the load current of this circuit.",
+            "installedInLocationWhichRequiresAfdd": "Not in\n- Higher Risk Residential Buildings (HRRB)\n- House in Multiple Occupation (HMO)\n- Purpose-built student accomodation\n- Care homes"
         },
         "dutyOrStandby": {
             "duty": "Duty",

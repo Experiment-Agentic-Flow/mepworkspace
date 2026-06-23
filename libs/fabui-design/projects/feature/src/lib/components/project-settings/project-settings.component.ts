@@ -32,6 +32,7 @@ import {
   PROJECT_COLOR_PALETTE,
   generateInitials,
   formatDateCompact,
+  FeatureVisibilityService,
 } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectSettingsHeaderComponent } from './project-settings-header/project-settings-header.component';
 import { GeneralSectionComponent } from './sections/general-section/general-section.component';
@@ -261,6 +262,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
   private activatedRoute = inject(ActivatedRoute);
   private dataAccessFacade = inject(DataAccessFacade);
   private toastService = inject(MepToastService);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   // Input: Project data from parent (optional - for embedded use)
   projectInput = input<ProjectModel>();
@@ -316,17 +318,25 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
   projectColors = PROJECT_COLOR_PALETTE;
 
   // Navigation items
-  navItems: NavItem[] = [
+  readonly showProjectSettingsGeneral = this.featureVisibility.isVisible('projectSettingsGeneral');
+  readonly showProjectSettingsLocation = this.featureVisibility.isVisible('projectSettingsLocation');
+  readonly showProjectSettingsKeyContacts = this.featureVisibility.isVisible('projectSettingsKeyContacts');
+  readonly showProjectSettingsTags = this.featureVisibility.isVisible('projectSettingsTags');
+  readonly showProjectSettingsMoreDetails = this.featureVisibility.isVisible('projectSettingsMoreDetails');
+  readonly showProjectSettingsNotifications = this.featureVisibility.isVisible('projectSettingsNotifications');
+  readonly showProjectSettingsDangerZone = this.featureVisibility.isVisible('projectSettingsDangerZone');
+  readonly showProjectSettingsIntegrations = this.featureVisibility.isVisible('projectSettingsIntegrations');
+  readonly navItems = computed<NavItem[]>(() => [
     {
       id: 'project-details',
       label: 'Project Details',
       icon: 'folder_project',
       children: [
-        { id: 'general', label: 'Basics', icon: '' },
-        { id: 'location', label: 'Site Address', icon: '' },
-        { id: 'key-contacts', label: 'Key Contacts', icon: '' },
-        { id: 'integrations', label: 'Integrations', icon: '' },
-        { id: 'tags', label: 'Tags', icon: '' },
+        ...(this.showProjectSettingsGeneral() ? [{ id: 'general', label: 'Basics', icon: '' }] : []),
+        ...(this.showProjectSettingsLocation() ? [{ id: 'location', label: 'Site Address', icon: '' }] : []),
+        ...(this.showProjectSettingsKeyContacts() ? [{ id: 'key-contacts', label: 'Key Contacts', icon: '' }] : []),
+        ...(this.showProjectSettingsIntegrations() ? [{ id: 'integrations', label: 'Integrations', icon: '' }] : []),
+        ...(this.showProjectSettingsTags() ? [{ id: 'tags', label: 'Tags', icon: '' }] : []),
       ],
     },
     {
@@ -334,12 +344,12 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       label: 'Advanced',
       icon: 'settings',
       children: [
-        { id: 'more-details', label: 'More Details', icon: '' },
-        { id: 'notifications', label: 'Notifications', icon: '' },
-        { id: 'danger-zone', label: 'Danger Zone', icon: '' },
+        ...(this.showProjectSettingsMoreDetails() ? [{ id: 'more-details', label: 'More Details', icon: '' }] : []),
+        ...(this.showProjectSettingsNotifications() ? [{ id: 'notifications', label: 'Notifications', icon: '' }] : []),
+        ...(this.showProjectSettingsDangerZone() ? [{ id: 'danger-zone', label: 'Danger Zone', icon: '' }] : []),
       ],
     },
-  ];
+  ]);
 
   // Internal project state - writable signal
   private _projectState = signal<Partial<Project>>({
@@ -1079,6 +1089,20 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
   });
 
   setActiveSection(section: string): void {
+    const hiddenSectionByFlag: Partial<Record<SettingsSection, boolean>> = {
+      general: !this.showProjectSettingsGeneral(),
+      location: !this.showProjectSettingsLocation(),
+      'key-contacts': !this.showProjectSettingsKeyContacts(),
+      integrations: !this.showProjectSettingsIntegrations(),
+      tags: !this.showProjectSettingsTags(),
+      'more-details': !this.showProjectSettingsMoreDetails(),
+      notifications: !this.showProjectSettingsNotifications(),
+      'danger-zone': !this.showProjectSettingsDangerZone(),
+    };
+    if (hiddenSectionByFlag[section as SettingsSection]) {
+      this.activeSection.set('general');
+      return;
+    }
     this.activeSection.set(section as SettingsSection);
   }
 

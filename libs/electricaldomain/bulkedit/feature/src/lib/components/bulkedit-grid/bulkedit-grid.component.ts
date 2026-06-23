@@ -5,10 +5,7 @@ import {
   input,
   output,
   ViewChild,
-  OnInit,
-  OnChanges,
   OnDestroy,
-  SimpleChanges,
   computed,
   effect,
   Signal,
@@ -25,6 +22,7 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditingStartEvent,
   EditorPreparingEvent,
@@ -40,6 +38,8 @@ import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/eur
 import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 import { CustomDesignAllowanceEditorComponent } from '../custom-editors/design-allowance/design-allowance.component';
 import { TranslocoDirective } from '@jsverse/transloco';
+import DataSource from 'devextreme/data/data_source';
+
 
 @Component({
   selector: 'bulkedit-grid',
@@ -59,11 +59,30 @@ import { TranslocoDirective } from '@jsverse/transloco';
   standalone: true,
 })
 export class BulkEditGridComponent implements OnDestroy {
-  dataSource = input.required<any[]>();
+  dataSource = input.required<any[] | DataSource>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
-    (this.gridOptions()?.columns || []).map((column) => this.withNormalizedHeaderFilter(column))
+    (this.gridOptions()?.columns || []).map((column) =>
+      this.withReadonlyCellStyle(this.withNormalizedHeaderFilter(column))
+    )
   );
+
+  private withReadonlyCellStyle(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    if (!column.disable) {
+      return column;
+    }
+
+    const readonlyClass = 'readonly-column';
+    const classes = (column.cssClass ?? '').split(' ').filter(Boolean);
+    if (classes.includes(readonlyClass)) {
+      return column;
+    }
+
+    return {
+      ...column,
+      cssClass: [...classes, readonlyClass].join(' '),
+    };
+  }
 
   /**
    * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values,
@@ -163,43 +182,55 @@ export class BulkEditGridComponent implements OnDestroy {
     return typeof column.calculateDisplayValue === 'function' && !column.headerFilter?.dataSource;
   }
 
-  private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
-    const seen = new Set<string>();
-    let hasBlank = false;
-    const valueField = column.lookup?.valueExpr || 'value';
-    const displayField = typeof column.lookup?.displayExpr === 'string'
-      ? column.lookup.displayExpr
-      : 'text';
+private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
+  const seen = new Set<string>();
+  let hasBlank = false;
+  const valueField = column.lookup?.valueExpr || 'value';
+  const displayField = typeof column.lookup?.displayExpr === 'string'
+    ? column.lookup.displayExpr
+    : 'text';
 
-    for (const row of this.dataSource() ?? []) {
-      const displayValue = this.resolveColumnDisplayValue(row, column);
+  // Handle both plain array and DevExtreme DataSource
+  const rows = this.getRawRows();
 
-      if (this.isBlankValue(displayValue)) {
-        hasBlank = true;
-        continue;
-      }
+  for (const row of rows) {
+    const displayValue = this.resolveColumnDisplayValue(row, column);
 
-      seen.add(String(displayValue));
+    if (this.isBlankValue(displayValue)) {
+      hasBlank = true;
+      continue;
     }
 
-    const items = Array.from(seen)
-      .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
-      .map((value) => ({
-        text: value,
-        [valueField]: value,
-        [displayField]: value,
-      }));
-
-    if (hasBlank) {
-      items.push({
-        text: '(Blanks)',
-        [valueField]: null,
-        [displayField]: '(Blanks)',
-      });
-    }
-
-    return items;
+    seen.add(String(displayValue));
   }
+
+  const items = Array.from(seen)
+    .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
+    .map((value) => ({
+      text: value,
+      [valueField]: value,
+      [displayField]: value,
+    }));
+
+  if (hasBlank) {
+    items.push({
+      text: '(Blanks)',
+      [valueField]: null,
+      [displayField]: '(Blanks)',
+    });
+  }
+
+  return items;
+}
+
+private getRawRows(): any[] {
+  const source = this.dataSource();
+  if (!source) return [];
+  // If it's a plain array, use it directly
+  if (Array.isArray(source)) return source;
+  // If it's a DevExtreme DataSource, get the last loaded items
+  return (source as any).items?.() ?? [];
+}
 
   private resolveColumnDisplayValue(rowData: any, column: BulkEditColumnOptions): any {
     if (!rowData || !column.dataField) return '';
@@ -239,9 +270,9 @@ export class BulkEditGridComponent implements OnDestroy {
   onEditingStopped = output<{ data: any; column: string }>();
   onSaved = output<SavedEvent>();
   onCellValueChanged = output<any>();
+  onCellPrepared = output<CellPreparedEvent>();
   onEditingStart = output<EditingStartEvent>();
   onEditorPreparing = output<EditorPreparingEvent>();
-  onCellPrepared = output<any>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
   onCellClick = output<CellClickEvent>();
@@ -255,6 +286,7 @@ export class BulkEditGridComponent implements OnDestroy {
   private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
 
   selectedRowKeys = signal<(string | number)[]>([]);
+  locked = input<boolean>(false);
 
   get gridInstance() {
     return this.dataGrid?.instance;
@@ -284,6 +316,11 @@ export class BulkEditGridComponent implements OnDestroy {
     this.gridOptions()?.onCellValueChanged?.(event);
     this.onBulkValueChanged.emit(event);
     this.onCellValueChanged.emit(event);
+  }
+
+  handleCellPrepared(event: CellPreparedEvent): void {
+    this.gridOptions()?.onCellPrepared?.(event);
+    this.onCellPrepared.emit(event);
   }
 
   handleEditingStart(event: EditingStartEvent): void {
@@ -330,11 +367,6 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onEditorPreparing.emit(event);
   }
 
-  handleCellPrepared(event: any): void {
-    this.gridOptions()?.onCellPrepared?.(event);
-    this.onCellPrepared.emit(event);
-  }
-
   handleRowUpdating(event: RowUpdatingEvent): void {
     this.gridOptions()?.onRowUpdating?.(event);
     this.onRowUpdating.emit(event);
@@ -345,16 +377,18 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onRowClick.emit(event);
   }
 
-  handleCellClick(event: CellClickEvent): void {
+  handleCellClick(event: CellClickEvent): void {    
     this.gridOptions()?.onCellClick?.(event);
     this.onCellClick.emit(event);
   }
 
   handleSelectionChanged(event: SelectionChangedEvent): void {
+
+    if (this.locked()) return;
+    
     this.selectedRowKeys.set(event.selectedRowKeys as (string | number)[]);
     this.gridOptions()?.onSelectionChanged?.(event);
     this.onSelectionChanged.emit(event);
-    // console.log('Selected rows:', event.selectedRowsData);
   }
 
   handleContentReady(event: ContentReadyEvent): void {
@@ -435,6 +469,12 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onValidationErrorsChanged.emit(false);
   }
 
+  handleContextMenuPreparing(event: { target: string, items?: unknown[] }): void {
+    if (event.target === 'header') {
+      event.items = [];
+    }
+  }
+
   private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
     const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
     if (!column?.validationRules?.length) return;
@@ -459,4 +499,17 @@ export class BulkEditGridComponent implements OnDestroy {
     }
     return undefined;
   }
+
+  private readonly selectionRestorationEffect = effect(() => {
+    if(!this.locked())
+    {
+      const keys = this.selectedRowKeys();
+      if(keys.length > 0)
+      {
+        Promise.resolve().then(() =>{
+          this.dataGrid?.instance?.selectRows(keys as string[], false);
+        });
+      }
+    }
+  });
 }

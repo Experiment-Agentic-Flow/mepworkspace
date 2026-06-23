@@ -18,6 +18,7 @@
           <!-- For "Create New" mode: Show Integrations → Basics → Location → Contacts -->
           @if (projectCreationMode() === 'new') {
             <!-- Step 1: Integrations -->
+            @if (showProjectWizardIntegrations()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 1"
@@ -34,11 +35,15 @@
               </div>
               <div class="step-label">Integrations</div>
             </div>
+            }
 
             <!-- Step Connector -->
+            @if (showProjectWizardIntegrations()) {
             <div class="step-connector" [class.complete]="currentStep() > 1"></div>
+            }
 
             <!-- Step 2: Basics -->
+            @if (showProjectWizardTags()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 2"
@@ -55,6 +60,7 @@
               </div>
               <div class="step-label">Basics</div>
             </div>
+            }
 
             <!-- Step Connector -->
             <div class="step-connector" [class.complete]="currentStep() > 2"></div>
@@ -78,9 +84,12 @@
             </div>
 
             <!-- Step Connector -->
+            @if (showProjectWizardTags() && showProjectWizardLocation()) {
             <div class="step-connector" [class.complete]="currentStep() > 3"></div>
+            }
 
             <!-- Step 4: Location -->
+            @if (showProjectWizardLocation()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 4"
@@ -97,11 +106,15 @@
               </div>
               <div class="step-label">Site Address</div>
             </div>
+            }
 
             <!-- Step Connector -->
+            @if (showProjectWizardLocation() && showProjectWizardContacts()) {
             <div class="step-connector" [class.complete]="currentStep() > 4"></div>
+            }
 
             <!-- Step 5: Contacts -->
+            @if (showProjectWizardContacts()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 5"
@@ -114,11 +127,13 @@
               </div>
               <div class="step-label">Contacts</div>
             </div>
+            }
           }
 
           <!-- For "Connect Existing" mode: Show Integrations → Basics → Tags → Location → Contacts -->
           @if (projectCreationMode() === 'existing') {
             <!-- Step 1: Integrations -->
+            @if (showProjectWizardIntegrations()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 1"
@@ -135,11 +150,15 @@
               </div>
               <div class="step-label">Integrations</div>
             </div>
+            }
 
             <!-- Step Connector -->
+            @if (showProjectWizardIntegrations()) {
             <div class="step-connector" [class.complete]="currentStep() > 1"></div>
+            }
 
             <!-- Step 2: Basics -->
+            @if (showProjectWizardTags()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 2"
@@ -156,6 +175,7 @@
               </div>
               <div class="step-label">Basics</div>
             </div>
+            }
 
             <!-- Step Connector -->
             <div class="step-connector" [class.complete]="currentStep() > 2"></div>
@@ -179,9 +199,12 @@
             </div>
 
             <!-- Step Connector -->
+            @if (showProjectWizardTags() && showProjectWizardLocation()) {
             <div class="step-connector" [class.complete]="currentStep() > 3"></div>
+            }
 
             <!-- Step 4: Location -->
+            @if (showProjectWizardLocation()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 4"
@@ -198,11 +221,15 @@
               </div>
               <div class="step-label">Site Address</div>
             </div>
+            }
 
             <!-- Step Connector -->
+            @if (showProjectWizardLocation() && showProjectWizardContacts()) {
             <div class="step-connector" [class.complete]="currentStep() > 4"></div>
+            }
 
             <!-- Step 5: Contacts -->
+            @if (showProjectWizardContacts()) {
             <div
               class="stepper-step"
               [class.active]="currentStep() === 5"
@@ -215,6 +242,7 @@
               </div>
               <div class="step-label">Contacts</div>
             </div>
+            }
           }
         </div>
       </div>
@@ -225,11 +253,14 @@
   <div class="wizard-content">
     <!-- Step 0: Project Type Selection -->
     @if (currentStep() === 0) {
-      <fabui-wizard-step0-selection (modeSelected)="onStep0ModeSelected($event)"> </fabui-wizard-step0-selection>
+      <fabui-wizard-step0-selection
+        [connectExistingEnabled]="showProjectWizardConnectExisting()"
+        (modeSelected)="onStep0ModeSelected($event)"
+      > </fabui-wizard-step0-selection>
     }
 
     <!-- Step 1: Integrations -->
-    @if (currentStep() === 1) {
+    @if (currentStep() === 1 && showProjectWizardIntegrations()) {
       <fabui-wizard-step1-integrations
         [initialData]="getStep1InitialData()"
         [projectSightActive]="projectSightActive()"
@@ -262,7 +293,7 @@
     }
 
     <!-- Step 3: Tags -->
-    @if (currentStep() === 3) {
+    @if (currentStep() === 3 && showProjectWizardTags()) {
       <fabui-wizard-step3-tags
         [initialTags]="projectTags()"
         [availableTags]="availableTags()"
@@ -273,7 +304,7 @@
     }
 
     <!-- Step 4: Location -->
-    @if (currentStep() === 4) {
+    @if (currentStep() === 4 && showProjectWizardLocation()) {
       <fabui-wizard-step4-location
         [initialData]="getStep4InitialData()"
         (valueChange)="onStep4ValueChange($event)"
@@ -283,7 +314,7 @@
     }
 
     <!-- Step 5: Key Contacts -->
-    @if (currentStep() === 5) {
+    @if (currentStep() === 5 && showProjectWizardContacts()) {
       <fabui-wizard-step5-contacts
         [initialData]="getStep5InitialData()"
         [savedContacts]="savedContacts()"

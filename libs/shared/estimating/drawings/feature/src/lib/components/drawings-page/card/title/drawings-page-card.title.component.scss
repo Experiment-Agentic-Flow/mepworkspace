@@ -1,0 +1,84 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.title-inputs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+
+  &.has-long-number-text {
+    flex-direction: column;
+
+    input[type='text'] {
+      &.drawing-number,
+      &.drawing-name {
+        flex: 1 1 auto;
+      }
+    }
+  }
+
+  input[type='text'] {
+    @include h5text;
+    min-width: 0;
+    border-radius: 4px;
+    outline: none;
+    line-height: 24px;
+    padding: 4px 8px;
+
+    --border-color: #{$col_neutral_gray_6};
+
+    border: 1px solid var(--border-color);
+
+    &:focus {
+      --border-color: #{$col_blue_light};
+      outline: 1px solid var(--border-color);
+      box-shadow: none;
+    }
+
+    &.invalid {
+      --border-color: #{$col_red};
+      outline: 1px solid var(--border-color);
+      background: $col_neutral_white;
+      box-shadow: none;
+    }
+
+    &:where(:not(:hover):not(:focus):not(:focus-visible)):not(.invalid) {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    &.drawing-number {
+      flex: 0 0 72px;
+
+      &::placeholder {
+        @include h5text;
+        color: $col_neutral_gray_6;
+        font-style: normal;
+      }
+    }
+
+    &.drawing-name {
+      flex: 1;
+    }
+  }
+}
+
+.validation-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: $col_red;
+
+  i {
+    font-size: 16px;
+  }
+
+  span {
+    @include smallBody;
+  }
+}

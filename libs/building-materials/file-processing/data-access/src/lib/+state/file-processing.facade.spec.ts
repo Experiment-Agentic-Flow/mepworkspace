@@ -1049,6 +1049,58 @@ describe('FileProcessingFacade', () => {
     });
   });
 
+  describe('pendingCalculationFields$', () => {
+    it('should emit empty array initially', async () => {
+      const fields = await firstValueFrom(facade.pendingCalculationFields$);
+
+      expect(fields).toEqual([]);
+    });
+
+    it('should emit the fields set via setPendingCalculationFields', async () => {
+      facade.setPendingCalculationFields(['GTIN', 'UPC']);
+
+      const fields = await firstValueFrom(facade.pendingCalculationFields$);
+
+      expect(fields).toEqual(['GTIN', 'UPC']);
+    });
+
+    it('should replay the latest value to new subscribers', async () => {
+      facade.setPendingCalculationFields(['FIELD_A']);
+
+      const fields = await firstValueFrom(facade.pendingCalculationFields$);
+
+      expect(fields).toEqual(['FIELD_A']);
+    });
+  });
+
+  describe('setPendingCalculationFields()', () => {
+    it('should update pendingCalculationFields$ with the provided fields', async () => {
+      facade.setPendingCalculationFields(['GTIN', 'UPC', 'PRICE']);
+
+      const fields = await firstValueFrom(facade.pendingCalculationFields$);
+
+      expect(fields).toEqual(['GTIN', 'UPC', 'PRICE']);
+    });
+
+    it('should replace previous fields when called again', async () => {
+      facade.setPendingCalculationFields(['GTIN']);
+      facade.setPendingCalculationFields(['UPC', 'PRICE']);
+
+      const fields = await firstValueFrom(facade.pendingCalculationFields$);
+
+      expect(fields).toEqual(['UPC', 'PRICE']);
+    });
+
+    it('should set pendingCalculationFields$ to empty array when called with empty array', async () => {
+      facade.setPendingCalculationFields(['GTIN']);
+      facade.setPendingCalculationFields([]);
+
+      const fields = await firstValueFrom(facade.pendingCalculationFields$);
+
+      expect(fields).toEqual([]);
+    });
+  });
+
   describe('downloadTransformationErrorReport()', () => {
     it('should dispatch downloadTransformationErrorReport action with the provided fileId', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');

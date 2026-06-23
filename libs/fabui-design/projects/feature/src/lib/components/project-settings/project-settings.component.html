@@ -12,7 +12,7 @@
     <!-- Side Navigation -->
     <nav class="settings-nav">
       <fabui-mini-sidenav
-        [navItems]="navItems"
+        [navItems]="navItems()"
         [activeSection]="activeSection()"
         [initialExpandedMenus]="['project-details', 'advanced']"
         (activeSectionChange)="setActiveSection($event)"
@@ -23,7 +23,7 @@
     <!-- Main Content Area -->
     <main class="settings-main">
       <!-- General Section -->
-      @if (activeSection() === 'general') {
+      @if (activeSection() === 'general' && showProjectSettingsGeneral()) {
         <div class="content-section">
           <h2 class="section-main-title">Basics</h2>
           <p class="section-main-description">Configure basic project information and settings</p>
@@ -86,7 +86,7 @@
 
       <!-- Team & Access Section (Placeholder) -->
       <!-- Site Address Section -->
-      @if (activeSection() === 'location') {
+      @if (activeSection() === 'location' && showProjectSettingsLocation()) {
         <div class="content-section">
           <h2 class="section-main-title">Site Address</h2>
           <p class="section-main-description">Configure project site address information</p>
@@ -130,7 +130,7 @@
       }
 
       <!-- Integrations Section -->
-      @if (activeSection() === 'integrations') {
+      @if (activeSection() === 'integrations' && showProjectSettingsIntegrations()) {
         <div class="content-section">
           <h2 class="section-main-title">Integrations</h2>
           <p class="section-main-description">Manage connections to external tools and services</p>
@@ -191,7 +191,7 @@
       }
 
       <!-- Notifications Section -->
-      @if (activeSection() === 'notifications') {
+      @if (activeSection() === 'notifications' && showProjectSettingsNotifications()) {
         <div class="content-section">
           <h2 class="section-main-title">Notifications</h2>
           <p class="section-main-description">Configure notification preferences for this project</p>
@@ -235,7 +235,7 @@
       }
 
       <!-- Tags Section (Simplified) -->
-      @if (activeSection() === 'tags') {
+      @if (activeSection() === 'tags' && showProjectSettingsTags()) {
         <div class="content-section">
           <h2 class="section-main-title">Tags</h2>
           <p class="section-main-description">Add identifiers and labels for this project</p>
@@ -263,7 +263,7 @@
       }
 
       <!-- Key Contacts Section -->
-      @if (activeSection() === 'key-contacts') {
+      @if (activeSection() === 'key-contacts' && showProjectSettingsKeyContacts()) {
         <div class="content-section">
           <h2 class="section-main-title">Key Contacts</h2>
           <p class="section-main-description">Manage key personnel and project stakeholders</p>
@@ -318,7 +318,7 @@
       }
 
       <!-- More Details Section -->
-      @if (activeSection() === 'more-details') {
+      @if (activeSection() === 'more-details' && showProjectSettingsMoreDetails()) {
         <div class="content-section">
           <h2 class="section-main-title">More Details</h2>
           <p class="section-main-description">Additional project settings and configuration</p>
@@ -381,7 +381,7 @@
       }
 
       <!-- Danger Zone Section -->
-      @if (activeSection() === 'danger-zone') {
+      @if (activeSection() === 'danger-zone' && showProjectSettingsDangerZone()) {
         <div class="content-section danger-zone-section">
           <h2 class="section-main-title">Danger Zone</h2>
           <p class="section-main-description">Manage irreversible project actions</p>

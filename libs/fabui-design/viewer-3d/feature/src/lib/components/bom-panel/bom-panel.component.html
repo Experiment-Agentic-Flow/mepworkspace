@@ -176,27 +176,29 @@
           </span>
         </div>
       }
-      <fabui-bom-grid
-        [items]="enrichedBomItems()"
-        [workPackages]="workPackages()"
-        [spools]="spools()"
-        [autoSelectEnabled]="autoSelectEnabled()"
-        [externalFilterState]="externalFilterState()"
-        [itemCount]="itemCount()"
-        [gridState]="gridStateFromService()"
-        [externalSelectedItems]="selectedItems()"
-        [modelElementIds]="modelElementIdSet()"
-        [focusRevitIds]="focusRevitIdSet()"
-        (itemSelected)="onItemSelected($event)"
-        (itemsSelected)="onItemsSelected($event)"
-        (autoSelectToggled)="onAutoSelectToggled($event)"
-        (exportRequested)="onExportRequested($event)"
-        (createAssemblyRequested)="onCreateAssemblyRequested($event)"
-        (createWorkPackageRequested)="onCreateWorkPackageRequested($event)"
-        (dataLoadCountChanged)="reloadWithCount($event)"
-        (gridStateChanged)="onGridStateChanged($event)"
-      >
-      </fabui-bom-grid>
+      @if (bomGridMountable()) {
+        <fabui-bom-grid
+          [items]="enrichedBomItems()"
+          [workPackages]="workPackages()"
+          [spools]="spools()"
+          [autoSelectEnabled]="autoSelectEnabled()"
+          [externalFilterState]="externalFilterState()"
+          [itemCount]="itemCount()"
+          [gridState]="gridStateFromService()"
+          [externalSelectedItems]="selectedItems()"
+          [modelElementIds]="modelElementIdSet()"
+          [focusRevitIds]="focusRevitIdSet()"
+          (itemSelected)="onItemSelected($event)"
+          (itemsSelected)="onItemsSelected($event)"
+          (autoSelectToggled)="onAutoSelectToggled($event)"
+          (exportRequested)="onExportRequested($event)"
+          (createAssemblyRequested)="onCreateAssemblyRequested($event)"
+          (createWorkPackageRequested)="onCreateWorkPackageRequested($event)"
+          (dataLoadCountChanged)="reloadWithCount($event)"
+          (gridStateChanged)="onGridStateChanged($event)"
+        >
+        </fabui-bom-grid>
+      }
     }
   </div>
 </div>
