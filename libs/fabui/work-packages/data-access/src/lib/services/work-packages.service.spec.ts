@@ -90,6 +90,28 @@ describe('WorkPackagesService', () => {
     await expect(resultPromise).resolves.toEqual({ data: [], pagination: { totalItems: 0 } });
   });
 
+  it('should pass grouped search request through when fetching grouped work packages', async () => {
+    const groupedRequest = {
+      pagination: { pageIndex: 0, pageSize: 25 },
+      grouping: {
+        groupBy: [{ field: 'project.name' }],
+        includeItems: false,
+      },
+    };
+
+    const resultPromise = firstValueFrom(service.getWorkPackageGrouping(groupedRequest));
+
+    const request = httpTestingController.expectOne('http://api.service/workpackage/search/grouped');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(groupedRequest);
+
+    request.flush({ data: [{ groupKey: [{ field: 'project.name', value: 'Project One' }], itemCount: 3 }] });
+    await expect(resultPromise).resolves.toEqual({
+      data: [{ groupKey: [{ field: 'project.name', value: 'Project One' }], itemCount: 3 }],
+      pagination: {},
+    });
+  });
+
   it('should fail when search request returns an error', async () => {
     const originalRequest: SearchWorkPackagesRequest = {
       pagination: { pageIndex: 0, pageSize: 5 },
