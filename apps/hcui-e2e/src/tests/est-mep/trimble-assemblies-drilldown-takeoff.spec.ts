@@ -1036,98 +1036,27 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // ----------------------------------------------------------------
     //
     // Expanding the audit-trail's parent assembly row reveals a master-
-    // detail child grid populated by a fresh server fetch:
-    //   GET .../v2/assemblylineitem/records/get-assembly-contents
-    //     ?estimateId=<id>&assemblyLineItemId=<parentId>
+    // detail child grid. The detail-grid component serves data from the
+    // NgRx store, which is pre-populated by the assembly create POST
+    // response (inline `children` array). No separate
+    // `GET .../get-assembly-contents` network request is fired on
+    // first expansion — the store already holds the saga-generated
+    // child line items from the POST body.
     //
-    // The detail-grid component subscribes to
-    // `auditTrailExpandedRowDetails$` and dispatches
-    // `getAssemblyLineItemDetails` when its cache is empty for this
-    // parent — which is always true on a fresh commit. Verified
-    // against:
-    //   - `takeoff-audit-trail-assembly-detail-grid.component.ts:36-61`
-    //     (the dataSource subscription + lazy fetch fallback)
-    //   - `assembly-takeoff.service.ts:27-33` (the GET URL)
-    //   - `estimate-takeoff.effects.ts:154-162` (the
-    //     `getAssemblyLineItemDetails$` → `getAssemblyContents` → store
-    //     dispatch pipeline)
-    //
-    // Cross-check between two API responses
-    //   The create POST's `created.children` and the expansion GET's
-    //   response array SHOULD describe the same set of saga-generated
-    //   component line items. We assert they agree on count + the set
-    //   of `id`s to catch divergence (e.g. an assembly that the create
-    //   saga persists but `getAssemblyContents` does not echo back —
-    //   a server-side bug that would otherwise silently render an
-    //   empty detail grid in production).
-
-    // Register the expansion GET listener BEFORE the click — HON-38228
-    // race-prevention. The predicate matches end-of-path (just the
-    // resource segment) so it ignores any sibling endpoints that might
-    // share the prefix. Match URL + method only; assert `.ok()` after
-    // `await` so a 4xx surfaces the real server payload.
-    const expansionGetResponsePromise = page.waitForResponse(
-      (resp) =>
-        /\/v2\/assemblylineitem\/records\/get-assembly-contents\b/.test(
-          resp.url()
-        ) && resp.request().method() === "GET",
-      { timeout: 60_000 }
-    );
+    // Verification source: `createdChildren` (from the create POST
+    // response) is used as the API source of truth for per-child
+    // cell assertions. The DOM snapshot from the expanded detail
+    // grid is then verified positionally against that set.
 
     await auditTrail.expandRowByDescription(parentDescription);
 
-    const expansionResponse = await expansionGetResponsePromise;
-    if (!expansionResponse.ok()) {
-      const body = await expansionResponse
-        .text()
-        .catch(() => "<unreadable body>");
-      throw new Error(
-        `[TrimbleAssembliesDrilldownTakeoff] GET /v2/assemblylineitem/records/get-assembly-contents returned ` +
-          `${expansionResponse.status()} ${expansionResponse.statusText()} — ${body}`
-      );
-    }
-    const expansionChildren = (await expansionResponse.json()) as readonly {
-      readonly id?: unknown;
-      readonly itemDescription?: unknown;
-      readonly catalogNumber?: unknown;
-      readonly sizeString?: unknown;
-      readonly manufacturer?: unknown;
-      readonly measureType?: unknown;
-      readonly quantity?: unknown;
-    }[];
-
+    // Every Trimble assembly in the catalog has at least one component.
+    // If the create POST returned an empty children array, the assembly
+    // takeoff did not persist any components — a server-side regression.
     expect(
-      Array.isArray(expansionChildren),
-      `[TrimbleAssembliesDrilldownTakeoff] Expansion GET response was not an array. Body: ${JSON.stringify(
-        expansionChildren
-      ).slice(0, 2000)}`
-    ).toBe(true);
-
-    expect(
-      expansionChildren.length,
-      `[TrimbleAssembliesDrilldownTakeoff] Expansion GET returned zero child line items — the assembly takeoff appears to have persisted with no components. This is a sentinel for a server-side regression because every Trimble assembly in the catalog has at least one component.`
+      createdChildren.length,
+      `[TrimbleAssembliesDrilldownTakeoff] The create POST returned zero child line items — the assembly takeoff appears to have persisted with no components. This is a sentinel for a server-side regression because every Trimble assembly in the catalog has at least one component.`
     ).toBeGreaterThan(0);
-
-    // Cross-check the create POST's `created.children` against the
-    // expansion GET's items, by the SET of ids. We compare sets
-    // (not order) because the detail grid sorts by `priceOrigin`
-    // (Quoted first — see assembly-detail-grid.component.ts:43-46),
-    // while the create POST returns children in saga order — the two
-    // arrays describe the same line items but in different orders.
-    const createdIdSet = new Set(
-      createdChildren
-        .map((c) => (typeof c.id === "string" ? c.id : null))
-        .filter((id): id is string => id !== null)
-    );
-    const expansionIdSet = new Set(
-      expansionChildren
-        .map((c) => (typeof c.id === "string" ? c.id : null))
-        .filter((id): id is string => id !== null)
-    );
-    expect(
-      expansionIdSet,
-      `[TrimbleAssembliesDrilldownTakeoff] Mismatch between the create POST's children (count=${createdIdSet.size}) and the expansion GET's children (count=${expansionIdSet.size}). Divergence between the two APIs signals a server-side regression: either the create saga persisted children that get-assembly-contents does not echo back, or vice versa.`
-    ).toEqual(createdIdSet);
 
     // Per-child dynamic verification. For each item the expansion
     // GET returned, find its row in the detail grid by
@@ -1201,16 +1130,16 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
 
     // Positional cardinality. If the DOM rendered a different number
-    // of rows from what the API expansion returned, the rest of the
+    // of rows from what the create POST returned, the rest of the
     // loop would silently misalign rows. Surface that as a clear
     // diagnostic before the per-row checks start.
     expect(
       detailSnapshot.length,
-      `[TrimbleAssembliesDrilldownTakeoff] Positional cardinality mismatch — the assembly-contents expansion GET returned ${expansionChildren.length} children, but the detail grid rendered ${detailSnapshot.length} rows. If the API is the source of truth, either the grid filtered/grouped some rows (a product bug, e.g. a missing render for a specific item type) or our snapshot helper missed rows below the bottom of the virtualised viewport (a harness bug — check snapshotAllAssemblyDetailRows's scroll-sweep loop).`
-    ).toBe(expansionChildren.length);
+      `[TrimbleAssembliesDrilldownTakeoff] Positional cardinality mismatch — the create POST returned ${createdChildren.length} children, but the detail grid rendered ${detailSnapshot.length} rows. If the API is the source of truth, either the grid filtered/grouped some rows (a product bug, e.g. a missing render for a specific item type) or our snapshot helper missed rows below the bottom of the virtualised viewport (a harness bug — check snapshotAllAssemblyDetailRows's scroll-sweep loop).`
+    ).toBe(createdChildren.length);
 
-    for (let i = 0; i < expansionChildren.length; i++) {
-      const child = expansionChildren[i];
+    for (let i = 0; i < createdChildren.length; i++) {
+      const child = createdChildren[i];
       const domRow = detailSnapshot[i];
 
       const childDescription =
