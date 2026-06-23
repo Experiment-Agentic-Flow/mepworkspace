@@ -129,7 +129,6 @@ describe('FileStatusPopupContentComponent', () => {
 
       const result = component.onStepClick(step as any);
 
-      expect(fixture.componentInstance.selectedStep()).toEqual(step);
       expect(result).toBeUndefined();
     });
 
@@ -137,25 +136,26 @@ describe('FileStatusPopupContentComponent', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.componentRef.setInput('hasUnsavedChanges', true);
       const confirmationModal = (component as any).confirmationModalComponent() as any;
-      jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
+      const openSpy = jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
       fixture.detectChanges();
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
 
       const result = component.onStepClick(step as any);
 
-      expect(confirmationModal.open).toHaveBeenCalled();
+      expect(openSpy).toHaveBeenCalled();
       expect(result).toBeUndefined();
     });
 
     it('should redirect to step', () => {
       fixture.componentRef.setInput('file', makeFile());
-      jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
+      const redirectToStepSpy = jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
       fixture.detectChanges();
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
 
       const result = component.onStepClick(step as any);
 
-      expect((component as any).redirectToStep).toHaveBeenCalledWith(step);
+      expect((component as any).selectedStep()).toEqual(step);
+      expect(redirectToStepSpy).toHaveBeenCalledWith(step);
       expect(result).toBeUndefined();
     });
   });
@@ -168,15 +168,17 @@ describe('FileStatusPopupContentComponent', () => {
     });
 
     it('should navigate to step', () => {
-      jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
-      jest.spyOn((component as any).navigationService, 'setSkipGuard').mockImplementation(() => {});
+      const redirectToStepSpy = jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
+      const setSkipGuardSpy = jest
+        .spyOn((component as any).navigationService, 'setSkipGuard')
+        .mockImplementation(() => {});
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
-      component.selectedStep.set(step);
+      (component as any).selectedStep.set(step);
 
       const result = component.onDiscardConfirmed(true);
 
-      expect((component as any).redirectToStep).toHaveBeenCalledWith(step);
-      expect((component as any).navigationService.setSkipGuard).toHaveBeenCalled();
+      expect(redirectToStepSpy).toHaveBeenCalledWith(step);
+      expect(setSkipGuardSpy).toHaveBeenCalled();
       expect(result).toBeUndefined();
     });
   });
