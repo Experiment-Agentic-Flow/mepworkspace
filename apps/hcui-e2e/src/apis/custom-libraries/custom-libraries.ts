@@ -365,13 +365,44 @@ export class CustomLibraries {
   }
 
   /**
-   * Generalised create helper shared by the count-based and (future)
-   * length-based scenarios. Kept private because every call site today
-   * goes through the count-based convenience wrapper — exposing it
-   * publicly would invite test authors to invent a second naming
-   * scheme (different list / item descriptions) which the search
-   * step does not support. Add a `createLengthBasedCustomLibrary`
-   * wrapper if a length-based ticket lands later.
+   * Convenience wrapper: create a list whose `description` is `name`, then
+   * add a single length-based item inside it (also named `name`) with the
+   * supplied `itemPropsOverrides`. Returns both the list and the item so
+   * callers can both search for the item in the UI and clean up the list
+   * afterwards.
+   *
+   * Mirrors {@link createCountBasedCustomLibrary} exactly — the only
+   * difference is the `measureType: "length"` passed to the shared
+   * {@link createCustomLibraryWithItem} helper, which causes the
+   * Library Takeoff side-panel to mount the Length input instead of
+   * the Count input when a user selects this item.
+   *
+   * @param name — Shared description used for both the list and its
+   *   single item. Tests should pass `E2E-CustomLibrary-Length-<runId>`
+   *   so {@link deleteResidualLists} can recognise residual artefacts.
+   * @param itemPropsOverrides — Optional realistic catalog values
+   *   (catalogNumber, size, unitPrice, laborHours, etc.) — passed
+   *   through to {@link addItem}. Omit to fall back to the resolver
+   *   defaults (all-zero pricing, empty catalogNumber/size/etc.).
+   */
+  async createLengthBasedCustomLibrary(
+    name: string,
+    itemPropsOverrides?: CustomLibraryItemPropsOverrides
+  ): Promise<{
+    list: ICustomLibraryList;
+    item: ICustomLibraryItem;
+  }> {
+    return this.createCustomLibraryWithItem(name, "length", itemPropsOverrides);
+  }
+
+  /**
+   * Generalised create helper shared by the count-based and length-based
+   * scenarios. Kept private because every call site goes through the
+   * dedicated public convenience wrappers
+   * ({@link createCountBasedCustomLibrary} /
+   * {@link createLengthBasedCustomLibrary}) — exposing it publicly would
+   * invite test authors to invent a second naming scheme (different list /
+   * item descriptions) which the search step does not support.
    */
   private async createCustomLibraryWithItem(
     name: string,
