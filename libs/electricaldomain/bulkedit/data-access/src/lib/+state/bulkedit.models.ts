@@ -563,9 +563,14 @@ export interface DisplayableDiversityFactor {
   calculatedDiversityFactor?: number | null;
 }
 
+export interface DisplayableDomesticLighting {
+  domesticLightingValue?: boolean | null;
+  available?: boolean | null;
+}
+
 export interface DisplayableLoadType {
   descriptionDisplayName?: string | null;
-  isDomesticLightingAvailable?: boolean | null;
+  domesticLighting?: DisplayableDomesticLighting | null;
   lengthToFirstFittingAvailable?: boolean | null;
   lengthToFirstFittingValidation?: NumberValidation | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;
@@ -573,6 +578,7 @@ export interface DisplayableLoadType {
   socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
   socketUsedUnderSupervisionAvailable?: boolean | null;
   socketNotInDwellingAvailable?: boolean | null;
+  is30mARcdRequiredAvailable?: boolean | null;
 }
 
 export interface DisplayableLoading {
