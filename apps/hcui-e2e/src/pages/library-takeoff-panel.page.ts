@@ -173,47 +173,38 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *   `isMeasureTypeVisible="false"` and mount both inputs together —
    *   on the Library panel only one of length/count mounts at a time,
    *   so neither input is a generic readiness signal.
+   *
+   *   For graphical-takeoff callers that need to place canvas annotations
+   *   immediately after this resolves, the caller is responsible for
+   *   waiting until the canvas draw tool is active — see the
+   *   `button[data-product-id="manualCountTakeoffToolbarButton"].selected`
+   *   wait in `graphical-trade-service-takeoff.spec.ts`. That wait is
+   *   kept in the spec rather than here because it is canvas-specific and
+   *   non-graphical callers (e.g. `estimate-trade-service-item-takeoff.
+   *   spec.ts`) commit via the panel's own Commit button with no canvas
+   *   interaction at all.
    */
   async expectVisible(): Promise<void> {
     await this.measureTypeDropdown.waitFor({ state: "visible" });
   }
 
   /**
-   * Verify the measure-type dropdown is on "Count Based", and switch to
-   * it explicitly if it is not. Idempotent — no-ops on the happy path,
-   * recovers cleanly on the rare path where the catalog item or a
-   * prior session set the dropdown to a different value.
+   * Shared implementation for all measure-type ensure helpers.
    *
-   * Why we verify rather than assume the default
-   *   The default measure type comes from the catalog item's metadata
-   *   (`coreTakeoff.measureType`) which the library-takeoff state
-   *   service initialises on `contentSelected`. For count-based
-   *   catalog items (TP7102 falls here) the default is "Count Based".
-   *   The verify-then-switch pattern protects against:
-   *     (a) the catalog data shifting underneath the test (e.g. TP7102
-   *         re-categorised to length-based in a backend migration),
-   *     (b) a future spec on the same worker that altered the form
-   *         state and is being re-driven via fixture reuse, or
-   *     (c) the ng-select retaining a last-selected value via
-   *         `[searchable]="false"` (rare on this surface but free to
-   *         guard against).
+   * Reads the dropdown's current value; no-ops if it already matches
+   * `label`; otherwise opens the dropdown and selects the matching
+   * option. Same read-then-switch pattern as
+   * {@link ./library-tab.page.LibraryTabPage.ensureProvider}.
    *
-   * Locator strategy mirrors `LibraryTabPage.ensureProvider`: read the
-   * active value text first, switch only on mismatch, and use
-   * `getByRole('listbox')` for the option lookup (ng-select 20.x has
-   * no `role="option"` per the AssembliesTabPage empirical-bundle
-   * note — see that POM's JSDoc for the verification record).
-   *
-   * Translation key for the option label:
-   * `coreTakeoffFeature.takeoffMeasure.countBased` (en-US "Count Based",
-   * en-GB "Count Based"; see
-   * `libs/hcui/takeoff/core/feature/src/lib/components/takeoff-measure/`
-   * `takeoff-measure.component.html` line 17 — the template applies
-   * the `Based` suffix at render time to a value-key of `count` / `length`).
+   * @param label - User-facing option text (en-US), e.g. "Count Based".
+   * @param translationKey - Transloco key for the option, included in
+   *   the failure message so a locale mismatch is diagnosable without
+   *   opening the browser.
    */
-  async ensureCountBasedMeasure(): Promise<void> {
-    const countBasedLabel = "Count Based";
-
+  private async ensureMeasureType(
+    label: string,
+    translationKey: string
+  ): Promise<void> {
     const activeValueText = this.measureTypeDropdown.locator(
       ".ng-value-container .ng-value"
     );
@@ -223,31 +214,79 @@ export class LibraryTakeoffPanelPage extends BasePage {
         ? (await activeValueText.first().innerText()).trim()
         : "";
 
-    if (currentText === countBasedLabel) {
+    if (currentText === label) {
       return;
     }
 
-    // Open the dropdown and pick the Count Based option. Same
+    // Open the dropdown and pick the requested option. Same
     // selector strategy as the provider dropdown — see
     // `LibraryTabPage.ensureProvider` for the empirical
     // verification record on the `getByRole("listbox")` choice.
     await this.measureTypeDropdown.locator(".ng-select-container").click();
     const option = this.page
       .getByRole("listbox")
-      .getByText(countBasedLabel, { exact: true });
+      .getByText(label, { exact: true });
     await expect(option, {
       message:
-        '"Count Based" option not found in measure-type dropdown. ' +
-        "The catalog item's measure type may not include a count " +
-        "branch, or the measure-type dropdown is being rendered " +
-        "from a different translation pack. Check " +
+        `"${label}" option not found in measure-type dropdown. ` +
+        "The catalog item's measure type may not include this branch, " +
+        "or the dropdown is being rendered from a different translation " +
+        "pack. Check " +
         "`libs/hcui/takeoff/core/feature/src/lib/components/" +
         "takeoff-measure/takeoff-measure.component.html` (the " +
         "`measureTypes` input) and the active locale's transloco " +
-        "file for the `coreTakeoffFeature.takeoffMeasure.countBased` " +
-        "key.",
+        `file for the \`${translationKey}\` key.`,
     }).toBeVisible({ timeout: 10_000 });
     await option.click();
+  }
+
+  async ensureCountBasedMeasure(): Promise<void> {
+    await this.ensureMeasureType(
+      "Count Based",
+      "coreTakeoffFeature.takeoffMeasure.countBased"
+    );
+  }
+
+  /**
+   * Verify the measure-type dropdown is on "Length Based", and switch to
+   * it explicitly if it is not. Idempotent — no-ops on the happy path,
+   * recovers cleanly on the rare path where the catalog item or a
+   * prior session set the dropdown to a different value.
+   *
+   * Why we verify rather than assume the default
+   *   The default measure type comes from the catalog item's metadata
+   *   (`coreTakeoff.measureType`) which the library-takeoff state
+   *   service initialises on `contentSelected`. For length-based
+   *   catalog items (e.g. wire, conduit — THHN-2-RED-STR-AL-1000R
+   *   falls in this category), the dropdown defaults to "Length Based".
+   *   The verify-then-switch pattern protects against:
+   *     (a) the catalog data shifting underneath the test (e.g. the
+   *         item re-categorised to count-based in a backend migration),
+   *     (b) a future spec on the same worker that altered the form
+   *         state and is being re-driven via fixture reuse, or
+   *     (c) the ng-select retaining a last-selected value via
+   *         `[searchable]="false"` (rare on this surface but free to
+   *         guard against).
+   *
+   * Locator strategy mirrors `ensureCountBasedMeasure` (and
+   * `LibraryTabPage.ensureProvider`): read the active value text
+   * first, switch only on mismatch, and use `getByRole('listbox')`
+   * for the option lookup (ng-select 20.x has no `role="option"`
+   * per the AssembliesTabPage empirical-bundle note — see that
+   * POM's JSDoc for the verification record).
+   *
+   * Translation key for the option label:
+   * `coreTakeoffFeature.takeoffMeasure.lengthBased` (en-US "Length Based",
+   * en-GB "Length Based"; see
+   * `libs/hcui/takeoff/core/feature/src/lib/components/takeoff-measure/`
+   * `takeoff-measure.component.html` line 17 — the template applies
+   * the `Based` suffix at render time to a value-key of `count` / `length`).
+   */
+  async ensureLengthBasedMeasure(): Promise<void> {
+    await this.ensureMeasureType(
+      "Length Based",
+      "coreTakeoffFeature.takeoffMeasure.lengthBased"
+    );
   }
 
   /**
@@ -294,8 +333,8 @@ export class LibraryTakeoffPanelPage extends BasePage {
    * Type a numeric length value into the length input. Caller must
    * have ensured the measure type is "Length Based" (the dual of
    * {@link ensureCountBasedMeasure}) so the length input is mounted.
-   * Not used by HON-38344 — exposed for symmetry with future
-   * length-based Trade Service scenarios.
+   * Used by HON-38343 (length-based Trade Service takeoff); mirrored
+   * by {@link fillCount} for count-based paths.
    */
   async fillLength(value: string): Promise<void> {
     await this.fillDxNumberBox(this.lengthInput, value);

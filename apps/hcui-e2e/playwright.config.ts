@@ -36,7 +36,7 @@ export default defineConfig({
   // valid storageState. The EstMep-ProjectOwner project additionally re-logs
   // in per worker via the `loggedInContext` worker fixture in src/fixtures
   // (preserves the in-memory NgRx state the takeoff route resolver needs).
-  globalSetup: require.resolve('./global-setup'),
+  globalSetup: './global-setup.ts',
 
   /**
    * Global teardown — runs ONCE in the main process after all workers finish
@@ -54,7 +54,7 @@ export default defineConfig({
    * idempotency guard (GET the stale id → 404 → provision fresh) ensures
    * the NEXT seed run self-heals without operator intervention.
    */
-  globalTeardown: require.resolve('./global-teardown'),
+  globalTeardown: './global-teardown.ts',
 
   /**
    * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
@@ -165,6 +165,7 @@ export default defineConfig({
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /est-mep[\\/].*\.spec\.ts/,
+      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         channel: 'chrome',

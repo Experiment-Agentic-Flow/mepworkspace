@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 const options = Object.freeze([
   {
@@ -57,7 +58,7 @@ type SortDropdownOption = (typeof options)[number];
 
 @Component({
   selector: 'mep-drawings-page-toolbar-sort',
-  imports: [FormsModule, NgSelectModule, TranslocoPipe],
+  imports: [AngularSvgIconModule, FormsModule, NgSelectModule, TranslocoPipe],
   template: `
     <ng-select
       class="drawings-sort-dropdown"
@@ -68,11 +69,14 @@ type SortDropdownOption = (typeof options)[number];
       [ngModel]="selectedOption()"
       (ngModelChange)="onSelectChange($event)"
     >
-      <ng-template ng-option-tmp let-item="item">
-        {{ 'drawingsFeature.newDrawingList.' + item.key | transloco }}
+      <ng-template ng-label-tmp let-item="item">
+        <span class="select-label">
+          <svg-icon [src]="sortLabelIcon()" [svgStyle]="{ width: '16px', height: '16px' }" />
+          {{ 'drawingsFeature.newDrawingList.' + item.key | transloco }}
+        </span>
       </ng-template>
 
-      <ng-template ng-label-tmp let-item="item">
+      <ng-template ng-option-tmp let-item="item">
         {{ 'drawingsFeature.newDrawingList.' + item.key | transloco }}
       </ng-template>
     </ng-select>
@@ -95,6 +99,11 @@ export class DrawingsPageToolbarSortComponent {
         )
       );
     });
+  });
+
+  readonly sortLabelIcon = computed(() => {
+    const ascending = this.selectedOption().values[0].sortOrder === 'asc';
+    return ascending ? 'assets/estimation/images/sort-down.svg' : 'assets/estimation/images/sort-up.svg';
   });
 
   onSelectChange(selectedOption: SortDropdownOption) {
