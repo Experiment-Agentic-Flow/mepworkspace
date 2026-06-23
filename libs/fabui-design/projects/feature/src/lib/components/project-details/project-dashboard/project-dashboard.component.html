@@ -162,7 +162,39 @@
             <p>No models in this project</p>
           </div>
         } @else {
-          @if (newSectionModels().length > 0) {
+          @if (simplifiedIngestion()) {
+            <div class="new-model-scan-panel">
+              <modus-wc-button
+                variant="outlined"
+                color="primary"
+                size="md"
+                full-width
+                [disabled]="newModelScanState() === 'scanning'"
+                (buttonClick)="onFetchNewModels()"
+              >
+                @if (newModelScanState() === 'scanning') {
+                  <modus-wc-loader variant="ring" color="primary" size="xs" ariaLabel="Scanning for new models"></modus-wc-loader>
+                } @else {
+                  <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
+                }
+                Fetch New Models
+              </modus-wc-button>
+              <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
+            </div>
+
+            @if (newModelScanState() === 'scanned' && newSectionModels().length > 0) {
+              <div class="model-section model-section--new">
+                <div class="model-section-header">
+                  <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
+                </div>
+                @for (model of newSectionModels(); track model.id) {
+                  <ng-container
+                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                  ></ng-container>
+                }
+              </div>
+            }
+          } @else if (newSectionModels().length > 0) {
             <div class="model-section model-section--new">
               @switch (newModelScanState()) {
                 @case ('idle') {

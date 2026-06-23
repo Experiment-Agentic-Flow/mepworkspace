@@ -285,9 +285,17 @@
               <h2>Feature Visibility</h2>
               <p class="section-description">Manage presets, deployment assignments, and local preview behavior</p>
             </div>
-            <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
-              {{ featureVisibilityModeLabel() }} Mode
-            </modus-wc-badge>
+            <div class="feature-visibility-section-actions">
+              @if (canUseFeatureVisibilityLocalOverrides) {
+                <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopyCurrentFeatureVisibilityStateUrl()">
+                  <modus-wc-icon name="link" decorative size="sm"></modus-wc-icon>
+                  Copy Current State URL
+                </modus-wc-button>
+              }
+              <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
+                {{ featureVisibilityModeLabel() }} Mode
+              </modus-wc-badge>
+            </div>
           </div>
           <div class="settings-section">
             <div class="section-content preferences-form">
@@ -348,6 +356,11 @@
                         }
                       </div>
                       <div class="feature-visibility-preset-card-actions" (click)="$event.stopPropagation()">
+                        @if (canUseFeatureVisibilityLocalOverrides) {
+                          <modus-wc-button shape="circle" variant="borderless" color="primary" size="xs" aria-label="Copy preset URL" (buttonClick)="onCopyPresetShareUrl(preset)">
+                            <i class="modus-icons">link</i>
+                          </modus-wc-button>
+                        }
                         <modus-wc-button shape="circle" variant="borderless" color="primary" size="xs" aria-label="Duplicate preset" (buttonClick)="onDuplicatePreset(preset)">
                           <i class="modus-icons">copy_content</i>
                         </modus-wc-button>

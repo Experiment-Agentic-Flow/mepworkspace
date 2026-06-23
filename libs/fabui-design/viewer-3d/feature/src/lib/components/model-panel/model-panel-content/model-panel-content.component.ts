@@ -698,6 +698,10 @@ export class ModelPanelContentComponent {
 
   onUploadRequested(): void {}
 
+  onNoNewModelsFound(): void {
+    this.toastService.info('No new models found — Corsa is up to date.');
+  }
+
   onModelMoreOptions(_file: FSObject): void {}
 
   /**
