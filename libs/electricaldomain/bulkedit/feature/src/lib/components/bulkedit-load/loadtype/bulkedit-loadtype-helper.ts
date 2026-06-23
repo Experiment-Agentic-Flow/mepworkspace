@@ -242,7 +242,7 @@ export function getSocketUsedUnderSupervisionColumn(textContent: string, title: 
       container.title = title;
     },
     cssClass: 'narrow-column-header',
-    allowEditing: false,
+    allowEditing: true,
     width: 110,
     minWidth: 90,
     lookup: {
@@ -272,7 +272,7 @@ export function getSocketIsForSpecificEquipmentColumn(textContent: string, title
       container.textContent = textContent;
       container.title = title;
     },
-    allowEditing: false,
+    allowEditing: true,
     cssClass: 'narrow-column-header',
     width: 110,
     minWidth: 90,
