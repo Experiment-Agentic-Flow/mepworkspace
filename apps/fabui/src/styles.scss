@@ -6,12 +6,6 @@
 
 @use './styles/fabui-data-grid.scss' as *;
 
-
-// review this file and move styles to the relevant component stylesheets,
-// this file should only contain global styles that are shared across multiple components or styles that need to be applied globally (e.g. body, html, etc.)
-@use './styles/viewer3d-side-panel-overrides.scss' as *;
-
-
 // CRITICAL FIX: DevExtreme icons are broken by modus-wc-styles.css, this is a global fix to reset the font-family for all DevExtreme icons back to inherit so that they can work correctly, this should be kept in this global styles file since it needs to be applied globally and cannot be scoped to a specific component stylesheet
 // Fix: modus-wc-styles.css has `*, :after, :before { font-family: var(--modus-wc-font-family) }`
 // That direct pseudo-element rule (specificity 0,0,1) overrides CSS inheritance and breaks
