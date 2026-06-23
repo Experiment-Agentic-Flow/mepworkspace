@@ -2,15 +2,14 @@ import { Injectable } from '@angular/core';
 import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import {
   Assembly,
-  AssemblyItem,
-  NewAssemblyComponent,
-  AssemblyDefinition,
   AssemblyComponentDefinition,
+  AssemblyDefinition,
+  AssemblyItem,
   AssemblyView,
   AssemblyViewComponent,
+  NewAssemblyComponent,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
-import { NewAssemblyHeader } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 
@@ -420,27 +419,5 @@ export class AssemblyMapperService {
     return assemblyView.components.map((component) =>
       this.mapAssemblyViewComponentToEstimateLineItem(assemblyView, component)
     );
-  }
-
-  mapEstimateLineItemToNewAssemblyHeader(estimateLineItem: EstimateLineItem): NewAssemblyHeader {
-    return {
-      annotationGroupId: estimateLineItem.annotationGroupId,
-      assemblyCategory: estimateLineItem.assemblyCategory,
-      assemblyType: estimateLineItem.assemblyType,
-      assemblyCount: estimateLineItem.assemblyCount ?? 0,
-      assemblyLength: estimateLineItem.assemblyLength ?? 0,
-      catalog: estimateLineItem.catalog,
-      description: estimateLineItem.itemDescription,
-      drawingId: estimateLineItem.drawingId,
-      id: estimateLineItem.id,
-      itemId: estimateLineItem.itemId,
-      workBreakdown1: estimateLineItem.workBreakdown1,
-      workBreakdown2: estimateLineItem.workBreakdown2,
-      workBreakdown3: estimateLineItem.workBreakdown3,
-      workBreakdown4: estimateLineItem.workBreakdown4,
-      workBreakdown5: estimateLineItem.workBreakdown5,
-      workBreakdown6: estimateLineItem.workBreakdown6,
-      wbsMetadata: estimateLineItem.wbsMetadata,
-    };
   }
 }

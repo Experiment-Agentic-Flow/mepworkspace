@@ -158,7 +158,7 @@ describe('EstimateTakeoffAssembliesEffects', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
+    it('should dispatch setIsLineItemDescriptionUniqueError action when service returns 409 conflict', () => {
       const request: CreateAssemblyRequest = {
         estimateId: 'estimate-12313',
         header: {

@@ -1,7 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
@@ -31,7 +30,6 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
   private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
   private readonly takeoffOrchestrator = inject(TakeoffOrchestratorFacade);
-  private readonly assemblyMapperService = inject(AssemblyMapperService);
   private readonly estimateLineItemMapper = inject(EstimateLineItemMapper);
 
   constructor() {}
@@ -164,7 +162,7 @@ export class GenerateLineItemOrchestratorEffects {
                   return EstimateTakeoffAction.createAssembly({
                     request: {
                       estimateId: estimateLineItem.estimateId,
-                      header: this.assemblyMapperService.mapEstimateLineItemToNewAssemblyHeader(estimateLineItem),
+                      header: this.estimateLineItemMapper.mapToNewAssemblyHeader(estimateLineItem),
                       components: (estimateLineItem.children ?? []).map((child) =>
                         this.estimateLineItemMapper.mapToNewAssemblyComponent(child)
                       ),

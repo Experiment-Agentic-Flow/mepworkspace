@@ -2,10 +2,8 @@ import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AssemblyView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CreateAssemblyRequest, EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
-import { CreateAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
-
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
 
