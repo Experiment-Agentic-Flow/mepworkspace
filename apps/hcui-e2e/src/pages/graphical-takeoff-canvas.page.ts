@@ -29,6 +29,11 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // how many annotations were placed.
   private _lastAnnotationPos: { x: number; y: number } | undefined;
 
+  // Counts how many times placeCountAnnotations() has been called on this
+  // instance. Each call gets its own y-row so re-takeoff annotations never
+  // land on seed annotation circles from a previous call (HON-38499).
+  private _callCount = 0;
+
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
     throw new Error(
@@ -115,17 +120,21 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       );
     }
 
-    // Generate a unique coordinate per annotation — spacing of 50 px keeps
-    // all clicks inside the drawing area for any reasonable count value.
+    // Each call occupies its own horizontal row (60 px apart) so that
+    // re-takeoff clicks never coincide with seed annotation circles from
+    // a prior call on the same canvas instance. A 50 px x-step keeps all
+    // annotations inside the drawing area for any reasonable count value.
+    const yBase = bbox.y + 100 + this._callCount * 60;
     const offsets = Array.from({ length: count }, (_, i) => ({
       x: bbox.x + 100 + i * 50,
-      y: bbox.y + 100 + i * 50,
+      y: yBase,
     }));
 
     for (const { x, y } of offsets) {
       await this.page.mouse.click(x, y);
       this._lastAnnotationPos = { x, y };
     }
+    this._callCount++;
   }
 
   /**
@@ -168,5 +177,45 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
       commitBbox.x + commitBbox.width / 2,
       commitBbox.y + commitBbox.height / 2
     );
+  }
+
+  /**
+   * Places count-circle annotations on the canvas and commits them via the
+   * context menu, returning a Promise for the orchestrator response.
+   *
+   * Encapsulates the common pattern of:
+   *   1. `placeCountAnnotations(count)`
+   *   2. `page.waitForResponse(...)` (HON-38228 race-prevention registered BEFORE commit)
+   *   3. `commitViaContextMenu()`
+   *   4. Await and return the response
+   *
+   * This method handles the full lifecycle of a canvas-based assembly takeoff
+   * or re-takeoff, eliminating boilerplate in tests that need to validate the
+   * orchestrator's 202 response.
+   *
+   * Usage:
+   *   const resp = await canvas.placeCountAnnotationsAndCommit(5);
+   *   if (resp.status() !== 202) throw new Error(...);
+   *   const body = await resp.json();
+   *
+   * @param count Number of count-circle annotations to place
+   * @returns Promise<Response> The orchestrator endpoint's response (202)
+   */
+  async placeCountAnnotationsAndCommit(count: number): Promise<Response> {
+    await this.placeCountAnnotations(count);
+
+    // Register response listener BEFORE commitViaContextMenu so the race
+    // condition (HON-38228) cannot occur. The orchestrator endpoint is:
+    //   POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
+    const respPromise = this.page.waitForResponse(
+      (resp) =>
+        /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/.test(
+          resp.url()
+        ) && resp.request().method() === "POST",
+      { timeout: 90_000 }
+    );
+
+    await this.commitViaContextMenu();
+    return respPromise;
   }
 }
