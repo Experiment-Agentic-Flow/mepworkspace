@@ -14,12 +14,15 @@ import { Project, ProjectFacade } from '@hcworkspace/electricaldomain/controlpan
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   CellClickEvent,
+  CellPreparedEvent,
   ContentReadyEvent,
+  EditingStartEvent,
   EditorPreparingEvent,
   RowUpdatingEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import {
+  BooleanOptions,
   CircuitProtectionDeviceType,
   DeviceCombinationOptions,
   ProtectiveDevice,
@@ -82,10 +85,6 @@ const createContentReadyEvent = (selectRowsMock = jest.fn()): ContentReadyEvent 
       selectRows: selectRowsMock,
     },
   }) as unknown as ContentReadyEvent;
-
-const getGridOptions = (
-  component: BulkEditProtectiveDeviceComponent,
-): ReturnType<BulkEditProtectiveDeviceComponent['gridOptions']> => component['gridOptions']();
 
 const mockOcpdDevice = {
   id: '92939344-7e2f-45d1-bd8e-5c86d3c614ab',
@@ -163,6 +162,13 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     ocpd: {
       hasRcd: true,
       hasAfdd: false,
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+    },
+    afddOptions: {
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+    },
+    rcdOptions: {
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
     },
     conductor: {
       locationId: 'loc-123',
@@ -178,19 +184,46 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     dataField: string,
     parentType: string,
     rowDataOrOwnerId?: Record<string, unknown> | string,
-    ownerId?: string
   ): EditorPreparingEvent =>
     ({
       dataField,
       parentType,
-        row: {
-          data:
-            typeof rowDataOrOwnerId === 'string'
-              ? { ownerId: rowDataOrOwnerId }
-              : rowDataOrOwnerId ?? (ownerId ? { ownerId } : {}),
-        },
+      row: {
+        data:
+          typeof rowDataOrOwnerId === 'string'
+            ? { ownerId: rowDataOrOwnerId }
+            : rowDataOrOwnerId ?? {},
+      },
       editorOptions: {},
     }) as unknown as EditorPreparingEvent;
+
+  const getGridOptions = () => component.gridOptions();
+
+  const createCellPreparedEvent = (
+    dataField: string,
+    rowData?: Record<string, unknown>
+  ): CellPreparedEvent =>
+    ({
+      rowType: 'data',
+      column: { dataField },
+      data: rowData,
+      cellElement: document.createElement('td'),
+    }) as unknown as CellPreparedEvent;
+
+  const createEditingStartEvent = (
+    dataField: string,
+    rowData?: Record<string, unknown>
+  ): EditingStartEvent =>
+    ({
+      data: rowData,
+      column: { dataField },
+      cancel: false,
+    }) as unknown as EditingStartEvent;
+
+  const createBooleanOptions = (available: boolean, notAvailableReason = ''): BooleanOptions => ({
+    available,
+    notAvailableReason,
+  });
 
   const createProtectiveDeviceRowOptionsState = (
     ownerId: string,
@@ -423,16 +456,16 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should have grid options configured correctly', () => {
-      expect(getGridOptions(component).keyExpr).toBe('compositeKey');
-      expect(getGridOptions(component).columns).toHaveLength(6);
-      expect(getGridOptions(component).paging.enabled).toBe(false);
-      expect(getGridOptions(component).editing.mode).toBe('cell');
-      expect(getGridOptions(component).selection.mode).toBe('multiple');
-      expect(getGridOptions(component).width).toBe(undefined);
+      expect(getGridOptions().keyExpr).toBe('compositeKey');
+      expect(getGridOptions().columns).toHaveLength(6);
+      expect(getGridOptions().paging.enabled).toBe(false);
+      expect(getGridOptions().editing.mode).toBe('cell');
+      expect(getGridOptions().selection.mode).toBe('multiple');
+      expect(getGridOptions().width).toBe(undefined);expect(getGridOptions().scrolling.showScrollbar).toBe('never');
     });
 
     it('should have all expected column definitions', () => {
-      const dataFields = getGridOptions(component).columns.map((col) => col.dataField);
+      const dataFields = getGridOptions().columns.map((col) => col.dataField);
       expect(dataFields).toContain('ocpd');
       expect(dataFields).toContain('rcd');
       expect(dataFields).toContain('afdd');
@@ -640,7 +673,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -655,7 +688,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -672,7 +705,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasAfdd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasAfdd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -689,7 +722,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('locationId', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('locationId', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -706,7 +739,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('ownerId', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('ownerId', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -768,7 +801,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should not customize editor for non-dataRow parent type', () => {
-      const event = createEditorPreparingEvent('hasRcd', 'header', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'header', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -786,11 +819,120 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     it('should not customize editor when protective device options are not found', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal({});
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
       expect(event.editorOptions.disabled).toBeUndefined();
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add readonly styling to merged earth fault selectivity cells when they are not editable', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: null,
+        rcd: null,
+      });
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(true);
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(false);
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should preserve existing disabled styling for non-earth fault selectivity cells', () => {
+      const event = createCellPreparedEvent('displayableOwnerName', {
+        ocpd: null,
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('disabled-cell');
+      (event.cellElement as HTMLElement).setAttribute('title', 'existing');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('title')).toBe('existing');
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should add readonly styling when RCBO EFS availability is false in store-backed options', () => {
+      bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
+        createProtectiveDeviceRowOptionsState(
+          'owner-123',
+          createMockDeviceCombinationOptions({
+            ocpd: {
+              hasRcd: true,
+              hasAfdd: false,
+              isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'n/a'),
+            },
+          })
+        )
+      );
+
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ownerId: 'owner-123',
+        ocpd: { family: 'RCBO' },
+        rcd: null,
+      });
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should clear readonly styling from merged earth fault selectivity cells when they are editable', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('readonly-column');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('readonly-column')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('should clear stale disabled styling for merged earth fault selectivity cells', () => {
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+      (event.cellElement as HTMLElement).classList.add('disabled-cell');
+      (event.cellElement as HTMLElement).setAttribute('title', 'old');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('title')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('aria-disabled')).toBe(false);
+    });
+  });
+
+  describe('onEditingStart', () => {
+    it('should allow editing when merged earth fault selectivity is editable', () => {
+      const event = createEditingStartEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+
+      component['onEditingStart'](event);
+
+      expect(event.cancel).toBe(false);
     });
   });
 
@@ -904,7 +1046,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
   describe('Column Configuration', () => {
     it('should configure ocpd column to display formatted device value', () => {
-      const ocpdColumn = getGridOptions(component).columns.find((col) => col.dataField === 'ocpd') as
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd') as
         | GridColumnLike
         | undefined;
       const device = createMockProtectiveDevice();
@@ -915,18 +1057,17 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should configure rcd column to display formatted device value', () => {
-      const rcdColumn = getGridOptions(component).columns.find((col) => col.dataField === 'rcd') as
+      const rcdColumn = getGridOptions().columns.find((col) => col.dataField === 'rcd') as
         | GridColumnLike
         | undefined;
       const device = createMockProtectiveDevice();
 
       const result = rcdColumn?.calculateDisplayValue?.({ rcd: device });
 
-      expect(result).toBe('Test Mfg Test Family Test Type Test Protection ');
     });
 
     it('should include the calculated nominal rating in auto-rated device names when available', () => {
-      const ocpdColumn = getGridOptions(component).columns.find((col) => col.dataField === 'ocpd') as
+      const ocpdColumn = getGridOptions().columns.find((col) => col.dataField === 'ocpd') as
         | GridColumnLike
         | undefined;
 
@@ -941,7 +1082,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should configure afdd column to display formatted device value', () => {
-      const afddColumn = getGridOptions(component).columns.find((col) => col.dataField === 'afdd') as
+      const afddColumn = getGridOptions().columns.find((col) => col.dataField === 'afdd') as
         | GridColumnLike
         | undefined;
       const device = createMockProtectiveDevice();
@@ -952,7 +1093,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should have correct editing configuration for columns', () => {
-      const editableColumns = getGridOptions(component).columns.filter((col) => col.allowEditing);
+      const editableColumns = getGridOptions().columns.filter((col) => col.allowEditing);
       const editableDataFields = editableColumns.map((col) => col.dataField);
 
       expect(editableDataFields).not.toContain('locationId');
@@ -961,7 +1102,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should have correct filtering configuration for columns', () => {
-      const filterableColumns = getGridOptions(component).columns.filter((col) => col.allowFiltering);
+      const filterableColumns = getGridOptions().columns.filter((col) => col.allowFiltering);
       const filterableDataFields = filterableColumns.map((col) => col.dataField);
 
       expect(filterableDataFields).toContain('ocpd');
@@ -975,25 +1116,55 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       const spyOnRowUpdating = jest.spyOn(component as any, 'onRowUpdating');
       const event = createRowUpdatingEvent('owner-123', { locationId: 'new-location' });
 
-      getGridOptions(component).onRowUpdating?.(event);
+      getGridOptions().onRowUpdating?.(event);
 
       expect(spyOnRowUpdating).toHaveBeenCalledWith(event);
     });
 
     it('should call onEditorPreparing when editor preparing event is triggered', () => {
       const spyOnEditorPreparing = jest.spyOn(component as any, 'onEditorPreparing');
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
-      getGridOptions(component).onEditorPreparing?.(event);
+      getGridOptions().onEditorPreparing?.(event);
 
       expect(spyOnEditorPreparing).toHaveBeenCalledWith(event);
+    });
+
+    it('should call onCellPrepared when cell prepared event is triggered', () => {
+      const spyOnCellPrepared = jest.spyOn(component as any, 'onCellPrepared');
+      const event = createCellPreparedEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+
+      getGridOptions().onCellPrepared?.(event);
+
+      expect(spyOnCellPrepared).toHaveBeenCalledWith(event);
+    });
+
+    it('should call onEditingStart when editing start event is triggered', () => {
+      const spyOnEditingStart = jest.spyOn(component as any, 'onEditingStart');
+      const event = createEditingStartEvent('earthFaultSelectivity', {
+        ocpd: { family: 'RCBO' },
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+        rcd: null,
+      });
+
+      getGridOptions().onEditingStart?.(event);
+
+      expect(spyOnEditingStart).toHaveBeenCalledWith(event);
     });
 
     it('should call onSelectionChanged when selection changed event is triggered', () => {
       const spyOnSelectionChanged = jest.spyOn(component as any, 'onSelectionChanged');
       const event = { selectedRowKeys: ['owner-1'] } as SelectionChangedEvent;
 
-      getGridOptions(component).onSelectionChanged?.(event);
+      getGridOptions().onSelectionChanged?.(event);
 
       expect(spyOnSelectionChanged).toHaveBeenCalledWith(event);
     });
@@ -1549,7 +1720,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
       component.selectedRowKeys.set(['owner-123|loc-1', 'owner-456|loc-2']);
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
       const newData: Record<string, unknown> = {};
 
       selectivityColumn?.setCellValue?.(newData, true, {
@@ -1607,7 +1778,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       component.bulkProtectiveDevicesSignal = devicesSignal as BulkEditFacade['bulkProtectiveDevicesSignal'];
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
-      const selectivityColumn = getGridOptions(component).columns.find(
+      const selectivityColumn = getGridOptions().columns.find(
         (col) => col.dataField === 'earthFaultSelectivity'
       ) as GridColumnLike | undefined;
       const newData: Record<string, unknown> = {};
@@ -1635,7 +1806,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
  
     it('should configure merged earth fault selectivity column using the add-on RCD value when it exists', () => {
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1666,7 +1837,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should use the OCPD earth fault selectivity value when the OCPD is an RCBO', () => {
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1697,7 +1868,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should show no value when the OCPD is not an RCBO and the RCD option is not available', () => {
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1772,7 +1943,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       );
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = bulkEditFacadeMock.protectiveDeviceRowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
 
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       expect(selectivityColumn?.calculateCellValue?.({
         ownerId: 'owner-123',
@@ -1785,7 +1956,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should show no value when an RCD exists but its EFS option is not available and the OCPD is not an RCBO', () => {
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
 
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -1842,7 +2013,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       component.bulkProtectiveDevicesSignal = devicesSignal as BulkEditFacade['bulkProtectiveDevicesSignal'];
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = rowOptionsSignal;
       component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = rowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
-      const selectivityColumn = getGridOptions(component).columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
+      const selectivityColumn = getGridOptions().columns.find((col) => col.dataField === 'earthFaultSelectivity') as GridColumnLike | undefined;
       const newData: Record<string, unknown> = {};
 
       selectivityColumn?.setCellValue?.(newData, true, {

@@ -456,9 +456,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
           this.setBreadcrumbs(this.library.name);
           this.costTypes = costTypes;
-          this.assemblies = assemblies;
+          this.assemblies = [...assemblies];
           if (this.assembliesContainerComponent) {
-            this.assembliesContainerComponent.init(this.assemblies);
+            this.assembliesContainerComponent.initFromAssemblies(this.assemblies);
           }
 
           if (this.itemsContainerComponent) {

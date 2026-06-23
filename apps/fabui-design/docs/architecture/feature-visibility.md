@@ -199,6 +199,61 @@ featureVisibility.updatePresetPreferences('my-preset', {
 });
 ```
 
+### Variant groups (mutually exclusive flags)
+
+Sometimes two or more flags represent **alternative modes** — you may want none active, or exactly one, but never both simultaneously. This is the **variant group** pattern.
+
+**When to use it:** Two or more flags control competing implementations of the same UI surface (e.g. a legacy ingestion flow vs. a simplified ingestion flow). Enabling one should automatically disable the other, but it should still be valid to have neither enabled.
+
+#### How to define a variant group
+
+In `settings.component.ts`, add a `variantGroups` entry inside the relevant `FEATURE_VISIBILITY_GROUPS` item:
+
+```typescript
+{
+  id: 'viewer-3d',
+  label: 'Viewer 3D',
+  keys: [
+    'viewer3d',
+    'viewerAssembliesPanel',
+    // ... other non-competing flags ...
+  ],
+  variantGroups: [
+    {
+      label: 'Ingestion Mode',
+      description: 'At most one ingestion mode can be active at a time. Enabling one disables the other.',
+      keys: ['viewerModelIngestion', 'viewerSimplifiedIngestion'],
+    },
+  ],
+},
+```
+
+- `keys` in the parent group = independent flags (normal toggles)
+- `keys` inside a `variantGroup` = competing flags (enabling one auto-disables siblings)
+- A flag should appear in **either** `keys` **or** a `variantGroup.keys`, never both
+
+#### How it works at runtime
+
+`onToggleEditingPresetFlag` in `SettingsComponent` looks up all variant groups across all group definitions. When a flag is turned **on**, it turns off every other flag in the same variant group — both in the local override state and (if the active preset is being edited) via `FeatureVisibilityService.setOverride`.
+
+Turning a flag **off** has no side-effect on siblings, so the "none active" state is always reachable.
+
+#### Visual treatment in Settings UI
+
+Variant group flags are rendered inside a bordered card beneath the regular flat flags of their parent group. The card header shows the variant group label and a **"choose at most one"** chip to make the constraint clear to the user.
+
+#### Adding more variants later
+
+Just append to the `keys` array of the `variantGroup` definition:
+
+```typescript
+keys: ['viewerModelIngestion', 'viewerSimplifiedIngestion', 'viewerNewExperimentalIngestion'],
+```
+
+No other code changes needed — the toggle handler and template are fully data-driven.
+
+---
+
 ### Hard reset if you get stuck
 
 If a preset/override state hides navigation paths and you need to force-reset from the browser, run this in DevTools Console:
@@ -505,3 +560,20 @@ private resolve(key: FeatureFlagKey): boolean {
 | One-shot sync (Playwright) | `apps/fabui-design/tools/sync-may26-from-app.ts` (`npx nx fv-sync fabui-design`) |
 | Manual sync (JSON file) | `apps/fabui-design/tools/sync-may26-preset.ts` |
 | Nx targets | `apps/fabui-design/project.json` → `fv-sync`, `fv-watch` |
+
+---
+
+## CI / Deployment
+
+Builds are triggered automatically when commits land on `develop`.
+
+| Resource | URL |
+|---|---|
+| Build history | https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/builds |
+| fabui-design build plan | https://bamboo.trimble.tools/browse/MEPPTF-FABUIDESIGN |
+| Trigger plan (routes affected apps) | https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-RAPP |
+
+**To verify a deploy landed on the dev site:**
+1. Check the latest `MEPPTF-FABUIDESIGN` build is green
+2. Open `dev-fabui-design.mepdevelopment.net` in an incognito window (avoids service worker cache)
+3. Go to **Settings → Feature Visibility** → click a preset card — the **Deployment Preferences** section confirms the new build is live
