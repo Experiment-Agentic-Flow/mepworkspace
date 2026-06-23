@@ -36,7 +36,7 @@ import {
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { extractModusValue, extractModusExpandedState } from '@hcworkspace/fabui-design/shared/util';
+import { extractModusValue, extractModusExpandedState, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 import { FSObject } from 'trimble-connect-sdk';
 import { Store } from '@ngrx/store';
 import { MODEL_WP_SEED } from '@hcworkspace/fabui-design/shared/data-access';
@@ -86,6 +86,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private wpService = inject(WorkPackagesService);
   private elRef = inject(ElementRef);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   /** Pre-set Corsa project ID (hides the project selector when embedded in project details) */
   readonly projectId = input<string | undefined>();
@@ -186,6 +187,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
     if (this.trimbleConnectProjectId()) return true;
     return !!this.resolveTrimbleConnectProjectId();
   });
+  readonly showCreateWith3d = this.featureVisibility.isVisible('viewer3d');
 
   private readonly MODEL_EXTENSIONS = ['ifc', 'trb', 'rvt', 'nwd', 'nwc', 'dwg', 'skp'];
 
@@ -507,6 +509,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   }
 
   onCreateAdd3DClick(): void {
+    if (!this.showCreateWith3d()) return;
     this.selectedModelId.set('');
     this.loadTcProjectFiles();
     this.viewStep.set('modelSelect');
@@ -583,7 +586,7 @@ export class WorkPackageCreatePanelContentComponent implements OnInit {
   }
 
   onCreateIn3DViewer(): void {
-    if (!this.isValid() || !this.selectedModelId()) return;
+    if (!this.showCreateWith3d() || !this.isValid() || !this.selectedModelId()) return;
 
     const model = this.selectedModel();
     const project = this.activeProject();

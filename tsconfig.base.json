@@ -35,7 +35,9 @@
       "@hcworkspace/building-materials-publications/file-generation/model": [
         "libs/building-materials-publications/file-generation/model/src/index.ts"
       ],
-      "@hcworkspace/building-materials-publications/file-generation/tokens": ["libs/building-materials-publications/file-generation/tokens.ts"],
+      "@hcworkspace/building-materials-publications/file-generation/tokens": [
+        "libs/building-materials-publications/file-generation/tokens.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
@@ -208,13 +210,17 @@
       "@hcworkspace/fabui-design/home/feature": ["libs/fabui-design/home/feature/src/index.ts"],
       "@hcworkspace/fabui-design/home/data-access": ["libs/fabui-design/home/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/focus/feature": ["libs/fabui-design/focus/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/shop-floor/data-access": ["libs/fabui-design/shop-floor/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/shop-floor/feature": ["libs/fabui-design/shop-floor/feature/src/index.ts"],
       "@hcworkspace/fabui-design/settings/feature": ["libs/fabui-design/settings/feature/src/index.ts"],
       "@hcworkspace/fabui-design/shared/data-access": ["libs/fabui-design/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/shared/feature": ["libs/fabui-design/shared/feature/src/index.ts"],
       "@hcworkspace/fabui-design/shared/util": ["libs/fabui-design/shared/util/src/index.ts"],
       "@hcworkspace/fabui-design/ui-components": ["libs/fabui-design/ui-components/src/index.ts"],
       "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
-      "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/work-packages/data-access": [
+        "libs/fabui-design/work-packages/data-access/src/index.ts"
+      ],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
 
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
@@ -745,6 +751,9 @@
       ],
       "@hcworkspace/shared/estimating/user-interface/industry-toolbar": [
         "libs/shared/estimating/user-interface/industry-toolbar/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/user-interface/icon-button": [
+        "libs/shared/estimating/user-interface/icon-button/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/api": ["libs/shared/feature-flags/api/src/index.ts"],

@@ -10,8 +10,8 @@ describe('DrawingsConvertedProgressComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DrawingConversionSummaryComponent],
       imports: [
+        DrawingConversionSummaryComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -20,9 +20,7 @@ describe('DrawingsConvertedProgressComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

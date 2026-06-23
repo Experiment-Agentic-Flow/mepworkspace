@@ -22,8 +22,9 @@ export const LOAD_COLUMNS = {
   diversityFactor: 'diversityFactor',
   isDuty: 'isDuty',
   maxCableSize: 'maxCableSize',
-  useGlobalVoltageDropLimit: 'useGlobalVoltageDropLimit',
+  applyGlobalLimit: 'applyGlobalLimit',
   voltageDropLimitPercentage: 'voltageDropLimitPercentage',
   installedInLocationWhichRequiresAfdd: 'installedInLocationWhichRequiresAfdd',
   truePower: 'truePower',
+  is30mARcdRequired: 'is30mARcdRequired',
 } as const;

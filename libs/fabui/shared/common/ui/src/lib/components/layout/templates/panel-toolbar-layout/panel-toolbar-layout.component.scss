@@ -48,6 +48,7 @@
     container-type: inline-size;
     & .fabui-toolbar-track {
       position: fixed;
+      z-index: 10;
       @container toolbarHostHorizontal (max-width: 768px) {
         margin: 1rem;
         border-radius: 999px;

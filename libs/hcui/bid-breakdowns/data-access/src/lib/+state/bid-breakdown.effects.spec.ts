@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdown, BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdown, BidBreakdownDefinition, CalculationStatus } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -94,6 +94,70 @@ describe('BidBreakdownEffects', () => {
         expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalledWith(bidBreakdownDefinitionId);
         done();
       });
+    });
+  });
+
+  describe('getCalculationStatus$', () => {
+    const mockStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
+
+    it('should dispatch getCalculationStatusSuccess on success', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatus());
+      jest.spyOn(bidBreakdownService, 'getCalculationStatus').mockReturnValue(of(mockStatus));
+
+      effects.getCalculationStatus$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.getCalculationStatusSuccess({ status: mockStatus }));
+        expect(bidBreakdownService.getCalculationStatus).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should dispatch getCalculationStatusFailed on failure', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatus());
+      jest.spyOn(bidBreakdownService, 'getCalculationStatus').mockReturnValue(throwError(() => new Error('error')));
+
+      effects.getCalculationStatus$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.getCalculationStatusFailed());
+        expect(bidBreakdownService.getCalculationStatus).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('triggerForceCalculationOnWaiting$', () => {
+    const waitingStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Waiting' };
+    const completedStatus: CalculationStatus = { estimateId: 'est-1', currentState: 'Completed' };
+
+    it('should dispatch forceCalculationSuccess when status is Waiting', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: waitingStatus }));
+      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(of([]));
+
+      effects.triggerForceCalculationOnWaiting$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.forceCalculationSuccess());
+        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should dispatch forceCalculationFailed when forceCalculation throws an error', (done) => {
+      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: waitingStatus }));
+      jest.spyOn(bidBreakdownService, 'forceCalculation').mockReturnValue(throwError(() => new Error('Calculation error')));
+
+      effects.triggerForceCalculationOnWaiting$.subscribe((action) => {
+        expect(action).toEqual(BidBreakdownActions.forceCalculationFailed());
+        expect(bidBreakdownService.forceCalculation).toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should not trigger forceCalculation when status is not Waiting', () => {
+      actions$ = of(BidBreakdownActions.getCalculationStatusSuccess({ status: completedStatus }));
+      jest.spyOn(bidBreakdownService, 'forceCalculation');
+
+      let emits = 0;
+      effects.triggerForceCalculationOnWaiting$.subscribe(() => emits++);
+
+      expect(emits).toBe(0);
+      expect(bidBreakdownService.forceCalculation).not.toHaveBeenCalled();
     });
   });
 });

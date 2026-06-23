@@ -2,16 +2,12 @@
   <div id="tabsContainer">
     <div
       id="addDrawingsTab"
-      [ngClass]="{ 'active-tab': activeTabId === addFromFileTabId }"
+      [class.active-tab]="activeTabId === addFromFileTabId"
       (click)="activeTabId = addFromFileTabId"
     >
       {{ t('newDrawingList.addFromFile') }}
     </div>
-    <div
-      id="uploadDrawingsTab"
-      [ngClass]="{ 'active-tab': activeTabId === uploadTabId }"
-      (click)="activeTabId = uploadTabId"
-    >
+    <div id="uploadDrawingsTab" [class.active-tab]="activeTabId === uploadTabId" (click)="activeTabId = uploadTabId">
       {{ t('newDrawingList.upload') }}
     </div>
   </div>
@@ -43,7 +39,11 @@
 
     <div id="add-drawings-buttons-container">
       @if (isDrawingExtractionEnabled()) {
-        <mep-add-drawings-auto-rename-checkbox id="addDrawingsAutoRenameCheckbox" [(prefix)]="autoRenamePrefix" [(suffix)]="autoRenameSuffix" />
+        <mep-add-drawings-auto-rename-checkbox
+          id="addDrawingsAutoRenameCheckbox"
+          [(prefix)]="autoRenamePrefix"
+          [(suffix)]="autoRenameSuffix"
+        />
       }
 
       <div class="add-drawings-modal-buttons">
@@ -106,7 +106,11 @@
 
     <div class="upload-drawings-buttons-container">
       @if (isDrawingExtractionEnabled()) {
-        <mep-add-drawings-auto-rename-checkbox id="uploadDrawingsAutoRenameCheckbox" [(prefix)]="autoRenamePrefix" [(suffix)]="autoRenameSuffix" />
+        <mep-add-drawings-auto-rename-checkbox
+          id="uploadDrawingsAutoRenameCheckbox"
+          [(prefix)]="autoRenamePrefix"
+          [(suffix)]="autoRenameSuffix"
+        />
       }
       <div class="upload-drawings-modal-buttons">
         @if (!uploadMoreEnabled) {

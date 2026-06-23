@@ -1,0 +1,25 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.scale-label {
+  @include smallBody;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+
+  > div {
+    line-height: 0;
+
+    svg-icon {
+      color: $col_neutral_gray_6;
+    }
+  }
+}
+
+:host ::ng-deep {
+  .ng-input {
+    // disabling pointer events so that we can see the tooltip for automatic scale detection on hover, otherwise an
+    // invisible .ng-input element is in front of the scale detection icon
+    pointer-events: none;
+  }
+}
