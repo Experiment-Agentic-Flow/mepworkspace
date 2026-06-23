@@ -13,3 +13,11 @@
     </modus-wc-tooltip>
   }
 </div>
+
+<mep-confirmation-modal
+  title="Discard Changes"
+  message="Are you sure you want to cancel? All entered data will be discarded."
+  confirmButtonText="Discard"
+  cancelButtonText="Keep Editing"
+  (confirmed)="onDiscardConfirmed($event)"
+/>
