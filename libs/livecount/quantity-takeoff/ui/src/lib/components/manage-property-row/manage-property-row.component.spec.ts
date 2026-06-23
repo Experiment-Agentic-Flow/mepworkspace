@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, SimpleChange } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
@@ -123,6 +124,8 @@ describe('ManagePropertyRowComponent', () => {
   });
 
   it('should update arrays and emit reorderedColumns when column reordering occurs', () => {
+    component.allowItemReordering = true;
+    fixture.detectChanges();
     const reorderEvent = {
       itemData: 'item2',
       fromData: ['item1', 'item2', 'item3'],
@@ -130,28 +133,12 @@ describe('ManagePropertyRowComponent', () => {
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
-    component.allowItemReordering = true;
     const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
-    component.handleColumnReordering(reorderEvent as any);
+    const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+    draggingEl.componentInstance.onReorder(reorderEvent);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
     expect(reorderedColumnsSpy).toHaveBeenCalledWith([{ id: 'property,pset', name: 'Property,Pset' }]);
-  });
-
-  it('should not emit reorderedColumns when allowItemReordering is false', () => {
-    const reorderedColumnsSpy = jest.spyOn(component.columnsReordered, 'emit');
-    const reorderEvent = {
-      itemData: 'item1',
-      fromData: ['item1', 'item2', 'item3'],
-      fromIndex: 0,
-      toData: ['item4', 'item5'],
-      toIndex: 1,
-    };
-    component.allowItemReordering = false;
-
-    component.handleColumnReordering(reorderEvent as any);
-
-    expect(reorderedColumnsSpy).not.toHaveBeenCalled();
   });
 
   it('should toggle column visibility and emit updated property state', () => {
@@ -359,6 +346,7 @@ describe('ManagePropertyRowComponent', () => {
         },
       } as any;
       component.allowItemReordering = true;
+      fixture.detectChanges();
       const reorderEvent = {
         fromData: ['item1', 'item2', 'item3'],
         fromIndex: 1,
@@ -367,7 +355,8 @@ describe('ManagePropertyRowComponent', () => {
       };
 
       // Act
-      component.handleColumnReordering(reorderEvent as any);
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
       fixture.detectChanges();
 
       // Assert
@@ -386,6 +375,7 @@ describe('ManagePropertyRowComponent', () => {
         },
       } as any;
       component.allowItemReordering = true;
+      fixture.detectChanges();
       const reorderEvent = {
         fromData: ['item1', 'item2'],
         fromIndex: 0,
@@ -394,7 +384,8 @@ describe('ManagePropertyRowComponent', () => {
       };
 
       // Act
-      component.handleColumnReordering(reorderEvent as any);
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
       fixture.detectChanges();
 
       // Assert
@@ -413,6 +404,7 @@ describe('ManagePropertyRowComponent', () => {
         },
       } as any;
       component.allowItemReordering = true;
+      fixture.detectChanges();
       const reorderEvent = {
         fromData: ['item1', 'item2'],
         fromIndex: 0,
@@ -421,7 +413,8 @@ describe('ManagePropertyRowComponent', () => {
       };
 
       // Act
-      component.handleColumnReordering(reorderEvent as any);
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
       fixture.detectChanges();
 
       // Assert
@@ -429,46 +422,22 @@ describe('ManagePropertyRowComponent', () => {
       expect(scrollToSpy).not.toHaveBeenCalled();
     });
 
-    it('should not restore scroll position when allowItemReordering is false', () => {
-      // Arrange
-      const scrollTopSpy = jest.fn().mockReturnValue(100);
-      const scrollToSpy = jest.fn();
-      (component as any).dxListComponent = {
-        instance: {
-          scrollTop: scrollTopSpy,
-          scrollTo: scrollToSpy,
-        },
-      } as any;
-      component.allowItemReordering = false;
-      const reorderEvent = {
-        fromData: ['item1', 'item2'],
-        fromIndex: 0,
-        toData: ['item1', 'item2'],
-        toIndex: 1,
-      };
-
-      // Act
-      component.handleColumnReordering(reorderEvent as any);
-      fixture.detectChanges();
-
-      // Assert
-      expect(scrollToSpy).not.toHaveBeenCalled();
-    });
-
     it('should not throw when dxListComponent is undefined during reorder', () => {
       // Arrange
       (component as any).dxListComponent = undefined;
       component.allowItemReordering = true;
+      fixture.detectChanges();
       const reorderEvent = {
         fromData: ['item1', 'item2'],
         fromIndex: 0,
         toData: ['item1', 'item2'],
         toIndex: 1,
       };
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
 
       // Act & Assert
       expect(() => {
-        component.handleColumnReordering(reorderEvent as any);
+        draggingEl.componentInstance.onReorder(reorderEvent);
         fixture.detectChanges();
       }).not.toThrow();
     });
@@ -484,6 +453,7 @@ describe('ManagePropertyRowComponent', () => {
         },
       } as any;
       component.allowItemReordering = true;
+      fixture.detectChanges();
       const reorderEvent = {
         fromData: ['item1', 'item2'],
         fromIndex: 0,
@@ -492,7 +462,8 @@ describe('ManagePropertyRowComponent', () => {
       };
 
       // Act
-      component.handleColumnReordering(reorderEvent as any);
+      const draggingEl = fixture.debugElement.query(By.css('dxo-list-item-dragging'));
+      draggingEl.componentInstance.onReorder(reorderEvent);
       fixture.detectChanges();
 
       // Assert
@@ -581,6 +552,84 @@ describe('ManagePropertyRowComponent', () => {
         (component as any).restoreScrollPosition(100);
         fixture.detectChanges();
       }).not.toThrow();
+    });
+  });
+
+  describe('allowItemReordering template behavior', () => {
+    it('should render dxo-list-item-dragging when allowItemReordering is true', () => {
+      // Arrange
+      component.allowItemReordering = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dragging = fixture.nativeElement.querySelector('dxo-list-item-dragging');
+      expect(dragging).not.toBeNull();
+    });
+
+    it('should not render dxo-list-item-dragging when allowItemReordering is false', () => {
+      // Arrange
+      component.allowItemReordering = false;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dragging = fixture.nativeElement.querySelector('dxo-list-item-dragging');
+      expect(dragging).toBeNull();
+    });
+
+    it('should add allowItemReordering CSS class to dx-list when allowItemReordering is true', () => {
+      // Arrange
+      component.allowItemReordering = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dxList = fixture.nativeElement.querySelector('dx-list');
+      expect(dxList.classList).toContain('allowItemReordering');
+    });
+
+    it('should not add allowItemReordering CSS class to dx-list when allowItemReordering is false', () => {
+      // Arrange
+      component.allowItemReordering = false;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const dxList = fixture.nativeElement.querySelector('dx-list');
+      expect(dxList.classList).not.toContain('allowItemReordering');
+    });
+
+    it('should render dxo-list-item-dragging when allowItemReordering changes from false to true', () => {
+      // Arrange - start disabled
+      component.allowItemReordering = false;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).toBeNull();
+
+      // Act - enable reordering
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).not.toBeNull();
+    });
+
+    it('should remove dxo-list-item-dragging when allowItemReordering changes from true to false', () => {
+      // Arrange - start enabled
+      component.allowItemReordering = true;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).not.toBeNull();
+
+      // Act - disable reordering
+      component.allowItemReordering = false;
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.querySelector('dxo-list-item-dragging')).toBeNull();
     });
   });
 });
