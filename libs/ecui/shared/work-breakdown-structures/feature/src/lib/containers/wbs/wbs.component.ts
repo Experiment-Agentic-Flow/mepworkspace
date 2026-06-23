@@ -215,7 +215,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   // therefore we treat absense of this.queryWbsItemsInUse as requiring we use the costlibrary service check.
   // When editing from the estimate panels, we use the @Input() of queryWbsItemsInUse to pass in a similar check.
   //
-  queryWbsItemsInUseCostLibrary(wbsItemIds: string[]): Observable<boolean> {
+  queryWbsItemsInUseCostLibrary = (wbsItemIds: string[]): Observable<boolean> => {
     return this.costLibraryService.checkWbsIsInUse(wbsItemIds);
   }
 

@@ -171,6 +171,10 @@ artifacts:
 - Read `.github/skills/specs-workflow-routing/SKILL.md` and use the Routing Matrix to look up `techResearcherAgent`, `specsWriterAgent`, and `specFilename` for the detected `issueType`.
 - Populate `routing.techResearcherAgent` and `routing.specsWriterAgent` with the typed agent names from the matrix (e.g., `Tech Researcher (Story)`, `Specs Writer (Epic)`). **Do NOT hardcode agent names here** — always derive them from the routing skill.
 
+**Disk-Existence Gate** (REQUIRED before ROUTE completes):
+- Verify `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` exists on disk.
+- If missing → return to ANALYZE with error: `"BRIEF file not found on disk. Re-run Jira Analyst before routing."`
+
 **State Update**:
 ```yaml
 currentStep: research
@@ -288,6 +292,11 @@ artifacts:
 **Validation Gate**: If file creation fails, return with HARD STOP and remediation steps.
 
 ### Step 7: Reviewer Validation (VALIDATE)
+
+**Pre-Validation Gate** (REQUIRED — orchestrator-enforced before invoking Spec Reviewer):
+- Verify `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` exists on disk. If missing → **HARD STOP** with remediation: `"BRIEF file not found. Cannot validate Spec without requirements source."`
+- Verify `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` exists on disk. If missing → **HARD STOP** with remediation: `"CONTEXT file not found. Re-run Technical Research before validation."`
+- Only proceed to invoke the Spec Reviewer when both files are confirmed present on disk.
 
 **Agent**: `Spec Reviewer` — dedicated Spec document quality reviewer
 
