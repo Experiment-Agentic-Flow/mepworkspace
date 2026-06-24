@@ -39,12 +39,12 @@ export class FileStatusPopupContentComponent {
     if (step.status === FileJobStepStatus.NotStarted) {
       return;
     }
+    this.selectedStep.set(step);
     if (this.hasUnsavedChanges()) {
       this.confirmationModalComponent()?.open();
       return;
     }
 
-    this.selectedStep.set(step);
     this.redirectToStep(step);
   }
 

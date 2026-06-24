@@ -18,12 +18,12 @@ export class ConfirmationModalComponent {
   readonly confirmed = output<boolean>();
 
   open(): void {
-    const dialog = this.modalElement()?.nativeElement.firstElementChild as HTMLDialogElement;
+    const dialog = this.modalElement()?.nativeElement.querySelector<HTMLDialogElement>('dialog');
     dialog?.showModal();
   }
 
   confirm(isConfirmed: boolean): void {
-    const dialog = this.modalElement()?.nativeElement.firstElementChild as HTMLDialogElement;
+    const dialog = this.modalElement()?.nativeElement.querySelector<HTMLDialogElement>('dialog');
     dialog?.close();
     this.confirmed.emit(isConfirmed);
   }
