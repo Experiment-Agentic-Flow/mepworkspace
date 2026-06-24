@@ -60,6 +60,14 @@ export class ItemLookupTableCommands {
     let command: string;
 
     if (event.key.length === 1) {
+      // Single-letter commands (Copy/Paste/Cut/Filldown/Undo/Redo/Find) are
+      // Ctrl/Cmd chords. Guard locally so correctness does not depend on the
+      // caller only emitting letter keys while a modifier is held; otherwise a
+      // bare "c"/"v"/"d"/etc. keystroke would hijack typing.
+      if (!event.ctrlKey && !event.metaKey) {
+        return;
+      }
+
       const keyCharacter = event.key.toUpperCase();
       switch (keyCharacter) {
         case "C":

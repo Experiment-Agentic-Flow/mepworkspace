@@ -314,6 +314,48 @@ describe('EditFormulaDefinitionComponent', () => {
       expect(component.onDefinitionKeydown({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent)).toBeTruthy();
 
     });
+
+    it('should extract/replace the variable and reposition the caret on a non-digit key', () => {
+      jest.useFakeTimers();
+      component.definitionElement = {} as HTMLInputElement;
+      jest.spyOn(component, 'getCaretPosition').mockReturnValue({ start: 3, end: 3 });
+      const extractSpy = jest.spyOn(component, 'extractAndReplaceVariable').mockReturnValue(5);
+      const setCaretSpy = jest.spyOn(component as any, 'setCaretPosition').mockImplementation(() => undefined);
+
+      component.onDefinitionKeydown({ key: 'A' } as KeyboardEvent);
+      jest.runAllTimers();
+
+      expect(extractSpy).toHaveBeenCalled();
+      expect(setCaretSpy).toHaveBeenCalledWith(component.definitionElement, 5, 5);
+      jest.useRealTimers();
+    });
+  });
+
+  describe('set_definitionRowCount', () => {
+    it('should store a truthy row count as its string form', () => {
+      component.set_definitionRowCount = 7;
+      expect(component.definitionRowCount).toBe('7');
+    });
+
+    it('should ignore a falsy row count', () => {
+      component.definitionRowCount = '5';
+      component.set_definitionRowCount = 0;
+      expect(component.definitionRowCount).toBe('5');
+    });
+  });
+
+  describe('onDefinitionFocusOut with caret at end of definition', () => {
+    it('should extract/replace the trailing variable when the caret is at the end', () => {
+      component.formulaDefinitionLogic.setInitialValue('abc');
+      component.formulaDefinition = 'different';
+      component.definitionElement = {} as HTMLInputElement;
+      jest.spyOn(component, 'getCaretPosition').mockReturnValue({ start: 3, end: 3 });
+      const extractSpy = jest.spyOn(component, 'extractAndReplaceVariable').mockReturnValue(3);
+
+      component.onDefinitionFocusOut();
+
+      expect(extractSpy).toHaveBeenCalled();
+    });
   });
 
   describe('unitChanged', () => {

@@ -562,6 +562,24 @@ describe('EditAssembliesHeaderComponent', () => {
       expect(component.fileRemoved).toBeTruthy();
       expect(snackbarSpy).toHaveBeenCalled();
     });
+
+    it('onAddImageDivClick should open the file browser when there is no file or image yet', () => {
+      component.file = undefined;
+      component.imgSrc = undefined;
+      const spy = jest.spyOn(component, 'fileBrowse').mockImplementation(() => undefined);
+
+      component.onAddImageDivClick({} as MouseEvent);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('getSourceFromReader should return the reader string result, or empty string otherwise', () => {
+      (component as any)._reader = { result: 'data:image/png;base64,abc' };
+      expect((component as any).getSourceFromReader()).toBe('data:image/png;base64,abc');
+
+      (component as any)._reader = { result: new ArrayBuffer(8) };
+      expect((component as any).getSourceFromReader()).toBe('');
+    });
   });
 
 });

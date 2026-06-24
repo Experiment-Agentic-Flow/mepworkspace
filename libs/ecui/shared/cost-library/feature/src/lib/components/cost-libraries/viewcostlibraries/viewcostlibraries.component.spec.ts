@@ -173,6 +173,20 @@ describe('ViewCostLibrariesComponent', () => {
       expect(subject.newCostLibraries$).toBeTruthy();
     });
 
+    it('should show error snackbar and clear error when loadError$ emits a truthy error', () => {
+      const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
+      jest.spyOn(costlibrariesFacadeStub, 'allCostlibraries$', 'get').mockReturnValue(of([]) as any);
+      jest.spyOn(costlibrariesFacadeStub, 'loadError$', 'get').mockReturnValue(of({ status: 500 }) as any);
+      const clearSpy = jest.spyOn(costlibrariesFacadeStub, 'clearCostLibraryError');
+      const snackbarSpy = jest.spyOn(TestBed.inject(SnackbarService), 'show');
+
+      const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
+      testFixture.detectChanges();
+
+      expect(snackbarSpy).toHaveBeenCalled();
+      expect(clearSpy).toHaveBeenCalled();
+    });
+
     //TODO: fix it
     xit('should validate errors', () => { // COVERAGE_ONLY
       jest.spyOn(TestBed.inject(CostLibrariesFacade), 'error$', 'get').mockReturnValue(throwError('error') as any);

@@ -155,6 +155,44 @@ describe(EditAssembliesContainerComponent.name, () => {
     });
   });
 
+  describe('getFormulaForCalculator', () => {
+    it('should return null when there is no assembly', () => {
+      component.assembly = undefined;
+      expect(component.getFormulaForCalculator()).toBeNull();
+    });
+
+    it('should build a Formula from the assembly when one is set', () => {
+      const assembly = new Assembly();
+      assembly.id = 'a1';
+      assembly.unit = 'EA';
+      assembly.formulaDefinition = 'x + y';
+      assembly.variables = undefined;
+      component.assembly = assembly;
+
+      const formula = component.getFormulaForCalculator();
+
+      expect(formula.id).toBe('a1');
+      expect(formula.unit).toBe('EA');
+      expect(formula.formulaDefinition).toBe('x + y');
+      expect(formula.variables).toEqual([]);
+    });
+  });
+
+  describe('getter coverage', () => {
+    it('wbsTypes should return the library wbsTypes', () => {
+      component.library.wbsTypes = [{ id: 'wt1' }] as any;
+      expect(component.wbsTypes).toEqual([{ id: 'wt1' }]);
+    });
+
+    it('costLibraryItems should return the library items, or [] when none', () => {
+      component.library.items = [{ id: 'i1' }] as any;
+      expect(component.costLibraryItems).toEqual([{ id: 'i1' }]);
+
+      component.library = undefined;
+      expect(component.costLibraryItems).toEqual([]);
+    });
+  });
+
   describe('disableRightPanel', () => {
     it('should disable rightpanel when formula definition textarea clicked', () => {
       component.disableRightPanel();

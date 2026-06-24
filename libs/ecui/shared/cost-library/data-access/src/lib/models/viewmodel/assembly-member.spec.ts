@@ -20,6 +20,20 @@ describe('AssemblyMember', () => {
       expect(member.items).toBeUndefined();
     });
 
+    it('should default memberType to Item when no dto is provided', () => {
+      const member = new AssemblyMember();
+      expect(member.memberType).toBe(AssemblyMemberType.Item);
+    });
+
+    it('should default memberType to Item when dto.memberType is undefined', () => {
+      const dto = new AssemblyMemberDto();
+      dto.memberType = undefined;
+
+      const member = new AssemblyMember(dto, []);
+
+      expect(member.memberType).toBe(AssemblyMemberType.Item);
+    });
+
     it('should construct and populate all fields when dto is provided', () => {
       const dto = new AssemblyMemberDto();
       dto.id = "guid-1";
@@ -165,6 +179,15 @@ describe('AssemblyMember', () => {
       subject.loadFromDto(dto, []);
 
       expect(subject.items).toEqual([]);
+    });
+
+    it('should default memberType to Item when dto.memberType is undefined', () => {
+      const dto = new AssemblyMemberDto();
+      dto.memberType = undefined;
+
+      subject.loadFromDto(dto, []);
+
+      expect(subject.memberType).toBe(AssemblyMemberType.Item);
     });
 
     it('should map multiple items from dto when dto has multiple items', () => {
