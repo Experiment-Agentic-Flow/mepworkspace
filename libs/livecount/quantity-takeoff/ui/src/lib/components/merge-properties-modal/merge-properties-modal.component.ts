@@ -87,6 +87,10 @@ export class MergePropertiesModalComponent implements OnInit {
     this.close.emit();
   }
 
+  onMergedNameChange(value: string): void {
+    this.mergedName.set(value);
+  }
+
   onMerge(): void {
     //merge button functionality to be implemented in the future ticket
     this.close.emit();
