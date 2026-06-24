@@ -649,16 +649,16 @@ export const assemblyTakeoffReducer = createReducer(
       : state.stageHeaders,
   })),
   on(AssemblyAction.specializedStageItemDeselected, (state) => {
-    const parentListId = state.selectedStageItem?.parentListId;
-    const parentListItem = parentListId
+    const listId = state.selectedStageItem?.listId;
+    const listItem = listId
       ? state.specializedItems.find(
-          (item) => item.id === parentListId && item.contentType === SpecializedItemContentType.List
+          (item) => item.id === listId && item.contentType === SpecializedItemContentType.List
         )
       : undefined;
 
     return {
       ...state,
-      selectedStageItem: parentListItem,
+      selectedStageItem: listItem,
       assemblyCount: undefined,
       assemblyLength: undefined,
       assemblyItems: [],
@@ -814,9 +814,7 @@ const mergeSpecializedItems = (
 ): SpecializedStageItem[] => {
   const merged = [...currentItems];
   incomingItems.forEach((item) => {
-    const existingIndex = merged.findIndex(
-      (current) => current.id === item.id && current.parentListId === item.parentListId
-    );
+    const existingIndex = merged.findIndex((current) => current.id === item.id && current.listId === item.listId);
 
     if (existingIndex >= 0) {
       merged[existingIndex] = item;

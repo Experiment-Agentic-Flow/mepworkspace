@@ -13,5 +13,5 @@ export interface SpecializedStageItem {
   description: string;
   category: SpecializedCategory;
   itemId?: string;
-  parentListId?: string;
+  listId?: string;
 }

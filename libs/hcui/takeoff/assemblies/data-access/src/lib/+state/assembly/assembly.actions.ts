@@ -32,12 +32,12 @@ export const assemblySelected = createAction(
 
 export const specializedStageItemsLoaded = createAction(
   '[Assembly Takeoff] Specialized Stage Items Loaded',
-  props<{ items: SpecializedStageItem[]; parentListId?: string; append?: boolean }>()
+  props<{ items: SpecializedStageItem[]; listId?: string; append?: boolean }>()
 );
 
 export const specializedStageItemsRequested = createAction(
   '[Assembly Takeoff] Specialized Stage Items Requested',
-  props<{ listId: string; parentListId?: string; append?: boolean }>()
+  props<{ id: string; listId?: string; append?: boolean }>()
 );
 
 export const specializedStageItemsLoadFailure = createAction('[Assembly Takeoff] Specialized Stage Items Load Failure');

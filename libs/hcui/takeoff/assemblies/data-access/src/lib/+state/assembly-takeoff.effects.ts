@@ -1,11 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import {
-  AssemblyCategory,
-  AssemblyType,
-  CalculationBaseType,
-  Catalog,
-  ContentProvider,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -101,8 +95,8 @@ export class AssemblyTakeoffEffects {
       filter((action) => !!action.listId),
       map((action) =>
         AssemblyAction.specializedStageItemsRequested({
-          listId: action.listId!,
-          parentListId: undefined,
+          id: action.listId!,
+          listId: undefined,
           append: false,
         })
       )
@@ -115,8 +109,8 @@ export class AssemblyTakeoffEffects {
       filter((action) => action.item.contentType === SpecializedItemContentType.List),
       map((action) =>
         AssemblyAction.specializedStageItemsRequested({
+          id: action.item.id,
           listId: action.item.id,
-          parentListId: action.item.id,
           append: true,
         })
       )
@@ -129,10 +123,10 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getSpecializedItems)),
       switchMap(([action, specializedItems]) => {
         const cachedLists =
-          action.append && action.parentListId
+          action.append && action.listId
             ? specializedItems.filter(
-                (item) =>
-                  item.category === AssemblyCategory.SpecializedWiring && item.parentListId === action.parentListId
+                (item: SpecializedStageItem) =>
+                  item.category === AssemblyCategory.SpecializedWiring && item.listId === action.listId
               )
             : [];
 
@@ -140,13 +134,13 @@ export class AssemblyTakeoffEffects {
           return of(
             AssemblyAction.specializedStageItemsLoaded({
               items: cachedLists,
-              parentListId: action.parentListId,
+              listId: action.listId,
               append: true,
             })
           );
         }
 
-        return this.loadSpecializedContent(action.listId, action.append ? action.parentListId : undefined);
+        return this.loadSpecializedContent(action.id, action.append ? action.listId : undefined);
       })
     )
   );
@@ -457,99 +451,42 @@ export class AssemblyTakeoffEffects {
   }
 
   private loadSpecializedContent(
-    listId: string,
-    parentListId?: string
+    id: string,
+    listId?: string
   ): Observable<
     | ReturnType<typeof AssemblyAction.specializedStageItemsLoaded>
     | ReturnType<typeof AssemblyAction.specializedStageItemsLoadFailure>
   > {
-    const isChildList = !!parentListId;
+    const isChildList = !!listId;
 
     return forkJoin({
-      listItems: this.specializedStageService.getListItems(listId),
-      assemblies: this.specializedStageService.getSeededAssemblies(listId, 1, 100),
-      lists: this.specializedStageService.getHotlists(parentListId),
+      listItems: this.specializedStageService.getListItems(id),
+      assemblies: this.specializedStageService.getSeededAssemblies(id, 1, 100),
+      lists: this.specializedStageService.getHotlists(listId),
     }).pipe(
       map(({ listItems, assemblies, lists }) => {
         const itemCategory = isChildList ? AssemblyCategory.SpecializedWiring : AssemblyCategory.SpecializedAccessories;
 
         const categorizedItems: SpecializedStageItem[] = listItems
           .filter((item) => item.itemProps?.itemCategory === itemCategory)
-          .map((item) =>
-            this.createSpecializedStageItem(
-              item.id,
-              item.description,
-              item.sourceIdentifier,
-              itemCategory as SpecializedCategory,
-              parentListId
-            )
-          );
+          .map((item) => this.assemblyMapperService.createSpecializedStageItem(item, listId));
 
         const categorizedAssemblies: SpecializedStageItem[] = assemblies.items
           .filter((assembly) => assembly.assemblyCategory === itemCategory)
-          .map((assembly) =>
-            this.createSpecializedStageAssembly(
-              assembly.assemblyId,
-              assembly.name,
-              itemCategory as SpecializedCategory,
-              parentListId
-            )
-          );
+          .map((assembly) => this.assemblyMapperService.createSpecializedStageAssembly(assembly, listId));
 
         const listNodes: SpecializedStageItem[] = lists.map((list) =>
-          this.createSpecializedStageList(list.id, list.description, parentListId)
+          this.assemblyMapperService.createSpecializedStageList(list, listId)
         );
 
         return AssemblyAction.specializedStageItemsLoaded({
           items: [...categorizedItems, ...categorizedAssemblies, ...listNodes],
-          parentListId,
+          listId: listId,
           append: isChildList,
         });
       }),
       catchError(() => of(AssemblyAction.specializedStageItemsLoadFailure()))
     );
-  }
-
-  private createSpecializedStageItem(
-    id: string,
-    description: string,
-    itemId: string,
-    category: SpecializedCategory,
-    parentListId?: string
-  ): SpecializedStageItem {
-    return {
-      id,
-      contentType: SpecializedItemContentType.Item,
-      description,
-      category,
-      itemId,
-      parentListId,
-    };
-  }
-
-  private createSpecializedStageAssembly(
-    id: string,
-    description: string,
-    category: SpecializedCategory,
-    parentListId?: string
-  ): SpecializedStageItem {
-    return {
-      id,
-      contentType: SpecializedItemContentType.Assembly,
-      description,
-      category,
-      parentListId,
-    };
-  }
-
-  private createSpecializedStageList(id: string, description: string, parentListId?: string): SpecializedStageItem {
-    return {
-      id,
-      contentType: SpecializedItemContentType.List,
-      description,
-      category: AssemblyCategory.SpecializedWiring as SpecializedCategory,
-      parentListId,
-    };
   }
 
   private buildUpdateTakeoffRequest(
