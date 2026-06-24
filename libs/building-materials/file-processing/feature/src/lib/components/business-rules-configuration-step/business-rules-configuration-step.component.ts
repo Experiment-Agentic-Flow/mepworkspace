@@ -7,7 +7,7 @@ import {
   OnDestroy,
   computed,
   DestroyRef,
-  effect
+  effect,
 } from '@angular/core';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
@@ -101,7 +101,17 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
       hiddenSamplesTooltip: (visibleCount: number) =>
         (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
     }));
-    return rows.sort((a, b) => Number(b.isPrimaryKey) - Number(a.isPrimaryKey));
+    const pkFields = this.primaryKeyTargetFields();
+    return rows.sort((a, b) => {
+      const pkDiff = Number(b.isPrimaryKey) - Number(a.isPrimaryKey);
+      if (pkDiff !== 0) {
+        return pkDiff;
+      }
+      if (a.isPrimaryKey && b.isPrimaryKey) {
+        return pkFields.indexOf(b.targetField) - pkFields.indexOf(a.targetField);
+      }
+      return 0;
+    });
   });
 
   readonly availableTargetFields = computed(() => {
@@ -168,10 +178,7 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   addTargetField(fieldName: string): void {
     const field = this.targetFields().find((f) => f.name === fieldName);
     const dataType = field?.dataType ?? '';
-    this.addedRows.update((rows) => [
-      ...rows,
-      { targetField: fieldName, dataType, sourceFields: [], formula: null },
-    ]);
+    this.addedRows.update((rows) => [...rows, { targetField: fieldName, dataType, sourceFields: [], formula: null }]);
   }
 
   deleteRow(row: { targetField: string; isPending: boolean }): void {
@@ -194,7 +201,11 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   confirmDeleteRequiredRow(targetField: string): void {
     this.closeDeleteDropdown(targetField);
     this.deleteRequiredRow(targetField);
-    this.toastService.show({ fieldName: targetField, message: ' field was removed', type: ToastNotificationType.Success });
+    this.toastService.show({
+      fieldName: targetField,
+      message: ' field was removed',
+      type: ToastNotificationType.Success,
+    });
   }
 
   cancelDeleteRequiredRow(targetField: string): void {
@@ -202,7 +213,9 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   }
 
   private closeDeleteDropdown(targetField: string): void {
-    const dropdown = document.querySelector(`modus-wc-dropdown-menu[data-field="${targetField}"]`) as HTMLElement & { menuVisible: boolean };
+    const dropdown = document.querySelector(`modus-wc-dropdown-menu[data-field="${targetField}"]`) as HTMLElement & {
+      menuVisible: boolean;
+    };
     if (dropdown) {
       dropdown.menuVisible = false;
     }

@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
-import { DATA_TYPE_LABELS, FileCalculation, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  DATA_TYPE_LABELS,
+  FileCalculation,
+  ToastNotificationType,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -451,6 +455,24 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
       expect(rows[0].targetField).toBe('GTIN');
       expect(rows[1].targetField).toBe('VENDOR_CATALOG_NO');
+    });
+
+    it('should place the most recently assigned PK at the top of the PK group', async () => {
+      const calcs: CalcWithPk[] = [
+        { targetField: 'GTIN', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: true },
+        { targetField: 'UPC', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: true },
+        { targetField: 'Price', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ];
+
+      // GTIN was assigned first, UPC was assigned most recently (last in array = highest index)
+      const { component: c } = await setupComponent(calcs, {
+        primaryKeyTargetFields$: of(['GTIN', 'UPC']),
+      });
+      const rows = c.calculationRows();
+
+      expect(rows[0].targetField).toBe('UPC');
+      expect(rows[1].targetField).toBe('GTIN');
+      expect(rows[2].targetField).toBe('Price');
     });
   });
 
