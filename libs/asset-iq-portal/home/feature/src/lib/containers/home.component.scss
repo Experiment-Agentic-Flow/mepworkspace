@@ -3,6 +3,7 @@ $primary: #2563eb;      // Premium tech blue
 $dark-text: #0f172a;    // Slate dark
 $bg-color: #f8fafc;     // Soft off-white
 $warning: #f59e0b;      // Amber accent for WIP status
+$danger: #ef4444;       // Modern red for destructive actions (New)
 
 .home-container {
   display: flex;
@@ -89,6 +90,37 @@ $warning: #f59e0b;      // Amber accent for WIP status
     background: linear-gradient(90deg, #e2e8f0 0%, $primary 50%, #e2e8f0 100%);
     background-size: 200% 100%;
     animation: linearShimmer 2.5s infinite linear;
+  }
+}
+
+// --- Added Logout Button Styles ---
+.logout-btn {
+  width: 100%;
+  margin-top: 2.5rem; // Pushes it down gracefully below the progress bar
+  padding: 0.75rem 1.5rem;
+  background-color: $danger;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px; // Smooth curve matching the card aesthetics
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 6px -1px rgba($danger, 0.15), 0 2px 4px -1px rgba($danger, 0.1);
+
+  &:hover {
+    background-color: darken($danger, 6%);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 15px -3px rgba($danger, 0.25);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba($danger, 0.4);
   }
 }
 

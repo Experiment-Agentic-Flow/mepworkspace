@@ -101,6 +101,47 @@ describe('TargetFieldDropdownComponent', () => {
       (component as any).onSearchChange('gtin');
       expect((component as any).filteredOptions()).toEqual(['GTIN']);
     });
+
+    it('should trim whitespace from search value when filtering', async () => {
+      const { component } = await setupComponent(['COST', 'GTIN']);
+      (component as any).onSearchChange('  cost  ');
+      expect((component as any).filteredOptions()).toEqual(['COST']);
+    });
+
+    it('should trigger popup repaint after search change', async () => {
+      jest.useFakeTimers();
+      const { component } = await setupComponent(['COST', 'GTIN']);
+      const mockRepaint = jest.fn();
+      (component as any).dropDownBtn = {
+        instance: {
+          getDataSource: () => ({ reload: jest.fn() }),
+          _popup: { repaint: mockRepaint },
+        },
+      };
+
+      (component as any).onSearchChange('cost');
+      jest.runAllTimers();
+
+      expect(mockRepaint).toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it('should handle missing popup gracefully', async () => {
+      jest.useFakeTimers();
+      const { component } = await setupComponent(['COST', 'GTIN']);
+      (component as any).dropDownBtn = {
+        instance: {
+          getDataSource: () => null,
+          _popup: null,
+        },
+      };
+
+      expect(() => {
+        (component as any).onSearchChange('cost');
+        jest.runAllTimers();
+      }).not.toThrow();
+      jest.useRealTimers();
+    });
   });
 
   describe('selectItem()', () => {

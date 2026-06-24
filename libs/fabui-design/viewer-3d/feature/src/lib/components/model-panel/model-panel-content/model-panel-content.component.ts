@@ -23,11 +23,13 @@ import {
   AssemblyPreview,
   AssemblyStatusType,
   ConnectivityIndexService,
+  DataAccessFacade,
   DomainType,
   FabUi3DViewerService,
   getStatusColor,
   IFabItem,
   ModelClassificationService,
+  Project as CorsaProject,
   ViewerIntegrationService,
   ViewerState,
   VIEWER_STATE_CONFIGS,
@@ -105,7 +107,11 @@ import {
   resetViewerState as resetViewerStateWorkflow,
   setAssemblyName as setAssemblyNameFromEvent,
 } from './model-panel-content-assembly.utils';
-import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-panel-content-init.utils';
+import {
+  filterTcProjectsLinkedToCorsa,
+  wireModelPanelEffects,
+  wireModelPanelSubscriptions,
+} from './model-panel-content-init.utils';
 
 @Component({
   selector: 'fabui-model-panel-content',
@@ -134,6 +140,9 @@ export class ModelPanelContentComponent {
 
   // Current active view (from parent component)
   activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
+
+  /** When true, the project was pre-selected from a dashboard click and the selector is hidden. */
+  projectLocked = input<boolean>(false);
 
   // Filter state input from parent (persisted at parent level)
   filterStateInput = input<ModelFilterState>(DEFAULT_FILTER_STATE);
@@ -178,6 +187,13 @@ export class ModelPanelContentComponent {
   selectedProject = signal<Project | null>(null);
   showProjectDropdown = signal<boolean>(false);
   loadingProjects = signal<boolean>(false);
+
+  // Corsa projects — used to restrict the project selector to TC projects that are
+  // actually linked to a Corsa project (via the Corsa `trimbleConnect.projectId`).
+  corsaProjects = signal<CorsaProject[]>([]);
+
+  /** TC projects linked to a Corsa project — the only ones shown in the selector. */
+  readonly linkedProjects = computed(() => filterTcProjectsLinkedToCorsa(this.tcProjects(), this.corsaProjects()));
 
   // Trimble Connect files/models from selected project
   tcFiles = signal<FSObject[]>([]);
@@ -224,6 +240,9 @@ export class ModelPanelContentComponent {
    */
   modelIngestionChanged = output<ReadonlySet<string>>();
 
+  /** Requests the parent to switch to a different tab (e.g. after auto-selecting assemblies/WPs). */
+  activeViewChangeRequested = output<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>();
+
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -237,6 +256,7 @@ export class ModelPanelContentComponent {
   private modelClassification = inject(ModelClassificationService);
   private destroyRef = inject(DestroyRef);
   private featureVisibility = inject(FeatureVisibilityService);
+  private dataAccessFacade = inject(DataAccessFacade);
 
   /**
    * Simulated duration (ms) for Fab ingestion. While a file id is in
@@ -401,9 +421,30 @@ export class ModelPanelContentComponent {
       });
     });
 
+    // When a model is opened directly from the dashboard (projectLocked), auto-switch
+    // to the best available tab once fabrication data is ready.
+    let autoSwitched = false;
+    effect(() => {
+      const locked = this.projectLocked();
+      const ready = this.fabricationDataInitialized();
+      const assemblies = this.allAssemblies();
+      const workPackages = this.allWorkPackages();
+      if (!locked || !ready || autoSwitched) return;
+
+      autoSwitched = true;
+      untracked(() => {
+        if (assemblies.length > 0) {
+          this.activeViewChangeRequested.emit('assemblies');
+        } else if (workPackages.length > 0) {
+          this.activeViewChangeRequested.emit('workPackages');
+        }
+      });
+    });
+
     wireModelPanelSubscriptions({
       assemblyFacade: this.assemblyFacade,
       projectsFacade: this.projectsFacade,
+      dataAccessFacade: this.dataAccessFacade,
       actions$: this.actions$,
       allAssemblies: this.allAssemblies,
       activeAssembly: this.activeAssembly,
@@ -419,6 +460,7 @@ export class ModelPanelContentComponent {
       fabricationDataInitialized: this.fabricationDataInitialized,
       showCreateForm: this.showCreateForm,
       tcProjects: this.tcProjects,
+      corsaProjects: this.corsaProjects,
       selectedProject: this.selectedProject,
       loadingProjects: this.loadingProjects,
       tcFiles: this.tcFiles,
@@ -489,7 +531,17 @@ export class ModelPanelContentComponent {
     const projectId = this.selectedProject()?.id ?? null;
     const files = getModelFilesFromTrimbleFiles(this.tcFiles());
     const visible = this.modelClassification.filterProjectFiles(projectId, files);
-    return this.modelClassification.partitionForModelsTab(projectId, visible);
+    return this.modelClassification.partitionForModelsTab(projectId, visible, {
+      simplifiedIngestion: this.showViewerSimplifiedIngestion(),
+    });
+  });
+  readonly outdatedModelIds = computed(() => {
+    void this.modelClassification.stateVersion();
+    const projectId = this.selectedProject()?.id ?? null;
+    if (!projectId) return new Set<string>();
+    const files = getModelFilesFromTrimbleFiles(this.tcFiles());
+    const visible = this.modelClassification.filterProjectFiles(projectId, files);
+    return this.modelClassification.getOutdatedModelIds(projectId, visible);
   });
 
   /** True when a visible loaded model is classified as Corsa (fabrication BOM + create flows). */
@@ -508,6 +560,7 @@ export class ModelPanelContentComponent {
   readonly showViewerAssembliesPanel = this.featureVisibility.isVisible('viewerAssembliesPanel');
   readonly showViewerWorkPackagesPanel = this.featureVisibility.isVisible('viewerWorkPackagesPanel');
   readonly showViewerModelIngestion = this.featureVisibility.isVisible('viewerModelIngestion');
+  readonly showViewerSimplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
   readonly showViewerFiltersTab = this.featureVisibility.isVisible('viewerFiltersTab');
   readonly showViewerAppearanceTab = this.featureVisibility.isVisible('viewerAppearanceTab');
 
@@ -645,6 +698,10 @@ export class ModelPanelContentComponent {
 
   onUploadRequested(): void {}
 
+  onNoNewModelsFound(): void {
+    this.toastService.info('No new models found — Corsa is up to date.');
+  }
+
   onModelMoreOptions(_file: FSObject): void {}
 
   /**
@@ -689,9 +746,22 @@ export class ModelPanelContentComponent {
     file: FSObject,
     action: 'corsa' | 'reference' | 'other' | 'remove',
   ): void {
-    if (!this.showViewerModelIngestion()) return;
     const pid = this.selectedProject()?.id;
     if (!pid) return;
+    const simplifiedIngestion = this.showViewerSimplifiedIngestion();
+
+    // In simplified mode, "Yes" should always execute without depending on
+    // the legacy ingestion visibility flag.
+    if (action === 'corsa' && simplifiedIngestion) {
+      this.startFabIngestionSimulation(pid, file);
+      return;
+    }
+
+    // Legacy (non-simplified) ingest action still depends on ingestion flag.
+    if (action === 'corsa' && !this.showViewerModelIngestion()) {
+      this.toastService.info('Model ingestion is currently disabled.');
+      return;
+    }
 
     const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
 
@@ -731,7 +801,7 @@ export class ModelPanelContentComponent {
       this.toastService.info(`${displayName} removed from this project.`);
       return;
     }
-    this.modelClassification.classify(projectId, file.id, action, file.nm);
+    this.modelClassification.classify(projectId, file.id, action, file.nm, file.vid);
     if (action === 'reference') {
       this.toastService.success(`${displayName} marked as a reference model.`);
     } else if (action === 'other') {
@@ -812,7 +882,7 @@ export class ModelPanelContentComponent {
         return next;
       });
       if (!stillPending) return;
-      this.modelClassification.classify(projectId, fileId, 'corsa', file.nm);
+      this.modelClassification.classify(projectId, fileId, 'corsa', file.nm, file.vid);
       this.toastService.success(
         `${file.nm || 'Model'} ingested as Fab — bill of materials is ready.`,
       );
