@@ -4,9 +4,13 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { FormulaService } from './formula.service';
 import { FormulaDto, FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 
-const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
+const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-formulaTest' };
+const expectedBaseUrl = `${config.costLibraryURI}/formulas/`;
 
 describe(FormulaService.name, () => {
+  let service: FormulaService;
+  let httpTestingController: HttpTestingController;
+
   const formula = (
     id: string = '',
     name: string = '',
@@ -21,44 +25,61 @@ describe(FormulaService.name, () => {
     unit: unit,
     formulaMetaData: formulaMetaData,
     formulaDefinition: formulaDefinition
-  })
+  });
 
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [HttpClientTestingModule],
-    providers: [
-      { provide: CostLibraryConfig, useFactory: () => config }
-    ]
-  }));
+  beforeEach(() => {
+    jest.resetAllMocks();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: CostLibraryConfig, useFactory: () => config }
+      ]
+    });
+    service = TestBed.inject(FormulaService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
 
   describe('service creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      const service: FormulaService = TestBed.inject(FormulaService);
       expect(service).toBeTruthy();
     });
   });
 
   describe('getFormulas', () => {
-    it('should get formulas', () => {
-      const service: FormulaService = TestBed.inject(FormulaService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    it('should return all formulas when request succeeds', () => {
+      const formulas = [
+        formula('1', '', [], 'kg', new FormulaMetaData(), 'x+1'),
+        formula('2', 'name', [], 'lb', new FormulaMetaData(), 'y*2')
+      ];
+      const results: FormulaDto[] = [];
 
-      const results = [];
-      const formulas = [formula('1'), formula('2', 'name')];
-      service.getFormulas().subscribe(result => {
-        results.push(...result);
-      })
+      service.getFormulas().subscribe(result => results.push(...result));
 
-      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/formulas/`);
+      const testRequest = httpTestingController.expectOne(expectedBaseUrl);
       testRequest.flush(formulas);
 
-      expect(results).toBeDefined();
       expect(results.length).toBe(2);
-      expect(results[0].id).toBe('1');
-      expect(results[0].name).toBe('name-1');
-      expect(results[1].id).toBe('2');
-      expect(results[1].name).toBe('name');
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/formulas/`);
+      expect(results[0]).toEqual(expect.objectContaining({ id: '1', name: 'name-1', isDeleted: false, unit: 'kg', formulaDefinition: 'x+1' }));
+      expect(results[1]).toEqual(expect.objectContaining({ id: '2', name: 'name', isDeleted: false, unit: 'lb', formulaDefinition: 'y*2' }));
+      expect(testRequest.request.method).toBe('GET');
+      expect(testRequest.request.url).toBe(expectedBaseUrl);
+      expect(testRequest.request.headers.get('Content-Type')).toBe('application/json');
+    });
+
+    it('should return an empty array when the server responds with no formulas', () => {
+      const results: FormulaDto[] = [];
+
+      service.getFormulas().subscribe(result => results.push(...result));
+
+      const testRequest = httpTestingController.expectOne(expectedBaseUrl);
+      testRequest.flush([]);
+
+      expect(results).toEqual([]);
+      expect(testRequest.request.method).toBe('GET');
     });
   });
 });

@@ -2,7 +2,7 @@
   #grid
   id="mepGrid"
   [mepGridOptions]="gridOptions"
-  [dataSource]="gridOptions?.dataSource"
+  [dataSource]="resolvedDataSource()"
   [columns]="gridOptions?.columns"
   [scrolling]="gridOptions?.scrolling"
   (onSelectionChanged)="onSelectionChanged($event)"
@@ -56,7 +56,7 @@
   ></mep-toolbar-templates>
 </dx-data-grid>
 
-@if (isInfoGraphicVisible$ | async) {
+@if (isInfoGraphicVisible()) {
   <mep-infographic
     id="noDataInfographic"
     [title]="gridOptions.noDataInfoGraphic.title"

@@ -10,6 +10,8 @@ describe('FileActionsMenuComponent', () => {
   let component: FileActionsMenuComponent;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     await TestBed.configureTestingModule({
       imports: [FileActionsMenuComponent],
     }).compileComponents();
@@ -52,10 +54,7 @@ describe('FileActionsMenuComponent', () => {
     fixture.componentRef.setInput('fileStatus', ExportFileStatus.Failed);
     fixture.detectChanges();
 
-    expect(component.actions().map((action) => action.value)).toEqual([
-      ExportFileActions.ReRun,
-      ExportFileActions.Delete,
-    ]);
+    expect(component.actions().map((action) => action.value)).toEqual([ExportFileActions.Delete]);
   });
 
   it('should return expected actions when status is in progress', () => {
@@ -76,8 +75,9 @@ describe('FileActionsMenuComponent', () => {
 
   it('should emit delete action when delete is confirmed', () => {
     const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
+    component.itemSelected(ExportFileActions.Delete);
 
-    component.confirmDeleteFile(true);
+    component.confirmFileAction(true);
 
     expect(component.isShowConfirmationModal).toBe(false);
     expect(emitSpy).toHaveBeenCalledWith(ExportFileActions.Delete);
@@ -85,8 +85,9 @@ describe('FileActionsMenuComponent', () => {
 
   it('should not emit when delete is not confirmed', () => {
     const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
+    component.itemSelected(ExportFileActions.Delete);
 
-    component.confirmDeleteFile(false);
+    component.confirmFileAction(false);
 
     expect(component.isShowConfirmationModal).toBe(false);
     expect(emitSpy).not.toHaveBeenCalled();

@@ -12,9 +12,13 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   HierarchyLevel,
+} from '../../hierarchy-level';
+import {
   WbsCreationComponentConsts,
+} from '../../wbs-creation-component-consts';
+import {
   WbsHierarchySettings,
-} from '../../wbs-model';
+} from '../../wbs-hierarchy-settings';
 import {
   BaseModalData,
   BsSimpleModalComponent,

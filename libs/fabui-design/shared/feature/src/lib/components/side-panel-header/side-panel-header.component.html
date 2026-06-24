@@ -17,6 +17,7 @@
           [attr.aria-label]="action.title"
           [title]="action.title"
           (buttonClick)="onActionClick(action)"
+          (click)="$event.stopPropagation()"
         >
           <modus-wc-icon [name]="action.icon" size="sm"></modus-wc-icon>
         </modus-wc-button>

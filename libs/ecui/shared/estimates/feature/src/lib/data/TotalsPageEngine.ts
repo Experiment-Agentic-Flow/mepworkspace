@@ -1,7 +1,7 @@
 import { EventEmitter } from "@angular/core";
 import { ConditionUtils } from "@hcworkspace/ecui/utils-common";
 import { Subject } from "rxjs";
-import { EstimateItem } from "./EstimateItem";
+import { EstimateItem } from "./estimate-item";
 import { TotalsPageItem, TotalsPageItemType } from "./totalspageitem";
 
 class MarkupExtra {

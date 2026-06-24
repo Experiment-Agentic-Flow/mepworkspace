@@ -7,3 +7,8 @@
 @import 'trimbleThemes/libraries/devextreme-overrides/dx-list-overrides.scss';
 
 @import '../styles/variables.scss';
+
+.dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  text-align: left;
+  white-space: pre;
+}

@@ -106,7 +106,7 @@
 
   .dx-datagrid-headers {
     tr.dx-header-row {
-      td.dx-datagrid-action {
+      td {
         .dx-column-indicators {
           display: flex;
           align-items: center;
@@ -213,10 +213,15 @@
 }
 
 .files-generation-grid {
-  .files-grid-actions-button-container {
-    modus-wc-button .modus-wc-btn:hover {
-      background-color: transparent;
+  .dx-datagrid-content .dx-datagrid-table .dx-row > td.dx-command-edit {
+    .files-grid-actions-button-container {
+      .file-actions-menu-button {
+        button:hover {
+          background-color: transparent;
+        }
+      }
     }
+    border-left: 1px solid $col_neutral_gray_0 !important;
   }
 }
 
@@ -349,10 +354,6 @@
                   }
                 }
               }
-            }
-
-            &:last-child {
-              padding-bottom: 16px;
             }
           }
         }

@@ -201,4 +201,45 @@ describe('FilterSectionComponent', () => {
       expect(component.searchTerm()).toBe('arch');
     });
   });
+
+  describe('Sorting', () => {
+    it('should sort options alphabetically by label when no search term', () => {
+      hostComponent.options = [
+        { value: 'z', label: 'Zebra' },
+        { value: 'a', label: 'Apple' },
+        { value: 'm', label: 'Mango' },
+      ];
+      fixture.detectChanges();
+
+      const labels = component.filteredOptions().map((o) => o.label);
+      expect(labels).toEqual(['Apple', 'Mango', 'Zebra']);
+    });
+
+    it('should keep blank-value option at the top regardless of label', () => {
+      hostComponent.options = [
+        { value: 'z', label: 'Zebra' },
+        { value: '', label: 'All' },
+        { value: 'a', label: 'Apple' },
+      ];
+      fixture.detectChanges();
+
+      const opts = component.filteredOptions();
+      expect(opts[0].value).toBe('');
+      expect(opts.slice(1).map((o) => o.label)).toEqual(['Apple', 'Zebra']);
+    });
+
+    it('should keep blank-value option at top after search filtering', () => {
+      hostComponent.options = [
+        { value: 'z', label: 'Zebra' },
+        { value: '', label: 'All statuses' },
+        { value: 'a', label: 'Active' },
+      ];
+      fixture.detectChanges();
+      component.onSearchChange('a');
+
+      const opts = component.filteredOptions();
+      expect(opts[0].value).toBe('');
+      expect(opts[1].label).toBe('Active');
+    });
+  });
 });

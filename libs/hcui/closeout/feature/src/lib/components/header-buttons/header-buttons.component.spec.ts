@@ -106,7 +106,7 @@ describe('HeaderButtonsComponent', () => {
         expectedTooltip: 'closeoutFeature.allocateIndirectLaborTooltip',
       },
       {
-        category: 'SubContractor',
+        category: 'Subcontractor',
         expectedTooltip: 'closeoutFeature.allocateSubContractorsTooltip',
       },
       { category: 'Unknown', expectedTooltip: null },

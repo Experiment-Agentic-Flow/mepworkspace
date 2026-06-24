@@ -1,4 +1,4 @@
-import { Workshop } from '@hcworkspace/fabui/shared/settings';
+import { Workshop } from '@hcworkspace/fabui/shared/settings/models';
 import { createAction, props } from '@ngrx/store';
 
 export const getWorkshops = createAction('[FabSettings] Get Workshops', props<{ apiMessagesContext?: string }>());

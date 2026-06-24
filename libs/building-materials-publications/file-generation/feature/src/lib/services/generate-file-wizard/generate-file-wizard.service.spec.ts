@@ -5,13 +5,11 @@ import {
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { GenerateFileWizardService } from './generate-file-wizard.service';
 
 describe('GenerateFileWizardService', () => {
   let service: GenerateFileWizardService;
   let router: { navigate: jest.Mock };
-  let fileGenerationFacadeMock: { completeWizard: jest.Mock };
 
   const mockPublicationType: PublicationType = {
     publicationKey: 1,
@@ -34,14 +32,14 @@ describe('GenerateFileWizardService', () => {
     tscZone: '0',
     manufacturerZone: '100',
     issueDate: '03/30/2026',
+    endDocumentNote: 'End Document Note',
+    endPageNote: 'End Page Note',
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     router = {
       navigate: jest.fn().mockResolvedValue(true),
-    };
-    fileGenerationFacadeMock = {
-      completeWizard: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -50,10 +48,6 @@ describe('GenerateFileWizardService', () => {
         {
           provide: Router,
           useValue: router,
-        },
-        {
-          provide: FileGenerationFacade,
-          useValue: fileGenerationFacadeMock,
         },
       ],
     });
@@ -88,6 +82,20 @@ describe('GenerateFileWizardService', () => {
     service.updateManufacturer(mockManufacturer);
 
     expect(service.wizardModel().manufacturer).toEqual(mockManufacturer);
+  });
+
+  it('should set cancelDate to empty string when manufacturer has no issueDate', () => {
+    const manufacturerWithoutIssueDate: Manufacturer = { ...mockManufacturer, issueDate: '' };
+    service.updateManufacturer(manufacturerWithoutIssueDate);
+
+    expect(service.wizardModel().exportParameters.cancelDate).toBe('');
+  });
+
+  it('should set formatted cancelDate string when manufacturer has issueDate', () => {
+    const manufacturerWithIssueDate: Manufacturer = { ...mockManufacturer, issueDate: '01/01/2026' };
+    service.updateManufacturer(manufacturerWithIssueDate);
+
+    expect(service.wizardModel().exportParameters.cancelDate).toBe('CANCELS 01/01/2026');
   });
 
   it('should update wizard model when updateExportParameters is called', () => {

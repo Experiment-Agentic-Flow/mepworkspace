@@ -1,6 +1,6 @@
 import { ViewInfo } from "./view-info";
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ViewRec } from "./view-rec"
+import { ViewRec } from "./view-rec.interface"
 import { ViewTable } from "./view-table";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatParse } from "@hcworkspace/ecui/utils-common";

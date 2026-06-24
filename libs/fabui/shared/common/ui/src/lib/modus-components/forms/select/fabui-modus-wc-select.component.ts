@@ -2,15 +2,19 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  computed,
   forwardRef,
   inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ISelectOption } from '@trimble-oss/moduswebcomponents';
 import { ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 export type { ISelectOption };
 
@@ -27,7 +31,7 @@ export type { ISelectOption };
 @Component({
   selector: 'fabui-modus-wc-select',
   standalone: true,
-  imports: [ModusWcSelect],
+  imports: [ModusWcSelect, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-select.component.scss',
   providers: [
@@ -38,6 +42,14 @@ export type { ISelectOption };
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-select
       [bordered]="bordered()"
       [customClass]="customClass()"
@@ -50,10 +62,17 @@ export type { ISelectOption };
       [options]="options()"
       [required]="required()"
       [size]="size()"
-      [value]="currentValue"
+      [value]="currentValue()"
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-select>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcSelect implements ControlValueAccessor {
@@ -68,13 +87,22 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   options = input<ISelectOption[]>([]);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
+  /** Sets the initial/controlled value when not using a form control. */
+  value = input<string | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the select. Takes precedence over `label` for Angular-controlled styling. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the select. Takes precedence over `feedback` for Angular-controlled styling. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the selected option value string whenever the selection changes. */
   valueChange = output<string>();
 
   // ---- Internal state ----
-  currentValue = '';
+  private readonly _internalValue = signal('');
+  readonly currentValue = computed(() => this.value() ?? this._internalValue());
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
@@ -84,8 +112,7 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
   // ---- ControlValueAccessor ----
 
   writeValue(value: string | null): void {
-    this.currentValue = value ?? '';
-    this.cdr.markForCheck();
+    this._internalValue.set(value ?? '');
   }
 
   registerOnChange(fn: (value: string) => void): void {
@@ -105,7 +132,7 @@ export class FabuiModusWcSelect implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = extractStringValue(event);
-    this.currentValue = value;
+    this._internalValue.set(value);
     this.onChange(value);
     this.valueChange.emit(value);
   }

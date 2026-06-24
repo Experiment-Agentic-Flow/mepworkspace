@@ -2,7 +2,7 @@
   <h5>{{ t('stylePresetLabel') }}</h5>
   <mep-style-selector
     data-product-id="annotationDetailsStyleSelector"
-    [selectedStyle]="this.selectedAnnotationStyleId$ | async"
+    [selectedStyleId]="this.selectedAnnotationStyleId$ | async"
     (styleSelectionChanged)="onSelectedAnnotationStyleChanged($event)"
   ></mep-style-selector>
 </div>

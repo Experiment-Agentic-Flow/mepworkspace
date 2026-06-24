@@ -895,7 +895,8 @@ describe('CostAllocationWbsTabsComponent', () => {
   });
 
   describe('gridOptions', () => {
-    it('should be defined after component creation', () => {
+    it('should be defined after ngOnInit', () => {
+      component.ngOnInit();
       expect(component.gridOptions).toBeDefined();
     });
 
@@ -918,7 +919,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(typeof call[10]).toBe('function');
     });
 
-    it('should wire constructor callbacks when invoked from initial gridOptions call', () => {
+    it('should wire callbacks when invoked from ngOnInit gridOptions call', () => {
       mockGridConfig.getGridOptions.mockClear();
       const constructorFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const constructorComponent = constructorFixture.componentInstance;
@@ -928,8 +929,9 @@ describe('CostAllocationWbsTabsComponent', () => {
       const onSelectionSpy = jest.spyOn(constructorComponent, 'onSelectionChanged');
       const onRowUpdateSpy = jest.spyOn<any, any>(constructorComponent, 'onRowUpdating');
 
-      const constructorCall = mockGridConfig.getGridOptions.mock.calls[0];
-      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = constructorCall;
+      constructorComponent.ngOnInit();
+      const ngOnInitCall = mockGridConfig.getGridOptions.mock.calls[0];
+      const [, , onClear, onFill, onSelection, , , , , displayTextCallbacks, onRowUpdate] = ngOnInitCall;
 
       onClear();
       onFill();
@@ -1015,7 +1017,8 @@ describe('CostAllocationWbsTabsComponent', () => {
   });
 
   describe('noDataInfoGraphic button configuration', () => {
-    it('should configure noDataInfoGraphic with buttonText and buttonAction', () => {
+    it('should configure noDataInfoGraphic with buttonText and buttonAction after ngOnInit', () => {
+      component.ngOnInit();
       const noDataConfig = component.gridOptions?.noDataInfoGraphic;
 
       expect(noDataConfig).toBeDefined();
@@ -1024,6 +1027,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should open create popup when buttonAction is called', () => {
+      component.ngOnInit();
       const noDataConfig = component.gridOptions?.noDataInfoGraphic;
       noDataConfig?.buttonAction?.();
 
@@ -2982,6 +2986,48 @@ describe('CostAllocationWbsTabsComponent', () => {
       const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
       expect(updates.length).toBe(1);
       expect(updates[0].costAllocationId).toBe('cost-1');
+    });
+  });
+
+  describe('hasWbsTags', () => {
+    it('should return false when activeTabId is null', () => {
+      component.activeTabId.set(null);
+      expect(component.hasWbsTags()).toBe(false);
+    });
+
+    it('should return false when activeTabId does not match any tree', () => {
+      component.activeTabId.set('nonExistentTab');
+      expect(component.hasWbsTags()).toBe(false);
+    });
+
+    it('should return true when the active tree has at least one node', () => {
+      component.activeTabId.set('area');
+      // mockWbsNodes contains nodes with treeId '1' which maps to 'area'
+      expect(component.hasWbsTags()).toBe(true);
+    });
+
+    it('should return false when the active tree has no nodes', () => {
+      mockWbsApi.wbsNodesList = signal([]) as any;
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.activeTabId.set('area');
+      expect(newComponent.hasWbsTags()).toBe(false);
+    });
+
+    it('should return false when nodes exist only for a different tree', () => {
+      component.activeTabId.set('phase');
+      // Remove all phase nodes (treeId '2'), keep only area nodes (treeId '1')
+      mockWbsApi.wbsNodesList = signal(mockWbsNodes.filter((n) => n.treeId === '1')) as any;
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.activeTabId.set('phase');
+      expect(newComponent.hasWbsTags()).toBe(false);
+    });
+
+    it('should return true when switching tabs to a tree that has nodes', () => {
+      component.activeTabId.set('phase');
+      // mockWbsNodes has node-3 with treeId '2' (phase)
+      expect(component.hasWbsTags()).toBe(true);
     });
   });
 });

@@ -3,6 +3,7 @@ import { ExtractReport, IntegratedDistributor, IntegratedDistributorsFilters } f
 
 export abstract class StateService {
   abstract integratedDistributorsResults$: Observable<IntegratedDistributor[]>;
+  abstract integratedDistributorsFilters$: Observable<IntegratedDistributorsFilters>;
   abstract isExtractReportFailure$: Observable<void>;
 
   abstract showSpinner();

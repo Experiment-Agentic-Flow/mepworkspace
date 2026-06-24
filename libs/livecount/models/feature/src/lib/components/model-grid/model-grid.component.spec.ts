@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ModelGridComponent } from './model-grid.component';
-import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -19,6 +19,7 @@ import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/c
 import { featureScopeName } from '../../transloco.scope';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ModelGridConfig } from './configuration/model-grid.config';
+import { ModelActionsService } from '../../services/model-actions.service';
 
 // Native dummy mock for ManageModelsComponent — non-standalone so it goes in declarations
 // and avoids ng-mocks' global override triggering Angular's module scoping flush
@@ -76,17 +77,20 @@ describe('ModelGridComponent', () => {
     return component;
   }
 
-  const modelsOrchestratorFacade = MockService(ModelsOrchestratorFacade, {
-    isHubConnected$: of(true),
-    disconnectHub: () => {},
-    resetHubConnection: () => {},
-  });
-
   const featureFlagsApiStub = {
     getFlagStatus: jest.fn(() => () => true),
   };
 
+  let modelActionsService: ModelActionsService;
+  let addVersionClickedSubject: Subject<Model3D>;
+  let updateVersionClickedSubject: Subject<Model3D>;
+
   beforeEach(async () => {
+    jest.resetAllMocks();
+    
+    addVersionClickedSubject = new Subject<Model3D>();
+    updateVersionClickedSubject = new Subject<Model3D>();
+    
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -140,6 +144,14 @@ describe('ModelGridComponent', () => {
       }),
     });
 
+    modelActionsService = MockService(ModelActionsService, {
+      addVersionClicked$: addVersionClickedSubject.asObservable(),
+      updateVersionClicked$: updateVersionClickedSubject.asObservable(),
+      triggerAddVersion: (model: Model3D) => addVersionClickedSubject.next(model),
+      triggerUpdateVersion: (model: Model3D) => updateVersionClickedSubject.next(model),
+    });
+    spyOnAllFunctions(modelActionsService);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -164,8 +176,8 @@ describe('ModelGridComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-        { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
         { provide: ModelGridConfig, useFactory: () => modelGridConfigMock },
+        { provide: ModelActionsService, useValue: modelActionsService },
         provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -182,6 +194,32 @@ describe('ModelGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    // Helper to create test models
+    const createTestModels = (ids: string[]): Model3D[] => {
+      return ids.map(
+        (id) =>
+          ({
+            id,
+            estimateId: '',
+            customerId: '',
+            status: '',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectVersionId: '',
+              connectFileId: '',
+              name: `Test Model ${id}`,
+              versionNumber: 1,
+              isModelConverted: false,
+              uploadedAt: '',
+              thumbnailPath: '',
+            },
+            versions: [],
+            newestAvailableVersion: null,
+          }) as Model3D
+      );
+    };
     it('should set selectedEstimateId from estimatesApi', () => {
       const testEstimateId = 'test-estimate-id';
       estimatesApi.selectedEstimateId$ = of(testEstimateId);
@@ -220,6 +258,8 @@ describe('ModelGridComponent', () => {
             thumbnailPath: '',
           },
           versions: [],
+          newestAvailableVersion: null,
+          isVersionsRowExpanded: false,
         } as Model3D,
       ];
       modelsFacade.models$ = of(testModels);
@@ -229,6 +269,27 @@ describe('ModelGridComponent', () => {
       expect(component.models).not.toBe(testModels); // Different reference
       expect(component.models[0]).not.toBe(testModels[0]); // Different object reference
       expect(component.models).toEqual(testModels); // Same content
+    });
+
+    it('should set isVersionsRowExpanded property to false when model id is not in expandedRows', () => {
+       modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
+
+       createComponent();
+
+       expect(component.models[0].isVersionsRowExpanded).toBe(false);
+       expect(component.models[1].isVersionsRowExpanded).toBe(false);
+    });
+
+    it('should set isVersionsRowExpanded property to true when model id is in expandedRows', () => {
+      modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
+
+      const fixture = TestBed.createComponent(ModelGridComponent);
+      const component = fixture.componentInstance;
+      component.expandedRows = ['test1'];
+      fixture.detectChanges();
+
+      expect(component.models[0].isVersionsRowExpanded).toBe(true);
+      expect(component.models[1].isVersionsRowExpanded).toBe(false);
     });
   });
 
@@ -600,6 +661,168 @@ describe('ModelGridComponent', () => {
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('name');
+    });
+
+    it('should not expand row when clicking previousVersions column if model has no previous versions', () => {
+      createComponent();
+
+      const mockEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model1',
+            versions: [], // No previous versions
+            isVersionsRowExpanded: false,
+          },
+          rowIndex: 0,
+        },
+        component: {
+          expandRow: jest.fn(),
+          collapseRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model1'),
+          getRowElement: jest.fn(() => [{ classList: { add: jest.fn() } }]),
+        },
+      };
+
+      component.onCellClick(mockEvent);
+
+      expect(mockEvent.component.expandRow).not.toHaveBeenCalled();
+      expect(component.expandedRows).toEqual([]);
+    });
+
+    it('should expand row when clicking previousVersions column if model has previous versions and is not expanded', () => {
+      createComponent();
+      component.expandedRows = [];
+
+      const mockRowElement = { classList: { add: jest.fn() } };
+      const mockEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model1',
+            versions: [{ versionNumber: 1 }, { versionNumber: 2 }], // Has previous versions
+            isVersionsRowExpanded: false,
+          },
+          rowIndex: 0,
+        },
+        component: {
+          expandRow: jest.fn(),
+          collapseRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model1'),
+          getRowElement: jest.fn(() => [mockRowElement]),
+        },
+      };
+
+      component.onCellClick(mockEvent);
+
+      expect(mockEvent.row.data.isVersionsRowExpanded).toBe(true);
+      expect(mockEvent.component.expandRow).toHaveBeenCalledWith('model1');
+      expect(component.expandedRows).toContain('model1');
+      expect(mockRowElement.classList.add).toHaveBeenCalledWith('row-expanded');
+    });
+
+    it('should collapse row when clicking previousVersions column if model is already expanded', () => {
+      createComponent();
+      component.expandedRows = ['model1'];
+
+      const mockEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model1',
+            versions: [{ versionNumber: 1 }, { versionNumber: 2 }], // Has previous versions
+            isVersionsRowExpanded: true,
+          },
+          rowIndex: 0,
+        },
+        component: {
+          expandRow: jest.fn(),
+          collapseRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model1'),
+          getRowElement: jest.fn(() => [{ classList: { add: jest.fn() } }]),
+        },
+      };
+
+      component.onCellClick(mockEvent);
+
+      expect(mockEvent.row.data.isVersionsRowExpanded).toBe(false);
+      expect(mockEvent.component.collapseRow).toHaveBeenCalledWith('model1');
+      expect(component.expandedRows).not.toContain('model1');
+      expect(mockEvent.component.expandRow).not.toHaveBeenCalled();
+    });
+
+    it('should handle expand/collapse toggle for multiple models independently', () => {
+      createComponent();
+      component.expandedRows = ['model1'];
+
+      // Expand model2
+      const expandEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model2',
+            versions: [{ versionNumber: 1 }],
+            isVersionsRowExpanded: false,
+          },
+          rowIndex: 1,
+        },
+        component: {
+          expandRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model2'),
+          getRowElement: jest.fn(() => [{ classList: { add: jest.fn() } }]),
+        },
+      };
+
+      component.onCellClick(expandEvent);
+
+      expect(component.expandedRows).toEqual(['model1', 'model2']);
+      expect(expandEvent.row.data.isVersionsRowExpanded).toBe(true);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add row-expanded class when row data has isVersionsRowExpanded set to true', () => {
+      createComponent();
+
+      const mockRowElement = { classList: { add: jest.fn() } };
+      const mockEvent = <any>{
+        row: {
+          data: { isVersionsRowExpanded: true, id: 'model1' },
+          rowIndex: 0,
+        },
+        component: {
+          getRowElement: jest.fn(() => [mockRowElement]),
+        },
+      };
+
+      component.onCellPrepared(mockEvent);
+
+      expect(mockEvent.component.getRowElement).toHaveBeenCalledWith(0);
+      expect(mockRowElement.classList.add).toHaveBeenCalledWith('row-expanded');
+    });
+
+    it('should not add row-expanded class when row data has isVersionsRowExpanded set to false', () => {
+      createComponent();
+
+      const mockRowElement = { classList: { add: jest.fn() } };
+      const mockEvent = <any>{
+        row: {
+          data: { isVersionsRowExpanded: false, id: 'model1' },
+          rowIndex: 0,
+        },
+        component: {
+          getRowElement: jest.fn(() => [mockRowElement]),
+        },
+      };
+
+      component.onCellPrepared(mockEvent);
+
+      expect(mockEvent.component.getRowElement).not.toHaveBeenCalled();
+      expect(mockRowElement.classList.add).not.toHaveBeenCalled();
     });
   });
 
@@ -1100,15 +1323,152 @@ describe('ModelGridComponent', () => {
 
       expect(component.isManageModalVisible).toBe(true);
     });
+  });
 
-    it('should call addModelsButtonClicked when hub is not connected', () => {
-      modelsOrchestratorFacade.isHubConnected$ = of(false);
-      createComponent();
-      component.isHubConnected = false;
+  describe('Update Version Dialog', () => {
+    describe('updateVersionClicked$ subscription', () => {
+      it('should subscribe to updateVersionClicked$ and set modelForUpdate', () => {
+        const testModel: Model3D = {
+          id: 'test-id',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'connect-file-id',
+            name: 'Test Model',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumbnail.png',
+          },
+          versions: [],
+          newestAvailableVersion: {
+            id: 'fv2',
+            versionId: 'v-new',
+            revision: 2,
+          },
+        };
 
-      component.onAddNewModel();
+        createComponent();
+        modelActionsService.triggerUpdateVersion(testModel);
 
-      expect(modelsFacade.addModelsButtonClicked).toHaveBeenCalled();
+        expect(component.selectedModelForVersioning).toEqual(testModel);
+        expect(component.isUpdateVersionDialogVisible()).toBe(true);
+      });
+    });
+
+    describe('onUpdateVersionConfirm', () => {
+      it('should call addModelVersion with newest version details', () => {
+        const testModel: Model3D = {
+          id: 'model-123',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: 'v1',
+            connectFileId: 'cf1',
+            name: 'Test Model.ifc',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumb1.png',
+          },
+          versions: [],
+          newestAvailableVersion: {
+            id: 'fv2',
+            versionId: 'v-new',
+            revision: 2,
+            name: 'Test Model v2.ifc',
+          },
+        };
+        createComponent();
+        component.selectedModelForVersioning = testModel;
+
+        component.onUpdateVersionConfirm();
+
+        expect(modelsFacade.addModelVersion).toHaveBeenCalledWith({
+          modelId: 'model-123',
+          connectFileId: 'fv2',
+          versionId: 'v-new',
+          name: 'Test Model v2.ifc',
+          thumbnailPath: '',
+        });
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+        expect(component.selectedModelForVersioning).toBe(testModel);
+      });
+    });
+
+    describe('onUpdateVersionChange', () => {
+      it('should open manage modal for adding new version', () => {
+        const testModel: Model3D = {
+          id: 'model-123',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: 'v1',
+            connectFileId: 'cf1',
+            name: 'Test Model.ifc',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumb1.png',
+          },
+          versions: [],
+        };
+        createComponent();
+        component.selectedModelForVersioning = testModel;
+
+        component.onUpdateVersionChange();
+
+        expect(component.selectedModelForVersioning).toBe(testModel);
+        expect(component.isManageModalVisible).toBe(true);
+        expect(component.isAddNewVersion).toBe(true);
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+      });
+    });
+
+    describe('closeUpdateVersionDialog', () => {
+      it('should reset update dialog state', () => {
+        const testModel: Model3D = {
+          id: 'model-123',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: 'v1',
+            connectFileId: 'cf1',
+            name: 'Test Model.ifc',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumb1.png',
+          },
+          versions: [],
+        };
+        createComponent();
+        component.selectedModelForVersioning = testModel;
+        component.isUpdateVersionDialogVisible.set(true);
+
+        component.closeUpdateVersionDialog();
+
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+        // selectedModelForVersioning is not cleared by closeUpdateVersionDialog
+        expect(component.selectedModelForVersioning).toBe(testModel);
+      });
     });
   });
 });

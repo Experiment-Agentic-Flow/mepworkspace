@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/content-providers/feature/src/test.ts",
         "tsConfig": "libs/hcui/content-providers/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/content-providers/feature/karma.conf.js"
+        "jestConfig": "libs/hcui/content-providers/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-content-providers-feature"]
     }

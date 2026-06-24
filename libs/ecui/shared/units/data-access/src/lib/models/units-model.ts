@@ -1,4 +1,5 @@
-import { Unit, UnitOfMeasureToFrom, Unit as UnitVM } from '../models/viewmodel/unit';
+import { Unit, Unit as UnitVM } from '../models/viewmodel/unit';
+import { UnitOfMeasureToFrom } from '../models/viewmodel/unit-of-measure-to-from';
 import { TextInputLogic, TextInputLogicMode, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UnitSystem, UnitType } from '../..';
 

@@ -21,7 +21,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
+import { AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -224,6 +224,34 @@ describe('AssembliesComponent', () => {
 
       expect(component.customAddActions).toEqual([]);
     });
+
+    it('should set scheduleReaderTile, scheduleReaderDescription, and processButtonText when designations Auto Create is Enabled and is a designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      component.ngOnInit();
+
+      expect(component.scheduleReaderTile).toEqual('designationsAutoCreate.createDesignationsFromListTitle');
+      expect(component.scheduleReaderDescription).toEqual('designationsAutoCreate.createDesignationsFromListDescription');
+      expect(component.processButtonText).toEqual('designationsAutoCreate.processSchedulesButton');
+    });
+
+    it('should not set scheduleReaderTile when assembly category is not Designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+
+      component.ngOnInit();
+
+      expect(component.scheduleReaderTile).toEqual('');
+      expect(component.scheduleReaderDescription).toEqual('');
+      expect(component.processButtonText).toEqual('');
+    });
   });
 
   it('should have assembliesDragAndDropGroup set', () => {
@@ -342,6 +370,22 @@ describe('AssembliesComponent', () => {
 
       expect(assembliesFacade.moveAssembly).toHaveBeenCalledTimes(0);
     });
+
+    it('should cancel and not call moveAssembly when destinationList is falsy', () => {
+      const e: any = {
+        event: { itemData: { id: '1' } },
+        destinationList: null,
+        cancel: false,
+      };
+
+      jest.spyOn(assembliesFacade, 'moveAssembly');
+      initComponent();
+
+      component.onDropElementToList(e);
+
+      expect(e.cancel).toBe(true);
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
   });
 
   describe('onCustomAddActionClicked', () => {
@@ -410,6 +454,36 @@ describe('AssembliesComponent', () => {
     });
   });
 
+  describe('showScheduleCategories', () => {
+    it('should return true when assemblyCategory is Designation and designationLinkAutocount is enabled', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_DesignationLinkAutocount');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      expect(component.showScheduleCategories()).toBe(true);
+    });
+
+    it('should return false when assemblyCategory is not Designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_DesignationLinkAutocount');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+
+      expect(component.showScheduleCategories()).toBe(false);
+    });
+
+    it('should return false when designationLinkAutocount is disabled', () => {
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      expect(component.showScheduleCategories()).toBe(false);
+    });
+  });
+
   describe('onProcessDesignations', () => {
     it('should call createAiDesignationsAndContentList from schedulesApi with correct parameters', () => {
       const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
@@ -436,7 +510,7 @@ describe('AssembliesComponent', () => {
         'Estimating:Designations',
         [
           {
-            designations: [{id: 'id1'}],
+            designations: [{id: 'id1', scheduleCategory: undefined}],
             contentList: {
               description: 'Schedule 1',
               parentId: null,
@@ -445,7 +519,7 @@ describe('AssembliesComponent', () => {
             drawingId: 'drawing1',
           },
           {
-            designations: [{id: 'id2'}],
+            designations: [{id: 'id2', scheduleCategory: undefined}],
             contentList: {
               description: 'Schedule 2',
               parentId: null,
@@ -455,8 +529,70 @@ describe('AssembliesComponent', () => {
           }
         ]
       );
-    }); 
-   });
+    });
+
+    it('should map schedule.category onto each designation as scheduleCategory', () => {
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+      const aiSchedules = [
+        {
+          id: '1',
+          drawingId: 'drawing1',
+          designations: [{ id: 'id1' }, { id: 'id2' }],
+          name: 'Schedule 1',
+          category: ScheduleCategory.Pipes,
+        },
+        {
+          id: '2',
+          drawingId: 'drawing2',
+          designations: [{ id: 'id3' }],
+          name: 'Schedule 2',
+          category: ScheduleCategory.Ducts,
+        },
+      ];
+
+      jest.spyOn(schedulesApi, 'createAiDesignationsAndContentList');
+      initComponent();
+
+      component.onProcessDesignations(aiSchedules as any);
+
+      expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
+        '123456',
+        'Estimating:Designations',
+        [
+          {
+            designations: [
+              { id: 'id1', scheduleCategory: ScheduleCategory.Pipes },
+              { id: 'id2', scheduleCategory: ScheduleCategory.Pipes },
+            ],
+            contentList: {
+              description: 'Schedule 1',
+              parentId: null,
+              entityId: '123456',
+            } as ContentList,
+            drawingId: 'drawing1',
+          },
+          {
+            designations: [{ id: 'id3', scheduleCategory: ScheduleCategory.Ducts }],
+            contentList: {
+              description: 'Schedule 2',
+              parentId: null,
+              entityId: '123456',
+            } as ContentList,
+            drawingId: 'drawing2',
+          },
+        ]
+      );
+    });
+
+    it('should set showInProgressSpinner to true when called', () => {
+      initComponent();
+      expect(component.showInProgressSpinner).toBe(false);
+
+      component.onProcessDesignations([]);
+
+      expect(component.showInProgressSpinner).toBe(true);
+    });
+  });
 
   describe('scheduleProcessing', () => {
     it('should close the pop up and show failure toast when all schedules are processed and some have failed', () => {

@@ -1,4 +1,6 @@
-import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/model';
+import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/models';
+import type { MaterialType } from './project-material-type.model';
+import type { ProjectPriority } from './project-priority.model';
 import type { ProjectSettings } from './project-settings.model';
 
 /**
@@ -6,17 +8,19 @@ import type { ProjectSettings } from './project-settings.model';
  *
  * Canonical API fields live on the nested Corsa shape (`jobsiteAddress`, `trimbleConnect`,
  * `createInfo`, `updateInfo`). Flat form-state fields that mirror site address (`addressLine1`,
- * `city`, â€¦) are kept here for wizard/settings form backing â€” they are NOT populated by the API
+ * `city`, …) are kept here for wizard/settings form backing — they are NOT populated by the API
  * mapper and should be treated as form-local state, not as a source of truth for Corsa data.
  */
-export interface ProjectViewModel extends FabuiProject {
+export interface ProjectViewModel extends Omit<FabuiProject, 'generalContractor'> {
+  /** fabui-design treats this as a plain display name string (not the Corsa association object). */
+  generalContractor?: string;
   /** Demo / analytics (not first-class on Corsa) */
   completion?: number;
   teamSize?: number;
   budget?: number;
   spent?: number;
 
-  /** Legacy label â€” often mirrored from `name` or city/state */
+  /** Legacy label — often mirrored from `name` or city/state */
   location?: string;
   locationRegion?: string;
   endDate?: string;
@@ -37,7 +41,6 @@ export interface ProjectViewModel extends FabuiProject {
   foreman?: string;
   projectManager?: string;
   architect?: string;
-  generalContractor?: string;
   constructionManager?: string;
   superintendent?: string;
   fieldEngineer?: string;
@@ -79,6 +82,11 @@ export interface ProjectViewModel extends FabuiProject {
   additionalCountry?: string;
 
   buildingType?: string;
+
+  /** Corsa demo / sandbox UI (see apps/fabui-design/docs/CORSA_DEMO_API_SPEC.md) */
+  priority?: ProjectPriority | string;
+  materialType?: MaterialType | string;
+  primaryMaterial?: string | null;
 
   settings?: ProjectSettings;
 }

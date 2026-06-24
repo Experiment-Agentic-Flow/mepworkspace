@@ -58,7 +58,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: SharedUserCompanySettingsFacade, useValue: sharedUserCompanySettingsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -378,7 +378,66 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(component.clientKeyboardShortcutsByCategory.tools).not.toHaveProperty('textSearch');
     });
+
+    it('should populate triggerOption for uncount as holdKeys when server settings use hold', () => {
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({
+        keyboardShortcuts: {
+          [KEY_BINDING_ACTION.uncount]: { key: 'shift', triggerOption: KeyboardShortcutTriggerOption.hold },
+        } as KeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory.duringActiveTakeoff.uncount.triggerOption).toBe(
+        KeyboardShortcutTriggerOption.hold
+      );
+
+      component.onTriggerOptionChange({ value: KeyboardShortcutTriggerOption.press }, 'duringActiveTakeoff', 'uncount');
+
+      expect(component.clientKeyboardShortcutsByCategory.duringActiveTakeoff.uncount.triggerOption).toBe(
+        KeyboardShortcutTriggerOption.press
+      );
+    });
+
+    it('should populate triggerOption for disconnect as holdKeys when server settings use hold', () => {
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({
+        keyboardShortcuts: {
+          [KEY_BINDING_ACTION.disconnect]: { key: 'g', triggerOption: KeyboardShortcutTriggerOption.hold },
+        } as KeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory.duringActiveTakeoff.disconnect.triggerOption).toBe(
+        KeyboardShortcutTriggerOption.hold
+      );
+
+      component.onTriggerOptionChange(
+        { value: KeyboardShortcutTriggerOption.press },
+        'duringActiveTakeoff',
+        'disconnect'
+      );
+
+      expect(component.clientKeyboardShortcutsByCategory.duringActiveTakeoff.disconnect.triggerOption).toBe(
+        KeyboardShortcutTriggerOption.press
+      );
+    });
+
+    it('should populate triggerOption for length as pressKeys when server settings use press', () => {
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({
+        keyboardShortcuts: {
+          [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: KeyboardShortcutTriggerOption.press },
+        } as KeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory.newAnnotations.length.triggerOption).toBe(
+        KeyboardShortcutTriggerOption.press
+      );
+    });
   });
+
   describe('onFormControlKeydown', () => {
     [
       { key: '', ctrlKey: true, shiftKey: false, altKey: false, expected: 'Control' },

@@ -12,12 +12,12 @@ export class CustomItemValidationService {
     private httpClient: HttpClient
   ) {}
 
-  customItemExists(estimateId: string, itemDescription: string, sizeString: string) {
+  customItemExists(estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.estimateLineItemBaseURI}/v1/${estimateId}/components/exists` +
         `?itemDescription=${encodedDescription}` +
-        `&sizeString=${sizeString}` + `&catalog=${Catalog.Custom}`
+        `&catalog=${Catalog.Custom}`
     );
   }
 }

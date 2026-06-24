@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectListControlsComponent } from './project-list-controls.component';
 
 describe('ProjectListControlsComponent', () => {
@@ -9,25 +7,13 @@ describe('ProjectListControlsComponent', () => {
 	let fixture: ComponentFixture<ProjectListControlsComponent>;
 
 	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [
-				ProjectListControlsComponent,
-				RouterTestingModule,
-				TranslocoTestingModule.forRoot({
-					langs: { en: {} },
-					translocoConfig: {
-						availableLangs: ['en'],
-						defaultLang: 'en',
-					},
-				}),
-			],
-			providers: [provideZoneChangeDetection()],
-			schemas: [CUSTOM_ELEMENTS_SCHEMA],
-		}).compileComponents();
-
+		jest.resetAllMocks();
 		TestBed.overrideComponent(ProjectListControlsComponent, {
-			set: { schemas: [NO_ERRORS_SCHEMA] },
+			set: { imports: [], providers: [], template: '' },
 		});
+		await TestBed.configureTestingModule({
+			providers: [provideZoneChangeDetection()],
+		}).compileComponents();
 
 		fixture = TestBed.createComponent(ProjectListControlsComponent);
 		component = fixture.componentInstance;
@@ -124,4 +110,62 @@ describe('ProjectListControlsComponent', () => {
 		expect(clearSpy).toHaveBeenCalled();
 		expect(refreshSpy).toHaveBeenCalled();
 	});
+
+	it('should emit empty tags when value is neither string nor array', () => {
+		const emitSpy = jest.spyOn(component.searchTagsChange, 'emit');
+
+		component.onSearchTagsChange(42 as unknown as string);
+
+		expect(emitSpy).toHaveBeenCalledWith([]);
+	});
+
+	it('should emit search term changes', () => {
+		const emitSpy = jest.spyOn(component.searchTermChange, 'emit');
+
+		component.onSearchTermChange('hello');
+
+		expect(emitSpy).toHaveBeenCalledWith('hello');
+	});
+
+	it('should handle onSearchFieldsSelectChange with a real select element', () => {
+		const emitSpy = jest.spyOn(component.searchFieldsChange, 'emit');
+
+		const option = document.createElement('option');
+		option.value = 'name';
+		const select = document.createElement('select');
+		select.appendChild(option);
+		option.selected = true;
+
+		const event = { target: select } as unknown as Event;
+		component.onSearchFieldsSelectChange(event);
+
+		expect(emitSpy).toHaveBeenCalledWith(['name']);
+	});
+
+	it('should emit filtered search fields when array contains valid entries', () => {
+		const emitSpy = jest.spyOn(component.searchFieldsChange, 'emit');
+
+		component.onSearchFieldsChange(['name', 'invalid']);
+
+		expect(emitSpy).toHaveBeenCalledWith(['name']);
+	});
+
+	it('should compute sort options when sort order is desc', () => {
+		fixture.componentRef.setInput('sortOrder', 'desc');
+		fixture.detectChanges();
+
+		const options = component.sortOptions();
+		expect(options.length).toBeGreaterThan(0);
+		expect(options[0].label).toContain(component.sortFieldLabels[options[0].value]);
+	});
+	
+  it('should emit general contractor sort field changes when valid', () => {
+		const emitSpy = jest.spyOn(component.sortFieldChange, 'emit');
+
+		component.onSortFieldChange('generalcontractor.name');
+
+		expect(emitSpy).toHaveBeenCalledWith('generalcontractor.name');
+	});
+
 });
+

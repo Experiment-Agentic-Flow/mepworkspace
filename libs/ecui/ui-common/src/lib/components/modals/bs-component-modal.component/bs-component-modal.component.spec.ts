@@ -22,7 +22,8 @@ describe('BsComponentModalComponent', () => {
   let component: BsComponentModalComponent;
   let fixture: ComponentFixture<BsComponentModalComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [BsComponentModalComponent],
       providers: [
@@ -43,26 +44,58 @@ describe('BsComponentModalComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('should show and hide modal dialog', () => {
+  describe('show', () => {
+    it('should call jQuery modal when show is called with closeClickOutside true', () => {
       component.closeClickOutside = true;
       component.show();
-
-      // Updated the tests to mock jquery and to check only that jquery.modal() is called
-      const element = document.getElementById(component.id);
-      expect(element).toBeTruthy();
       expect(jestMockModal).toHaveBeenCalledTimes(1);
+    });
 
+    it('should call jQuery modal when show is called with closeClickOutside false', () => {
       component.closeClickOutside = false;
       component.show();
-      expect(jestMockModal).toHaveBeenCalledTimes(2);
+      expect(jestMockModal).toHaveBeenCalledTimes(1);
+    });
 
+    it('should call jQuery modal when show is called with modalDialog false', () => {
       component.modalDialog = false;
       component.show();
-      expect(jestMockModal).toHaveBeenCalledTimes(3);
+      expect(jestMockModal).toHaveBeenCalledTimes(1);
+    });
+  });
 
+  describe('hide', () => {
+    it('should call jQuery modal hide when hide is called', () => {
       component.hide();
-      expect(jestMockModal).toHaveBeenCalledTimes(4);
+      expect(jestMockModal).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onKeyUpHandler', () => {
+    it('should emit onKeyUp event when onKeyUpHandler is called', () => {
+      const emitSpy = jest.spyOn(component.onKeyUp, 'emit');
+      const event = new KeyboardEvent('keyup', { key: 'Escape' });
+      component.onKeyUpHandler(event);
+      expect(emitSpy).toHaveBeenCalledWith(event);
+    });
+  });
+
+  describe('init', () => {
+    it('should execute without error when init is called with data', () => {
+      expect(() => component.init({ someData: true })).not.toThrow();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should remove modal-backdrop elements when component is destroyed', () => {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop show';
+      document.body.appendChild(backdrop);
+
+      component.ngOnDestroy();
+
+      const remaining = document.getElementsByClassName('modal-backdrop show');
+      expect(remaining.length).toBe(0);
     });
   });
 

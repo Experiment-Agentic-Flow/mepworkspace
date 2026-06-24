@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 {
@@ -56,6 +55,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     #region Common Annotation Data
 
     private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _expectedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
 
@@ -90,7 +90,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private ManualCountHelper _manualCountHelper;
     private SettingsStyleHelper _settingsStyleHelper;
     private WaitHelper _waitHelper;
-
     #endregion Private Variables
 
     #region Constructor
@@ -158,6 +157,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _expectedDrawnCountReviewOnDrawing = data[31];
       _drawnCountDeletedPoint = data[32];
       _customStyleData = common[16];
+      _defaultStyleData = common[15];
     }
 
     #endregion Constructor
@@ -193,10 +193,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator validates the count of drawn results")]
     public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
-      PointCoords[] xyPointCoords = { new(535, 501) };
+      PointCoords[] xyPointCoords = { new(535, 502) };
       PointCoords[] deSelectPointCoords = { new(75, 75) };
 
       DrawPrimaryAutoCountResults(0);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -207,9 +208,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void ThenTheEstimatorValidatesTheCountOfDrawResultsByReviewOnDrawing()
     {
       PointCoords[] xyPointCoords = { new(535, 648) };
-      _expectedStyleData = _customStyleData;
+      var _expectedStyleData = _defaultStyleData;
 
-      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
@@ -233,7 +233,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _lengthHelper.DrawBasicUnlinkedLength(LengthCoords);
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(CountCoords);
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
       (
       "baselineReviewOnDrawingCanvas.webp",
@@ -273,7 +272,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAutoCountPage.ClickAddMissedSymbolsToggle();
       Assert.Equal(_missingResultsAdded.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
-      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountModalReviewOnDrawing();
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
     }
 
     [When(@"the estimator creates a primary Auto Count with custom rotation")]
@@ -331,16 +330,9 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _expectedUncountedSearchResults = _reviewOnDrawingUncounted;
 
       CreatePrimaryAutoCount(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _graphicalTakeoffAutoCountHelper.DeselectResultsReviewOnDrawing();
-      _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
-      _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
       _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
       _graphicalTakeoffAutoCountPage.WaitForTextReviewOnDrawingUncountedResults();
       Assert.Equal(_reviewOnDrawingUncounted.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());

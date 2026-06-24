@@ -4,13 +4,14 @@ import { EstimateAssembliesTakeoffContainerFacade } from './estimate-assemblies-
 import * as estimateAssembliesTakeoffContainerActions from './estimate-assemblies-takeoff-container.actions';
 import { Store } from '@ngrx/store';
 import { EstimateAssembliesTakeoffPartialState } from '../../estimate-assemblies-takeoff.reducer';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('EstimateAssembliesTakeoffContainerFacade', () => {
   let store: MockStore<EstimateAssembliesTakeoffPartialState>;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [EstimateAssembliesTakeoffContainerFacade, provideMockStore({})],
@@ -24,15 +25,15 @@ describe('EstimateAssembliesTakeoffContainerFacade', () => {
   });
 
   describe('takeoffContentSelected', () => {
-    it('should dispatch the contentSelected action', () => {
+    it('should dispatch the assemblySelectedForTakeoff action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
-      const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
+      const assemblyData = { catalog: 'Custom', itemId: 'itemId' };
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);
-      subject.takeoffContentSelected(content);
+      subject.takeoffContentSelected(assemblyData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.contentSelected({ content }));
+      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assemblyData }));
     });
   });
 });

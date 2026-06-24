@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
 .grid-container {
   display: flex;
   flex-direction: column;
@@ -11,9 +16,23 @@
     font-size: 12px !important;
   }
 
+  .grid-area {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+
+    dx-data-grid {
+      display: block;
+      height: 100%;
+    }
+  }
+
   .bom-toolbar {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 8px;
     padding: 8px 12px;
     background: var(--fab-color-surface-page);
@@ -25,6 +44,11 @@
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
+    }
+
+    .search-group {
+      flex: 1 1 auto;
+      min-width: 0;
     }
   }
 }

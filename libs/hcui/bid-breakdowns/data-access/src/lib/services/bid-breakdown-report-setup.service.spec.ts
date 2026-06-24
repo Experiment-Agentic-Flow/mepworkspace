@@ -1,5 +1,8 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -18,9 +21,13 @@ describe('BidBreakdownReportSetupService', () => {
   let mepAuthenticateApi: AuthenticateApi;
   let applicationSettingsApi: ApplicationSettingsApi;
   let translocoService: TranslocoService;
+  let bidBreakdownFacade: BidBreakdownFacade;
+  let hcuiWbsApi: HcuiWbsApi;
 
   let reportConfiguration$: BehaviorSubject<ReportConfiguration | null>;
   let selectedEstimateSignal: WritableSignal<Estimate | null>;
+  let selectedBidBreakdownDefinitionSignal: WritableSignal<BidBreakdownDefinition | null>;
+  let customerForestId: WritableSignal<string>;
 
   const mockReportConfig = {
     id: 'report-id',
@@ -35,9 +42,20 @@ describe('BidBreakdownReportSetupService', () => {
     currency: 'USD',
   } as Estimate;
 
+  const mockBidBreakdownDefinition: BidBreakdownDefinition = {
+    id: 'def-1',
+    name: 'Test Breakdown',
+    estimateId: 'est-1',
+    roundTotal: 0,
+    autoAllocationMethod: 'None',
+    groupedBy: [{ fieldName: 'Phase', categoryId: 'wbs-cat-1', isWBSGrouping: true, order: 0 }],
+  };
+
   beforeEach(() => {
     reportConfiguration$ = new BehaviorSubject<ReportConfiguration | null>(null);
     selectedEstimateSignal = signal<Estimate | null>(null);
+    selectedBidBreakdownDefinitionSignal = signal<BidBreakdownDefinition | null>(null);
+    customerForestId = signal<string>('forest-123');
 
     reportsFacade = MockService(ReportsFacade, {
       reportConfiguration$: reportConfiguration$.asObservable(),
@@ -55,6 +73,12 @@ describe('BidBreakdownReportSetupService', () => {
     translocoService = MockService(TranslocoService, {
       getActiveLang: jest.fn().mockReturnValue('en'),
     });
+    bidBreakdownFacade = MockService(BidBreakdownFacade, {
+      selectedBidBreakdownDefinition: selectedBidBreakdownDefinitionSignal,
+    });
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      customerForestId: customerForestId,
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -65,6 +89,8 @@ describe('BidBreakdownReportSetupService', () => {
         { provide: AuthenticateApi, useValue: mepAuthenticateApi },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
       ],
     });
 
@@ -84,8 +110,9 @@ describe('BidBreakdownReportSetupService', () => {
   });
 
   describe('embedConfig$', () => {
-    it('should emit configuration when reportConfiguration and estimate are both present', (done) => {
+    it('should emit configuration when reportConfiguration, estimate, and bid breakdown definition are all present', (done) => {
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
 
       service.embedConfig$.subscribe((config) => {
         expect(config.embedUrl).toEqual(mockReportConfig.embedUrl);
@@ -99,9 +126,10 @@ describe('BidBreakdownReportSetupService', () => {
 
     it('should include all required Power BI parameter values', (done) => {
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
 
       service.embedConfig$.subscribe((config) => {
-        const names = config.parameterValues.map((p) => p.name);
+        const names = config.parameterValues?.map((p) => p.name);
         expect(names).toContain('Language');
         expect(names).toContain('EstimateId');
         expect(names).toContain('AccessToken');
@@ -109,6 +137,9 @@ describe('BidBreakdownReportSetupService', () => {
         expect(names).toContain('UserEstimateId');
         expect(names).toContain('EstimateName');
         expect(names).toContain('CustomerId');
+        expect(names).toContain('BidBreakdownDefinitionId');
+        expect(names).toContain('WbsForestId');
+        expect(names).toContain('WbsCategoryId');
         done();
       });
 
@@ -117,23 +148,40 @@ describe('BidBreakdownReportSetupService', () => {
 
     it('should map estimate fields to correct parameter values', (done) => {
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
 
       service.embedConfig$.subscribe((config) => {
-        const find = (name: string) => config.parameterValues.find((p) => p.name === name)?.value;
+        const find = (name: string) => config.parameterValues?.find((p) => p.name === name)?.value;
         expect(find('EstimateId')).toEqual('est-1');
         expect(find('UserEstimateId')).toEqual('user-est-1');
         expect(find('EstimateName')).toEqual('Test Estimate');
         expect(find('AccessToken')).toEqual('access-token-value');
         expect(find('CustomerId')).toEqual('tenant-123');
         expect(find('Language')).toEqual('en');
+        expect(find('BidBreakdownDefinitionId')).toEqual('def-1');
+        expect(find('WbsForestId')).toEqual('forest-123');
+        expect(find('WbsCategoryId')).toEqual('wbs-cat-1');
         done();
       });
 
       reportConfiguration$.next(mockReportConfig);
     });
 
+    it('should not emit when no BidBreakdownDefinition is selected', () => {
+      selectedEstimateSignal.set(mockEstimate);
+      // selectedBidBreakdownDefinitionSignal remains null
+      reportConfiguration$.next(mockReportConfig);
+
+      const emits: any[] = [];
+      const sub = service.embedConfig$.subscribe((config) => emits.push(config));
+      sub.unsubscribe();
+
+      expect(emits).toHaveLength(0);
+    });
+
     it('should not emit when reportConfiguration is null', () => {
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
       // reportConfiguration$ stays null
 
       const emits: any[] = [];
@@ -146,6 +194,7 @@ describe('BidBreakdownReportSetupService', () => {
     it('should not emit when selectedEstimate is null', () => {
       // selectedEstimateSignal stays null (default)
       reportConfiguration$.next(mockReportConfig);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
 
       const emits: any[] = [];
       const sub = service.embedConfig$.subscribe((config) => emits.push(config));
@@ -156,6 +205,7 @@ describe('BidBreakdownReportSetupService', () => {
 
     it('should emit only once (take(1))', () => {
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
       reportConfiguration$.next(mockReportConfig);
 
       const emits: any[] = [];
@@ -170,6 +220,7 @@ describe('BidBreakdownReportSetupService', () => {
 
     it('should set tokenType to Embed', (done) => {
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
 
       service.embedConfig$.subscribe((config) => {
         // pbi.models.TokenType.Embed = 1
@@ -186,9 +237,10 @@ describe('BidBreakdownReportSetupService', () => {
         .mockReturnValue([{ type: 'integer', value: '0' }] as Intl.NumberFormatPart[]);
 
       selectedEstimateSignal.set(mockEstimate);
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
 
       service.embedConfig$.subscribe((config) => {
-        const currencyParam = config.parameterValues.find((p) => p.name === 'Currency');
+        const currencyParam = config.parameterValues?.find((p) => p.name === 'Currency');
         expect(currencyParam?.value).toEqual('');
         jest.restoreAllMocks();
         done();

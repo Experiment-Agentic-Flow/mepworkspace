@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
 import { DatabaseService } from '../services/databases.service';
 import { CrewService } from '../services/crew.service';
 import { BlendedRateTableService } from '../services/blendedRateTable.service';
 import * as LabEqActions from './labeqdb.actions';
 import { of } from 'rxjs';
 import { LabEqTradeService } from '../services/labeqtrade.service';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { RateTableService } from '../services/ratetable.service';
-import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/lab-eq-blended-rate-table-dto';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
 
 @Injectable()
 export class LabEqDbsEffects {

@@ -62,6 +62,9 @@ export class StatusChipComponent {
     success: { bgColor: '#e8f5eb', textColor: '#1e8a44', icon: 'check_circle' },
     done: { bgColor: '#e8f5eb', textColor: '#1e8a44', icon: 'check_circle' },
 
+    /** Released / staged for fabrication — distinct from Complete (green). */
+    ready: { bgColor: '#cffafe', textColor: '#155e75', icon: 'bolt' },
+
     // Review states
     'in-review': { bgColor: '#fff4e5', textColor: '#e87722', icon: 'rate_review' },
     review: { bgColor: '#fff4e5', textColor: '#e87722', icon: 'rate_review' },

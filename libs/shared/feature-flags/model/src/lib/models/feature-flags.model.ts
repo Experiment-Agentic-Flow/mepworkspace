@@ -9,7 +9,6 @@ export interface IFeatureToggle {
   TruEst_LC_AutoCount: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_HVAC: boolean;
-  Twine_LaborRateTables: boolean;
   Twine_Alternates: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
@@ -26,17 +25,15 @@ export interface IFeatureToggle {
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_Designations: boolean;
-  TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
   C2F_Repair: boolean;
-  TruEst_ReplaceAssembly: boolean;
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
-  TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
+  TruEst_DesignationLinkAutocount: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -51,7 +48,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   LC_DebugTools: boolean;
   TruEst_HVAC: boolean;
-  Twine_LaborRateTables: boolean;
   Twine_Alternates: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
@@ -74,17 +70,15 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Typicals: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_Designations: boolean;
-  TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
   C2F_Repair: boolean;
-  TruEst_ReplaceAssembly: boolean;
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
-  TruEst_LC_2DCanvas_ManualDrawingAlignment: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
+  TruEst_DesignationLinkAutocount: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -98,7 +92,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   LC_DebugTools: false,
   TruEst_HVAC: false,
-  Twine_LaborRateTables: false,
   Twine_Alternates: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
@@ -121,15 +114,13 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Typicals: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_Designations: false,
-  TruEst_DEV_FilterTopazResults: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
   C2F_Repair: false,
-  TruEst_ReplaceAssembly: false,
   Corsa_Sandbox: false,
   TruEst_SupplierPricing_CustomItems: false,
   TruEst_CostAllocation: false,
   TruEst_LC_ProfilePanelUpdate: false,
-  TruEst_LC_2DCanvas_ManualDrawingAlignment: false,
   TruEst_LC_2DCanvas_RestoreVersion: false,
+  TruEst_DesignationLinkAutocount: false,
 };

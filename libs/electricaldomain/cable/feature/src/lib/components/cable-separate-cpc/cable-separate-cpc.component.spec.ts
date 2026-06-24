@@ -16,9 +16,9 @@ describe('CableSeparateCpcComponent', () => {
   // Define calculation results and available options at class level
   const calculationResults = { actualSize: 10 };
   const availableSizeOptions = [
-    { value: 1, displayValue: '1 mm²', available: true, notAvailableReason: null },
-    { value: 2, displayValue: '2.5 mm²', available: true, notAvailableReason: null },
-    { value: 10, displayValue: '10 mm²', available: true, notAvailableReason: null }
+    { value: 1, size: 1, displayValue: '1 mm²', available: true, notAvailableReason: null },
+    { value: 2, size: 2.5, displayValue: '2.5 mm²', available: true, notAvailableReason: null },
+    { value: 10, size: 10, displayValue: '10 mm²', available: true, notAvailableReason: null }
   ];
   
   let sepCpc: SeparateCpcConductor = { isAuto: true, isUsed: true, sizeId: 1 };

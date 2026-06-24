@@ -21,6 +21,7 @@
           data-test-input="parallelRuns"
           [min]="1"
           [max]="100"
+          [format]="'#,##0'"
           [inputAttr]="{ maxLength: 3, onFocus: 'this.select()' }"
           [formControl]="parallelRunsControl"
         >

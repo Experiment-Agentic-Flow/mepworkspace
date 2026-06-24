@@ -1,5 +1,5 @@
 import { TranslocoService } from "@jsverse/transloco";
-import { LabEqItemRow } from "./labeqitemrow";
+import { LabEqItemRow } from "./lab-eq-item-row";
 import {
   FindState,
   DropdownItem,

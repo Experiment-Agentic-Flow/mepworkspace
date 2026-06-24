@@ -32,7 +32,23 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Output() inputBlur = new EventEmitter<void>();
   }
 
-  return { ModusWcTimeInput };
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-label',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputLabel {}
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-feedback',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputFeedback {}
+
+  return { ModusWcTimeInput, ModusWcInputLabel, ModusWcInputFeedback };
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';

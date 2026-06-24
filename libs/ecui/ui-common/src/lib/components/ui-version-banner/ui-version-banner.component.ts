@@ -1,26 +1,9 @@
-import { Component, OnInit, ElementRef, Injectable } from '@angular/core';
+import { Component, OnInit, ElementRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-//import { environment } from "apps/ecui/src/environments/environment";
-
-export interface Ping {
-  PingResponse: ClientVersion
-}
-
-export interface ClientVersion {
-  Version: string;
-  Environment: string;
-}
-
-export abstract class BannerLocationProvider {
-  abstract getLocation(): Location;
-}
-
-@Injectable()
-export class WindowBannerLocationProvider extends BannerLocationProvider {
-  getLocation(): Location {
-    return window.location;
-  }
-}
+import { ClientVersion } from './client-version.interface';
+import { Ping } from './ping.interface';
+import { BannerLocationProvider } from './banner-location-provider';
+import { WindowBannerLocationProvider } from './window-banner-location-provider';
 
 @Component({
   selector: 'ui-version-banner',

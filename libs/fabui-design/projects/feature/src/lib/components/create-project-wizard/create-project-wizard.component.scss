@@ -256,6 +256,36 @@
   &:active {
     transform: translateY(0);
   }
+
+  &.selection-card--disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+    pointer-events: none;
+
+    &:hover {
+      border-color: var(--fab-color-border-default);
+      box-shadow: none;
+      transform: none;
+    }
+
+    .card-icon-large {
+      opacity: 0.85;
+    }
+  }
+}
+
+.selection-coming-soon-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--modus-wc-color-base-white, #fff);
+  background: var(--modus-wc-color-secondary, #6a6e79);
+  border-radius: 999px;
 }
 
 .card-icon-large {

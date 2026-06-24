@@ -10,6 +10,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcSlider } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 
 /**
  * Thin wrapper around `<modus-wc-slider>` that implements `ControlValueAccessor`.
@@ -24,7 +25,7 @@ import { ModusWcSlider } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-slider',
   standalone: true,
-  imports: [ModusWcSlider],
+  imports: [ModusWcSlider, FabuiModusWcLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-slider.component.scss',
   providers: [
@@ -35,6 +36,14 @@ import { ModusWcSlider } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-slider
       [customClass]="customClass()"
       [disabled]="isDisabled"
@@ -65,6 +74,10 @@ export class FabuiModusWcSlider implements ControlValueAccessor {
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
   step = input<number | undefined>(undefined);
+
+  // ---- Angular wrapper label (uses FabuiModusWcLabel) ----
+  /** Renders a `<fabui-modus-wc-label>` above the slider. */
+  customLabel = input<string | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the numeric slider value whenever the value changes. */

@@ -30,6 +30,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileMapping: FileMapping | null;
   originalFileMapping: FileMapping | null;
   calculations: FileCalculation[] | null;
+  primaryKeyTargetFields: string[];
   comparisonResults: GetComparisonResultsResponse | null;
 }
 
@@ -52,6 +53,7 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileMapping: null,
   originalFileMapping: null,
   calculations: null,
+  primaryKeyTargetFields: [],
   comparisonResults: null,
 });
 
@@ -77,6 +79,7 @@ const reducer = createReducer(
     ...state,
     uploadFileStatus: UploadFileStatus.Done,
     uploadedFileId: response.fileId,
+    uploadFileError: null,
   })),
   on(FileProcessingActions.uploadFileFailure, (state, { error }) => ({
     ...state,
@@ -88,6 +91,7 @@ const reducer = createReducer(
     ...state,
     uploadFileStatus: null,
     uploadedFileId: null,
+    uploadFileError: null,
   })),
 
   on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
@@ -102,8 +106,9 @@ const reducer = createReducer(
 
   on(FileProcessingActions.saveFileMetadataSuccess, (state, { response }) => ({
     ...state,
-    uploadFileStatus: null,
-    fileProcessingJobs: [...(state.fileProcessingJobs ?? []), response],
+    fileProcessingJobs: (state.fileProcessingJobs ?? []).map((job) =>
+      job.fileId === response.fileId ? response : job
+    ),
   })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
@@ -119,7 +124,10 @@ const reducer = createReducer(
     fileProcessingJobs: [],
     error,
   })),
-
+  on(FileProcessingActions.getFile, (state) => ({
+    ...state,
+    fileProcessingJob: null,
+  })),
   on(FileProcessingActions.getFileSuccess, (state, { file }) => ({
     ...state,
     fileProcessingJob: file,
@@ -174,23 +182,32 @@ const reducer = createReducer(
   })),
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
+    calculations: null,
+    primaryKeyTargetFields: [],
   })),
-  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
+  on(FileProcessingActions.getCalculationsSuccess, (state, { calculations, primaryKeyTargetFields }) => ({
     ...state,
     calculations,
+    primaryKeyTargetFields,
+  })),
+  on(FileProcessingActions.togglePrimaryKeyTargetField, (state, { targetField }) => ({
+    ...state,
+    primaryKeyTargetFields: state.primaryKeyTargetFields.includes(targetField)
+      ? state.primaryKeyTargetFields.filter((f) => f !== targetField)
+      : [...state.primaryKeyTargetFields, targetField],
   })),
   on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
     ...state,
     calculations: null,
     error,
   })),
-  on(FileProcessingActions.confirmCalculations, (state) => ({
+  on(FileProcessingActions.saveAndConfirmCalculations, (state) => ({
     ...state,
   })),
-  on(FileProcessingActions.confirmCalculationsSuccess, (state) => ({
+  on(FileProcessingActions.saveAndConfirmCalculationsSuccess, (state) => ({
     ...state,
   })),
-  on(FileProcessingActions.confirmCalculationsFailure, (state, { error }) => ({
+  on(FileProcessingActions.saveAndConfirmCalculationsFailure, (state, { error }) => ({
     ...state,
     error,
   })),
@@ -230,6 +247,12 @@ const reducer = createReducer(
     ...state,
   })),
   on(FileProcessingActions.downloadTransformationErrorReportFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(FileProcessingActions.downloadRawFile, (state) => ({ ...state })),
+  on(FileProcessingActions.downloadRawFileSuccess, (state) => ({ ...state })),
+  on(FileProcessingActions.downloadRawFileFailure, (state, { error }) => ({
     ...state,
     error,
   }))

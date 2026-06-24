@@ -1,13 +1,16 @@
-import { effect, Injectable } from '@angular/core';
+import { computed, effect, Injectable, Injector } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Store } from '@ngrx/store';
 import * as StylesActions from './styles.actions';
 import { StylesPartialState } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
+
+const activeStyleName_settingsKey = 'activeStyleName';
 
 @Injectable({ providedIn: 'root' })
 export class StylesFacade {
@@ -24,6 +27,12 @@ export class StylesFacade {
 
   activeStyle$ = this.store.select(stylesQuery.getActiveStyle);
   activeStyle = toSignal(this.activeStyle$);
+
+  private readonly activeStyleName = this.store.selectSignal(stylesQuery.getActiveStyleName);
+
+  private readonly activeStyleNameSetting = computed(
+    () => this.userSettingsApi.userSettings()[activeStyleName_settingsKey]
+  );
 
   companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
   companyStyles = toSignal(this.companyStyles$);
@@ -44,8 +53,15 @@ export class StylesFacade {
   constructor(
     private store: Store<StylesPartialState>,
     private licenseApi: LicenseApi,
-    private applicationSettingsApi: ApplicationSettingsApi
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private injector: Injector,
+    private userSettingsApi: UserSettingsApi
   ) {
+    this.loadCompanyStyles();
+    this.syncActiveStyleNameWithUserSettings();
+  }
+
+  private loadCompanyStyles() {
     effect(() => {
       const licenseAccountId = this.licenseApi.licenseAccountId();
       const region = this.applicationSettingsApi.region();
@@ -55,6 +71,25 @@ export class StylesFacade {
         this.store.dispatch(StylesActions.loadCompanyStyles({ region }));
       }
     });
+  }
+
+  private async syncActiveStyleNameWithUserSettings() {
+    await this.userSettingsApi.loadedPromise;
+
+    const initialUserSettings = this.userSettingsApi.userSettings();
+    if (activeStyleName_settingsKey in initialUserSettings) {
+      const styleName = initialUserSettings[activeStyleName_settingsKey] as string;
+      this.setActiveStyleName(styleName);
+    }
+
+    effect(
+      () => {
+        if (this.activeStyleName() !== this.activeStyleNameSetting()) {
+          this.userSettingsApi.updateUserSettings(activeStyleName_settingsKey, this.activeStyleName());
+        }
+      },
+      { injector: this.injector }
+    );
   }
 
   loadJobStyles(jobId: string, industry: Industry) {
@@ -81,8 +116,8 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.setActiveStyle({ styleId: styleId }));
   }
 
-  resetActiveStyle() {
-    this.store.dispatch(StylesActions.resetActiveStyle());
+  private setActiveStyleName(styleName: string) {
+    this.store.dispatch(StylesActions.setActiveStyleName({ styleName }));
   }
 
   setSelectedStyle(styleId: string) {

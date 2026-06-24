@@ -9,11 +9,9 @@ import { AssemblyCategory, CalculationBaseType, ItemMeasureType } from '@hcworks
 @Injectable()
 export class AssemblyItemsFacade {
   assemblyItems$: Observable<AssemblyItem[]>;
-  assemblyCategory: Signal<AssemblyCategory | undefined>;
 
   constructor(private store: Store<any>) {
     this.assemblyItems$ = this.store.select(AssemblyTakeoffQuery.getAssemblyItems);
-    this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
   }
 
   favoriteItemAdded(itemId: string, catalog: string) {

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { ProjectsPartialState } from './projects.reducer';
+import { ProjectsPartialState } from './projects-partial-state.interface';
 import { projectsQuery } from './projects.selectors';
 import {
   LoadProjects,

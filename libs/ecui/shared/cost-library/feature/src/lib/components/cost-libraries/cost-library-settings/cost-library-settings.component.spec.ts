@@ -1,6 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
   LibraryDataDto,
@@ -40,6 +41,7 @@ describe('CostLibrarySettingsComponent', () => {
   let mockFeatureFlagSignal = signal(false);
 
   const costLibraryServiceStub = <any>{
+
     update(id, patch) {
       return of([]);
     },
@@ -88,6 +90,7 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   beforeEach(() => {
+    mockFeatureFlagSignal.set(false);
     fixture = TestBed.createComponent(CostLibrarySettingsComponent);
     component = fixture.componentInstance;
     component.library = new LibraryDataVM();
@@ -137,40 +140,48 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('Should check ngOnInit', () => {
+    it('should load all cost libraries and populate id-name map when service call succeeds', () => {
       const costLibraryService = TestBed.inject(CostLibraryService);
-      const spy = spyOn(costLibraryService, 'get');
-      spy.and.returnValue(of(new Error('error')) as any);
+      const list = [
+        { id: '1', name: 'name1' },
+        { id: '2', name: 'name2' },
+        { id: '3', name: 'name3' },
+      ];
+      const spy = jest.spyOn(costLibraryService, 'get').mockReturnValue(of(list) as any);
 
       component.ngOnInit();
 
-      const list = [];
-      for (let i = 1; i < 4; i++) {
-        const List = { id: '' + i, name: 'name' + i };
-        list.push(List);
-      }
-      spy.and.returnValue(of(list) as any);
-
-      component.ngOnInit();
       expect(spy).toHaveBeenCalled();
-      expect(component.showSnackbar).toBeTruthy();
+    });
+
+    it('should show snackbar when service call fails', () => {
+      const costLibraryService = TestBed.inject(CostLibraryService);
+      jest.spyOn(costLibraryService, 'get').mockReturnValue(throwError({ message: 'error' }) as any);
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate').mockReturnValue(Promise.resolve(true));
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
+
+      component.ngOnInit();
+
+      expect(showSnackbarSpy).toHaveBeenCalled();
     });
   });
 
   describe('ngOnChanges', () => {
-    it('Should call ngOnChanges', () => {
+    it('should update name and nameBackUp when library input changes with a name', () => {
       component.ngOnChanges({ library: new SimpleChange(undefined, undefined, true) });
 
       const name = { name: 'New' };
       component.ngOnChanges({ library: new SimpleChange(undefined, name, true) });
       fixture.detectChanges();
+      expect(component.nameBackUp).toEqual('New');
       expect(component.nameBackUp).toEqual(component.name.value);
       expect(component.name.hasValue).toBeTruthy();
     });
   });
 
   describe('validateNameBlur', () => {
-    it('Should validate name', () => {
+    it('should return false and set required error when name is empty', () => {
       component.name.setValueDirect('');
       expect(component.name.validatorBlur()).toBeFalsy();
 
@@ -198,7 +209,7 @@ describe('CostLibrarySettingsComponent', () => {
       expect(component.validateNameBlur()).toBeTruthy();
     });
 
-    it('trims spaces from name', () => {
+    it('should trim whitespace from name value when validating on blur', () => {
       component.name.setValueDirect('  Sample  ');
       expect(component.validateNameBlur()).toBeTruthy();
       expect(component.name.value).toBe('Sample');
@@ -206,36 +217,48 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('changeName', () => {
-    it('On Changing Name', () => {
+    it('should not change name value or set error when name has no changes', () => {
       component.name.value = 'Sample edited';
       component.changeName();
       expect(component.name.value).toBe('Sample edited');
       expect(component.name.hasError).toBeFalsy();
+    });
 
-      let error: any = { status: 409 };
-      let spy = spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error) as any);
+    it('should set costLibraryAlreadyExists error when update returns 409 conflict', () => {
+      const error409: any = { status: 409 };
+      jest.spyOn(costLibraryServiceStub, 'update').mockReturnValue(throwError(error409) as any);
       component.name.value = 'value';
       component.name.setInitialValue('valuenew');
-      component.changeName();
-      expect(component.showSnackbar).toBeTruthy();
 
-      error = { status: 500 };
-      spy.and.returnValue(throwError(error) as any);
+      component.changeName();
+
+      expect(component.name.errorCode).toBe('costLibraryAlreadyExists');
+      expect(component.name.focused).toBeTruthy();
+    });
+
+    it('should show snackbar when update fails with a non-409 server error', () => {
+      const error500: any = { status: 500 };
+      jest.spyOn(costLibraryServiceStub, 'update').mockReturnValue(throwError(error500) as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
       component.name.value = 'value';
       component.name.setInitialValue('valuenew');
+
       component.changeName();
-      expect(component.showSnackbar).toBeTruthy();
+
+      expect(showSnackbarSpy).toHaveBeenCalled();
     });
   });
 
   describe('onKeyUpEdit', () => {
-    it('On Edit', () => {
+    it('should not begin edit when non-activating key is pressed', () => {
       let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
 
       component.onKeyUpEdit(event);
       expect(component.name.focused).toBeFalsy();
+    });
 
-      event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    it('should begin edit and focus name when Space key is pressed', () => {
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
 
       component.onKeyUpEdit(event);
       expect(component.name.focused).toBeTruthy();
@@ -243,10 +266,16 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('onKeyUpOnline', () => {
-    it('Should be able to toggle online', () => {
-      let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    it('should not toggle online when a non-activating key is pressed', () => {
+      const initialOnlineState = component.library.isOnline;
+      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+
       component.onKeyUpOnline(event);
 
+      expect(component.library.isOnline).toBe(initialOnlineState);
+    });
+
+    it('should toggle library online and emit libraryUpdated when Enter key is pressed and update succeeds', () => {
       component.library = new LibraryDataVM();
       component.library.id = 'Library 1';
       component.library.isOnline = false;
@@ -254,52 +283,64 @@ describe('CostLibrarySettingsComponent', () => {
       const data = new LibraryDataDto();
       data.isOnline = false;
       const costLibraryService = TestBed.inject(CostLibraryService);
-      const patch = new JsonPatch();
-      const libraryServiceSpy = spyOn(costLibraryService, 'update');
-      libraryServiceSpy.and.returnValue(of(data) as any);
+      const libraryServiceSpy = jest.spyOn(costLibraryService, 'update').mockReturnValue(of(data) as any);
+      const emitSpy = jest.spyOn(component.libraryUpdated, 'emit');
 
-      event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      const spy = spyOn(component.libraryUpdated, 'emit');
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpOnline(event);
-      expect(component.library.isOnline).toBeFalsy();
       fixture.detectChanges();
 
+      expect(libraryServiceSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'isOnline' }));
+    });
+
+    it('should show snackbar when toggling online fails', () => {
+      component.library = new LibraryDataVM();
+      component.library.id = 'Library 1';
       component.library.isOnline = true;
-      data.isOnline = true;
-      libraryServiceSpy.and.returnValue(of(data) as any);
-      event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      component.onKeyUpOnline(event);
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
-      expect(component.library.isOnline).toBeTruthy();
+      const costLibraryService = TestBed.inject(CostLibraryService);
+      jest.spyOn(costLibraryService, 'update').mockReturnValue(throwError('error') as any);
+      const showSnackbarSpy = jest.spyOn(component, 'showSnackbar');
 
-      libraryServiceSpy.and.returnValue(throwError('error') as any);
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpOnline(event);
       fixture.detectChanges();
-      expect(component.showSnackbar).toBeTruthy();
+
+      expect(showSnackbarSpy).toHaveBeenCalled();
     });
   });
 
   describe('onKeyUpPricing', () => {
-    it('Should be able to enable Pricing', () => {
+    it('should not toggle pricing when a non-activating key is pressed', () => {
       mockFeatureFlagSignal.set(true);
       fixture.detectChanges();
 
-      let event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const simpleModalShowSpy = jest.spyOn(component.simpleModal, 'show');
+      const confirmModalShowSpy = jest.spyOn(component.confirmModal, 'show');
+      const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpPricing(event);
 
-      event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      expect(simpleModalShowSpy).not.toHaveBeenCalled();
+      expect(confirmModalShowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should open confirm modal when pricing is enabled and no cost centers exist', () => {
+      mockFeatureFlagSignal.set(true);
+      fixture.detectChanges();
+
+      const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.library = new LibraryDataVM();
       component.library.costCenters = new Array<CostCenterVM>();
-      const isCostCenter = component.hasCostCenters;
       component.onKeyUpPricing(event);
       component.confirmOk();
       const cc = component.costCenters;
 
-      event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      component.onKeyUpPricing(event);
-      component.confirmCancel();
-      expect(component.simpleModal.show).toBeTruthy();
+      expect(cc).toBeDefined();
+    });
+
+    it('should show cant-disable modal when pricing is enabled and cost centers exist', () => {
+      mockFeatureFlagSignal.set(true);
+      fixture.detectChanges();
 
       for (let i = 1; i < 4; i++) {
         const cc = new CostCenterVM();
@@ -307,17 +348,35 @@ describe('CostLibrarySettingsComponent', () => {
         cc.name = 'CostCenter' + 'i';
         cc.libraryId = 'L' + 'i';
         cc.order = i;
+        component.library.costCenters = component.library.costCenters || [];
         component.library.costCenters.push(cc);
       }
       component.simpleModal = new BsSimpleModalComponent();
+
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       component.onKeyUpPricing(event);
       component.confirmOk();
+
       expect(component.simpleModal.show).toBeTruthy();
     });
   });
 
   describe('onRemoveCostCenter', () => {
-    it('Should Remove costcenter', () => {
+    it('should not show confirm modal when centerName has an error', () => {
+      const center = new CostCenterVM();
+      center.name = 'CostCenter1';
+      center.id = '1';
+      center.order = 1;
+      center.libraryId = 'L1';
+      component.confirmModal = new BsConfirmModalComponent();
+
+      component.centerName.value = '';
+      component.centerName.errorCode = 'fieldMustBeMoreChars';
+      component.onRemoveCostCenter(center);
+      expect(component.centerName.hasError).toBeTruthy();
+    });
+
+    it('should show remove-last-center popup when only one cost center remains', () => {
       const center = new CostCenterVM();
       center.name = 'CostCenter1';
       center.id = '1';
@@ -333,6 +392,15 @@ describe('CostLibrarySettingsComponent', () => {
       component.onRemoveCostCenter(center);
       component.confirmCancel();
       expect(component.confirmModal.show).toBeTruthy();
+    });
+
+    it('should show remove-center popup when multiple cost centers exist', () => {
+      const center = new CostCenterVM();
+      center.name = 'CostCenter1';
+      center.id = '1';
+      center.order = 1;
+      center.libraryId = 'L1';
+      component.confirmModal = new BsConfirmModalComponent();
 
       component.library.costCenters = [];
       for (let i = 1; i < 4; i++) {
@@ -350,16 +418,11 @@ describe('CostLibrarySettingsComponent', () => {
       component.onRemoveCostCenter(center);
       component.confirmOk();
       expect(component.confirmModal.show).toBeTruthy();
-
-      component.centerName.value = '';
-      component.centerName.errorCode = 'fieldMustBeMoreChars';
-      component.onRemoveCostCenter(center);
-      expect(component.centerName.hasError).toBeTruthy();
     });
   });
 
   describe('onRemoveWbsHierarchy', () => {
-    it('should be able to Remove WbsHierarchy', () => {
+    it('should emit wbsHierarchyRemoved with the hierarchy id when confirmed', () => {
       const wbsType = new WbsType();
       wbsType.id = '1';
       wbsType.name = 'Test Hierarchy Level 1';
@@ -376,36 +439,37 @@ describe('CostLibrarySettingsComponent', () => {
       component.confirmCancel();
       expect(component.confirmModal.show).toBeTruthy();
 
-      const spy = spyOn(component.wbsHierarchyRemoved, 'emit');
+      const spy = jest.spyOn(component.wbsHierarchyRemoved, 'emit');
       component.onRemoveWbsHierarchy(wbsHierarchy);
       component.confirmOk();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(wbsHierarchy.id);
     });
   });
 
   describe('onSidePanelClose', () => {
-    it('Should Close Panel', () => {
+    it('should revert name to original and restore nameBackUp when name has error', () => {
       component.name.value = 'value';
       component.name.errorCode = 'fieldMustBeMoreChars';
-      let spy = spyOn(component.name, 'revertToOriginal');
+      const nameSpy = jest.spyOn(component.name, 'revertToOriginal');
 
       component.onSidePanelClose();
-      expect(spy).toHaveBeenCalled();
+      expect(nameSpy).toHaveBeenCalled();
       expect(component.nameBackUp).toEqual(component.name.value);
+    });
 
-      spy = spyOn(component.centerName, 'revertToOriginal');
-
+    it('should revert centerName to original when centerName has an error', () => {
       component.name.value = '';
       component.name.errorCode = '';
       component.centerName.errorCode = 'fieldMustBeMoreChars';
+      const centerNameSpy = jest.spyOn(component.centerName, 'revertToOriginal');
 
       component.onSidePanelClose();
-      expect(spy).toHaveBeenCalled();
+      expect(centerNameSpy).toHaveBeenCalled();
     });
   });
 
   describe('cantDisableWarned', () => {
-    it('Should disable the warning', () => {
+    it('should re-check the pricing toggle when called while pricing is enabled', () => {
       mockFeatureFlagSignal.set(true);
       fixture.detectChanges();
 
@@ -416,11 +480,13 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('validateCenterRenameBlur', () => {
-    it('Should validate center Rename on blur', () => {
+    it('should return false and set fieldIsRequired error when center name is empty', () => {
       expect(component.validateCenterRenameBlur()).toBeFalsy();
       expect(component.centerName.errorCode).toBe('fieldIsRequired');
       expect(component.showSpace).toBeTruthy();
+    });
 
+    it('should return false and set costCenterAlreadyExists error when name matches existing center', () => {
       const costCenter = new CostCenterVM();
       costCenter.id = '1';
       costCenter.name = 'CostCenter1';
@@ -435,11 +501,23 @@ describe('CostLibrarySettingsComponent', () => {
       expect(component.centerName.validatorBlur()).toBeFalsy();
       expect(component.centerName.errorCode).toBe(CostCenterErrorCodes.costCenterAlreadyExists);
       expect(component.showSpace).toBeTruthy();
+    });
+
+    it('should return true and clear showSpace when a unique valid name is entered', () => {
+      const costCenter = new CostCenterVM();
+      costCenter.id = '1';
+      costCenter.name = 'CostCenter1';
+      costCenter.libraryId = 'L1';
+      costCenter.order = 1;
+      component.library.costCenters = new Array<CostCenterVM>();
+      component.library.costCenters.push(costCenter);
 
       component.centerName.setValueDirect('new center');
       expect(component.validateCenterRenameBlur()).toBeTruthy();
       expect(component.showSpace).toBeFalsy();
+    });
 
+    it('should return false when name exceeds the maximum allowed length', () => {
       component.centerName.setValueDirect('CostCenter1 CostCenter1 CostCen');
       expect(component.validateCenterRenameBlur()).toBeFalsy();
       expect(component.centerName.hasError).toBeTruthy();
@@ -447,7 +525,7 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('onDoubleClick', () => {
-    it('On double click', () => { // COVERAGE_ONLY
+    it('should begin editing cost center when double-clicked', () => { // COVERAGE_ONLY
       component.centerName.value = '';
       component.centerName.errorCode = 'fieldMustBeMoreChars';
 
@@ -466,14 +544,15 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('onEditorFocusOut', () => {
-    it('On Editor Focus out', () => {
-      component.centerName.value = 'value';
-      component.centerName.errorCode = '';
-
+    it('should save changes when center name has changed', () => {
       component.centerName.setInitialValue('new');
       component.centerName.value = 'Test';
       component.onEditorFocusOut();
 
+      expect(component.centerName.value).toBe('Test');
+    });
+
+    it('should clear editingCenterId when center name is unchanged', () => {
       component.centerName.setInitialValue('new');
       component.centerName.value = 'new';
       component.onEditorFocusOut();
@@ -482,50 +561,78 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('applyChanges', () => {
-    it('On applying changes', () => {
+    it('should not call service update when center name is empty', () => {
       component.centerName.setValueDirect('');
       component.centerName.errorCode = 'fieldMustBeMoreChars';
       fixture.detectChanges();
+
+      const costCenterService = TestBed.inject(CostCenterService);
+      const spy = jest.spyOn(costCenterService, 'update');
       component.applyChanges();
 
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not call focus on element when value has not changed', () => {
       const costcenter = new CostCenterDto();
       costcenter.id = '1';
       costcenter.name = 'costcenter';
       costcenter.libraryId = '1';
 
       const costCenterService = TestBed.inject(CostCenterService);
-      const spy = spyOn(costCenterService, 'update');
-      spy.and.returnValue(of(costcenter) as any);
+      const spy = jest.spyOn(costCenterService, 'update').mockReturnValue(of(costcenter) as any);
       const dummyElement = document.createElement('panel');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
 
       component.centerName.setValueDirect('test');
       component.centerName.setInitialValue('test');
       component.centerName.errorCode = '';
-      const dummyElementFocusSpyOn = spyOn(dummyElement, 'focus');
+      const dummyElementFocusSpyOn = jest.spyOn(dummyElement, 'focus');
       component.applyChanges();
       expect(dummyElementFocusSpyOn).not.toHaveBeenCalled();
+    });
+
+    it('should emit costCenterRenamed and clear editingCenterId when name changes successfully', () => {
+      const costcenter = new CostCenterDto();
+      costcenter.id = '1';
+      costcenter.name = 'costcenter';
+      costcenter.libraryId = '1';
+
+      const costCenterService = TestBed.inject(CostCenterService);
+      jest.spyOn(costCenterService, 'update').mockReturnValue(of(costcenter) as any);
+      const dummyElement = document.createElement('panel');
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
 
       component.centerName.setInitialValue('new');
       component.centerName.setValueDirect('test');
-      const spyEmit = spyOn(component.costCenterRenamed, 'emit');
+      const spyEmit = jest.spyOn(component.costCenterRenamed, 'emit');
       component.applyChanges();
-      expect(spyEmit).toHaveBeenCalled();
+      expect(spyEmit).toHaveBeenCalledWith(costcenter);
       expect(component.editingCenterId).toBe(undefined);
+    });
 
-      spy.and.returnValue(throwError("error"));
-      component.applyChanges();
+    it('should handle service error gracefully when update fails', () => {
+      const costCenterService = TestBed.inject(CostCenterService);
+      jest.spyOn(costCenterService, 'update').mockReturnValue(throwError('error'));
+      const dummyElement = document.createElement('panel');
+      document.getElementById = jest.fn().mockReturnValue(dummyElement as any);
+
+      component.centerName.setInitialValue('new');
+      component.centerName.setValueDirect('test');
+      expect(() => component.applyChanges()).not.toThrow();
     });
   });
 
   describe('validateCenterNameKey', () => {
-    it('should validate Center Name Key', () => {
+    it('should return false when name exceeds maximum length', () => {
       let logic = new TextInputLogic();
       logic.value = 'Largest Name to Validate the maximum length';
       expect(component.validateCenterNameKey(logic)).toBeFalsy();
       expect(component.validateCenterNameBlur(logic)).toBeFalsy();
+    });
 
-      logic = new TextInputLogic();
+    it('should return true when name is within allowed length', () => {
+      const logic = new TextInputLogic();
       logic.value = 'name';
       expect(component.validateCenterNameKey(logic)).toBeTruthy();
       expect(component.validateCenterNameBlur(logic)).toBeTruthy();

@@ -124,7 +124,7 @@ export class PricingUpdateEffects {
       ofType(PricingUpdateActions.applyPricingUpdates),
       switchMap((action) => {
         return this.pricingUpdateService
-          .applyPricingUpdates(action.pricingUpdateId, action.estimateId)
+          .applyPricingUpdates(action.pricingUpdateId, action.estimateId, action.overwriteEstimatePrices)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )

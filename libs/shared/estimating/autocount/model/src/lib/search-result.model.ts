@@ -1,7 +1,9 @@
-import { PatternSymbolCategory } from './pattern-symbol-category';
 import { Match } from './match.model';
+import { PatternSymbolCategory } from './pattern-symbol-category';
 
 export interface SearchResult {
+  centerX: number;
+  centerY: number;
   confidence: number;
   delta: number;
   height: number;

@@ -37,6 +37,7 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(SimpleTextInputWithAutoSuggestOptionsComponent);
     component = fixture.componentInstance;
     component.getSuggestions = (): any[] => {
@@ -51,37 +52,46 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
     });
   });
 
+  describe('focus', () => {
+    it('should call focus on the native element when nativeElement is defined', () => {
+      const focusSpy = jest.fn();
+      component.input = { nativeElement: { focus: focusSpy } } as unknown as ElementRef;
+
+      component.focus();
+
+      expect(focusSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not throw when nativeElement is falsy', () => {
+      component.input = { nativeElement: undefined } as ElementRef;
+
+      expect(() => component.focus()).not.toThrow();
+    });
+  });
+
   describe('findMatch', () => {
     it('should return true when the input value matches the formatted item', () => {
-      component.input = {
-        nativeElement: {
-          focus: () => {}
-        }
-      };
-      component.focus();
+      component.input = { nativeElement: { value: 'text' } } as unknown as ElementRef;
+      component.formatter = () => 'text';
 
-      fixture.detectChanges();
-
-      component.input = { nativeElement: undefined } as ElementRef;
-      component.focus();
-
-      component.input = {
-        nativeElement: {
-          value: 'text'
-        }
-      };
-      component.formatter = text => 'text';
-      component.findMatch('text');
       expect(component.findMatch('text')).toBeTruthy();
+    });
+
+    it('should return false when the input value does not match the formatted item', () => {
+      component.input = { nativeElement: { value: 'other' } } as unknown as ElementRef;
+      component.formatter = () => 'text';
+
+      expect(component.findMatch('someItem')).toBeFalsy();
     });
   });
 
   describe('sameLocaleLowerCase', () => {
-    it('should check the strings are same', () => {
-      const str = 'a';
-      const str1 = 'b';
-      expect(component.sameLocaleLowerCase(str, str1)).toBeFalsy();
-      expect(component.sameLocaleLowerCase(str, str)).toBeTruthy();
+    it('should return false when the strings are different', () => {
+      expect(component.sameLocaleLowerCase('a', 'b')).toBeFalsy();
+    });
+
+    it('should return true when the strings are the same', () => {
+      expect(component.sameLocaleLowerCase('a', 'a')).toBeTruthy();
     });
   });
 });

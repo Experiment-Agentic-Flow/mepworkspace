@@ -40,7 +40,7 @@ class MockBidBreakdownGridConfig {
       customLoad?: () => Promise<unknown>,
       customSave?: (state: unknown) => void
     ) => {
-      return ({
+      return {
         keyExpr: 'description',
         columns: [],
         dataSource: [],
@@ -60,7 +60,7 @@ class MockBidBreakdownGridConfig {
           messageTemplate: messageTemplate,
           showOnlyOnInitialLoad: false,
         },
-      }) as MEPGridOptions;
+      } as MEPGridOptions;
     }
   );
 }
@@ -104,6 +104,7 @@ describe('BidBreakdownGridComponent', () => {
       overheadCost: 0,
       markupCost: 0,
       totalCost: 0,
+      quantity: 5,
     },
     {
       description: 'Test Item 2',
@@ -125,6 +126,7 @@ describe('BidBreakdownGridComponent', () => {
       overheadCost: 0,
       markupCost: 0,
       totalCost: 0,
+      quantity: 10,
     },
   ];
 
@@ -140,9 +142,7 @@ describe('BidBreakdownGridComponent', () => {
     };
   };
 
-  const setMepGridSignalValue = (
-    grid: { dxGrid: { instance: { state: jest.Mock } } } | undefined
-  ) => {
+  const setMepGridSignalValue = (grid: { dxGrid: { instance: { state: jest.Mock } } } | undefined) => {
     Object.defineProperty(component, 'mepGrid', {
       value: () => grid,
       configurable: true,
@@ -173,11 +173,11 @@ describe('BidBreakdownGridComponent', () => {
 
     mockGridViewsApi = {
       setDefaultView: jest.fn(),
-      isApplicationSettingsGroupExists$: appSettingsGroupExists$,
-      isGridViewUpdated$: appSettingsGroupExists$.asObservable(),
-      isGridViewUpdated: isGridViewUpdatedSignal,
-      selectedView$: appSettingsGroupExists$.asObservable(),
-      selectedView: selectedViewSignal,
+      isApplicationSettingsGroupExists$: () => appSettingsGroupExists$,
+      isGridViewUpdated$: () => appSettingsGroupExists$.asObservable(),
+      isGridViewUpdated: () => isGridViewUpdatedSignal,
+      selectedView$: () => appSettingsGroupExists$.asObservable(),
+      selectedView: () => selectedViewSignal,
       getAllGridViews: jest.fn(),
       saveGridView: jest.fn(),
       updateGridView: jest.fn(),
@@ -257,8 +257,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'Test Item 1',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 5,
           materialCost: 100,
           totalLaborHrs: 2.5,
           totalLaborCost: 100,
@@ -277,7 +276,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -290,8 +288,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'Test Item 2',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 10,
           materialCost: 200,
           totalLaborHrs: 3.75,
           totalLaborCost: 150,
@@ -310,7 +307,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -356,6 +352,7 @@ describe('BidBreakdownGridComponent', () => {
           overheadCost: 0,
           markupCost: 0,
           totalCost: 0,
+          quantity: 3,
         },
         {
           description: '',
@@ -377,6 +374,7 @@ describe('BidBreakdownGridComponent', () => {
           overheadCost: 0,
           markupCost: 0,
           totalCost: 0,
+          quantity: 7,
         },
       ] as BidBreakdown[];
       fixture.componentRef.setInput('bidBreakdowns', mockData);
@@ -388,8 +386,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 3,
           materialCost: 10,
           totalLaborHrs: 1,
           totalLaborCost: 5,
@@ -408,7 +405,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -421,8 +417,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 7,
           materialCost: 20,
           totalLaborHrs: 2,
           totalLaborCost: 10,
@@ -441,7 +436,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -508,15 +502,15 @@ describe('BidBreakdownGridComponent', () => {
       });
     });
 
-    it('should update grid options when data input changes', () => {      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+    it('should update grid options when data input changes', () => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
       const expectedDataSource = [
         {
           description: 'Test Item 1',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 5,
           materialCost: 100,
           totalLaborHrs: 2.5,
           totalLaborCost: 100,
@@ -535,7 +529,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -548,8 +541,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'Test Item 2',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 10,
           materialCost: 200,
           totalLaborHrs: 3.75,
           totalLaborCost: 150,
@@ -568,7 +560,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -601,6 +592,7 @@ describe('BidBreakdownGridComponent', () => {
           overheadCost: 0,
           markupCost: 0,
           totalCost: 0,
+          quantity: 15,
         },
       ];
       const newExpectedDataSource = [
@@ -608,8 +600,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'Test Item 3',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 15,
           materialCost: 200,
           totalLaborHrs: 5,
           totalLaborCost: 100,
@@ -628,7 +619,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -659,12 +649,15 @@ describe('BidBreakdownGridComponent', () => {
 
       appSettingsGroupExists$.next(false);
 
-      expect(mockGridViewsApi.setSelectedView).toHaveBeenCalledWith({
-        id: 'bid-breakdown-default',
-        name: 'All Columns',
-        gridConfig: null,
-        isDefaultView: true,
-      });
+      expect(mockGridViewsApi.setSelectedView).toHaveBeenCalledWith(
+        {
+          id: 'bid-breakdown-default',
+          name: 'All Columns',
+          gridConfig: null,
+          isDefaultView: true,
+        },
+        'bid-breakdown-grid'
+      );
     });
   });
 
@@ -677,8 +670,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'Test Item 1',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 5,
           materialCost: 100,
           totalLaborHrs: 2.5,
           totalLaborCost: 100,
@@ -697,7 +689,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -710,8 +701,7 @@ describe('BidBreakdownGridComponent', () => {
           description: 'Test Item 2',
           totalCost: 0,
           totalPerQty: 0,
-          quantity: 0,
-          totalMaterialAndLabor: 0,
+          quantity: 10,
           materialCost: 200,
           totalLaborHrs: 3.75,
           totalLaborCost: 150,
@@ -730,7 +720,6 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           materialPerQty: 0,
           totalLaborPerQty: 0,
-          totalMaterialAndLaborPerQty: 0,
           equipmentPerQty: 0,
           genExpPerQty: 0,
           subcontractorsPerQty: 0,
@@ -1001,10 +990,15 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateGridView).toHaveBeenCalledWith('view-1', 'Value', {
-        gridConfig: { columns: ['description'] },
-        inactiveColumnsInfo: ['total'],
-      });
+      expect(mockGridViewsApi.updateGridView).toHaveBeenCalledWith(
+        'view-1',
+        'Value',
+        {
+          gridConfig: { columns: ['description'] },
+          inactiveColumnsInfo: ['total'],
+        },
+        'bid-breakdown-grid'
+      );
     });
 
     it('should default inactiveColumnsInfo to empty array when not set on view', () => {
@@ -1018,10 +1012,15 @@ describe('BidBreakdownGridComponent', () => {
 
       component.onSaveViewChanges();
 
-      expect(mockGridViewsApi.updateGridView).toHaveBeenCalledWith('view-no-inactive', 'Value', {
-        gridConfig: { columns: ['description'] },
-        inactiveColumnsInfo: [],
-      });
+      expect(mockGridViewsApi.updateGridView).toHaveBeenCalledWith(
+        'view-no-inactive',
+        'Value',
+        {
+          gridConfig: { columns: ['description'] },
+          inactiveColumnsInfo: [],
+        },
+        'bid-breakdown-grid'
+      );
     });
 
     it('should not save view changes when selected view is the default view', () => {
@@ -1219,13 +1218,12 @@ describe('BidBreakdownGridComponent', () => {
         isGridViewUpdatedSignal.set(true);
         fixture.detectChanges();
 
-        expect(translocoService.translate).toHaveBeenCalledWith(
-          'gridViewsFeature.createView.successMessage',
-          { viewName: 'My View' }
-        );
+        expect(translocoService.translate).toHaveBeenCalledWith('gridViewsFeature.createView.successMessage', {
+          viewName: 'My View',
+        });
         expect(mockToastService.success).toHaveBeenCalled();
         expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(false);
-        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
+        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false, 'bid-breakdown-grid');
       });
 
       it('should reset the updated flag without a toast when the default view is selected', () => {
@@ -1239,7 +1237,7 @@ describe('BidBreakdownGridComponent', () => {
         fixture.detectChanges();
 
         expect(mockToastService.success).not.toHaveBeenCalled();
-        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
+        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false, 'bid-breakdown-grid');
       });
 
       it('should reset the updated flag without a toast when no view is selected', () => {
@@ -1248,7 +1246,7 @@ describe('BidBreakdownGridComponent', () => {
         fixture.detectChanges();
 
         expect(mockToastService.success).not.toHaveBeenCalled();
-        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false);
+        expect(mockGridViewsApi.setIsGridUpdated).toHaveBeenCalledWith(false, 'bid-breakdown-grid');
       });
 
       it('should not show toast when isGridViewUpdated is false', () => {

@@ -1,68 +1,117 @@
-<div class="project-details">
-  <div class="project-details__header">
-    <div class="project-details__header-left">
-      <a class="project-details__header-back" [routerLink]="backLink()">
+<fabui-layout [direction]="'row'" [fill]="'content'" *transloco="let t; prefix: 'projects.details'">
+  <fabui-layout fabuiContent [direction]="'column'" [fill]="'content'">
+    <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="project-details__header">
+      <div fabuiLeft class="project-details__header--left">
+        <!--
+        <a class="project-details__header-back" [routerLink]="backLink()">Back</a>
+        -->
         <modus-wc-button
+          [type]="'button'"
           [size]="'md'"
+          [shape]="'square'"
           [variant]="'borderless'"
-          [color]="'primary'">
-            <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
-            <span>BACK</span>
+          [color]="'tertiary'"
+          (buttonClick)="navigateBack()"
+        >
+          <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
         </modus-wc-button>
-      </a>
-      <h1>{{ project()?.name || ('projects.details.title' | transloco) }}</h1>
-    </div>
-    <div class="project-details__header-right">
-      <a
-        class="project-details__header-link"
-        [routerLink]="['/projects', projectId(), 'work-packages']"
-        [queryParamsHandling]="'merge'"
-        [routerLinkActive]="['is-active']"
-      >
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'primary'">
-            <span>{{ 'projects.details.workPackages' | transloco }}</span>
-        </modus-wc-button>
-      </a>
-      <a
-        class="project-details__header-edit"
-        [routerLink]="['/projects', projectId(), 'editor']"
-        [queryParams]="{ tab: 'basics' }"
-        [queryParamsHandling]="'merge'"
-      >
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'primary'">
-            <span>{{ 'projects.details.edit' | transloco }}</span>
-        </modus-wc-button>
-		  </a>
-    </div>
-  </div>
-
-  @if (loading()) {}
-
-  <!-- handled by interceptor -->
-  @if (error()) {}
-
-  <div class="project-details__body">
-    <!--
-    <div class="project-details__body--menu">
-      <div class="project-details__body--menu-top">
-
-
-
       </div>
-      <div class="project-details__body--menu-bottom">
-
-
+      <div fabuiContent class="project-details__header--content">
+        @if (project()) {
+          <h1>{{ project()?.name }}</h1>
+          <h2>{{ project()?.description }}</h2>
+        } @else {
+          <modus-wc-skeleton [shape]="'rectangle'" [width]="'75%'" [height]="'2rem'"></modus-wc-skeleton>
+          <div [style.height]="'0.25rem'"></div>
+          <modus-wc-skeleton [shape]="'rectangle'" [width]="'50%'" [height]="'1.5rem'"></modus-wc-skeleton>
+        }
       </div>
-    </div>
-    -->
-    <div class="project-details__body--content">
+      <div fabuiRight class="project-details__header--right">
+        <!--
+        <a
+          [routerLink]="['/projects', projectId(), 'editor']"
+          [queryParams]="{ tab: 'basics' }"
+          [queryParamsHandling]="'merge'"
+        >
+          Edit
+        </a>
+        -->
+        <modus-wc-button
+          [type]="'button'"
+          [size]="'md'"
+          [shape]="'square'"
+          [variant]="'borderless'"
+          [color]="'tertiary'"
+          (buttonClick)="navigateEdit()"
+        >
+          <modus-wc-icon name="pencil" size="md"></modus-wc-icon>
+        </modus-wc-button>
+      </div>
+    </fabui-layout>
 
+    <div fabuiContent class="project-details__body">
+      <modus-wc-tabs
+        [style.width.%]="100"
+        [tabs]="[{ label: t('tabs.dashboard') }, { label: t('tabs.workPackages') }]"
+        [tabStyle]="'bordered'"
+        [size]="'md'"
+        [activeTabIndex]="activeTabIndex()"
+        (tabChange)="onTabChange($event)"
+      >
+        <!--/ dashboard tab panel /-->
+        <div slot="tab-0" class="project-details__body--tab-panel">
+          <!-- Dashboard widgets -->
+          <div class="project-details__layout--widget-stats-container">
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c1">
+                <modus-wc-icon [name]="'bar_graph_line'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">{{ progressPercentage() }}%</div>
+                <div class="project-details__layout--widget-content-label">Progress</div>
+              </div>
+            </div>
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c1">
+                <modus-wc-icon [name]="'clipboard_actions'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">{{ totalWorkPackages() }}</div>
+                <div class="project-details__layout--widget-content-label">Work Packages</div>
+              </div>
+            </div>
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c3">
+                <modus-wc-icon [name]="'check_circle'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">{{ completedWorkPackages() }}</div>
+                <div class="project-details__layout--widget-content-label">Completed</div>
+              </div>
+            </div>
+            <div class="project-details__layout--widget">
+              <div class="project-details__layout--widget-icon wg-icon-c2">
+                <modus-wc-icon [name]="'people_group'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+              </div>
+              <div class="project-details__layout--widget-content">
+                <div class="project-details__layout--widget-content-value">1</div>
+                <div class="project-details__layout--widget-content-label">Members</div>
+              </div>
+            </div>
+          </div>
+          <!-- Add additional dashboard content here -->
+        </div>
+        <!--/ work packages tab panel /-->
+        <div slot="tab-1" class="project-details__body--tab-panel">
+          <p>work packages list here...</p>
+        </div>
+      </modus-wc-tabs>
     </div>
-  </div>
-</div>
+  </fabui-layout>
+
+  <fabui-layout fabuiRight [direction]="'row'" [fill]="'content'">
+    <div fabuiContent>
+      <!-- right panel here -->
+    </div>
+  </fabui-layout>
+</fabui-layout>

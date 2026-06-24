@@ -1,8 +1,8 @@
 <div class="adaptive-layout-takeoff-container" *transloco="let t; read: 'estimateTakeoffFeature'">
   <div class="view-container">
     <div class="split-container h-100">
-      <as-split direction="vertical" [useTransition]="true" (dragEnd)="onDragEnd($event)" unit ="pixel">
-        <as-split-area id="takeoffCanvasSplitArea" [size]="takeoffAreaSize">
+      <as-split direction="vertical" [useTransition]="true" (dragEnd)="onDragEnd($event)" unit="percent">
+        <as-split-area id="takeoffCanvasSplitArea" [size]="takeoffAreaPercent">
           <div class="search-panel h-100">
             <div class="search-toolbar">
               <mep-takeoff-toolbar
@@ -30,7 +30,7 @@
             </div>
           </div>
         </as-split-area>
-        <as-split-area id="takeoffBottomPanelSplit" [size]="auditTrailSize" [maxSize]="maxAuditTrailSize" [minSize]="MIN_AUDIT_TRAIL_SIZE">
+        <as-split-area id="takeoffBottomPanelSplit" [size]="auditTrailPercent" [maxSize]="maxAuditTrailPercent" [minSize]="MIN_AUDIT_TRAIL_SIZE">
           <div class="audit-trail-panel h-100">
             <div class="audit-trail-content h-100">
               <mep-takeoff-audit-trail

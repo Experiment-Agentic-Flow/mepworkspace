@@ -1,7 +1,7 @@
 import { registerLocaleData } from '@angular/common';
-import { getClientApplicationName, getDeviceName } from './common.functions';
-import { ProtectiveDevice } from './common.models';
-import { languageGerman, languageEnglishGB, languageDutch } from './common.constants';
+import { AFDD, languageDutch, languageEnglishGB, languageGerman, OCPD, RCD } from './common.constants';
+import { getCircuitProtectionDeviceType, getClientApplicationName, getDeviceName, getDeviceUITypeName } from './common.functions';
+import { CircuitProtectionDeviceType, ProtectiveDevice } from './common.models';
 
 import localeDe from '@angular/common/locales/de';
 import localeEN from '@angular/common/locales/en-GB';
@@ -137,5 +137,73 @@ describe("getClientApplicationName", () => {
   it("should be case-sensitive", () => {
     expect(getClientApplicationName("Nova")).toBe("Nova");
     expect(getClientApplicationName('NOVA')).toBe('NOVA');
+  });
+});
+
+
+describe('getCircuitProtectionDeviceType', () => {
+  it('should map OCPD field to CircuitProtectionDeviceType.Ocpd', () => {
+    const result = getCircuitProtectionDeviceType(OCPD);
+    expect(result).toBe(CircuitProtectionDeviceType.Ocpd);
+  });
+
+  it('should map RCD field to CircuitProtectionDeviceType.AddOnRcd', () => {
+    const result = getCircuitProtectionDeviceType(RCD);
+    expect(result).toBe(CircuitProtectionDeviceType.AddOnRcd);
+  });
+
+  it('should map AFDD field to CircuitProtectionDeviceType.AddOnAfdd', () => {
+    const result = getCircuitProtectionDeviceType(AFDD);
+    expect(result).toBe(CircuitProtectionDeviceType.AddOnAfdd);
+  });
+
+  it('should return "unknown" for unknown device field', () => {
+    const result = getCircuitProtectionDeviceType('unknown');
+    expect(result).toBe("unknown" as any);
+  });
+});
+
+describe('getDeviceUITypeName', () => {
+  it('should map CircuitProtectionDeviceType.Ocpd to OCPD field', () => {
+    const result = getDeviceUITypeName(CircuitProtectionDeviceType.Ocpd);
+    expect(result).toBe(OCPD);
+  });
+
+  it('should map CircuitProtectionDeviceType.AddOnRcd to RCD field', () => {
+    const result = getDeviceUITypeName(CircuitProtectionDeviceType.AddOnRcd);
+    expect(result).toBe(RCD);
+  });
+
+  it('should map CircuitProtectionDeviceType.AddOnAfdd to AFDD field', () => {
+    const result = getDeviceUITypeName(CircuitProtectionDeviceType.AddOnAfdd);
+    expect(result).toBe(AFDD);
+  });
+
+  it('should return "Unknown" for unknown device type', () => {
+    const result = getDeviceUITypeName(10);
+    expect(result).toBe('Unknown');
+  });
+});
+
+describe('roundtrip conversion', () => {
+  it('should roundtrip from field to type and back', () => {
+    const originalField = OCPD;
+    const deviceType = getCircuitProtectionDeviceType(originalField);
+    const resultField = getDeviceUITypeName(deviceType);
+    expect(resultField).toBe(originalField);
+  });
+
+  it('should roundtrip all device types', () => {
+    const deviceTypes = [
+      CircuitProtectionDeviceType.Ocpd,
+      CircuitProtectionDeviceType.AddOnRcd,
+      CircuitProtectionDeviceType.AddOnAfdd,
+    ];
+
+    deviceTypes.forEach((deviceType) => {
+      const field = getDeviceUITypeName(deviceType);
+      const roundtripType = getCircuitProtectionDeviceType(field);
+      expect(roundtripType).toBe(deviceType);
+    });
   });
 });

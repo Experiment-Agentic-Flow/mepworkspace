@@ -4,9 +4,9 @@
   "clear": "Clear",
   "clearAll": "Clear All",
   "collapsePanel": "Collapse panel",
+  "deliveredOn": "{{ title }} delivered on {{ date }}",
   "deselectAll": "Deselect All",
   "dragToResize": "Drag to resize",
-  "dueDate": "Due Date",
   "expandPanel": "Expand panel",
   "from": "From",
   "max": "Max",
@@ -19,6 +19,7 @@
   "search": "Search",
   "selectAll": "Select All",
   "to": "To",
+  "none": "(None)",
   "uiWarnings": {
     "fromDateAfterTo": "\"From\" date cannot be after \"To\" date",
     "minValGreaterThanMaxVal": "Minimum value cannot be greater than maximum value",

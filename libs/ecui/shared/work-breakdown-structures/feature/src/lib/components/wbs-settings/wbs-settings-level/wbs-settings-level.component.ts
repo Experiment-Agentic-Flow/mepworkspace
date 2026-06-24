@@ -1,6 +1,7 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { HierarchyLevel, WbsCreationComponentConsts } from '../../../wbs-model';
+import { HierarchyLevel } from '../../../hierarchy-level';
+import { WbsCreationComponentConsts } from '../../../wbs-creation-component-consts';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 

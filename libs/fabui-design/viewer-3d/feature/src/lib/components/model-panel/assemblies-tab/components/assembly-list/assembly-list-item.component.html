@@ -13,15 +13,19 @@
 
   <!-- Assembly info -->
   <div class="assembly-info">
-    <div class="assembly-name">{{ assembly().name }}</div>
+    <div class="assembly-name-row">
+      <div class="assembly-name">{{ assembly().name }}</div>
+      <span
+        class="assembly-status-chip"
+        [style.background-color]="getStatusChipBgColor()"
+        [style.color]="getStatusChipTextColor()"
+      >{{ getStatusLabel() }}</span>
+    </div>
     <div class="assembly-meta">
       <span class="part-count">
         <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
         {{ assembly().itemIds?.length || 0 }} parts
       </span>
-      <modus-wc-badge [color]="getStatusBadgeColor()" size="sm">
-        {{ getStatusLabel() }}
-      </modus-wc-badge>
       @if (isModelSourced()) {
         <modus-wc-badge variant="outline" color="secondary" size="sm">Revit</modus-wc-badge>
       }

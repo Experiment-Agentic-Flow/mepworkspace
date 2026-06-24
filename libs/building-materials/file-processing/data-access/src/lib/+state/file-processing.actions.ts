@@ -54,7 +54,7 @@ export const loadManufacturersFailure = createAction(
 
 export const saveFileMetadata = createAction(
   '[FileProcessing Page] Save File Metadata',
-  props<{ fileId: string; metadata: FileMetadata }>()
+  props<{ fileId: string; metadata: Partial<FileMetadata> }>()
 );
 export const saveFileMetadataSuccess = createAction(
   '[FileProcessing Page] Save File Metadata Success',
@@ -73,7 +73,10 @@ export const getFile = createAction('[FileProcessing Page] Get File', props<{ fi
 export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
 export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
 
-export const getTargetFields = createAction('[FileProcessing Mapping Step Page] Get Target Fields');
+export const getTargetFields = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields',
+  props<{ fileId: string }>()
+);
 export const getTargetFieldsSuccess = createAction(
   '[FileProcessing Mapping Step Page] Get Target Fields Success',
   props<{ targetFields: TargetField[] }>()
@@ -134,22 +137,27 @@ export const getCalculations = createAction(
 );
 export const getCalculationsSuccess = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Success',
-  props<{ calculations: FileCalculation[] }>()
+  props<{ calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
 export const getCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Get Calculations Failure',
   props<{ error: string }>()
 );
 
-export const confirmCalculations = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations',
-  props<{ fileId: string }>()
+export const togglePrimaryKeyTargetField = createAction(
+  '[FileProcessing Calculations Step] Toggle Primary Key Target Field',
+  props<{ targetField: string }>()
 );
-export const confirmCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+
+export const saveAndConfirmCalculations = createAction(
+  '[FileProcessing Calculations Step] Save And Confirm Calculations',
+  props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
-export const confirmCalculationsFailure = createAction(
-  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+export const saveAndConfirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Success'
+);
+export const saveAndConfirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Failure',
   props<{ error: string }>()
 );
 
@@ -200,5 +208,15 @@ export const downloadTransformationErrorReportSuccess = createAction(
 );
 export const downloadTransformationErrorReportFailure = createAction(
   '[FileProcessing Transformation Step Page] Download Transformation Error Report Failure',
+  props<{ error: string }>()
+);
+
+export const downloadRawFile = createAction(
+  '[FileProcessing Dashboard] Download Raw File',
+  props<{ fileId: string }>()
+);
+export const downloadRawFileSuccess = createAction('[FileProcessing Dashboard] Download Raw File Success');
+export const downloadRawFileFailure = createAction(
+  '[FileProcessing Dashboard] Download Raw File Failure',
   props<{ error: string }>()
 );

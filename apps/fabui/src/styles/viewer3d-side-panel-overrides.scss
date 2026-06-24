@@ -1,6 +1,6 @@
 /*--- check Pablo's design and update/remove variables.scss ---*/
 
-@import './variables.scss';
+@use './variables.scss' as *;
 
 .fabui-side-panel-resizable {
   background: var(--fab-color-surface-primary);

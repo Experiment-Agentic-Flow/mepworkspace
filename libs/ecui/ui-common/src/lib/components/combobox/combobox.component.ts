@@ -1,47 +1,9 @@
 import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
 import { KeyboardEventKey } from '../common/keyboard';
-import { ComboHelper } from "./base-combo.component";
+import { ComboHelper } from "./combo-helper";
 import { NgClass } from "@angular/common";
 import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
-
-export class BaseComboComponent {
-  hoverRow = "";
-  keySuggestion: any;
-  public visible = false;
-  public focused = false;
-
-  // Error fields
-  public isError = false;
-  public errorArgs: object | string[];
-  // Mouse hovers result rows
-  onRowEnter(option: any) {
-    if (this.hoverRow = option) {
-      this.keySuggestion = option;
-    }
-  }
-
-  onRowLeave(option: any) {
-    this.hoverRow = "";
-    this.keySuggestion = "";
-  }
-
-  public get hasError() {
-    return this.isError
-  }
-
-  //this is for the selections in the dropdown
-  bgColor(option: any) {
-    const str = option;
-    if (this.keySuggestion === str) {
-      this.hoverRow = "white";
-      return "#e2e2e7"
-    }
-    if (this.hoverRow === str) {
-      this.keySuggestion = "white";
-      return "#e2e2e7"
-    }
-  }
-}
+import { BaseCombo } from "./base-combo";
 
 @Component({
   selector: "combo-box",
@@ -57,7 +19,7 @@ export class BaseComboComponent {
   },
   imports: [NgClass, ClickOnEnterOrSpaceDirective]
 })
-export class ComboBoxComponent extends BaseComboComponent implements AfterViewInit, OnChanges, AfterContentChecked {
+export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnChanges, AfterContentChecked {
   @Input() isSvgIcon = false;
   @Input() icon: string;
   @Input() iconLeft: string;

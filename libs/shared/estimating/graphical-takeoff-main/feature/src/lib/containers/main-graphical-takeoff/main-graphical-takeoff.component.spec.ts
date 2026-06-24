@@ -190,6 +190,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       get rightCanvasPanelData() {
         return signal(undefined);
       },
+      takeoffInProgress: signal(undefined),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -1528,6 +1529,32 @@ describe('MainGraphicalTakeoffComponent', () => {
       const result = component.getScaleMultiplier(metricScale);
       const expectedMultiplier = (100 / 1 / 96) * 2.54;
       expect(result).toBeCloseTo(expectedMultiplier);
+    });
+  });
+
+  describe('hasTakeoffInProgress', () => {
+    it('should render mep-takeoff-in-progress when takeoff is active', () => {
+      // Arrange
+      (sharedGraphicalTakeoffApi as any).takeoffInProgress = signal({ takeoffId: 'test' });
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.querySelector('mep-takeoff-in-progress')).toBeTruthy();
+    });
+
+    it('should render mep-takeoff-in-progress when no takeoff', () => {
+      // Arrange
+      (sharedGraphicalTakeoffApi as any).takeoffInProgress = signal(undefined);
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.querySelector('mep-takeoff-in-progress')).toBeTruthy();
     });
   });
 });

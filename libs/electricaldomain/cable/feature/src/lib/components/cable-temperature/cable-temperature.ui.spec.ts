@@ -12,6 +12,7 @@ import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/da
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
   let fixture: ComponentFixture<CableTemperatureUi>;
+  const inputEnabledSignal = signal(true);
   let thermalSettings : CableThermalProperties = {
     temperature: 15,
     overrideCa: 35,
@@ -56,7 +57,7 @@ describe('CableTemperatureUi', () => {
     fetchedCableThermalSettingsOptions$ : of(opts),
     fetchedDefaultTemperature$:of(opts.defaultTemperature),
     fetchedCalculatedCa$: of(1.5),
-    inputEnabledSignal: signal(true),
+    inputEnabledSignal,
     updateDetailsValidationErrors: jest.fn(),
     updateShouldOverrideCa: jest.fn(),
     temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
@@ -92,10 +93,101 @@ describe('CableTemperatureUi', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    inputEnabledSignal.set(true);
+    opts.temperature!.available = true;
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should not display ambient temperature container when temperature option is unavailable', () => {
+    opts.temperature!.available = false;
+    fixture.detectChanges();
+
+    const ambientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(ambientTemperatureContainer).toBeNull();
+
+    opts.temperature!.available = true;
+    fixture.detectChanges();
+
+    const visibleAmbientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(visibleAmbientTemperatureContainer).not.toBeNull();
+  });
+
+  it('should not display ambient temperature container when input signal is disabled', () => {
+    inputEnabledSignal.set(false);
+    fixture.detectChanges();
+
+    const ambientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(ambientTemperatureContainer).toBeNull();
+
+    inputEnabledSignal.set(true);
+    fixture.detectChanges();
+
+    const visibleAmbientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(visibleAmbientTemperatureContainer).not.toBeNull();
+  });
+
+  describe('isTemperatureAvailable', () => {
+    it('should return false when opts is null', () => {
+      // Arrange
+      const options = null as NumberWithOptions['options'];
+
+      // Act
+      const result = component.isTemperatureAvailable(options, true);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when opts.available is false', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: false };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, true);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when isInputEnabled is false', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: true };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, false);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when both opts.available and isInputEnabled are false', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: false };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, false);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return true when both opts.available and isInputEnabled are true', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: true };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, true);
+
+      // Assert
+      expect(result).toBe(true);
+    });
   });
 
   describe('onUpdateShouldOverrideCa', () => {

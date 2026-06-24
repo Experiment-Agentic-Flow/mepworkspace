@@ -53,7 +53,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const routerUrl = this.router.url;
 
     // Routes that should NOT show the main layout
-    const noLayoutRoutes = ['/login', '/logout', '/externalRedirect', '/bom-detached'];
+    const noLayoutRoutes = ['/login', '/logout', '/externalRedirect', '/bom-detached', '/apiError'];
     const shouldHideLayout = (url: string) => noLayoutRoutes.some((route) => url.includes(route));
 
     const initialShowLayout = !shouldHideLayout(routerUrl) && !shouldHideLayout(browserUrl);

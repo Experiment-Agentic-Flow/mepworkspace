@@ -12,7 +12,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { EditingWbsRow } from '../../wbs-model';
+import { EditingWbsRow } from '../../editing-wbs-row';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
@@ -23,7 +23,7 @@ import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
   let fixture: ComponentFixture<WbsItemsContainerComponent>;
-  let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wh1');
+  let wbsHierarchy: WbsHierarchy;
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
@@ -32,6 +32,8 @@ describe('WbsItemsContainerComponent', () => {
   };
 
   beforeEach(async() => {
+    jest.resetAllMocks();
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wh1');
 
     await TestBed.configureTestingModule({
       imports: [
@@ -81,11 +83,19 @@ describe('WbsItemsContainerComponent', () => {
     });
   });
 
-  describe('deleteAlert', () => {
-    it('should emit loader status for checking wbs in use', () => {
+  describe('wbsDelete output', () => {
+    it('should emit showLoader true when deleteAlert is called with showLoader true', () => {
       jest.spyOn(component.wbsDelete, 'emit');
       component.deleteAlert({ showLoader: true });
-      expect(component.wbsDelete.emit).toHaveBeenCalled();
+      expect(component.wbsDelete.emit).toHaveBeenCalledTimes(1);
+      expect(component.wbsDelete.emit).toHaveBeenCalledWith({ showLoader: true });
+    });
+
+    it('should emit showLoader false when deleteAlert is called with showLoader false', () => {
+      jest.spyOn(component.wbsDelete, 'emit');
+      component.deleteAlert({ showLoader: false });
+      expect(component.wbsDelete.emit).toHaveBeenCalledTimes(1);
+      expect(component.wbsDelete.emit).toHaveBeenCalledWith({ showLoader: false });
     });
   });
 });

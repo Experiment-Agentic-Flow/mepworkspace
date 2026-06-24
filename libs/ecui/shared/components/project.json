@@ -13,11 +13,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/shared/components/src/test.ts",
-        "tsConfig": "libs/ecui/shared/components/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/components/karma.conf.js"
+        "jestConfig": "libs/ecui/shared/components/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/components/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-components"]
     }

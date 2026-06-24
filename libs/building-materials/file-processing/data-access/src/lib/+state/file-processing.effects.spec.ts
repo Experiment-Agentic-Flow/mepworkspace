@@ -47,6 +47,7 @@ describe('FileProcessingEffects', () => {
       saveFileMetadata: jest.fn(),
       getFiles: jest.fn(),
       getFile: jest.fn(),
+      downloadRawFile: jest.fn(),
     };
 
     const mapingsServiceStub = {
@@ -66,6 +67,7 @@ describe('FileProcessingEffects', () => {
     const calculationsServiceStub = {
       getCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
+      saveCalculations: jest.fn(),
     };
 
     const transformationServiceStub = {
@@ -311,25 +313,6 @@ describe('FileProcessingEffects', () => {
       expect(filesService.saveFileMetadata).toHaveBeenCalledWith(fileId, metadata);
     });
 
-    it('should dispatch getFiles after saveFileMetadataSuccess', (done) => {
-      const response = { fileId: '1', fileName: 'report.xlsx' } as FileJob;
-      filesService.saveFileMetadata.mockReturnValue(of(response));
-
-      const emitted: Action[] = [];
-      const subscription = effects.saveFileMetadata$.subscribe((action) => {
-        emitted.push(action);
-
-        if (emitted.length === 2) {
-          expect(emitted[0]).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response }));
-          expect(emitted[1]).toEqual(FileProcessingActions.getFiles());
-          subscription.unsubscribe();
-          done();
-        }
-      });
-
-      actions$.next(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
-    });
-
     it('should dispatch saveFileMetadataFailure with the error message', async () => {
       filesService.saveFileMetadata.mockReturnValue(throwError(() => new Error('Save failed')));
 
@@ -446,18 +429,18 @@ describe('FileProcessingEffects', () => {
       targetFieldsService.getTargetFields.mockReturnValue(of(targetFields));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
-      expect(targetFieldsService.getTargetFields).toHaveBeenCalled();
+      expect(targetFieldsService.getTargetFields).toHaveBeenCalledWith('file-abc');
     });
 
     it('should dispatch getTargetFieldsFailure with the error message when an Error is thrown', async () => {
       targetFieldsService.getTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Network error' }));
@@ -467,7 +450,7 @@ describe('FileProcessingEffects', () => {
       targetFieldsService.getTargetFields.mockReturnValue(throwError(() => ({ code: 500 })));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
@@ -477,7 +460,7 @@ describe('FileProcessingEffects', () => {
       targetFieldsService.getTargetFields.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
@@ -674,14 +657,16 @@ describe('FileProcessingEffects', () => {
           ],
         },
       ];
-      const response: FileCalculationResponse = { fileId, calculations };
+      const response: FileCalculationResponse = { fileId, calculations, primaryKeyTargetFields: ['UPC'] };
       calculationsService.getCalculations.mockReturnValue(of(response));
 
       const resultPromise = firstValueFrom(effects.getCalculations$);
       actions$.next(FileProcessingActions.getCalculations({ fileId }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.getCalculationsSuccess({ calculations }));
+      expect(result).toEqual(
+        FileProcessingActions.getCalculationsSuccess({ calculations, primaryKeyTargetFields: ['UPC'] })
+      );
       expect(calculationsService.getCalculations).toHaveBeenCalledWith(fileId);
     });
 
@@ -719,43 +704,86 @@ describe('FileProcessingEffects', () => {
     });
   });
 
-  describe('confirmCalculations$', () => {
-    it('should dispatch confirmCalculationsSuccess when confirm succeeds', async () => {
+  describe('saveAndConfirmCalculations$', () => {
+    it('should dispatch saveAndConfirmCalculationsSuccess when update and confirm both succeed', async () => {
       const fileId = 'test-file-123';
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC', 'GTIN'];
+      const expectedRequest: FileCalculationResponse = { fileId, calculations, primaryKeyTargetFields };
+
+      calculationsService.saveCalculations.mockReturnValue(of(undefined));
       calculationsService.confirmCalculations.mockReturnValue(of(undefined));
 
-      const resultPromise = firstValueFrom(effects.confirmCalculations$);
-      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.confirmCalculationsSuccess());
+      expect(result).toEqual(FileProcessingActions.saveAndConfirmCalculationsSuccess());
+      expect(calculationsService.saveCalculations).toHaveBeenCalledWith(expectedRequest);
       expect(calculationsService.confirmCalculations).toHaveBeenCalledWith(fileId);
     });
 
-    it('should dispatch confirmCalculationsFailure when confirm fails', async () => {
+    it('should dispatch saveAndConfirmCalculationsFailure when save fails', async () => {
       const fileId = 'test-file-123';
-      calculationsService.confirmCalculations.mockReturnValue(throwError(() => new Error('Confirmation failed')));
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC'];
 
-      const resultPromise = firstValueFrom(effects.confirmCalculations$);
-      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      calculationsService.saveCalculations.mockReturnValue(throwError(() => new Error('Update failed')));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' }));
-      expect(router.navigate).not.toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Update failed' }));
+      expect(calculationsService.confirmCalculations).not.toHaveBeenCalled();
     });
 
-    it('should dispatch confirmCalculationsFailure with fallback message when error has no message', async () => {
+    it('should dispatch saveAndConfirmCalculationsFailure with fallback when save error has no message', async () => {
       const fileId = 'test-file-123';
-      calculationsService.confirmCalculations.mockReturnValue(throwError(() => ({ code: 400 })));
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields: string[] = [];
 
-      const resultPromise = firstValueFrom(effects.confirmCalculations$);
-      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      calculationsService.saveCalculations.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
       expect(result).toEqual(
-        FileProcessingActions.confirmCalculationsFailure({ error: 'Failed to confirm calculations' })
+        FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Failed to save calculations' })
       );
-      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch saveAndConfirmCalculationsFailure when confirm fails after successful update', async () => {
+      const fileId = 'test-file-123';
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC'];
+
+      calculationsService.saveCalculations.mockReturnValue(of(undefined));
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => new Error('Confirm failed')));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Confirm failed' }));
+    });
+
+    it('should dispatch saveAndConfirmCalculationsFailure with fallback when confirm error has no message after update', async () => {
+      const fileId = 'test-file-123';
+      const calculations: FileCalculation[] = [];
+      const primaryKeyTargetFields = ['UPC'];
+
+      calculationsService.saveCalculations.mockReturnValue(of(undefined));
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.saveAndConfirmCalculations$);
+      actions$.next(FileProcessingActions.saveAndConfirmCalculations({ fileId, calculations, primaryKeyTargetFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.saveAndConfirmCalculationsFailure({ error: 'Failed to confirm calculations' })
+      );
     });
   });
 
@@ -1084,6 +1112,117 @@ describe('FileProcessingEffects', () => {
       expect(createObjectURLSpy).not.toHaveBeenCalled();
       expect(mockLink.click).not.toHaveBeenCalled();
       expect(result).toEqual(FileProcessingActions.downloadTransformationErrorReportSuccess());
+    });
+  });
+
+  describe('downloadRawFile$', () => {
+    let createElementSpy: jest.SpyInstance;
+    let createObjectURLSpy: jest.SpyInstance;
+    let revokeObjectURLSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      createElementSpy = jest.spyOn(document, 'createElement');
+
+      if (!window.URL.createObjectURL) {
+        window.URL.createObjectURL = jest.fn();
+      }
+      if (!window.URL.revokeObjectURL) {
+        window.URL.revokeObjectURL = jest.fn();
+      }
+
+      createObjectURLSpy = jest.spyOn(window.URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+      revokeObjectURLSpy = jest.spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      createElementSpy.mockRestore();
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+    });
+
+    it('should download the file and dispatch downloadRawFileSuccess when blob is present', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockBlob = new Blob(['raw content'], { type: 'application/octet-stream' });
+      const mockResponse = {
+        body: mockBlob,
+        headers: { get: jest.fn().mockReturnValue("filename*=UTF-8''source.xlsx") },
+      };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(filesService.downloadRawFile).toHaveBeenCalledWith(fileId);
+      expect(createObjectURLSpy).toHaveBeenCalledWith(mockBlob);
+      expect(mockLink.download).toBe('source.xlsx');
+      expect(mockLink.click).toHaveBeenCalled();
+      expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
+      expect(result).toEqual(FileProcessingActions.downloadRawFileSuccess());
+    });
+
+    it('should use fallback filename when content-disposition header is absent', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockBlob = new Blob(['raw content']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: { get: jest.fn().mockReturnValue(null) },
+      };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      await resultPromise;
+      expect(mockLink.download).toBe(`raw-file-${fileId}`);
+    });
+
+    it('should not download when response body is null and still dispatch downloadRawFileSuccess', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockResponse = { body: null, headers: { get: jest.fn() } };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(createObjectURLSpy).not.toHaveBeenCalled();
+      expect(mockLink.click).not.toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.downloadRawFileSuccess());
+    });
+
+    it('should dispatch downloadRawFileFailure when service throws', async () => {
+      const fileId = 'raw-file-uuid';
+      filesService.downloadRawFile.mockReturnValue(throwError(() => new Error('Network error')));
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(result).toEqual(FileProcessingActions.downloadRawFileFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch downloadRawFileFailure with fallback message when error has no message', async () => {
+      const fileId = 'raw-file-uuid';
+      filesService.downloadRawFile.mockReturnValue(throwError(() => ({ code: 500 })));
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      const result = await resultPromise;
+      expect(result).toEqual(FileProcessingActions.downloadRawFileFailure({ error: 'Failed to download raw file' }));
+    });
+
+    it('should use fallback filename when content-disposition has malformed percent-encoding', async () => {
+      const fileId = 'raw-file-uuid';
+      const mockBlob = new Blob(['raw content']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: { get: jest.fn().mockReturnValue("filename*=UTF-8''bad%GGname.xlsx") },
+      };
+      filesService.downloadRawFile.mockReturnValue(of(mockResponse as any));
+      const mockLink = { href: '', download: '', click: jest.fn() };
+      createElementSpy.mockReturnValue(mockLink as any);
+      const resultPromise = firstValueFrom(effects.downloadRawFile$);
+      actions$.next(FileProcessingActions.downloadRawFile({ fileId }));
+      await resultPromise;
+      expect(mockLink.download).toBe(`raw-file-${fileId}`);
     });
   });
 });

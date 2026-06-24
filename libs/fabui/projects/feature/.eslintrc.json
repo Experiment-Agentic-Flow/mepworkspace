@@ -34,6 +34,8 @@
                   "scope:fabui-shared-picklist",
                   "scope:fabui-shared-tags",
                   "scope:fabui-shared-common",
+                  "scope:fabui-shared-web-storage",
+                  "scope:fabui-shared-settings",
                   "scope:shared"
                 ]
               }

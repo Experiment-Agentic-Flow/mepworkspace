@@ -5,7 +5,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import {
   AddModelDetails,
   AddModelVersionDetails,
@@ -150,28 +149,6 @@ describe('ModelsFacade', () => {
       subject.addModelVersion(details);
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.addModelVersion({ details }));
-    });
-  });
-
-  describe('addModelsButtonClicked', () => {
-    it('should dispatch a createHubConnection action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      subject.addModelsButtonClicked();
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsOrchestratorActions.createHubConnection());
-    });
-  });
-
-  describe('cancelAddModel', () => {
-    it('should dispatch a disconnectHubConnection action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      subject.cancelAddModel();
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsOrchestratorActions.disconnectHubConnection());
     });
   });
 
@@ -349,6 +326,19 @@ describe('ModelsFacade', () => {
       subject.handleModelConversionFailure(jobModelId);
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.handleModelConversionFailure({ jobModelId }));
+    });
+  });
+
+  describe('updateModelConversionInProgress', () => {
+    it('should dispatch an updateModelConversionInProgress action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const percentage = 50;
+
+      subject.updateModelConversionInProgress(percentage);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateModelConversionInProgress({ percentage }));
     });
   });
 

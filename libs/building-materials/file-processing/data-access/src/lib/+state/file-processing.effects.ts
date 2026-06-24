@@ -12,14 +12,14 @@ import { TransformationService } from '../services/transformation/transformation
 
 @Injectable()
 export class FileProcessingEffects {
-  private actions$ = inject(Actions);
-  private filesService = inject(FilesService);
-  private manufacturersService = inject(ManufacturersService);
-  private targetFieldsService = inject(TargetFieldsService);
-  private mapingsService = inject(MapingsService);
-  private calculationsService = inject(CalculationsService);
-  private comparisonResultsService = inject(ComparisonResultsService);
-  private transformationService = inject(TransformationService);
+  private readonly actions$ = inject(Actions);
+  private readonly filesService = inject(FilesService);
+  private readonly manufacturersService = inject(ManufacturersService);
+  private readonly targetFieldsService = inject(TargetFieldsService);
+  private readonly mapingsService = inject(MapingsService);
+  private readonly calculationsService = inject(CalculationsService);
+  private readonly comparisonResultsService = inject(ComparisonResultsService);
+  private readonly transformationService = inject(TransformationService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -90,9 +90,7 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.saveFileMetadata),
       switchMap(({ fileId, metadata }) =>
         this.filesService.saveFileMetadata(fileId, metadata).pipe(
-          switchMap((response) =>
-            of(FileProcessingActions.saveFileMetadataSuccess({ response }), FileProcessingActions.getFiles())
-          ),
+          switchMap((response) => of(FileProcessingActions.saveFileMetadataSuccess({ response }))),
           catchError((error) =>
             of(FileProcessingActions.saveFileMetadataFailure({ error: error?.message ?? 'Save file metadata failed' }))
           )
@@ -132,8 +130,8 @@ export class FileProcessingEffects {
   getTargetFields$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getTargetFields().pipe(
+      switchMap(({ fileId }) =>
+        this.targetFieldsService.getTargetFields(fileId).pipe(
           map((targetFields) => FileProcessingActions.getTargetFieldsSuccess({ targetFields })),
           catchError((error) =>
             of(
@@ -217,7 +215,12 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.getCalculations),
       switchMap(({ fileId }) =>
         this.calculationsService.getCalculations(fileId).pipe(
-          map((response) => FileProcessingActions.getCalculationsSuccess({ calculations: response.calculations })),
+          map((response) =>
+            FileProcessingActions.getCalculationsSuccess({
+              calculations: response.calculations,
+              primaryKeyTargetFields: response.primaryKeyTargetFields,
+            })
+          ),
           catchError((error) =>
             of(
               FileProcessingActions.getCalculationsFailure({
@@ -230,16 +233,27 @@ export class FileProcessingEffects {
     )
   );
 
-  confirmCalculations$ = createEffect(() =>
+  saveAndConfirmCalculations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.confirmCalculations),
-      exhaustMap(({ fileId }) =>
-        this.calculationsService.confirmCalculations(fileId).pipe(
-          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+      ofType(FileProcessingActions.saveAndConfirmCalculations),
+      exhaustMap(({ fileId, calculations, primaryKeyTargetFields }) =>
+        this.calculationsService.saveCalculations({ fileId, calculations, primaryKeyTargetFields }).pipe(
+          concatMap(() =>
+            this.calculationsService.confirmCalculations(fileId).pipe(
+              map(() => FileProcessingActions.saveAndConfirmCalculationsSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.saveAndConfirmCalculationsFailure({
+                    error: error?.message ?? 'Failed to confirm calculations',
+                  })
+                )
+              )
+            )
+          ),
           catchError((error) =>
             of(
-              FileProcessingActions.confirmCalculationsFailure({
-                error: error?.message ?? 'Failed to confirm calculations',
+              FileProcessingActions.saveAndConfirmCalculationsFailure({
+                error: error?.message ?? 'Failed to save calculations',
               })
             )
           )
@@ -336,13 +350,48 @@ export class FileProcessingEffects {
     )
   );
 
-  getFileNameFromDisposition(disposition: string | null): string | null {
+  downloadRawFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.downloadRawFile),
+      exhaustMap(({ fileId }) =>
+        this.filesService.downloadRawFile(fileId).pipe(
+          map((response) => {
+            const blob = response.body;
+            if (blob) {
+              const contentDisposition = response.headers.get('content-disposition');
+              const filename = this.getFileNameFromDisposition(contentDisposition) ?? `raw-file-${fileId}`;
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              link.click();
+              window.URL.revokeObjectURL(url);
+            }
+            return FileProcessingActions.downloadRawFileSuccess();
+          }),
+          catchError((error) =>
+            of(
+              FileProcessingActions.downloadRawFileFailure({
+                error: error?.message ?? 'Failed to download raw file',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  private getFileNameFromDisposition(disposition: string | null): string | null {
     if (!disposition) {
       return null;
     }
     const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
     if (utf8Match?.[1]) {
-      return decodeURIComponent(utf8Match[1]);
+      try {
+        return decodeURIComponent(utf8Match[1]);
+      } catch {
+        return null;
+      }
     }
     return null;
   }

@@ -7,102 +7,149 @@ import { GridCellType, ViewRow } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from "./spreadsheet.component";
 import { ViewState } from '@hcworkspace/ecui/ui-common';
 import { ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 
 describe('SpreadsheetHelper', () => {
-  let column = new ViewColumnInfo("name", "Name", DataType.String, 10, "left");
-  let viewState = new ViewState()
-  viewState.viewRecManager.getViewRecs = () => {
-    return [{ id: '1', name: "hello"}]
-  };
-  let spreadsheet = { viewState: viewState, gridColumns: [column]} as unknown as SpreadsheetComponent;
-  let panel = { columns : [ { renderSize: 10} as Column], cellType: GridCellType.Cell} as GridPanel;
+  let spreadsheetHelper: SpreadsheetHelper;
+  let spreadsheet: SpreadsheetComponent;
+  let viewState: ViewState;
+  let column: ViewColumnInfo;
+  let panel: GridPanel;
 
   beforeEach(() => {
+    jest.resetAllMocks();
 
+    column = new ViewColumnInfo("name", "Name", DataType.String, 10, "left");
+    viewState = new ViewState();
+    viewState.viewRecManager.getViewRecs = () => {
+      return [{ id: '1', name: "hello"}];
+    };
+    spreadsheet = { viewState: viewState, gridColumns: [column] } as unknown as SpreadsheetComponent;
+    panel = { columns: [{ renderSize: 10 } as Column], cellType: GridCellType.Cell } as GridPanel;
+
+    spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
   });
 
   describe('isSeparatorRow', () => {
-    it('should call isSeparatorRow', () => {
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-
+    it('should return false when viewRow has no separator groupType', () => {
       expect(spreadsheetHelper.isSeparatorRow(new ViewRow({}))).toBe(false);
+    });
 
+    it('should return true when viewRow dataItem has Separator groupType', () => {
+      const separatorRow = new ViewRow({ groupType: ViewRecGroupType.Separator });
+      expect(spreadsheetHelper.isSeparatorRow(separatorRow)).toBe(true);
+    });
+
+    it('should return false when viewRow is undefined', () => {
+      expect(spreadsheetHelper.isSeparatorRow(undefined)).toBe(false);
     });
   });
 
   describe('renderStyles', () => {
-    it('should renderStyles', () => {
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-      let styleName = spreadsheetHelper.styleNameTemplate + "0";
-      let styles = {};
-      styles[styleName] = {color: "red"};
-      let stylesTag = spreadsheetHelper.renderStyles(styles);
+    it('should return a style tag containing CSS class definitions when styles are provided', () => {
+      const styleName = spreadsheetHelper.styleNameTemplate + "0";
+      const styles: { [name: string]: CssStyleOverride } = {};
+      styles[styleName] = { color: "red" } as CssStyleOverride;
+
+      const stylesTag = spreadsheetHelper.renderStyles(styles);
+
       expect(stylesTag).toContain("<style>");
+      expect(stylesTag).toContain("</style>");
       expect(stylesTag).toContain(styleName);
       expect(stylesTag).toContain("color: red");
+    });
+
+    it('should return an empty style block when no styles are provided', () => {
+      const stylesTag = spreadsheetHelper.renderStyles({});
+
+      expect(stylesTag).toContain("<style>");
       expect(stylesTag).toContain("</style>");
+      expect(stylesTag).not.toContain("{");
     });
   });
 
   describe('findOrAddStyleName', () => {
-    it('should findOrAddStyleName', () => {
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-
+    it('should assign unique style names when new styles are added and reuse existing name when same style is found', () => {
       spreadsheetHelper.initForDoc();
 
-      let styleName0 = spreadsheetHelper.styleNameTemplate + "0";
-      let styleName1 = spreadsheetHelper.styleNameTemplate + "1";
-      let style0 = {color: "red"} as CssStyleOverride;
-      let style1 = {color: "green"} as CssStyleOverride;
-      let styleName = spreadsheetHelper.findOrAddStyleName(style0);
-      expect(styleName).toBe(styleName0);
-      styleName = spreadsheetHelper.findOrAddStyleName(style1);
-      expect(styleName).toBe(styleName1);
-      styleName = spreadsheetHelper.findOrAddStyleName(style0);
-      expect(styleName).toBe(styleName0);
+      const styleName0 = spreadsheetHelper.styleNameTemplate + "0";
+      const styleName1 = spreadsheetHelper.styleNameTemplate + "1";
+      const style0 = { color: "red" } as CssStyleOverride;
+      const style1 = { color: "green" } as CssStyleOverride;
+
+      expect(spreadsheetHelper.findOrAddStyleName(style0)).toBe(styleName0);
+      expect(spreadsheetHelper.findOrAddStyleName(style1)).toBe(styleName1);
+      expect(spreadsheetHelper.findOrAddStyleName(style0)).toBe(styleName0);
+      expect(spreadsheetHelper.styleNameTemplateIndex).toBe(2);
+      expect(Object.keys(spreadsheetHelper.rowStylesByStyleName)).toHaveLength(2);
     });
   });
 
   describe('renderRow', () => {
-    it('should render row', () => {
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-
+    beforeEach(() => {
       viewState.gridDataHasChanged();
       viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
       spreadsheetHelper.initForDoc();
+    });
 
-      let viewRow = spreadsheet.viewState.viewTable.getRowByIndex(0);
-      let result = spreadsheetHelper.renderRow(panel, viewRow);
-      expect(result).toContain(">hello</td>"); //hello cell
+    it('should render a row with cell content when a valid viewRow is provided', () => {
+      const viewRow = spreadsheet.viewState.viewTable.getRowByIndex(0);
 
-      // blank row
-      result = spreadsheetHelper.renderRow(panel, undefined);
-      expect(result).toContain("></td>"); //blank cell
+      const result = spreadsheetHelper.renderRow(panel, viewRow);
 
-      result = spreadsheetHelper.renderRow(panel, viewRow, true);
+      expect(result).toContain("<tr>");
+      expect(result).toContain("</tr>");
+      expect(result).toContain(">hello</td>");
+      expect(result).toContain("<td");
+    });
+
+    it('should render an empty cell when viewRow is undefined', () => {
+      const result = spreadsheetHelper.renderRow(panel, undefined);
+
+      expect(result).toContain("<tr>");
+      expect(result).toContain("</tr>");
       expect(result).toContain("></td>");
+    });
 
+    it('should render empty cell content when footer row flag is true', () => {
+      const viewRow = spreadsheet.viewState.viewTable.getRowByIndex(0);
+
+      const result = spreadsheetHelper.renderRow(panel, viewRow, true);
+
+      expect(result).toContain("<tr>");
+      expect(result).toContain("</tr>");
+      expect(result).toContain("></td>");
+    });
+
+    it('should render empty cell with blank row padding when viewRow is a separator row', () => {
+      const separatorViewRow = new ViewRow({ groupType: ViewRecGroupType.Separator });
+
+      const result = spreadsheetHelper.renderRow(panel, separatorViewRow);
+
+      expect(result).toContain("<tr>");
+      expect(result).toContain("</tr>");
+      expect(result).toContain("></td>");
     });
   });
 
   describe('renderHeader', () => {
-    it('should render header', () => {
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-
+    it('should render a header row with column label when header panel is provided', () => {
       viewState.gridDataHasChanged();
       viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.refreshSynchronous);
       spreadsheetHelper.initForDoc();
 
-      let result = spreadsheetHelper.renderHeader(panel);
-      expect(result).toContain(">Name</th>"); //column header cell
+      const result = spreadsheetHelper.renderHeader(panel);
 
+      expect(result).toContain("<tr>");
+      expect(result).toContain("</tr>");
+      expect(result).toContain(">Name</th>");
+      expect(result).toContain("<th");
+      expect(result).toContain(`width:10px`);
     });
   });
 
   describe('general', () => {
     it('call main functions minimally', () => { // COVERAGE_ONLY
-      let spreadsheetHelper = new SpreadsheetHelper(spreadsheet);
-
       spreadsheetHelper.print("hello");
       spreadsheetHelper.export("goodbye");
     });

@@ -13,6 +13,7 @@ export class MepEditableFieldComponent {
   readonly fieldValue = input.required<string>();
   readonly placeholder = input<string>('');
   readonly textStyle = input<'h3text' | 'h5text' | 'h6text'>('h3text');
+  readonly maxWidth = input<number | undefined>(undefined);
 
   readonly toggleEditing = output<boolean>();
   readonly onSave = output<string>();
@@ -60,9 +61,10 @@ export class MepEditableFieldComponent {
   }
 
   private startEditing() {
-    let inputWidth = 280;
+    const maxWidth = this.maxWidth();
+    let inputWidth = maxWidth ?? 280;
 
-    if (this.fieldValueElementRef) {
+    if (maxWidth === undefined && this.fieldValueElementRef) {
       const width = this.fieldValueElementRef.nativeElement.getBoundingClientRect().width + 8; /* padding */
 
       if (width > inputWidth) {

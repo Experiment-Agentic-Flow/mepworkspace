@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridHelperService, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -23,7 +23,7 @@ describe('AssemblyItemsGridComponent', () => {
   let fixture: ComponentFixture<AssemblyItemsGridComponent>;
   let itemsFacadeStub: AssemblyItemsFacade;
   let mepGridHelperService: MEPGridHelperService;
-  let coreTakeoffFacadeStub: CoreTakeoffFacade;
+  let CoreTakeoffApiStub: CoreTakeoffApi;
   let assemblyFacadeStub: AssemblyFacade;
   let assemblyItemsGridDefinitionStub: AssemblyItemsGridDefinition;
 
@@ -61,7 +61,7 @@ describe('AssemblyItemsGridComponent', () => {
       replaceNoDataElement() {},
     });
 
-    coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
+    CoreTakeoffApiStub = MockService(CoreTakeoffApi, {
       takeoffStarted$: of({} as any),
       activeTakeoff$: of({} as any),
       isMeasureLinked$: of(false),
@@ -97,7 +97,7 @@ describe('AssemblyItemsGridComponent', () => {
       providers: [
         { provide: AssemblyFacade, useValue: assemblyFacadeStub },
         { provide: AssemblyItemsFacade, useValue: itemsFacadeStub },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeStub },
+        { provide: CoreTakeoffApi, useValue: CoreTakeoffApiStub },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         {
           provide: AssemblyItemsGridDefinition,
@@ -137,7 +137,7 @@ describe('AssemblyItemsGridComponent', () => {
       const takeoffStartedSubject = new Subject<any>();
       const assemblyTypeSubject = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
 
-      coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
+      CoreTakeoffApiStub = MockService(CoreTakeoffApi, {
         takeoffStarted$: takeoffStartedSubject.asObservable(),
         activeTakeoff$: of({} as any),
         isMeasureLinked$: of(false),
@@ -148,7 +148,7 @@ describe('AssemblyItemsGridComponent', () => {
         assemblyType$: assemblyTypeSubject.asObservable(),
       });
 
-      TestBed.overrideProvider(CoreTakeoffFacade, { useValue: coreTakeoffFacadeStub });
+      TestBed.overrideProvider(CoreTakeoffApi, { useValue: CoreTakeoffApiStub });
       TestBed.overrideProvider(AssemblyFacade, { useValue: assemblyFacadeStub });
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -601,7 +601,7 @@ describe('AssemblyItemsGridComponent', () => {
     { value: false, calls: 0 },
   ].forEach((testCase) => {
     it('should display warning message based on contentLoadFailed$', () => {
-      coreTakeoffFacadeStub.contentLoadFailed$ = of(testCase.value);
+      CoreTakeoffApiStub.contentLoadFailed$ = of(testCase.value);
       const mepHelperServiceHelperSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -624,8 +624,8 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.isMeasureLinked$ = of(true);
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.isMeasureLinked$ = of(true);
 
         component.ngOnInit();
 
@@ -645,8 +645,8 @@ describe('AssemblyItemsGridComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.isMeasureLinked$ = of(testCase);
+          const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+          coreTakeoffApi.isMeasureLinked$ = of(testCase);
 
           component.isLinked = false;
 
@@ -662,8 +662,8 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.isMeasureLinked$ = of(false);
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.isMeasureLinked$ = of(false);
 
         component.isLinked = true;
 

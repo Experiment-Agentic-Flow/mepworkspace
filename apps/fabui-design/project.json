@@ -130,6 +130,17 @@
           "optimization": true,
           "outputHashing": "all"
         },
+        "prod-local": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fabui-design/src/environments/environment.ts",
+              "with": "apps/fabui-design/src/environments/environment.prod-local.ts"
+            }
+          ],
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
         "stg": {
           "fileReplacements": [
             {
@@ -171,6 +182,9 @@
       "configurations": {
         "prod": {
           "buildTarget": "fabui-design:build:prod"
+        },
+        "prod-local": {
+          "buildTarget": "fabui-design:build:prod-local"
         },
         "stg": {
           "buildTarget": "fabui-design:build:stg"
@@ -217,6 +231,20 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": ["apps/fabui-design/**/*.ts", "apps/fabui-design/**/*.html"]
+      }
+    },
+    "fv-sync": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/sync-may26-from-app.ts",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "fv-watch": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx tsx --tsconfig apps/fabui-design/tools/tsconfig.tools.json apps/fabui-design/tools/fv-sync-server.ts",
+        "cwd": "{workspaceRoot}"
       }
     }
   }

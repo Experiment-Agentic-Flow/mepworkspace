@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -7,7 +9,6 @@ import {
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 import { Observable } from 'rxjs';
 import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 import { SplitWindowActions } from './split-window-drawing.actions';
@@ -123,8 +124,12 @@ export class SplitWindowDrawingFacade {
     );
   }
 
-  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
-    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+    this.store.dispatch(
+      TakeoffOrchestratorCommands.updateTakeoff({
+        updateTakeoffInformation,
+      })
+    );
   }
 
   commitTakeoff(annotationGroups: TakeoffAnnotationGroup[] | null) {

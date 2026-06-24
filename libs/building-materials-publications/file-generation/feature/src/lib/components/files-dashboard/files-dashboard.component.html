@@ -1,13 +1,26 @@
 <div class="dashboard-container" [mepSpinner]="loading()" mepSpinnerSize="medium">
   <div class="dashboard-header">
     <div class="dashboard-titles">
-      <h1 class="title">List of Files</h1>
-      @if (!loading() && totalFileItems() > 0) {
-        <p class="subtitle">{{ totalFileItems() | i18nPlural: totalItemsMessageMapping }}</p>
+      @if (!loading()) {
+        <h1 class="title">List of Files</h1>
+        @if (totalFileItems() > 0) {
+          <p class="subtitle">{{ totalFileItems() | i18nPlural: totalItemsMessageMapping }}</p>
+        }
       }
     </div>
     @if (!loading() && totalFileItems() > 0) {
       <div class="dashboard-actions">
+        @if (filesGrid?.isFilterSortingApplied()) {
+          <modus-wc-button
+            color="primary"
+            size="md"
+            type="button"
+            variant="borderless"
+            (buttonClick)="filesGrid?.resetFilters()"
+          >
+            Reset Filters
+          </modus-wc-button>
+        }
         <mep-generate-file-button></mep-generate-file-button>
       </div>
     }
@@ -24,7 +37,7 @@
         <mep-generate-file-button></mep-generate-file-button>
       </div>
     } @else if (!loading()) {
-      <mep-files-grid [files]="exportFiles()"></mep-files-grid>
+      <mep-files-grid #filesGrid [files]="exportFiles()"></mep-files-grid>
     }
   </div>
 </div>

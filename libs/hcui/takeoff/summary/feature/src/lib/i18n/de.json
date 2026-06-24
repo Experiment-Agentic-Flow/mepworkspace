@@ -5,7 +5,16 @@
   "sendBomEmptyListTooltip": "To send to Supplier Xchange, the estimate must contain items",
   "sendBomOldEstimateTooltip": "Older estimates cannot currently be sent to Supplier Xchange",
   "updatePricesText": "Update Prices",
-  "updatePricesTooltip": "To update prices, the estimate must contain items",
+  "updatePricesEmptyListTooltip": "To update prices, the estimate must contain items",
+  "updatePricesTooltip": "Update prices from Item Library",
+  "updatePricesDialog":{
+    "title": "Update Prices",
+    "description": "Update all takeoff items with the latest pricing from My Content - Item Library.",
+    "updatePrices": "Update prices",
+    "overwritePrices": "Overwrite supplier prices, discount multipliers, and net price set by user in this estimate",
+    "updateButton": "Update",
+    "cancelButton": "Cancel"
+  },
   "grid": {
     "originalItem": {
       "title": "Original-Artikel",

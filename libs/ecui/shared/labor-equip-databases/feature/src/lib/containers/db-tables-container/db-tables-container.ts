@@ -6,9 +6,8 @@ import { FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { LabEqItem } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 import { cloneDeep } from 'lodash';
@@ -22,7 +21,6 @@ import { cloneDeep } from 'lodash';
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
 
   databases: LabEqDbDto[] = [];
 
@@ -58,22 +56,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private router: Router,
     private _snackbarService: SnackbarService,
     private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        }
-      });
-    });
-
-    // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 
@@ -90,19 +77,19 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     });
 
     this.labEqDbsFacade.allTrades$.subscribe(dtos => {
-      this.trades = dtos;
+      this.trades = cloneDeep(dtos);
     });
 
     this.labEqDbsFacade.allCrews$.subscribe(dtos => {
-      this.crews = dtos;
+      this.crews = cloneDeep(dtos);
     });
 
     this.labEqDbsFacade.allRateTables$.subscribe(dtos => {
-      this.rateTables = dtos;
+      this.rateTables = cloneDeep(dtos);
     });
 
     this.labEqDbsFacade.databases$.subscribe(dtos => {
-      this.databases = dtos;
+      this.databases = cloneDeep(dtos);
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -117,14 +104,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     return this.database?.id;
   }
 
-  setDatabase(database: LabEqDbDto) {
-    this.database = cloneDeep(database);
-    if (this.database) {
-      this.isEquipment = this.database.type === LabEqType.Equipment;
-      this.databaseNameLogic.value = this.database.name;
+  setDatabase(database: LabEqDbDto | undefined) {
+    if (database) {
+      this.database = cloneDeep(database);
+      this.isEquipment = database.type === LabEqType.Equipment;
+      this.databaseNameLogic.value = database.name;
+      this.setupTitleBarItem();
+      this.setBreadcrumbs();
     }
-
-    this.setupTitleBarItem();
   }
 
   parseDatabaseFromUrl(url: string): { databaseId: string; labEqType: LabEqType } {
@@ -143,7 +130,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   ngOnInit(): void {
     this.initTables();
-    this.setBreadcrumbs();
 
     this.labEqDbsFacade.deletedTrade$.subscribe(deletedTradeId => {
       if (deletedTradeId) {
@@ -168,7 +154,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases/list')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name))
+      BreadcrumbItem.createLabelItem(this.database?.name)
     );
   }
 
@@ -235,10 +221,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     // if you have an UI in this panel, update translated UI here
   }
 
-  onTableToggleClicked(tableType: TableType) {
-    let breakpoint = 0;
-  }
-
   onBackToDbClicked() {
     const laborOrEquip = this.isEquipment ? "equipment" : "labor";
     this.router.navigate([laborOrEquip + "/databases"]);
@@ -254,7 +236,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onTradeUpdateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
-    this.labEqDbsFacade.updateTrade(dto);
+    this.labEqDbsFacade.updateTrade(cloneDeep(dto));
     this.updateLastModifiedDate();
   }
   onTradeDeleteItem(id: string) {
@@ -267,7 +249,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const dto = item as LabEqTradeDto;
     // the trade has already been duplicated with a new id and a unique
     // "copy of XYZ" code, so we can just add it
-    this.labEqDbsFacade.createTrade(dto);
+    this.labEqDbsFacade.createTrade(cloneDeep(dto));
     this.updateLastModifiedDate();
   }
 
@@ -275,13 +257,13 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const updatedItem = item as LabEqCrewDto;
     updatedItem.databaseId = this.databaseId;
 
-    this.labEqDbsFacade.createCrew(updatedItem);
+    this.labEqDbsFacade.createCrew(cloneDeep(updatedItem));
     this.onCrewEditItem(updatedItem);
     this.updateLastModifiedDate();
   }
 
   onCrewUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateCrew(item as LabEqCrewDto);
+    this.labEqDbsFacade.updateCrew(cloneDeep(item as LabEqCrewDto));
     this.updateLastModifiedDate();
   }
 
@@ -294,7 +276,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const dto = item as LabEqCrewDto;
     // the crew has already been duplicated with a new id and a unique
     // "copy of XYZ" code, so we can just add it
-    this.labEqDbsFacade.createCrew(dto);
+    this.labEqDbsFacade.createCrew(cloneDeep(dto));
     this.updateLastModifiedDate();
   }
 
@@ -319,7 +301,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.createDefaultCustomRateColumns(rateTable, 3);
     this.createDefaultBaseRateColumns(rateTable, 2);
 
-    this.labEqDbsFacade.createRateTable(rateTable);
+    this.labEqDbsFacade.createRateTable(cloneDeep(rateTable));
     this.updateLastModifiedDate();
   }
 
@@ -346,7 +328,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   onRateTableUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateRateTable(item as LabEqRateTableDto);
+    this.labEqDbsFacade.updateRateTable(cloneDeep(item as LabEqRateTableDto));
     this.updateLastModifiedDate();
   }
 
@@ -371,12 +353,12 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const blendedRateTable = item as LabEqBlendedRateTableDto;
     blendedRateTable.databaseId = this.database?.id;
 
-    this.labEqDbsFacade.createBlendedRateTable(blendedRateTable);
+    this.labEqDbsFacade.createBlendedRateTable(cloneDeep(blendedRateTable));
     this.updateLastModifiedDate();
   }
 
   onBlendedRateTableUpdate(item: LabEqItem) {
-    this.labEqDbsFacade.updateBlendedRateTable(item as LabEqBlendedRateTableDto);
+    this.labEqDbsFacade.updateBlendedRateTable(cloneDeep(item as LabEqBlendedRateTableDto));
     this.updateLastModifiedDate();
   }
 
@@ -388,7 +370,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   updateLastModifiedDate() {
     if (this.database) {
       this.database.lastModified = new Date();
-      this.labEqDbsFacade.updateLabEqDb(this.database);
+      this.labEqDbsFacade.updateLabEqDb(cloneDeep(this.database));
     }
   }
 
@@ -409,7 +391,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onDatabaseNameChanged() {
     this.database.name = this.databaseNameLogic.value;
-    this.labEqDbsFacade.updateLabEqDb(this.database);
+    this.labEqDbsFacade.updateLabEqDb(cloneDeep(this.database));
     this.setBreadcrumbs();
   }
 

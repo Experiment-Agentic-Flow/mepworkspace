@@ -51,7 +51,6 @@ import {
   unlinkTakeoffsSuccess,
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
-  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
@@ -285,7 +284,6 @@ export function annotationsReducer(
       break;
     }
 
-    case updateAnnotationGroupsUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {

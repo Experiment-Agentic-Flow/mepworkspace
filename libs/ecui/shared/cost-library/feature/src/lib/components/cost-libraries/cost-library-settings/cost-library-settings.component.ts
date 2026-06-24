@@ -19,7 +19,7 @@ import { CostLibraryService, CostCenterDto } from '@hcworkspace/ecui/shared/cost
 import {
   CostLibraryCreationComponentConsts,
   CostLibraryNameValidator,
-} from '../createcostlibrary/createcostlibrary.component';
+} from '../createcostlibrary/cost-library-name-validator';
 import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
@@ -38,7 +38,7 @@ import {
   TitleBarService,
   TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { FieldUtils, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FeatureFlags } from '../../../feature-flags';
@@ -127,7 +127,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     this.centerName.validatorBlur = () => this.validateCenterRenameBlur();
   }
 
-  public translate(key: string, params?: HashMap): string {
+  public translate(key: string, params?: Record<string, unknown>): string {
     return this.translation.translate('costLibrarySetting.' + key, params);
   }
 

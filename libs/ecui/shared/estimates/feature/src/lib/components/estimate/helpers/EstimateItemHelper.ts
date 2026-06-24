@@ -3,15 +3,16 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 //import { environment } from 'apps/ecui/src/environments/environment';
 import { Guid } from 'guid-typescript';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
+import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 
 export class EstimateItemHelper {
   static readonly endAssemblyConst = "End Assembly";
   static endAssembly: string = EstimateItemHelper.endAssemblyConst;
 
   // static parseEstimateItems(estimateOrId: Estimate | string, dtos: TakeoffServiceEstimateItemDto[], estimateItems: EstimateItem[]): number { /*** Construct Estimate Item Service***/
-  static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItem[], estimateItems: EstimateItem[]) { /*** Construct Estimate Item Service***/
+  static parseEstimateItems(estimateOrId: Estimate | string, dtos: EstimateItemDto[], estimateItems: EstimateItem[]) { /*** Construct Estimate Item Service***/
     let estimateHeaderItemFixedId = "";
     let estimateAssemblyHeaderItem: EstimateItemParentHeader;
     let lastAssemblyMember: EstimateItem;

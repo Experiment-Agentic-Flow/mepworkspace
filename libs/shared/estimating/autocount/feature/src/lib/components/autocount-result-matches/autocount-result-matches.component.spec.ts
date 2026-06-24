@@ -1,4 +1,4 @@
-import { signal, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -7,6 +7,7 @@ import {
   PatternSearchArea,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -22,6 +23,7 @@ describe('AutocountResultMatchesComponent', () => {
   let autocountFacade: AutocountFacade;
   let autocountImageService: AutocountImageService;
   let mepDialogService: MepDialogService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
@@ -32,6 +34,8 @@ describe('AutocountResultMatchesComponent', () => {
     autocountImageService = MockService(AutocountImageService);
 
     mepDialogService = MockService(MepDialogService);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(false)) });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -51,7 +55,8 @@ describe('AutocountResultMatchesComponent', () => {
         },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: AutocountImageService, useValue: autocountImageService },
-        provideZoneChangeDetection()
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -444,5 +449,74 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('_subSearchId_', ['match3']);
     }));
+  });
+
+  describe('secondary search icon', () => {
+    const match: MatchExtended = {
+      innerX: 20,
+      innerY: 20,
+      levelName: '',
+      className: 'match1',
+      centerX: 10,
+      centerY: 10,
+      parentCenterX: 10,
+      parentCenterY: 10,
+      hasSubMatch: false,
+      minX: 10,
+      minY: 10,
+      maxX: 10,
+      maxY: 10,
+      confidence: 0.8,
+      orientation: 10,
+      height: 10,
+      width: 10,
+      counted: false,
+      selected: false,
+      imgDataURL: '',
+    };
+
+    beforeEach(() => {
+      component.matches = [match];
+    });
+
+    it('should show the secondary search icon when not automated and no subSearchId', () => {
+      component.isAutomatedSearch = false;
+      component.subSearchId = undefined;
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).not.toBeNull();
+    });
+
+    it('should hide the secondary search icon when isAutomatedSearch is true', () => {
+      component.isAutomatedSearch = true;
+      component.subSearchId = undefined;
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).toBeNull();
+    });
+
+    it('should hide the secondary search icon when subSearchId is set', () => {
+      component.isAutomatedSearch = false;
+      component.subSearchId = 'sub-search-id';
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).toBeNull();
+    });
+
+    it('should hide the secondary search icon when autocountAI is true', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      fixture = TestBed.createComponent(AutocountResultMatchesComponent);
+      component = fixture.componentInstance;
+      component.isAutomatedSearch = false;
+      component.subSearchId = undefined;
+      component.matches = [match];
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).toBeNull();
+    });
   });
 });

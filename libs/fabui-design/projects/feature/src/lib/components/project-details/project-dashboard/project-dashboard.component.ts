@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -10,10 +10,14 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModelClassificationService,
+  NewModelScanService,
+  NEW_MODEL_SCAN_DURATION_MS,
   Project,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { WorkPackage, STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import { WorkPackage, STATUS_CONFIG, WorkPackageStatus, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 
 interface MetricTile {
   label: string;
@@ -48,6 +52,27 @@ export interface DashboardModel {
 })
 export class ProjectDashboardComponent {
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly newModelScan = inject(NewModelScanService);
+  private readonly featureVisibility = inject(FeatureVisibilityService);
+
+  /** When true, emit {@link noNewModelsFound} after a simplified-ingestion fetch finds no candidates. */
+  private pendingToastAfterFetch = false;
+
+  constructor() {
+    effect(() => {
+      if (!this.simplifiedIngestion()) return;
+      if (this.newModelScanState() !== 'scanned') return;
+      if (!this.pendingToastAfterFetch) return;
+
+      this.pendingToastAfterFetch = false;
+      if (this.newSectionModels().length === 0) {
+        this.noNewModelsFound.emit();
+      }
+    });
+  }
+
+  /** CSS var `--scan-duration` for progress bar (matches {@link NEW_MODEL_SCAN_DURATION_MS}). */
+  readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
 
   project = input.required<Project>();
   progressPercentage = input.required<number>();
@@ -65,8 +90,17 @@ export class ProjectDashboardComponent {
   openViewer = output<void>();
   openModel = output<DashboardModel>();
   viewAllWorkPackages = output<void>();
+  noNewModelsFound = output<void>();
+  /** Opens main viewer with soft WP focus (dashboard recent WP row). */
+  openWorkPackageInViewer = output<WorkPackage>();
 
   readonly statusConfig = STATUS_CONFIG;
+  readonly showViewer3d = this.featureVisibility.isVisible('viewer3d');
+  readonly showDashboardStatusBanner = this.featureVisibility.isVisible('projectDetailsDashboardStatusBanner');
+  readonly showProjectDashboardStats = this.featureVisibility.isVisible('projectDetailsDashboardStats');
+  readonly showProjectDashboardWorkPackages = this.featureVisibility.isVisible('projectDetailsDashboardWorkPackages');
+  readonly showProjectDashboard3dModels = this.featureVisibility.isVisible('projectDetailsDashboard3dModels');
+  readonly simplifiedIngestion = this.featureVisibility.isVisible('viewerSimplifiedIngestion');
 
   readonly newSectionModels = computed(() => {
     void this.modelClassification.stateVersion();
@@ -81,7 +115,7 @@ export class ProjectDashboardComponent {
     const pid = this.tcProjectId();
     return this.models().filter((m) => {
       const t = this.modelClassification.getEffectiveClassification(pid, m.id, m.name);
-      return t === 'corsa' || t === 'reference';
+      return t === 'corsa' || (t === 'reference' && !this.simplifiedIngestion());
     });
   });
 
@@ -90,9 +124,31 @@ export class ProjectDashboardComponent {
     const pid = this.tcProjectId();
     return this.models().filter((m) => {
       const t = this.modelClassification.getEffectiveClassification(pid, m.id, m.name);
-      return t !== 'new' && t !== 'corsa' && t !== 'reference';
+      if (t === 'new' || t === 'corsa') return false;
+      if (t === 'reference') return this.simplifiedIngestion();
+      return true;
     });
   });
+
+  readonly outdatedCorsaModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.corsaSectionModels().filter((m) => this.modelClassification.isModelOutdated(pid, m.id, m.name));
+  });
+
+  readonly regularCorsaModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.corsaSectionModels().filter((m) => !this.modelClassification.isModelOutdated(pid, m.id, m.name));
+  });
+
+  readonly outdatedOtherModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.otherSectionModels().filter((m) => this.modelClassification.isModelOutdated(pid, m.id, m.name));
+  });
+
+  readonly otherSectionCollapsed = signal(true);
 
   readonly hasAnyModels = computed(
     () =>
@@ -100,6 +156,12 @@ export class ProjectDashboardComponent {
       this.corsaSectionModels().length > 0 ||
       this.otherSectionModels().length > 0
   );
+
+  /** Simulated Connect scan before showing "New model" rows (session-scoped per TC project). */
+  readonly newModelScanState = computed(() => {
+    const id = this.tcProjectId();
+    return this.newModelScan.getState(id)();
+  });
 
   readonly metricTiles: MetricTile[] = [
     { label: 'Progress', icon: 'bar_graph_line', colorClass: 'progress' },
@@ -147,7 +209,7 @@ export class ProjectDashboardComponent {
   getClassificationBadge(model: DashboardModel): 'CORSA' | 'REF' | null {
     const t = this.modelClassification.getEffectiveClassification(this.tcProjectId(), model.id, model.name);
     if (t === 'corsa') return 'CORSA';
-    if (t === 'reference') return 'REF';
+    if (t === 'reference' && !this.simplifiedIngestion()) return 'REF';
     return null;
   }
 
@@ -174,14 +236,34 @@ export class ProjectDashboardComponent {
   }
 
   onOpenViewer(): void {
+    if (!this.showViewer3d()) return;
     this.openViewer.emit();
   }
 
   onOpenModel(model: DashboardModel): void {
+    if (!this.showViewer3d()) return;
     this.openModel.emit(model);
   }
 
   onViewAllWorkPackages(): void {
     this.viewAllWorkPackages.emit();
+  }
+
+  onOpenWorkPackageInViewer(wp: WorkPackage): void {
+    if (!this.canOpenFocusView(wp)) {
+      return;
+    }
+    this.openWorkPackageInViewer.emit(wp);
+  }
+
+  canOpenFocusView(wp: WorkPackage): boolean {
+    return canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
+  }
+
+  onFetchNewModels(): void {
+    if (this.simplifiedIngestion()) {
+      this.pendingToastAfterFetch = true;
+    }
+    this.newModelScan.startScan(this.tcProjectId());
   }
 }

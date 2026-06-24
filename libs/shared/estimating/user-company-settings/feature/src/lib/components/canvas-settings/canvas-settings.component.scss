@@ -5,8 +5,9 @@
   height: 100%;
   flex: 1 1 auto;
   display: flex;
-  flex-direction: column;
   margin: 0;
+  gap: 328px;
+
   form label {
     color: #000000;
     font-size: 12px;
@@ -34,6 +35,22 @@
   }
   .selection-outline-header {
     margin-bottom: 0px;
+  }
+
+  .unlinked-takeoff-slider-container {
+    display: flex;
+    align-items: center;
+
+    input {
+      flex: 1;
+    }
+
+    .percent {
+      text-align: right;
+      width: 35px;
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+    }
   }
 }
 

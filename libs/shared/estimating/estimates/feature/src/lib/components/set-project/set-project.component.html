@@ -17,7 +17,7 @@
       <dx-popup
         id="select-existing-project-popup-id"
         *transloco="let t; read: 'drawingsFeature'"
-        [height]="auto"
+        height="auto"
         [width]="400"
         [showTitle]="true"
         title="{{ t('newDrawingList.selectExistingProject') }}"
@@ -51,7 +51,7 @@
           <cdk-virtual-scroll-viewport itemSize="25" class="projects-list">
             <div
               *cdkVirtualFor="let project of filteredProjects"
-              [ngClass]="{ 'active-project': project.id === selectedExistingProjectId }"
+              [class.active-project]="project.id === selectedExistingProjectId"
               class="projects-one-by-one"
             >
               <div (click)="selectProjectFromList(project.id)">

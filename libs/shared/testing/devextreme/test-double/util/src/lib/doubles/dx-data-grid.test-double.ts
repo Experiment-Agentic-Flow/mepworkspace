@@ -50,6 +50,7 @@ export class DxDataGridTestDoubleComponent {
   instance = {
     option: jest.fn().mockName('option'),
     on: jest.fn().mockName('on'),
+    off: jest.fn().mockName('off'),
     columnOption: jest.fn().mockName('columnOption'),
     cellValue: jest.fn().mockName('cellValue'),
     addRow: jest.fn().mockName('addRow'),

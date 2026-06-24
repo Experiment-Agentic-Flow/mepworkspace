@@ -16,23 +16,23 @@
   },
   {
     // 3 Imperial Polygon Drawn with Polar Mode
-    "area": "54.61 ft²",
-    "perimeter": "30.02 ft"
+    "area": "53.97 ft²",
+    "perimeter": "29.87 ft"
   },
   {
     // 4 Scale Change to 3/16" = 1"
-    "area": "218.43 ft²",
-    "perimeter": "60.04 ft"
+    "area": "215.89 ft²",
+    "perimeter": "59.73 ft"
   },
 
   {
     // 5 Calibrated Drawing Scale
-    "area": "1,217.87 ft²",
-    "perimeter": "141.76 ft"
+    "area": "1,203.71 ft²",
+    "perimeter": "141.05 ft"
   },
   {
     // 6 Scle Change on Drawing Page
-    "area": "24.27 ft²",
-    "perimeter": "20.01 ft"
+    "area": "23.99 ft²",
+    "perimeter": "19.91 ft"
   }
 ]

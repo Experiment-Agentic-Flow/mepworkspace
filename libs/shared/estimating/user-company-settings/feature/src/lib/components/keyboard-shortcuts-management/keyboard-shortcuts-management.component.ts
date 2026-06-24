@@ -3,6 +3,7 @@ import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/
 import {
   defaultKeyboardShortcuts,
   KeyboardShortcuts,
+  KeyboardShortcutTriggerOption,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -19,8 +20,14 @@ export class KeyboardShortcutsManagementComponent {
   invalidKeys = new Map();
 
   options = [
-    { label: this.translocoService.translate('settings.keyboardOptions.pressKeys'), value: 'PressKeys' },
-    { label: this.translocoService.translate('settings.keyboardOptions.holdKeys'), value: 'HoldKeys' },
+    {
+      label: this.translocoService.translate('settings.keyboardOptions.pressKeys'),
+      value: KeyboardShortcutTriggerOption.press,
+    },
+    {
+      label: this.translocoService.translate('settings.keyboardOptions.holdKeys'),
+      value: KeyboardShortcutTriggerOption.hold,
+    },
   ];
 
   clientKeyboardShortcutsByCategory = {

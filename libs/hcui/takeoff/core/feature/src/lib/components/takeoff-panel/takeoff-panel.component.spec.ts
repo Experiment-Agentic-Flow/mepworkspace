@@ -1,6 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { provideZoneChangeDetection, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   FormBuilder,
   FormControl,
@@ -12,7 +12,7 @@ import {
 } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -375,86 +375,79 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('Commit Takeoff', () => {
-    describe('onCommitButtonClicked', () => {
-      describe('when measure is linked and not yet committed', () => {
-        it('should call requestMeasureCommit', () => {
-          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          (takeoffPanelFacade.isMeasureLinked as any).set(true);
-          (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(false);
-          jest.spyOn(takeoffPanelFacade, 'requestMeasureCommit');
+    describe('linked measure commit request', () => {
+      it('should request measure commit when measure is linked and not yet committed', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isMeasureLinked as any).set(true);
+        (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(false);
+        jest.spyOn(takeoffPanelFacade, 'requestMeasureCommit');
 
-          const fixture = TestBed.createComponent(TakeoffPanelComponent);
-          fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        fixture.detectChanges();
 
-          fixture.componentInstance.onCommitButtonClicked();
+        fixture.componentInstance.onCommitButtonClicked();
 
-          expect(takeoffPanelFacade.requestMeasureCommit).toHaveBeenCalled();
-        });
+        expect(takeoffPanelFacade.requestMeasureCommit).toHaveBeenCalled();
       });
 
-      describe('when measure is not linked', () => {
-        it('should call takeoffPanelCommit and emit committed when form is valid', () => {
-          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          (takeoffPanelFacade.isMeasureLinked as any).set(false);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+      it('should skip measure commit request when in edit mode', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isMeasureLinked as any).set(true);
+        (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(false);
+        jest.spyOn(takeoffPanelFacade, 'requestMeasureCommit');
 
-          const fixture = TestBed.createComponent(TakeoffPanelComponent);
-          const component = fixture.componentInstance;
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
-          jest.spyOn(component.committed, 'emit');
-          fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        fixture.detectChanges();
 
-          component.onCommitButtonClicked();
+        activeTakeoffSubject.next({ id: '1', mode: TakeoffMode.Edit });
+        fixture.componentInstance.onCommitButtonClicked();
 
-          expect(takeoffPanelFacade.takeoffPanelCommit).toHaveBeenCalled();
-          expect(component.committed.emit).toHaveBeenCalled();
-        });
+        expect(takeoffPanelFacade.requestMeasureCommit).not.toHaveBeenCalled();
+      });
+    });
 
-        it('should revalidate form when form is invalid', () => {
-          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          (takeoffPanelFacade.isMeasureLinked as any).set(false);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+    describe('form validation on commit', () => {
+      it('should commit and emit when form is valid', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isMeasureLinked as any).set(false);
+        jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
 
-          const { fixture, component, controls } = setupFixtureWithControls();
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(false);
-          jest.spyOn(component.committed, 'emit');
-          fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
+        jest.spyOn(component.committed, 'emit');
+        fixture.detectChanges();
 
-          component.onCommitButtonClicked();
+        component.onCommitButtonClicked();
 
-          expect(takeoffPanelFacade.takeoffPanelCommit).not.toHaveBeenCalled();
-          expect(component.committed.emit).not.toHaveBeenCalled();
-          controls.forEach((control) => {
-            expect(control.markAsTouched).toHaveBeenCalled();
-            expect(control.markAsDirty).toHaveBeenCalled();
-            expect(control.updateValueAndValidity).toHaveBeenCalled();
-          });
-        });
+        expect(takeoffPanelFacade.takeoffPanelCommit).toHaveBeenCalled();
+        expect(component.committed.emit).toHaveBeenCalled();
       });
 
-      describe('when linked measure is already committed', () => {
-        it('should call validateAndCommit directly', () => {
-          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          (takeoffPanelFacade.isMeasureLinked as any).set(true);
-          (takeoffPanelFacade.isLinkedMeasureCommitted as any).set(true);
-          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+      it('should revalidate all fields when form is invalid', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isMeasureLinked as any).set(false);
+        jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
 
-          const fixture = TestBed.createComponent(TakeoffPanelComponent);
-          const component = fixture.componentInstance;
-          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
-          jest.spyOn(component.committed, 'emit');
-          fixture.detectChanges();
+        const { fixture, component, controls } = setupFixtureWithControls();
+        jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(false);
+        jest.spyOn(component.committed, 'emit');
+        fixture.detectChanges();
 
-          component.onCommitButtonClicked();
+        component.onCommitButtonClicked();
 
-          expect(takeoffPanelFacade.takeoffPanelCommit).toHaveBeenCalled();
-          expect(component.committed.emit).toHaveBeenCalled();
+        expect(takeoffPanelFacade.takeoffPanelCommit).not.toHaveBeenCalled();
+        expect(component.committed.emit).not.toHaveBeenCalled();
+        controls.forEach((control) => {
+          expect(control.markAsTouched).toHaveBeenCalled();
+          expect(control.markAsDirty).toHaveBeenCalled();
+          expect(control.updateValueAndValidity).toHaveBeenCalled();
         });
       });
     });
 
-    describe('handleLinkedMeasureCommitted', () => {
-      it('should emit linkedMeasureCommitted when isTwoStageCommit is true', () => {
+    describe('linked measure commit completion', () => {
+      it('should emit linkedMeasureCommitted when two-stage commit is enabled', () => {
         const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
         (takeoffPanelFacade.isTwoStageCommit as any).set(true);
 
@@ -469,7 +462,7 @@ describe('TakeoffPanelComponent', () => {
         expect(component.linkedMeasureCommitted.emit).toHaveBeenCalled();
       });
 
-      it('should call validateAndCommit when isTwoStageCommit is false', () => {
+      it('should validate and commit when two-stage commit is disabled', () => {
         const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
         (takeoffPanelFacade.isTwoStageCommit as any).set(false);
         jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
@@ -488,11 +481,11 @@ describe('TakeoffPanelComponent', () => {
       });
     });
 
-    describe('Commit Button ', () => {
-      const commitButtonQuery = (fixture) =>
+    describe('commit button state', () => {
+      const commitButtonQuery = (fixture: ComponentFixture<any>) =>
         fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
-      it(`should be disabled when the form status becomes INVALID`, () => {
+      it('should be disabled when form status becomes INVALID', () => {
         const fixture = TestBed.createComponent(TakeoffPanelComponent);
         fixture.detectChanges();
         fixture.componentInstance.takeoffPanelForm.setErrors(null);
@@ -505,7 +498,7 @@ describe('TakeoffPanelComponent', () => {
         expect(commitButton.disabled).toEqual(true);
       });
 
-      it(`should be enabled when the form status becomes VALID`, () => {
+      it('should be enabled when form status becomes VALID', () => {
         const fixture = TestBed.createComponent(TakeoffPanelComponent);
         fixture.detectChanges();
 
@@ -516,7 +509,7 @@ describe('TakeoffPanelComponent', () => {
         expect(commitButton.disabled).toEqual(false);
       });
 
-      it(`should NOT change disabled state while the form status is PENDING`, () => {
+      it('should not change disabled state while form status is PENDING', () => {
         const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
         const formBuilder = TestBed.inject(FormBuilder);
         const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });

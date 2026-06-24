@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
-import { LABEQDBS_FEATURE_KEY, LabEqDbsState } from './labeqdb.reducer';
+import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
+import { LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
+import { LabEqDbsState } from './lab-eq-dbs-state.interface';
 
 // Lookup the 'labeqdb' feature state managed by NgRx
 const getLabEqDbsState = createFeatureSelector<LabEqDbsState>(LABEQDBS_FEATURE_KEY);

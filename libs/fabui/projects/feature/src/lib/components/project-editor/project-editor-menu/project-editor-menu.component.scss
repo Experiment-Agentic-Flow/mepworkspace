@@ -59,4 +59,7 @@
       }
     }
   }
+  modus-wc-collapse .modus-wc-collapse.modus-wc-collapse-arrow > .modus-wc-collapse-title::after {
+    top: 50%; /* fix arrow position */
+  }
 }

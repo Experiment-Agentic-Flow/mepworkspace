@@ -3,6 +3,8 @@
   "create": "Aanmaken",
   "cancel": "Annuleren",
   "drawings": {
+    "noDrawingsAdded": "Er zijn geen tekeningen toegevoegd",
+    "selected": "geselecteerd",
     "deleteDrawing": "Tekening verwijderen",
     "cannotDeleteMessage": "U kunt deze tekening niet uit deze calculatie verwijderen, omdat er al hoeveelheden of annotaties zijn die zijn geassocieerd met deze tekening.",
     "cannotDeleteHeader": "Niet in staat om tekening te verwijderen",
@@ -21,7 +23,8 @@
     "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
     "calibrateDrawing": "Kalibreren",
     "drawingsConvertedProgressText": "{{drawingsConverted}} van {{totalDrawingToConvert}} geconverteerd",
-    "drawingsText": "tekeningen",
+    "drawings": "tekeningen",
+    "displayingXOfYDrawings": "Weergave van {{x}} van {{y}} tekeningen",
     "drawingsConverted": "tekeningen geconverteerd",
     "drawingsSuccessfullyConverted": "tekeningen succesvol geconverteerd.",
     "conversionsFailed": "conversies mislukt",
@@ -57,7 +60,11 @@
       "removeSavedDrawingFirstPart": "U kunt tekening niet verwijderen",
       "removeSavedDrawingSecondPart": "omdat er al hoeveelheden gelinkt zijn aan deze tekening.",
       "autoRenameDrawings": "Tekening(en) automatisch hernoemen",
-      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening."
+      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening.",
+      "prefix": "Voorvoegsel",
+      "suffix": "Achtervoegsel",
+      "drawingNamePreview": "tekeningnaam",
+      "previewLabel": "Voorbeeld"
     },
     "drawingScale": {
       "chooseAScale": "Kies een schaal",
@@ -119,6 +126,8 @@
     "status": "Status",
     "scale": "Schaal",
     "uploaded": "Geüpload",
+    "uploadedOldestFirst": "Geüpload (oudste eerst)",
+    "uploadedMostRecentFirst": "Geüpload (meest recente eerst)",
     "showPreviousVersions": "Vorige versies tonen",
     "hidePreviousVersions": "Vorige versies verbergen",
     "uploadDrawing": "Tekening uploaden",
@@ -153,7 +162,6 @@
     "drawingsSelected": "tekeningen geselecteerd",
     "cancel": "Annuleren",
     "dateFormat": "dd/mm/jjjj",
-    "search": "Zoeken",
     "drawingNameRequired": "Tekeningnaam is vereist",
     "noScaleSelected": "Geen schaal geselecteerd",
     "uniqueNameValidation": "De combinatie van tekeningnummer en naam moet uniek zijn",
@@ -206,7 +214,6 @@
   },
   "graphicalTakeoff": {
     "filterList": "Lijst filteren",
-    "searchDrawings": "Tekeningen zoeken",
     "footer": {
       "scale": "Schaal"
     },
@@ -269,7 +276,11 @@
     "title": "Scan schema's",
     "description": "Selecteer een geüploade tekening en markeer de schema's om automatisch items te tellen. Gescande schema's kunnen worden gebruikt om Auto Count-items te maken via Automatisch Tellen.",
     "processSchedulesButtonText": "Klaar",
-    "saveSchedulesFailed": "Het opslaan van het schema is mislukt, probeer het opnieuw"
+    "saveSchedulesFailed": "Het opslaan van het schema is mislukt, probeer het opnieuw",
+    "createDesignationsMessageTitle": "Create designations",
+    "createDesignationsMessage": "[Would you also like to create designations lists from the scanned schedules? This is useful for Auto takeoff.\n\n]",
+    "createDesignationsMessageCreateButtonText": "[Create designations]",
+    "createDesignationsMessageDontCreateButtonText": "pNo thanks]"
   },
   "scheduleCategories": {
     "Communications": "Communicatie",

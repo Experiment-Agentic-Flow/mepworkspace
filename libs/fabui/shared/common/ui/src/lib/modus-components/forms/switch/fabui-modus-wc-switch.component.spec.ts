@@ -23,10 +23,27 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Output() inputBlur = new EventEmitter<void>();
   }
 
-  return { ModusWcSwitch };
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-label',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputLabel {}
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-feedback',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputFeedback {}
+
+  return { ModusWcSwitch, ModusWcInputLabel, ModusWcInputFeedback };
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { FabuiModusWcSwitch } from './fabui-modus-wc-switch.component';
@@ -230,5 +247,15 @@ describe('FabuiModusWcSwitch', () => {
     component.onInputChange(event);
 
     expect(emitSpy).toHaveBeenCalledWith(false);
+  });
+
+  // ---------------------------------------------------------------------------
+  // ControlValueAccessor — NG_VALUE_ACCESSOR token
+  // ---------------------------------------------------------------------------
+
+  it('should register itself as ControlValueAccessor via NG_VALUE_ACCESSOR token', () => {
+    const accessor = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
+
+    expect(accessor).toBeTruthy();
   });
 });

@@ -11,9 +11,14 @@
     "questionMarkTooltipMessage": "Eigenschappen worden weergegeven als kolommen in de tabel. Het is raadzaam om alleen eigenschappen te activeren die nodig zijn om de serverbelasting te verminderen en de prestaties te verbeteren.",
     "hideColumn": "Kolom verbergen",
     "summationTooltip": "Hoeveelheidswaarde",
+    "customPropertyTooltip": "Aangepaste eigenschap",
     "filterResultsHeader": "Resultaten filteren",
     "searchPlaceholder": "Zoeken",
-    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters."
+    "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters.",
+    "dropdownOptions": {
+      "manageProperties": "Eigenschappen en kolommen beheren",
+      "mergeProperties": "Eigenschappen samenvoegen"
+    }
   },
   "inlineCustomProperty": {
     "propertyName": "Eigenschapsnaam",
@@ -36,5 +41,19 @@
     "all": "Alle",
     "quantityProperties": "Kwantitatieve eigenschappen",
     "descriptiveProperties": "Beschrijvende eigenschappen"
+  },
+  "mergeProperty": {
+    "mergePropertiesHeader": "Eigenschappen samenvoegen",
+    "description": "Selecteer hieronder de eigenschappen die u wilt samenvoegen. Alleen eigenschappen van overeenkomende typen kunnen worden samengevoegd.",
+    "mergedName": "Samengevoegde naam",
+    "cancel": "Annuleren",
+    "merge": "Samenvoegen",
+    "propertyTypeLabels": {
+      "descriptive": "Beschrijvend",
+      "count": "Aantal",
+      "length": "Lengte",
+      "area": "Gebied",
+      "volume": "Volume"
+    }
   }
 }

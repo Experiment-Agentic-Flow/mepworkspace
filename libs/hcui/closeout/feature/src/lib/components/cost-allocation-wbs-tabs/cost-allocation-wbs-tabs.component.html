@@ -23,6 +23,13 @@
         [gridOptions]="gridOptions"
       >
       </mep-grid>
+      @if (hasWbsTags()) {
+        <div class="create-tag-prompt">
+          <span>{{ t('closeoutFeature.wbsCostAllocation.createTagPromptPrefix') }}</span
+          ><a class="create-tag-link" (click)="onCreateNewTagClick()">{{ t('closeoutFeature.wbsCostAllocation.createTagLink') }}</a
+          ><span>{{ t('closeoutFeature.wbsCostAllocation.createTagPromptSuffix') }}</span>
+        </div>
+      }
     </div>
   </div>
 

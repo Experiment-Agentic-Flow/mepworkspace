@@ -1,7 +1,8 @@
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { Estimate } from './Estimate';
-import { EstimateDataSource } from './EstimateDataSource';
-import { EstimatingEntity, EstimatingGroupEntity } from './TwineRec';
+import { Estimate } from './estimate';
+import { EstimateDataSource } from './estimate-data-source';
+import { EstimatingEntity } from './estimating-entity';
+import { EstimatingGroupEntity } from './estimating-group-entity';
 
 describe('TwineRec', () => {
   describe('component creation', () => {
@@ -20,15 +21,15 @@ describe('TwineRec', () => {
 
       const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-      subject.isUnassignedField('name');
-      subject.fieldChangeRequiresRecalc('name');
-      subject.fieldChangeRequiresRetotal('name');
+      expect(subject.isUnassignedField('name')).toBe(false);
+      expect(subject.fieldChangeRequiresRecalc('name')).toBe(true);
+      expect(subject.fieldChangeRequiresRetotal('name')).toBe(true);
 
       expect(subject.orderFieldName).toBeUndefined();
-      expect(subject.hasChildItems).toBeFalsy();
+      expect(subject.hasChildItems).toBe(false);
       const entity = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-      subject.copyFieldValue(undefined, 'code');
+      expect(subject.copyFieldValue(undefined, 'code')).toBeUndefined();
       expect(subject.copyFieldValue(entity, 'estimateId').estimateId).toEqual('@test');
     });
   });
@@ -39,13 +40,14 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
-      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBeFalsy();
+      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBe(false);
 
       subject.userChangedField('name', false);
 
-      expect(subject.userChangedField('estimateId', '1')).toBeTruthy();
+      expect(subject.userChangedField('estimateId', '1')).toBe(true);
+      expect(subject.getFieldValue('estimateId')).toEqual('1');
 
-      expect(subject.userChangedField('estimateId', undefined)).toBeFalsy();
+      expect(subject.userChangedField('estimateId', undefined)).toBe(false);
     });
   });
 
@@ -55,7 +57,15 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const entity = new EstimatingEntity(estimate, 'type-id', 'id');
-      expect(entity.isPending).toBeFalsy();
+      expect(entity.isPending).toBe(false);
+    });
+
+    it('should return true when the id starts with @', () => {
+      const estimate = new Estimate('@test', 'test estimate');
+      EstimateDataSource.buildMockEstimate(estimate);
+
+      const entity = new EstimatingEntity(estimate, 'type-id', '@pending-id');
+      expect(entity.isPending).toBe(true);
     });
   });
 });

@@ -5,24 +5,20 @@
     [title]="cell.data.drawingNamesTooltip"
     [class.auto-linked]="cell.data.isAutoLinked"
   >
-    <div id="linkedDrawings" class="item-container" >
-      <div class="drawing-text-line-one">{{ cell.data.currentDrawing.numberText | drawingFullName : cell.data.currentDrawing.name }}</div>
-      <div class="drawing-text-line-two">
+    <div id="linkedDrawings" class="item-container">
+      <span class="image-container">
         @if(cell.data.isAutoLinked) {
-           <span class="image-container">
-            <img 
-              class="auto-linked-arrow" src="/assets/estimation/images/Arrow_suggested.svg" 
-              [title]="t('batchDrawingVersioning.autoLinkIconTooltip')"
-            />
-          </span>
+          <img
+            class="auto-linked-arrow" src="/assets/estimation/images/arrow-autolink-icon.svg"
+            [title]="t('batchDrawingVersioning.autoLinkIconTooltip')"
+          />
+        } @else {
+          <img src="/assets/estimation/images/arrow-manuallink-icon.svg" />
         }
-        @else {
-           <span class="image-container">
-            <img src="/assets/estimation/images/vector_png.png" />
-          </span>
-        }
-        
-        <span>{{ cell.data.newDrawing.numberText | drawingFullName : cell.data.newDrawing.name }}</span>
+      </span>
+      <div class="drawing-text-lines">
+        <div class="drawing-text-line-one">{{ cell.data.currentDrawing.numberText | drawingFullName : cell.data.currentDrawing.name }}</div>
+        <div class="drawing-text-line-two">{{ cell.data.newDrawing.numberText | drawingFullName : cell.data.newDrawing.name }}</div>
       </div>
     </div>
   </div>

@@ -1,5 +1,6 @@
 // Utils
 export * from './lib/utils/work-package-assignable.utils';
+export * from './lib/utils/map-fab-item-to-work-package';
 
 // Models
 export * from './lib/models/work-package.model';

@@ -28,6 +28,7 @@ export const selectRowOptionsForCable = (cableId: string) =>
   createSelector(selectRowOptions, (rowOptions) => rowOptions[cableId] ?? null);
 
 export const selectBatchUpdating = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdating);
+export const selectBatchUpdateError = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdateError);
 
 // Batch apply selectors
 export const selectBatchApplying = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplying);
@@ -36,6 +37,16 @@ export const selectBatchApplyResponse = createSelector(selectBulkEditState, (sta
 export const selectModifiedCableIds = createSelector(
   selectBulkEditState,
   (state: BulkEditState) => state.modifiedCableIds
+);
+
+// Batch update/apply for protective devices selectors
+export const selectBatchUpdatingProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingProtectiveDevices);
+export const selectBatchApplyingProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyingProtectiveDevices);
+export const selectBatchApplyErrorProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyErrorProtectiveDevices);
+export const selectBatchApplyResponseProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyResponseProtectiveDevices);
+export const selectModifiedProtectiveDeviceKeys = createSelector(
+  selectBulkEditState,
+  (state: BulkEditState) => state.modifiedProtectiveDeviceKeys
 );
 
 //#region Bulk protective devices selectors
@@ -53,3 +64,24 @@ export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: str
   );
 
 //#endregion
+
+// Bulk loads selectors
+export const selectBulkLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkLoads);
+export const selectBulkLoadsLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkLoadsLoaded);
+
+// Load row options selectors
+export const selectLoadRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.loadRowOptions);
+export const selectRowOptionsForLoad = (loadId: string) =>
+  createSelector(selectLoadRowOptions, (loadRowOptions) => loadRowOptions[loadId] ?? null);
+
+// Batch update/apply for loads selectors
+export const selectBatchUpdatingLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingLoads);
+export const selectBatchApplyingLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyingLoads);
+export const selectModifiedLoadIds = createSelector(selectBulkEditState, (state: BulkEditState) => state.modifiedLoadIds);
+export const selectBatchApplyLoadsError = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyLoadsError);
+export const selectBatchApplyLoadsResponse = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyLoadsResponse);
+
+//#region Additional information selectors
+export const selectExtraColumns = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumns);
+export const selectExtraColumnsValues = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraColumnsValues);
+export const selectExtraInfo = createSelector(selectBulkEditState, (state: BulkEditState) => state.extraInfo);

@@ -6,6 +6,7 @@ export interface MEPDialogOptions {
   icon?: string;
   primaryButtonText?: string;
   secondaryButtonText?: string;
+  outlineButtonText?: string;
   isCloseDisabled?: boolean;
   dialogHeight: string;
   dialogMinHeight: string;
@@ -15,6 +16,13 @@ export interface MEPDialogOptions {
   doNotShowAgainOptions?: {
     key: string;
   };
+}
+
+export enum MEPDialogResult {
+  Primary = 'Primary',
+  Secondary = 'Secondary',
+  Outline = 'Outline',
+  Cancel = 'Cancel',
 }
 
 export const defaultDialogOptions: MEPDialogOptions = {

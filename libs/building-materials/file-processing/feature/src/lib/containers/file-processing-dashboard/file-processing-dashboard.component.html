@@ -22,7 +22,11 @@
   <div [mepSpinner]="!files()" mepSpinnerSize="large">
     @if (files()) {
       @if (files().length) {
-        <mep-file-processing-dashboard-grid [files]="files()!"></mep-file-processing-dashboard-grid>
+        <mep-file-processing-dashboard-grid
+          [files]="files()!"
+          (metadataChange)="onMetadataChange($event)"
+          (downloadFile)="onDownloadFile($event)"
+        ></mep-file-processing-dashboard-grid>
       } @else {
         <mep-empty-file-processing-screen (uploadClicked)="openModal()"></mep-empty-file-processing-screen>
       }

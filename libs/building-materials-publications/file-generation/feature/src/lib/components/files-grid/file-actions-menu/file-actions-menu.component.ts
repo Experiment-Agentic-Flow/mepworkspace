@@ -11,7 +11,12 @@ interface ExportActionMenuItem {
   label: string;
   icon: string;
   value: ExportFileActions;
-  confirmation?: boolean;
+  confirmation?: {
+    title: string;
+    message: string;
+    cancelButtonText: string;
+    confirmButtonText: string;
+  };
 }
 
 @Component({
@@ -24,12 +29,27 @@ interface ExportActionMenuItem {
 export class FileActionsMenuComponent {
   private readonly actionsConfig: Record<ExportFileActions, ExportActionMenuItem> = {
     [ExportFileActions.Export]: { label: 'Export', icon: 'export', value: ExportFileActions.Export },
-    [ExportFileActions.Merge]: { label: 'Merge', icon: 'file_merge', value: ExportFileActions.Merge },
+    [ExportFileActions.Merge]: {
+      label: 'Merge',
+      icon: 'file_merge',
+      value: ExportFileActions.Merge,
+      confirmation: {
+        title: 'Merge File',
+        message: 'Are you sure you want to merge a file?',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Merge File',
+      },
+    },
     [ExportFileActions.Delete]: {
       label: 'Delete',
       icon: 'delete',
       value: ExportFileActions.Delete,
-      confirmation: true,
+      confirmation: {
+        title: 'Delete File',
+        message: 'Are you sure you want to delete a file?',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Delete File',
+      },
     },
     [ExportFileActions.ReRun]: { label: 'Re-run', icon: 'export', value: ExportFileActions.ReRun },
   };
@@ -43,11 +63,14 @@ export class FileActionsMenuComponent {
       this.actionsConfig[ExportFileActions.Export],
       this.actionsConfig[ExportFileActions.Delete],
     ],
-    [ExportFileStatus.Failed]: [
-      this.actionsConfig[ExportFileActions.ReRun],
+    [ExportFileStatus.MergeFailed]: [
+      this.actionsConfig[ExportFileActions.Export],
+      this.actionsConfig[ExportFileActions.Merge],
       this.actionsConfig[ExportFileActions.Delete],
     ],
+    [ExportFileStatus.Failed]: [this.actionsConfig[ExportFileActions.Delete]],
     [ExportFileStatus.InProgress]: [],
+    [ExportFileStatus.MergeInProgress]: [],
   };
 
   readonly fileStatus = input<FileStatus>();
@@ -55,6 +78,8 @@ export class FileActionsMenuComponent {
 
   readonly actions = computed<ExportActionMenuItem[]>(() => this.actionsByStatus[this.fileStatus()] ?? []);
   readonly menuOpened = signal(false);
+  readonly selectedAction = signal<ExportFileActions>(null);
+  readonly confirmationModalConfig = computed(() => this.actionsConfig[this.selectedAction()]?.confirmation ?? null);
 
   isShowConfirmationModal = false;
 
@@ -67,7 +92,9 @@ export class FileActionsMenuComponent {
   }
 
   itemSelected(action: ExportFileActions): void {
-    if (action === ExportFileActions.Delete) {
+    this.selectedAction.set(action);
+
+    if (this.actionsConfig[action].confirmation) {
       this.isShowConfirmationModal = true;
     } else {
       this.menuItemSelected.emit(action);
@@ -76,10 +103,10 @@ export class FileActionsMenuComponent {
     this.menuOpened.set(false);
   }
 
-  confirmDeleteFile(isConfirmed: boolean): void {
+  confirmFileAction(isConfirmed: boolean): void {
     this.isShowConfirmationModal = false;
     if (isConfirmed) {
-      this.menuItemSelected.emit(ExportFileActions.Delete);
+      this.menuItemSelected.emit(this.selectedAction());
     }
   }
 }

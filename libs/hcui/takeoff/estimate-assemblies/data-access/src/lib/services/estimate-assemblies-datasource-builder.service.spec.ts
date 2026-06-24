@@ -1,409 +1,242 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { provideMockStore } from '@ngrx/store/testing';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { EstimateAssembliesDataSourceBuilderService } from './estimate-assemblies-datasource-builder.service';
+import { provideHttpClient } from '@angular/common/http';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import CustomStore from 'devextreme/data/custom_store';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-
-jest.mock('devextreme-aspnet-data-nojquery', () => {
-  return {
-    __esModule: true,
-    ...jest.requireActual('devextreme-aspnet-data-nojquery'),
-  };
-});
+import { MockService } from 'ng-mocks';
+import DataSource from 'devextreme/data/data_source';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
+import { EstimateAssembliesDataSourceBuilderService } from './estimate-assemblies-datasource-builder.service';
+import { featureScopeName } from '../transloco.scope';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateAssembliesDataSourceBuilderService', () => {
-  const accessTokenValue = 'accessToken';
-  const estimatesApi = {
-    selectedEstimateId$: of('testEstimateId'),
-  };
-  const authenticateApi = {
-    accessToken$: of(accessTokenValue),
-    accessToken: () => accessTokenValue,
-  };
+  const baseUrlMock = 'http://mock-api.com';
+  let httpController: HttpTestingController;
+  let estimatesApiMock: EstimatesApi;
+  let toastServiceMock: MepToastService;
+  let translocoServiceMock: TranslocoService;
 
-  let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
   beforeEach(() => {
-    const mepToastServiceStub = MockService(MepToastService);
-    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);
-    spyOnAllFunctions(estimateItemUpdateNotificationsService);
+    jest.resetAllMocks();
+    estimatesApiMock = MockService(EstimatesApi, { selectedEstimateId: signal('') });
+    toastServiceMock = { error: jest.fn() } as any;
+    translocoServiceMock = { translate: jest.fn() } as any;
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         EstimateAssembliesDataSourceBuilderService,
-        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
-        { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: AuthenticateApi, useValue: authenticateApi },
-        {
-          provide: EstimateItemUpdateNotificationsService,
-          useValue: estimateItemUpdateNotificationsService,
-        },
-        provideMockStore(),
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: baseUrlMock },
+        { provide: EstimatesApi, useValue: estimatesApiMock },
+        { provide: MepToastService, useValue: toastServiceMock },
+        { provide: TranslocoService, useValue: translocoServiceMock },
       ],
     });
+    httpController = TestBed.inject(HttpTestingController);
   });
 
-  it('should be created', () => {
-    const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(
-      EstimateAssembliesDataSourceBuilderService
-    );
-    expect(service).toBeTruthy();
+  afterEach(() => {
+    httpController.verify();
   });
 
-  it('should validate that an estimate id has been specified', () => {
-    const estimatesApi = TestBed.inject(EstimatesApi);
-    estimatesApi.selectedEstimateId$ = of(undefined);
+  describe('getDataSource()', () => {
+    it('should return a DataSource instance', () => {
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
 
-    const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-    const getStore = (options: any) => new CustomStore(options);
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
-    };
+      const result = subject.getDataSource();
 
-    jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
+      expect(result).toBeInstanceOf(DataSource);
+    });
 
-    expect(() => estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
-  });
-  it('should append token on header before making request', async () => {
-    const getStore = (options: any) => new CustomStore(options);
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
-    };
-    const authenticateApi = TestBed.inject(AuthenticateApi);
-    const estimatesApi = TestBed.inject(EstimatesApi);
-    estimatesApi.selectedEstimateId$ = of('123');
-    authenticateApi.accessToken$ = of(accessTokenValue);
-    authenticateApi.accessToken = () => accessTokenValue;
-    const estimateLineItemService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
+    it('should apply a Catalog.EstimateAssembly filter', () => {
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
 
-    estimateLineItemService.getDataSourceConfiguration(null);
-    const beforeSendOptions = { headers: <any>{} };
-    await createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
+      const result = subject.getDataSource();
 
-    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+      expect(result.filter()).toEqual(['catalog', '=', Catalog.EstimateAssembly]);
+    });
+
+    it('should configure the store with id as the key field', () => {
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+
+      const result = subject.getDataSource();
+      const store = result.store() as any;
+
+      expect(store.key()).toBe('id');
+    });
   });
 
-  describe('getDataSourceConfiguration', () => {
-    it('should set the filter with estimateId', () => {
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      estimatesApi.selectedEstimateId$ = of('123');
+  describe('load', () => {
+    it('should GET assemblies for the selected estimate with DX query params', () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
 
-      const expectedFilterOptions = [['estimateId', '=', '123']];
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const dataSource = subject.getDataSource();
 
-      const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(
-        EstimateAssembliesDataSourceBuilderService
+      // Act
+      dataSource.load();
+
+      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/assemblies`);
+      expect(req.request.method).toBe('GET');
+      req.flush({ data: [], totalCount: 0 });
+    });
+
+    it('should pass DX load options as query parameters', () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+
+      store.load({ skip: 10, take: 20 });
+
+      const req = httpController.expectOne(
+        (r) => r.url === `${baseUrlMock}/v1/estimate-123/assemblies` && r.params.has('skip')
       );
-      const result = service.getDataSourceConfiguration(null);
-
-      expect(result).toBeDefined();
-      expect(result.filter()).toEqual(expectedFilterOptions);
+      expect(req.request.params.get('skip')).toBe('10');
+      expect(req.request.params.get('take')).toBe('20');
+      req.flush({ data: [], totalCount: 0 });
     });
 
-    it('getDataSourceConfiguration should set DataSource', () => {
-      const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(
-        EstimateAssembliesDataSourceBuilderService
-      );
-      const result = service.getDataSourceConfiguration(null);
+    it('should return data from the server response', async () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+      const mockData = {
+        data: [
+          { id: 'asm-1', itemDescription: 'Assembly 1' },
+          { id: 'asm-2', itemDescription: 'Assembly 2' },
+        ],
+        totalCount: 2,
+      };
 
-      expect(result).toBeDefined();
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+      const loadPromise = store.load({});
+
+      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/assemblies`);
+      req.flush(mockData);
+
+      const result = await loadPromise;
+      expect(result).toEqual(mockData);
+    });
+
+    it('should call toastService.error with the error message on load failure', async () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+
+      const loadPromise = store.load({});
+
+      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/assemblies`);
+      req.flush({ message: 'Load failed' }, { status: 500, statusText: 'Internal Server Error' });
+
+      await expect(loadPromise).rejects.toThrow();
+      expect(toastServiceMock.error).toHaveBeenCalledWith(expect.stringContaining('500'));
+    });
+
+    it('should rethrow the error after displaying toast on load failure', async () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+
+      const loadPromise = store.load({});
+
+      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/assemblies`);
+      req.flush({ message: 'Load failed' }, { status: 500, statusText: 'Internal Server Error' });
+
+      await expect(loadPromise).rejects.toThrow();
     });
   });
 
-  it('should notify with an update failed message for update request failure', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    const toastService = TestBed.inject(MepToastService);
-
-    jest.spyOn(toastService, 'error');
-    translocoService.translate = jest.fn().mockReturnValue('translate').mockReturnValue('changeNotSavedMessage');
-
-    const getMockStore = (options: any) => {
-      const store = new CustomStore(options);
-      return store;
+  describe('update', () => {
+    const setupSubject = (estimateId: string) => {
+      estimatesApiMock.selectedEstimateId = signal(estimateId);
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      return subject;
     };
 
-    let configuredOptions: AspNetData.Options;
-    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
-      configuredOptions = options;
-      return getMockStore(configuredOptions);
+    it('should PUT to the properties endpoint when updating a field', () => {
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
+
+      store.update({ itemId: 'item-1', sizeString: 'size-1' }, { itemDescription: 'Updated Assembly' });
+
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ itemId: 'item-1', itemDescription: 'Updated Assembly' });
+      req.flush({});
     });
 
-    const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(
-      EstimateAssembliesDataSourceBuilderService
-    );
-    service.getDataSourceConfiguration(null);
+    it('should include the itemId from the key in the request payload', () => {
+      const subject = setupSubject('estimate-456');
+      const store = subject.getDataSource().store() as any;
 
-    // Act
-    configuredOptions.onBeforeSend('update', {});
-    configuredOptions.errorHandler(<any>{ message: 'error' });
+      store.update({ itemId: 'assembly-99', sizeString: 'size-2' }, { quantity: 10 });
 
-    expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
-  });
-
-  it('should notify with a failed message for non-update request failures', () => {
-    const toastService = TestBed.inject(MepToastService);
-    jest.spyOn(toastService, 'error');
-
-    const getMockStore = (options: any) => {
-      const store = new CustomStore(options);
-      return store;
-    };
-
-    let configuredOptions: AspNetData.Options;
-    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
-      configuredOptions = options;
-      return getMockStore(configuredOptions);
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-456/assemblies/properties`);
+      expect(req.request.body).toEqual({ itemId: 'assembly-99', quantity: 10 });
+      req.flush({});
     });
 
-    const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(
-      EstimateAssembliesDataSourceBuilderService
-    );
-    service.getDataSourceConfiguration(null);
+    it.each([
+      ['itemDescription', 'New Description'],
+    ])('should handle updating %s field with value %p', (field, value) => {
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
 
-    // Act
-    configuredOptions.onBeforeSend('load', {});
-    configuredOptions.errorHandler(<any>{ message: 'load error' });
+      store.update({ itemId: 'item-1', sizeString: 'size-1' }, { [field]: value });
 
-    expect(toastService.error).toHaveBeenCalledWith('load error');
-  });
-
-  it('should notify estimate item update when item is updated', () => {
-    // Arrange
-    const createStoreMock = jest.spyOn(AspNetData, 'createStore');
-    let configuredOptions: AspNetData.Options;
-    const store = new CustomStore({
-      load: () => Promise.resolve([]),
-    });
-    createStoreMock.mockImplementation((options) => {
-      configuredOptions = options;
-      return store;
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
+      expect(req.request.body).toEqual({ itemId: 'item-1', [field]: value });
+      req.flush({});
     });
 
-    const service = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+    it('should call toastService.error with the translated message on update failure', async () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+      translocoServiceMock.translate = jest.fn().mockReturnValue('Change not saved');
 
-    // Act
-    service.getDataSourceConfiguration(null);
-    const itemId = 'test-item-id';
-    const values = { name: 'Updated Item' };
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+      const updatePromise = store.update({ itemId: 'item-1', sizeString: 'size-1' }, { itemDescription: 'Updated' });
 
-    // Simulate successful item update
-    configuredOptions.onUpdated(itemId, values);
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
+      req.flush({ message: 'Update failed' }, { status: 500, statusText: 'Internal Server Error' });
 
-    // Assert
-    expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalled();
-  });
-
-  describe('DataSource Update Operations', () => {
-    let service: EstimateAssembliesDataSourceBuilderService;
-    let configuredOptions: AspNetData.Options;
-
-    beforeEach(() => {
-      const createStoreMock = jest.spyOn(AspNetData, 'createStore');
-      const store = new CustomStore({
-        load: () => Promise.resolve([]),
-      });
-      createStoreMock.mockImplementation((options) => {
-        configuredOptions = options;
-        return store;
-      });
-
-      service = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-      service.getDataSourceConfiguration(null);
-      
-      // Mock the dataSource items for update operations
-      // Note: id is now an array since rowKey expects an array
-      service.dataSource.items = jest.fn().mockReturnValue([
-        { id: ['test-id-123'], itemId: 'test-id-123', itemDescription: 'Original Description' },
-        { id: ['b03ebd33-6c1e-4e9a-9c3a-1234567890ab'], itemId: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab', itemDescription: 'Assembly Description' },
-        { id: ['"single-id-string"'], itemId: '"single-id-string"', itemDescription: 'Single ID Description' },
-        { id: ['mixed-format-id'], itemId: 'mixed-format-id', itemDescription: 'Mixed Format' },
-        { id: ['plain-string-id'], itemId: 'plain-string-id', itemDescription: 'Plain String' },
-      ]);
+      await expect(updatePromise).rejects.toThrow();
+      expect(translocoServiceMock.translate).toHaveBeenCalledWith(`${featureScopeName}.changeNotSavedMessage`);
+      expect(toastServiceMock.error).toHaveBeenCalledWith('Change not saved');
     });
 
-    it('should set POST method, Content-Type header and preserve estimateId from service context for update operations', async () => {
-      // Arrange
-      const options = {
-        headers: {},
-        data: {
-          key: '["test-id-123"]',
-          values: '{"itemDescription":"Updated Description"}'
-        }
-      };
+    it('should rethrow the error after displaying toast on update failure', async () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+      translocoServiceMock.translate = jest.fn().mockReturnValue('Change not saved');
 
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+      const updatePromise = store.update({ itemId: 'item-1', sizeString: 'size-1' }, { quantity: 5 });
 
-      // Assert
-      const requestBody = JSON.parse(options.data);
-      expect(options.method).toBe('POST');
-      expect(options.headers['Content-Type']).toBe('application/json');
-      expect(requestBody.estimateId).toBeDefined(); // Verify estimateId is set from service
-      expect(requestBody.itemId).toBe('test-id-123');
-      expect(requestBody.itemDescription).toBe('Updated Description');
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
+      req.flush({ message: 'Update failed' }, { status: 400, statusText: 'Bad Request' });
+
+      await expect(updatePromise).rejects.toThrow();
     });
 
-    it('should handle update with JSON string array key and JSON string values', async () => {
-      // Arrange - First update scenario
-      const options = {
-        headers: {},
-        data: {
-          key: '["b03ebd33-6c1e-4e9a-9c3a-1234567890ab"]', // JSON string array
-          values: '{"itemDescription":"New Assembly Description"}' // JSON string
-        }
-      };
+    it('should handle successful update and return the response', async () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+      const mockResponse = { success: true, itemId: 'item-1' };
 
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
+      const subject = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      const store = subject.getDataSource().store() as any;
+      const updatePromise = store.update({ itemId: 'item-1', sizeString: 'size-1' }, { itemDescription: 'Updated' });
 
-      // Assert
-      const requestBody = JSON.parse(options.data);
-      expect(requestBody.itemId).toBe('b03ebd33-6c1e-4e9a-9c3a-1234567890ab');
-      expect(requestBody.itemDescription).toBe('New Assembly Description');
-      expect(requestBody.estimateId).toBeDefined(); // Verify estimateId is included
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
+      req.flush(mockResponse);
+
+      const result = await updatePromise;
+      expect(result).toEqual(mockResponse);
+      expect(toastServiceMock.error).not.toHaveBeenCalled();
     });
-
-    it('should handle update with plain string key and object values', async () => {
-      // Arrange - Subsequent update scenario (from cache)
-      const options = {
-        headers: {},
-        data: {
-          key: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab', // Plain string (from cache)
-          values: { itemDescription: 'Updated Assembly Description' } // Object (from cache)
-        }
-      };
-
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
-
-      // Assert
-      const requestBody = JSON.parse(options.data);
-      expect(requestBody.itemId).toBe('b03ebd33-6c1e-4e9a-9c3a-1234567890ab');
-      expect(requestBody.itemDescription).toBe('Updated Assembly Description');
-      expect(requestBody.estimateId).toBeDefined();
-    });
-
-    it('should handle key as JSON string non-array format', async () => {
-      // Arrange - Edge case: key is stringified but not an array
-      const options = {
-        headers: {},
-        data: {
-          key: '"single-id-string"', // JSON string but not array
-          values: '{"itemDescription":"Test Description"}'
-        }
-      };
-
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
-
-      // Assert
-      const requestBody = JSON.parse(options.data);
-      expect(requestBody.itemId).toBe('"single-id-string"');
-      expect(requestBody.itemDescription).toBe('Test Description');
-    });
-
-    it('should not modify data when property is not itemDescription', async () => {
-      // Arrange
-      const originalData = {
-        key: '["test-id"]',
-        values: '{"otherProperty":"Some Value"}'
-      };
-      const options = {
-        headers: {},
-        data: { ...originalData }
-      };
-
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
-
-      // Assert - Data should not be transformed to JSON string
-      expect(options.data).not.toEqual(expect.stringContaining('itemId'));
-      expect(options.method).toBe('POST'); // Method still set
-    });
-
-    it('should handle mixed format: JSON array key with object values', async () => {
-      // Arrange
-      const options = {
-        headers: {},
-        data: {
-          key: '["mixed-format-id"]',
-          values: { itemDescription: 'Mixed Format Description' }
-        }
-      };
-
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
-
-      // Assert
-      const requestBody = JSON.parse(options.data);
-      expect(requestBody.itemId).toBe('mixed-format-id');
-      expect(requestBody.itemDescription).toBe('Mixed Format Description');
-      expect(requestBody.estimateId).toBeDefined();
-    });
-
-    it('should handle mixed format: plain string key with JSON string values', async () => {
-      // Arrange
-      const options = {
-        headers: {},
-        data: {
-          key: 'plain-string-id',
-          values: '{"itemDescription":"Plain Key Description"}'
-        }
-      };
-
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
-
-      // Assert
-      const requestBody = JSON.parse(options.data);
-      expect(requestBody.itemId).toBe('plain-string-id');
-      expect(requestBody.itemDescription).toBe('Plain Key Description');
-      expect(requestBody.estimateId).toBeDefined();
-    });
-
-    it('should not process update when values is missing', async () => {
-      // Arrange
-      const options = {
-        headers: {},
-        data: {
-          key: 'test-id'
-          // values is missing
-        }
-      };
-
-      // Act
-      await configuredOptions.onBeforeSend('update', options);
-
-      // Assert
-      expect(options.method).toBeUndefined(); // Method not set when values missing
-      expect(options.data.key).toBe('test-id'); // Original data preserved
-    });
-
   });
 });

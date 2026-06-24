@@ -225,9 +225,10 @@ export class SummaryGridComponent implements OnInit {
         this.requestOptions.estimateId = selectedEstimateId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
 
-        this.gridOptions.dataSource = this.isDxLoaderReplacementEnabled()
-            ? this.estimateLineItemSummaryService.getSummaryDataSource(selectedEstimateId, this.activeGroupKeys)
-            : this.estimateLineItemSummaryService.getDataSourceConfiguration(this.requestOptions).dataSource;
+        this.gridOptions.dataSource = this.estimateLineItemSummaryService.getSummaryDataSource(
+          selectedEstimateId,
+          this.activeGroupKeys
+        );
       });
 
     this.summaryFacade.priceUpdateEstimateLineItems$
@@ -592,8 +593,7 @@ export class SummaryGridComponent implements OnInit {
     }
 
     // Read per-estimate grouping stored inside the global settings
-    const estimateGrouping: Record<string, number> | undefined =
-      globalSettings.estimateGroupings?.[this.estimate.id];
+    const estimateGrouping: Record<string, number> | undefined = globalSettings.estimateGroupings?.[this.estimate.id];
 
     if (estimateGrouping) {
       const columns = globalSettings.columns.map((col) => {

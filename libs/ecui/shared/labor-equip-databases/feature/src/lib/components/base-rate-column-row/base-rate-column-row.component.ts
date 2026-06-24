@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { TranslocoService } from "@jsverse/transloco";
-import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { BaseRateColumnRow } from "../../containers/labeqratetable/base-rate-column-row";
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 

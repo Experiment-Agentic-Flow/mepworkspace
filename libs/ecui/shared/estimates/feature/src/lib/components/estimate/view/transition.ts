@@ -5,34 +5,37 @@ import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcwork
 import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { ViewInfoLoader } from '../../../views/view-info-loader';
 import { DefaultViewRecManager } from '@hcworkspace/ecui/ui-common';
-import { FieldInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageRowItem, TotalsPageRowItemGroupRow } from "../../../data/totalspagerowitem";
+import { TotalsPageItemValueToTextMaps, TotalsPageRowItem } from "../../../data/totals-page-row-item";
+import { TotalsPageRowItemGroupRow } from "../../../data/totals-page-row-item-group-row";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
 import { TotalsPageItem } from "../../../data/totalspageitem";
-import { Estimate } from "../../../data/Estimate";
+import { Estimate } from "../../../data/estimate";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
-import { EstimateDataSource, EstimateDataSourceParts } from "../../../data/EstimateDataSource";
+import { EstimateDataSource } from "../../../data/estimate-data-source";
+import { EstimateDataSourceParts } from "../../../data/estimate-data-source-parts";
 import { EstimateLoader } from "../../../services/EstimateLoader";
-import { EstimateDataAccess } from "../../../services/EstimateDataAccess";
-import { EstimateItem, EstimateItemGroupRow } from "../../../data/EstimateItem";
+import { EstimateDataAccess } from "../../../services/estimate-data-access";
+import { EstimateItem, EstimateItemGroupRow } from "../../../data/estimate-item";
 import { TypeId } from "../../../data/TypeId";
-import { CostItem } from "../../../data/CostItem";
+import { CostItem } from '../../../data/cost-item';
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/model";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { DefaultTwineViews } from "../../../views/DefaultTwineViews";
 import { TotalsPageItemDto } from "../../../data/totalspageitemdto";
-import { CostType } from "../../../data/CostType";
+import { CostType } from "../../../data/cost-type";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { EstimatingEntity } from "../../../data/TwineRec";
+import { EstimatingEntity } from '../../../data/estimating-entity';
 import { TakeoffCalculatorService } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { CategorizeFields } from "../../../data/categorize-fields";
+import { CostItemValueToTextMaps } from "../../../data/cost-item-value-to-text-maps";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -102,6 +105,14 @@ export class Transition {
     this.wbsDisplayCategoryLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
     // fieldinfo displaynames are translated
     this.fieldDisplayNameChanged(viewTypeId);
+
+    TotalsPageItemValueToTextMaps.calcType.forEach((vtt: ValueToText) => {
+      vtt.text = this.translation.translate(vtt.translationKey)
+    });
+
+    CostItemValueToTextMaps.adjustmentMethod.forEach((vtt: ValueToText) => {
+      vtt.text = this.translation.translate(vtt.translationKey)
+    });
   }
 
   public fieldDisplayNameChanged(viewTypeId: TypeId) {
@@ -402,7 +413,7 @@ export class Transition {
 
       this.viewState.viewRecManager = this.estimateViewRecManager;
       this.viewState.viewRecFieldInfos = this.allTotalsPageRowItemFields;
-      const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageItem);
+      const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageRowItem);
       this.viewState.insertColumnManager.displayCategories = [...displayCategories];
       this.setupFooterText(this.estimate, typeId);
     } else if (typeId === TypeId.WbsItem) {
@@ -464,7 +475,10 @@ export class Transition {
 
       this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
       this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
-      const estimateItemTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(estimate ? estimate.enableRateTables : false, estimate ? estimate.enableAlternates : false);
+      const estimateItemTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(
+        estimate ? estimate.enableAlternates : false,
+        estimate ? estimate.enableEquipmentFleetTables : false
+      );
       this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, estimateItemTemplates, costTypes, wbsTypes);
       this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
       this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
@@ -570,6 +584,10 @@ export class Transition {
       cats.forEach(cat => this.estimateItemDisplayCategories.push(cat));
     } else if (typeId === TypeId.TotalsPageItem) {
       cats = TotalsPageRowItem.categorizeTotalsPageItemFields(this.allTotalsPageItemFields);
+      this.totalsPageItemDisplayCategories.clear();
+      cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
+    } else if (typeId === TypeId.TotalsPageRowItem) {
+      cats = TotalsPageRowItem.categorizeTotalsPageItemFields(this.allTotalsPageRowItemFields);
       this.totalsPageItemDisplayCategories.clear();
       cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
     } else if (typeId === TypeId.WbsItem) {

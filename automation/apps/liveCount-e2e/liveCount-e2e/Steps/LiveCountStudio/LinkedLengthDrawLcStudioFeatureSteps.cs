@@ -126,7 +126,10 @@ namespace liveCount_e2e.Steps.LiveCountStudio
         (multiPageDrawings.multiPageDrawing3, FileExtension.Png),
         (multiPageDrawings.multiPageDrawing4, FileExtension.Png)
       });
-      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _drawingsPage.ClickSetMultipleDrawingScaleButton();
+      _drawingsPage.ScrollScaleFlyoutToItem(scale);
+      _drawingsPage.ClickOnEqualScaleText(scale);
       _drawingsPage.ClickFirstDrawingThumbnail();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _waitHelper.WaitUntilElementIsVisible(_byActualSizeButton);

@@ -26,7 +26,9 @@
     "pointText": "Punkttext",
     "showWhenSelected": "Bei Auswahl anzeigen",
     "showNever": "Nie anzeigen",
-    "showAlways": "Immer anzeigen"
+    "showAlways": "Immer anzeigen",
+    "annotationDisplay": "[Annotation Display]",
+    "unlinkedTakeoffOpacity": "[Unlinked takeoff opacity]"
   },
   "canvasMaximumZoomSettings": {
     "maximumZoomLevel": "Maximale Zoomstufe",

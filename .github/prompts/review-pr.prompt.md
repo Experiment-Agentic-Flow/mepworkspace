@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'search', 'nx-mcp-server/*', 'bitbucket/*', 'agent', 'execute']
+tools: ['execute', 'read', 'agent', 'search', 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
 description: 'Comprehensive review of a pull request from Bitbucket using PR ID'
 argument-hint: '<PR_ID>'
 ---
@@ -29,7 +29,6 @@ Perform a comprehensive architectural, code quality, and security review of a pu
 
 - **Project**: `MP`
 - **Repository**: `mepworkspace`
-- **Base URL**: `https://bitbucket.org/trimbleprojectmep/MP/mepworkspace`
 
 ## Review Workflow
 
@@ -52,18 +51,39 @@ The comprehensive PR review follows this sequence:
 
 ### 1. Fetch PR Metadata
 
-Retrieve comprehensive PR information:
+**Context-first policy**: If the PR diff and metadata are already present in the current Copilot context window (e.g. this prompt was invoked from a chat session that already contains the diff), skip steps 1–4 and proceed directly to **Step 2 (Analyze Code Changes)**.
+
+**If no diff is present in context**, use the eTools MCP Bitbucket tools to fetch PR data. Do NOT fabricate PR information and do NOT use the Bitbucket API directly.
+
+Execute the following tool calls in order:
+
+1. **`etools/bitbucket_get-pull-request`** — fetch PR metadata
+   - `project`: `MP`
+   - `repository`: `mepworkspace`
+   - `pullRequestId`: `<PR_ID>`
+
+2. **`etools/bitbucket_get-pr-diff`** — fetch the full code diff
+   - `project`: `MP`
+   - `repository`: `mepworkspace`
+   - `pullRequestId`: `<PR_ID>`
+
+3. **`etools/bitbucket_get-commits`** — fetch commit history for the PR
+   - `project`: `MP`
+   - `repository`: `mepworkspace`
+   - `pullRequestId`: `<PR_ID>`
+
+4. **`etools/bitbucket_get-pr-activities`** — fetch reviewer comments and inline feedback
+   - `project`: `MP`
+   - `repository`: `mepworkspace`
+   - `pullRequestId`: `<PR_ID>`
+
+From the results, extract:
 
 - **PR Details**: Title, description, status, author, reviewers
 - **Branch Information**: Source and target branches, merge strategy
 - **Change Statistics**: Files changed, lines added/deleted, complexity metrics
-- **Review Status**: Approval count, pending reviews, review comments
-- **CI/CD Status**: Pipeline state, build results, test results, coverage
+- **Review Status**: Approval count, pending reviews, inline annotations, reviewer comments
 - **Commit History**: Commit count, commit messages, author info
-
-**Related Information**:
-- PR URL: `https://bitbucket.org/trimbleprojectmep/MP/mepworkspace/pull-requests/${PR_ID}`
-- Compare view: `https://bitbucket.org/trimbleprojectmep/MP/mepworkspace/compare/commits/${TARGET_COMMIT}..${SOURCE_COMMIT}`
 
 ### 2. Analyze Code Changes
 
@@ -83,7 +103,7 @@ Examine the actual code modifications in detail:
 - Check proper TypeScript types and strict null checks
 
 **Security Review** (See [security-practices](../instructions/security.instructions.md)):
-- XSS vulnerabilities (unsafe innerHTML, dangerouslySetInnerHTML, bypassSecurityTrustHtml)
+- XSS vulnerabilities (unsafe innerHTML, [innerHTML] binding, bypassSecurityTrustHtml)
 - CSRF token handling and validation
 - Authentication/authorization logic correctness
 - Sensitive data exposure (logs, error messages, local storage)
@@ -212,7 +232,7 @@ Use this checklist to ensure comprehensive review:
 - [ ] Tests are meaningful and maintainable
 - [ ] Edge cases and error paths covered
 - [ ] E2E tests for user-facing features
-- [ ] Coverage at acceptable levels (>70% target)
+- [ ] Coverage meets the enforced workspace threshold (100% per jest.config.mts)
 
 ### Performance
 - [ ] No obvious performance regressions

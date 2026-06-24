@@ -3,9 +3,9 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -30,7 +30,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApi, DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -56,19 +56,13 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 @Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
 class DrawingCompareAlignV2ContainerStubComponent {
   @Output() deactivateDrawingCompare = new EventEmitter();
   @Output() toggleSpinner = new EventEmitter();
 }
-
-@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
-class DrawingCompareAlignContainerStubComponent {
-  @Output() deactivateDrawingCompare = new EventEmitter();
-  @Output() toggleSpinner = new EventEmitter();
-}
-import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
   // Window size constants for all tests
@@ -84,11 +78,10 @@ describe('GraphicalTakeoffComponent', () => {
   let annotationsApi: AnnotationsApi;
   let autocountFacade: AutocountFacade;
   let canvasManager: CanvasManager;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let linkedViewService: LinkedViewService;
   let mepDialogService: MepDialogService;
@@ -98,6 +91,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let drawingsApi: DrawingsApi;
+  let drawingsConfigService: DrawingsConfigService;
   let mepAuthenticationApi: AuthenticateApi;
   let gridRefreshService: GridRefreshService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
@@ -118,17 +112,20 @@ describe('GraphicalTakeoffComponent', () => {
     const navigationFacade = MockService(NavigationFacade);
     const localStorageService = MockService(LocalStorageService);
     const toastService = MockService(MepToastService);
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
-      panelCommitted$: EMPTY,
-      linkedMeasureCommitRequested$: EMPTY,
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
+      linkedMeasureCommitRequested$: EMPTY,
+      updateTakeoffCount: jest.fn(),
+      updateTakeoffLength: jest.fn(),
+      cancelTakeoff: jest.fn(),
+      commitTakeoff: jest.fn(),
     });
     mepAuthenticationApi = MockService(AuthenticateApi, { userId: signal('12345') });
-    spyOnAllFunctions(coreTakeoffFacade);
+    spyOnAllFunctions(coreTakeoffApi);
 
     stateService = MockService(StateService, {
       selectedDrawing$: of({} as Drawing),
@@ -178,11 +175,6 @@ describe('GraphicalTakeoffComponent', () => {
       isAlignmentInProgress: signal(false),
     });
     spyOnAllFunctions(drawingCompareApi);
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-    spyOnAllFunctions(featureFlagsApi);
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal(null),
@@ -239,6 +231,7 @@ describe('GraphicalTakeoffComponent', () => {
         return signal(false);
       },
       toggleSearchText: jest.fn(),
+      clearTextSearchHighlights: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -264,10 +257,14 @@ describe('GraphicalTakeoffComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress: signal(false),
-      showSpinnerDuringScaleChange: true,
       selectedDrawing$: of({} as Drawing),
     });
     spyOnAllFunctions(drawingsApi);
+
+    drawingsConfigService = MockService(DrawingsConfigService, {
+      showSpinnerDuringScaleChange: signal(true),
+    });
+    spyOnAllFunctions(drawingsConfigService);
 
     gridRefreshService = MockService(GridRefreshService);
     spyOnAllFunctions(gridRefreshService);
@@ -295,7 +292,6 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(TakeoffReplaceItemComponent),
         DrawingCompareAlignV2ContainerStubComponent,
-        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
@@ -303,11 +299,10 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: LocalStorageService, useValue: localStorageService },
@@ -320,6 +315,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DrawingsConfigService, useValue: drawingsConfigService },
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
@@ -375,8 +371,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Disable Graphical Takeoff', () => {
     it(`should be disabled when editing existing takeoff`, () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.takeoffStarted$ = of({ mode: TakeoffMode.Edit, isLinked: false } as ActiveTakeoff);
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.takeoffStarted$ = of({ mode: TakeoffMode.Edit, isLinked: false } as ActiveTakeoff);
 
       createComponent();
 
@@ -384,8 +380,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it(`should be disabled when starting takeoff that has been pre-linked with annotations`, () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.takeoffStarted$ = of({ mode: TakeoffMode.Add, isLinked: true } as ActiveTakeoff);
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.takeoffStarted$ = of({ mode: TakeoffMode.Add, isLinked: true } as ActiveTakeoff);
 
       createComponent();
 
@@ -393,8 +389,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it(`should be enabled when starting takeoff that is not pre-linked with annotations`, () => {
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.takeoffStarted$ = of({ mode: TakeoffMode.Add, isLinked: false } as ActiveTakeoff);
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.takeoffStarted$ = of({ mode: TakeoffMode.Add, isLinked: false } as ActiveTakeoff);
 
       createComponent();
 
@@ -472,8 +468,8 @@ describe('GraphicalTakeoffComponent', () => {
       beforeEach(() => {
         stateService.userName$ = of('Test user');
         takeoffStartedSubject = new Subject<ActiveTakeoff>();
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.takeoffStarted$ = takeoffStartedSubject.asObservable();
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.takeoffStarted$ = takeoffStartedSubject.asObservable();
         stateService.selectedEstimateId$ = of('EST_123');
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -658,8 +654,8 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffInProgressQty = signal<Quantities>(undefined);
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(takeoffInProgressQty);
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        const updateCountSpy = jest.spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        const updateCountSpy = jest.spyOn(coreTakeoffApi, 'updateTakeoffCount');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -677,8 +673,8 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffInProgressQty = signal<Quantities>(undefined);
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(takeoffInProgressQty);
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        const updateCountSpy = jest.spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        const updateCountSpy = jest.spyOn(coreTakeoffApi, 'updateTakeoffCount');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
 
@@ -694,8 +690,8 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffInProgressQty = signal<Quantities>(undefined);
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(takeoffInProgressQty);
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        const updateLengthSpy = jest.spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        const updateLengthSpy = jest.spyOn(coreTakeoffApi, 'updateTakeoffLength');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
 
@@ -712,8 +708,8 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffInProgressQty = signal<Quantities>(undefined);
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgressQty').mockImplementation(takeoffInProgressQty);
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        const updateLengthSpy = jest.spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        const updateLengthSpy = jest.spyOn(coreTakeoffApi, 'updateTakeoffLength');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
 
@@ -732,9 +728,9 @@ describe('GraphicalTakeoffComponent', () => {
         linkedMeasureCommitRequestedSubject = new Subject<void>();
         activeTakeoffSubject = new Subject<ActiveTakeoff>();
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
-        coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
+        coreTakeoffApi.activeTakeoff$ = activeTakeoffSubject.asObservable();
 
         createComponent();
       });
@@ -1355,33 +1351,20 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('drawing compare container rendering', () => {
-    it('should not render either drawing compare container when alignment is not in progress', () => {
+    it('should not render the drawing compare container when alignment is not in progress', () => {
       (drawingCompareApi as any).isAlignmentInProgress = signal(false);
 
       createComponent();
 
       expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
     });
 
-    it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+    it('should render mep-drawing-compare-align-v2-container when alignment is in progress', () => {
       (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       createComponent();
 
       expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
-    });
-
-    it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
-      (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      createComponent();
-
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-      expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
     });
   });
 
@@ -1540,7 +1523,7 @@ describe('GraphicalTakeoffComponent', () => {
           } as TakeoffInProgress);
         });
 
-        it('should call commitTakeoff on coreTakeoffFacade when selected line item is not the same with takeoff in progress', () => {
+        it('should call commitTakeoff on CoreTakeoffApi when selected line item is not the same with takeoff in progress', () => {
           const annotationGroup = {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
@@ -1554,7 +1537,7 @@ describe('GraphicalTakeoffComponent', () => {
           const linkedAnnotationGroupsPersistenceRequiresHandling$ =
             annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
-          jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+          jest.spyOn(coreTakeoffApi, 'commitTakeoff');
           jest.spyOn(takeoffOrchestratorApi, 'setTakeoffAnnotationGroups');
 
           createComponent();
@@ -1563,8 +1546,8 @@ describe('GraphicalTakeoffComponent', () => {
 
           expect(takeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledTimes(1);
           expect(takeoffOrchestratorApi.setTakeoffAnnotationGroups).toHaveBeenCalledWith([annotationGroup]);
-          expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
-          expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledWith();
+          expect(coreTakeoffApi.commitTakeoff).toHaveBeenCalledTimes(1);
+          expect(coreTakeoffApi.commitTakeoff).toHaveBeenCalledWith();
         });
       });
 
@@ -1807,11 +1790,11 @@ describe('GraphicalTakeoffComponent', () => {
         } as AnnotationGroupPersistenceData;
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
           annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-        jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+        jest.spyOn(coreTakeoffApi, 'commitTakeoff');
         jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockReturnValue(undefined);
         createComponent();
         linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
-        expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
+        expect(coreTakeoffApi.commitTakeoff).not.toHaveBeenCalled();
       });
 
       describe('when there is more than 1 group to create/to update that should not be committed', () => {
@@ -2137,36 +2120,36 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('handleCancelRunSuccess', () => {
       it('should cancel takeoff when cancel from context menu', () => {
-        jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
+        jest.spyOn(coreTakeoffApi, 'cancelTakeoff');
         jest
           .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
           .mockReturnValue(of({ isExternal: false } as CancelRunData));
 
         createComponent();
 
-        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffApi.cancelTakeoff).toHaveBeenCalled();
       });
 
       it('should cancel takeoff when cancel with escape key', () => {
-        jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
+        jest.spyOn(coreTakeoffApi, 'cancelTakeoff');
         jest
           .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
           .mockReturnValue(of({ isExternal: undefined, groupId: 'group-id' } as CancelRunData));
 
         createComponent();
 
-        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffApi.cancelTakeoff).toHaveBeenCalled();
       });
 
       it('should not cancel takeoff if takeoff not cancelled from context menu or escape key', () => {
-        jest.spyOn(coreTakeoffFacade, 'cancelTakeoff');
+        jest.spyOn(coreTakeoffApi, 'cancelTakeoff');
         jest
           .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
           .mockReturnValue(of({ isExternal: true } as CancelRunData));
 
         createComponent();
 
-        expect(coreTakeoffFacade.cancelTakeoff).not.toHaveBeenCalled();
+        expect(coreTakeoffApi.cancelTakeoff).not.toHaveBeenCalled();
       });
     });
 
@@ -2261,6 +2244,38 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
         expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
         expect(mockWindow.stateOptions).toHaveProperty('isSearchTextVisible', false);
+      });
+
+      it('should close search text and clear highlights before opening secondary window when search is visible', () => {
+        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(true);
+        const mockWindow = { stateOptions: {} };
+        jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+        jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      });
+
+      it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible on split', () => {
+        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
+        const mockWindow = { stateOptions: {} };
+        jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+        jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 
@@ -2517,7 +2532,7 @@ describe('GraphicalTakeoffComponent', () => {
     describe('DrawingsApi Integration', () => {
       it('should update when isChangeScaleInProgress changes', () => {
         const scaleChangeInProgress = signal(false);
-        jest.spyOn(drawingsApi, 'isChangeScaleInProgress').mockImplementation(scaleChangeInProgress);
+        drawingsApi.isChangeScaleInProgress = scaleChangeInProgress;
 
         createComponent();
 
@@ -2532,11 +2547,11 @@ describe('GraphicalTakeoffComponent', () => {
     describe('Spinner visibility based on isChangeScaleInProgress', () => {
       it('should update spinner visibility when isChangeScaleInProgress changes', () => {
         const scaleChangeInProgress = signal(true);
-        jest.spyOn(drawingsApi, 'isChangeScaleInProgress').mockImplementation(scaleChangeInProgress);
+        const spinnerVisibility = signal(true);
+        drawingsApi.isChangeScaleInProgress = scaleChangeInProgress;
+        drawingsConfigService.showSpinnerDuringScaleChange = spinnerVisibility;
 
         createComponent();
-
-        drawingsApi.showSpinnerDuringScaleChange = true;
 
         scaleChangeInProgress.set(true);
         expect(component.isChangeScaleInProgress()).toBe(true);
@@ -2544,7 +2559,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleChangeInProgress.set(false);
         expect(component.isChangeScaleInProgress()).toBe(false);
 
-        drawingsApi.showSpinnerDuringScaleChange = false;
+        spinnerVisibility.set(false);
         expect(component.isChangeScaleInProgress()).toBe(false);
       });
     });

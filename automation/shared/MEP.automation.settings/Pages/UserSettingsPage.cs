@@ -18,8 +18,8 @@ namespace MEP.automation.settings.Pages
 
     #region By Locators
 
-    private By _byAddersRadioButton = By.CssSelector("[value='Adder']");
-    private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
+    private By _byElevationRadioButton = By.XPath("//span[text()='Elevation']/preceding-sibling::input");
+    private By _byAddersRadioButton = By.XPath("//span[text()='Adder']/preceding-sibling::input");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
     private By _by90DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[6]");
     private By _by45DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[5]");

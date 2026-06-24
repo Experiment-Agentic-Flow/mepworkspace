@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationSkipped, Router } from '@angular/router';
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
@@ -19,7 +20,7 @@ export class EstimateTakeoffComponent {
   disableTakeoff = false;
   activeContainer: TakeoffContainerType = TakeoffContainerType.AuditTrail;
 
-  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly router = inject(Router);
   private readonly customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
@@ -44,7 +45,7 @@ export class EstimateTakeoffComponent {
         this.separateWindowsModeSubject.next(isDetached);
       });
 
-    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
       this.disableTakeoff = takeoff.isLinked;
     });
   }

@@ -1,8 +1,10 @@
 <form [formGroup]="form" class="wizard-home" novalidate *transloco="let t; prefix: 'projects.wizard.steps.home'">
 	<fieldset class="wizard-home__fieldset">
-		<legend class="wizard-home__legend">{{ t('formLabel') }}</legend>
-		<div class="wizard-home__description">{{ t('formDescription') }}</div>
     <div class="wizard-home__options-container">
+      <div class="wizard-home__options--header">
+        <div class="wizard-home__title">{{ t('formLabel') }}</div>
+        <div class="wizard-home__subtitle">{{ t('formDescription') }}</div>
+      </div>
       <div class="wizard-home__options">
         @for (option of options; track option.value) {
           <label class="wizard-home__option" [class.wizard-home__option--selected]="isSelected(option.value)">

@@ -10,3 +10,5 @@ export * from './lib/config/bulkedit.config';
 export * from './lib/services/bulkedit-apply-service';
 export * from './lib/services/bulkedit-filter-provider-service';
 export * from './lib/+state/bulkedit-common-functions';
+export * from './lib/services/bulkedit-device-qp-provider-service';
+export * from './lib/services/bulkedit-extraInfo-provider-service';

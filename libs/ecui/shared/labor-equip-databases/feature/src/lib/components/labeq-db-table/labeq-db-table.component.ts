@@ -15,12 +15,14 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableType } from '../../models/tables'
-import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
+import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { NgClass } from '@angular/common';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
@@ -47,7 +49,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   crewLabel: string;
   laborDbLabel: string;
   unsubscribe = new Subject<void>();
-  featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
   private userSettings = {} as UserAppSettingsLabEqDb;
   private userSettingsKey = FieldPath.nameof<UserDataModelValue>("labEqDbTables");
@@ -103,7 +104,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
       items.forEach(labEqDbDto => {
         if (!labEqDbDto.isDeleted) {
-          let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto, false, this.table.hasCodeField);
+          let newLabEqItem = new LabEqItemRow(this.tableType, {...labEqDbDto}, false, this.table.hasCodeField);
           this.table.items.push(newLabEqItem);
         }
       });
@@ -281,16 +282,21 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (duplicateFromRow) {
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
     } else if (tableTitle === this.rateTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.untitled, 'name') });
+      const defaultName = this.generateDefaultValue(this.untitled, 'name');
+      newLabEqItemRow.nameLogic.setValueDirect(defaultName);
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: defaultName });
     } else if (tableTitle === this.crewTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: this.generateDefaultValue(this.crewLabel, 'code') });
+      const defaultCode = this.generateDefaultValue(this.crewLabel, 'code');
+      newLabEqItemRow.codeLogic.setValueDirect(defaultCode);
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "code", newValue: defaultCode });
     } else if (tableTitle === this.laborTablesName) {
-      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.laborDbLabel, 'name') });
+      const defaultName = this.generateDefaultValue(this.laborDbLabel, 'name');
+      newLabEqItemRow.nameLogic.setValueDirect(defaultName);
+      this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: defaultName });
     }
+    
+    table.items = [...table.items, newLabEqItemRow]; 
 
-    if (tableTitle !== this.rateTablesName) {
-      table.items = [...table.items, newLabEqItemRow];
-    }
     const current = table.selectedRow;
     let codeElementId: string;
     if (current && current.isNewItem) {
@@ -366,7 +372,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   loadUserSettings() {
     this.userAppSettingManager.getSettingByKeys(this.userSettingsKey).subscribe(settings => {
       if (this.table) {
-        this.userSettings = settings ?? {} as UserAppSettingsLabEqDb;
+        this.userSettings = settings ? cloneDeep(settings) : {} as UserAppSettingsLabEqDb;
         if (this.userSettings.page?.closedTables) {
           let isClosed = this.userSettings.page.closedTables[this.table.tableType] ?? false;
 
@@ -494,12 +500,12 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       return;
     }
 
-    if (event.fieldName == FieldPath.nameof<LabEqItemRow>("code") && row.nameLogic.hasValue) {
-      row.labEqItem[FieldPath.nameof<LabEqItemRow>("name")] = row.nameLogic.value;
-    } else if ((event.fieldName == FieldPath.nameof<LabEqItemRow>("name") && row.codeLogic.hasValue)) {
-      row.labEqItem[FieldPath.nameof<LabEqItemRow>("code")] = row.codeLogic.value;
+    row.labEqItem = { ...row.labEqItem };
+    if (event.fieldName == FieldPath.nameof<LabEqItemRow>("code") && row.codeLogic.hasValue) {
+      row.labEqItem.code = row.codeLogic.value;
+    } else if ((event.fieldName == FieldPath.nameof<LabEqItemRow>("name") && row.nameLogic.hasValue)) {
+      row.labEqItem.name = row.nameLogic.value;
     }
-    row.labEqItem[fieldName] = newValue;
 
     // catch the case where user entered a name but did not enter a code
     if (table.hasCodeField && fieldName !== FieldPath.nameof<LabEqItemRow>("code") && newValue && !row.code.trim()) {

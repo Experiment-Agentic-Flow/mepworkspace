@@ -1,0 +1,55 @@
+<div class="update-prices">
+  <dx-popup
+    id="updatePricesPopUp"
+    [width]="600"
+    [height]="'auto'"
+    [visible]="true"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onCancelClick()"
+    title="{{ 'summaryFeature.updatePricesDialog.title' | transloco }}"
+    [wrapperAttr]="{ class: 'update-prices-dialog' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div class="description-area">{{ 'summaryFeature.updatePricesDialog.description' | transloco }}</div>
+
+      <div class="updates theme-checkbox-input">
+        <div class="update-prices-container">
+          <div class="update-prices">
+            <input id="updatePrices" type="checkbox" [(ngModel)]="updatePricesChecked" />
+            <label class="theme-checkbox-label">
+              {{ 'summaryFeature.updatePricesDialog.updatePrices' | transloco }}
+            </label>
+          </div>
+          <div class="update-prices-overwrite">
+            <input
+              id="overwritePrices"
+              type="checkbox"
+              [(ngModel)]="overwritePricesChecked"
+              [disabled]="!updatePricesChecked"
+              data-test-checkbox="overwrite-prices"
+            />
+            <label class="theme-checkbox-label" [class.label-disabled]="!updatePricesChecked">
+              {{ 'summaryFeature.updatePricesDialog.overwritePrices' | transloco }}
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="buttons-area">
+        <button id="cancel" class="theme-button-outline" (click)="onCancelClick()">
+          {{ 'summaryFeature.updatePricesDialog.cancelButton' | transloco }}
+        </button>
+        <button
+          id="update"
+          data-test-button="update"
+          class="theme-button-primary btn-primary"
+          [disabled]="!updatePricesChecked"
+          (click)="onUpdateClick()"
+        >
+          {{ 'summaryFeature.updatePricesDialog.updateButton' | transloco }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
+</div>

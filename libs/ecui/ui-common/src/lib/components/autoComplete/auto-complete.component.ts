@@ -1,6 +1,7 @@
 import { Component, Input, Output, AfterViewInit, EventEmitter, ViewChild } from "@angular/core"
 import { BaseComboComponent } from "../combobox/base-combo.component";
-import { CodeNumberAndNameSearchType, ISearchType, SearchProvider, SuggestionSelection } from "./search-providers";
+import { ISearchType, SearchProvider, SuggestionSelection } from "./search-provider";
+import { CodeNumberAndNameSearchType } from "./code-number-and-name-search-provider";
 import { TextInputLogic, TextInputLogicMode } from "../textinput/logic/text-input-logic";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputComponent } from "../textinput/textinput.component";
@@ -114,7 +115,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   @Output() suggestionSelected = new EventEmitter<SuggestionSelection>();
   @Output() suggestionEntered = new EventEmitter<string>();
   @Output() focusEventAutoComplete = new EventEmitter();
-  @Output() editingComplete = new EventEmitter<string>();
+  @Output() editingComplete = new EventEmitter<boolean>();
 
   get backgroundColor() {
     if (this.inheritBackground) {
@@ -756,6 +757,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
   }
 
   editingCompleted () {
-    this.editingComplete.emit(this.id);
+    this.editingComplete.emit(this.textInput.hasChanges || this.textInput.userTypedSinceLastCommit);
   }
 }

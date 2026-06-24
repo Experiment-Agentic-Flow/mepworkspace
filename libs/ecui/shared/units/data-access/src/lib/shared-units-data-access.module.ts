@@ -4,7 +4,8 @@ import { UnitConfig } from './config/unit.config';
 import { UnitsEffects } from './+state/units.effects';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { initialStateUnits, unitsReducer, UNITS_FEATURE_KEY } from './+state/units.reducer';
+import { initialStateUnits, UNITS_FEATURE_KEY } from './+state/units-state.interface';
+import { unitsReducer } from './+state/units.reducer';
 import { UnitsFacade } from './+state/units.facade';
 
 @NgModule({

@@ -9,79 +9,12 @@
 
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
+@import './styles/modus-overrides.scss';
 @import './styles/buttons.scss';
 @import './styles/grids.scss';
 
-modus-wc-side-navigation .modus-wc-side-navigation {
-  background: var(--fab-color-surface-primary) !important;
-  background-image: none !important;
-  background-color: $col_neutral_white !important;
-  box-shadow: none !important;
-  overflow: hidden !important;
-  transition: none !important;
-  top: 56px;
-  position: fixed;
-  padding-top: 12px;
-  border-right: 1px solid $col_neutral_gray_0;
-}
-
-modus-wc-navbar:not(.trimble-logo) .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-primary {
-  background: none !important;
-}
-
 button:focus {
   outline: none !important;
-}
-
-.modus-wc-card {
-  background-color: $col_neutral_white;
-  border-color: transparent;
-  box-shadow: 0px 4px 20px 0px #0000001a;
-}
-
-.modus-wc-navbar {
-  z-index: 100;
-  position: fixed;
-  border-bottom: 1px solid $col_neutral_gray_0;
-}
-
-.modus-wc-checkbox {
-  --chkbg: #{$col_trimble_brand_blue};
-}
-
-.modus-wc-radio:checked {
-  --fallback-bc: #{$col_trimble_brand_blue};
-}
-
-.modus-wc-input-label {
-  color: $col_neutral_gray_8;
-  &.modus-wc-input-label-size-sm {
-    --modus-wc-font-size-xs: 12px;
-  }
-}
-
-.modus-wc-text-input,
-.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
-.modus-wc-date-input {
-  border-color: $col_neutral_gray_6;
-  border-radius: 8px;
-  color: $col_neutral_gray_10;
-  font-size: $font-size-12;
-
-  &::placeholder,
-  input::placeholder {
-    color: $col_neutral_gray_6;
-    font-style: normal;
-  }
-
-  &:focus-within {
-    border-color: $col_blue_light;
-    outline: none;
-  }
-}
-
-modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot='start-icon'] {
-  padding-inline-end: 0;
 }
 
 // Alert styles
@@ -109,16 +42,6 @@ modus-wc-menu-item .modus-wc-menu-item button .modus-wc-menu-item-content [slot=
   }
 }
 
-// Dropdown menu styles
-modus-wc-menu .modus-wc-menu {
-  border-radius: 8px;
-}
-
-// Tooltip styles
-.modus-wc-tooltip-content {
-  white-space: pre-line;
-}
-
 // Button spinner styles
 .bm-btn-spinner {
   animation: spin 1s linear infinite;
@@ -132,3 +55,4 @@ modus-wc-menu .modus-wc-menu {
     }
   }
 }
+

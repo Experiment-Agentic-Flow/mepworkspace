@@ -104,23 +104,14 @@
       </div>
       <mep-form-block-title
         [numberValue]="2"
-        [title]="'Select number of licenses you want to request for each product'"
+        [title]="'Select number of licenses you want to request'"
         [description]="
-          'Choose at least one of each product to enable a model based procurement workflow with Ferguson.'
+          'Choose at least one to enable a model based procurement workflow.'
         "
       >
       </mep-form-block-title>
 
       <div class="license-data">
-        <mep-form-license-block
-          ngDefaultControl
-          [formControl]="numberOfProcurementLicenses"
-          controlName="numberOfProcurementLicenses"
-          title="Ferguson Xchange (Procurement)"
-          (minus)="minusLicense($event)"
-          (plus)="plusLicense($event)"
-        ></mep-form-license-block>
-
         <mep-form-license-block
           ngDefaultControl
           [formControl]="numberOfVdcLicenses"
@@ -133,7 +124,7 @@
 
       @if (
         formSubmitAction &&
-        (requestLicenseForm.invalid || (numberOfProcurementLicenses.value < 1 && numberOfVdcLicenses.value < 1))
+        (requestLicenseForm.invalid || numberOfVdcLicenses.value < 1)
       ) {
         <div class="error-message">
           <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>

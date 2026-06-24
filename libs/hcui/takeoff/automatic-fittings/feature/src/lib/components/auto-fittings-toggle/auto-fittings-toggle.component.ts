@@ -1,7 +1,7 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { debounceTime } from 'rxjs';
 
 @Component({
@@ -17,15 +17,13 @@ export class TakeoffAutoFittingsToggleComponent {
     )
   );
 
-  private readonly isMeasureLinked = toSignal(this.coreTakeoffFacade.isMeasureLinked$);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly isMeasureLinked = toSignal(this.coreTakeoffApi.isMeasureLinked$);
   readonly isToggleDisabled = computed(
     () => !this.autoFittingsToggleFacade.isFittingGenerationSupported() || this.isMeasureLinked()
   );
 
-  constructor(
-    private autoFittingsToggleFacade: AutomaticFittingsToggleFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade
-  ) {}
+  constructor(private autoFittingsToggleFacade: AutomaticFittingsToggleFacade) {}
 
   onToggleClicked() {
     this.autoFittingsToggleFacade.generateFittingsToggled();

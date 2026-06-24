@@ -25,7 +25,23 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Output() inputBlur = new EventEmitter<void>();
   }
 
-  return { ModusWcSelect };
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-label',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputLabel {}
+
+  @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'modus-wc-input-feedback',
+    standalone: true,
+    template: '',
+  })
+  class ModusWcInputFeedback {}
+
+  return { ModusWcSelect, ModusWcInputLabel, ModusWcInputFeedback };
 });
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -62,13 +78,13 @@ describe('FabuiModusWcSelect', () => {
   it('should set currentValue when writeValue is called with a string', () => {
     component.writeValue('active');
 
-    expect(component.currentValue).toBe('active');
+    expect(component.currentValue()).toBe('active');
   });
 
   it('should set currentValue to empty string when writeValue is called with null', () => {
     component.writeValue(null);
 
-    expect(component.currentValue).toBe('');
+    expect(component.currentValue()).toBe('');
   });
 
   // ---------------------------------------------------------------------------
@@ -124,7 +140,7 @@ describe('FabuiModusWcSelect', () => {
       new CustomEvent('inputChange', { detail: { target: { value: 'selected' } } })
     );
 
-    expect(component.currentValue).toBe('selected');
+    expect(component.currentValue()).toBe('selected');
     expect(onChange).toHaveBeenCalledWith('selected');
   });
 

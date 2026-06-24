@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -8,6 +9,7 @@ import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
+import { BidBreakdownFacade } from '../..';
 
 /**
  * Concrete ReportEmbedSetupService for the bid breakdown report.
@@ -21,17 +23,26 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
   private readonly mepAuthenticateApi = inject(AuthenticateApi);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
+  private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
 
   readonly embedConfig$: Observable<IPaginatedReportLoadConfiguration> = this.reportConfiguration$.pipe(
-    filter((config) => !!config && !!this.estimatesApi.selectedEstimate()),
+    filter(
+      (config) =>
+        !!config && !!this.estimatesApi.selectedEstimate() && !!this.bidBreakdownFacade.selectedBidBreakdownDefinition()
+    ),
     take(1),
     map((config) => {
       const estimate = this.estimatesApi.selectedEstimate();
+      const definition = this.bidBreakdownFacade.selectedBidBreakdownDefinition();
       const language = this.translocoService.getActiveLang();
       const currencySymbol = this.buildCurrencySymbol(language, estimate.currency);
 
       const accessToken = this.mepAuthenticateApi.accessToken();
       const customerId = this.applicationSettingsApi.applicationSettings().tenant;
+
+      //ToDo will be done in another way for future reports-spike will also include this in investigation
+      const wbsGrouping = definition?.groupedBy.find((g) => g.isWBSGrouping);
 
       const parameterValues = [
         { name: 'Language', value: language },
@@ -41,6 +52,9 @@ export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
         { name: 'UserEstimateId', value: estimate.estimateid },
         { name: 'EstimateName', value: estimate.name },
         { name: 'CustomerId', value: customerId },
+        { name: 'BidBreakdownDefinitionId', value: definition?.id },
+        { name: 'WbsForestId', value: this.hcuiWbsApi.customerForestId() },
+        { name: 'WbsCategoryId', value: wbsGrouping?.categoryId },
       ];
 
       return {

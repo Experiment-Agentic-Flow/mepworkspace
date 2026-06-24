@@ -5,13 +5,13 @@ import {
   signal,
   inject,
   effect,
-  CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   input,
   computed,
   AfterViewInit,
   OnInit,
   untracked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -51,8 +51,8 @@ interface WbsCategoryTab {
   styleUrls: ['./cost-allocation-wbs-tabs.component.scss'],
   standalone: true,
   imports: [TranslocoModule, DxToolbarModule, SharedUserInterfaceMepGridModule, CreateWbsTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [CostAllocationWbsGridConfig, CostAllocationWbsGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
@@ -172,6 +172,17 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   /** Static cache of WBS cost allocations by tree name (populated once). */
   private readonly allWbsTagsByTree = signal(new Map<string, WbsCostAllocation[]>());
 
+  /** True when the active tab's WBS tree has at least one node (tag). */
+  hasWbsTags = computed(() => {
+    const activeTab = this.activeTabId();
+    if (!activeTab) return false;
+    const tree = this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      ?.find((t) => this.getWbsDataFieldName(t.name) === activeTab);
+    if (!tree) return false;
+    return this.wbsApi.wbsNodesList().some((node) => node.treeId === tree.id);
+  });
+
   /**
    * Derives the current tab's cost items from the active tab
    * and the static WBS cost allocation cache.
@@ -238,24 +249,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     this.initializeTabs();
-    this.gridOptions = this.gridConfig.getGridOptions(
-      [],
-      () => this.onCreateNewTagClick(),
-      () => this.onClearClick(),
-      () => this.onFillBalanceClick(),
-      (event) => this.onSelectionChanged(event),
-      this.selectedItemKeys,
-      this.selectedCostAllocations,
-      this.isFillBalanceDisabled,
-      this.costAllocationHeaderText,
-      {
-        percentageText: () => this.percentageTotalDisplay().text,
-        costText: () => this.costTotalDisplay(),
-      },
-      (e) => this.onRowUpdating(e)
-    );
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<WbsCostAllocation, string>) =>
-      this.handleReadOnlyCellClick(e);
   }
 
   ngOnInit(): void {

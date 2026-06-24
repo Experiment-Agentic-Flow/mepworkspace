@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffService', () => {
   var httpTestingController: HttpTestingController;
@@ -28,21 +29,47 @@ describe('AssemblyTakeoffService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getAssemblyContents', () => {
-    it('should get list of contents of the estimate assembly line item', () => {
+  describe('getAssembly', () => {
+    it('should get the AssemblyView based on the estimateId and lineId', () => {
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
-      subject.getAssemblyContents('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
+      subject.getAssembly('estimate-id', 'line-id').subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl =
-        estimateLineItemURI +
-        '/v2/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
+      const expectedUrl = estimateLineItemURI + '/v1/estimate-id/assemblies/line-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
-      request.flush([]);
+      request.flush({
+        header: {
+          id: 'line-id',
+          estimateId: 'estimate-id',
+          itemId: 'assembly-id',
+          catalog: 'catalog',
+          description: 'description',
+          assemblyType: AssemblyType.Count,
+          measureType: ItemMeasureType.Count,
+        },
+        components: [],
+      });
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
+  describe('getAssemblyDefinition', () => {
+    it('should get the assembly definition for the given estimate and item', () => {
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+
+      let emittedResult = null;
+      subject.getAssemblyDefinition('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl = estimateLineItemURI + '/v1/estimate-id/assemblies/definitions/item-id';
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush({ itemId: 'item-id', components: [] });
       expect(emittedResult).toBeTruthy();
     });
   });
@@ -104,7 +131,6 @@ describe('AssemblyTakeoffService', () => {
     });
 
     it('should default assembly item properties to 0', () => {
-      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;
       subject
@@ -141,7 +167,6 @@ describe('AssemblyTakeoffService', () => {
       { inputValue: undefined, expected: 1 },
     ].forEach((testCase) => {
       it(`should set discountMultiplier to ${testCase.expected} if the value is ${testCase.inputValue}`, () => {
-        
         const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         let resultResponse: AssemblyPriceLabor;
         subject
@@ -174,7 +199,6 @@ describe('AssemblyTakeoffService', () => {
 
   describe('assemblyItemExists', () => {
     it('should check for duplicate assembly item description', () => {
-      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -192,7 +216,6 @@ describe('AssemblyTakeoffService', () => {
     });
 
     it('should check for duplicate assembly item description', () => {
-      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -212,7 +235,6 @@ describe('AssemblyTakeoffService', () => {
     });
 
     it('should check for duplicate assembly item description with no originalId parameter if none sent', () => {
-      
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
@@ -273,7 +295,7 @@ describe('AssemblyTakeoffService', () => {
         newComponents: [],
         headerUpdate: {},
       };
-      
+
       let resultResponse: any;
       subject.updateAssemblyTakeoff(updateRequest).subscribe((result) => (resultResponse = result));
 

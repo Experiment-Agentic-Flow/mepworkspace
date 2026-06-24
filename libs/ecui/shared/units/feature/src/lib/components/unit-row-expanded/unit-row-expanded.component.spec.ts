@@ -37,6 +37,7 @@ describe('UnitRowExpandedComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(UnitRowExpandedComponent);
     component = fixture.componentInstance;
     component.unitRow = new EditingUnitRow();
@@ -51,44 +52,58 @@ describe('UnitRowExpandedComponent', () => {
   });
 
   describe('validateSourceValueBlur', () => {
-    it('should set the source value to 1 when no value is present', () => {
-      component.unitRow.sourceValueLogic.validateBlur();
+    it('should set source value to 1 and return true when value is absent or zero', () => {
+      const resultNoValue = component.unitRow.sourceValueLogic.validateBlur();
       expect(component.unitRow.sourceValueLogic.value).toBe('1');
+      expect(resultNoValue).toBe(true);
 
       component.unitRow.sourceValueLogic.setInitialValue('0');
-      component.unitRow.sourceValueLogic.validateBlur();
+      const resultZeroValue = component.unitRow.sourceValueLogic.validateBlur();
       expect(component.unitRow.sourceValueLogic.value).toBe('1');
+      expect(resultZeroValue).toBe(true);
+
+      component.unitRow.sourceValueLogic.setInitialValue('5');
+      component.unitRow.sourceValueLogic.validateBlur();
+      expect(component.unitRow.sourceValueLogic.value).toBe('5');
     });
   });
 
   describe('validateTargetValueBlur', () => {
-    it('should set the target value to 1 when no value is present', () => {
-      component.unitRow.targetValueLogic.validateBlur();
+    it('should set target value to 1 and return true when value is absent or zero', () => {
+      const resultNoValue = component.unitRow.targetValueLogic.validateBlur();
       expect(component.unitRow.targetValueLogic.value).toBe('1');
+      expect(resultNoValue).toBe(true);
 
       component.unitRow.targetValueLogic.setInitialValue('0');
-      component.unitRow.targetValueLogic.validateBlur();
+      const resultZeroValue = component.unitRow.targetValueLogic.validateBlur();
       expect(component.unitRow.targetValueLogic.value).toBe('1');
+      expect(resultZeroValue).toBe(true);
+
+      component.unitRow.targetValueLogic.setInitialValue('5');
+      component.unitRow.targetValueLogic.validateBlur();
+      expect(component.unitRow.targetValueLogic.value).toBe('5');
     });
   });
 
   describe('onSetConversionUnit', () => {
-    it('should update the default conversion unit code when a conversion unit is selected', () => {
+    it('should update defaultConversionUnitCode and not emit fieldChanges when unit is new', () => {
+      jest.spyOn(component.fieldChanges, 'emit');
       const conversionUnitCode = 'ft';
       component.onSetConversionUnit(conversionUnitCode);
       expect(component.unitRow.defaultConversionUnitCode).toBe(conversionUnitCode);
+      expect(component.fieldChanges.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('onSetTargetUnit', () => {
-    it('should update the target unit id and emit field changes when a target unit is selected', () => {
+    it('should update the target unit id and emit fieldChanges when a target unit is selected', () => {
       component.unitRow.unit = new UnitVM();
       component.unitRow.unit.id = '1';
       jest.spyOn(component.fieldChanges, 'emit');
       const targetUnitId = '1';
       component.onSetTargetUnit(targetUnitId);
       expect(component.unitRow.targetUnitID).toBe(targetUnitId);
-      expect(component.fieldChanges.emit).toHaveBeenCalled();
+      expect(component.fieldChanges.emit).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -1,11 +1,16 @@
-import { LabEqDbsState } from './labeqdb.reducer';
+import { LabEqDbsState } from './lab-eq-dbs-state.interface';
 import { LabEqDbsQuery } from './labeqdb.selectors';
-import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqDbDto, LabEqType } from '../models/dto/lab-eq-db-dto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
-import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
-import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/lab-eq-blended-rate-table-dto';
+import { RateTableBlend } from '../models/dto/rate-table-blend';
+import { BaseRateColumn } from '../models/dto/base-rate-column';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { UserRateColumn } from '../models/dto/user-rate-column';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
+import { MemberBaseRate } from '../models/dto/member-base-rate';
+import { MemberUserRate } from '../models/dto/member-user-rate';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbsQuery', () => {

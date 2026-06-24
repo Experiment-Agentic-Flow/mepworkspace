@@ -6,23 +6,35 @@ import {
   HttpEvent,
   HttpErrorResponse,
   HttpSentEvent,
+  HttpResponse,
 } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, tap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AccessManagerService } from '@hcworkspace/building-materials-publications/file-generation/feature';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ErrorHandlingInterceptorService implements HttpInterceptor {
-  constructor(private toastService: MepToastService) {}
+  constructor(
+    private toastService: MepToastService,
+    private accessManagerService: AccessManagerService
+  ) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return next.handle(request).pipe(
+      tap((event: HttpEvent<HttpSentEvent>) => {
+        if (event instanceof HttpResponse && event.ok) {
+          this.accessManagerService.setAppForbiddenAccess(false);
+        }
+      }),
       catchError((error: HttpErrorResponse) => {
         const errorMessage = 'Something went wrong! Please, try again';
 
-        if (!this.isSkipped(request, error)) {
+        if (error.status === 403) {
+          this.accessManagerService.setAppForbiddenAccess(true);
+        } else if (!this.isSkipped(request, error)) {
           this.toastService.error(errorMessage, 'api-error-toast-message', 5000);
         }
 
@@ -52,6 +64,10 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
       ['GET'].includes(request.method.toUpperCase()) &&
       error.status === 0
     ) {
+      result = true;
+    }
+
+    if (error.status === 400) {
       result = true;
     }
 

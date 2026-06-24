@@ -4,7 +4,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
-import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
@@ -14,7 +14,7 @@ describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
   let fixture: ComponentFixture<PlusMinusTextInputComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PlusMinusTextInputComponent, TextInputErrorComponent, RouterTestingModule, FormsModule,
         TranslocoTestingModule.forRoot({
@@ -33,6 +33,7 @@ describe(PlusMinusTextInputComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(PlusMinusTextInputComponent);
     component = fixture.componentInstance;
     component.textInput = new TextInputLogic();
@@ -46,145 +47,231 @@ describe(PlusMinusTextInputComponent.name, () => {
   });
 
   describe('onClickMinus', () => {
-    it('should update value when minus button is clicked', () => {
-      let event: KeyboardEvent;
-      component.textInput.setValueDirect(1);
-      component.incrementBy = 1;
-      component.increment = 2;
-      component.incrementalMaxValue = 24;
-      component.textInput.numberMinimumValue = 2;
-      component.onClickMinus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
-
+    it('should decrement value when result is at or above minimum', () => {
       component.textInput.setValueDirect(24);
       component.incrementBy = 12;
       component.textInput.numberMinimumValue = 12;
-      component.incrementalMaxValue = 24;
-      component.onClickMinus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
 
+      component.onClickMinus(undefined);
+
+      expect(component.textInput.floatingPointValue).toBe(12);
+    });
+
+    it('should not decrement value when result would be below minimum', () => {
+      component.textInput.setValueDirect(1);
+      component.incrementBy = 1;
+      component.textInput.numberMinimumValue = 2;
+
+      component.onClickMinus(undefined);
+
+      expect(component.textInput.floatingPointValue).toBe(1);
+    });
+
+    it('should treat NaN value as 0 and decrement when no binding minimum prevents it', () => {
       component.textInput.setValueDirect(NaN);
-      component.onClickMinus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
+      component.increment = 1;
+      component.textInput.numberMinimumValue = -100;
+
+      component.onClickMinus(undefined);
+
+      expect(component.textInput.floatingPointValue).toBe(-1);
+    });
+
+    it('should emit onClickMinusEvent when minus is clicked', () => {
+      const spy = jest.spyOn(component.onClickMinusEvent, 'emit');
+      component.textInput.setValueDirect(5);
+
+      component.onClickMinus(undefined);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should set focused to true when minus is clicked', () => {
+      component.textInput.focused = false;
+      component.textInput.setValueDirect(5);
+
+      component.onClickMinus(undefined);
+
+      expect(component.textInput.focused).toBe(true);
     });
   });
 
   describe('onClickPlus', () => {
-    it('should update value when plus button is clicked', () => {
-      let event: KeyboardEvent;
-      component.incrementBy = 12;
+    it('should increment value when below maximum', () => {
+      component.textInput.setValueDirect(3);
+      component.increment = 1;
+      component.textInput.numberMaximumValue = 10;
+
+      component.onClickPlus(undefined);
+
+      expect(component.textInput.floatingPointValue).toBe(4);
+    });
+
+    it('should not increment value when result exceeds maximum and incrementalMaxValue', () => {
       component.textInput.setValueDirect(24);
+      component.incrementBy = 12;
       component.textInput.numberMinimumValue = 12;
       component.textInput.numberMaximumValue = 24;
       component.incrementalMaxValue = 24;
 
-      component.onClickPlus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
+      component.onClickPlus(undefined);
 
-      component.textInput.setValueDirect(3);
-      component.incrementBy = 1;
-      component.textInput.numberMinimumValue = 1;
-      component.textInput.numberMaximumValue = 2;
-      component.incrementalMaxValue = 2;
+      expect(component.textInput.floatingPointValue).toBe(24);
+    });
 
-      component.onClickPlus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
+    it('should use incrementBy step for values above 11 when incrementBy is set', () => {
+      component.textInput.setValueDirect(12);
+      component.incrementBy = 12;
 
+      component.onClickPlus(undefined);
+
+      expect(component.textInput.floatingPointValue).toBe(24);
+    });
+
+    it('should treat NaN value as 0 and increment by 1 when incrementBy is unset', () => {
       component.textInput.setValueDirect(NaN);
-      component.onClickPlus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
+      component.increment = 1;
 
-      component.textInput.setValueDirect(24);
-      component.textInput.numberMinimumValue = 24;
-      component.textInput.numberMaximumValue = 24;
-      component.incrementalMaxValue = 24;
+      component.onClickPlus(undefined);
 
-      component.onClickPlus(event);
-      fixture.detectChanges();
-      expect(component.textInput.hasValue).toBeTruthy();
+      expect(component.textInput.floatingPointValue).toBe(1);
+    });
+
+    it('should emit onClickPlusEvent when plus is clicked', () => {
+      const spy = jest.spyOn(component.onClickPlusEvent, 'emit');
+      component.textInput.setValueDirect(3);
+      component.textInput.numberMaximumValue = 10;
+
+      component.onClickPlus(undefined);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should set focused to true when plus is clicked', () => {
+      component.textInput.focused = false;
+      component.textInput.setValueDirect(3);
+      component.textInput.numberMaximumValue = 10;
+
+      component.onClickPlus(undefined);
+
+      expect(component.textInput.focused).toBe(true);
     });
   });
 
   describe('onKeyUp', () => {
-    it('should emit the current value when Enter or Space is pressed', () => {
-      component.textInput.value = "1";
+    it('should not emit index when ArrowUp is pressed', () => {
+      component.textInput.value = '1';
+      const spy = jest.spyOn(component.index, 'emit');
+
       component.onKeyUp({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
-      expect(component.textInput.hasValue).toBeTruthy();
 
-      component.textInput.value = "1";
-      component.index = new EventEmitter();
-      const spy = jest.spyOn(component.index, 'emit')
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit index with current value when Space is pressed and validatorBlur returns true', () => {
+      component.textInput.value = '5';
       component.textInput.validatorBlur = () => true;
-      component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+      const spy = jest.spyOn(component.index, 'emit');
 
-      component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
+      expect(spy).toHaveBeenCalledWith('5');
+    });
+
+    it('should emit index with current value when Enter is pressed and validatorBlur returns true', () => {
+      component.textInput.value = '5';
+      component.textInput.validatorBlur = () => true;
+      const spy = jest.spyOn(component.index, 'emit');
+
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+      expect(spy).toHaveBeenCalledWith('5');
+    });
+
+    it('should still emit index when Space is pressed and validatorBlur returns false', () => {
+      component.textInput.value = '5';
       component.textInput.validatorBlur = () => false;
-      component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+      const spy = jest.spyOn(component.index, 'emit');
 
-      component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
+
+      expect(spy).toHaveBeenCalledWith('5');
+    });
+
+    it('should still emit index when Enter is pressed and validatorBlur returns false', () => {
+      component.textInput.value = '5';
+      component.textInput.validatorBlur = () => false;
+      const spy = jest.spyOn(component.index, 'emit');
+
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+      expect(spy).toHaveBeenCalledWith('5');
     });
   });
 
   describe('numericOnlyPaste', () => {
     it('should allow only numeric clipboard values when pasting', () => { // COVERAGE_ONLY
-      const event = { key: "a" } as KeyboardEvent;
+      const event = { key: 'a' } as KeyboardEvent;
       component.numericOnlyKeyPress(event);
 
-      // Mock ClipboardEvent type
       const mockClipboardEvent = {
         clipboardData: {
-          getData: jest.fn().mockReturnValue('123')
+          getData: jest.fn().mockReturnValue('1')
         },
       };
 
-      component.numericOnlyPaste(mockClipboardEvent as unknown as ClipboardEvent);
-      expect(component.numericOnlyPaste).toBeTruthy();
+      const result = component.numericOnlyPaste(mockClipboardEvent as unknown as ClipboardEvent);
+      expect(result).toBe(true);
       expect(mockClipboardEvent.clipboardData.getData).toHaveBeenCalledWith('text/plain');
     });
   });
 
   describe('onButtonKeyPress', () => {
-    it('should prevent default for Enter or Space keys', () => {
-      const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      const spy = jest.spyOn(event, 'preventDefault');
+    it('should not prevent default or stop propagation when a non-special key is pressed', () => {
+      const event = { key: KeyboardEventKey.Delete, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+
       component.onButtonKeyPress(event);
-      expect(spy).not.toHaveBeenCalled();
 
-      const event1 = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      const spy1 = jest.spyOn(event1, 'preventDefault')
-      component.onButtonKeyPress(event1);
-      expect(spy1).toHaveBeenCalled();
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(event.stopPropagation).not.toHaveBeenCalled();
+    });
 
-      const event2 = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      const spy2 = jest.spyOn(event2, 'preventDefault')
-      component.onButtonKeyPress(event2);
-      expect(component.textInput.hasValue).toBeFalsy();
-      expect(spy2).toHaveBeenCalled();
+    it('should prevent default and stop propagation when Space is pressed', () => {
+      const event = { key: KeyboardEventKey.Space, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+
+      component.onButtonKeyPress(event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should prevent default and stop propagation when Enter is pressed', () => {
+      const event = { key: KeyboardEventKey.Enter, preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as KeyboardEvent;
+
+      component.onButtonKeyPress(event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
     });
   });
 
   describe('onFocus', () => {
-    it('should focus on input', () => {
-      component.onFocus()
-      expect(component.textInput.focused).toBeTruthy();
+    it('should set focused to true when the input gains focus', () => {
+      component.textInput.focused = false;
+
+      component.onFocus();
+
+      expect(component.textInput.focused).toBe(true);
     });
   });
 
   describe('onFocusOut', () => {
-    it('should focus out on input', () => {
-      component.onFocusOut()
-      expect(component.textInput.focused).toBeFalsy();
+    it('should set focused to false when the input loses focus', () => {
+      component.textInput.focused = true;
+
+      component.onFocusOut();
+
+      expect(component.textInput.focused).toBe(false);
     });
   });
 });

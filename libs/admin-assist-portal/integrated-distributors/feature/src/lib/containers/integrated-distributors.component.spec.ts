@@ -3,7 +3,7 @@ import { IntegratedDistributorsComponent } from './integrated-distributors.compo
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import { of, Subject } from 'rxjs';
-import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor } from '@hcworkspace/admin-assist-portal/app';
+import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor, IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
 import { TranslocoService } from '@jsverse/transloco';
 import { IntegratedDistributorsGridComponent } from '../components/integrated-distributors-grid/integrated-distributors-grid.component';
 
@@ -72,6 +72,7 @@ describe('IntegratedDistributorsComponent', () => {
       extractReport: jest.fn(),
       filterIntegratedDistributors: jest.fn(),
       integratedDistributorsResults$: new Subject<IntegratedDistributor[]>(),
+      integratedDistributorsFilters$: new Subject<IntegratedDistributorsFilters>(),
       isExtractReportFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
 
@@ -144,6 +145,32 @@ describe('IntegratedDistributorsComponent', () => {
       expect(hideSpinnerSpy).not.toHaveBeenCalled();
     });
 
+    it('should call setActiveFilters when integratedDistributorsFilters have changed', () => {
+      const stateService = TestBed.inject(StateService);
+      const setActiveFiltersSpy = jest.spyOn(component, 'setActiveFilters');
+      const filters = new IntegratedDistributorsFilters();
+
+      component.filters = new IntegratedDistributorsFilters();
+      (stateService.integratedDistributorsFilters$ as Subject<any>).next(filters);
+
+      expect(component.filters).toEqual(filters);
+      expect(setActiveFiltersSpy).toHaveBeenCalled();
+    });
+
+    [null, undefined].forEach(value => {
+      it(`should not call setActiveFilters when integratedDistributorsFilters are ${value}`, () => {
+        const stateService = TestBed.inject(StateService);
+        const setActiveFiltersSpy = jest.spyOn(component, 'setActiveFilters');
+        const filters = value;
+
+        component.filters = new IntegratedDistributorsFilters();
+        (stateService.integratedDistributorsFilters$ as Subject<any>).next(filters);
+
+        expect(component.filters).toEqual(value);
+        expect(setActiveFiltersSpy).not.toHaveBeenCalled();
+      });
+    });
+
     it('should handle isExtractReportFailure$ by hiding spinner and showing toast message', () => {
       const stateService = TestBed.inject(StateService);
       const translocoService = TestBed.inject(TranslocoService);
@@ -164,15 +191,49 @@ describe('IntegratedDistributorsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
       const searchQuery = 'New Distributor';
+      const expectedFilters = new IntegratedDistributorsFilters();
+      expectedFilters.generalCompanyFilter = searchQuery;
 
+      component.filters = new IntegratedDistributorsFilters();
       component.searchChanged({ target: { value: searchQuery } });
 
-      expect(filterSpy).not.toHaveBeenCalledWith({ companyFilter: searchQuery });
+      expect(filterSpy).not.toHaveBeenCalledWith(expectedFilters);
 
       setTimeout(() => {
-        expect(filterSpy).toHaveBeenCalledWith({ companyFilter: searchQuery });
+        expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
         done();
       }, 305);
+    });
+
+    [null, undefined].forEach(value => {
+      it(`should call filterIntegratedDistributors when searchSubject emits a value and initialize a new IntegratedDistributorsFilters if the existing filter are ${value}`, (done) => {
+        const stateService = TestBed.inject(StateService);
+        const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+        const searchQuery = 'New Distributor';
+        const expectedFilters = new IntegratedDistributorsFilters();
+        expectedFilters.generalCompanyFilter = searchQuery;
+
+        component.filters = value as any;
+        component.searchChanged({ target: { value: searchQuery } });
+
+        expect(filterSpy).not.toHaveBeenCalledWith(expectedFilters);
+
+        setTimeout(() => {
+          expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
+          done();
+        }, 305);
+      });
+    });
+
+    it('should update component filters when stateService emits new filters', () => {
+      const mockFilters = {
+        generalCompanyFilter: 'initial',
+        isActive: true
+      } as any;
+
+      (stateServiceStub.integratedDistributorsFilters$ as Subject<any>).next(mockFilters);
+
+      expect(component.filters).toEqual(mockFilters);
     });
   });
 
@@ -185,6 +246,26 @@ describe('IntegratedDistributorsComponent', () => {
 
       expect(nextSpy).toHaveBeenCalled();
       expect(completeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('setActiveFilters', () => {
+    it('should populate the active filters based on the filters returned from the state', () => {
+      component.filters = {
+        companyName: 'Test Company',
+        companyId: 123,
+      } as any;
+      translocoServiceStub.translate = jest.fn((key: string) => {
+        if (key.includes('companyId')) return 'Company ID';
+        if (key.includes('companyName')) return 'Company Name';
+        return key;
+      }) as any;
+
+      component.setActiveFilters();
+
+      expect(component.activeFilters[0].id).toBe('companyId');
+      expect(component.activeFilters[1].id).toBe('companyName');
+      expect(component.activeFilters.length).toBe(2);
     });
   });
 
@@ -201,12 +282,67 @@ describe('IntegratedDistributorsComponent', () => {
 
   describe('onExportClick', () => {
     it('should emit search subject', () => {
-      component.integratedDistributorshGrid = mockIntegratedDistributorsGrid as IntegratedDistributorsGridComponent;
-      const exportToExcelSpy = jest.spyOn(component.integratedDistributorshGrid, 'exportToExcel');
+      component.integratedDistributorsGrid = mockIntegratedDistributorsGrid as IntegratedDistributorsGridComponent;
+      const exportToExcelSpy = jest.spyOn(component.integratedDistributorsGrid, 'exportToExcel');
 
       component.onExportClick();
 
       expect(exportToExcelSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFiltersClick', () => {
+    it('should emit openFilterPanelEvent', () => {
+      const emitSpy = jest.spyOn(component.openFilterPanelEvent, 'emit');
+
+      component.onFiltersClick();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRemoveFilterClick', () => {
+    it('should set the filter with the specific id to null and call filterIntegratedDistributors with updated filters', () => {
+      const stateService = TestBed.inject(StateService);
+      const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+      const initialFilters = { companyName: 'Test Company', companyId: 123 } as IntegratedDistributorsFilters;
+      const expectedFilters = { companyName: null, companyId: 123 } as IntegratedDistributorsFilters;
+
+      component.filters = initialFilters;
+      component.onRemoveFilterClick('companyName');
+
+      expect(component.filters).toEqual(expectedFilters);
+      expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
+    });
+  });
+
+  describe('onClearAllFiltersClick', () => {
+    it('should set all filters to null except generalCompanyFilter and call filterIntegratedDistributors with updated filters', () => {
+      const stateService = TestBed.inject(StateService);
+      const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+      const initialFilters = { generalCompanyFilter: 'Company', companyName: 'Test Company', companyId: 123 } as IntegratedDistributorsFilters;
+      const expectedFilters = new IntegratedDistributorsFilters;
+      expectedFilters.generalCompanyFilter = 'Company';
+
+      component.filters = initialFilters;
+      component.onClearAllFiltersClick();
+
+      expect(component.filters).toEqual(expectedFilters);
+      expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
+    });
+
+    [null, undefined].forEach(value => {
+      it(`should set the generalCompanyFilter to null when the filters are ${value}`, () => {
+        const stateService = TestBed.inject(StateService);
+        const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+        const expectedFilters = new IntegratedDistributorsFilters;
+
+        component.filters = value as any;
+        component.onClearAllFiltersClick();
+
+        expect(component.filters).toEqual(expectedFilters);
+        expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
+      });
     });
   });
 });

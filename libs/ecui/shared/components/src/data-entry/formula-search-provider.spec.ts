@@ -4,7 +4,8 @@ import {
   CodeAndNameSearchProvider, CodeAndNameSearchType
 } from '@hcworkspace/ecui/ui-common'
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
-import { FormulaSearchProvider, FormulaSearchType } from "./formula-search-provider";
+import { FormulaSearchProvider } from "./formula-search-provider";
+import { FormulaSearchType } from "./formula-search-type";
 
 class TestEntity {
   id: string;
@@ -25,7 +26,7 @@ describe("NameSearchProvider", () => {
   });
 
   describe("setItems", () => {
-    it("can handle entities", () => {
+    it("should find and return matching entities when items are set", () => {
       const entities: TestEntity[] = [];
       let unit = new TestEntity();
       unit.id = "1";
@@ -47,6 +48,7 @@ describe("NameSearchProvider", () => {
       expect(subject.getEnteredValue("m")).toBe('m');
       expect(subject.getEnteredId("m")).toBe('2');
       expect(subject.getEnteredValue("mm")).toBeUndefined();
+      expect(subject.getEnteredId("mm")).toBeUndefined();
 
       const ss = new SuggestionSelection();
       ss.suggestion = new NameSearchType<TestEntity>(entities[0]);
@@ -61,8 +63,7 @@ describe("PlaceSearchType", () => {
   beforeEach(() => subject = new PlaceSearchType("New York"));
 
   describe("toString", () => {
-    it("Should init properly", () => {
-      expect(subject.toString()).toBe("New York");
+    it("should return the place name when toString is called", () => {
       expect(subject.toString()).toBe("New York");
     });
   });
@@ -100,7 +101,7 @@ describe("UnitSearchProvider", () => {
   });
 
   describe("setItems", () => {
-    it("can handle units", () => {
+    it("should search and return units when items are set", () => {
       const units: UnitDto[] = [];
       let unit = new UnitDto();
       unit.id = "1";
@@ -146,7 +147,7 @@ describe("FormulaSearchProvider", () => {
   });
 
   describe("setItems", () => {
-    it("can handle entities", () => {
+    it("should search and return formulas when items are set", () => {
       const formulas: { id: string, name: string}[] = [];
       let formula = { id: "1", name: "formula1"}
       formulas.push(formula);
@@ -164,12 +165,19 @@ describe("FormulaSearchProvider", () => {
       expect(subject.suggest("formula1")).toBe(1);
       expect(subject.suggest("formulax")).toBe(0);
 
-      //expect(subject.getEnteredValue("m")).toBe('m');
+      expect(subject.getEnteredValue("formula1")).toBe("formula1");
       expect(subject.getEnteredValue("formulax")).toBeUndefined();
+
+      expect(subject.findItem("formula")).toBeTruthy();
+      expect(subject.findItem("formula").toString()).toBe("formula1");
+      expect(subject.matchItem("formula1")).toBeTruthy();
+      expect(subject.matchItem("formula1").toString()).toBe("formula1");
+      expect(subject.matchItem("formulax")).toBeUndefined();
 
       const ss = new SuggestionSelection();
       ss.suggestion = new FormulaSearchType(formulas[0], 'formula1');
       expect(subject.getSelectedValue(ss)).toBe("formula1");
+      expect(subject.getSelectedObject(ss)).toBe(formulas[0]);
     });
   });
 });
@@ -222,7 +230,7 @@ describe("CodeAndNameSearchProvider", () => {
   });
 
   describe("setItems", () => {
-    it("can handle data", () => {
+    it("should search and return items by code or name when items are set", () => {
       const trades: { id: string, code: string, name: string}[] = [];
       let trade = { id: "1", code: "CARP", name: "Carpenter"};
       trades.push(trade);
@@ -237,12 +245,16 @@ describe("CodeAndNameSearchProvider", () => {
       expect(subject.suggest("CARP")).toBe(1);
       expect(subject.suggest("XYZ")).toBe(0);
 
-      //expect(subject.getEnteredValue("CARP")).toBe('CARP');
-      //expect(subject.getEnteredValue("XYZ")).toBeUndefined();
+      expect(subject.findItem("CARP")).toBeTruthy();
+      expect(subject.findItem("Carpenter")).toBeTruthy();
+      expect(subject.findItem("XYZ")).toBeUndefined();
 
-      subject.findItem("CARP");
-      subject.matchItem("CARP");
-      subject.matchItemCode("CARP");
+      expect(subject.matchItem("CARP Carpenter")).toBeTruthy();
+      expect(subject.matchItem("CARP")).toBeUndefined();
+
+      expect(subject.matchItemCode("CARP")).toBeTruthy();
+      expect(subject.matchItemCode("CARP").namedValue.name).toBe("Carpenter");
+      expect(subject.matchItemCode("XYZ")).toBeUndefined();
 
       const ss = new SuggestionSelection();
       ss.suggestion = new CodeAndNameSearchType(trades[0], "CARP");

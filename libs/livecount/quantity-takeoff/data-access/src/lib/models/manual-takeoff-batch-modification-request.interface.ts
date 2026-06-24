@@ -1,6 +1,6 @@
 import { ConnectFileItem } from './connect-file-data.interface';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationGroupSaveObjectRequest, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Represents a partial update to a specific field on a takeoff item.
@@ -46,11 +46,6 @@ export interface ManualTakeoffBatchModificationRequest {
    * Used for new manual items/elements.
    */
   itemsToUpsert?: ConnectFileItem[];
-
-  /**
-   * ID of item/element to delete.
-   */
-  idToDelete?: string;
 
   /**
    * List of all partial updates for detail and master rows.

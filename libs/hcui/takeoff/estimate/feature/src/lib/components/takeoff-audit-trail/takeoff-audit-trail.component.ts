@@ -12,9 +12,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import {
-  RequestOptions,
   EstimateLineItemService,
-  FilterOptions,
   EstimateTakeoffFacade,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
@@ -31,7 +29,7 @@ import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -45,7 +43,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
-  filter: FilterOptions;
   isReplaceTakeoffPanelOpen = false;
   isReplaceAssemblyDialogOpen = false;
   isEditAssemblyTakeoffPanelOpen = signal(false);
@@ -58,9 +55,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
-  isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
   transactionId: string = Guid.create().toString();
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   @Input() hasGraphicalTakeoff: boolean;
   @Output() selectedItemId = new EventEmitter<string>();
@@ -77,11 +73,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.isEditAssemblyTakeoffPanelOpen.set(false);
     });
 
-    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
+    this.coreTakeoffApi.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.reloadAuditTrail();
     });
   }
@@ -95,18 +91,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         filter((selectedEstimateId) => selectedEstimateId != null)
       )
       .subscribe((selectedEstimateId) => {
-        this.filter = {
-          estimateId: selectedEstimateId,
-        };
-        const requestOptions: RequestOptions = {
-          filterOptions: this.filter,
-        };
-
-        if (this.isDxLoaderReplacementEnabled()) {
-          this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
-        } else {
-          this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
-        }
+        this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
       });
 
     if (!this.hasGraphicalTakeoff) {

@@ -8,8 +8,10 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ModusSize } from '@trimble-oss/moduswebcomponents';
+import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 /**
  * Thin wrapper around `<modus-wc-checkbox>` that implements `ControlValueAccessor`.
@@ -24,7 +26,7 @@ import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-checkbox',
   standalone: true,
-  imports: [ModusWcCheckbox],
+  imports: [ModusWcCheckbox, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-checkbox.component.scss',
   providers: [
@@ -35,20 +37,37 @@ import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
-    <modus-wc-checkbox
-      [customClass]="customClass()"
-      [disabled]="isDisabled"
-      [indeterminate]="indeterminate()"
-      [inputId]="inputId()"
-      [inputTabIndex]="inputTabIndex()"
-      [label]="label()"
-      [name]="name()"
-      [required]="required()"
-      [size]="size()"
-      [value]="currentValue"
-      (inputChange)="onInputChange($event)"
-      (inputBlur)="onInputBlur()"
-    ></modus-wc-checkbox>
+    <div class="fabui-control-row">
+      <modus-wc-checkbox
+        [customClass]="customClass()"
+        [disabled]="isDisabled"
+        [indeterminate]="indeterminate()"
+        [inputId]="inputId()"
+        [inputTabIndex]="inputTabIndex()"
+        [label]="label()"
+        [name]="name()"
+        [required]="required()"
+        [size]="size()"
+        [value]="currentValue"
+        (inputChange)="onInputChange($event)"
+        (inputBlur)="onInputBlur()"
+      ></modus-wc-checkbox>
+      @if (customLabel()) {
+        <fabui-modus-wc-label
+          [labelText]="customLabel()"
+          [forId]="inputId()"
+          [required]="required()"
+          [size]="size()"
+        />
+      }
+    </div>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcCheckbox implements ControlValueAccessor {
@@ -61,6 +80,12 @@ export class FabuiModusWcCheckbox implements ControlValueAccessor {
   name = input<string | undefined>(undefined);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` inline beside the checkbox. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the checkbox row. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the boolean checked state whenever the value changes. */

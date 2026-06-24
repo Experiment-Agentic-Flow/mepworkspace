@@ -1,7 +1,7 @@
 <div class="select-manufacturer-container">
   <div class="select-manufacturer-title">
     <h2 class="title">{{ title }}</h2>
-    @if (isFilterApplied()) {
+    @if (isFilterSortingApplied()) {
       <modus-wc-button color="primary" size="md" type="button" variant="borderless" (buttonClick)="resetFilters()">
         Reset Filters
       </modus-wc-button>
@@ -18,12 +18,13 @@
           keyExpr="docSelectKey"
           [dataSource]="manufacturers()"
           [showBorders]="true"
-          [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+          [scrolling]="{ useNative: false, showScrollbar: 'onHover', rowRenderingMode: 'virtual' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
-          (onContentReady)="updateFilterAppliedState()"
+          (onContentReady)="updateFilterSortingAppliedState()"
         >
-          <dxo-data-grid-paging [pageSize]="gridPageSize"></dxo-data-grid-paging>
+          <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
+          <dxo-pager [visible]="false" />
           <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
           <dxo-data-grid-header-filter
             [visible]="true"
@@ -31,45 +32,81 @@
             [allowSelectAll]="false"
             height="345"
           ></dxo-data-grid-header-filter>
-          <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+          <dxo-data-grid-scrolling mode="standard"></dxo-data-grid-scrolling>
           <dxo-data-grid-selection mode="single"></dxo-data-grid-selection>
 
           <dxi-data-grid-column
             dataField="publicationType"
             caption="Publication Type"
             alignment="left"
-            minWidth="160"
+            [minWidth]="160"
             [allowFiltering]="false"
             [allowSorting]="false"
           ></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="formatName" caption="Format" alignment="left" minWidth="140"></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="fieldSetName" caption="Field Set" alignment="left" minWidth="145"></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="section" caption="Section" alignment="left" minWidth="130"></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="page" caption="Page" alignment="left" minWidth="120"></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="formatName"
+            caption="Format"
+            alignment="left"
+            [minWidth]="140"
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="fieldSetName"
+            caption="Field Set"
+            alignment="left"
+            [minWidth]="145"
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="section"
+            caption="Section"
+            alignment="left"
+            [minWidth]="130"
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="page"
+            caption="Page"
+            alignment="left"
+            [minWidth]="120"
+          ></dxi-data-grid-column>
           <dxi-data-grid-column
             dataField="manufacturerName"
             caption="Manufacturer Name"
             alignment="left"
-            minWidth="270"
+            [minWidth]="270"
           ></dxi-data-grid-column>
           <dxi-data-grid-column
             dataField="subtitle"
             caption="Subtitle"
             alignment="left"
-            minWidth="170"
+            [minWidth]="170"
             [allowFiltering]="false"
           ></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="manufacturerUCC" caption="UCC Number" alignment="left" minWidth="170"></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="tscZone" caption="TSC Zone" alignment="left" minWidth="150"></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="manufacturerUCC"
+            caption="UCC Number"
+            alignment="left"
+            [minWidth]="170"
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="tscZone"
+            caption="TSC Zone"
+            alignment="left"
+            [minWidth]="150"
+          ></dxi-data-grid-column>
           <dxi-data-grid-column
             dataField="manufacturerZone"
             caption="Manufacturer Zone"
             alignment="left"
-            minWidth="220"
+            [minWidth]="220"
           ></dxi-data-grid-column>
-          <dxi-data-grid-column dataField="issueDate" caption="Issue Date" alignment="left" minWidth="150"></dxi-data-grid-column>
+          <dxi-data-grid-column
+            dataField="issueDate"
+            caption="Issue Date"
+            alignment="left"
+            [minWidth]="150"
+          ></dxi-data-grid-column>
         </dx-data-grid>
       </div>
+      <mep-grid-pager #pager [items]="manufacturers() ?? []" [grid]="dataGrid" />
     }
   </div>
 </div>

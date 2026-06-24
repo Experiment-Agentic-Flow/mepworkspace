@@ -11,7 +11,9 @@ import {
   OnChanges,
   AfterContentChecked
 } from '@angular/core';
-import { BaseDropdown, BsBaseItem, HierarchicalItem } from '../bs-dropdown/base-dropdown/base-dropdown';
+import { BaseDropdown } from '../bs-dropdown/base-dropdown/base-dropdown';
+import { BsBaseItem } from '../bs-dropdown/base-dropdown/bs-base-item';
+import { HierarchicalItem } from '../bs-dropdown/base-dropdown/hierarchical-item';
 import { KeyboardEventKey } from '../common/keyboard';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';

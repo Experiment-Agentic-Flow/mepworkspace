@@ -2,7 +2,8 @@ import { Component, InputSignal, computed, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcTextInput, ModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcButtonGroup } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcText, FabuiModusWcSelect } from '@hcworkspace/fabui/shared/common/ui';
 import {
   KeywordSearchField,
   PROJECT_KEYWORD_SEARCH_FIELDS,
@@ -11,12 +12,12 @@ import {
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 
 @Component({
   selector: 'fabui-project-list-controls',
   standalone: true,
-  imports: [RouterModule, TranslocoModule, ModusWcTextInput, ModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
+  imports: [RouterModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -48,6 +49,7 @@ export class ProjectListControlsComponent {
     createdat: 'Create Date',
     description: 'Description',
     estimatedcompletion: 'Estimated Completion',
+    'generalcontractor.name': 'General Contractor',
     jobsitecity: 'Jobsite City',
     jobsitecountry: 'Jobsite Country',
     jobsitepostalcode: 'Jobsite Postal Code',
@@ -56,9 +58,6 @@ export class ProjectListControlsComponent {
     notes: 'Notes',
     number: 'Number',
     prefix: 'Prefix',
-    primarymaterial: 'Primary Material',
-    priority: 'Priority',
-    projectmaterialtype: 'Project Material Type',
     projecttype: 'Project Type',
     sequence: 'Sequence',
     startdate: 'Start Date',
@@ -82,7 +81,6 @@ export class ProjectListControlsComponent {
     name: 'Name',
     notes: 'Notes',
     number: 'Number',
-    primarymaterial: 'Primary Material',
   };
 
   readonly searchFieldOptions = computed(() =>

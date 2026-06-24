@@ -1,106 +1,116 @@
-.project-wizard__layout {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-}
-
-.project-wizard__layout--header {
-  background-color: transparent;
-  border-radius: none;
+.pad {
   padding: 1rem;
   @media (max-width: 768px) {
     padding: 0.5rem;
   }
+}
+
+.gap {
+  gap: 1rem;
+  @media (max-width: 768px) {
+    gap: 0.5rem;
+  }
+}
+
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.appearance {
+  background-color: var(--fab-color-surface-primary);
+  border-radius: var(--rounded-box);
+  box-shadow: var(--fab-shadow-card);
+}
+
+.wizard__layout--header {
+  @extend .pad;
   padding-bottom: 0;
 }
 
-.project-wizard__layout--content {
-  flex-grow: 1;
+.wizard__layout--content {
+  height: 100%;
   overflow: hidden;
-  padding: 1rem;
-  @media (max-width: 768px) {
-    padding: 0.5rem;
-  }
+  @extend .pad;
   & .wizard__content {
     height: 100%;
     overflow-y: auto;
-    border-radius: var(--rounded-box);
-    background-color: var(--fab-color-surface-primary);
-    box-shadow: var(--fab-shadow-card);
+    @extend .appearance;
+
+    & .wizard__content--form-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 1rem;
+      border-bottom: 0px solid var(--fab-color-surface-secondary);
+      & .form-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+      & .form-description {
+        font-size: 0.8125rem;
+        color: var(--fab-color-text-secondary);
+      }
+    }
+    & .wizard__content--form-content {
+      margin: 0rem;
+      border: 0px solid var(--fab-color-border-default);
+      border-radius: var(--rounded-box);
+      &.bordered {
+        border-width: 1px;
+        margin: 1rem;
+      }
+    }
   }
 }
 
-.project-wizard__layout--footer {
-  background-color: transparent;
-  border-radius: none;
-  padding: 1rem;
-  @media (max-width: 768px) {
-    padding: 0.5rem;
-  }
+.wizard__layout--footer {
+  @extend .pad;
   padding-top: 0;
-  & .wizard__footer {
+  & .flex-row {
     display: flex;
     flex-direction: row;
-    gap: 0.5rem;
-    & .wizard__footer-left {
-      flex-grow: 0;
-      display: flex;
-      justify-content: flex-start;
-      gap: 0.5rem;
-    }
-    & .wizard__footer-right {
-      flex-grow: 1;
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-    }
-  }
-}
-
-.wizard__title {
-  margin-bottom: 0;
-}
-
-.wizard__subtitle {
-  font-size: 0.875rem;
-  margin: 0;
-  color: var(--fab-color-text-tertiary);
-  @media (max-width: 768px) {
-    display: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .wizard__subtitle {
-    white-space: preserve nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @extend .gap;
   }
 }
 
 .wizard__headline {
   margin-bottom: 1rem;
-  @media (max-width: 768px) {
+  & .wizard__title {
     margin-bottom: 0;
+    @extend .text-truncate;
+  }
+  
+  & .wizard__subtitle {
+    font-size: 0.875rem;
+    color: var(--fab-color-text-tertiary);
+    @extend .text-truncate;
+  }
+  @media (max-width: 768px) {
+    margin-bottom: 0.5rem;
   }
 }
 
 .wizard__progress-nav {
   display: flex;
   flex-direction: column;
+  /*
   @media (max-width: 768px) {
     flex-direction: row;
     gap: 0.5rem;
   }
+  */
 }
 
 .wizard__progress {
+  /*
   flex-grow: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  */
+  display: none;// keep progress bar hidden (fabui-design style)
 }
 
 .wizard__progress-bar {
@@ -150,9 +160,11 @@
   align-items: flex-end;
   justify-content: center;
 
+  /* initial approach: hide all step items on mobile except the active one to save space
   @media (max-width: 768px) {
     display: none;
   }
+  */
 
   &.wizard__step-item--active {
     display: flex;

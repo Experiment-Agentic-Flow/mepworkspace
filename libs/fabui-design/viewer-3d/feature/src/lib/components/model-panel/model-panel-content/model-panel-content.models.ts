@@ -42,6 +42,8 @@ export interface ModelPanelBomPart {
   system?: string;
   System?: string;
   systemType?: string;
+  /** Per-instance "System Name" (e.g. "HWS 20") read from the Mechanical property set. */
+  systemName?: string;
   materialType?: string;
   nominalSize?: string | number;
   nominalDiameter?: string | number;

@@ -2,7 +2,7 @@ import {
   Component,
   computed,
   EventEmitter,
-  Inject,
+  inject,
   Input,
   input,
   OnChanges,
@@ -20,6 +20,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import * as Papa from 'papaparse';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-import-items',
@@ -32,6 +33,11 @@ export class ImportItemsComponent implements OnChanges {
   importOptionSelected = input.required<ImportOption>();
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
+
+  private readonly importItemFacade = inject(ImportItemsFacade);
+  private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly translocoService = inject(TranslocoService);
 
   selectedFile: Signal<UploadFile>;
   invalidFileFormat = false;
@@ -49,35 +55,42 @@ export class ImportItemsComponent implements OnChanges {
   showColumnsMapping = false;
   invalidMappingKeys = new Set<string>();
   csvFileHeaderOptions: { label: string; value: string | null; isDefault: boolean; disabled: boolean }[] = [];
-  readonly mepColumns: { key: string; required: boolean }[] = [
-    { key: 'catalogueNumber', required: false },
-    { key: 'itemDescription', required: true },
+  readonly mepColumns: { key: string; required: boolean; levelFolder?: boolean; hasHelperText?: boolean }[] = [
+    { key: 'topLevelFolder', required: true, levelFolder: true, hasHelperText: true },
+    { key: 'secondLevelFolder', required: false, levelFolder: true, hasHelperText: true },
+    { key: 'thirdLevelFolder', required: false, levelFolder: true, hasHelperText: true },
+    { key: 'catalogNumber', required: false },
+    { key: 'description', required: true },
+    { key: 'measureType', required: true, hasHelperText: true },
     { key: 'size', required: false },
     { key: 'material', required: false },
     { key: 'itemType', required: false },
     { key: 'manufacturer', required: false },
-    { key: 'price', required: false },
-    { key: 'discountMultiplier', required: false },
-    { key: 'netPrice', required: false },
-    { key: 'priceUnit', required: false },
-    { key: 'labor1', required: false },
-    { key: 'labor2', required: false },
-    { key: 'labor3', required: false },
-    { key: 'NECA 1', required: false },
-    { key: 'NECA 2', required: false },
-    { key: 'NECA 3', required: false },
-    { key: 'laborUnit', required: false },
-    { key: 'takeoffBase', required: true },
-    { key: 'priceCode', required: false },
+    { key: 'unitPrice', required: false, hasHelperText: true },
+    { key: 'discountMultiplier', required: false, hasHelperText: true },
+    { key: 'netPrice', required: false, hasHelperText: true },
+    { key: 'priceQuantity', required: false, hasHelperText: true },
+    { key: 'laborHours', required: false, hasHelperText: true },
+    { key: 'labor2Hours', required: false, hasHelperText: true },
+    { key: 'labor3Hours', required: false, hasHelperText: true },
+    { key: 'necaNormal', required: false },
+    { key: 'necaDifficult', required: false },
+    { key: 'necaVeryDifficult', required: false },
+    { key: 'laborQuantity', required: false, hasHelperText: true },
+    { key: 'priceCode', required: false, hasHelperText: true },
   ];
+
+  private static readonly necaColumnKeys = new Set(['necaNormal', 'necaDifficult', 'necaVeryDifficult']);
+
+  readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
+  readonly regularColumns = computed(() => {
+    const isNA = this.featureFlagsApi.isNALicense();
+    return this.mepColumns.filter((c) => !c.levelFolder && (isNA || !ImportItemsComponent.necaColumnKeys.has(c.key)));
+  });
 
   columnMappings: Record<string, string> = {};
 
-  constructor(
-    private importItemFacade: ImportItemsFacade,
-    @Inject(IMPORT_ITEMS_EXPORT_TOOL_LINK) private exportToolLink: string,
-    private translocoService: TranslocoService
-  ) {
+  constructor() {
     this.isFileProcessing = computed(
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
     );
@@ -205,6 +218,15 @@ export class ImportItemsComponent implements OnChanges {
       return;
     }
     this.showColumnsMapping = false;
+    // depending on the region, price code will be stored under tsi field for UK and under upc field for NA
+    if (this.columnMappings['priceCode']) {
+      if (this.featureFlagsApi.isUkLicense()) {
+        this.columnMappings['tsi'] = this.columnMappings['priceCode'];
+      } else {
+        this.columnMappings['upc'] = this.columnMappings['priceCode'];
+      }
+      delete this.columnMappings['priceCode'];
+    }
     this.importItemFacade.startImport(this.pendingFile, this.columnMappings);
   }
 

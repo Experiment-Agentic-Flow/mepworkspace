@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ASSEMBLIES_FEATURE_KEY, AssembliesState, AssembliesPartialState } from './assemblies.reducer';
+import { ASSEMBLIES_FEATURE_KEY, AssembliesState, AssembliesPartialState } from './assemblies-state.interface';
 
 // Lookup the 'Assemblies' feature state managed by NgRx
 export const getAssembliesState = createFeatureSelector<AssembliesPartialState, AssembliesState>(ASSEMBLIES_FEATURE_KEY);

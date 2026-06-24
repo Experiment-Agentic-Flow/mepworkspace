@@ -178,16 +178,17 @@ export class CanvasManager {
     effect(() => {
       if (this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
         const style = this.annotationStylesApi.activeStyle();
-
-        ActiveCanvas.foregroundCanvas.freeDrawingBrush.color = ColorUtilities.convertHexToRGBA(
-          toolIsFreehandHighlighter() ? style.highlighterColor : style.lineColor,
-          toolIsFreehandHighlighter()
-            ? StyleConstants.STYLE_OPTIONS.highlighterOpacity
-            : StyleConstants.STYLE_OPTIONS.penOpacity
-        );
-        ActiveCanvas.foregroundCanvas.freeDrawingBrush.width = toolIsFreehandHighlighter()
-          ? style.highlighterWidth
-          : style.strokeWidth;
+        if (style) {
+          ActiveCanvas.foregroundCanvas.freeDrawingBrush.color = ColorUtilities.convertHexToRGBA(
+            toolIsFreehandHighlighter() ? style.highlighterColor : style.lineColor,
+            toolIsFreehandHighlighter()
+              ? StyleConstants.STYLE_OPTIONS.highlighterOpacity
+              : StyleConstants.STYLE_OPTIONS.penOpacity
+          );
+          ActiveCanvas.foregroundCanvas.freeDrawingBrush.width = toolIsFreehandHighlighter()
+            ? style.highlighterWidth
+            : style.strokeWidth;
+        }
       }
     });
   }

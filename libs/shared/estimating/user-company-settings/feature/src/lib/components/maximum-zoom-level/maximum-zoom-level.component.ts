@@ -1,32 +1,42 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { TranslocoModule } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+
+const DEFAULT_MAX_ZOOM_LEVEL = 5;
 
 @Component({
   selector: 'mep-maximum-zoom-level',
   templateUrl: './maximum-zoom-level.component.html',
   styleUrls: ['./maximum-zoom-level.component.scss'],
-  standalone: false
+  imports: [FormsModule, TranslocoModule],
 })
-export class MaximumZoomLevelComponent implements OnInit, OnDestroy {
-  @Input() value: number = 500;
-  @Output() maximumZoomLevelChanged: EventEmitter<number> = new EventEmitter<number>();
-
+export class MaximumZoomLevelComponent {
+  private readonly sharedUserCompanySettingsFacade = inject(SharedUserCompanySettingsFacade);
+  private readonly userSettingsApi = inject(UserSettingsApi);
   private readonly zoomSubject = new Subject<number>();
 
-  constructor() {}
+  protected readonly value = signal<number>(DEFAULT_MAX_ZOOM_LEVEL);
 
-  ngOnInit(): void {
-    this.zoomSubject.pipe(debounceTime(300)).subscribe((zoomValue) => {
-      this.maximumZoomLevelChanged.emit(zoomValue);
+  constructor() {
+    effect(() => {
+      const maxZoomLevel = this.sharedUserCompanySettingsFacade.canvasSettings().maxZoomLevel;
+      this.value.set(maxZoomLevel ?? DEFAULT_MAX_ZOOM_LEVEL);
+    });
+
+    this.zoomSubject.pipe(takeUntilDestroyed(), debounceTime(500)).subscribe((zoomValue) => {
+      this.userSettingsApi.updateUserSettings('canvasSettings.maxZoomLevel', zoomValue, {
+        success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+        error: 'settings.canvasSettings.updateUserAppSettingsError',
+      });
     });
   }
 
-  ngOnDestroy(): void {
-    this.zoomSubject.unsubscribe();
-  }
-
-  onZoomChanged(value: number): void {
-    this.zoomSubject.next(value);
+  onZoomChanged(value: string): void {
+    this.zoomSubject.next(Number(value));
   }
 }

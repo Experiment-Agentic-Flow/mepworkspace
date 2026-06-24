@@ -178,43 +178,43 @@ export const STATUS_CONFIG: Record<WorkPackageStatus, StatusConfig> = {
     label: 'Draft',
     color: 'secondary',
     icon: 'edit',
-    bgColor: 'rgba(106, 110, 121, 0.15)',
-    textColor: '#6a6e79',
+    bgColor: '#6a6e79',
+    textColor: '#ffffff',
   },
   Ready: {
     label: 'Ready',
-    color: 'primary',
-    icon: 'check_circle',
-    bgColor: 'rgba(0, 99, 163, 0.15)',
-    textColor: '#0063a3',
+    color: 'tertiary',
+    icon: 'bolt',
+    bgColor: '#0891b2',
+    textColor: '#ffffff',
   },
   'In Progress': {
     label: 'In Progress',
-    color: 'tertiary',
+    color: 'primary',
     icon: 'play_circle',
-    bgColor: 'rgba(25, 118, 210, 0.15)',
-    textColor: '#1976d2',
+    bgColor: '#0063a3',
+    textColor: '#ffffff',
   },
   'At Risk': {
     label: 'At Risk',
     color: 'warning',
     icon: 'warning',
-    bgColor: 'rgba(251, 173, 38, 0.15)',
-    textColor: '#b77a00',
+    bgColor: '#e87722',
+    textColor: '#ffffff',
   },
   Complete: {
     label: 'Complete',
     color: 'success',
     icon: 'check_circle',
-    bgColor: 'rgba(30, 138, 68, 0.15)',
-    textColor: '#1e8a44',
+    bgColor: '#1e8a44',
+    textColor: '#ffffff',
   },
   Hold: {
     label: 'Hold',
-    color: 'secondary',
+    color: 'danger',
     icon: 'pause_circle',
-    bgColor: 'rgba(218, 33, 44, 0.15)',
-    textColor: '#da212c',
+    bgColor: '#da212c',
+    textColor: '#ffffff',
   },
 };
 
@@ -238,6 +238,17 @@ export const MATERIAL_COLORS: Record<Material, string> = {
  */
 export function isWorkPackagePendingModelDefinition(workPackage: WorkPackage): boolean {
   return workPackage.assemblyCount === 0 && workPackage.totalItems === 0;
+}
+
+/** True when the WP has fabrication scope or a known runtime model assignment. */
+export function canOpenWorkPackageFocusView(
+  workPackage: WorkPackage,
+  runtimeModelKey?: string | null
+): boolean {
+  if (!isWorkPackagePendingModelDefinition(workPackage)) {
+    return true;
+  }
+  return !!runtimeModelKey;
 }
 
 /**

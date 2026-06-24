@@ -343,7 +343,7 @@ describe('FilterItemComponent', () => {
     expect(component.activeValue).toBeNull();
   });
 
-  describe('selectedItemTooltip', () => {
+   describe('selectedItemTooltip', () => {
     it('should return undefined when activeValue is null', () => {
       component.activeValue = null;
       component.filters = [

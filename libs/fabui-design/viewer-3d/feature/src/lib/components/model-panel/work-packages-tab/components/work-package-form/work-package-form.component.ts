@@ -75,6 +75,8 @@ export class WorkPackageFormComponent implements OnInit {
   readonly selectedElementIds = input<string[]>([]);
   readonly loosePartToWpMap = input<Record<string, string>>({});
   readonly workshops = input<Workshop[]>([]);
+  /** When true, Save emits saveAllRequested instead of persisting immediately. */
+  readonly interceptSaveAll = input<boolean>(false);
 
   // Outputs — create mode
   readonly formCreated = output<WorkPackageFormData>();
@@ -82,6 +84,7 @@ export class WorkPackageFormComponent implements OnInit {
   readonly detailsSubmitted = output<WorkPackageDetailsData>();
   readonly assembliesSubmitted = output<WorkPackageAssemblyData>();
   readonly looseElementsSubmitted = output<WorkPackageLooseData>();
+  readonly saveAllRequested = output<void>();
   readonly cancelRequested = output<void>();
   readonly clearSelectionRequested = output<void>();
   readonly removeElementRequested = output<string>();
@@ -266,6 +269,7 @@ export class WorkPackageFormComponent implements OnInit {
         this.vdcDueDate.set(dateToInputString(wp.vdcDueDate));
         this.fabricationStartDate.set(dateToInputString(wp.fabricationStartDate));
         this.tags.set(wp.tags ? [...wp.tags] : []);
+        this.workshopSlug.set(wp.workshopSlug || '');
       }
     });
 
@@ -600,11 +604,20 @@ export class WorkPackageFormComponent implements OnInit {
       color: this.color(),
       description: this.description().trim(),
       tags: [...this.tags()],
+      workshopSlug: this.workshopSlug() || undefined,
     });
     // Save assemblies
     this.assembliesSubmitted.emit({ assemblyIds: [...this.selectedAssemblyIds()] });
     // Save loose elements
     this.looseElementsSubmitted.emit({ looseElementIds: [...this.selectedElementIds()] });
+  }
+
+  onSaveAllClick(): void {
+    if (this.interceptSaveAll()) {
+      this.saveAllRequested.emit();
+      return;
+    }
+    this.onSaveAll();
   }
 
   onCancel(): void {

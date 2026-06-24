@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -9,7 +11,6 @@ import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as SplitWindowDrawingBroadcastedActions from './split-window-drawing-broadcast.actions';
 import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
@@ -269,25 +270,6 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('should dispatch updateTakeoffWithSaga action with correct parameters', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-    const updateTakeoffInformation = {
-      estimateId: 'estId1',
-      annotationGroups: [],
-      userId: 'userId1',
-      additionalData: {},
-    } as UpdateTakeoffSagaRequest;
-
-    facade.updateTakeoffWithSaga(updateTakeoffInformation);
-
-    expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateTakeoffWithSaga({
-        updateTakeoffInformation,
-      })
-    );
-  });
-
   describe('takeoffQuantityCleared$', () => {
     it('should subscribe to SplitWindowDrawingBroadcastedActions.broadcastCountCleared and takeoffQuantityCleared$ should return the action', () => {
       facade = TestBed.inject(SplitWindowDrawingFacade);
@@ -314,6 +296,24 @@ describe('WindowDrawingFacade', () => {
         type: '[Split Window Drawing Broadcast Takeoff Measure] Length Cleared',
       });
     });
+  });
+
+  it('updateTakeoff should dispatch TakeoffOrchestratorCommands.updateTakeoff action', () => {
+    const updateTakeoffInformation = {
+      estimateId: 'estId1',
+      annotationGroups: [],
+    } as UpdateTakeoffSagaRequest;
+
+    facade = TestBed.inject(SplitWindowDrawingFacade);
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.updateTakeoff(updateTakeoffInformation);
+
+    expect(spy).toHaveBeenCalledWith(
+      TakeoffOrchestratorCommands.updateTakeoff({
+        updateTakeoffInformation,
+      })
+    );
   });
 
   it('setTakeoffInProgressQty should dispatch SplitWindowDrawingActions.setTakeoffInProgressQty action', () => {

@@ -17,28 +17,22 @@ describe('EcuiSharedEstimatesStateService', () => {
   let annotationsFacade: AnnotationsFacade;
   let estimatesFacade: EstimatesFacade;
   let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
   const sharedUserSettingsFacadeStub = <any>{
     saveUserSettings(settings) {},
   };
 
-  const sharedUserCompanySettingsStateServiceStub = <any>{
-    userCompanySettings$: of(),
-  };
-
-  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
-
-  sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
-    get userCompanySettings$() {
-      return of();
-    },
-    get userCompanySettings() {
-      return signal({});
-    },
-  });
-  spyOnAllFunctions(sharedUserCompanySettingsApi);
-
   beforeEach(() => {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      get userCompanySettings$() {
+        return of();
+      },
+      get userCompanySettings() {
+        return signal({});
+      },
+    });
+
     sharedUserCompanySettingsFacade = MockService(SharedUserCompanySettingsFacade, {
       userCompanySettings$: of({} as any),
     });
@@ -49,9 +43,9 @@ describe('EcuiSharedEstimatesStateService', () => {
       },
     });
 
-
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    jest.spyOn(annotationsFacade, 'clearSelectedAnnotations');
+    jest.spyOn(annotationsFacade, 'unlinkTakeoffs');
 
     TestBed.configureTestingModule({
       providers: [
@@ -75,39 +69,37 @@ describe('EcuiSharedEstimatesStateService', () => {
   });
 
   describe('clearSelectedAnnotationGroup', () => {
-    it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
+    it('should call clearSelectedAnnotations on AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
       service.clearSelectedAnnotationGroup();
 
-      expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
+      expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('unlinkTakeoffs', () => {
-    it('should call the unlinkTakeoffs on the AnnotationsFacade when unlinkTakeoffs is called', () => {
-      service.unlinkTakeoffs([{ takeoffId: '1' }]);
+    it('should call unlinkTakeoffs on AnnotationsFacade with the provided takeoff ids when unlinkTakeoffs is called', () => {
+      const unlinkIds: UnlinkTakeoffId[] = [{ takeoffId: '1' }];
 
-      expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith(<UnlinkTakeoffId[]>[{ takeoffId: '1' }]);
+      service.unlinkTakeoffs(unlinkIds);
+
+      expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith(unlinkIds);
     });
   });
 
-  describe('general', () => {
-    it('should set up isMetricAnnotations', () => {
-      let measurementSystem = MeasurementSystem.UsScale;
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-      const facadeSpy = spyOnProperty(estimatesFacadeStub, 'selectedEstimateMeasurementSystem$', 'get').and.returnValue(of(measurementSystem));
-      const subject = TestBed.inject(EcuiSharedEstimatesStateService);
+  describe('drawing unit labels', () => {
+    it('should return US imperial unit labels and set isMetricAnnotations to false when measurement system is UsScale', () => {
+      expect(service.isMetricAnnotations).toBe(false);
+      expect(service.getDrawingAreaUnit()).toBe("sqft");
+      expect(service.getDrawingLengthUnit()).toBe("ft");
+      expect(service.getDrawingCountUnit()).toBe("each");
+    });
 
-      expect(subject.isMetricAnnotations).toBe(false);
+    it('should return metric unit labels when isMetricAnnotations is set to true', () => {
+      service.isMetricAnnotations = true;
 
-      expect(subject.getDrawingAreaUnit()).toBe("sqft");
-      expect(subject.getDrawingLengthUnit()).toBe("ft");
-      expect(subject.getDrawingCountUnit()).toBe("each");
-
-      subject.isMetricAnnotations = true;
-
-      expect(subject.getDrawingAreaUnit()).toBe("m2");
-      expect(subject.getDrawingLengthUnit()).toBe("m");
-      expect(subject.getDrawingCountUnit()).toBe("each");
+      expect(service.getDrawingAreaUnit()).toBe("m2");
+      expect(service.getDrawingLengthUnit()).toBe("m");
+      expect(service.getDrawingCountUnit()).toBe("each");
     });
   });
 });

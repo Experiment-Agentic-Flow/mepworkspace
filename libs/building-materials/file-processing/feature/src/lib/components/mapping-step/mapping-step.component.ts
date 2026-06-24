@@ -1,5 +1,5 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, computed, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { DxDataGridModule, DxTagBoxModule } from 'devextreme-angular';
@@ -12,23 +12,66 @@ import {
   MappingStepStatus,
   TargetField,
   ConfidenceLevel,
+  ToastNotificationType,
+  FileProcessingStepStrategy,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { forkJoin, race, take } from 'rxjs';
 import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DxDataGridModule, DxTagBoxModule, SharedUserInterfaceMepSpinnerModule, SampleValuesOverflowDirective],
+  imports: [DxDataGridModule, DxTagBoxModule, SampleValuesOverflowDirective, ModusWcIcon, ModusWcTooltip],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeactivate {
+export class MappingStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy, CanComponentDeactivate {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly registry = inject(StepStrategyRegistryService);
+  private readonly toastService = inject(FileProcessingToastService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly navigationService = inject(FileProcessingNavigationService);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
+
+  private readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
+    initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
+  });
+  private readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, {
+    initialValue: [],
+  });
+  private readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
+  private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
+  private readonly _statusFilter = signal<Set<string>>(new Set());
+  readonly statusFilter = this._statusFilter.asReadonly();
+
+  onFilterToggle(status: string): void {
+    const next = new Set(this._statusFilter());
+    next.has(status) ? next.delete(status) : next.add(status);
+    this._statusFilter.set(next);
+  }
+
+  readonly isSaving = signal(false);
+
+  readonly isContinueDisabled = computed(
+    () => this.isSaving() || this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
+  );
+  readonly hasDraftSave = signal(true);
+
+  onContinue(): void {
+    this.isSaving.set(true);
+    this.fileProcessingFacade.saveAndConfirmFileMapping();
+  }
+
+  onSaveDraft(): void {
+    this.fileProcessingFacade.saveFileMapping();
+  }
 
   private readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
 
@@ -40,6 +83,14 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
       targetFields: row.ignored ? [IGNORE_TARGET_FIELD.name] : row.targetFields,
     }))
   );
+  readonly filteredMappingRows = computed(() => {
+    const rows = this.mappingRows();
+    const filter = this._statusFilter();
+    if (filter.size === 0) {
+      return rows;
+    }
+    return rows.filter((row) => filter.has(this.getStatus(row) as MappingStepStatus));
+  });
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
 
   readonly mappingOrigin = MappingOrigin;
@@ -47,11 +98,14 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
   readonly mappingStepStatus = MappingStepStatus;
   readonly IGNORE_TARGET_FIELD = IGNORE_TARGET_FIELD;
 
-  readonly rowDropdownItems = computed(() => {
+  readonly rowDropdownItemsMap = computed(() => {
     const defaults = this.defaultTargetFields();
     const defaultsByName = new Map(defaults.map((field) => [field.name, field]));
-    return (this.originalFileMapping()?.mappings ?? []).map((row) =>
-      this.buildRowDropdownGroups(row, defaults, defaultsByName)
+    return new Map(
+      (this.originalFileMapping()?.mappings ?? []).map((row) => [
+        row.sourceField,
+        this.buildRowDropdownGroups(row, defaults, defaultsByName),
+      ])
     );
   });
 
@@ -73,13 +127,53 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
   }
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
+    this.registry.register(this);
     this.navigationService.resetSkipGuard();
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
-    this.fileProcessingFacade.getTargetFields();
+    this.fileProcessingFacade.getTargetFields(fileId);
     this.fileProcessingFacade.getFileMapping(fileId);
+
+    forkJoin([
+      race(this.fileProcessingFacade.getTargetFieldsSuccess$, this.fileProcessingFacade.getTargetFieldsFailure$).pipe(
+        take(1)
+      ),
+      race(this.fileProcessingFacade.getFileMappingSuccess$, this.fileProcessingFacade.getFileMappingFailure$).pipe(
+        take(1)
+      ),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.stepLoadingService.markLoaded());
+
+    this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.registry.notifySuccess();
+    });
+
+    this.fileProcessingFacade.saveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.router.navigate(['/file-processing/dashboard']);
+      const fileName = this.fileProcessingJob()?.fileName ?? 'file';
+      this.toastService.show({ message: `Job ${fileName} was saved.`, type: ToastNotificationType.Success });
+    });
+
+    this.fileProcessingFacade.saveFileMappingFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
+
+    this.fileProcessingFacade.confirmSaveFileMappingFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.isSaving.set(false);
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
+    this.registry.clear();
     this.fileProcessingFacade.clearFileMapping();
   }
 
@@ -103,21 +197,29 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
     return ConfidenceLevel.Low;
   }
 
-  removeTag(rowIndex: number, tagValue: string, event: MouseEvent): void {
+  removeTag(sourceField: string, tagValue: string, event: MouseEvent): void {
     event.stopPropagation();
+    const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
+    if (rowIndex === -1) {
+      return;
+    }
     const newTargetFields = this.mappingRows()[rowIndex].targetFields.filter((f) => f !== tagValue);
-    this.applyRowChanges(rowIndex, newTargetFields);
+    this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
-  onTargetFieldsChanged(rowIndex: number, value: string[]): void {
+  onTargetFieldsChanged(sourceField: string, value: string[]): void {
+    const rowIndex = this.mappingRows().findIndex((r) => r.sourceField === sourceField);
+    if (rowIndex === -1) {
+      return;
+    }
     const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
-    this.applyRowChanges(rowIndex, newTargetFields);
+    this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 
-  private applyRowChanges(rowIndex: number, newTargetFields: string[]): void {
+  private applyRowChanges(sourceField: string, rowIndex: number, newTargetFields: string[]): void {
     const changes = {
       targetFields: newTargetFields,
-      origin: this.getMappedByOrigin(rowIndex, newTargetFields),
+      origin: this.getMappedByOrigin(sourceField, newTargetFields),
       ignored: newTargetFields.includes(IGNORE_TARGET_FIELD.name),
     };
     this.fileProcessingFacade.updateMappingRow(rowIndex, changes);
@@ -129,9 +231,9 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
       aiNames.add(suggested.name);
       return { ...suggested, required: defaultsByName.get(suggested.name)?.required ?? false };
     });
-    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name));
+    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name)).map((field) => ({ ...field }));
     return [
-      { key: '', items: [IGNORE_TARGET_FIELD] },
+      { key: '', items: [{ ...IGNORE_TARGET_FIELD }] },
       ...(aiSuggested.length > 0 ? [{ key: 'Suggested', items: aiSuggested }] : []),
       { key: '', items: nonSuggested },
     ];
@@ -152,7 +254,7 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
     return [...newValue];
   }
 
-  private getMappedByOrigin(rowIndex: number, newTargetFields: string[]): MappingOrigin | null {
+  private getMappedByOrigin(sourceField: string, newTargetFields: string[]): MappingOrigin | null {
     if (newTargetFields.length === 0) {
       return null;
     }
@@ -161,7 +263,7 @@ export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeac
       return MappingOrigin.Manual;
     }
 
-    const originalRow = this.originalFileMapping()?.mappings[rowIndex];
+    const originalRow = this.originalFileMapping()?.mappings.find((r) => r.sourceField === sourceField);
     const originalFields = originalRow?.targetFields ?? [];
     const originalOrigin = originalRow?.origin;
 

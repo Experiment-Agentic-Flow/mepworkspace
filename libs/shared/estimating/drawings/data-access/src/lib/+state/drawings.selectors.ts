@@ -6,6 +6,7 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { AllDrawingsTextSearchState, TextSearchState } from './drawings.reducer';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -58,10 +59,10 @@ const getSortedDrawings = createSelector(
       return 0;
     });
 
-    const ndIndex = sortedList.findIndex((drawing) => drawing.order === 1000000);
-    if (ndIndex > -1) {
-      sortedList.unshift(sortedList[ndIndex]);
-      sortedList.splice(ndIndex + 1, 1);
+    const noDrawingIndex = sortedList.findIndex((drawing) => !drawing.id);
+    if (noDrawingIndex > -1) {
+      sortedList.unshift(sortedList[noDrawingIndex]);
+      sortedList.splice(noDrawingIndex + 1, 1);
     }
 
     return sortedList;
@@ -115,7 +116,15 @@ const getAllCalibratedDrawingScales = createSelector(getDrawingsList, (drawingsL
   return calibratedScales;
 });
 
-const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
+const getRawSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
+const getSelectedDrawingIds = createSelector(
+  getRawSelectedDrawingIds,
+  getAllActiveDrawings,
+  (selectedDrawingIds, activeDrawings) => {
+    return new Set([...selectedDrawingIds].filter((id) => activeDrawings.some((drawing) => drawing.id === id)));
+  }
+);
+
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
 const getLoadDrawingsWithAnnotationsSuccess = createSelector(
@@ -237,6 +246,33 @@ const getCurrentActiveAndInactiveDrawings = createSelector(
   }
 );
 
+const getFilteredActiveDrawings = createSelector(
+  getCurrentActiveDrawings,
+  getDrawingsListFilterText,
+  (activeDrawings, drawingsListFilterText) => {
+    if (!drawingsListFilterText) {
+      return activeDrawings;
+    }
+
+    const searchText = drawingsListFilterText.toLowerCase().trim();
+    return activeDrawings.filter((drawing) => {
+      const title = drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+      return title.toLowerCase().includes(searchText);
+    });
+  }
+);
+
+const getTextSearchState = createSelector(getDrawingsState, (state): TextSearchState => state.textSearch);
+const getTextSearchMatches = createSelector(getTextSearchState, (s) => s.matches);
+const getTextSearchStatus = createSelector(getTextSearchState, (s) => s.status);
+
+const getAllDrawingsTextSearchState = createSelector(
+  getDrawingsState,
+  (state): AllDrawingsTextSearchState => state.allDrawingsTextSearch
+);
+const getAllDrawingsTextSearchCountStatus = createSelector(getAllDrawingsTextSearchState, (s) => s.countStatus);
+const getAllDrawingsTextSearchCounts = createSelector(getAllDrawingsTextSearchState, (s) => s.counts);
+
 export const drawingsQuery = {
   getError,
   getAllActiveDrawings,
@@ -258,6 +294,7 @@ export const drawingsQuery = {
   getCurrentDrawingsSelection,
   getCurrentActiveDrawings,
   getCurrentActiveAndInactiveDrawings,
+  getFilteredActiveDrawings,
   getActiveDrawingsFilesAndFolders,
   getActiveAndInactiveDrawingsFilesAndFolders,
   getUnmanagedActiveDrawings,
@@ -265,4 +302,10 @@ export const drawingsQuery = {
   getTotalDrawingsToConvert,
   getDrawingsConverted,
   getIsAutoRenameEnabled,
+  getTextSearchState,
+  getTextSearchMatches,
+  getTextSearchStatus,
+  getAllDrawingsTextSearchState,
+  getAllDrawingsTextSearchCountStatus,
+  getAllDrawingsTextSearchCounts,
 };

@@ -1,4 +1,10 @@
-import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import {
+  DEFAULT_STYLE_ID,
+  DEFAULT_STYLE_NAME,
+  LinePatternType,
+  PopupType,
+  Style,
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
@@ -12,7 +18,11 @@ export interface StylesState {
   activePopupType: PopupType;
   isStyleSaving: boolean;
   selectedStyleId: string;
-  activeStyleId: string;
+  /**
+   * The last set style name (persisted in user settings).
+   * Selector will fallback to default if a style with this name is not loaded.
+   */
+  activeStyleName: string;
   layerIdForNewStyle: string;
   layerNameForNewStyle: string;
 }
@@ -25,7 +35,7 @@ export const initialState: StylesState = {
   activePopupType: PopupType.None,
   isStyleSaving: false,
   selectedStyleId: null,
-  activeStyleId: 'default',
+  activeStyleName: DEFAULT_STYLE_NAME,
   layerIdForNewStyle: null,
   layerNameForNewStyle: null,
 };
@@ -33,9 +43,6 @@ export const initialState: StylesState = {
 export interface StylesPartialState {
   readonly [STYLES_FEATURE_KEY]: StylesState;
 }
-
-const DEFAULT_STYLE_ID = 'default';
-export const DEFAULT_STYLE_NAME = 'Default';
 
 const defaultCompanyStyle: Style = {
   id: DEFAULT_STYLE_ID,
@@ -88,7 +95,6 @@ const stylesReducer = createReducer(
       ...state,
       jobStyles: adjustedJobStylesWithDefault,
       stylesLoaded: true,
-      activeStyleId: existingJobDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
   }),
 
@@ -213,20 +219,21 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.setActiveStyle, (state, action) => {
+    const activeStyleName = state.jobStyles.find((x) => x.id === action.styleId)?.name;
+    if (!activeStyleName) {
+      return state;
+    }
+
     return {
       ...state,
-      activeStyleId: action.styleId,
+      activeStyleName,
     };
   }),
 
-  on(stylesActions.resetActiveStyle, (state) => {
-    //resetting active style will check for default style in the list of styles
-    const styles = state.jobStyles.length > 0 ? state.jobStyles : state.companyStyles;
-    const existingDefaultStyle = getExistingDefaultStyle(styles);
-
+  on(stylesActions.setActiveStyleName, (state, action) => {
     return {
       ...state,
-      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
+      activeStyleName: action.styleName,
     };
   }),
 

@@ -1,10 +1,8 @@
-import { Inject, Injectable, Signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Inject, Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../topaz-component-flags';
 import { featureScopeName } from '../../transloco.scope';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
@@ -12,12 +10,9 @@ import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
 
-  readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_FilterTopazResults);
-
   constructor(
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -33,37 +28,37 @@ export class ColumnFactory {
       createColumnOptions({
         dataField: 'size',
         customFilterKey: 'componentName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'itemType',
         customFilterKey: 'productType', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'installationType',
         customFilterKey: 'installType',
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
         customFilterKey: 'manufacturerName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'material',
         customFilterKey: 'material', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'color',
         customFilterKey: 'color', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'finish',
         customFilterKey: 'finish', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'unitPrice',

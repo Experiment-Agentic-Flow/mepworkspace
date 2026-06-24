@@ -49,35 +49,7 @@
     </div>
 
     <div class="product-info">
-      <div class="manufacturer-block">
-        <div mepCheckTruncation (isTruncated)="manufacturerTooltip = $event" id="manufacturer-text-{{ item.id }}" class="manufacturers">{{ item.alternateManufacturer || item.manufacturer }}</div>
-        @if (manufacturerTooltip) {
-          <dx-tooltip
-            target="#manufacturer-text-{{ item.id }}"
-            position="top"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [hideOnOutsideClick]="false"
-          >
-            <div class="tooltip-text-wrap">{{ item.alternateManufacturer || item.manufacturer }}</div>
-          </dx-tooltip>
-        }
-
-        @if (item?.brand) {
-          <div mepCheckTruncation (isTruncated)="brandTooltip = $event" id="brand-text-{{ item.id }}" class="brand">{{ item.brand }}</div>
-          @if (brandTooltip) {
-            <dx-tooltip
-              target="#brand-text-{{ item.id }}"
-              position="top"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              [hideOnOutsideClick]="false"
-            >
-              <div class="tooltip-text-wrap">{{ item.brand }}</div>
-            </dx-tooltip>
-          }
-        }
-      </div>
+      <div class="manufacturers">{{ item.manufacturer }}</div>
       <div
         mepCheckTruncation
         (isTruncated)="descriptionTooltip = $event"
@@ -108,11 +80,6 @@
       <span class="truncate">{{ item.productLine }}</span>
     </div>
 
-    <div>
-      @if (item.isFergusonApproved) {
-        <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Ferguson Approved" />
-      }
-    </div>
   </div>
 
   <div class="review">

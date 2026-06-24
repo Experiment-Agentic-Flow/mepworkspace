@@ -20,13 +20,13 @@ import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {
   EstimateItem,
   EstimateItemParentFooter,
-} from '../../../data/EstimateItem';
+} from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsCellData, ModifyCellsUtils, ModifyCellsConfirmResult } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate } from '../../../data/estimate';
 import { ModalAdapterIds } from '../modal-adapter-ids';
-import { CostItem } from '../../../data/CostItem';
+import { CostItem } from '../../../data/cost-item';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class ModifyCellsCommand {
@@ -59,7 +59,7 @@ export class ModifyCellsCommand {
   public queryCommand(state: CommandState, arg?: any): boolean {
     const selection = this.viewState.getSelection();
     const viewInfo = this.viewState.getViewInfo();
-    const isEstimateItems = !(viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems);
+    const isEstimateItems = !(viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems);
 
     let canModify = isEstimateItems;
 

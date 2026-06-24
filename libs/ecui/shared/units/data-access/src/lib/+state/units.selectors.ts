@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector, State } from '@ngrx/store';
-import { UNITS_FEATURE_KEY, UnitsState } from './units.reducer';
+import { UNITS_FEATURE_KEY, UnitsState } from './units-state.interface';
 
 // Lookup the 'Units' feature state managed by NgRx
 const getUnitsState = createFeatureSelector<UnitsState>(UNITS_FEATURE_KEY);

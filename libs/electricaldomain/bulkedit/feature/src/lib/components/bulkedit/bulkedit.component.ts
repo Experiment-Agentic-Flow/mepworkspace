@@ -28,14 +28,32 @@ export class BulkEditComponent {
   private readonly route = inject(ActivatedRoute);
   public readonly translocoService = inject(TranslocoService);
 
-  readonly applying = this.bulkEditFacade.batchApplyingSignal;
-  readonly updating = this.bulkEditFacade.batchUpdatingSignal;
+  readonly applying = computed(() =>
+    this.bulkEditFacade.batchApplyingSignal() ||
+    this.bulkEditFacade.batchApplyingProtectiveDevicesSignal() ||
+    this.bulkEditFacade.batchApplyingLoadsSignal()
+  );
+  readonly updating = computed(() =>
+    this.bulkEditFacade.batchUpdatingSignal() ||
+    this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal() ||
+    this.bulkEditFacade.batchUpdatingLoadsSignal()
+  );
   readonly modifiedCableIds = this.bulkEditFacade.modifiedCableIdsSignal;
   readonly hasValidationErrors = this.bulkEditFacade.hasValidationErrorsSignal;
+  readonly modifiedProtectiveDeviceKeys = this.bulkEditFacade.modifiedProtectiveDeviceKeysSignal;
+  readonly modifiedLoadIds = this.bulkEditFacade.modifiedLoadIdsSignal;
 
-  // Disable the Apply button when applying or when a batch update is in-flight
-  readonly applyDisabled = computed(() => this.applying() || this.updating() ||
-    this.modifiedCableIds().length === 0 || this.hasValidationErrors());
+  // Disable Apply only when there are no pending cable, protective-device, or load changes.
+  readonly applyDisabled = computed(() =>
+    this.applying() ||
+    this.updating() ||
+    (
+      this.modifiedCableIds().length === 0 &&
+      this.modifiedProtectiveDeviceKeys().length === 0 &&
+      this.modifiedLoadIds().length === 0
+    ) ||
+    this.hasValidationErrors()
+  );
 
   constructor() {
     this.translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });

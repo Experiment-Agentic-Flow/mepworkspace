@@ -1,9 +1,9 @@
 import { FormatParse as LocaleFormats } from "@hcworkspace/ecui/utils-common";
 import { ConditionCriteria, ConditionInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { FilterCondition, FilterConditionTypes } from "../../components/filters/filter-conditions/filter-conditions";
+import { FilterCondition, FilterConditionTypes } from "../../components/filters/filter-conditions/filter-condition";
 import { FilterSource } from "../../components/filters/filter-conditions/filter-source";
 import { FieldListDropdownComponent } from "../../components/field-list-dropdown/field-list-dropdown.component";
-import { ViewConditionInfo } from "../../view/view-info";
+import { ViewConditionInfo } from "../../view/view-condition-info";
 
 export class FilterModel {
   condition: ViewConditionInfo;

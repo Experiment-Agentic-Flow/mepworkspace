@@ -51,6 +51,23 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
     return Object.values(baseFilters.avoidanceAreas).some((a) => a.isVisible);
   });
 
+  readonly isVisibleLayersFilter = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    return Object.values(baseFilters.layers).some((l) => l.isVisible);
+  });
+
+  readonly areAllLayersChecked = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    const visibleLayers = Object.values(baseFilters.layers).filter((l) => l.isVisible);
+    return visibleLayers.every((l) => l.checked);
+  });
+
+  readonly areLayersPartiallyChecked = computed(() => {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    const visibleLayers = Object.values(baseFilters.layers).filter((l) => l.isVisible);
+    return visibleLayers.some((l) => l.checked) && visibleLayers.some((l) => !l.checked);
+  });
+
   keyValueLayerNamesComparator = (
     a: { key: string; value: { checked: boolean; isVisible: boolean; name: string } },
     b: { key: string; value: { checked: boolean; isVisible: boolean; name: string } }
@@ -111,6 +128,17 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
 
   onCheckboxChange() {
     this.annotationsFacade.updateAnnotationBaseFilters(this.baseFilters);
+  }
+
+  onSelectAllLayersCheckboxChange(checked: boolean) {
+    const baseFilters = this.annotationsFacade.baseFilters();
+    const updatedLayers = Object.fromEntries(
+      Object.entries(baseFilters.layers).map(([key, layer]) => [key, { ...layer, checked }])
+    );
+    this.annotationsFacade.updateAnnotationBaseFilters({
+      ...baseFilters,
+      layers: updatedLayers,
+    });
   }
 
   toggleEstimationFilters(enableEstimatingFiltersToggle) {

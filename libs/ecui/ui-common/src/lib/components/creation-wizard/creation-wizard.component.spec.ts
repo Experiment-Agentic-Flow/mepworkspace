@@ -13,6 +13,8 @@ import { CreationWizardComponent } from './creation-wizard.component';
 describe('CreationWizardComponent', () => {
   let component: CreationWizardComponent;
   let fixture: ComponentFixture<CreationWizardComponent>;
+  let router: Router;
+  let navigateSpy: jest.SpyInstance;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
@@ -35,10 +37,14 @@ describe('CreationWizardComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(CreationWizardComponent);
     component = fixture.componentInstance;
     component.callerUrl = 'dummy-caller-url';
     component.returnUrl = 'dummy-return-url';
+    router = TestBed.inject(Router);
+    jest.spyOn(router, 'url', 'get').mockReturnValue(component.callerUrl as any);
+    navigateSpy = jest.spyOn(router, 'navigate');
     fixture.detectChanges();
   });
 
@@ -56,36 +62,55 @@ describe('CreationWizardComponent', () => {
   });
 
   describe('onKeyUp', () => {
-    it("should call cancel when Escape is pressed", () => {
-      const spy = jest.spyOn(component, 'cancel');
+    it("should navigate to returnUrl when Escape is pressed and url matches callerUrl", () => {
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+
+      expect(navigateSpy).toHaveBeenCalledWith([component.returnUrl]);
+      expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should not call cancel for non-escape keys", () => {
-      const spy = jest.spyOn(component, 'cancel');
+    it("should not navigate when Escape is pressed and url does not match callerUrl", () => {
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/some-other-url' as any);
+
+      component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it("should not navigate when a non-Escape key is pressed", () => {
       component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
-      expect(spy).not.toHaveBeenCalled();
+
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('onTabKeyEscape', () => {
-    it("should call cancel when Enter is pressed", () => {
-      const spy = jest.spyOn(component, 'cancel');
+    it("should navigate to returnUrl when Enter is pressed and url matches callerUrl", () => {
       component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+
+      expect(navigateSpy).toHaveBeenCalledWith([component.returnUrl]);
+      expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should call cancel when Space is pressed", () => {
-      const spy = jest.spyOn(component, 'cancel');
+    it("should navigate to returnUrl when Space is pressed and url matches callerUrl", () => {
       component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
-      expect(spy).toHaveBeenCalled();
+
+      expect(navigateSpy).toHaveBeenCalledWith([component.returnUrl]);
+      expect(navigateSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("should not call cancel for other keys", () => {
-      const spy = jest.spyOn(component, 'cancel');
+    it("should not navigate when Enter is pressed and url does not match callerUrl", () => {
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/some-other-url' as any);
+
+      component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it("should not navigate when a non-Enter/Space key is pressed", () => {
       component.onTabKeyEscape({ key: KeyboardEventKey.F1 } as KeyboardEvent);
-      expect(spy).not.toHaveBeenCalled();
+
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -96,12 +121,24 @@ describe('CreationWizardComponent', () => {
       component.callerUrl = calledUrl;
       component.returnUrl = returnedUrl;
       fixture.detectChanges();
-      const router = TestBed.inject(Router);
-      jest.spyOn(router, 'url', 'get').mockReturnValue(calledUrl as any)
+      jest.spyOn(router, 'url', 'get').mockReturnValue(calledUrl as any);
 
-      const spy = jest.spyOn(router , 'navigate');
       component.cancel();
-      expect(spy).toHaveBeenCalledWith([returnedUrl] as any);
+
+      expect(navigateSpy).toHaveBeenCalledWith([returnedUrl]);
+      expect(navigateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not navigate when router url does not match callerUrl", () => {
+      const calledUrl = `/libraries/costs/create`;
+      component.callerUrl = calledUrl;
+      component.returnUrl = `/libraries`;
+      fixture.detectChanges();
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/some-other-url' as any);
+
+      component.cancel();
+
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 

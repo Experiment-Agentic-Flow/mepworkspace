@@ -574,6 +574,35 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual('rgba(255, 255, 255, 0.4)');
       expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(4);
     });
+
+    it('should not set freeDrawingBrush props on foreground canvas when activeStyle is undefined', async () => {
+      const activeStyle = signal<Style>(undefined);
+      jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(activeStyle);
+
+      const canvasTool = signal<CanvasTool>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+
+      const canvasMode = signal<MODES>(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+
+      const initialBrushColor = 'keep-existing-brush-color';
+      const initialBrushWidth = 123;
+      ActiveCanvas.foregroundCanvas.freeDrawingBrush.color = initialBrushColor;
+      ActiveCanvas.foregroundCanvas.freeDrawingBrush.width = initialBrushWidth;
+
+      canvasTool.set({ name: AnnotationGroupType.pen });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(initialBrushColor);
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(initialBrushWidth);
+
+      canvasTool.set({ name: AnnotationGroupType.freehandHighlighter });
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(initialBrushColor);
+      expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(initialBrushWidth);
+    });
   });
 
   describe('init', () => {
@@ -2810,9 +2839,7 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage]);
     });
-  }); 
-
-  
+  });
 
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];

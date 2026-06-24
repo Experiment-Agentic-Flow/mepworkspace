@@ -52,6 +52,7 @@ All inputs mirror the underlying `modus-wc-radio` props. None are required.
 | `inputTabIndex` | `number`                | `undefined` | Tab index for sequential focus navigation.                                  |
 | `label`         | `string`                | `undefined` | Label text rendered next to the radio button.                               |
 | `name`          | `string`                | `undefined` | Groups radio buttons together (native HTML `name` attribute).               |
+| `radioDisabled` | `boolean`               | `false`     | Disables the radio button.                                                  |
 | `required`      | `boolean`               | `false`     | Marks the field as required.                                                |
 | `size`          | `'sm' \| 'md' \| 'lg'` | `undefined` | Controls the size of the radio button.                                      |
 

@@ -6,8 +6,8 @@ import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TypeId } from './TypeId'
 import { TranslocoService } from '@jsverse/transloco';
 import { WbsType } from './WbsType';
-import { EstimateItem } from './EstimateItem';
-import { CostType } from './CostType';
+import { EstimateItem } from './estimate-item';
+import { CostType } from './cost-type';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from "./totalspageitem";
 

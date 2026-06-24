@@ -1,4 +1,8 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, signal, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { AngularSplitModule } from 'angular-split';
+import { DxScrollViewModule, DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,14 +11,26 @@ import {
   FilterableItem,
   FilterCategoryType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
+import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
+import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
 
 @Component({
   selector: 'mep-manage-property-container',
   templateUrl: './manage-property-container.component.html',
   styleUrls: ['./manage-property-container.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    AngularSplitModule,
+    DxScrollViewModule,
+    DxButtonModule,
+    DxTooltipModule,
+    ManagePropertyRowComponent,
+    AddCustomPropertyComponent,
+  ],
 })
 export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Input() activeColumnsList: PropertyInfo[] = [];
@@ -24,6 +40,11 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   private unsubscribe$ = new Subject<void>();
 
+  @ViewChild('draggableActiveList') private draggableActiveList!: ManagePropertyRowComponent;
+
+  private readonly modelsFacade = inject(ModelsFacade);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   readonly isCustomPropertiesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_CustomProperties');
   isInlineEditInProgress = signal(false);
   fixedActiveColumnsList: PropertyInfo[] = [];
@@ -49,12 +70,6 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   private currentModelSelection: Set<string> = new Set();
   private currentPropertySetSelection: Set<string> = new Set();
   private currentPropertyTypeSelection: Set<string> = new Set();
-
-  constructor(
-    private modelsFacade: ModelsFacade,
-    private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
-  ) {}
 
   ngOnInit() {
     this.originalInactiveColumnsList = this.inactiveColumnsList.map((col) => ({ ...col }));
@@ -108,12 +123,15 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   activateColumn(columnName: string) {
-    const inactiveColumnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
-    let indexOfFilteredInactiveColumn = this.filteredInactiveColumnsList?.findIndex((col) => col.id === columnName);
-    let activatedColumn = this.inactiveColumnsList.splice(inactiveColumnIndex, 1);
-    this.filteredInactiveColumnsList.splice(indexOfFilteredInactiveColumn, 1);
-    this.activeColumnsList.push({ ...activatedColumn[0], activatedDate: new Date() });
+    const activatedColumn = this.inactiveColumnsList?.find((col) => col.id === columnName);
+    if (!activatedColumn) return;
+    this.inactiveColumnsList = this.inactiveColumnsList.filter((col) => col.id !== columnName);
+    this.filteredInactiveColumnsList = this.filteredInactiveColumnsList.filter((col) => col.id !== columnName);
+    this.activeColumnsList = [...this.activeColumnsList, { ...activatedColumn, activatedDate: new Date() }];
     this.categorizeActiveColumn(columnName);
+    if (!this.fixedColumns.includes(columnName)) {
+      this.draggableActiveList?.scrollToBottom();
+    }
   }
 
   deactivateColumn(columnName: string) {
@@ -128,24 +146,19 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   private categorizeActiveColumn(columnName: string) {
+    const column = this.activeColumnsList.find((col) => col.id === columnName);
     if (this.fixedColumns.includes(columnName)) {
-      this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
+      this.fixedActiveColumnsList = [...this.fixedActiveColumnsList, column];
     } else {
-      this.draggableActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
+      this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, column];
     }
   }
 
   private removeFromCategoryList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
-      this.fixedActiveColumnsList.splice(
-        this.fixedActiveColumnsList?.findIndex((col) => col.id === columnName),
-        1
-      );
+      this.fixedActiveColumnsList = this.fixedActiveColumnsList.filter((col) => col.id !== columnName);
     } else {
-      this.draggableActiveColumnsList.splice(
-        this.draggableActiveColumnsList?.findIndex((col) => col.id === columnName),
-        1
-      );
+      this.draggableActiveColumnsList = this.draggableActiveColumnsList.filter((col) => col.id !== columnName);
     }
   }
 
@@ -154,7 +167,8 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   updateColumnOrder(columns: PropertyInfo[]) {
-    this.activeColumnsList = [...this.fixedActiveColumnsList, ...columns];
+    this.draggableActiveColumnsList = [...columns];
+    this.activeColumnsList = [...this.fixedActiveColumnsList, ...this.draggableActiveColumnsList];
   }
 
   toggleColumnVisibility(property: PropertyInfo) {
@@ -170,8 +184,18 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   onInlineEditConfirmed(event: { name: string; type: number }): void {
-    // Save functionality will be implemented as part of a separate story
+    // Create PropertyInfo object for custom property
+    const customProperty: PropertyInfo = {
+      id: Guid.create().toString(),
+      name: event.name,
+      type: event.type as PropertyType,
+      isHidden: false,
+      isCustomProperty: true,
+      activatedDate: new Date(),
+    };
+    this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, customProperty];
     this.isInlineEditInProgress.set(false);
+    this.draggableActiveList?.scrollToBottom();
   }
 
   applyFilterSelection(event: FilterableItemSelectionEvent): void {

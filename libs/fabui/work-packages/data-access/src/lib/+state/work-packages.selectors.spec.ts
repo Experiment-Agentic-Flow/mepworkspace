@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { IWorkPackage } from '@hcworkspace/fabui/work-packages/model';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesState } from './work-packages.reducer';
 import { workPackagesQuery } from './work-packages.selectors';
 
@@ -10,7 +10,7 @@ const createWorkPackage = (overrides: Partial<IWorkPackage> = {}): IWorkPackage 
   name: 'MEP-100',
   project: { id: 'project-001', name: 'Mercury Tower', color: '#1f77b4' },
   description: 'Test package',
-  status: 'Draft',
+  status: 'draft',
   workshop: null,
   dueDate: null,
   vdcDueDate: null,
@@ -24,13 +24,13 @@ const createWorkPackage = (overrides: Partial<IWorkPackage> = {}): IWorkPackage 
 describe('workPackagesQuery', () => {
   const state: WorkPackagesState = {
     workPackages: [
-      createWorkPackage({ id: 'wp-1', prefix: 'MEP', status: 'Complete' }),
-      createWorkPackage({ id: 'wp-2', prefix: 'MEP', status: 'In Progress', number: 101, name: 'MEP-101' }),
+      createWorkPackage({ id: 'wp-1', prefix: 'MEP', status: 'complete' }),
+      createWorkPackage({ id: 'wp-2', prefix: 'MEP', status: 'in-progress', number: 101, name: 'MEP-101' }),
       createWorkPackage({
         id: 'wp-3',
         prefix: 'ELEC',
         project: { id: 'project-002', name: 'Atlas Hospital', color: '#2ca02c' },
-        status: 'Draft',
+        status: 'draft',
       }),
     ],
     loading: true,

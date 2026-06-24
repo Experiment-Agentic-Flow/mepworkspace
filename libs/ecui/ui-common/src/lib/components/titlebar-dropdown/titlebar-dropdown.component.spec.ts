@@ -8,7 +8,6 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TitleBarDropdownComponent } from './titlebar-dropdown.component';
 import { Router } from '@angular/router';
 import { UiCommonModule } from '../../ui-common.module';
-import { ViewInfo, ViewInfoKeys, ViewInfoType } from '../../view/view-info';
 
 describe(TitleBarDropdownComponent.name, () => {
   let component: TitleBarDropdownComponent;
@@ -38,6 +37,7 @@ describe(TitleBarDropdownComponent.name, () => {
   }));
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(TitleBarDropdownComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -50,21 +50,24 @@ describe(TitleBarDropdownComponent.name, () => {
   });
 
   describe('ngOnInit', () => {
-    it('ngOnInit', () => {
-      component.selectedItem = {
-        id: '1',
-        name: 'est'
-      };
+    it('should set iconClass to header-icon when isHeader is true', () => {
       component.isHeader = true;
       component.ngOnInit();
-      testNgOnChange();
 
-      expect(component.iconClass).toBeDefined();
+      expect(component.iconClass).toBe('header-icon');
+    });
+
+    it('should not change iconClass when isHeader is false', () => {
+      const defaultIconClass = component.iconClass;
+      component.isHeader = false;
+      component.ngOnInit();
+
+      expect(component.iconClass).toBe(defaultIconClass);
     });
   });
 
   describe('restrictDropDownClose', () => {
-    it('restrictDropDownClose', () => {
+    it('should stop event propagation when restrictDropDownClose is called', () => {
       const event = { stopPropagation: () => {} } as MouseEvent;
       const spy = jest.spyOn(event, 'stopPropagation');
       component.restrictDropDownClose(event);
@@ -99,22 +102,30 @@ describe(TitleBarDropdownComponent.name, () => {
   });
 
   describe('navigateToItem', () => {
-    it('navToEst', () => {
-      component.selectedItem = {
-        id: '1',
-        name: 'est'
-      };
+    it('should not emit idSelected when navigating to the currently selected item', () => {
+      component.selectedItem = { id: '1', name: 'est' };
+      const emitSpy = jest.spyOn(component.idSelected, 'emit');
+
       expect(component.navigateToItem('1')).toBeUndefined();
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit idSelected and remove show class when navigating to a different item', () => {
+      component.selectedItem = { id: '1', name: 'est' };
+      const emitSpy = jest.spyOn(component.idSelected, 'emit');
       const dropdownList = document.createElement('ul');
       dropdownList.classList.add('show');
-      const dropdownSpy = jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
+      jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
+
       component.navigateToItem('2');
-      expect(dropdownSpy).toHaveBeenCalled();
+
+      expect(emitSpy).toHaveBeenCalledWith('2');
+      expect(dropdownList.classList.contains('show')).toBeFalsy();
     });
   });
 
   describe('toggleHeaderDropdown', () => {
-    it('toggle Header Dropdown', () => {
+    it('should remove show class when toggleHeaderDropdown is called and dropdown is visible', () => {
       const dropdownList = document.createElement('ul');
       dropdownList.classList.add('show');
       jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
@@ -122,10 +133,18 @@ describe(TitleBarDropdownComponent.name, () => {
       component.toggleHeaderDropdown();
       expect(dropdownList.classList.contains('show')).toBeFalsy();
     });
+
+    it('should add show class when toggleHeaderDropdown is called and dropdown is hidden', () => {
+      const dropdownList = document.createElement('ul');
+      jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
+
+      component.toggleHeaderDropdown();
+      expect(dropdownList.classList.contains('show')).toBeTruthy();
+    });
   });
 
   describe('onFocus', () => {
-    it('on dropdown Focus', () => {
+    it('should set focused to true and emit focus event when onFocus is called', () => {
       const focusSpy = jest.spyOn(component.focus, 'emit');
       component.onFocus();
       expect(component.focused).toBeTruthy();
@@ -134,18 +153,39 @@ describe(TitleBarDropdownComponent.name, () => {
   });
 
   describe('onFocusOut', () => {
-    it('on dropdown Focus Out', () => {
+    it('should keep focused true and not emit focusout when relatedTarget is inside the component', () => {
       component.id = 'toolbar';
       const divElem = document.createElement('div');
       divElem.id = 'toolbar';
       jest.spyOn(document, 'getElementById').mockReturnValue(divElem as any);
+      const focusoutSpy = jest.spyOn(component.focusout, 'emit');
 
       component.onFocusOut({
         preventDefault: () => {},
         stopPropagation: () => {},
         relatedTarget: divElem as EventTarget
       } as FocusEvent);
+
       expect(component.focused).toBeTruthy();
+      expect(focusoutSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set focused to false and emit focusout when relatedTarget is outside the component', () => {
+      component.id = 'toolbar';
+      const containerElem = document.createElement('div');
+      containerElem.id = 'toolbar';
+      jest.spyOn(document, 'getElementById').mockReturnValue(containerElem as any);
+      const focusoutSpy = jest.spyOn(component.focusout, 'emit');
+      const outsideElem = document.createElement('button');
+
+      component.onFocusOut({
+        preventDefault: () => {},
+        stopPropagation: () => {},
+        relatedTarget: outsideElem as EventTarget
+      } as FocusEvent);
+
+      expect(component.focused).toBeFalsy();
+      expect(focusoutSpy).toHaveBeenCalled();
     });
   });
 
@@ -162,34 +202,18 @@ describe(TitleBarDropdownComponent.name, () => {
       expect(route).toHaveBeenCalled();
     });
 
-    it('navback to parent', () => {
+    it('should emit backSelected and remove show class when navigateBack is called', () => {
+      const backSelectedSpy = jest.spyOn(component.backSelected, 'emit');
       const dropdownList = document.createElement('ul');
       dropdownList.classList.add('show');
-      const dropdownSpy = jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
+      jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
+
       component.navigateBack();
-      expect(dropdownSpy).toHaveBeenCalled();
+
+      expect(backSelectedSpy).toHaveBeenCalled();
+      expect(dropdownList.classList.contains('show')).toBeFalsy();
     });
   });
-
-  // helper functions
-  function testNgOnChange(extraItems?: any[]) {
-    component.keyPath = 'id';
-    component.textPath = 'name';
-    component.itemsSource = [
-      ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
-    ];
-
-    if (extraItems) {
-      extraItems.forEach(ei => component.itemsSource.push(ei));
-    }
-
-    fixture.detectChanges();
-  }
-
-  function getSectionTitle() {
-    return document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
-  }
 
   afterAll(() => {
     TestBed.resetTestingModule();

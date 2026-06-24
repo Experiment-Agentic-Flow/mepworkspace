@@ -160,24 +160,24 @@ namespace liveCount_e2e.Steps.CanvasFilters
       _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(5);
 
       // Filter out / in custom layer
-      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(6);
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(7);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
        "baselineFilterOutCustomLayer.webp",
        "actualFilterOutCustomLayer.webp",
        "croppedFilterOutCustomLayer.webp"
         ));
-      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(6);
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(7);
 
       // Filter out / in default layer
-      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(7);
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(8);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
        "baselineFilterOutDefaultLayer.webp",
        "actualFilterOutDefaultLayer.webp",
        "croppedFilterOutDefaultLayer.webp"
         ));
-      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(7);
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(8);
     }
 
     [When(@"the estimator draws takoff and non takeoff annotations on two separate layers")]

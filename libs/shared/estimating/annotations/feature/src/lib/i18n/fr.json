@@ -6,6 +6,7 @@
     "annotationFilters": "Filtres",
     "users": "Utilisateurs",
     "layers": "Calques",
+    "selectAllLayers": "Tout sélectionner",
     "layerDefault": "Par défaut",
     "annotationType": "Type d'annotation",
     "nonTakeoff": "Non saisie",
@@ -162,7 +163,6 @@
     }
   },
   "drawingsPanel": {
-    "findPlaceholder": "Trouver",
     "drawings": "Dessins",
     "scale": "Échelle",
     "status": "Statut",

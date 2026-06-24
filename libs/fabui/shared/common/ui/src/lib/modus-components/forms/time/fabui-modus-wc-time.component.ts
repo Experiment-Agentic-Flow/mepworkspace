@@ -10,6 +10,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcTimeInput } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 /**
  * Thin wrapper around `<modus-wc-time-input>` that implements `ControlValueAccessor`.
@@ -25,7 +27,7 @@ import { ModusWcTimeInput } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-time',
   standalone: true,
-  imports: [ModusWcTimeInput],
+  imports: [ModusWcTimeInput, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-time.component.scss',
   providers: [
@@ -36,6 +38,14 @@ import { ModusWcTimeInput } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-time-input
       [autoComplete]="autoComplete()"
       [bordered]="bordered()"
@@ -59,6 +69,13 @@ import { ModusWcTimeInput } from '@trimble-oss/moduswebcomponents-angular';
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-time-input>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcTime implements ControlValueAccessor {
@@ -80,6 +97,12 @@ export class FabuiModusWcTime implements ControlValueAccessor {
   showSeconds = input<boolean | undefined>(undefined);
   size = input<ModusSize | undefined>(undefined);
   step = input<number | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the time input. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the time input. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the time string (`HH:mm` or `HH:mm:ss`) whenever it changes. */

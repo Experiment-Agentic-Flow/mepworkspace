@@ -40,7 +40,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { webStorageConfig } from './module-configs/web-storage.config';
 
-import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
 import {
   PROJECTS_FEATURE_KEY,
   ProjectsConfig,
@@ -67,10 +66,11 @@ import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/application-settings/data-access/src/lib/shared-application-settings-data-access.module';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+
 import { API_SERVICE_BASE_URI } from './tokens';
 import {
   WorkPackagesDataAccessConfig,
@@ -92,7 +92,6 @@ import {
     StoreModule.forRoot(reducers, { metaReducers }),
 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
-    FabuiDataAccessModule,
 
     EffectsModule.forRoot([
       MepAuthenticateEffects,

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  effect,
   forwardRef,
   inject,
   input,
@@ -15,6 +16,8 @@ import {
   TextFieldTypes,
 } from '@trimble-oss/moduswebcomponents';
 import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 type AutoCapitalize = 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
 type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
@@ -32,7 +35,7 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
 @Component({
   selector: 'fabui-modus-wc-text',
   standalone: true,
-  imports: [ModusWcTextInput],
+  imports: [ModusWcTextInput, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-text.component.scss',
   providers: [
@@ -43,6 +46,14 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-text-input
       [autoCapitalize]="autoCapitalize()"
       [autoComplete]="autoComplete()"
@@ -69,15 +80,23 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
       [type]="type()"
       [value]="currentValue"
       (inputChange)="onInputChange($event)"
+      (inputFocus)="onInputFocus()"
       (inputBlur)="onInputBlur()"
     ></modus-wc-text-input>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcText implements ControlValueAccessor {
   // ---- modus-wc-text-input input mirrors ----
   autoCapitalize = input<AutoCapitalize | undefined>(undefined);
-  autoComplete = input<AutocompleteTypes | undefined>(undefined);
-  autoCorrect = input<'on' | 'off' | undefined>(undefined);
+  autoComplete = input<AutocompleteTypes | undefined>('off');
+  autoCorrect = input<'on' | 'off' | undefined>('off');
   bordered = input<boolean | undefined>(undefined);
   clearAriaLabel = input<string | undefined>(undefined);
   customClass = input<string | undefined>(undefined);
@@ -97,10 +116,22 @@ export class FabuiModusWcText implements ControlValueAccessor {
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
   type = input<TextFieldTypes | undefined>(undefined);
+  /** Sets the initial/controlled value of the input when not using a form control. */
+  value = input<string | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the input. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the input. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the string value whenever it changes. */
   valueChange = output<string>();
+  /** Emits when the input gains focus. */
+  inputFocus = output<void>();
+  /** Emits when the input loses focus. */
+  inputBlur = output<void>();
 
   // ---- Internal state ----
   currentValue = '';
@@ -109,6 +140,16 @@ export class FabuiModusWcText implements ControlValueAccessor {
   private readonly cdr = inject(ChangeDetectorRef);
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
+
+  constructor() {
+    effect(() => {
+      const v = this.value();
+      if (v !== undefined) {
+        this.currentValue = v;
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   // ---- ControlValueAccessor ----
 
@@ -139,8 +180,13 @@ export class FabuiModusWcText implements ControlValueAccessor {
     this.valueChange.emit(value);
   }
 
+  onInputFocus(): void {
+    this.inputFocus.emit();
+  }
+
   onInputBlur(): void {
     this.onTouched();
+    this.inputBlur.emit();
   }
 }
 

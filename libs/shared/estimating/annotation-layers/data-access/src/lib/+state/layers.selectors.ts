@@ -1,4 +1,4 @@
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { DEFAULT_LAYER_ID, LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LAYERS_FEATURE_KEY, LayersPartialState, LayersState } from './layers.reducer';
 
@@ -42,11 +42,19 @@ const isBusy = createSelector(
   (state: LayersState) => state.isLayerDeleteInProgress || state.isLayerSaveInProgress
 );
 
-const getActiveLayer = createSelector(getLayersState, (state) => {
-  return state.layers.find((x) => x.id === state.activeLayerId) || state.layers.find((x) => x.id === 'default') || null;
+const getActiveLayerName = createSelector(getLayersState, (state: LayersState) => state.activeLayerName);
+
+const getActiveLayer = createSelector(getActiveLayers, getActiveLayerName, (activeLayers, activeLayerName) => {
+  return (
+    activeLayers.find((x) => x.nodeName === activeLayerName) ||
+    activeLayers.find((x) => x.id === DEFAULT_LAYER_ID) ||
+    null
+  );
 });
 
-const getActiveLayerId = createSelector(getActiveLayer, (layer) => layer?.id);
+const getActiveLayerId = createSelector(getActiveLayer, (layer) => {
+  return layer?.id;
+});
 
 const getLayerTemplates = createSelector(getLayersState, (state) => state.layerTemplates);
 
@@ -76,6 +84,7 @@ export const layersQuery = {
   isBusy,
   getActiveLayer,
   getActiveLayerId,
+  getActiveLayerName,
   getLayerTemplates,
   getIsSaveTemplateDialogOpen,
   getIsLayerTemplateSaveInProgress,

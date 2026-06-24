@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { MaterialsGptUploadsEffects } from './uploads.effects';
-import { MaterialsGptUploadsFacade } from './uploads.facade';
 import { Action, Store } from '@ngrx/store';
 import * as UploadsActions from './uploads.actions';
 import { initialState, UPLOADS_FEATURE_KEY } from './uploads.reducer';
@@ -10,7 +9,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { UploadsService } from '../services/uploads/uploads.service';
 import { HttpResponse } from '@angular/common/http';
 import { PaginatedFileUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
-import { CatalogSupplier, Paginated } from '@hcworkspace/materials-gpt/feedme/model';
 jest.mock('file-saver', () => ({
   saveAs: jest.fn(),
 }));
@@ -42,9 +40,6 @@ describe('UploadsEffects', () => {
   };
 
   beforeEach(() => {
-    const uploadsFacadeStub = {
-      clearCatalogSuppliers: jest.fn(),
-    };
     const storeStub = {
       select() {},
     };
@@ -55,7 +50,6 @@ describe('UploadsEffects', () => {
       getFileUploads: jest.fn().mockReturnValue(of({})),
       uploadFiles: jest.fn().mockReturnValue(of({})),
       deleteFile: jest.fn().mockReturnValue(of({})),
-      getCatalogSuppliers: jest.fn().mockReturnValue(of({})),
       getFileStream: jest.fn().mockReturnValue(of({})),
     };
 
@@ -63,7 +57,6 @@ describe('UploadsEffects', () => {
       imports: [],
       providers: [
         MaterialsGptUploadsEffects,
-        { provide: MaterialsGptUploadsFacade, useFactory: () => uploadsFacadeStub },
         { provide: UploadsService, useFactory: () => uploadsServiceStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
@@ -139,7 +132,7 @@ describe('UploadsEffects', () => {
       expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc', 'test', 'PurchaseOrder');
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
     });
-  
+
     it('should dispatch loadFileUploadsSuccess with mockUploadsResponse if response.status === 204', () => {
       const mockUploadsResponse = {
         items: [],
@@ -200,97 +193,6 @@ describe('UploadsEffects', () => {
       effects.deleteFile$.subscribe((action) => (result = action));
       actions$.next(UploadsActions.deleteFile({ fileId: 1, fileName: 'file.txt' }));
       expect(result).toEqual(UploadsActions.deleteFileFailure({ errorMessage: error }));
-    });
-  });
-
-  describe('loadCatalogSuppliers$', () => {
-    it('should clear cache, load multiple pages recursively and dispatch success', (done) => {
-      const spyClear = jest.spyOn(TestBed.inject(MaterialsGptUploadsFacade) as any, 'clearCatalogSuppliers');
-
-      const page1: Paginated<CatalogSupplier> = {
-        items: [{ id: '1', name: 'Supplier1' }],
-        itemCount: 1,
-        totalItems: 2,
-        totalPages: 2,
-        pageNumber: 1,
-        pageSize: 10,
-      };
-
-      const page2: Paginated<CatalogSupplier> = {
-        items: [{ id: '2', name: 'Supplier2' }],
-        itemCount: 1,
-        totalItems: 2,
-        totalPages: 2,
-        pageNumber: 2,
-        pageSize: 10,
-      };
-
-      jest.spyOn(uploadsService, 'getCatalogSuppliers').mockReturnValueOnce(of(page1)).mockReturnValueOnce(of(page2));
-
-      effects.loadCatalogSuppliers$.subscribe((action) => {
-        expect(spyClear).toHaveBeenCalled();
-        expect(uploadsService.getCatalogSuppliers).toHaveBeenCalledTimes(2);
-        expect(action).toEqual(
-          UploadsActions.loadCatalogSuppliersSuccess({
-            catalogSuppliers: {
-              ...page2,
-              items: [...page1.items, ...page2.items],
-            },
-          })
-        );
-        done();
-      });
-
-      actions$.next(UploadsActions.loadCatalogSuppliers({ pageSize: 10, pageNumber: 1 }));
-    });
-  });
-
-  it('should dispatch loadCatalogSuppliersFailure on error', (done) => {
-    const error = { message: 'error' };
-
-    jest.spyOn(uploadsService, 'getCatalogSuppliers').mockReturnValue(throwError(() => error));
-
-    effects.loadCatalogSuppliers$.subscribe((action) => {
-      expect(action).toEqual(
-        UploadsActions.loadCatalogSuppliersFailure({
-          errorMessage: error.message,
-        })
-      );
-      done();
-    });
-
-    actions$.next(UploadsActions.loadCatalogSuppliers({ pageSize: 10, pageNumber: 1 }));
-  });
-
-  it('should append CatalogSupplierId for Catalog type with supplierId', (done) => {
-    const files = [new File(['a'], 'a.txt')];
-    const documentType = 'Catalog';
-    const catalogSupplierId = 'SUP123';
-    const uploadSpy = jest.spyOn(uploadsService as any, 'uploadFiles').mockImplementation((formData: FormData) => {
-      expect(formData.get('CatalogSupplierId')).toBe(catalogSupplierId);
-      return of(new FormData());
-    });
-    actions$.next(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
-    effects.uploadFiles$.subscribe((action) => {
-      expect(uploadSpy).toHaveBeenCalled();
-      expect(action).toEqual(UploadsActions.uploadFilesComplete({ results: [{ fileName: 'a.txt', success: true }] }));
-      done();
-    });
-  });
-
-  it('should NOT append CatalogSupplierId for non-Catalog type', (done) => {
-    const files = [new File(['a'], 'a.txt')];
-    const documentType = 'Invoice';
-    const catalogSupplierId = 'SUP123';
-    const uploadSpy = jest.spyOn(uploadsService as any, 'uploadFiles').mockImplementation((formData: FormData) => {
-      expect(formData.get('CatalogSupplierId')).toBeNull();
-      return of(new FormData());
-    });
-    actions$.next(UploadsActions.uploadFiles({ files, documentType, catalogSupplierId }));
-    effects.uploadFiles$.subscribe((action) => {
-      expect(uploadSpy).toHaveBeenCalled();
-      expect(action).toEqual(UploadsActions.uploadFilesComplete({ results: [{ fileName: 'a.txt', success: true }] }));
-      done();
     });
   });
 
@@ -378,7 +280,7 @@ describe('UploadsEffects', () => {
       jest.spyOn(uploadsService, 'uploadFiles').mockImplementation(() => of(new FormData()));
 
       // Act
-      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
+      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Invoice' }));
 
       // Assert
       effects.uploadFiles$.subscribe((action) => {
@@ -404,7 +306,7 @@ describe('UploadsEffects', () => {
       });
 
       // Act
-      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
+      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Invoice' }));
 
       // Assert
       effects.uploadFiles$.subscribe((action) => {
@@ -425,7 +327,7 @@ describe('UploadsEffects', () => {
       const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
       jest.spyOn(uploadsService, 'uploadFiles').mockImplementation(() => throwError(() => new Error('upload failed')));
 
-      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
+      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Invoice' }));
 
       effects.uploadFiles$.subscribe((action) => {
         expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);

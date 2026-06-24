@@ -1,5 +1,7 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableEuroClassification, CableLength, CableOptions, Cpc, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditCanceledEvent,
   EditingStartEvent,
@@ -12,13 +14,22 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Guid } from 'guid-typescript';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
   name: string;
 }
+
+export type EarthFaultSelectivityDeviceField = 'ocpd' | 'rcd';
+
+export type EarthFaultSelectivityRowData = Pick<
+  DisplayableDeviceCombination,
+  'ownerId' | 'ocpd' | 'rcd' | 'ocpdOptions' | 'rcdOptions'
+>;
+
+export type RcdSelectionRowData = Pick<DisplayableDeviceCombination, 'hasRcd'>;
+
 
 export type BulkEditFilterOperation =
   | '='
@@ -35,6 +46,8 @@ export type BulkEditFilterOperation =
   | 'anyof'
   | 'noneof';
 
+type BulkEditCellTemplate = string | ((container: HTMLElement, cellInfo: any) => void);
+
 export interface BulkEditColumnOptions {
   dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
@@ -42,6 +55,7 @@ export interface BulkEditColumnOptions {
   width?: number | string;
   minWidth?: number;
   allowEditing?: boolean;
+  disable?: boolean;
   allowFiltering?: boolean;
   allowHeaderFiltering?: boolean;
   filterOperations?: BulkEditFilterOperation[];
@@ -49,7 +63,7 @@ export interface BulkEditColumnOptions {
   sortOrder?: 'asc' | 'desc';
   sortIndex?: number;
   visible?: boolean;
-  cellTemplate?: string;
+  cellTemplate?: BulkEditCellTemplate;
   editCellTemplate?: string;
   lookup?: {
     dataSource: any[] | (() => any[]);
@@ -58,7 +72,7 @@ export interface BulkEditColumnOptions {
   };
   headerFilter?: {
     dataSource?: any;
-    search?: { enabled?: boolean };
+    search?: { enabled?: boolean, searchExpr?: string | string[] };
   };
   validationRules?: any[];
   columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
@@ -70,9 +84,15 @@ export interface BulkEditColumnOptions {
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
   alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
   editorOptions?: Record<string, any>;
+  fixed?: boolean; 
+  fixedPosition?: 'left' | 'right';
+  visibleIndex?: number;
 }
 
 export interface BulkEditGridOptions {
+  columnFixing?: {
+    enabled: boolean;
+  };
   columns: BulkEditColumnOptions[];
   keyExpr?: string;
   dataSource?: any[];
@@ -145,6 +165,7 @@ export interface BulkEditGridOptions {
   };
 
   onCellValueChanged?: (event: any) => void;
+  onCellPrepared?: (event: CellPreparedEvent) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
@@ -182,7 +203,7 @@ export interface DisplayableViewCable extends ViewCable {
   cableNeutralSettingDisplayName?: DisplayableCableNeutral | null;
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
-  isCableThermalInsulationAvailable?: boolean | null;
+  displayableCableThermalInsulation?: DisplayableCableThermalInsulation | null;
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
   displayableComplianceRules?: DisplayableComplianceRules | null;
   displayableInGroundProperties?: DisplayableInGroundProperties | null;
@@ -190,6 +211,7 @@ export interface DisplayableViewCable extends ViewCable {
   displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
   displayableParallelCablesSettings?: DisplayableParallelCablesSettings | null;
   displayableGroupedCablesSettings?: DisplayableGroupedCablesSettings | null;
+  displayableCableCalculation?: DisplayableCableCalculation | null;
 }
 
 export interface DisplayableCableType {
@@ -199,7 +221,16 @@ export interface DisplayableCableType {
 }
 
 export interface DisplayableCableLength {
+  lengthValidation?: NumberValidation | null;
   overrideDesignAllowanceTypeDisplayName?: string | null;
+}
+
+export interface NumberValidation {
+  mustBeInteger?: boolean | null;
+  minValue?: number | null;
+  minValueInclusive?: boolean | null;
+  maxValue?: number | null;
+  maxValueInclusive?: boolean | null;
 }
 
 export interface DisplayableCableEuroClassification {
@@ -224,18 +255,16 @@ export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
 }
 
+export interface DisplayableCableThermalInsulation {
+  available?: boolean | null;
+  distanceValidation?: NumberValidation | null;
+  overrideCiValidation?: NumberValidation | null;
+}
+
 export interface DisplayableCableThermalSettings {
   available?: boolean | null;
   isInGround?: boolean | null;
   temperatureValidation?: NumberValidation | null;
-}
-
-export interface NumberValidation {
-  mustBeInteger?: boolean | null;
-  minValue?: number | null;
-  minValueInclusive?: boolean | null;
-  maxValue?: number | null;
-  maxValueInclusive?: boolean | null;
 }
 
 export interface DisplayableComplianceRules {
@@ -260,14 +289,35 @@ export interface DisplayableConduitTrunkingMaterial {
 }
 
 export interface DisplayableParallelCablesSettings {
+  noInParallelValidation?: NumberValidation | null;
   isSpacedMoreThanTwoAvailable?: boolean | null;
 }
 
 export interface DisplayableGroupedCablesSettings {
+  noInGroupValidation?: NumberValidation | null;
   groupingArrangementAvailable?: boolean | null;
   groupingArrangementDisplayName?: string | null; 
   noOfSupportsAvailable?: boolean | null; 
   spacingModeSelectionAvailable?: boolean | null;
+}
+
+export interface DisplayableCableCalculation {
+  calculatedPhaseSizeDisplayName?: string | null;
+  calculatedNeutralSizeDisplayName?: string | null;
+  calculatedSeparateCpcSizeDisplayName?: string | null;
+}
+
+/**
+ * Cached load options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewLoad currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditLoadRowOptions {
+  loadId: string;
+  stateHash: string | null;
+  options: LoadOptions | null;
+  loading: boolean;
+  error?: string | null;
 }
 
 /**
@@ -294,14 +344,14 @@ export interface BulkEditCableRowOptions {
 export interface ViewCablePatch {
   name?: string | null;
   description?: string | null;
-  connectionType?: number | null;
+  connectionType?: ElectricalConnectionType | null;
   cableType?: { id?: number | null } | null;
   size?: { id?: number | null; isAuto?: boolean | null } | null;
   installationMethod?: { id?: number | null } | null;
   configuration?: number | null;
   cableMaterial?: number | null;
   conduitTrunkingMaterial?: number | null;
-  cableLength?: { length?: number | null } | null;
+  cableLength? : CableLength | null;
   cableThermalSettings?: { temperature?: number | null } | null;
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
@@ -323,7 +373,8 @@ export interface ViewCablePatch {
     groupingArrangement?: GroupingArrangement | null;
     noOfSupports?: number | null;
     spacing?: number | null;
-  } | null;
+    } | null;
+    cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -331,6 +382,19 @@ export interface BatchUpdateCablesRequest {
   cables: ViewCable[];
   activeCableId: string | null;
   patch: ViewCablePatch;
+}
+
+// Request body for PATCH batchupdate/{projectId}
+export interface BatchUpdateDeviceCombinationRequest {
+  devicesToUpdate: DisplayableDeviceCombination[];
+  appliedStates: DisplayableDeviceCombination[];
+}
+
+export interface BatchUpdateDeviceCombinationResult {
+  currentState: DisplayableDeviceCombination | null; // server-computed full row after merge
+  //refusedFields: string[];   // fields the server rejected (e.g., user tried to set RCD but OCPD has it built-in)
+  validations: string[];     // validation messages for this row
+  coercedChanges: string[];  // fields the server changed beyond what was requested
 }
 
 // A single cable result inside the batch response.
@@ -346,6 +410,11 @@ export interface BatchUpdateCableResult {
 export interface BatchUpdateCablesResponse {
   results: BatchUpdateCableResult[];
   activeCableOptions: CableOptions | null;
+}
+
+// Response from PATCH batchupdate/{projectId}
+export interface BatchUpdateDeviceCombinationResponse{
+  results: BatchUpdateDeviceCombinationResult[];
 }
 
 // Response from POST cable/batchapply/{projectId}
@@ -372,10 +441,39 @@ export interface ApplyResponseForMultipleCables {
   eventIds: string[];
 }
 
+export interface ApplyResponseForMultipleLoads {
+  // Whether the overall apply operation succeeded.
+  success: boolean;
+
+  // General messages from the apply operation.
+  messages: string[];
+
+  // Warnings keyed by load ID.
+  warningsByLoadId: { [loadId: string]: string[] };
+
+  // Errors keyed by load ID.
+  errorsByLoadId: { [loadId: string]: string[] };
+
+  // Load IDs that were successfully updated.
+  updatedLoadIds: string[];
+
+  // Load IDs that failed to update.
+  failedLoadIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
+}
+
 // The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
 export interface BulkEditFilter {
   include? : any;
   exclude? : any;
+}
+
+export interface DesignAllowance {
+  overrideDesignAllowance: number | null;
+  overrideDesignAllowanceType: AllowanceType | null;
+  shouldOverrideDesignAllowance: boolean | null;
 }
 
 //#region Bulk protective devices types
@@ -388,6 +486,9 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   protectedComponentName? : string;
   hasRcd? : boolean;
   hasAfdd? : boolean;
+  ocpdOptions?: DeviceOptions | null;
+  afddOptions?: DeviceOptions | null;
+  rcdOptions?: DeviceOptions | null;
 }
 
 export interface BulkEditProtectiveDeviceRowOptions {
@@ -403,4 +504,170 @@ export interface DeviceOwnershipFilter {
   locationId?: string;
 }
 
+/**
+ * Response from POST protectiveDevice/batchapply/{projectId}
+ */
+export interface ApplyResponseForMultipleProtectiveDevices extends ApplyResponse {
+  warningsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  errorsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  updatedProtectiveDeviceIds: string[];
+  failedProtectiveDeviceIds: string[];
+}
+
+/**
+ * The result of a batch apply operation for protective devices.
+ */
+export interface BatchUpdateProtectiveDevicesResponse {
+  results: BatchUpdateProtectiveDeviceResult[];
+}
+
+/**
+ * The result for a protective device inside the batch apply response.
+ */
+export interface BatchUpdateProtectiveDeviceResult {
+  ownerId: string;
+  locationId: string;
+  currentState: DisplayableDeviceCombination | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[];
+}
+
 //#endregion
+
+
+/** Mirrors the backend DisplayableViewLoad (extends ViewLoad with display names). */
+export interface DisplayableViewLoad extends ViewLoad {
+  connectionTypeDisplayName?: string | null;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
+  displayableLoadType?: DisplayableLoadType | null;
+  displayableDiversityFactor?: DisplayableDiversityFactor | null;
+  displayableTruePower?: DisplayableTruePower | null;
+  displayableLoading?: DisplayableLoading | null;
+  displayableVoltageDropPercentage?: number | null;
+  displayableMaxCableSize?: DisplayableMaxCableSize | null;
+}
+
+export interface DisplayableMaxCableSize {
+  maxCableSizeDisplayValue?: string | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableTruePower {
+  calculatedTruePowerDisplayValue?: number | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableDiversityFactor {
+  diversityFactorValidation?: NumberValidation | null;
+  calculatedDiversityFactor?: number | null;
+}
+
+export interface DisplayableDomesticLighting {
+  domesticLightingValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketIsForSpecificEquipment {
+  socketIsForSpecificEquipmentValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableSocketUsedUnderSupervision {
+  socketUsedUnderSupervisionValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableIs30mARcdRequired {
+  is30mARcdRequiredValue?: boolean | null;
+  available?: boolean | null;
+}
+
+export interface DisplayableLoadType {
+  descriptionDisplayName?: string | null;
+  domesticLighting?: DisplayableDomesticLighting | null;
+  lengthToFirstFittingAvailable?: boolean | null;
+  lengthToFirstFittingValidation?: NumberValidation | null;
+  installedInLocationWhichRequiresAfddAvailable?: boolean | null;
+  socketIsForSpecificEquipment?: DisplayableSocketIsForSpecificEquipment | null;
+  socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
+  socketUsedUnderSupervision?: DisplayableSocketUsedUnderSupervision | null;
+  socketNotInDwellingAvailable?: boolean | null;
+  is30mARcdRequired?: DisplayableIs30mARcdRequired | null;
+}
+
+export interface DisplayableLoading {
+  currentValidation?: NumberValidation | null;
+  powerFactorValidation?: NumberValidation | null;
+  thirdHarmonicValidation?: NumberValidation | null;
+}
+
+export interface CustomColumn {
+  colId?: string;
+  dataField?: string;
+  caption?: string;
+  dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
+  width?: number;
+  allowEditing?: boolean;
+  allowFiltering?: boolean;
+  allowSorting?: boolean;
+  visibleIndex?: number;
+}
+
+export interface BulkEditExtraColumnInfo {
+  Name?: string;
+  Values?: Record<string, any>;
+  ColumnIndex?: number;
+  Caption?: string;
+  Width?: number;
+}
+
+export interface BulkEditExtraInfo {
+  Columns?: BulkEditExtraColumnInfo[];
+}
+
+//
+// Batch Update Models for Loads
+//
+
+// Patch object for ViewLoad — all properties nullable for partial updates.
+export interface ViewLoadPatch {
+  connectionType?: ElectricalConnectionType | null;
+  loadType?: {
+    id?: number | null;
+    isDomesticLighting?: boolean | null;
+    lengthToFirstFitting?: number | null;
+    installedInLocationWhichRequiresAfdd?: boolean | null;
+    socketIsForSpecificEquipment?: boolean | null;
+    socketUsedByInstructedOrSkilledPerson?: boolean | null;
+    socketUsedUnderSupervision?: boolean | null;
+    socketNotInDwelling?: boolean | null;
+  } | null;
+  loading?: { current?: number | null; thirdHarmonic?: number | null; powerFactor?: number | null } | null;
+  disconnection?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  diversity?: { diversityFactor?: number | null; isDuty?: boolean | null } | null;
+  cableSizing?: { maxCableSize?: number | null } | null;
+  voltageDrop?: { limitPercentage?: number | null; useGlobalLimit?: boolean | null } | null;
+}
+
+// Request body for PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsRequest {
+  loads: ViewLoad[];
+  activeLoadId: string | null;
+  patch: ViewLoadPatch;
+}
+
+// A single load result inside the batch response.
+export interface BatchUpdateLoadResult {
+  loadId: string;
+  currentState: DisplayableViewLoad | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[] | null;
+}
+
+// Response from PATCH load/batchupdate/{projectId}
+export interface BatchUpdateLoadsResponse {
+  results: BatchUpdateLoadResult[];
+  activeLoadOptions: LoadOptions | null;
+}

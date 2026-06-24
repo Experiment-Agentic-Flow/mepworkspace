@@ -1,7 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import type { FSObject } from 'trimble-connect-sdk';
 import { DEFAULT_REFERENCE_MODEL_OPACITY, ModelClassificationType } from './model-classification.models';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- prototype TC IDs must track app environment replacements
+import { environment } from 'apps/fabui-design/src/environments/environment';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
 
 /** Session overrides keyed by `${projectId}:${modelId}`. */
 type OverrideKey = string;
@@ -11,13 +14,33 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
 }
 
 /**
- * Default classification from filename when no override exists.
+ * TC project IDs whose models are pre-classified via filename heuristics
+ * so Corsa / Reference / Other sections are pre-populated for testing.
+ * All other projects default every model to `'new'` (triage flow).
  *
- * Returns `'new'` for files that look ambiguous (e.g. coordination views)
- * so they land in the "New model" triage section. Files with a clear
- * role get auto-classified to keep the triage list short.
+ * Built dynamically from `protoTcProjectMap` so company-specific project
+ * variants (e.g. "Downtown Office Complex (Braconier)") are included
+ * without hardcoding each production TC project ID.
  */
-export function defaultClassificationFromFileName(fileName: string): ModelClassificationType {
+
+const DEMO_PROJECTS_WITH_HEURISTICS = new Set([
+  'yo3lngPShY4', // Downtown Office Complex (staging fallback)
+  'fw1diuMv6YY', // University Science Building (staging fallback)
+  ...Object.values(environment.protoTcProjectMap ?? {}).map((e) => e.projectId),
+]);
+
+const DOWNTOWN_OFFICE_TC_PROJECT_IDS = new Set([
+  'yo3lngPShY4', // Downtown Office Complex (staging fallback)
+  environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? '',
+].filter(Boolean));
+
+/**
+ * Filename-based classification heuristic.
+ *
+ * Used only for demo projects listed in `DEMO_PROJECTS_WITH_HEURISTICS`
+ * to pre-populate sections for testing.
+ */
+export function classifyByFileName(fileName: string): ModelClassificationType {
   const lower = (fileName || '').toLowerCase();
 
   if (lower.includes('westminster') || lower.includes('wesminster')) {
@@ -38,6 +61,28 @@ export function defaultClassificationFromFileName(fileName: string): ModelClassi
 }
 
 /**
+ * Default classification when no session override exists.
+ *
+ * Demo projects (Downtown Office Complex) use filename heuristics;
+ * all other projects return `'new'` so models land in the triage
+ * section behind the "Fetch New Models" scan gate.
+ */
+export function defaultClassificationFromFileName(fileName: string, projectId?: string | null): ModelClassificationType {
+  if (projectId && DEMO_PROJECTS_WITH_HEURISTICS.has(projectId)) {
+    return classifyByFileName(fileName);
+  }
+  return 'new';
+}
+
+/**
+ * Filename-based **suggestion** shown in the triage UI
+ * ("Suggested: Fab", "Suggested: Reference", etc.).
+ */
+export function suggestClassificationFromFileName(fileName: string): ModelClassificationType {
+  return classifyByFileName(fileName);
+}
+
+/**
  * Session-based model classification for the viewer models panel (Corsa / Reference / Other).
  * Team persistence will replace in-app overrides later.
  *
@@ -47,8 +92,11 @@ export function defaultClassificationFromFileName(fileName: string): ModelClassi
  */
 @Injectable({ providedIn: 'root' })
 export class ModelClassificationService {
+  private readonly featureVisibility = inject(FeatureVisibilityService);
   private readonly projectId = signal<string | null>(null);
   private readonly overrides = new Map<OverrideKey, ModelClassificationType>();
+  /** Version snapshot recorded when a model is explicitly classified. */
+  private readonly recordedVersions = new Map<OverrideKey, string>();
   /** Models hidden via "Remove from project" for the current session. */
   private readonly removedModelIds = new Map<string, Set<string>>();
 
@@ -91,7 +139,7 @@ export class ModelClassificationService {
    */
   getEffectiveClassification(projectId: string | null, modelId: string, fileName: string): ModelClassificationType {
     if (!projectId) {
-      return defaultClassificationFromFileName(fileName);
+      return defaultClassificationFromFileName(fileName, projectId);
     }
     const removed = this.removedModelIds.get(projectId);
     if (removed?.has(modelId)) {
@@ -101,7 +149,21 @@ export class ModelClassificationService {
     if (o !== undefined) {
       return o;
     }
-    return defaultClassificationFromFileName(fileName);
+    const heuristic = defaultClassificationFromFileName(fileName, projectId);
+    // When the new-model demo scenario is off, suppress the 'new' heuristic for
+    // the Downtown Office coordination model so the triage section stays empty.
+    if (heuristic === 'new' && this.isDowntownCoordinationDemoModel(projectId, fileName)) {
+      const demoEnabled = this.featureVisibility.isVisible('viewerNewModelDemo')();
+      if (!demoEnabled) {
+        return 'other';
+      }
+    }
+    return heuristic;
+  }
+
+  private isDowntownCoordinationDemoModel(projectId: string, fileName: string): boolean {
+    if (!DOWNTOWN_OFFICE_TC_PROJECT_IDS.has(projectId)) return false;
+    return (fileName || '').toLowerCase().includes('coordination');
   }
 
   /**
@@ -116,11 +178,17 @@ export class ModelClassificationService {
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(fileName: string): ModelClassificationType {
-    return defaultClassificationFromFileName(fileName);
+    return suggestClassificationFromFileName(fileName);
   }
 
-  classify(projectId: string, modelId: string, type: ModelClassificationType, fileName?: string): void {
-    this.overrides.set(overrideKey(projectId, modelId), type);
+  classify(projectId: string, modelId: string, type: ModelClassificationType, fileName?: string, vid?: string): void {
+    const key = overrideKey(projectId, modelId);
+    this.overrides.set(key, type);
+    if (vid) {
+      this.recordedVersions.set(key, vid);
+    } else {
+      this.recordedVersions.delete(key);
+    }
     const removed = this.removedModelIds.get(projectId);
     removed?.delete(modelId);
     this.bumpState();
@@ -128,15 +196,62 @@ export class ModelClassificationService {
   }
 
   removeFromProject(projectId: string, modelId: string): void {
+    const key = overrideKey(projectId, modelId);
     let set = this.removedModelIds.get(projectId);
     if (!set) {
       set = new Set<string>();
       this.removedModelIds.set(projectId, set);
     }
     set.add(modelId);
-    this.overrides.delete(overrideKey(projectId, modelId));
+    this.overrides.delete(key);
+    this.recordedVersions.delete(key);
     this.bumpState();
     this.visualRefreshRequested.next({ modelId });
+  }
+
+  /**
+   * Whether a single model is outdated.
+   *
+   * Works for contexts that don't have a full FSObject array (e.g. the project
+   * dashboard). The real vid-comparison path in `getOutdatedModelIds` handles
+   * FSObject-based callers; this method covers the demo flag and, in future,
+   * can be extended with persisted version metadata.
+   */
+  isModelOutdated(projectId: string | null, modelId: string, modelName: string): boolean {
+    if (!projectId) return false;
+    const demoEnabled = this.featureVisibility.isVisible('viewerOutdatedModelDemo')();
+    if (demoEnabled) {
+      return this.isDowntownWestminsterDemoModel(projectId, { id: modelId, nm: modelName } as FSObject);
+    }
+    return false;
+  }
+
+  /**
+   * Models that have changed version in Trimble Connect since they were last
+   * explicitly classified in this session.
+   */
+  getOutdatedModelIds(projectId: string, files: FSObject[]): Set<string> {
+    const outdated = new Set<string>();
+    const demoEnabled = this.featureVisibility.isVisible('viewerOutdatedModelDemo')();
+    for (const file of files) {
+      if (demoEnabled && this.isDowntownWestminsterDemoModel(projectId, file)) {
+        outdated.add(file.id);
+        continue;
+      }
+      const key = overrideKey(projectId, file.id);
+      const classifiedType = this.overrides.get(key);
+      if (!classifiedType || classifiedType === 'new') {
+        continue;
+      }
+      const recordedVid = this.recordedVersions.get(key);
+      if (!recordedVid || !file.vid) {
+        continue;
+      }
+      if (recordedVid !== file.vid) {
+        outdated.add(file.id);
+      }
+    }
+    return outdated;
   }
 
   isModelRemoved(projectId: string | null, modelId: string): boolean {
@@ -155,7 +270,9 @@ export class ModelClassificationService {
   partitionForModelsTab(
     projectId: string | null,
     files: FSObject[],
+    options?: { simplifiedIngestion?: boolean },
   ): { newSection: FSObject[]; corsaSection: FSObject[]; otherSection: FSObject[] } {
+    const simplifiedIngestion = options?.simplifiedIngestion ?? false;
     const newSection: FSObject[] = [];
     const corsaSection: FSObject[] = [];
     const otherSection: FSObject[] = [];
@@ -163,7 +280,7 @@ export class ModelClassificationService {
       const t = this.getEffectiveClassification(projectId, f.id, f.nm || '');
       if (t === 'new') {
         newSection.push(f);
-      } else if (t === 'corsa' || t === 'reference') {
+      } else if (t === 'corsa' || (t === 'reference' && !simplifiedIngestion)) {
         corsaSection.push(f);
       } else {
         otherSection.push(f);
@@ -231,6 +348,14 @@ export class ModelClassificationService {
   private isWestminsterName(fileName: string): boolean {
     const lower = (fileName || '').toLowerCase();
     return lower.includes('westminster') || lower.includes('wesminster');
+  }
+
+  private isDowntownWestminsterDemoModel(projectId: string, file: FSObject): boolean {
+    if (!DOWNTOWN_OFFICE_TC_PROJECT_IDS.has(projectId)) {
+      return false;
+    }
+    const lowerName = (file.nm || '').toLowerCase();
+    return lowerName.includes('westminster pipe demo 2024') || lowerName.includes('wesminster pipe demo 2024');
   }
 
   private bumpState(): void {

@@ -9,7 +9,7 @@ import { CreateCostlibraryComponent } from './components/cost-libraries/createco
 import { CostLibrariesComponent } from './components/cost-libraries/libraries/costlibraries.component';
 import { ViewCostLibrariesComponent } from './components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
 import { ItemRowContainerComponent } from './components/items/ItemRowContainer/ItemRowContainerComponent';
-import { ItemsContainerComponent } from './components/items/ItemsContainer/ItemsContainerComponent';
+import { ItemsContainerComponent } from './components/items/ItemsContainer/items-container.component';
 import { CostLibrarySettingsComponent } from './components/cost-libraries/cost-library-settings/cost-library-settings.component';
 import { EditAssembliesContainerComponent } from './components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 import { EditAssembliesHeaderComponent } from './components/assemblies/edit-assemblies-header/edit-assemblies-header.component';
@@ -29,13 +29,14 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { AssembliesFormulaCalculatorComponent } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/feature';
 import { EditFormulaDefinitionComponent } from './components/assemblies/edit-formula-definition/edit-formula-definition.component';
+import { ItemLookupTableComponent } from './components/assemblies/item-lookup-table/item-lookup-table.component';
 
 const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
   { path: 'cost', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards] },
+  { path: 'costs/create', component: CreateCostlibraryComponent, canActivate: [...authGuards], data: { isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [...authGuards] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [...authGuards] },
   { path: 'units', component: LibrariesComponent, canActivate: [...authGuards] },
@@ -72,6 +73,7 @@ export const librariesRoutes: Route[] = [
     EditAssembliesContainerComponent,
     EditAssemblyMemberComponent,
     EditVariableComponent,
+    ItemLookupTableComponent,
     EditFormulaDefinitionComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,

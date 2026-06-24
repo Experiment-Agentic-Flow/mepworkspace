@@ -20,23 +20,24 @@ import {
   ClearCreatedLabEqDb,
   ClearDuplicatedLabEqDb,
 } from './labeqdb.actions';
-import { LabEqDbsState, initialLabEqDbState, reducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
+import { initialLabEqDbState, reducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
+import { LabEqDbsState } from './lab-eq-dbs-state.interface';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType } from '../models/dto/lab-eq-db-dto';
 import * as LabEqActions from './labeqdb.actions';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
-import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
-import {
-  BaseRateColumn,
-  LabEqRateTableDto,
-  LabEqUserRateColumnType,
-  UserRateColumn,
-} from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/lab-eq-blended-rate-table-dto';
+import { RateTableBlend } from '../models/dto/rate-table-blend';
+import { BaseRateColumn } from '../models/dto/base-rate-column';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { LabEqUserRateColumnType, UserRateColumn } from '../models/dto/user-rate-column';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
+import { MemberBaseRate } from '../models/dto/member-base-rate';
+import { MemberUserRate } from '../models/dto/member-user-rate';
 import { forkJoin } from 'rxjs';
 
 interface TestSchema {

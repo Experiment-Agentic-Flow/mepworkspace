@@ -17,12 +17,12 @@ import {
   EstimateItem,
   EstimateItemGroupRow,
   EstimateItemParentFooter,
-} from '../../../../data/EstimateItem';
+} from '../../../../data/estimate-item';
 import { TranslocoService } from '@jsverse/transloco';
 import { LinkedMeasurementsService } from './linked-measurements.service';
 import { inject, Injector, runInInjectionContext } from '@angular/core';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../../../services/estimate-data-access';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemPassModifier } from '../../estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from '../../estimate-command-spinner-controller';
@@ -59,7 +59,7 @@ export class UpdateEstimateItemsFromLinkedMeasurementsCommand {
     }
 
     const viewInfo = this.viewState.getViewInfo();
-    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems) {
       state.isHidden = canUpdate;
       canUpdate = false;
     }

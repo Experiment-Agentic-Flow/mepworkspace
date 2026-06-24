@@ -5,23 +5,47 @@ import { HttpClientModule } from '@angular/common/http';
 describe('ModalUrlService', () => {
   let service: ModalUrlService;
 
-  beforeEach(() =>
+  beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-    })
-  );
-
-  beforeEach(() => {
+    });
     service = TestBed.inject(ModalUrlService);
   });
 
   describe('register', () => {
-    it('should register urls and allow isModal to identify registered paths', () => {
-      const urls = ['url1', 'url2'];
-      service.register(urls);
-      expect(service.isModal('url1')).toBe(true);
+    it('should register urls so that isModal returns true when url contains a registered path', () => {
+      service.register(['libraries/costs/create', 'projects/new']);
+      expect(service.isModal('/libraries/costs/create')).toBe(true);
+      expect(service.isModal('/projects/new/step1')).toBe(true);
+    });
+
+    it('should not register the same url twice when register is called multiple times with duplicates', () => {
       service.register(['url1']);
-      expect(service.isModal('url3')).toBe(false);
+      service.register(['url1', 'url2']);
+      expect(service.isModal('url1')).toBe(true);
+      expect(service.isModal('url2')).toBe(true);
+    });
+
+    it('should use substring matching so that isModal returns true when url contains a registered path', () => {
+      service.register(['costs']);
+      expect(service.isModal('/libraries/costs/create')).toBe(true);
+    });
+  });
+
+  describe('isModal', () => {
+    it('should return false when no urls have been registered', () => {
+      expect(service.isModal('libraries/costs/create')).toBe(false);
+    });
+
+    it('should return false when url does not contain any registered path', () => {
+      service.register(['projects/new']);
+      expect(service.isModal('libraries/costs/create')).toBe(false);
+    });
+
+    it('should return true when url exactly matches a registered path', () => {
+      service.register(['url1']);
+      expect(service.isModal('url1')).toBe(true);
     });
   });
 

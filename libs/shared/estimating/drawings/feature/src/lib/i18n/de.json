@@ -3,6 +3,8 @@
   "create": "Erstellen",
   "cancel": "Abbrechen",
   "drawings": {
+    "noDrawingsAdded": "[No drawings have been added]",
+    "selected": "[selected]",
     "deleteDrawing": "Zeichnung löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
     "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
@@ -21,7 +23,8 @@
     "scaleNotDetected": "Scale could not be detected automatically",
     "calibrateDrawing": "Zeichnung kalibrieren",
     "drawingsConvertedProgressText": "[{{drawingsConverted}} of {{totalDrawingToConvert}} converted]",
-    "drawingsText": "[Drawings]",
+    "drawings": "[drawings]",
+    "displayingXOfYDrawings": "[Displaying {{x}} of {{y}} drawings]",
     "drawingsConverted": "[drawings converted]",
     "drawingsSuccessfullyConverted": "[drawings successfully converted.]",
     "conversionsFailed": "[conversions failed]",
@@ -57,7 +60,11 @@
       "removeSavedDrawingFirstPart": "Sie können die Zeichnung nicht entfernen,",
       "removeSavedDrawingSecondPart": "da ihr bereits Abnahmen zugeordnet sind.",
       "autoRenameDrawings": "[Automatically rename drawing(s)]",
-      "autoRenameDrawingsTooltip": "[Sets the drawing name based on data from the drawing's title block.]"
+      "autoRenameDrawingsTooltip": "[Sets the drawing name based on data from the drawing's title block.]",
+      "prefix": "[Prefix]",
+      "suffix": "[Suffix]",
+      "drawingNamePreview": "[drawing name]",
+      "previewLabel": "[Preview]"
     },
     "drawingScale": {
       "chooseAScale": "Ein Masstab wählen",
@@ -119,6 +126,8 @@
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
     "uploadDrawing": "Zeichnung hochladen",
+    "uploadedOldestFirst": "[Uploaded (oldest first)]",
+    "uploadedMostRecentFirst": "[Uploaded (most recent first)]",
     "addDrawings": "Zeichnungen hinzufügen",
     "addDrawingsModalTitle": "Zeichnungen hinzufügen",
     "addFromFile": "Dokumentenmanager",
@@ -149,7 +158,6 @@
     "drawingsSelected": "ausgewählte Zeichnungen",
     "cancel": "Abbrechen",
     "dateFormat": "dd.MM.yyyy",
-    "search": "Suchen",
     "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
     "noScaleSelected": "Kein Massstab ausgewählt",
     "uniqueNameValidation": "[Drawing number and name combination must be unique]",
@@ -200,7 +208,6 @@
   },
   "graphicalTakeoff": {
     "filterList": "Liste filtern",
-    "searchDrawings": "[Search Drawings]",
     "footer": {
       "scale": "Massstab"
     },

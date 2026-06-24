@@ -1,5 +1,5 @@
-import { EstimatingEntity } from './TwineRec';
-import { Estimate } from './Estimate';
+import { EstimatingEntity } from './estimating-entity';
+import { Estimate } from './estimate';
 import {
   DisplayCategory,
   FieldValueRec,
@@ -14,7 +14,7 @@ import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem } from './estimate-item';
 import { WbsTypeFlags } from './WbsTypeFlags';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { WbsItemFlags } from './WbsItemFlags';
@@ -1021,25 +1021,5 @@ export class WbsItem extends WbsItemBase {
     });
 
     return displayCategories;
-  }
-}
-
-export class WbsItemCostTypeTotal {
-  constructor(
-    public total: number,
-    public unitCost: number
-  ) {}
-}
-
-// DVRBCB
-// this is an idea for not carrying about a group type on an estrec
-export class WbsItemGroupRow extends WbsItem {
-  constructor(
-    estimateOrEstimateId: string | Estimate,
-    id: string = "",
-    parentWbsTypeOrWbsTypeId?: string | WbsType,
-    parentWbsItemId?: string
-  ) {
-    super(estimateOrEstimateId, id, "", "", parentWbsTypeOrWbsTypeId, parentWbsItemId);
   }
 }

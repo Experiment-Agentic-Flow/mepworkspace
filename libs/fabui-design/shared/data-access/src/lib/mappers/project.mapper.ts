@@ -5,8 +5,16 @@ import type {
   SearchProjectsRequest,
   TrimbleConnectInfo,
   UpdateProjectRequest,
-} from '@hcworkspace/fabui/projects/model';
+} from '@hcworkspace/fabui/projects/models';
 import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
+
+/** Demo Corsa write fields not yet on canonical `CreateProjectRequest` */
+type CorsaDemoProjectWriteRequest = CreateProjectRequest & {
+  assignedShop?: string | null;
+  materialType?: string;
+  priority?: string;
+  primaryMaterial?: string | null;
+};
 
 const DEFAULT_REGION = 'na';
 
@@ -34,12 +42,21 @@ export function clampPageSize(pageSize: number): number {
   return Math.min(safe, 500);
 }
 
+function clampPage(page: number): number {
+  if (!Number.isFinite(page)) {
+    return 1;
+  }
+  return Math.max(1, Math.trunc(page));
+}
+
 /**
  * Search request matching {@link libs/fabui/projects/data-access/src/lib/+state/projects.effects.ts} `buildSearchRequest`.
  * `page` is **1-based** (same as `DataAccessService.getProjects`).
+ * Request defaults are kept in parity with `fabui` to avoid contract drift.
  */
 export function buildProjectListSearchRequest(page = 1, pageSize = 100): SearchProjectsRequest {
-  const pageIndex = Math.max(0, page - 1);
+  const safePage = clampPage(page);
+  const pageIndex = Math.max(0, safePage - 1);
   return {
     search: undefined,
     sort: [
@@ -118,6 +135,7 @@ function buildLocationLabel(p: FabuiProject): string | undefined {
 export function toProjectViewModel(api: FabuiProject, extras?: Partial<ProjectViewModel>): ProjectViewModel {
   const v: ProjectViewModel = {
     ...api,
+    generalContractor: api.generalContractor?.name ?? undefined,
     completion: extras?.completion ?? 0,
     teamSize: extras?.teamSize ?? 0,
     budget: extras?.budget ?? 0,
@@ -133,7 +151,7 @@ export function toProjectViewModel(api: FabuiProject, extras?: Partial<ProjectVi
   return v;
 }
 
-export function toCreateRequest(vm: ProjectViewModel): CreateProjectRequest {
+export function toCreateRequest(vm: ProjectViewModel): CorsaDemoProjectWriteRequest {
   const jobsiteAddress = buildLocationFromViewModel(vm);
   const trimbleConnect = buildTrimbleForWrite(vm);
 

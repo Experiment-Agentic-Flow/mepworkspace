@@ -1,5 +1,6 @@
 export * from './lib/shared-projects-data-access.module';
 export * from './lib/models/dto/project';
+export * from './lib/models/dto/project-to-create';
 export * from './lib/models/dto/project-architect';
 export * from './lib/models/dto/project-client';
 export * from './lib/models/dto/project-type';

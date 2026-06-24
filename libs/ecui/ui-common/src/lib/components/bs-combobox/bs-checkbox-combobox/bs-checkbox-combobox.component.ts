@@ -1,13 +1,10 @@
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
-import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
+import { BaseDropdown } from "../../bs-dropdown/base-dropdown/base-dropdown";
+import { BsBaseItem } from "../../bs-dropdown/base-dropdown/bs-base-item";
 import { KeyboardEventKey } from '../../common/keyboard';
 import { NgClass } from "@angular/common";
 import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
-
-export class SelectAllCheckbox {
-  id: string;
-  name: string;
-}
+import { SelectAllCheckbox } from "./select-all-checkbox";
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it

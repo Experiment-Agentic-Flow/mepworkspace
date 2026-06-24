@@ -1,10 +1,13 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
+import { FilterSource } from '../filter-conditions/filter-source';
+import { FilterItem } from '../filter-conditions/filter-item';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';
+import { FilterConditionTypes } from '../filter-conditions/filter-condition';
+import { FilterConditionTypeUtils } from '../filter-conditions/filter-condition-type-utils';
+import { NoneCondition } from '../filter-conditions/none-condition';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';

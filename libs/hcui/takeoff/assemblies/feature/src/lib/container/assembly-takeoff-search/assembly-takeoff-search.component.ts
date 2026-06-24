@@ -5,7 +5,7 @@ import { Observable, Subject } from 'rxjs';
 import { take} from 'rxjs/operators';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'mep-assembly-takeoff',
@@ -22,12 +22,12 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   isTakeoffPanelVisible = false;
   pageSize = 50;
 
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private CoreTakeoffApi = inject(CoreTakeoffApi);
   constructor(
     private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,
     private assemblyFacade: AssemblyFacade
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }

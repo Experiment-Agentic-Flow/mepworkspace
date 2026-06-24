@@ -11,13 +11,12 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 @Component({
-    selector: 'mep-takeoff-search',
-    template: '' // Empty template or minimal implementation
-    ,
-    standalone: false
+  selector: 'mep-takeoff-search',
+  template: '', // Empty template or minimal implementation
+  standalone: false,
 })
 class MockTakeoffSearchComponent {
   @Input() providerConfigs: ContentSearchProviderConfig[] = [];
@@ -27,7 +26,7 @@ describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
   let fixture: ComponentFixture<DesignationTakeoffSearchComponent>;
   let designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService;
-let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     designationTakeoffSearchConfigFactoryService = MockService(DesignationTakeoffSearchConfigFactoryService, {
@@ -35,10 +34,10 @@ let coreTakeoffFacade: CoreTakeoffFacade;
     });
 
     const assemblyFacade = MockService(AssemblyFacade);
-	    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
-      takeoffFinished$: EMPTY
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
+      takeoffFinished$: EMPTY,
     });
-	
+
     await TestBed.configureTestingModule({
       imports: [
         DesignationTakeoffSearchComponent,
@@ -54,16 +53,16 @@ let coreTakeoffFacade: CoreTakeoffFacade;
           },
         }),
       ],
-      declarations: [
-        MockComponent(AssemblyTakeoffPanelComponent),
-        
-      ],
+      declarations: [MockComponent(AssemblyTakeoffPanelComponent)],
       providers: [
-        { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
+        {
+          provide: DesignationTakeoffSearchConfigFactoryService,
+          useValue: designationTakeoffSearchConfigFactoryService,
+        },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        provideZoneChangeDetection()
-      ]
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DesignationTakeoffSearchComponent);
@@ -78,7 +77,12 @@ let coreTakeoffFacade: CoreTakeoffFacade;
   describe('ngOnInit', () => {
     it('should set providerConfigs', () => {
       const mockConfigs: ContentSearchProviderConfig[] = [
-        { providerName: 'test', providerKey: 'test', searchAdapter: null, components: {} } as ContentSearchProviderConfig,
+        {
+          providerName: 'test',
+          providerKey: 'test',
+          searchAdapter: null,
+          components: {},
+        } as ContentSearchProviderConfig,
       ];
       designationTakeoffSearchConfigFactoryService.searchProviderConfigs$ = of(mockConfigs);
 
@@ -88,7 +92,6 @@ let coreTakeoffFacade: CoreTakeoffFacade;
         expect(configs).toBeDefined();
         expect(configs.length).toBe(1);
         expect(configs[0].providerName).toBe('test');
-        
       });
     });
   });
@@ -98,26 +101,29 @@ let coreTakeoffFacade: CoreTakeoffFacade;
       const assemblyFacade = TestBed.inject(AssemblyFacade);
       jest.spyOn(assemblyFacade, 'assemblySelectedForTakeoff').mockImplementation();
 
-      component.onTakeoffClicked(<any>{providerKey: 'key_test', item: {id: '123456', name: 'test_name'}});
+      component.onTakeoffClicked(<any>{ providerKey: 'key_test', item: { id: '123456', name: 'test_name' } });
 
-      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('key_test','123456','test_name', AssemblyCategory.Designation);
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith(
+        'key_test',
+        '123456',
+        'test_name',
+        AssemblyCategory.Designation
+      );
       expect(component.isTakeoffPanelVisible).toBeTruthy();
     });
   });
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       fixture = TestBed.createComponent(DesignationTakeoffSearchComponent);
       component = fixture.componentInstance;
-      
+
       component.isTakeoffPanelVisible = true;
-      
+
       takeoffFinishedSubject.next(null);
       expect(component.isTakeoffPanelVisible).toBeFalsy();
     });
   });
-
-
-})
+});

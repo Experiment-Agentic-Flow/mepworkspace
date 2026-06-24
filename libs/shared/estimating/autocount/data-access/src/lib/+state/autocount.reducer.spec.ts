@@ -44,6 +44,7 @@ import {
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  resetContext,
   review,
   reviewInGrid,
   reviewOnDrawing,
@@ -67,7 +68,9 @@ describe('Autocount Reducer', () => {
     [
       { previous: AutocountContextType.None, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.ListingResults, expected: AutocountContextType.None },
-      { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.None },
+      { previous: AutocountContextType.ReviewingInGrid, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.AddingMissedSymbols, expected: AutocountContextType.ListingResults },
     ].forEach(({ previous, expected }) => {
       it(`should set context to ${expected} if context was ${previous}`, () => {
         state.activeContext = { type: previous } as AutocountContext;
@@ -129,6 +132,16 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, definePrimarySearch(area));
 
       expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningPrimarySearch, area });
+    });
+  });
+
+   describe('on resetContext', () => {
+    it(`should set context to None`, () => {
+      state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
+      
+      const result = autocountReducer(state, resetContext());
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.None });
     });
   });
 

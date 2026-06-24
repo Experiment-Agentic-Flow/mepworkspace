@@ -1,7 +1,7 @@
 /*--- check Pablo's design and update/remove these ---*/
 
-@import 'trimbleThemes/core/theme-variables.scss';
-@import 'trimbleThemes/core/colors.scss';
+@use 'trimbleThemes/core/theme-variables.scss' as *;
+@use 'trimbleThemes/core/colors.scss' as *;
 
 $white: #ffffff;
 $black: #000000;

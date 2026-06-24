@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { CosttypesPartialState } from './costtypes.reducer';
+import { CosttypesPartialState } from './costtypes-state.interface';
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, ClearCostTypeLoadError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType, ClearUpdatedCostType } from './costtypes.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';

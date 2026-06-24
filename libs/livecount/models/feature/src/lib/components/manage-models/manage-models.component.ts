@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, AddModelVersionDetails } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, Subject, take } from 'rxjs';
@@ -34,15 +34,9 @@ export class ManageModelsComponent implements OnDestroy {
   isMetricJob: boolean = false;
   selectedEstimateName = '';
   selectedModelDetails: {
-    allFilesPromises: Promise<{
-      blob: Blob;
-      fileName: string;
-      connectFileId: string;
-      versionId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
+    fileName: string;
+    connectFileId: string;
+    versionId: string;
   };
   isModelSelected = false;
   private unsubscribe$ = new Subject<void>();
@@ -63,17 +57,11 @@ export class ManageModelsComponent implements OnDestroy {
   }
 
   onModelSelected(modelDetails: {
-    allFilesPromises: Promise<{
-      blob: Blob;
-      fileName: string;
-      connectFileId: string;
-      versionId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
+    fileName: string;
+    connectFileId: string;
+    versionId: string;
   }): void {
-    this.isModelSelected = modelDetails.allFilesPromises.length > 0;
+    this.isModelSelected = !!modelDetails.connectFileId;
 
     if (this.isModelSelected) {
       // Update model details
@@ -89,10 +77,10 @@ export class ManageModelsComponent implements OnDestroy {
    * Handles the confirmation action for adding a model or a new version of an existing model.
    *
    * - **Add Model Mode**: Processes and adds the selected model with item types.
-   * - **Add New Version Mode**: Resolves the selected file, converts its thumbnail to base64,
-   *   and dispatches an `addModelVersion` action through the facade.
+   * - **Add New Version Mode**: Resolves the selected file and dispatches an `addModelVersion` action.
+   *   The effect will handle thumbnail fetching.
    */
-  async onConfirm(): Promise<void> {
+  onConfirm(): void {
     if (this.isAddNewVersion) {
       this.processModelVersion();
     } else {
@@ -102,67 +90,33 @@ export class ManageModelsComponent implements OnDestroy {
   }
 
   public cancelAddModel(): void {
-    this.modelsFacade.cancelAddModel();
     this.emitClose();
   }
 
-  async processModelVersion(): Promise<void> {
-    Promise.all(this.selectedModelDetails.allFilesPromises)
-      .then((files) => {
-        if (files.length > 0) {
-          const file = files[0];
-          const fileReader = new FileReader();
-          fileReader.readAsDataURL(file.blob);
-          fileReader.onloadend = () => {
-            const base64data = fileReader.result as string;
-            const details: AddModelVersionDetails = {
-              modelId: this.modelId,
-              connectFileId: file.connectFileId,
-              versionId: file.versionId,
-              name: file.fileName,
-              thumbnailPath: base64data,
-            };
-            this.modelsFacade.addModelVersion(details);
-          };
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+  processModelVersion(): void {
+    this.modelsFacade.addModelVersion({
+      modelId: this.modelId,
+      connectFileId: this.selectedModelDetails.connectFileId,
+      versionId: this.selectedModelDetails.versionId,
+      name: this.selectedModelDetails.fileName,
+      thumbnailPath: '',
+    });
   }
 
-  async processModel(): Promise<void> {
-    Promise.all(this.selectedModelDetails.allFilesPromises)
-      .then((files) => {
-        if (files.length > 0) {
-          files.forEach((file) => {
-            let base64data: string;
-            const fileReader = new FileReader();
-            fileReader.readAsDataURL(file.blob);
-            fileReader.onloadend = () => {
-              base64data = fileReader.result as string;
-              const model: AddModelDetails = {
-                id: Guid.create().toString(),
-                connectFileId: file.connectFileId,
-                versionId: file.versionId,
-                name: file.fileName,
-                thumbnailPath: base64data,
-                status: '0',
-                createdDate: new Date().toUTCString(),
-                estimateId: this.selectedModelDetails.selectedEstimateId,
-                customerId: this.selectedModelDetails.selectedCustomerId,
-                groupingDefinition: [],
-                selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)),
-                activeProperties: [],
-              };
-              this.modelsFacade.addModel(model);
-            };
-          });
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+  processModel(): void {
+    const model: AddModelDetails = {
+      id: Guid.create().toString(),
+      connectFileId: this.selectedModelDetails.connectFileId,
+      versionId: this.selectedModelDetails.versionId,
+      name: this.selectedModelDetails.fileName,
+      thumbnailPath: '',
+      status: '0',
+      createdDate: new Date().toUTCString(),
+      groupingDefinition: [],
+      selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)),
+      activeProperties: [],
+    };
+    this.modelsFacade.addModel(model);
   }
 
   private emitClose() {

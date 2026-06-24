@@ -906,84 +906,32 @@ describe('styles Reducer', () => {
     expect(result.selectedStyleId).toEqual('1');
   });
 
-  it('setActiveStyle should set the activeStyleId', () => {
-    const action = stylesActions.setActiveStyle({ styleId: '1' });
-    const result: StylesState = reducer(initialState, action);
+  it('setActiveStyle should set the activeStyleName when job style found', () => {
+    const state = {
+      ...initialState,
+      jobStyles: [{ id: 'id-1', name: 'style-name-1' } as Style, { id: 'id-2', name: 'style-name-2' } as Style],
+    };
+    const action = stylesActions.setActiveStyle({ styleId: 'id-1' });
+    const result: StylesState = reducer(state, action);
 
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('1');
+    expect(result.activeStyleName).toEqual('style-name-1');
   });
 
-  it('resetActiveStyle should set the activeStyleId when called from company context', () => {
-    const initialState: StylesState = <any>{
-      companyStyles: [
-        { name: 'Default', id: 'default-style-id' },
-        { name: 'Style2', id: '2222' },
-      ],
-      jobStyles: [],
+  it('setActiveStyle should not change state when style not found', () => {
+    const state: StylesState = {
+      ...initialState,
+      jobStyles: [{ id: 'id', name: 'style-name' } as Style],
+      activeStyleName: 'style-name',
     };
-    const action = stylesActions.resetActiveStyle();
-    const result: StylesState = reducer(initialState, action);
+    const result: StylesState = reducer(state, stylesActions.setActiveStyle({ styleId: 'other-id' }));
 
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('default-style-id');
+    expect(result.activeStyleName).toBe('style-name');
   });
 
-  it('resetActiveStyle should set the activeStyleId when called from job context', () => {
-    const initialState: StylesState = <any>{
-      companyStyles: [],
-      jobStyles: [
-        { name: 'Default', id: 'default-style-id' },
-        { name: 'Style2', id: '2222' },
-      ],
-    };
-    const action = stylesActions.resetActiveStyle();
-    const result: StylesState = reducer(initialState, action);
+  it('setActiveStyleName should set the activeStyleName', () => {
+    const result: StylesState = reducer(initialState, stylesActions.setActiveStyleName({ styleName: 'style-name' }));
 
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('default-style-id');
-  });
-
-  it('resetActiveStyle should set the default company style as activeStyle when called from company context', () => {
-    const initialState: StylesState = <any>{
-      companyStyles: [
-        { name: 'Style 1', id: '1111' },
-        { name: 'Style 2', id: '2222' },
-      ],
-      jobStyles: [],
-    };
-    const action = stylesActions.resetActiveStyle();
-    const result: StylesState = reducer(initialState, action);
-
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('default');
-  });
-
-  it('resetActiveStyle should set the default job style as activeStyle when called from job context', () => {
-    const initialState: StylesState = <any>{
-      companyStyles: [],
-      jobStyles: [
-        { name: 'Style 1', id: '1111', jobId: 'job-id' },
-        { name: 'Style 2', id: '2222', jobId: 'job-id' },
-      ],
-    };
-    const action = stylesActions.resetActiveStyle();
-    const result: StylesState = reducer(initialState, action);
-
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('default');
-  });
-
-  it('resetActiveStyle should set activeStyleId = "default" if company/job styles are empty', () => {
-    const initialState: StylesState = <any>{
-      companyStyles: [],
-      jobStyles: [],
-    };
-    const action = stylesActions.resetActiveStyle();
-    const result: StylesState = reducer(initialState, action);
-
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('default');
+    expect(result.activeStyleName).toEqual('style-name');
   });
 
   describe('addCompanyStylesToJobSuccess', () => {

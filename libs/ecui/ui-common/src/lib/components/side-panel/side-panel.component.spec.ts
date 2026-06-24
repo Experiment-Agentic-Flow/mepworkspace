@@ -15,6 +15,7 @@ describe('SidePanelComponent', () => {
   let fixture: ComponentFixture<SidePanelComponent>;
 
   beforeEach(async() => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         SidePanelComponent, IconButtonComponent,
@@ -32,9 +33,7 @@ describe('SidePanelComponent', () => {
         provideZoneChangeDetection()
       ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SidePanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -46,19 +45,27 @@ describe('SidePanelComponent', () => {
     });
   });
 
-  describe('backgroundColors', () => {
-    it('should have required UI items', () => {
+  describe('template structure', () => {
+    it('should render required panel, content and close elements', () => {
       const helper = new TestHelper(fixture.debugElement);
       expect(helper.mustHaveIds(['panel', 'content', 'close'])).toEqual([]);
-      expect(component.backgroundColors).toBe(component.defaultColor)
+    });
+  });
 
+  describe('backgroundColors getter', () => {
+    it('should return defaultColor when no backgroundColor input is set', () => {
+      expect(component.backgroundColor).toBeUndefined();
+      expect(component.backgroundColors).toBe(component.defaultColor);
+    });
+
+    it('should return the custom backgroundColor when backgroundColor input is set', () => {
       component.backgroundColor = 'red';
       expect(component.backgroundColors).toBe('red');
     });
   });
 
   describe('show', () => {
-    it('should show', () => {
+    it('should set isVisible to true and apply show styles when show is called', () => {
       component.show(false);
       fixture.detectChanges();
 
@@ -71,11 +78,13 @@ describe('SidePanelComponent', () => {
   });
 
   describe('hide', () => {
-    it('should hide', () => {
+    it('should set isVisible to false, remove show styles and emit close event when hide is called', () => {
+      const closeSpy = jest.spyOn(component.close, 'emit');
       component.isVisible = true;
       component.hide();
 
       expect(component.isVisible).toBe(false);
+      expect(closeSpy).toHaveBeenCalledTimes(1);
 
       fixture.detectChanges();
 
@@ -87,8 +96,7 @@ describe('SidePanelComponent', () => {
   });
 
   describe('width', () => {
-    it('should support custom width', () => {
-      //let expected = 99.974;   this failed, actual was 99.9688px - is too much precision expected?
+    it('should apply custom width to content and panel when width input is set', () => {
       const expected = 99;
       component.width = expected;
       fixture.detectChanges();

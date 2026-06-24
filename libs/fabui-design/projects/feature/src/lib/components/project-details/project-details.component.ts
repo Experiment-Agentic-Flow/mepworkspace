@@ -26,6 +26,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   ModusWcButtonComponent,
   ModusWcButtonGroupComponent,
@@ -39,8 +40,10 @@ import {
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
-import { WorkPackagesComponent } from '@hcworkspace/fabui-design/work-packages/feature';
-import { WorkPackagesService, WorkPackage as WpWorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
+import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload, WorkPackageFilter } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
+import { BomGridComponent, BOMItem, generateMockBOMData } from '@hcworkspace/fabui-design/viewer-3d/feature';
 
 // File and folder interfaces
 interface FileItem {
@@ -140,6 +143,7 @@ interface FilterOption {
     ProjectDetailsToolbarPanelComponent,
     ProjectDashboardComponent,
     WorkPackagesComponent,
+    BomGridComponent,
   ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -155,14 +159,40 @@ interface FilterOption {
 })
 export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
+  private toastService = inject(MepToastService);
   private destroyRef = inject(DestroyRef);
+  private featureVisibility = inject(FeatureVisibilityService);
 
   // Toolbar Panel
   toolbarPanel = viewChild<ProjectDetailsToolbarPanelComponent>('toolbarPanel');
   toolbarPanelOpen = signal<boolean>(false);
   toolbarPanelClosing = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(320);
-  readonly toolbarWidth = 48; // Width of the floating toolbar
+  readonly toolbarWidth = 48;
+
+  /** WP being edited in the create-wp panel view (null = create mode) */
+  wpEditTarget = signal<WpWorkPackage | null>(null);
+
+  /** Active filter for the embedded work packages component */
+  wpFilter = signal<WorkPackageFilter>({});
+
+  /** Count of active WP filter criteria (drives badge on filter toolbar button) */
+  wpActiveFilterCount = computed(() => {
+    const f = this.wpFilter();
+    let count = 0;
+    if (f.statuses?.length) count += f.statuses.length;
+    if (f.materials?.length) count += f.materials.length;
+    if (f.workshopSlugs?.length) count += f.workshopSlugs.length;
+    if (f.dueDateRange) count += 1;
+    if (f.searchTerm) count += 1;
+    if (f.isReleasedToShop !== undefined) count += 1;
+    if (f.isAssigned !== undefined) count += 1;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.projectIds?.length) count += f.projectIds.length;
+    if (f.tags?.length) count += f.tags.length;
+    if (f.workAreaSlugs?.length) count += f.workAreaSlugs.length;
+    return count;
+  });
 
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
@@ -174,25 +204,43 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
-  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('dashboard');
+  activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings'>('dashboard');
 
   // Feature flags
-  showCorsaViews = signal(true); // Show Corsa Views feature
-  showFilesTab = signal(true); // Show Files tab
+  readonly showDashboardTab = this.featureVisibility.isVisible('projectDetailsDashboard');
+  readonly showCorsaViews = this.featureVisibility.isVisible('projectDetailsCorsaViews');
+  readonly showFilesTab = this.featureVisibility.isVisible('projectDetailsFilesTab');
+  readonly showWorkPackagesTab = this.featureVisibility.isVisible('projectDetailsWorkPackages');
+  readonly showBomTab = this.featureVisibility.isVisible('projectDetailsBomTab');
+  readonly showActivityTab = this.featureVisibility.isVisible('projectDetailsActivityTab');
+  readonly showProjectSettings = this.featureVisibility.isVisible('projectSettings');
+  readonly showProjectEdit = this.featureVisibility.isVisible('projectDetailsEdit');
+  readonly showProjectInfoPanel = this.featureVisibility.isVisible('projectDetailsInfoPanel');
+  readonly showWorkPackagesCreate = this.featureVisibility.isVisible('workPackagesCreate');
+  readonly showWorkPackagesFilterToolbar = this.featureVisibility.isVisible('workPackagesFilterToolbar');
   showViewToggle = signal(true); // Show view toggle (grid/list)
 
   // Tabs configuration for modus-wc-tabs
   tabs = computed(() => {
     const tabList: { id: string; label: string }[] = [];
-    tabList.push({ id: 'dashboard', label: 'Dashboard' });
+    if (this.showDashboardTab()) {
+      tabList.push({ id: 'dashboard', label: 'Dashboard' });
+    }
     if (this.showCorsaViews()) {
       tabList.push({ id: 'corsa-views', label: 'Corsa Views' });
     }
     if (this.showFilesTab()) {
       tabList.push({ id: 'files', label: 'Files' });
     }
-    tabList.push({ id: 'work-packages', label: 'Work Packages' });
-    tabList.push({ id: 'activity', label: 'Activity' });
+    if (this.showWorkPackagesTab()) {
+      tabList.push({ id: 'work-packages', label: 'Work Packages' });
+    }
+    if (this.showBomTab()) {
+      tabList.push({ id: 'bom', label: 'Bill of Materials' });
+    }
+    if (this.showActivityTab()) {
+      tabList.push({ id: 'activity', label: 'Activity' });
+    }
     return tabList;
   });
 
@@ -377,6 +425,12 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Work packages stats from the service (for sidebar)
   private projectWorkPackages = signal<WpWorkPackage[]>([]);
 
+  // Read-only BOM tab data (prototype seed data)
+  private readonly bomMockData = generateMockBOMData(1000);
+  readonly bomItems = signal<BOMItem[]>(this.bomMockData.items);
+  readonly bomWorkPackages = signal(this.bomMockData.workPackages);
+  readonly bomSpools = signal(this.bomMockData.spools);
+
   // Computed values
   filteredFiles = computed(() => {
     let files = this.allFiles();
@@ -540,14 +594,25 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       'models',
       'files',
       'work-packages',
+      'bom',
       'activity',
       'settings',
     ];
     if (!allowed.includes(raw)) {
       return;
     }
+    if (
+      (raw === 'dashboard' && !this.showDashboardTab()) ||
+      (raw === 'corsa-views' && !this.showCorsaViews()) ||
+      (raw === 'files' && !this.showFilesTab()) ||
+      (raw === 'work-packages' && !this.showWorkPackagesTab()) ||
+      (raw === 'bom' && !this.showBomTab()) ||
+      (raw === 'activity' && !this.showActivityTab())
+    ) {
+      return;
+    }
     this.activeTab.set(
-      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'
+      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings'
     );
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -593,6 +658,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onNavigateToSettings(): void {
+    if (!this.showProjectSettings()) return;
     const proj = this.project();
     if (proj) {
       this.router.navigate(['/projects', proj.id, 'settings']);
@@ -600,7 +666,12 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onSwitchToWorkPackagesTab(): void {
+    if (!this.showWorkPackagesTab()) return;
     this.activeTab.set('work-packages');
+  }
+
+  onNoNewModelsFound(): void {
+    this.toastService.info('No new models found — Corsa is up to date.');
   }
 
   onOpenViewerFromDashboard(): void {
@@ -653,7 +724,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     const index = typeof event === 'number' ? event : event.detail.newTab;
     const tab = this.tabs()[index];
     if (tab) {
-      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings');
+      this.activeTab.set(tab.id as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'bom' | 'activity' | 'settings');
     }
   }
 
@@ -1593,5 +1664,97 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     if (event.width) {
       this.toolbarPanelWidth.set(event.width);
     }
+  }
+
+  // ============================================================
+  // Embedded Work Package Create/Edit (via toolbar panel)
+  // ============================================================
+
+  onWpFilterChange(filter: WorkPackageFilter): void {
+    this.wpFilter.set(filter);
+  }
+
+  onWpCreateRequested(proj: Project): void {
+    this.wpEditTarget.set(null);
+    this.toolbarPanel()?.reopenCreateWp();
+  }
+
+  onWpEditRequested(proj: Project, wp: WpWorkPackage): void {
+    this.wpEditTarget.set(wp);
+    this.toolbarPanel()?.reopenCreateWp();
+  }
+
+  onEmbeddedWpCreated(formData: CreateWorkPackageFormData): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: formData.projectId,
+      name: formData.name,
+      status: formData.status,
+      dueDate: formData.dueDate,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
+      description: formData.description || undefined,
+      tags: formData.tags.length > 0 ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.toolbarPanel()?.close();
+        this.toastService.success(`Work package "${created.name}" created`);
+        this.loadProjectWorkPackages(this.projectId());
+      });
+  }
+
+  onEmbeddedWpUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {
+    this.workPackagesService
+      .updateWorkPackage(event.id, {
+        name: event.data.name,
+        status: event.data.status,
+        dueDate: event.data.dueDate,
+        vdcDueDate: event.data.vdcDueDate || undefined,
+        fabricationStartDate: event.data.fabricationStartDate || undefined,
+        description: event.data.description,
+        tags: event.data.tags,
+        workshopSlug: event.data.workshopSlug,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.toolbarPanel()?.close();
+        this.wpEditTarget.set(null);
+        this.loadProjectWorkPackages(this.projectId());
+        if (updated) {
+          this.toastService.success(`Work package "${updated.name}" updated`);
+        }
+      });
+  }
+
+  onEmbeddedWpCreatedFor3D(event: CreatedFor3DEvent): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: event.formData.projectId,
+      name: event.formData.name,
+      status: event.formData.status,
+      dueDate: event.formData.dueDate,
+      vdcDueDate: event.formData.vdcDueDate || undefined,
+      fabricationStartDate: event.formData.fabricationStartDate || undefined,
+      description: event.formData.description || undefined,
+      tags: event.formData.tags.length > 0 ? event.formData.tags : undefined,
+      workshopSlug: event.formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.toolbarPanel()?.close();
+        this.router.navigate(['/viewer-3d'], {
+          queryParams: { wpContext: 'true' },
+        });
+      });
+  }
+
+  onEmbeddedWpCancelled(): void {
+    this.wpEditTarget.set(null);
   }
 }

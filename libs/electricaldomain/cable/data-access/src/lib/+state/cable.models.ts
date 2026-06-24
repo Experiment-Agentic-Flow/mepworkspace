@@ -4,6 +4,7 @@
 
 import {
   BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, NumberOptions, Regulation, RegulatoryAuthority,
+  SelectionOption,
   SelectionOptions,
   SpacingOptions
 } from "../../../../../common/data-access/src/lib/common.models";
@@ -357,7 +358,7 @@ export interface CableThermalPropertiesOptions {
 
 export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
-  reducedNeutralSizeId: SelectionOptions<number>;
+  reducedNeutralSizeId: SizeSelectionOptions;
   showReducedNeutralSizeSettings: boolean;
   calculatedNeutralSize?: number | null;
 }
@@ -442,8 +443,18 @@ export interface SeparateCpcConductorOptions extends GenericCpcConductorOptions 
   isInteractable: boolean;
   unInteractableReason: string;
   isAuto: BooleanOptions;
-  sizeId: SelectionOptions<number>;
+  sizeId: SizeSelectionOptions;
   cpcSizeCalculationResults?: CpcSizeCalculationResults;
+}
+
+export interface SizeSelectionOptions {
+  availableOptions: Array<SizeSelectionOption>;
+  available: boolean;
+  notAvailableReason: string;
+}
+
+export interface SizeSelectionOption extends SelectionOption<number> {
+  size: number;
 }
 
 export interface SeparateCpcConductor extends GenericCpcConductor {

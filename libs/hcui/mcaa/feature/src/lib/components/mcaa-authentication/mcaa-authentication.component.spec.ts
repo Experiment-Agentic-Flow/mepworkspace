@@ -6,7 +6,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { StateService } from '../../application-services/state.service';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({
@@ -45,9 +44,6 @@ describe('McaaAuthenticationComponent', () => {
       select: () => { }
     };
 
-    const stateServiceStub: StateService = <any>{
-    };
-
     const mcaaFacadeStub = {
       mcaaAuthDetails$: of({}),
       authenticateMcaaToken: function () { }
@@ -63,7 +59,6 @@ describe('McaaAuthenticationComponent', () => {
         DxTextBoxStubComponent
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Store, useFactory: () => store },
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: Router, useFactory: () => router },

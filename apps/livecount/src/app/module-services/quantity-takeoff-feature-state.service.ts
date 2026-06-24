@@ -19,14 +19,14 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
   annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
-  views$: Observable<View[]> = this.gridViewsFacade.views$;
-  isApplicationSettingsGroupExists$: Observable<boolean> = this.gridViewsFacade.isApplicationSettingsGroupExists$;
+  views$: Observable<View[]> = this.gridViewsFacade.views$();
+  isApplicationSettingsGroupExists$: Observable<boolean> = this.gridViewsFacade.isApplicationSettingsGroupExists$();
   allDocumentNames: { id: string; name: string }[] = [];
   activeDrawing$: Observable<Drawing> = this.drawingsFacade.selectedDrawing$;
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.gridViewsFacade.showCreateViewDialog(show);
-  loadSelectedViewGridConfig = this.gridViewsFacade.loadSelectedViewGridConfig;
+  loadSelectedViewGridConfig = () => this.gridViewsFacade.loadSelectedViewGridConfig();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

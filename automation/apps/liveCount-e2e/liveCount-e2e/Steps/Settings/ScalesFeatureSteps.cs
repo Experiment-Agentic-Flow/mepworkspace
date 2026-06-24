@@ -23,6 +23,7 @@ namespace liveCount_e2e.Steps.Settings
     private ScalesHelper _scalesHelper;
     private SettingsScalesPage _settingsScalesPage;
     private WaitHelper _waitHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
 
     #endregion Private Variables
 
@@ -38,7 +39,8 @@ namespace liveCount_e2e.Steps.Settings
      WaitHelper waitHelper,
      ScalesHelper scalesHelper,
      SettingsScalesPage settingsScalesPage,
-     ScenarioContext scenarioContext
+     ScenarioContext scenarioContext,
+     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage
      )
     {
       _canvasSetupHelper = canvasSetupHelper;
@@ -49,6 +51,7 @@ namespace liveCount_e2e.Steps.Settings
       _waitHelper = waitHelper;
       _scalesHelper = scalesHelper;
       _settingsScalesPage = settingsScalesPage;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _isMetric = scenarioContext.IsMetric();
     }
 
@@ -64,6 +67,9 @@ namespace liveCount_e2e.Steps.Settings
       Assert.Equal("AutoScale", _canvasScaleDropdownPage.ReturnCanvasScaleDropdownText());
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       Assert.Equal("AutoScale", _drawingsPage.ReturnTextAssignedDrawingScale());
     }
 

@@ -2,7 +2,7 @@
   <div class="section-header">
     <div class="section-title-group">
       <h2 class="section-title">Issues</h2>
-      @if (issues().length > 0) {
+      @if (contentEnabled() && issues().length > 0) {
         <modus-wc-badge color="secondary" size="sm">
           {{ issues().length }}
         </modus-wc-badge>
@@ -10,7 +10,15 @@
     </div>
   </div>
 
-  @if (loading()) {
+  @if (!contentEnabled()) {
+    <div class="issues-coming-soon">
+      <span class="issues-coming-soon-icon" aria-hidden="true">
+        <i class="modus-icons">hourglass_empty</i>
+      </span>
+      <h3 class="coming-soon-title">Coming soon</h3>
+      <p class="coming-soon-copy">Issue tracking and Trimble Connect todos will appear here in a future release.</p>
+    </div>
+  } @else if (loading()) {
     <div class="loading-state">
       @for (i of [1, 2, 3]; track i) {
         <div class="skeleton-card"></div>

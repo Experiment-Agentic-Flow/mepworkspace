@@ -71,6 +71,23 @@
     "drawingsAlreadyOpened": "Drawings/Graphical Takeoff is already opened in another tab. Only one tab is currently supported.",
     "alertMessage": "The Parent Tab has been closed or the estimate was closed. Please close this tab and reopen it from the estimate to use drawings again!"
   },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "amp": "Account Management",
+    "myContent": "My Content",
+    "companySettings": "Company Settings",
+    "contacts": "Contacts",
+    "manageAccount": "Manage Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
+  },
   "licenseError": {
     "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
     "gatewayTimeout": "License - Timeout!",
@@ -485,12 +502,12 @@
     "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
     "formulaNamePlaceHolder": "Enter a unique formula name",
-    "toggleCards": "Toggle Cards:",
+    "toggleCards": "Show",
     "variables": "Variables",
     "addVariable": "Add Variable",
     "formula": "Formula",
     "unit": "Unit",
-    "testCalculation": "Test Calculation",
+    "testCalculation": "Enter values to test calculation",
     "emptyCard": {
       "noVariable1": "Add Variables",
       "noVariable2": "Click the Add Variable button at the top right of this card to start adding to your formula."
@@ -618,16 +635,24 @@
       "assemblyFormulaCheckboxLabel": "Assembly Formula",
       "variablesCheckboxLabel": "Variables",
       "assemblyMembersCardTitle": "Assembly Members",
+      "pickListCardTitle": "Pick List",      
+      "pickListCardItemColumnLabel": "Item",
+      "pickListCardUnitColumnLabel": "Unit",
       "variablesCardTitle": "Variables",
       "assemblyFormulaCardTitle": "Assembly Formula",
       "wbsCardTitle": "Work Breakdown Structures (WBS)",
       "createAssemblyBreadCrumb": "Create Assembly",
-      "toggleCards": "Toggle Cards",
-      "item": "Item",
+      "createAssemblyButtonText": "Create Assembly",
+      "toggleCards": "Show",
+      "normalMemberTypeColumn": "Item",
+      "pickItemMemberTypeColumn": "Pick Item",
+      "pickListMemberTypeColumn": "Pick List",
+      "lookupMemberTypeColumn": "Lookup Item",        
       "chooseItemButton": "Choose...",
-      "lookup": "Lookup",
+      "memberTypeLabel": "Member Type:",
       "typeColumnLabel": "Type",
       "itemCodeColumnLabel": "Item Code",
+      "descriptionColumnLabel": "Description",
       "nameColumnLabel": "Name",
       "unitColumnLabel": "Unit",
       "formulaUnitColumnLabel": "Formula Unit",
@@ -637,6 +662,7 @@
       "maximumColumnLabel": "Max",
       "choicesColumnLabel": "Choices",
       "addMemberButtonText": "Add Member",
+      "addPickListButtonText": "Add to List",
       "addVariableButtonText": "Add Variable",
       "assemblyNamePlaceholder": "Name your assembly",
       "assemblyNameLabel": "Assembly Name",
@@ -648,11 +674,13 @@
       "addImage": "Click to Add Image",
       "assemblyImage": "Assembly Image",
       "assemblyEditItemMemberTitle": "Edit Item Member",
+      "noDuplicatePickListItems": "Cannot add the same Cost Library Item to a Pick List twice.",        
       "unitTypeMisMatchErrorMessage": "The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
+      "lookupTableIsPopulated": "The Lookup table for this member is not empty, so switching member types would lose data.",
       "generalTab": "General",
       "formulaTab": "Formula",
       "formulaTestTab": "Test Calculation",
-      "dimensional": "Dimensional",
+      "itemLookupTableTab": "Lookup",
       "emptyCard": {
         "noWbs1": "No WBS Assigned",
         "noWbs2": "WBS assigned to this cost library will appear here. Return to the Cost Library to assign WBS.",
@@ -660,20 +688,35 @@
         "noVariable2": "Click the Add Variable button at the top right of this card to start adding to your assembly.",
         "noMembers1": "Add Members",
         "noMembers2": "Click the Add Member button at the top right of this card to start adding to your assembly.",
+        "noPickListMembers": "There are no Pick List members",
+        "noPickListMembersGuide": "Click the Add to List button to add Cost Library Items to your Pick List.",        
         "noDialogue": "Details Panel",
         "placeholderForEmptyState": "Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "normal": "Normal",
-        "pick": "Pick",
-        "item": "Item",
-        "chooseMemberItem": "Choose the Item for this Member...",
+        "normalMemberType": "Normal Item",
+        "pickItemMemberType": "Pick Item",
+        "pickListMemberType": "Pick List",
+        "lookupMemberType": "Lookup Table Item",        
+        "itemLabel": "Item",
+        "defaultItemLabel": "Default Item for Pick",
+        "chooseMemberItem": "Choose Item for this Member...",
+        "chooseInitialMemberItem": "Choose Default Item for Pick...",
+        "clearInitialMemberItem": "Clear Default Item",
+        "chooseMemberItemTooltip": "Choose a Cost Library Item for this Member...",
+        "clearMemberItemTooltip": "Clear the Cost Library Item for this Member...",
+        "chooseInitialMemberItemTooltip": "Choose the Default Cost Library Item for Pick Item...",
+        "clearInitialMemberItemTooltip": "Clear the Default Cost Library Item for this Pick Item",
         "itemPlaceholder": "Choose an Item",
-        "itemDescription": "Member Description",
-        "itemDescPlaceholder": "Enter a Description",
-        "countTitle": "Number of this Member to add (Count)",
-        "countType": "Count Type",
-        "count": "Count",
+        "itemDescriptionLabel": "Member Description",
+        "itemDescriptionPlaceholder": "Enter a Description for this Member",
+        "itemDescriptionPickItemLabel": "Pick Item Prompt",
+        "itemDescriptionPickItemPlaceholder": "Enter a Prompt for this Pick Item Member",
+        "itemDescriptionPickListLabel": "Pick List Prompt",
+        "itemDescriptionPickListPlaceholder": "Enter a Prompt for this Pick List Member",
+        "itemDescriptionLookupLabel": "Lookup Description",
+        "itemDescriptionLookupPlaceholder": "Enter a Description for this Lookup Member",
+        "pickListDifferentUnitType": "Warning: The Pick List items do not all have the same Unit Type",
         "variableName": "Variable Name",
         "variableNamePlaceHolder": "Enter a name (required)",
         "note": "Note",
@@ -682,12 +725,23 @@
       },
       "formulaHeader": {
         "definitionLabel": "Formula Definition",
-        "definitionPlaceholder": "Enter an expression or procedure. You can enter $ followed by a Variable row number to auto-fill variable names.",
+        "definitionPlaceholder": "Enter an expression or procedure. You can enter $ followed by a Variable row number followed by a space to auto-expand to a variable name.",
         "unit": "Unit",
         "unitSelect": "Choose",
         "definitionErrorLabel": "Error in Formula",
         "formula": "Formula"
       },
+      "itemLookupTable": {
+        "variablesLabel" : "Variables to use for Lookup",
+        "variablesPlaceholder" : "Choose from the Variables with Choices",
+        "chooseItemButtonLabel": "Choose Item...",
+        "chooseItemButtonTooltip": "Open the Item Chooser for curent row",
+        "itemColumnName": "Item",
+        "selectOneOrMoreSpecVariable": "Select one or more Variables from the 'Variables to use as Specifications' drop-list",
+        "selectDataRow": "Select a cell row  or more Variables from the 'Variables to use as Specifications' drop-list",
+        "chooseItemToUpdateForSpecTable": "Choose Cost Library Item"
+      },
+  
       "assemblyEditVariable": "Edit Formula Variable",
       "detailsTab": "Details",
       "unitsSettings": {
@@ -713,7 +767,8 @@
     "deleteVariableModalPopup": {
       "deleteConfirmationTitle": "Confirm Delete Variable",
       "deleteConfirmationDescriptionInUse": "The selected Variable is in use by the Formula Definition. Deleting the selected variable will put that Formula Definition into an error state.",
-      "deleteConfirmationDescriptionInUseMulti": "The selected Variable is in use by one or more Formula Definitions. Deleting the selected variable will put those Formula Definitions into an error state.",
+      "deleteConfirmationDescriptionInUseAssembly": "The selected Variable is in use by the Formula Definition for the Assembly.  You must remove the reference to this variable before you can delete this variable.",
+      "deleteConfirmationDescriptionInUseAssemblyMember": "The selected Variable is in use by the Formula Definition for the Assembly Member #{{memberIndex}}.  You must remove the reference to this variable before you can delete this variable.",
       "deleteConfirmationDescription": "Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
@@ -1091,7 +1146,6 @@
     "passReviewPrefix": "Pass Review",
     "header": "Passes - {{value}}"
   },
-
   "addFromCostLibraryBrowser": {
     "addItemToEstimate": "Add to Estimate",
     "takeoffItemsTitle": "Takeoff Items ({{count}})",
@@ -1102,24 +1156,35 @@
     "duplicateAssemblyTitle": "Duplicate Assembly",
     "duplicateItemCount": "How many times would you like to duplicate this Item?",
     "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",
+    "searchBarPlaceholderPickList": "Search in Item Description or Code or Part Number",
     "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
     "chooseItemToUpdateForAssembly": "Choose Item for Assembly Member",
     "chooseItemToAddForAssembly": "Choose Item to add as an Assembly Member",
+    "choosePickListItemForAssembly": "Choose Pick List Item for Assembly Member",    
     "browseForLabel": "Browse For:",
     "costLibraryLabel": "Cost Library:",
+    "pickButton": "Pick this Item",
+    "skipButton": "Skip",
+    "chooseButton": "Choose",
+    "assemblyPickChooseDialogTitle": "Adding Assembly:  {{assemblyDescription}}",
+    "pickItemDialogSubTitle": "Browse and pick an Item",
+    "pickListDialogSubTitle": "Pick an Item from this Pick List",
+    "pickDialogMidTitle": "Member #{{memberIndex}}:  {{memberDescription}}",
+    "chooseSpecVarDialogMidTitle": "Choosing from Specification Variables: {{memberIndex}} of {{memberCount}}",
+    "chooseSpecVarDialogSubTitle": "Choose \"{{memberDescription}}\"",
+    "pickUnitMismatch": "Warning: The selected Item has a unit of type \"{{unitTypeItem}}\" but the Assembly Member expects a unit of type \"{{unitTypeMember}}\".",    
+    "pickListIsEmpty": "Warning: This Pick List has no existing members, so you will have to skip this item.",    
     "searchLabel": "Search:"
   },
-
   "chooseWbsItemBrowser": {
     "chooseWbsItem": "Choose WBS Item",
     "failedToLoadWbsHierarchy": "Failed to load WBS Hierarchy",
     "searchBarPlaceholder": "Search in Code or Name",
     "searchLabel": "Search:"
   },
-
   "itemsOrAssembliesBrowser": {
     "noItemsSelected": "No Items selected by WBS",
     "noItemsSelectedGuide": "Navigate through the Work Breakdown Structure to locate the desired Items",
@@ -1139,6 +1204,7 @@
     "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "No WBS Items",
 
+    "loadingFailed": "Failed to load",
     "searchResultsLabel": "Search Results",
     "itemCountLabel": "Item count: {{count}}",
     "itemCountOfLabel": "Item count: {{count}} of {{ofCount}}",
@@ -1150,7 +1216,6 @@
     "noneWbsItem": "(None)",
     "noneWbsHierarchy": "(No WBS)"
   },
-
   "estimates": {
     "estimate": {
       "newItemDefaultDescription": "(New Item)",
@@ -1290,7 +1355,6 @@
         "para": "The estimate you are looking for has been deleted."
       },
       "endAssembly": "End Assembly",
-
       "alternate": {
         "chooseWbs": "Choose an existing Work Breakdown Structure that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "Base Estimate",
@@ -1320,8 +1384,10 @@
         "cancelButton": "Cancel",
         "close": "Close"
       },
-      "deletedItemPopup": {
-        "deletedItemMessage": "The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+      "repriceProblemItemsPopup": {
+        "problemItemsMessage": "The following could not be found in the chosen cost library, if you choose to continue these items will be skipped during this update.",
+        "noCostLibraryMessage": "No Cost Library associated with the Item.",
+        "inactiveCostLibraryMessage": "Inactive Cost Library associated with the Item.",
         "deletedLibraryMessage": "Original Cost Library unavailable or deleted."
       },
       "Takeoff2DPopup": {
@@ -1387,6 +1453,10 @@
       "okButton": "OK",
       "cancelButton": "Cancel"
     },
+    "duplicateEstimateFailed": {
+      "title": "Duplicate Estimate Failed",
+      "message": "The estimate was not duplicated because of one or more errors:"
+    },
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
@@ -1412,7 +1482,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "Item Totals by {{wbsName}}",
         "wbsItem": "WBS Item Quantities",
-        "totalsPage": "Totals",
+        "totalsPageTabular": "Totals - Tabular",
+        "totalsPageLedger": "Totals - Ledger",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
         "labor": "Labor",
@@ -1424,7 +1495,6 @@
         "other": "Other"
       }
     },
-
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
@@ -1445,7 +1515,6 @@
       "costLibraryItemsBatchUpdateCompleteFailure": "Failed to update any cost library items. Error message {{errorMessage}}"
     }
   },
-
   "estimateInfo": {
     "dropList": {
       "bidStatus": {
@@ -1481,7 +1550,6 @@
       "updateFailedSectionFieldName": "Update to \"{{section}} {{fieldDisplayName}}\" failed."
     }
   },
-
   "fieldDisplayNames": {
     "rowNumber": "Row Number",
     "labEqRateTable": {
@@ -1507,12 +1575,19 @@
       "isAlternateActive": "TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentOfNetCostsRowName": "Percent of Net Costs",
+      "netCostsPerUnitRowName": "Net Costs per Project Unit",
+      "hoursRowName": "Hours",
+      "percentOfGrandCostsRowName": "Percent of Grand Total",
+      "grandCostsPerUnitRowName": "Grand Total per Project Unit",
       "id": "Id",
       "name": "Name",
+      "value": "Markup Value",
       "calculated_total": "Total",
       "percent": "Percent",
       "calculated_quantity": "Hours",
       "tag": "Tag",
+      "calcType": "Markup Type",
       "calculatedByCostTypeCode_total": "[[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "[[costTypeName]] [[displayNameQuantity]]"
     },
@@ -1672,7 +1747,6 @@
       "laborUnitCostAdjusted": "Unit Cost - Adjusted",
       "laborTotalAdjusted": "Total - Adjusted",
       "laborSelectCrew": "Select Crew",
-
       "materialCode": "Price Link",
       "materialConversion": "Conversion",
       "materialQuantity": "Quantity",
@@ -1690,7 +1764,6 @@
       "materialRateAdjusted": "Price - Adjusted",
       "materialUnitCostAdjusted": "Unit Cost - Adjusted",
       "materialTotalAdjusted": "Total - Adjusted",
-
       "equipmentCode": "Fleet",
       "equipmentRateTableDatabaseName": "Rate Table Database Name",
       "equipmentRateTableName": "Rate Table Name",
@@ -1711,7 +1784,6 @@
       "equipmentRateAdjusted": "Rate - Adjusted",
       "equipmentUnitCostAdjusted": "Unit Cost - Adjusted",
       "equipmentTotalAdjusted": "Total - Adjusted",
-
       "subcontractorConversion": "Productivity",
       "subcontractorQuantity": "Hours",
       "subcontractorUnitCost": "Unit Cost",
@@ -1726,7 +1798,6 @@
       "subcontractorQuantityAdjusted": "Hours - Factored",
       "subcontractorUnitCostAdjusted": "Unit Cost - Adjusted",
       "subcontractorTotalAdjusted": "Total - Adjusted",
-
       "otherUnitCost": "Unit Cost",
       "otherTotal": "Total",
       "otherGrossUnitCost": "Gross Unit Cost",
@@ -1831,8 +1902,6 @@
   "drawings": {
     "title": "Drawings",
     "convertDrawing": "Failed to process drawing",
-    "physicalDrawing": "Physical Drawing",
-    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
     "drawingExportSuccess": "The drawing has been successfully downloaded."
   },
@@ -1892,7 +1961,6 @@
     "errorPageTitle": "Oops! Something went wrong.",
     "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
   },
-
   "commands": {
     "labels": {
       "spreadsheetColumn.EditColumnLabel": "Edit Column Label...",
@@ -1932,7 +2000,7 @@
       "spreadsheetRowCell.Undo": "Undo",
       "spreadsheetRowCell.Redo": "Redo",
       "estimateItem.EstimateItemExplorer": "Edit Estimate Item...",
-      "estimateItem.RepriceEstimateItem": "Reprice from cost library",
+      "estimateItem.RepriceEstimateItem": "Reprice from Cost Library",
       "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate...",
       "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "Update from linked annotations",
       "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
@@ -1940,6 +2008,7 @@
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
       "estimate.AddEstimateItems": "Add items",
+      "estimate.openDrawings": "Drawings",
       "estimate.settings": "Grid settings",
       "estimate.ManageTotalsPageItems": "Manage",
       "find.ToggleFind": "Find in estimate",
@@ -1948,13 +2017,11 @@
       "find.MatchCase": "Match case",
       "find.MatchWholeWord": "Match whole word"
     },
-
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
-
     "placeholders": {
       "find.FindTextInput": "Find"
     },
@@ -1963,7 +2030,6 @@
       "find.wrapAround": "Wrapped around while Finding"
     }
   },
-
   "spreadsheet": {
     "modifyCells": {
       "title": "Modify Selected Cells",
@@ -2004,13 +2070,11 @@
       "formatLongDate": "Long Date",
       "formatFullDate": "Full Date",
       "formatISODate": "ISO 8601 Date",
-
       "formatShortTime": "Short Time",
       "formatMediumTime": "Medium Time",
       "formatLongTime": "Long Time",
       "formatFullTime": "Full Time",
       "formatISOTime": "ISO 8601 Time",
-
       "formatType": "Format Type",
       "formatDecimal": "Decimal Places",
       "showZeros": "Show Zeroes",
@@ -2032,7 +2096,6 @@
       "alignCenter": "Center",
       "alignRight": "Right"
     },
-
     "footerText": {
       "totals_for_this_view": "Totals for this View"
     },
@@ -2064,7 +2127,6 @@
       "closeButton": "Close"
     }
   },
-
   "view": {
     "viewManager": {
       "searchPlaceholder": "Search",
@@ -2081,7 +2143,6 @@
       "pin": "Pin this view",
       "unPin": "Unpin this view"
     },
-
     "snackbar": {
       "viewDuplicateSuccess": "View successfully duplicated.",
       "viewUpdateSuccess": "View successfully updated.",
@@ -2099,6 +2160,18 @@
       "deleteP2": "Type \"{{text}}\" and click OK to confirm.",
       "replace": "Do you want to replace it?"
     }
+  },
+  "typeName": {
+    "estimateItem": "Estimate Item",
+    "estimateItems": "Estimate Items",
+    "totalsPageItem": "Totals Page Item",
+    "totalsPageItems": "Totals Page Items",
+    "wbsHierarchy": "WBS Hierarchy",
+    "wbsHierarchies": "WBS Hierarchies",
+    "wbsItem": "WBS Item",
+    "wbsItems": "WBS Items",
+    "wbsEstimateIntersect": "WBS Estimate Intersect",
+    "wbsEstimateIntersects": "WBS Estimate Intersects"
   },
 
   "errorMessageForServiceFailures": {
@@ -2122,9 +2195,9 @@
     "deletingImage": "Failed to delete image",
     "uploadingImage": "Failed to upload image",
     "downloadingImage": "Failed to download image",
-    "deletingAssembly": "Failed to delete assembly data",
-    "creatingAssembly": "Failed to create/update/delete assembly data",
-    "updatingAssembly": "Failed to update assembly data",
+    "deletingAssembly": "Failed to delete assembly",
+    "creatingAssembly": "Failed to create assembly",
+    "updatingAssembly": "Failed to update assembly",
     "updatingItem": "Failed to update item",
     "updatingByMethod": "Updates ({{count}}) made {{method}} were not successfully saved",
     "creatingItem": "Failed to create item",
@@ -2132,6 +2205,7 @@
     "updatingItems": "Failed to update items",
     "creatingItems": "Failed to create items",
     "deletingItems": "Failed to delete items",
+    "loadingItems": "Failed to load items",
     "creatingWbsItems": "Failed to create {{count}} WBS items",
     "creatingWbsHierarchies": "Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "Failed to create, update, and or delete items",
@@ -2188,7 +2262,6 @@
       "labor": {
         "emptyStateNoRowsTitle": "No Labor Databases to display",
         "emptyStateNoRowsText": "Click the 'Create' button to create a new Labor Database.",
-
         "title": "Labor Databases",
         "titleForCreate": "Create new Labor Database",
         "titleForEdit": "Edit Labor Database"
@@ -2196,7 +2269,6 @@
       "equipment": {
         "emptyStateNoRowsTitle": "No Equipment Databases to display",
         "emptyStateNoRowsText": "Click the 'Create' button to create a new Equipment Database.",
-
         "title": "Equipment Databases",
         "titleForCreate": "Create new Equipment Database",
         "titleForEdit": "Edit Equipment Database"
@@ -2205,7 +2277,6 @@
     "rateTables": {
       "emptyStateNoRowsTitle": "No Rate Tables to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Rate Table.",
-
       "title": "Rate Tables",
       "titleForCreate": "Create New Rate Table",
       "titleForEdit": "Edit Rate Table",
@@ -2214,7 +2285,6 @@
     "blends": {
       "emptyStateNoRowsTitle": "No Blended Rate Tables to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Blended Rate Table.",
-
       "title": "Blends",
       "titleForCreate": "Create New Blend",
       "titleForEdit": "Edit Blend"
@@ -2222,7 +2292,6 @@
     "crews": {
       "emptyStateNoRowsTitle": "No Crews to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Crew.",
-
       "title": "Crews",
       "titleForCreate": "Create New Crew",
       "titleForEdit": "Edit Crew",
@@ -2231,7 +2300,6 @@
     "trades": {
       "emptyStateNoRowsTitle": "No Trades to display",
       "emptyStateNoRowsText": "Click the 'Create' button to create a new Trade.",
-
       "title": "Trades",
       "titleForCreate": "Create New Trade",
       "titleForEdit": "Edit Trade"
@@ -2288,7 +2356,6 @@
       }
     }
   },
-
   "labEqRateTable": {
     "loadFailed": "Unable to load a Rate Table with this ID",
     "defaultUserRateColumnName": "Custom Rate",
@@ -2334,7 +2401,7 @@
       "allBaseRateColumns": "All Base Rate columns",
       "type": "Type",
       "percentRate": "% Rate",
-      "applyTo": "Apply to",
+      "applyTo": "Percent of",
       "name": "Name",
       "chooseRateColumns": "Choose rate columns"
     },
@@ -2363,7 +2430,6 @@
       "changeItem": "Switch Rate Table"
     }
   },
-
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
@@ -2381,9 +2447,9 @@
     "noLinkedItemsInView": "None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
-    "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
+    "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\".",
+    "autoOpen": "Auto-open"
   },
-
   "httpStatus": {
     "400": "Bad Request",
     "401": "Unauthorized",

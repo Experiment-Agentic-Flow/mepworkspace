@@ -85,7 +85,7 @@ import {
   TitleBarMode,
   TitleBarService,
 } from '@hcworkspace/ecui/ui-common';
-import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
+import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filter-values-provider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -124,18 +124,18 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/Estimate';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
-import { TotalsPageItem } from '../../data/totalspageitem';
+import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/estimate';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/estimate-item';
+import { TotalsPageItem, TotalsPageItemCalculatedValue } from '../../data/totalspageitem';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
 import { ViewInfoLoader } from '../../views/view-info-loader';
-import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totals-page-row-item';
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
-import { EstimateDataAccess } from '../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../services/estimate-data-access';
 import { EstimateViewRecManager } from '../../data/EstimateViewRecManager';
-import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 
 import { TypeId } from '../../data/TypeId';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
@@ -168,7 +168,7 @@ import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.c
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
 import { RepriceComponent } from '../reprice/reprice.component';
-import { RepriceDetails } from '../reprice/helpers/RepriceEstimateItem';
+import { RepriceDetails } from '../reprice/helpers/reprice-details';
 import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
@@ -209,7 +209,7 @@ import {
   LabEqDataLoader,
   LabEqAllData,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { CostItem } from '../../data/CostItem';
+import { CostItem } from '../../data/cost-item';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
@@ -220,7 +220,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
-import { LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
+import { EstimateItemDto, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -282,8 +282,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
-  featureEnableRateTables: boolean = false;
   featureEnableAlternates: boolean = false;
+  protected readonly featureEnableEquipmentFleetTables = this.featureFlagsApi.getFlagStatus('Twine_EquipmentFleetTables');
   protected readonly featureTakeoffCalculatorRefactoring = this.featureFlagsApi.getFlagStatus('Twine_TakeoffCalculatorRefactoring');
 
   includeWbsTableInViewManager: boolean = false;
@@ -495,12 +495,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ) {
     const formulaEngineService = inject(FormulaEngineService);
 
+    this.costLibraryFacade.costLibrariesWithCostCenters();
+
     this.chipHelper = new ChipHelper(this.viewState);
     this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
           this.featureEnableAlternates = data.Twine_Alternates ?? false;
           this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
@@ -683,8 +685,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.modalAdapters,
       this.userAppSettingManager,
       this.itemService,
-      this.costTypeService,
-      this.costLibraryFacade,
+      this.costLibraries,
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
@@ -928,6 +929,40 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     cond.value = true;
     return cond;
+  }
+
+  static getTabularTotalsPageConditions(): ViewConditionInfo[] {
+    const setOfTypes = [TotalsPageRowItemType.LedgerCostType, TotalsPageRowItemType.LedgerSpacer];
+    const condition = new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.InSetOfValues);
+    condition.setOfValues = setOfTypes;
+    condition.not = true;  // this makes InSetOfValues work as "does not belong to this set"
+
+    return [condition];
+  }
+
+  static getLedgerTotalsPageConditions(): ViewConditionInfo[] {
+    const setOfTypes = [TotalsPageRowItemType.TabularPercentOfNetCosts, TotalsPageRowItemType.TabularPercentOfGrandCosts, TotalsPageRowItemType.TabularNetCostsPerUnit, TotalsPageRowItemType.TabularGrandCostsPerUnit, TotalsPageRowItemType.TabularHours, TotalsPageRowItemType.TabularSpacer];
+    const condition = new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.InSetOfValues);
+    condition.setOfValues = setOfTypes;
+    condition.not = true; // this makes InSetOfValues work as "does not belong to this set"
+
+    return [condition];
+  }
+
+  getTabularTotalsPageNonInsertableFieldInfoNames(): string[] {
+    const fieldNames: string[]  = [];
+    fieldNames.push(TotalsPageRowItem.nameof("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"));
+    fieldNames.push(TotalsPageRowItem.nameof("percent"));
+    return fieldNames;
+  }
+
+  getLedgerTotalsPageNonInsertableFieldInfoNames(): string[] {
+    const fieldNames: string[]  = [];
+    this.estimate.costTypes.forEach((costType) => {
+      fieldNames.push(TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + "." + costType.code + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"));
+    })
+
+    return fieldNames;
   }
 
   get uiContext(): { components: { component: any; data: any }[] } {
@@ -1203,9 +1238,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   ngOnInit() {
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
-      this.costLibraries = costLibraries
-        .filter((costLibrary) => costLibrary.isOnline === true)
-        .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+      // do not just replace this array, always clear and push to avoid breaking references
+      this.costLibraries.clear();
+      costLibraries.forEach((cl) => this.costLibraries.push(cl));
+      this.costLibraries.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
 
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {
@@ -1534,7 +1570,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    estimateItemDtos: any,
+    estimateItemDtos: EstimateItemDto[],
     projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
@@ -1551,18 +1587,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
 
-    if (this.featureEnableRateTables) {
-      this.loadLabEqIntoEstimate(
-        labEqAllData.databases,
-        labEqAllData.trades,
-        labEqAllData.crews,
-        labEqAllData.rateTables,
-        labEqAllData.rateTableMembers
-      );
-    }
+    this.loadLabEqIntoEstimate(
+      labEqAllData.databases,
+      labEqAllData.trades,
+      labEqAllData.crews,
+      labEqAllData.rateTables,
+      labEqAllData.rateTableMembers
+    );
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
-    this.estimate.enableRateTables = this.featureEnableRateTables;
+    this.estimate.enableRateTables = true;
+    this.estimate.enableEquipmentFleetTables = this.featureEnableEquipmentFleetTables();
     this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;
@@ -1665,7 +1700,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.transition?.estimateViewRecManager;
   }
 
-  private estimateItemsLoaded(dtos: EstimateItem[]) {
+  private estimateItemsLoaded(dtos: EstimateItemDto[]) {
     if (dtos) {
       const estimateItems = [];
       EstimateItemHelper.endAssembly = this.translation.translate("estimates.estimate.endAssembly");
@@ -1975,9 +2010,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(this.modifyCellsModalAdapter);
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));
-    if (this.featureEnableRateTables) {
-      this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent));
-    }
+    this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent));
 
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
@@ -2374,19 +2407,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private readonly totalFunctors = {
     itemExcludedFunc: (dataItem: TotalsPageRowItem): boolean => dataItem.excludeFromReports,
     beforePrintFunc: (dataItem: TotalsPageRowItem): void => {
-      if (dataItem.type === TotalsPageRowItemType.Spacer) {
+      if (dataItem.type === TotalsPageRowItemType.Spacer || dataItem.type === TotalsPageRowItemType.TabularSpacer || dataItem.type === TotalsPageRowItemType.LedgerSpacer) {
         dataItem.name = "&nbsp;";
       }
     },
     afterPrintFunc: (dataItem: TotalsPageRowItem): void => {
-      if (dataItem.type === TotalsPageRowItemType.Spacer) {
+      if (dataItem.type === TotalsPageRowItemType.Spacer || dataItem.type === TotalsPageRowItemType.TabularSpacer || dataItem.type === TotalsPageRowItemType.LedgerSpacer) {
         dataItem.name = "";
       }
     },
   };
 
   get printExportFunctors() {
-    return this.selectedEstimateViewId === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
+    return this.isTotalsPageView(this.viewState.getViewInfo()) ? this.totalFunctors : undefined;
   }
 
   isTakeoffView(view: ViewInfo) {
@@ -2399,12 +2432,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   isTotalsPageView(view: ViewInfo) {
-    let isTakeoffView = false;
-    if (view && view.key === ViewInfoKeys.TotalsPage) {
-      isTakeoffView = true;
-    }
-
-    return isTakeoffView;
+    return (view?.key === ViewInfoKeys.TotalsPage || view?.key === ViewInfoKeys.TotalsPageLedger);
   }
 
   get isSortingViewDisabled(): boolean {
@@ -2485,6 +2513,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           viewRecTypeIdChanged = view.viewRecTypeId != oldViewInfoViewRecTypeId;
 
           this.viewState.nonViewInfoConditions = [];
+          this.viewState.nonInsertableFieldInfoNames = [];
           this.viewState.itemsHaveLevels = false;
 
           if (view.viewRecTypeId == TypeId.EstimateItem) {
@@ -2501,6 +2530,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               condActive.booleanOr = false; // both have to be true
 
               this.viewState.nonViewInfoConditions = [condAssembly, condActive];
+            }
+          } else if (view.viewRecTypeId == TypeId.TotalsPageItem || view.viewRecTypeId == TypeId.TotalsPageRowItem) {
+            if (view.key === ViewInfoKeys.TotalsPage) {
+              this.viewState.nonViewInfoConditions = EstimateComponent.getTabularTotalsPageConditions();
+              this.viewState.nonInsertableFieldInfoNames = this.getTabularTotalsPageNonInsertableFieldInfoNames();
+            } else if (view.key === ViewInfoKeys.TotalsPageLedger) {
+              this.viewState.nonViewInfoConditions = EstimateComponent.getLedgerTotalsPageConditions();
+              this.viewState.nonInsertableFieldInfoNames = this.getLedgerTotalsPageNonInsertableFieldInfoNames();
             }
           } else if (view.viewRecTypeId === TypeId.WbsItem) {
             this.updateWbsItemGridByWbsType(view, this.selectedWbsTypeIdForWbsItemGrid);
@@ -2529,7 +2566,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.panelToolbarChangeView(
             view.viewRecTypeId === TypeId.EstimateItem,
             view.key === ViewInfoKeys.Takeoff,
-            view.key === ViewInfoKeys.TotalsPage
+            view.key === ViewInfoKeys.TotalsPage || view.key === ViewInfoKeys.TotalsPageLedger
           );
           this.changeHelper.changeView(view.viewRecTypeId);
 
@@ -3282,12 +3319,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
         const costCategory = cit?.costType?.costCategory;
 
-        if (this.featureEnableRateTables) {
-          if (costCategory == CostCategory.Labor) {
-            obj.isChoosableColumn = true;
-            obj.canOpenChooser = true;
-            obj.isReadOnly = false;
-          }
+        if (costCategory == CostCategory.Labor) {
+          obj.isChoosableColumn = true;
+          obj.canOpenChooser = true;
+          obj.isReadOnly = false;
         }
       }
     }

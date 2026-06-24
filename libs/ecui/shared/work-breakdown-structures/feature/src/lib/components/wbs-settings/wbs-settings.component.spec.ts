@@ -27,8 +27,10 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   HierarchyLevel,
+} from '../../hierarchy-level';
+import {
   WbsHierarchySettings,
-} from '../../wbs-model';
+} from '../../wbs-hierarchy-settings';
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
@@ -37,12 +39,12 @@ import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
+  let costLibraryServiceStub: any;
 
   beforeEach(async() => {
-    const costLibraryServiceStub = <any>{
-      checkWbsTypeIsInUseAndOnline(wbsId: any) {
-        return of([]);
-      }
+    jest.resetAllMocks();
+    costLibraryServiceStub = {
+      checkWbsTypeIsInUseAndOnline: jest.fn().mockReturnValue(of([]))
     };
 
     await TestBed.configureTestingModule({
@@ -70,7 +72,7 @@ describe('WbsSettingsComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
+        { provide: CostLibraryService, useValue: costLibraryServiceStub },
         WbsLoadSaveServiceStub.provide(),
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
         provideZoneChangeDetection()
@@ -112,6 +114,8 @@ describe('WbsSettingsComponent', () => {
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
       expect(component.wbsTypeIsOnline).toBe(true);
+      expect(component.wbsHierarchy.name).toBe(wbsType.name);
+      expect(component.wbsHierarchy.isOnline).toBe(true);
 
       wbsType.id = '3';
       component.ngOnInit();
@@ -130,6 +134,8 @@ describe('WbsSettingsComponent', () => {
       jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdateFailed$', 'get').mockReturnValue(of({error: error, id: component.wbsHierarchy.id}) as any);
       component.ngOnInit();
       expect(component.nameLogic.focused).toBeTruthy();
+      expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
+      expect(component.duplicatedName).toBe(component.nameLogic.value);
     });
 
     it('should load bare hierarchies when initialized', () => {
@@ -149,11 +155,13 @@ describe('WbsSettingsComponent', () => {
       const wbsItem: WbsItem = new WbsItem();
 
       wbsItem.lastModifiedBy = 'user1 Update';
+      wbsItem.lastModified = new Date('2024-01-15');
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       jest.spyOn(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').mockReturnValue(of({wbsItem: wbsItem, patch: new JsonPatch()}) as any);
 
       component.ngOnInit();
       expect(component.lastModifiedBy).toBe(wbsItem.lastModifiedBy);
+      expect(component.lastModified).toBe(wbsItem.lastModified);
     });
 
     it('should refresh last modified time when a WBS item is deleted', () => {
@@ -162,6 +170,7 @@ describe('WbsSettingsComponent', () => {
       deletedWbsItemSpy.mockReturnValue(of('1') as any);
       component.ngOnInit();
       expect(component.lastModified).toBeDefined();
+      expect(component.lastModified).toBeInstanceOf(Date);
     });
   });
 
@@ -196,7 +205,7 @@ describe('WbsSettingsComponent', () => {
 
       component.nameLogic.value = '';
       component.validateNameBlur();
-      expect(component.nameLogic.errorCode).toBeTruthy();
+      expect(component.nameLogic.errorCode).toBe('fieldIsRequired');
 
       component.nameLogic.value = 'wbs 1';
       component.duplicatedName = 'wbs 1';
@@ -211,6 +220,7 @@ describe('WbsSettingsComponent', () => {
       component.nameLogic.value = 'Largest name value to test Maximum length validation';
       expect(component.validateNameBlur()).toBeFalsy();
       expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.nameLogic.errorArgs).toEqual({ maxLength: expect.any(Number) });
     });
 
     it('should trim whitespace when validating name blur', () => {
@@ -234,9 +244,6 @@ describe('WbsSettingsComponent', () => {
 
   describe('toggleOnline', () => {
     it('should toggle online state when service allows it', () => {
-      // const wbs = new EditingWbsRow();
-      // wbs.wbs = new WbsVM();
-
       component.wbsHierarchy.id = '1';
       component.wbsHierarchy.name = 'name';
       component.wbsHierarchy.isOnline = false;
@@ -244,22 +251,19 @@ describe('WbsSettingsComponent', () => {
       const service = TestBed.inject(CostLibraryService);
       const spy = jest.spyOn(service, 'checkWbsTypeIsInUseAndOnline');
       spy.mockReturnValue(of(true) as any);
-      // jest.spyOn(component.wbsTypeCantChangeOnlineModal,'show');
-      // checkWbsTypeIsInUseAndOnline.mockReturnValue(of(true));
 
       component.toggleOnline(false);
       fixture.detectChanges();
-      // expect(component.wbsTypeCantChangeOnlineModal.show).toHaveBeenCalled();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.wbsHierarchy.id);
 
       spy.mockReturnValue(of(false) as any);
       component.nameLogic.value = '';
       component.nameLogic.errorCode = 'error';
       component.toggleOnline(false);
+      expect(spy).toHaveBeenCalledTimes(2);
 
-      //spy = jest.spyOn(component, 'saveSettings');
       component.toggleOnline(true);
-      expect(spy).toHaveBeenCalled();
+      expect(component.wbsHierarchy.isOnline).toBe(true);
 
       spy.mockReturnValue(throwError('error') as any);
       component.toggleOnline(false);
@@ -273,7 +277,6 @@ describe('WbsSettingsComponent', () => {
       component.nameLogic.setInitialValue('qwerty');
       component.wbsHierarchy.isOnline = false;
       const level = new HierarchyLevel();
-      //const levelno = level.label;
       level.nameLogic.setInitialValue('Level 1');
       level.nameLogic.dirty = true;
       component.levels = [level];
@@ -281,8 +284,14 @@ describe('WbsSettingsComponent', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = jest.spyOn(wbsLoadSaveStub, 'updateWbsHierarchy');
       component.onSaveHierarchy();
-      component.changeName();
 
+      expect(spy).toHaveBeenCalledWith(component.wbsHierarchy, expect.objectContaining({
+        items: expect.arrayContaining([
+          expect.objectContaining({ op: 'replace', path: '/isOnline' })
+        ])
+      }));
+
+      component.changeName();
       component.nameLogic.errorCode = 'wbsAlreadyExists';
       expect(spy).toHaveBeenCalled();
     });
@@ -292,9 +301,12 @@ describe('WbsSettingsComponent', () => {
     it('should validate the name length on key input', () => {
       component.nameLogic.value = 'Name';
       expect(component.validateNameKey()).toBeTruthy();
+      expect(component.nameLogic.errorCode).toBe('');
 
       component.nameLogic.value = 'very Large value to test Name validation';
       expect(component.validateNameKey()).toBeFalsy();
+      expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.nameLogic.errorArgs).toEqual({ maxLength: expect.any(Number) });
     });
   });
 
@@ -305,12 +317,10 @@ describe('WbsSettingsComponent', () => {
       component.wbsHierarchy.name = 'Test';
       component.wbsHierarchy.id = '1';
       component.wbsHierarchy.isOnline = false;
-      let event = { key: KeyboardEventKey.Enter } as KeyboardEvent;
-      component.onKeyUpOnline(event);
 
-      event = { key: KeyboardEventKey.ArrowUp } as KeyboardEvent;
-      component.onKeyUpOnline(event);
-      //expect(component.saveSettings()).toHaveBeenCalled();
+      const nonEnterEvent = { key: KeyboardEventKey.ArrowUp } as KeyboardEvent;
+      component.onKeyUpOnline(nonEnterEvent);
+      expect(component.wbsHierarchy.isOnline).toBe(false);
 
       component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1", 1);
       component.wbsHierarchy.name = 'Test';
@@ -320,10 +330,10 @@ describe('WbsSettingsComponent', () => {
       const service = TestBed.inject(CostLibraryService);
       const spy = jest.spyOn(service, 'checkWbsTypeIsInUseAndOnline');
 
-      event = { key: KeyboardEventKey.Enter } as KeyboardEvent;
-      component.onKeyUpOnline(event);
+      const enterEvent = { key: KeyboardEventKey.Enter } as KeyboardEvent;
+      component.onKeyUpOnline(enterEvent);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.wbsHierarchy.id);
     });
   });
 
@@ -353,7 +363,13 @@ describe('WbsSettingsComponent', () => {
       component.setWbsSettingsData = wbsSettingsVM;
       component.loadWbsSettingsData(wbsSettingsVM, true);
       expect(component.estimateWbs).toBe(true);
-      expect(spy).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+      expect(component.wbsHierarchy).toBe(wbsSettingsVM.wbsHierarchy);
+      expect(component.wbsTypes).toBe(wbsSettingsVM.wbsTypes);
+      expect(component.lastModified).toBe(wbsSettingsVM.lastModified);
+      expect(component.lastModifiedBy).toBe(wbsSettingsVM.lastModifiedBy);
+      expect(component.nameLogic.value).toBe(wbsSettingsVM.wbsHierarchy.name);
+      expect(component.levels.length).toBe(wbsSettingsVM.wbsTypes.length);
     });
   });
 });

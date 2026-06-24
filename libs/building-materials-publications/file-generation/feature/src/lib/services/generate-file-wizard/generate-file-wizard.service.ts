@@ -60,10 +60,12 @@ export class GenerateFileWizardService {
         section: manufacturer?.section,
         page: manufacturer?.page,
         issueDate: '',
-        cancelDate: manufacturer?.issueDate,
+        cancelDate: manufacturer?.issueDate ? `CANCELS ${manufacturer?.issueDate}` : '',
         tscZone: manufacturer?.tscZone,
         manufacturerZone: manufacturer?.manufacturerZone,
         manufacturerUCC: manufacturer?.manufacturerUCC,
+        endDocumentNote: manufacturer?.endDocumentNote,
+        endPageNote: manufacturer?.endPageNote,
       },
     }));
   }

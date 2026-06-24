@@ -33,6 +33,7 @@ describe(GridOptionsPopupComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(GridOptionsPopupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -64,8 +65,9 @@ describe(GridOptionsPopupComponent.name, () => {
   describe('onOk', () => {
     it('should emit the current grid options when OK is triggered', () => {
       const spy = jest.spyOn(component.close, "emit");
+      const expectedOptions = component.gridOptions;
       component.onOk();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(expectedOptions);
     });
   });
 
@@ -73,25 +75,24 @@ describe(GridOptionsPopupComponent.name, () => {
     it('should emit undefined when cancel is triggered', () => {
       const spy = jest.spyOn(component.close, "emit");
       component.onCancel();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(undefined);
     });
   });
 
   describe('onKeyDown', () => {
-    it('should call onOk when Enter is pressed', () => {
+    it('should emit current grid options when Enter is pressed', () => {
+      const spy = jest.spyOn(component.close, "emit");
       const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
-      const spy1 = jest.spyOn(component, "onOk");
-
+      const expectedOptions = component.gridOptions;
       component.onKeyDown(eventEnter);
-      expect(spy1).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(expectedOptions);
     });
 
-    it('should call onCancel when Escape is pressed', () => {
+    it('should emit undefined when Escape is pressed', () => {
+      const spy = jest.spyOn(component.close, "emit");
       const eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
-      const spy2 = jest.spyOn(component, "onCancel");
-
       component.onKeyDown(eventEscape);
-      expect(spy2).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(undefined);
     });
   });
 });

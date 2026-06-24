@@ -1,21 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Store, select } from '@ngrx/store';
-import { ModelsOrchestratorQuery } from './models-orchestrator.selectors';
+import { Store } from '@ngrx/store';
 import * as ModelsOrchestratorActions from './models-orchestrator.actions';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsOrchestratorFacade {
-  isHubConnected$ = this.store.pipe(select(ModelsOrchestratorQuery.getHubConnectionStatus));
-
   constructor(private store: Store<any>) {}
 
-  disconnectHub() {
-    this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
+  createHubConnection(): void {
+    this.store.dispatch(ModelsOrchestratorActions.createHubConnection());
   }
 
-  resetHubConnection() {
-    this.store.dispatch(ModelsOrchestratorActions.resetHubConnection());
+  disconnectHubConnection(): void {
+    this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
   }
 }

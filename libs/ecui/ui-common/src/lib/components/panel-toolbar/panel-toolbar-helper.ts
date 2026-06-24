@@ -1,6 +1,6 @@
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from '@jsverse/transloco';
-import { PanelToolbarItem } from './panel-toolbar.component';
+import { PanelToolbarItem } from './panel-toolbar-item';
 
 export class PanelToolbarHelper {
   constructor(public items: PanelToolbarItem[]) {

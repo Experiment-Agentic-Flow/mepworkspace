@@ -1,4 +1,4 @@
-import { applyFiltersExcept, countByAccessor, uniqueValuesByAccessor, FilterAccessorMap } from './filter-cascade.utils';
+import { applyFiltersExcept, countByAccessor, FilterAccessorMap, FilterSelectionState } from './filter-cascade.utils';
 
 interface TestItem {
   status?: string;
@@ -60,8 +60,25 @@ describe('filter-cascade.utils', () => {
     });
   });
 
-  it('returns sorted unique values by accessor', () => {
-    const values = uniqueValuesByAccessor(items, (item) => item.owner);
-    expect(values).toEqual(['a', 'b']);
+  it('excludes items whose accessor value is undefined when the filter is active', () => {
+    // items[3] has no owner; only owner filter is active so all items reach the owner check
+    const state: FilterSelectionState = { status: [], priority: [], owner: ['a'] };
+    const result = applyFiltersExcept(items, state, accessors, 'status');
+    expect(result).toHaveLength(2);
+    expect(result.every((i) => i.owner === 'a')).toBe(true);
+  });
+
+  it('counts items with null accessor values under the empty-string key', () => {
+    // Use ?? null so undefined properties are returned as null, exercising the null path in normalizeFilterValue
+    const mixedItems: TestItem[] = [{ status: 'active' }, {}, {}];
+    const counts = countByAccessor(mixedItems, (item) => item.status ?? null);
+    expect(counts).toEqual({ active: 1, '': 2 });
+  });
+
+  it('treats sections absent from state as having no selection', () => {
+    const partialState: FilterSelectionState = { status: ['active'] };
+    const result = applyFiltersExcept(items, partialState, accessors, 'owner');
+    expect(result).toHaveLength(2);
+    expect(result.every((i) => i.status === 'active')).toBe(true);
   });
 });

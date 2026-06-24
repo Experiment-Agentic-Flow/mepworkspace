@@ -1,105 +1,24 @@
-import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
-import { Action } from '@ngrx/store';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ReplaySubject } from 'rxjs';
 
-import * as BillOfMaterialsActions from './viewer-3d.actions';
-import { Viewer3DService } from '../services/viewer-3d.service';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
 import { Viewer3DEffects } from './viewer-3d.effects';
-import enUS from '../assets/i18n/en-US.json';
 
 describe('Viewer3DEffects', () => {
-  let actions$: ReplaySubject<Action>;
-  let effects: Viewer3DEffects;
-  let viewer3DService: {
-    getBillOfMaterials: jest.Mock;
-  };
-  let toastService: { success: jest.Mock; error: jest.Mock };
-  let translocoService: TranslocoService;
+  let actions$: ReplaySubject<unknown>;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject<Action>(1);
-
-    viewer3DService = {
-      getBillOfMaterials: jest.fn(),
-    };
-
-    toastService = {
-      success: jest.fn(),
-      error: jest.fn(),
-    };
+    jest.resetAllMocks();
+    actions$ = new ReplaySubject<unknown>(1);
 
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { 'en-US': { 'viewer-3d-data-access': enUS } },
-          translocoConfig: {
-            availableLangs: ['en-US'],
-            defaultLang: 'en-US',
-          },
-        }),
-      ],
-      providers: [
-        Viewer3DEffects ,
-        provideMockActions(() => actions$),
-        { provide: Viewer3DService, useValue: viewer3DService },
-        { provide: MepToastService, useValue: toastService },
-      ],
+      providers: [Viewer3DEffects, provideMockActions(() => actions$)],
     });
-
-    translocoService = TestBed.inject(TranslocoService);
-    effects = TestBed.inject(Viewer3DEffects);
   });
 
-  it('should dispatch getBillOfMaterialsSuccess when getBillOfMaterials succeeds', async () => {
-    const response = [{ id: '1' }];
-    viewer3DService.getBillOfMaterials.mockReturnValue(of(response as any));
+  it('should be created', () => {
+    const effects = TestBed.inject(Viewer3DEffects);
 
-    const resultPromise = firstValueFrom(effects.getBillOfMaterials$);
-    actions$.next(BillOfMaterialsActions.getBillOfMaterials());
-    const result = await resultPromise;
-
-    expect(result).toEqual(
-      BillOfMaterialsActions.getBillOfMaterialsSuccess({
-        billOfMaterials: response as any
-      })
-    );
-    expect(viewer3DService.getBillOfMaterials).toHaveBeenCalledWith();
-    expect(toastService.error).not.toHaveBeenCalled();
-  });
-
-  it('should dispatch getBillOfMaterialsFailure and show toast on getBillOfMaterials error', async () => {
-    const error = { error: { title: 'Boom' } };
-    viewer3DService.getBillOfMaterials.mockReturnValue(throwError(() => error));
-
-    const resultPromise = firstValueFrom(effects.getBillOfMaterials$);
-    actions$.next(BillOfMaterialsActions.getBillOfMaterials());
-    const result = await resultPromise;
-
-    expect(result).toEqual(BillOfMaterialsActions.getBillOfMaterialsFailure({ error }));
-    // expect(toastService.error).toHaveBeenCalledWith('Error retrieving bill of materials - Boom', 'toastError-getBillOfMaterials', 5000);
-  });
-
-  it('should call getBillOfMaterials when loading the first page', async () => {
-    const response = [{ id: '42' }];
-    viewer3DService.getBillOfMaterials.mockReturnValue(of(response as any));
-
-    const resultPromise = firstValueFrom(effects.getBillOfMaterials$);
-    actions$.next(BillOfMaterialsActions.getBillOfMaterials());
-    const result = await resultPromise;
-
-    expect(result).toEqual(
-      BillOfMaterialsActions.getBillOfMaterialsSuccess({
-        billOfMaterials: response as any
-      })
-    );
-    expect(viewer3DService.getBillOfMaterials).toHaveBeenCalledWith();
+    expect(effects).toBeTruthy();
   });
 });
-
-
-

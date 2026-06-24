@@ -123,8 +123,6 @@ export const setLayerStyle = createAction(
   props<{ layerName: string; layerId: string; styleId: string }>()
 );
 
-export const resetActiveLayer = createAction('[Layers] Reset Active Layer');
-
 export const setLayerStyleSuccess = createAction(
   '[Layers] Set Layer Style Success',
   props<{ layerId: string; styleId: string }>()
@@ -147,6 +145,8 @@ export const deleteLayerSuccess = createAction('[Layers] Delete Layer Success', 
 export const deleteLayerFailure = createAction('[Layers] Delete Layer Failure', props<{ error: any }>());
 
 export const setActiveLayer = createAction('[Layers] Set Active Layer', props<{ layerId: string }>());
+
+export const setActiveLayerName = createAction('[Layers] Set Active Layer Name', props<{ layerName: string }>());
 
 //-------LAYER TEMPLATES------
 export const initializeLayerTemplatesForest = createAction(

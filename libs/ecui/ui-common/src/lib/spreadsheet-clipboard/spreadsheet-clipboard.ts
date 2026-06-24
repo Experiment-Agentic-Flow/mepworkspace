@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { DataTypeUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ViewRecParent } from "../view/view-rec";
+import { ViewRecParent } from "../view/view-rec-parent.interface";
+import { BrowserClipboard } from './browser-clipboard';
+import { SpreadsheetClipboardCell } from './spreadsheet-clipboard-cell';
+import { SpreadsheetClipboardRow } from './spreadsheet-clipboard-row';
+import { SpreadsheetClipboardColumn } from './spreadsheet-clipboard-column';
 
 @Injectable({ providedIn: "root" })
 export class SpreadsheetClipboard {
@@ -274,100 +278,5 @@ export class SpreadsheetClipboard {
       // Uncomment when you need it
       console.log(e);
     });
-  }
-}
-
-export class SpreadsheetClipboardCell {
-  rowIndex: number;
-  columnIndex: number;
-
-  fieldName: string;
-  dataType: DataType;
-
-  // For cases where we are displaying data that does not actually match the underlying data, a COPY can store different displayed data and actual data.
-  // For example, if we are displaying a string representation of a number (some sort of enum, for example, then) we can place the string
-  // into `displayValue` and the number into `actualValue`.  When we paste, we can decide what is the appropriate thing to paste based on the
-  // destination.  Most of the time these values will be the same.
-  //displayValue: string | number | boolean | Date;
-  //actualValue: string | number | boolean | Date;
-  // Doing simple version for now
-  value: string | number | boolean | Date | object;
-
-  // For simple cells, `objectValue` will be unassigned.  For things like wbs columns, we want to be able to copy complex state - for example,
-  // the full parentage of the cell.  So if the user copies a uniformat 3 code, and pastes it onto another uniformat 3
-  // cell, we want to assign that source item's uniformat 3 (and 2 and 1) to the destination item.  We are not just copying
-  // string data.
-  objectValue: object;
-
-  // this is for placing data on the OS clipboard as text
-  textValue: string;
-
-  constructor(rowIndex : number, columnIndex : number) {
-    this.rowIndex = rowIndex;
-    this.columnIndex = columnIndex;
-  }
-}
-
-export class SpreadsheetClipboardRow {
-  rowIndex: number;
-  entity: { id: string};
-  textValue: string;// the row renedered as text
-}
-
-// maybe someday support copying a set of grid columns
-export class SpreadsheetClipboardColumn {
-  columnIndex: number;
-  columnInfo: ColumnInfo;
-  textValue: string;
-}
-
-
-// navigator.clipboard.readText isn't found on FireFox IF users don't set dom.events.testing.asyncClipboard to true.
-// See https://stackoverflow.com/questions/67440036/navigator-clipboard-readtext-is-not-working-in-js
-
-export class BrowserClipboard {
-  private errorUnsupported = "Not supported by this browser"; // this does not need to be translated
-  // NOTE:
-  // We have to make the calls to the clipboard in this strange way:
-  //    navigator.clipboard["readText"]();
-  // to avoid various problems with browsers that don't support all clipboard methods
-  private readonly hasClipboard: boolean;
-
-  constructor() {
-    this.hasClipboard = !!navigator.clipboard;
-  }
-
-  private canDo(propName: string): boolean {
-    // Check if document has focus before attempting to read clipboard
-    if (!document.hasFocus()) {
-      return false;
-    }
-
-    return this.hasClipboard && typeof (navigator.clipboard[propName]) === "function";
-  }
-
-  public canReadText(): boolean {
-    return this.canDo('readText');
-  }
-
-  public canWriteText(): boolean {
-    return this.canDo('writeText');
-  }
-
-  readText(): Promise<string> {
-    if (!this.canReadText()) {
-      return Promise.reject(new Error(this.errorUnsupported));
-    }
-
-    return navigator.clipboard["readText"]();
-  }
-
-  writeText(data: string): Promise<void> {
-    ;
-    if (!this.canWriteText()) {
-      return Promise.reject(new Error(this.errorUnsupported));
-    }
-
-    return navigator.clipboard["writeText"](data);
   }
 }

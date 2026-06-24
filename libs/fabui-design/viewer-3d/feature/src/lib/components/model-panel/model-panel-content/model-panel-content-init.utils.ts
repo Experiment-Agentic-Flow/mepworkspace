@@ -3,7 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AssemblyFacade,
   AssemblyPreview,
+  DataAccessFacade,
   IFabItem,
+  Project as CorsaProject,
   ViewerState,
   ViewerStateMachineService,
 } from '@hcworkspace/fabui-design/shared/data-access';
@@ -18,6 +20,24 @@ import { ModelPanelBomPart } from './model-panel-content.models';
 
 type ProjectEmitter = { emit: (project: Project) => void };
 
+/**
+ * Trimble Connect projects that are linked to a Corsa project. The link is the
+ * Corsa project's `trimbleConnect.projectId` matching the TC project `id`.
+ */
+export function filterTcProjectsLinkedToCorsa(
+  tcProjects: readonly Project[],
+  corsaProjects: readonly CorsaProject[]
+): Project[] {
+  const linkedIds = new Set<string>();
+  for (const corsa of corsaProjects) {
+    const tcId = corsa.trimbleConnect?.projectId;
+    if (tcId) {
+      linkedIds.add(tcId);
+    }
+  }
+  return tcProjects.filter((project) => linkedIds.has(project.id));
+}
+
 interface AssemblySubscriptionContext {
   assemblyFacade: AssemblyFacade;
   allAssemblies: WritableSignal<IFabItem[]>;
@@ -31,14 +51,17 @@ interface AssemblySubscriptionContext {
   allWorkPackages: WritableSignal<IFabItem[]>;
   workPackageLoading: WritableSignal<boolean>;
   workPackageError: WritableSignal<string | null>;
+  fabricationDataInitialized: WritableSignal<boolean>;
   resetCreateForm: () => void;
   hideCreateForm: () => void;
 }
 
 interface ProjectSubscriptionContext {
   projectsFacade: ProjectsFacade;
+  dataAccessFacade: DataAccessFacade;
   actions$: Actions;
   tcProjects: WritableSignal<Project[]>;
+  corsaProjects: WritableSignal<CorsaProject[]>;
   selectedProject: WritableSignal<Project | null>;
   loadingProjects: WritableSignal<boolean>;
   tcFiles: WritableSignal<FSObject[]>;
@@ -53,6 +76,7 @@ interface ProjectSubscriptionContext {
 export interface ModelPanelSubscriptionsContext {
   assemblyFacade: AssemblyFacade;
   projectsFacade: ProjectsFacade;
+  dataAccessFacade: DataAccessFacade;
   actions$: Actions;
   allAssemblies: WritableSignal<IFabItem[]>;
   activeAssembly: WritableSignal<IFabItem | null>;
@@ -65,8 +89,10 @@ export interface ModelPanelSubscriptionsContext {
   allWorkPackages: WritableSignal<IFabItem[]>;
   workPackageLoading: WritableSignal<boolean>;
   workPackageError: WritableSignal<string | null>;
+  fabricationDataInitialized: WritableSignal<boolean>;
   showCreateForm: WritableSignal<boolean>;
   tcProjects: WritableSignal<Project[]>;
+  corsaProjects: WritableSignal<CorsaProject[]>;
   selectedProject: WritableSignal<Project | null>;
   loadingProjects: WritableSignal<boolean>;
   tcFiles: WritableSignal<FSObject[]>;
@@ -244,6 +270,10 @@ export function wireAssemblyFacadeSubscriptions(context: AssemblySubscriptionCon
     .pipe(takeUntilDestroyed())
     .subscribe((error) => context.workPackageError.set(error));
 
+  context.assemblyFacade.fabricationDataInitialized$
+    .pipe(takeUntilDestroyed())
+    .subscribe((init) => context.fabricationDataInitialized.set(init));
+
   context.assemblyFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
     context.resetCreateForm();
     context.hideCreateForm();
@@ -251,11 +281,34 @@ export function wireAssemblyFacadeSubscriptions(context: AssemblySubscriptionCon
 }
 
 export function wireProjectAndFileSubscriptions(context: ProjectSubscriptionContext): void {
-  combineLatest([context.projectsFacade.allUserProjects$, context.projectsFacade.selectedProject$])
+  // The selector only lists TC projects that are linked to a Corsa project, so we also need
+  // the Corsa project list (matched via Corsa `trimbleConnect.projectId`). Load it lazily the
+  // first time the store is empty; if we arrived with it already populated (e.g. from Home),
+  // we reuse it without an extra fetch.
+  let corsaRequested = false;
+
+  combineLatest([
+    context.projectsFacade.allUserProjects$,
+    context.projectsFacade.selectedProject$,
+    context.dataAccessFacade.projects$,
+    context.dataAccessFacade.loading$,
+  ])
     .pipe(takeUntilDestroyed())
-    .subscribe(([projects, storedProject]) => {
+    .subscribe(([projects, storedProject, corsaProjects, corsaLoading]) => {
       context.tcProjects.set(projects);
-      context.loadingProjects.set(false);
+      const corsa = corsaProjects ?? [];
+      context.corsaProjects.set(corsa);
+
+      if (!corsaRequested && corsa.length === 0 && !corsaLoading) {
+        corsaRequested = true;
+        context.dataAccessFacade.getProjects();
+        context.loadingProjects.set(true);
+        return;
+      }
+
+      context.loadingProjects.set(corsaLoading);
+
+      const linkedProjects = filterTcProjectsLinkedToCorsa(projects, corsa);
 
       if (storedProject && storedProject.id) {
         const fullProject = projects.find((project) => project.id === storedProject.id) || storedProject;
@@ -265,10 +318,11 @@ export function wireProjectAndFileSubscriptions(context: ProjectSubscriptionCont
             context.loadProjectFiles(fullProject.id);
           }
         }
-      } else if (!context.selectedProject() && projects.length > 0) {
-        context.selectedProject.set(projects[0]);
-        context.projectSelected.emit(projects[0]);
-        context.loadProjectFiles(projects[0].id);
+      } else if (!context.selectedProject() && !corsaLoading && linkedProjects.length > 0) {
+        const [firstLinked] = linkedProjects;
+        context.selectedProject.set(firstLinked);
+        context.projectSelected.emit(firstLinked);
+        context.loadProjectFiles(firstLinked.id);
       }
     });
 
@@ -277,8 +331,7 @@ export function wireProjectAndFileSubscriptions(context: ProjectSubscriptionCont
   });
 
   setTimeout(() => {
-    if (context.tcProjects().length === 0 && !context.loadingProjects()) {
-      context.loadingProjects.set(true);
+    if (context.tcProjects().length === 0) {
       context.projectsFacade.loadCustomerProjects();
     }
   }, 0);
@@ -320,14 +373,17 @@ export function wireModelPanelSubscriptions(context: ModelPanelSubscriptionsCont
     allWorkPackages: context.allWorkPackages,
     workPackageLoading: context.workPackageLoading,
     workPackageError: context.workPackageError,
+    fabricationDataInitialized: context.fabricationDataInitialized,
     resetCreateForm: () => context.resetCreateForm(),
     hideCreateForm: () => context.showCreateForm.set(false),
   });
 
   wireProjectAndFileSubscriptions({
     projectsFacade: context.projectsFacade,
+    dataAccessFacade: context.dataAccessFacade,
     actions$: context.actions$,
     tcProjects: context.tcProjects,
+    corsaProjects: context.corsaProjects,
     selectedProject: context.selectedProject,
     loadingProjects: context.loadingProjects,
     tcFiles: context.tcFiles,

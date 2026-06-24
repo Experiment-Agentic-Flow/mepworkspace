@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
+import { CreateMEPEstimateDto } from '../models/dto/create-mep-estimate-dto';
 import {
   ClearCreatedEstimate,
   ClearDeletedEstimate,
@@ -15,7 +16,7 @@ import {
   SelectEstimate,
   UpdateEstimate,
 } from './estimates.actions';
-import { EstimatesPartialState } from './estimates.reducer';
+import { EstimatesPartialState } from './estimates-state.interface';
 import { estimatesQuery } from './estimates.selectors';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade

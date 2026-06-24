@@ -78,6 +78,11 @@ export const selectSuggestionsLoading = createSelector(selectAssemblyState, (sta
 
 export const selectWorkPackageLoading = createSelector(selectAssemblyState, (state) => state.workPackageLoading);
 
+export const selectFabricationDataInitialized = createSelector(
+  selectAssemblyState,
+  (state) => state.fabricationDataInitialized
+);
+
 export const selectWorkPackageError = createSelector(selectAssemblyState, (state) => state.workPackageError);
 
 export const selectWorkPackageMap = createSelector(selectAssemblyState, (state) => state.workPackageMap);
@@ -363,6 +368,7 @@ export const assemblyQuery = {
   selectAssembliesByDomain,
   selectAssembliesByStatus,
   selectWorkPackageLoading,
+  selectFabricationDataInitialized,
   selectWorkPackageError,
   selectWorkPackageMap,
   selectAllWorkPackages,

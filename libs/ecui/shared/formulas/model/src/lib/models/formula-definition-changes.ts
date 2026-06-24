@@ -1,4 +1,4 @@
-import { FormulaMetaData} from './formula';
+import { FormulaMetaData} from './formula-meta-data';
 
 // set the id and then any fields that have changed - un-changed fields should be undefined
 export class FormulaDefinitionChanges {

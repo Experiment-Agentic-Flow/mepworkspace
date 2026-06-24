@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqTradeServiceStub (in this file, after this class)

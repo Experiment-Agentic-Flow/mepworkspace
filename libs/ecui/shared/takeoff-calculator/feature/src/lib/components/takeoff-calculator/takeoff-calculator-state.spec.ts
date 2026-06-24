@@ -56,14 +56,17 @@ describe('TakeoffCalculatorState', () => {
   const mockTrans = <any>{ translate: () => 'aaa [[0]] bbb [[1]] ccc' };
 
   describe('getErrorMessageFromHttpErrorResponse', () => {
-    it('should resolve the error message from an HTTP error response', () => {
-      let error = { status: 401, message: "service error message"} as HttpErrorResponse;
-      let result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
-      expect(result.includes(error.message)).toBeFalse();
+    it('should return a status-based error message when HTTP status code is present', () => {
+      const error = { status: 401, message: "service error message" } as HttpErrorResponse;
+      const result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
+      expect(result.includes(error.message)).toBe(false);
+      expect(result.length).toBeGreaterThan(0);
+    });
 
-      error = { status: undefined, message: "error message"} as HttpErrorResponse;
-      result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
-      expect(result.includes(error.message)).toBeTrue();
+    it('should return the original error message when HTTP status code is absent', () => {
+      const error = { status: undefined, message: "error message" } as HttpErrorResponse;
+      const result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
+      expect(result).toBe(error.message);
     });
   });
 
@@ -94,72 +97,144 @@ describe('TakeoffCalculatorState', () => {
       // catch ex
       state.calculateQuantityResult([new Formula(), new Formula()], undefined, undefined, undefined);
     });
+
+    it('should set status to None and not throw when formula array contains an undefined element', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
+      expect(() => state.calculateQuantityResult([undefined], undefined, undefined, undefined)).not.toThrow();
+      expect(state.status).toBe(TakeoffCalculatorStatus.None);
+    });
+
+    it('should do nothing when formula array is empty', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
+      state.prepareForLoad('desc', 'm');
+      state.calculateQuantityResult([], undefined, undefined, undefined);
+      expect(state.status).toBe(TakeoffCalculatorStatus.None);
+    });
+
+    it('should invoke engine and set status to None when single formula with formulaDefinition is evaluated', () => {
+      const engine = new MockFormulaEngineManager();
+      const state = new TakeoffCalculatorState(mockTrans, <any>engine, () => false);
+      const formula = new Formula();
+      formula.variables = [];
+      formula.formulaDefinition = 'Length of Wall 1';
+
+      engine.mode = MockEngineModes.noResult;
+      state.calculateQuantityResult([formula], [], [], undefined);
+      expect(state.status).toBe(TakeoffCalculatorStatus.None);
+
+      engine.mode = MockEngineModes.FirstHasError;
+      state.calculateQuantityResult([formula], [], [], undefined);
+      expect(state.status).toBe(TakeoffCalculatorStatus.None);
+      expect(state.errorMessage.length).toBeGreaterThan(0);
+    });
   });
 
-  describe('general', () => {
-    it('should exercise general state branches', () => {
+  describe('warningMessage', () => {
+    it('should return empty string when no warning conditions are met', () => {
       const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
-
-      // Get warnings and errors
       expect(state.warningMessage).toBe('');
-      expect(state.errorMessage).toBe('');
+    });
 
+    it('should return auto-load warning containing item description when autoFormulaLoaded and formulaNotFound are true', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.prepareForLoad('desc', 'm');
-      state.formulaNotFound = true;
       state.autoFormulaLoaded = true;
-      expect(state.warningMessage.length).toBeGreaterThan(0);
+      state.formulaNotFound = true;
+      const warning = state.warningMessage;
+      expect(warning.length).toBeGreaterThan(0);
+      expect(warning).toContain('desc');
+    });
 
+    it('should return assembly header warning when formulaNotFound is true, autoFormulaLoaded is false, and isAssemblyHeader is true', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.prepareForLoad('desc', 'm');
       state.autoFormulaLoaded = false;
       state.formulaNotFound = true;
       state.isAssemblyHeader = true;
       expect(state.warningMessage.length).toBeGreaterThan(0);
+    });
 
+    it('should return member-deleted warning when autoFormulaLoaded and formulaNotFound are true and isAssemblyHeader is false', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.prepareForLoad('desc', 'm');
       state.autoFormulaLoaded = true;
       state.formulaNotFound = true;
       state.isAssemblyHeader = false;
       expect(state.warningMessage.length).toBeGreaterThan(0);
+    });
+  });
 
+  describe('errorMessage', () => {
+    it('should return empty string when no error conditions are set', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
+      expect(state.errorMessage).toBe('');
+    });
+
+    it('should include primary error and unit mismatch message when unitMismatch is true and errorArgs has items', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.setErrorMessage('Error');
       state.formulaNotFound = true;
-      state.errorArgs = [];
-      state.errorArgs.push('item');
+      state.errorArgs = ['item'];
       state.unitMismatch = true;
-      expect(state.errorMessage.length).toBeGreaterThan(0);
+      const msg = state.errorMessage;
+      expect(msg.length).toBeGreaterThan(0);
+      expect(msg).toContain('Error');
+    });
 
+    it('should include unit mismatch message when unitMismatch and isAssemblyHeader are true with null errorArgs', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.setErrorMessage('Error');
       state.formulaNotFound = true;
       state.errorArgs = null;
       state.isAssemblyHeader = true;
       state.unitMismatch = true;
       expect(state.errorMessage.length).toBeGreaterThan(0);
+    });
+  });
 
-      // Catch errors
-      state.calculateQuantityResult([undefined], undefined, undefined, undefined);
-      expect(state.status).toBe(TakeoffCalculatorStatus.None);
-      //state.formulaLoaded(undefined);
-
-      // else paths
+  describe('itemUnitChanged', () => {
+    it('should set unitMismatch to true when canConvertUnits returns false', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
       state.itemUnitChanged('ft');
-      state.calculateQuantityResult([], undefined, undefined, undefined);
+      expect(state.unitMismatch).toBe(true);
+    });
 
-      const formula = new Formula()
+    it('should set unitMismatch to false when canConvertUnits returns true', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => true);
+      state.itemUnitChanged('m');
+      expect(state.unitMismatch).toBe(false);
+    });
+  });
+
+  describe('formulaLoaded', () => {
+    it('should set status to None and clear error messages when a formula with empty variables is loaded', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => true);
+      state.setErrorMessage('previous error');
+      const formula = new Formula();
+      formula.variables = [];
       state.formulaLoaded(formula);
+      expect(state.status).toBe(TakeoffCalculatorStatus.None);
+      expect(state.errorMessage).toBe('');
+    });
 
+    it('should sort variables ascending by order when formula is loaded', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
+      const formula = new Formula();
+      formula.formulaMetaData = null;
       formula.variables = [new Variable(), new Variable()];
       formula.variables[0].order = 2;
       formula.variables[1].order = 1;
       state.formulaLoaded(formula);
+      expect(state.variablesList.length).toBe(2);
+      expect(state.variablesList[0].order).toBe(1);
+      expect(state.variablesList[1].order).toBe(2);
+    });
 
-      formula.formulaDefinition = 'Length of Wall 1';
-      const engine = new MockFormulaEngineManager();
-      state.formulaEngineManager = <any>engine;
-
-      [MockEngineModes.noResult, MockEngineModes.FirstHasError].forEach(mode => {
-        engine.mode = mode;
-        state.calculateQuantityResult([formula], [], [], undefined);
-      });
-    })
+    it('should not throw and should leave status as None when formula variables are undefined', () => {
+      const state = new TakeoffCalculatorState(mockTrans, undefined, () => false);
+      const formula = new Formula();
+      expect(() => state.formulaLoaded(formula)).not.toThrow();
+      expect(state.status).toBe(TakeoffCalculatorStatus.None);
+    });
   });
 });

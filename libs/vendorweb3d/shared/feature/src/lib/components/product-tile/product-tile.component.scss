@@ -1,5 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
-@use 'ferguson-colors.scss' as *;
+@use 'buildable-content-colors.scss' as *;
 
 .item {
   .inner-container {
@@ -27,78 +27,47 @@
       .product-info {
         display: flex;
         flex-direction: column;
-        padding: 16px 0 0 16px;
-        min-height: 84px;
-        flex: 1;
-        min-width: 0;
+        padding-top: 16px;
+        height: 84px;
+
         .manufacturers-container {
           display: flex;
           align-items: center;
-        }
-
-        .manufacturer-block {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          flex: 1;
-          min-width: 0;
-        }
-
-        .manufacturers,
-        .brand {
-          font-size: $font-size-12;
-          line-height: 18px;
-          letter-spacing: 0.15px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          margin-bottom: 4px;
+          padding-left: 12px;
         }
 
         .manufacturers {
+          font-size: $font-size-12;
           font-weight: $font-weight-bold;
+          line-height: 18px;
+          letter-spacing: 0.15px;
+          padding-left: 4px;
           color: $primary-prog-grey6;
         }
 
-        .brand {
-          display: inline-block;
-          padding: 0px 6px;
-          font-size: $font-size-10;
-          font-weight: 600;
-          line-height: 16px;
-          color: $buildable-content-primary;
-          background-color: $secondary-prog-grey0_5;
-          border-radius: 12px;
-          margin-top: 0px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          max-width: fit-content;
-        }
-
         .description {
-          margin-top: 12px;
+          padding-left: 16px;
           font-size: $font-size-14;
           font-weight: $font-weight-bold;
           letter-spacing: 0.15px;
           color: $col_neutral_gray_10;
           display: -webkit-box;
-          -webkit-line-clamp: 2;
+          -webkit-line-clamp: 1;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          line-height: 1.2;
-          white-space: normal;
+          line-height: 1.7;
+          white-space: nowrap;
           text-overflow: ellipsis;
+          max-width: 210px; 
         }
       }
 
       .chekbox-container {
         display: flex;
-        align-items: center;
         border-radius: 4px;
-        margin: 0;
         .custom-checkbox {
-          padding: 0;
-          margin-right: 8px;
+          padding: 8px;
         }
 
         &:hover {
@@ -138,7 +107,7 @@
         font-weight: $font-weight-bold;
       }
 
-      div {
+      div { 
         display: inline;
       }
     }

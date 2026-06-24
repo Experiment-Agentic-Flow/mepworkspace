@@ -34,7 +34,7 @@ describe('MaterialsGptUploadsFacade', () => {
 
   it('should dispatch uploadFiles action', () => {
     const files = [new File(['content'], 'test.txt', { type: 'text/plain' })];
-    const documentType = DocumentType.Catalog;
+    const documentType = DocumentType.Invoice;
     facade.uploadFiles(files, documentType);
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.uploadFiles({ files, documentType }));
   });
@@ -71,16 +71,6 @@ describe('MaterialsGptUploadsFacade', () => {
     const fileName = 'test.txt';
     facade.deleteFile(fileId, fileName);
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.deleteFile({ fileId, fileName }));
-  });
-
-  it('should dispatch loadCatalogSuppliers action', () => {
-    facade.loadCatalogSuppliers(15, 1);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadCatalogSuppliers({ pageSize: 15, pageNumber: 1 }));
-  });
-
-  it('should dispatch clearCatalogSuppliers action', () => {
-    facade.clearCatalogSuppliers();
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCatalogSuppliers());
   });
 
   it('should call totalResultCountChange callback and dispatch loadFileUploads in getGridDataSource', async () => {

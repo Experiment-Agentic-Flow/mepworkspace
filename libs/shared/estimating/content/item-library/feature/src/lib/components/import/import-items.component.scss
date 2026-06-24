@@ -173,21 +173,65 @@
 }
 
 .columns-mapping-area {
-  .mapping-rows {
+  .mapping-level-folders {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .mapping-level-folder {
+    .mapping-select {
+      width: 207px;
+    }
+  }
+
+  .mapping-column-rows {
     max-height: 270px;
     overflow-y: auto;
     padding-right: 8px;
   }
 
-  .mapping-row {
+  .mapping-column-row {
     display: grid;
     grid-template-columns: 160px 1fr;
     gap: 12px;
   }
 
+  .helper-tooltip-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    margin-left: auto;
+    order: 2;
+    color: $col_neutral_gray_6;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .label-with-tooltip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label-with-tooltip.theme-input-required-asterisk:after {
+    order: 1;
+  }
+
+  .helper-tooltip-trigger i.ticons-help_outline {
+    font-size: 16px;
+    vertical-align: middle;
+  }
+
   .mapping-default-option {
     font-style: italic;
     color: $col_neutral_gray_5;
+  }
+
+  .theme-input-label {
+    font-weight: $font-weight-bold;
+    font-size: $font-size-12;
   }
 
   .filled-label {

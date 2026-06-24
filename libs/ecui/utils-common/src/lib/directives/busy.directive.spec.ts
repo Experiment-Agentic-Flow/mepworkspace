@@ -18,6 +18,7 @@ describe('BusyDirective', () => {
   let fixture: ComponentFixture<TestBusyComponent>;
 
   beforeEach(async() => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [BusyDirective, TestBusyComponent],
       providers: [
@@ -44,6 +45,8 @@ describe('BusyDirective', () => {
       component.busy = true;
       fixture.detectChanges();
 
+      expect(background).toBeTruthy();
+      expect(spinner).toBeTruthy();
       expect(background.styles['display']).toBe('block');
       expect(spinner.styles['display']).toBe('block');
     });
@@ -64,7 +67,7 @@ describe('BusyDirective', () => {
   });
 
   describe('mepBusyPosition', () => {
-    it('should position the spinner both horizontally and vertically center to the parent when the position is set to center', () => {
+    it('should position the spinner both horizontally and vertically centre to the parent when the position is set to centre', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 
       component.position = 'centre';
@@ -88,7 +91,7 @@ describe('BusyDirective', () => {
   });
 
   describe('mepBusySize', () => {
-    it('should set the background size property to 24 x 24 when small', () => {
+    it('should set the spinner size to 24 x 24 when small', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 
       component.size = 'small';
@@ -98,7 +101,7 @@ describe('BusyDirective', () => {
       expect(spinner.styles['maxWidth']).toBe('24px');
     });
 
-    it('should set the background size property to 48 x 48 when medium', () => {
+    it('should set the spinner size to 48 x 48 when medium', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 
       component.size = 'medium';
@@ -108,7 +111,7 @@ describe('BusyDirective', () => {
       expect(spinner.styles['maxWidth']).toBe('48px');
     });
 
-    it('should set the background size property to 96 x 96 when large', () => {
+    it('should set the spinner size to 96 x 96 when large', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 
       component.size = 'large';

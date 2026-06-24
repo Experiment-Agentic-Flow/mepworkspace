@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CostLibraryItemService } from './costlibraryitem.service';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch, JsonPatchItem } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ItemsPatchChunk } from './items-patch-chunk.model';
 import { provideHttpClient } from '@angular/common/http';
@@ -26,6 +26,15 @@ function generateUpdates(count: number): { [itemId: string]: JsonPatch } {
   }
   return updates;
 }
+
+function generateUpdateResults(count: number): { [itemId: string]: JsonPatchItem[] } {
+  const updateResults: { [itemId: string]: JsonPatchItem[] } = {};
+  for (let i = 0; i < count; i++) {
+    updateResults[`item-${i}`] = createPatchWithReplaceOp('name', `New Name ${i}`).items;
+  }
+  return updateResults;
+}
+
 
 // Helper to generate mock ItemDto objects for tests
 function generateMockItems(count: number, prefix: string = '') : ItemDto[] {
@@ -51,6 +60,8 @@ describe(CostLibraryItemService.name, () => {
   let httpTestingController: HttpTestingController;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -74,26 +85,39 @@ describe(CostLibraryItemService.name, () => {
   });
 
   describe('checkWbsIsInUse', () => {
-    it('should check checkWbsIsInUse', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return true when wbs ids are in use', () => {
       const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
+      const wbsIds = ['1', '2'];
+      let result: boolean;
 
-      const results = [];
-      const data = <any>['1', '2'];
-      service.checkWbsIsInUse(data).subscribe(result => {
-        results.push(result);
+      service.checkWbsIsInUse(wbsIds).subscribe(res => {
+        result = res;
       });
 
-      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-      testRequest.flush({ inUse: false });
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
-      expect(results[0].isUse).toBeFalsy();
-
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(costLibraryURI);
+      expect(testRequest.request.body).toEqual(wbsIds);
+      testRequest.flush(true);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when wbs ids are not in use', () => {
+      const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
+      const wbsIds = ['3', '4'];
+      let result: boolean;
+
+      service.checkWbsIsInUse(wbsIds).subscribe(res => {
+        result = res;
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(wbsIds);
+      testRequest.flush(false);
+
+      expect(result).toBe(false);
     });
   });
 
@@ -119,125 +143,121 @@ describe(CostLibraryItemService.name, () => {
 
   describe('deleteImage', () => {
     it('should delete image when file details are provided', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const costLibraryURI = `${config.costLibraryURI}/items/DeleteImage`;
-
-      const results = [];
       const data = new FormData();
-      service.deleteImage(data).subscribe(result => {
-        results.push(result);
+      let result: boolean;
+
+      service.deleteImage(data).subscribe(res => {
+        result = res;
       });
 
       const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush({ result: true });
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
+      testRequest.flush(true);
 
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
+      expect(result).toBe(true);
     });
   });
 
   describe('duplicateImage', () => {
     it('should duplicate image when items are provided', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const costLibraryURI = `${config.costLibraryURI}/items/DuplicateImage`;
-
-      const results = [];
       const data = <any>['1', '2'];
-      service.duplicateImage(data).subscribe(result => {
-        results.push(result);
+      let result: any;
+
+      service.duplicateImage(data).subscribe(res => {
+        result = res;
       });
 
-      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-      testRequest.flush({ inUse: false });
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
-
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(costLibraryURI);
+      expect(testRequest.request.body).toEqual(data);
+      testRequest.flush(data);
+
+      expect(result).toEqual(data);
     });
   });
 
   describe('uploadImageAndUpdateDomain', () => {
     it('should upload image and update domain when file details are provided', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const costLibraryURI = `${config.costLibraryURI}/items/UploadImageAndUpdateDomain`;
-
-      const results = [];
       const data = new FormData();
-      service.uploadImageAndUpdateDomain(data).subscribe(result => {
-        results.push(result);
+      const mockImageUrl = 'https://cdn.example.com/image.png';
+      let result: string;
+
+      service.uploadImageAndUpdateDomain(data).subscribe(res => {
+        result = res;
       });
 
       const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush('');
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
       expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
+      testRequest.flush(mockImageUrl);
+
+      expect(result).toBe(mockImageUrl);
     });
   });
 
   describe('uploadImage', () => {
     it('should upload image when file details are provided', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const costLibraryURI = `${config.costLibraryURI}/items/UploadImage`;
-
-      const results = [];
       const data = new FormData();
-      service.uploadImage(data).subscribe(result => {
-        results.push(result);
+      const mockImageUrl = 'https://cdn.example.com/uploaded-image.png';
+      let result: string;
+
+      service.uploadImage(data).subscribe(res => {
+        result = res;
       });
 
       const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush('');
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
       expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
+      testRequest.flush(mockImageUrl);
+
+      expect(result).toBe(mockImageUrl);
     });
   });
 
   describe('downloadImage', () => {
     it('should download image when image id is provided', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const imageId = '125';
+      const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/${imageId}`;
+      let result: ArrayBuffer;
 
-      const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/125`;
-
-      const results = [];
-      service.downloadImage('125').subscribe(result => {
-        results.push(result);
+      service.downloadImage(imageId).subscribe(res => {
+        result = res;
       });
 
       const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush([]);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
+      testRequest.flush([1, 2, 3, 4]);
 
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
+      expect(result).toBeDefined();
     });
   });
 
   describe('getItemsByIds', () => {
     it('should get items by ids when ids are provided', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const costLibraryURI = `${config.costLibraryURI}/items/ItemsByIds`;
+      const ids: string[] = ['Id1', 'Id2'];
+      const mockItems = generateMockItems(2);
+      let result: ItemDto[];
 
-      const results = [];
-      const data: string[] = ['Id1', 'Id2'];
-      service.getItemsByIds(data).subscribe(result => {
-        results.push(result);
+      service.getItemsByIds(ids).subscribe(res => {
+        result = res;
       });
 
       const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush('');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
+      expect(testRequest.request.body).toEqual(ids);
+      testRequest.flush(mockItems);
 
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
+      expect(result).toEqual(mockItems);
+      expect(result.length).toBe(2);
     });
   });
 
@@ -267,7 +287,10 @@ describe(CostLibraryItemService.name, () => {
         'item-1': patches1,
         'item-2': patches2
       };
-
+      const updateResults = {
+        'item-1': patches1.items,
+        'item-2': patches2.items
+      };
       let results: ItemsPatchChunk[] = [];
 
       service.patchItems(updates).subscribe(chunks => {
@@ -286,7 +309,7 @@ describe(CostLibraryItemService.name, () => {
       expect(results.length).toBe(1);
       expect(results[0].chunkIndex).toBe(0);
       expect(results[0].chunkSize).toBe(2); // Two items in the batch
-      expect(results[0].patches).toEqual(updates);
+      expect(results[0].patches).toEqual(updateResults);
       expect(results[0].errorMessage).toBeNull();
     });
 
@@ -325,6 +348,8 @@ describe(CostLibraryItemService.name, () => {
 
     it('should handle a single batch failure', () => {
       const updates = generateUpdates(5); // Single chunk
+      const updateResults = generateUpdateResults(5);
+
       let results: ItemsPatchChunk[];
       const mockErrorMessage = 'Server failure!';
 
@@ -339,7 +364,7 @@ describe(CostLibraryItemService.name, () => {
       expect(results.length).toBe(1);
       expect(results[0].chunkIndex).toBe(0);
       expect(results[0].chunkSize).toBe(5);
-      expect(results[0].patches).toEqual(updates);
+      expect(results[0].patches).toEqual(updateResults);
       expect(results[0].errorMessage).toBe(mockErrorMessage);
     });
 
@@ -390,6 +415,7 @@ describe(CostLibraryItemService.name, () => {
     it('should handle mixed success and failure across multiple batches', () => {
       service.patchItemsMax = 1; // 3 items = 3 batches for simplicity
       const updates = generateUpdates(3);
+      const updateResults = generateUpdateResults(3);
       let results: ItemsPatchChunk[] | undefined;
       const mockErrorMessage = 'Server failure!';
 
@@ -411,13 +437,13 @@ describe(CostLibraryItemService.name, () => {
       results.sort((a, b) => a.chunkIndex - b.chunkIndex); // Ensure order
 
       expect(results[0].errorMessage).toBeNull();
-      expect(results[0].patches['item-0']).toEqual(updates['item-0']);
+      expect(results[0].patches['item-0']).toEqual(updateResults['item-0']);
 
       expect(results[1].errorMessage).toBe(mockErrorMessage);
-      expect(results[1].patches['item-1']).toEqual(updates['item-1']);
+      expect(results[1].patches['item-1']).toEqual(updateResults['item-1']);
 
       expect(results[2].errorMessage).toBeNull();
-      expect(results[2].patches['item-2']).toEqual(updates['item-2']);
+      expect(results[2].patches['item-2']).toEqual(updateResults['item-2']);
     });
 
     it('should correctly identify items in failed batches', () => {
@@ -429,6 +455,11 @@ describe(CostLibraryItemService.name, () => {
         'item-1': patches1,
         'item-2': patches2
       };
+
+      const updateResults = {
+        'item-1': patches1.items,
+        'item-2': patches2.items
+      };      
 
       let results: ItemsPatchChunk[] = [];
 
@@ -455,7 +486,7 @@ describe(CostLibraryItemService.name, () => {
       expect(Object.keys(results[0].patches)).toEqual(['item-1', 'item-2']);
 
       // The original patches should be preserved in the result
-      expect(results[0].patches).toEqual(updates);
+      expect(results[0].patches).toEqual(updateResults);
     });
 
     it('should respect concurrencyLimit when making requests', (done) => {

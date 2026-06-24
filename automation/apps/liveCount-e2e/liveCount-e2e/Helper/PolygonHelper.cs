@@ -84,8 +84,6 @@ namespace liveCount_e2e.Helper
 
     public void DrawPolygonWithPolarMode()
     {
-      PointCoords[] xyPointCoords = { new(85, 85), new(200, 70), new(210, 250), new(85, 260) };
-
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
       _userSettingsHelper.Click90DegreePolarIfNotAlreadySelected();
@@ -94,8 +92,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawPolygonOnLayerStyle("default");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", xyPointCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 

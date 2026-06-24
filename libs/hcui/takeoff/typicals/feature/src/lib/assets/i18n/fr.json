@@ -17,6 +17,12 @@
     "workBreakdown": "Subdivision",
     "placeholder": "Sélectionner la subdivision",
     "infoText": "Sélectionnez votre subdivision et spécifiez les occurrences du typique par subdivision.",
+    "noBreakdowns": "Aucune subdivision",
+    "noBreakdownsMessage": "Créer une nouvelle étiquette pour cette estimation",
+    "newBreakdownTag": "Nouvelle étiquette",
+    "createTagPromptPrefix": "Besoin de plus d'étiquettes de subdivision ? Créer une ",
+    "createTagLink": "Nouvelle étiquette",
+    "createTagPromptSuffix": " pour cette estimation.",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",

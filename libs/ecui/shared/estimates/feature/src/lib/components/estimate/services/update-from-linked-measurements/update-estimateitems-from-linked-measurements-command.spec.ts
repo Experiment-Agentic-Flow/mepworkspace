@@ -7,9 +7,9 @@ import { LinkedMeasurementsService } from './linked-measurements.service';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModalAdapter, SnackbarEntryMessageType, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/EstimateItem';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../../../data/estimate-item';
 import { ModalAdapterIds } from '../../modal-adapter-ids';
-import { Estimate } from '../../../../data/Estimate';
+import { Estimate } from '../../../../data/estimate';
 import { EstimateCommandSpinnerController } from '../../estimate-command-spinner-controller';
 
 class ViewStateMock {
@@ -18,7 +18,7 @@ class ViewStateMock {
   private viewKey: string = 'SomeOtherPage';
   viewRecManager: any = {};
   viewRec: { id: string, typeId: string } = { id: '1', typeId: EstimateItem.typeId };
-  refreshGrid = jasmine.createSpy('refreshGrid');
+  refreshGrid = jest.fn();
   getActiveViewRec() {
     return this.viewRec;
   }
@@ -40,26 +40,26 @@ class ViewStateMock {
 }
 
 class UndoRedoStackMock {
-  startBlock = jasmine.createSpy('startBlock');
-  endBlock = jasmine.createSpy('endBlock');
+  startBlock = jest.fn();
+  endBlock = jest.fn();
 }
 
 class SnackbarServiceMock {
-  show = jasmine.createSpy('show');
+  show = jest.fn();
 }
 
 class TakeoffCalculatorServiceMock {
-  store = jasmine.createSpy('store');
+  store = jest.fn();
 }
 
 class EstimateDataAccessMock {
-  batchUpdateBegin = jasmine.createSpy('batchUpdateBegin');
-  batchUpdateEnd = jasmine.createSpy('batchUpdateEnd');
+  batchUpdateBegin = jest.fn();
+  batchUpdateEnd = jest.fn();
 }
 
 // Will be injected via runInInjectionContext inside command.executeCommand
 class LinkedMeasurementsServiceMock {
-  getUpdatedValuesFromOutOfSyncMeasurements = jasmine.createSpy('getUpdatedValuesFromOutOfSyncMeasurements');
+  getUpdatedValuesFromOutOfSyncMeasurements = jest.fn();
 }
 class UnitRepositoryMock {}
 
@@ -118,8 +118,8 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
     takeoffCalculatorService = new TakeoffCalculatorServiceMock();
     estimateDataAccess = new EstimateDataAccessMock();
 
-    spyShow = spyOn(confirmModalAdapter, "show");
-    spyHide = spyOn(confirmModalAdapter, "hide");
+    spyShow = jest.spyOn(confirmModalAdapter, "show");
+    spyHide = jest.spyOn(confirmModalAdapter, "hide");
   });
 
   describe('queryCommand', () => {
@@ -146,9 +146,9 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const canExecute = command.queryCommand(state);
 
-      expect(canExecute).toBeTrue();
-      expect(state.isDisabled).toBeFalse();
-      expect(state.isHidden).toBeFalse();
+      expect(canExecute).toBe(true);
+      expect(state.isDisabled).toBe(false);
+      expect(state.isHidden).toBe(false);
     });
 
     it('should disable command when no rows are selected', () => {
@@ -157,8 +157,8 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const canExecute = command.queryCommand(state);
 
-      expect(canExecute).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
+      expect(canExecute).toBe(false);
+      expect(state.isDisabled).toBe(true);
     });
 
     it('should enable command when a group row is selected', () => {
@@ -167,8 +167,8 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const canExecute = command.queryCommand(state);
 
-      expect(canExecute).toBeTrue();
-      expect(state.isDisabled).toBeFalse();
+      expect(canExecute).toBe(true);
+      expect(state.isDisabled).toBe(false);
     });
 
     it('should disable command when a footer row is selected', () => {
@@ -177,8 +177,8 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const canExecute = command.queryCommand(state);
 
-      expect(canExecute).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
+      expect(canExecute).toBe(false);
+      expect(state.isDisabled).toBe(true);
     });
 
     it('should hide and disable command on WbsItems even if the selection is valid', () => {
@@ -189,16 +189,16 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const canExecute = command.queryCommand(state);
 
-      expect(canExecute).toBeFalse();
-      expect(state.isDisabled).toBeFalse();
-      expect(state.isHidden).toBeTrue();
+      expect(canExecute).toBe(false);
+      expect(state.isDisabled).toBe(false);
+      expect(state.isHidden).toBe(true);
     });
   });
 
   describe('executeCommand', () => {
     it('should throw when no commands arguments are provided', () => {
       viewState.setSelectedRows([]);
-      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jest.fn() };
 
       expect(() => executeCommand(estimateItemPassModifierMock, null)).toThrow();
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
@@ -207,7 +207,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
     it('should throw when no spinnerController is provided', () => {
       viewState.setSelectedRows([]);
-      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jest.fn() };
 
       expect(() => executeCommand(estimateItemPassModifierMock, null)).toThrow();
 
@@ -217,11 +217,11 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
     it('should not execute when no rows selected', () => {
       viewState.setSelectedRows([]);
-      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
+      const estimateItemPassModifierMock = { replaceItemTakeoffQty: jest.fn() };
 
       const executed = executeCommand(estimateItemPassModifierMock);
 
-      expect(executed).toBeFalse();
+      expect(executed).toBe(false);
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
       expect(estimateItemPassModifierMock.replaceItemTakeoffQty).not.toHaveBeenCalled();
     });
@@ -236,7 +236,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows(items);
 
       const executed = executeCommand();
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
       // confirm modal should be shown
       expect(spyShow).toHaveBeenCalled();
     });
@@ -254,10 +254,10 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       const executed = executeCommand();
 
-      expect(executed).toBeFalse();
+      expect(executed).toBe(false);
       // snackbar should be shown with primary message for no items with linked measurements (first arg is id, third arg is text)
       expect(snackbar.show).toHaveBeenCalled();
-      const snackbarArgs = snackbar.show.calls.mostRecent().args;
+      const snackbarArgs = snackbar.show.mock.calls[snackbar.show.mock.calls.length - 1];
       expect(snackbarArgs[1]).toBeDefined();
     });
 
@@ -270,18 +270,18 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows([{ dataItem: groupRow }]);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
-      const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      estimateDataAccess.batchUpdateEnd = jest.fn().mockImplementation((cb: Function) => cb(1));
+      const passModifierSpy = jest.fn().mockReturnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy };
 
       const executed = executeCommand(estimateItemPassModifierMock);
 
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalledTimes(1);
-      const mapArg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.mostRecent().args[0] as Map<string, any>;
-      expect(mapArg.has('childA')).toBeTrue();
-      expect(mapArg.has('childB')).toBeTrue();
+      const mapArg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mock.calls[linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mock.calls.length - 1][0] as Map<string, any>;
+      expect(mapArg.has('childA')).toBe(true);
+      expect(mapArg.has('childB')).toBe(true);
 
       const resultPayload = {
         itemsWithOutOfSyncMeasurements: [
@@ -321,17 +321,17 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows(items);
 
       // spy on linkedMeasurementsService to ensure it is not called when cancelled
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.reset();
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockClear();
 
       // override confirm modal handlers to simulate cancel
-      spyShow.and.callFake(() => {
+      spyShow.mockImplementation(() => {
         // simulate user clicking cancel
         confirmModalAdapter.cancelClicked && confirmModalAdapter.cancelClicked();
       });
 
       const executed = executeCommand();
 
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
 
       // linkedMeasurementsService should not be called because user cancelled
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).not.toHaveBeenCalled();
@@ -349,20 +349,20 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows(items);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
 
-      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
-      const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      estimateDataAccess.batchUpdateEnd = jest.fn().mockImplementation((cb: Function) => cb(1));
+      const passModifierSpy = jest.fn().mockReturnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy };
 
       // simulate user clicking confirm
-      spyShow.and.callFake(() => {
+      spyShow.mockImplementation(() => {
         confirmModalAdapter.confirmClicked && confirmModalAdapter.confirmClicked(true);
       });
 
       const executed = executeCommand(estimateItemPassModifierMock);
 
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
 
       // now emit a minimal payload to let the processing finish and flush microtasks
       const resultPayload = {
@@ -389,18 +389,18 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       };
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
-      const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      estimateDataAccess.batchUpdateEnd = jest.fn().mockImplementation((cb: Function) => cb(1));
+      const passModifierSpy = jest.fn().mockReturnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy };
 
       const executed = executeCommand(estimateItemPassModifierMock);
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalledTimes(1);
-      const arg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.mostRecent().args[0];
-      expect(arg instanceof Map).toBeTrue();
-      expect(arg.has('i1')).toBeTrue();
-      expect(arg.has('i2')).toBeTrue();
+      const arg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mock.calls[linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mock.calls.length - 1][0];
+      expect(arg instanceof Map).toBe(true);
+      expect(arg.has('i1')).toBe(true);
+      expect(arg.has('i2')).toBe(true);
 
       const resultPayload = {
         itemsWithOutOfSyncMeasurements: [
@@ -457,18 +457,18 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows([{ dataItem: selectedItem }]);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      estimateDataAccess.batchUpdateEnd = jest.fn().mockImplementation((cb: Function) => cb(1));
 
-      const erroringSpy = jasmine.createSpy('replaceItemTakeoffQty').and.callFake(() => {
+      const erroringSpy = jest.fn().mockImplementation(() => {
         throw new Error('Replace item takeoff quantity failed');
       });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: erroringSpy };
 
-      spyOn(console, 'error');
+      jest.spyOn(console, 'error');
 
       const executed = executeCommand(estimateItemPassModifierMock);
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
 
       const resultPayload = {
         itemsWithOutOfSyncMeasurements: [
@@ -490,7 +490,8 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
 
       expect(erroringSpy).toHaveBeenCalledTimes(1);
       expect(console.error).toHaveBeenCalled();
-      const loggedArgs = (console.error as jasmine.Spy).calls.mostRecent().args[0] as string;
+      const consoleSpy = console.error as jest.SpyInstance;
+      const loggedArgs = consoleSpy.mock.calls[consoleSpy.mock.calls.length - 1][0] as string;
       expect(loggedArgs).toContain('Failed to replace pass 1');
       expect(snackbar.show).toHaveBeenCalled(); // success snackbar still shown after batch end
     });
@@ -500,15 +501,15 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows([{ dataItem: selectedItem }]);
 
       const error$ = throwError(() => new Error('measurements retrieval failure'));
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(error$);
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockReturnValue(error$);
 
       const executed = executeCommand();
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalled();
 
       // Since error is synchronous in throwError, snackbar should be called immediately with warning type argument
       expect(snackbar.show).toHaveBeenCalled();
-      const snackbarArgs = snackbar.show.calls.mostRecent().args;
+      const snackbarArgs = snackbar.show.mock.calls[snackbar.show.mock.calls.length - 1];
       expect(snackbarArgs[1]).toBe(SnackbarEntryMessageType.Error);
     });
 
@@ -524,20 +525,20 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
       viewState.setSelectedRows([{ dataItem: parent }]);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      estimateDataAccess.batchUpdateEnd = jasmine.createSpy('batchUpdateEnd').and.callFake((cb: Function) => cb(1));
-      const passModifierSpy = jasmine.createSpy('replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      estimateDataAccess.batchUpdateEnd = jest.fn().mockImplementation((cb: Function) => cb(1));
+      const passModifierSpy = jest.fn().mockReturnValue({ failureReason: undefined });
       const estimateItemPassModifierMock = { replaceItemTakeoffQty: passModifierSpy };
 
       const executed = executeCommand(estimateItemPassModifierMock);
 
-      expect(executed).toBeTrue();
+      expect(executed).toBe(true);
       expect(linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements).toHaveBeenCalledTimes(1);
-      const allItemsArg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.calls.mostRecent().args[0] as Map<string, any>;
-      expect(allItemsArg.has('parent')).withContext('parent included').toBeTrue();
-      expect(allItemsArg.has('child1')).withContext('child1 included').toBeTrue();
-      expect(allItemsArg.has('child2')).withContext('child2 included').toBeTrue();
-      expect(allItemsArg.has('grandChild')).withContext('grandChild included via recursion').toBeTrue();
+      const allItemsArg = linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mock.calls[linkedMeasurementsService.getUpdatedValuesFromOutOfSyncMeasurements.mock.calls.length - 1][0] as Map<string, any>;
+      expect(allItemsArg.has('parent')).toBe(true); // parent included
+      expect(allItemsArg.has('child1')).toBe(true); // child1 included
+      expect(allItemsArg.has('child2')).toBe(true); // child2 included
+      expect(allItemsArg.has('grandChild')).toBe(true); // grandChild included via recursion
 
       const resultPayload = {
         itemsWithOutOfSyncMeasurements: [
@@ -554,7 +555,7 @@ describe('UpdateEstimateItemsFromLinkedMeasurementsCommand', () => {
   });
 
   function executeCommand(estimateItemPassModifierMockOverride?: any, spinnerControllerOverride?: EstimateCommandSpinnerController): boolean {
-    const estimateItemPassModifierMock = estimateItemPassModifierMockOverride ?? { replaceItemTakeoffQty: jasmine.createSpy('replaceItemTakeoffQty') };
+    const estimateItemPassModifierMock = estimateItemPassModifierMockOverride ?? { replaceItemTakeoffQty: jest.fn() };
     const spinnerController = spinnerControllerOverride === undefined ? new EstimateCommandSpinnerController() : spinnerControllerOverride;
 
     const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(

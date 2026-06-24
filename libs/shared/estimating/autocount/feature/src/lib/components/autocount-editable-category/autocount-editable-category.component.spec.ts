@@ -114,12 +114,13 @@ describe('AutoCountEditableCategoryComponent', () => {
       );
     });
 
-    it('should return an empty list when the selected industry has no autocount categories', () => {
-      jest.spyOn(estimatesApi, 'selectedEstimateIndustry').mockImplementation(signal(Industry.HVAC));
+    it('should return an a non empty list even when the estimate has no industry set', () => {
+      // ContractMaster does not set an industry on LiveCount jobs
+      jest.spyOn(estimatesApi, 'selectedEstimateIndustry').mockImplementation(signal(null));
 
       createComponent('search-id');
 
-      expect(component.items()).toEqual([]);
+      expect(component.items().length).toBeGreaterThan(0);
     });
   });
 

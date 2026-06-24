@@ -25,18 +25,32 @@
         </div>
       </div>
     } @else {
-      <fabui-dashboard-metrics [metrics]="dashboardService.metrics()" (metricClick)="onMetricClick($event)" />
+      @if (showHomeStats()) {
+        <fabui-dashboard-metrics [metrics]="dashboardService.metrics()" (metricClick)="onMetricClick($event)" />
+      }
 
       <div class="sections-grid">
-        <fabui-active-projects-section
-          [projects]="dashboardService.activeProjects()"
-          [totalCount]="dashboardService.activeProjectCount()"
-        />
+        @if (showHomeActiveProjects()) {
+          <fabui-active-projects-section
+            [projects]="dashboardService.activeProjects()"
+            [totalCount]="dashboardService.activeProjectCount()"
+          />
+        }
 
         <div class="right-column">
-          <fabui-active-work-packages-section [workPackages]="dashboardService.activeWorkPackages()" />
-
-          <fabui-issues-section [issues]="dashboardService.issues()" [loading]="dashboardService.issuesLoading()" />
+          @if (showHomeActiveWorkPackages()) {
+            <fabui-active-work-packages-section
+              [workPackages]="dashboardService.activeWorkPackages()"
+              (workPackageActivate)="onActiveWorkPackageClick($event)"
+            />
+          }
+          @if (showHomeIssuesWidget()) {
+            <fabui-issues-section
+              [issues]="dashboardService.issues()"
+              [loading]="dashboardService.issuesLoading()"
+              [contentEnabled]="showHomeIssuesContent()"
+            />
+          }
         </div>
       </div>
     }

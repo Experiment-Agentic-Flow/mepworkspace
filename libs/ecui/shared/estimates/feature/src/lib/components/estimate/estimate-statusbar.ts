@@ -2,11 +2,11 @@ import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
-import { CostItem } from "../../data/CostItem";
-import { Estimate } from "../../data/Estimate";
-import { EstimateItem } from "../../data/EstimateItem";
+import { CostItem } from '../../data/cost-item';
+import { Estimate } from "../../data/estimate";
+import { EstimateItem } from "../../data/estimate-item";
 import { TotalsPageItemCalculatedValue } from "../../data/totalspageitem";
-import { EstimatingEntity } from "../../data/TwineRec";
+import { EstimatingEntity } from '../../data/estimating-entity';
 
 export class EstimateStatusBar {
   private _costTypes: {code: string, costCategory: string}[] = [];

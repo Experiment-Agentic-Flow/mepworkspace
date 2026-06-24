@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, OnInit, Output, signal, WritableSignal } from '@angular/core';
+import { Component, effect, EventEmitter, Output, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   getItemTypesByIndustry,
@@ -6,7 +6,6 @@ import {
   ItemType,
   ItemTypeGroup,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -20,7 +19,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
     TranslocoDirective,
   ],
 })
-export class SelectModelItemTypesComponent implements OnInit {
+export class SelectModelItemTypesComponent {
   @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
 
   selectedItemTypes: WritableSignal<ItemType[]> = signal([]);
@@ -29,22 +28,20 @@ export class SelectModelItemTypesComponent implements OnInit {
   allItemTypeGroups: Array<ItemType | ItemTypeGroup> = [];
 
   constructor(
-    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly estimatesApi: EstimatesApi
   ) {
+    effect(() => {
+      const industry = this.estimatesApi.selectedEstimateIndustry();
+      this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
+      this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
+      this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
+    });
+
     effect(() => {
       const selectedTypes = this.selectedItemTypes();
       this.allItemTypesSelected = selectedTypes.length === this.allApplicableItemTypes.length;
       this.itemTypeSelectionChanged.emit(selectedTypes);
     });
-  }
-
-  ngOnInit(): void {
-    const hasMEPItemTypesFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-    const industry = hasMEPItemTypesFlag ? this.estimatesApi.selectedEstimateIndustry() : undefined;
-    this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
-    this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
-    this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
   }
 
   isItemTypeSelected(itemType: ItemType): boolean {

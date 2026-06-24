@@ -3,8 +3,6 @@ import { FilterData } from '../models/filter.model';
 export const FILTERS_DATA_EMPTY_MOCK = {
   categories: [],
   manufacturers: [],
-  alternateManufacturers: [],
-  brands: [],
   materials: [],
   installTypes: [],
   productTypes: [],
@@ -32,7 +30,7 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     ],
   },
   {
-    type: 'alternateManufacturers',
+    type: 'manufacturers',
     data: [
       {
         key: 'all',
@@ -40,24 +38,9 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
         value: 'Manufacturers: All',
       },
       {
-        key: 'AltManufacturer1',
-        field: 'AltManufacturer1',
-        value: 'Manufacturers: AltManufacturer1',
-      },
-    ],
-  },
-  {
-    type: 'brands',
-    data: [
-      {
-        key: 'all',
-        field: 'All Brands',
-        value: 'Brands: All',
-      },
-      {
-        key: 'Brand1',
-        field: 'Brand1',
-        value: 'Brands: Brand1',
+        key: 'Manufacturer1',
+        field: 'Manufacturer1',
+        value: 'Manufacturers: Manufacturer1',
       },
     ],
   },
@@ -135,20 +118,6 @@ export const FILTERS_TEST_DATA_MOCK = {
     {
       name: 'Manufacturer1',
       value: 'Manufacturer1',
-      count: null,
-    },
-    ],
-  alternateManufacturers: [
-    {
-      name: 'AltManufacturer1',
-      value: 'AltManufacturer1',
-      count: null,
-    },
-  ],
-  brands: [
-    {
-      name: 'Brand1',
-      value: 'Brand1',
       count: null,
     },
   ],
