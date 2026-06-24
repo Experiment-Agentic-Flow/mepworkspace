@@ -1,5 +1,7 @@
 <div class="stage-items-container" *transloco="let t; prefix: 'assembliesTakeoffFeature.stageItemDetailStage'">
-  @if (selectedStageItem()) {
+  @let selectedItem = selectedStageItem();
+
+  @if (selectedItem) {
     <button
       class="back-button theme-button-ghost"
       type="button"
@@ -10,9 +12,7 @@
     </button>
   }
   <div class="stage-header-row">
-    <span class="stage-title">{{
-      !!selectedStageItem() ? selectedStageItem()?.description : t(stageTitleKey()!)
-    }}</span>
+    <span class="stage-title">{{ selectedItem ? selectedItem.description : t(stageTitleKey()!) }}</span>
     @if (!selectedStageHeader()) {
       <button
         class="add-from-library-button theme-button-ghost"

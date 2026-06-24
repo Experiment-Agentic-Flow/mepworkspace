@@ -812,17 +812,11 @@ const mergeSpecializedItems = (
   currentItems: SpecializedStageItem[],
   incomingItems: SpecializedStageItem[]
 ): SpecializedStageItem[] => {
-  const merged = [...currentItems];
-  incomingItems.forEach((item) => {
-    const existingIndex = merged.findIndex((current) => current.id === item.id && current.listId === item.listId);
+  const itemKey = (item: SpecializedStageItem) => `${item.id}::${item.listId ?? ''}`;
+  const mergedByKey = new Map<string, SpecializedStageItem>();
 
-    if (existingIndex >= 0) {
-      merged[existingIndex] = item;
-      return;
-    }
+  currentItems.forEach((item) => mergedByKey.set(itemKey(item), item));
+  incomingItems.forEach((item) => mergedByKey.set(itemKey(item), item));
 
-    merged.push(item);
-  });
-
-  return merged;
+  return Array.from(mergedByKey.values());
 };

@@ -429,7 +429,7 @@ export class AssemblyMapperService {
     );
   }
 
-  createSpecializedStageItem(item: ContentListItem, listId?: string): SpecializedStageItem {
+  mapContentListItemToSpecializedStageItem(item: ContentListItem, listId?: string): SpecializedStageItem {
     return {
       id: item.id,
       contentType: SpecializedItemContentType.Item,
@@ -440,7 +440,7 @@ export class AssemblyMapperService {
     };
   }
 
-  createSpecializedStageAssembly(assembly: LengthCountAssemblyDetail, listId?: string): SpecializedStageItem {
+  mapLengthCountAssemblyDetailToSpecializedStageAssembly(assembly: LengthCountAssemblyDetail, listId?: string): SpecializedStageItem {
     return {
       id: assembly.assemblyId,
       contentType: SpecializedItemContentType.Assembly,
@@ -450,7 +450,7 @@ export class AssemblyMapperService {
     };
   }
 
-  createSpecializedStageList(list: ContentList, listId?: string): SpecializedStageItem {
+  mapContentListToSpecializedStageList(list: ContentList, listId?: string): SpecializedStageItem {
     return {
       id: list.id,
       contentType: SpecializedItemContentType.List,
