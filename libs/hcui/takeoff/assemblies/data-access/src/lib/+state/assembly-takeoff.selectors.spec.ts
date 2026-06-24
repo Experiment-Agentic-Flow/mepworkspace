@@ -374,36 +374,36 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return only accessories items without parentListId', () => {
+    it('should return only accessories items without listId', () => {
       featureState.specializedItems = [
-        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, parentListId: undefined },
-        { id: 'acc-2', category: AssemblyCategory.SpecializedAccessories, parentListId: 'parent-1' },
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, listId: undefined },
+        { id: 'acc-2', category: AssemblyCategory.SpecializedAccessories, listId: 'parent-1' },
         { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
       ] as any;
 
       const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
 
-      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, parentListId: undefined }]);
+      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, listId: undefined }]);
     });
 
     it('should return only wiring items matching selected list id', () => {
       const listItem = { id: 'list-1', contentType: 'List', category: AssemblyCategory.SpecializedWiring } as any;
       featureState.selectedStageItem = listItem;
       featureState.specializedItems = [
-        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, parentListId: 'list-1' },
-        { id: 'wire-2', category: AssemblyCategory.SpecializedWiring, parentListId: 'list-2' },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' },
+        { id: 'wire-2', category: AssemblyCategory.SpecializedWiring, listId: 'list-2' },
         { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
       ] as any;
 
       const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
 
-      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring, parentListId: 'list-1' }]);
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' }]);
     });
 
     it('should return empty array when no selected list item for wiring items', () => {
       featureState.selectedStageItem = undefined;
       featureState.specializedItems = [
-        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, parentListId: 'list-1' },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' },
       ] as any;
 
       const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);

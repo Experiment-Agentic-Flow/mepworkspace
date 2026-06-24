@@ -4630,7 +4630,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems).toEqual([]);
     });
 
-    it('should select parent list item when deselecting child item with parentListId', () => {
+    it('should select parent list item when deselecting child item with listId', () => {
       const parentListId = 'parent-list-1';
       const parentListItem = {
         id: parentListId,
@@ -4643,7 +4643,7 @@ describe('AssemblyTakeoffReducer ', () => {
         contentType: SpecializedItemContentType.Item,
         description: 'Child Item',
         category: AssemblyCategory.SpecializedWiring,
-        parentListId,
+        listId: parentListId,
       } as any;
 
       const testState: AssemblyTakeoffState = {
@@ -4840,7 +4840,7 @@ describe('AssemblyTakeoffReducer ', () => {
             contentType: SpecializedItemContentType.Item,
             description: 'Old Item',
             category: AssemblyCategory.SpecializedAccessories,
-            parentListId: undefined,
+            listId: undefined,
           },
         ] as any,
       };
@@ -4851,7 +4851,7 @@ describe('AssemblyTakeoffReducer ', () => {
           contentType: SpecializedItemContentType.Item,
           description: 'New Item',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: undefined,
+          listId: undefined,
         },
       ] as any;
 
@@ -4873,7 +4873,7 @@ describe('AssemblyTakeoffReducer ', () => {
             contentType: SpecializedItemContentType.Item,
             description: 'Existing Item',
             category: AssemblyCategory.SpecializedWiring,
-            parentListId: 'parent-1',
+            listId: 'parent-1',
           },
         ] as any,
       };
@@ -4884,13 +4884,13 @@ describe('AssemblyTakeoffReducer ', () => {
           contentType: SpecializedItemContentType.List,
           description: 'New List',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: 'parent-1',
+          listId: 'parent-1',
         },
       ] as any;
 
       const result = assemblyTakeoffReducer(
         existingState,
-        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: true, parentListId: 'parent-1' })
+        AssemblyAction.specializedStageItemsLoaded({ items: newItems, append: true, listId: 'parent-1' })
       );
 
       expect(result.specializedItems.length).toBe(2);
@@ -4907,7 +4907,7 @@ describe('AssemblyTakeoffReducer ', () => {
             contentType: SpecializedItemContentType.Item,
             description: 'Old Description',
             category: AssemblyCategory.SpecializedWiring,
-            parentListId: 'parent-1',
+            listId: 'parent-1',
           },
         ] as any,
       };
@@ -4918,13 +4918,13 @@ describe('AssemblyTakeoffReducer ', () => {
           contentType: SpecializedItemContentType.Item,
           description: 'Updated Description',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: 'parent-1',
+          listId: 'parent-1',
         },
       ] as any;
 
       const result = assemblyTakeoffReducer(
         existingState,
-        AssemblyAction.specializedStageItemsLoaded({ items: updatedItems, append: true, parentListId: 'parent-1' })
+        AssemblyAction.specializedStageItemsLoaded({ items: updatedItems, append: true, listId: 'parent-1' })
       );
 
       expect(result.specializedItems.length).toBe(1);
@@ -4976,7 +4976,7 @@ describe('AssemblyTakeoffReducer ', () => {
           contentType: SpecializedItemContentType.Item,
           description: 'Child Item',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: 'parent-list',
+          listId: 'parent-list',
         } as any,
         specializedItems: [parentListItem],
         selectedStageHeaderKey: 'header-1',
@@ -5006,7 +5006,7 @@ describe('AssemblyTakeoffReducer ', () => {
           contentType: SpecializedItemContentType.Item,
           description: 'Child Item',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: 'parent-list',
+          listId: 'parent-list',
         } as any,
         specializedItems: [],
         selectedStageHeaderKey: 'header-1',

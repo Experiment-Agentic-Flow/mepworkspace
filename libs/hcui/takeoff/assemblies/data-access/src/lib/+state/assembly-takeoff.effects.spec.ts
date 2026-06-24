@@ -437,8 +437,8 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'list-123',
-          parentListId: undefined,
+          id: 'list-123',
+          listId: undefined,
           append: false,
         })
       );
@@ -498,8 +498,8 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsRequested({
+          id: 'list-id-1',
           listId: 'list-id-1',
-          parentListId: 'list-id-1',
           append: true,
         })
       );
@@ -587,15 +587,15 @@ describe('AssemblyTakeoffEffects', () => {
 
       actions$.next(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'list-123',
-          parentListId: undefined,
+          id: 'list-123',
+          listId: undefined,
           append: false,
         })
       );
 
       expect(specializedStageService.getListItems).toHaveBeenCalledWith('list-123');
       expect(specializedStageService.getSeededAssemblies).toHaveBeenCalledWith('list-123', 1, 100);
-      // For base lists (parentListId undefined), only SpecializedAccessories category items are returned
+      // For base lists (listId undefined), only SpecializedAccessories category items are returned
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsLoaded({
           items: [
@@ -605,23 +605,23 @@ describe('AssemblyTakeoffEffects', () => {
               description: 'Accessory item',
               category: AssemblyCategory.SpecializedAccessories,
               itemId: 'source-1',
-              parentListId: undefined,
+              listId: undefined,
             },
             {
               id: 'assembly-2',
               contentType: SpecializedItemContentType.Assembly,
               description: 'Accessory assembly',
               category: AssemblyCategory.SpecializedAccessories,
-              parentListId: undefined,
+              listId: undefined,
             },
           ],
-          parentListId: undefined,
+          listId: undefined,
           append: false,
         })
       );
     });
 
-    it('should load child list items when parentListId is provided', () => {
+    it('should load child list items when listId is provided', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const specializedStageService = TestBed.inject(SpecializedStageService);
 
@@ -638,8 +638,8 @@ describe('AssemblyTakeoffEffects', () => {
 
       actions$.next(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'list-123',
-          parentListId: 'parent-list-1',
+          id: 'list-123',
+          listId: 'parent-list-1',
           append: true,
         })
       );
@@ -651,7 +651,7 @@ describe('AssemblyTakeoffEffects', () => {
           contentType: SpecializedItemContentType.List,
           description: 'Child List',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: 'parent-list-1',
+          listId: 'parent-list-1',
         })
       );
     });
@@ -666,7 +666,7 @@ describe('AssemblyTakeoffEffects', () => {
           contentType: SpecializedItemContentType.Item,
           description: 'Cached item',
           category: AssemblyCategory.SpecializedWiring,
-          parentListId: 'parent-list-1',
+          listId: 'parent-list-1',
           itemId: 'source-1',
         },
       ];
@@ -689,8 +689,8 @@ describe('AssemblyTakeoffEffects', () => {
 
       actions$.next(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'list-123',
-          parentListId: 'parent-list-1',
+          id: 'list-123',
+          listId: 'parent-list-1',
           append: true,
         })
       );
@@ -698,7 +698,7 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsLoaded({
           items: cachedItems,
-          parentListId: 'parent-list-1',
+          listId: 'parent-list-1',
           append: true,
         })
       );
@@ -716,8 +716,8 @@ describe('AssemblyTakeoffEffects', () => {
 
       actions$.next(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'list-123',
-          parentListId: undefined,
+          id: 'list-123',
+          listId: undefined,
           append: false,
         })
       );
@@ -2039,8 +2039,8 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'list-123',
-          parentListId: undefined,
+          id: 'list-123',
+          listId: undefined,
           append: false,
         })
       );
@@ -2105,8 +2105,8 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsRequested({
+          id: 'list-456',
           listId: 'list-456',
-          parentListId: 'list-456',
           append: true,
         })
       );
@@ -2141,7 +2141,7 @@ describe('AssemblyTakeoffEffects', () => {
           contentType: SpecializedItemContentType.Item,
           description: 'Cached Item',
           category: AssemblyCategory.SpecializedWiring as any,
-          parentListId: 'parent-list',
+          listId: 'parent-list',
         },
       ];
 
@@ -2154,8 +2154,8 @@ describe('AssemblyTakeoffEffects', () => {
       // Act
       actions$.next(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'some-list',
-          parentListId: 'parent-list',
+          id: 'some-list',
+          listId: 'parent-list',
           append: true,
         })
       );
@@ -2166,7 +2166,7 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsLoaded({
           items: cachedItems,
-          parentListId: 'parent-list',
+          listId: 'parent-list',
           append: true,
         })
       );
@@ -2178,7 +2178,7 @@ describe('AssemblyTakeoffEffects', () => {
       mockSpecializedStageService.getSeededAssemblies = jest
         .fn()
         .mockReturnValue(of({ totalItems: 0, items: [] } as any));
-      mockSpecializedStageService.getWiringLists = jest.fn().mockReturnValue(of([] as any));
+      mockSpecializedStageService.getHotlists = jest.fn().mockReturnValue(of([] as any));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
@@ -2187,8 +2187,8 @@ describe('AssemblyTakeoffEffects', () => {
       // Act
       actions$.next(
         AssemblyAction.specializedStageItemsRequested({
-          listId: 'new-list',
-          parentListId: undefined,
+          id: 'new-list',
+          listId: undefined,
           append: false,
         })
       );
