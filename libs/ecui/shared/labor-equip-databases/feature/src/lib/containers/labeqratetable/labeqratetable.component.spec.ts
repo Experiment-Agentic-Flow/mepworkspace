@@ -898,6 +898,7 @@ describe('LabEqRateTableComponent', () => {
 
     it('should restore signal to percent and trigger grid refresh when called with percent', () => {
       const columnsChangedSpy = jest.spyOn(component.viewState, 'columnsChanged');
+      const initColsSpy = jest.spyOn(component, 'initializeColumnsFromRateTable');
       component.labEqRateTable.baseRateColumns = [];
       component.labEqRateTable.userRateColumns = [];
       component.showPercentColumnsAs.set('amount');
@@ -905,6 +906,7 @@ describe('LabEqRateTableComponent', () => {
       component.onShowPercentColumnsAsChanged('percent');
 
       expect(component.showPercentColumnsAs()).toBe('percent');
+      expect(initColsSpy).toHaveBeenCalledWith(component.labEqRateTable);
       expect(columnsChangedSpy).toHaveBeenCalledWith(true);
     });
 
