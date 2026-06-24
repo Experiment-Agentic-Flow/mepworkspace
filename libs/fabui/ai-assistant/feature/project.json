@@ -1,0 +1,26 @@
+{
+  "name": "fabui-ai-assistant-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/ai-assistant/feature/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:feature", "scope:fabui-ai-assistant"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/ai-assistant/feature/**/*.ts",
+          "libs/fabui/ai-assistant/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/ai-assistant/feature/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-ai-assistant-feature"]
+    }
+  }
+}

@@ -11,4 +11,8 @@ export interface IEnvironment {
   featureFlagURI: string;
   connectURI: string;
   connectLicensesURI: string;
+  /** Trimble Agentic Studio agent ID for the Corsa AI assistant. */
+  agenticPlatformAgentId: string;
+  /** Trimble Agentic Platform environment key used for the Chat UI iframe URL. */
+  agenticPlatformEnvironment: 'development' | 'stage' | 'prod';
 }
