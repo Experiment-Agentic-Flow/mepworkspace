@@ -1,0 +1,27 @@
+@if (facade.isPanelOpen()) {
+  <div class="ai-assistant-panel">
+    <div class="ai-panel-header">
+      <div class="ai-panel-title">
+        <span class="ai-panel-icon">smart_toy</span>
+        <span>Corsa Assistant</span>
+      </div>
+      <button
+        class="ai-panel-close-btn"
+        (click)="facade.closePanel()"
+        aria-label="Close AI Assistant"
+      >
+        <span class="modus-icons">close</span>
+      </button>
+    </div>
+
+    <div class="ai-panel-content">
+      <iframe
+        #chatIframe
+        class="ai-chat-iframe"
+        [src]="chatUiSrc"
+        allow="microphone"
+        title="Corsa AI Assistant"
+      ></iframe>
+    </div>
+  </div>
+}

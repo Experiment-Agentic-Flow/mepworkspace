@@ -75,6 +75,12 @@ import { API_SERVICE_BASE_URI } from './tokens';
 import {
   WorkPackagesDataAccessConfig,
 } from '@hcworkspace/fabui/work-packages/data-access';
+import {
+  AI_ASSISTANT_FEATURE_KEY,
+  aiAssistantInitialState,
+  aiAssistantReducer,
+} from '@hcworkspace/fabui/ai-assistant/data-access';
+import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
 
 @NgModule({
   declarations: [AppComponent],
@@ -92,6 +98,8 @@ import {
     StoreModule.forRoot(reducers, { metaReducers }),
 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
+    StoreModule.forFeature(AI_ASSISTANT_FEATURE_KEY, aiAssistantReducer, { initialState: aiAssistantInitialState }),
+    FabuiDataAccessModule,
 
     EffectsModule.forRoot([
       MepAuthenticateEffects,
@@ -167,6 +175,13 @@ import {
       deps: [API_SERVICE_BASE_URI],
     },
     provideWebStorage(webStorageConfig),
+    {
+      provide: AiAssistantConfig,
+      useFactory: (): AiAssistantConfig => ({
+        agentId: environment.agenticPlatformAgentId,
+        chatUiEnvironment: environment.agenticPlatformEnvironment,
+      }),
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],
