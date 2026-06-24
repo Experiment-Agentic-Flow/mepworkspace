@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
-import { InfoModal } from "../../models/info-modal.model";
+import { InfoModal } from "@hcworkspace/admin-assist-portal/shared/data-access";
 
 @Component({
   selector: 'mep-info-modal',

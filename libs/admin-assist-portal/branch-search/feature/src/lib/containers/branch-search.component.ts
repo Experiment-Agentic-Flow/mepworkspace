@@ -16,8 +16,8 @@ import { StatusEnum } from '../enums/status.enum';
 import { BranchSearchGridComponent } from '../components/branch-search-grid/branch-search-grid.component';
 import { Router } from '@angular/router';
 import { take } from 'rxjs';
-import { InfoModal, UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
-import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { UserRoleTypeDisplayPipe } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
@@ -67,7 +67,7 @@ export class BranchSearchComponent implements OnInit {
     private formBuilder: FormBuilder, 
     private stateService: StateService, 
     private router: Router, 
-    private sharedApi: SharedApiService,
+    private sharedApiService: SharedApiService,
     private translocoService: TranslocoService,
     private userRoleTypeDisplayPipe: UserRoleTypeDisplayPipe
   ) {
@@ -103,7 +103,7 @@ export class BranchSearchComponent implements OnInit {
         useEvents: false
       } as InfoModal;
 
-      this.sharedApi.showModal(infoModal);
+      this.sharedApiService.showModal(infoModal);
     }
   }
 

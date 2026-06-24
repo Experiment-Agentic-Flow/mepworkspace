@@ -19,9 +19,9 @@ import { OperationEnum } from '../assets/enums/operation.enum';
 import { Comment } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access'
 import { WorkflowPipe } from '../assets/pipes/workflow.pipe';
 import { CustomTimeFormatPipe } from '../assets/pipes/date-time.pipe';
-import { InfoModal, StepperItem } from '@hcworkspace/admin-assist-portal/shared/feature';
+import { StepperItem } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TranslocoService } from '@jsverse/transloco';
-import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 @Component({
   selector: 'mep-distributor-integrations',

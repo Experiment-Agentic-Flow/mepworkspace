@@ -9,17 +9,17 @@ describe('SharedSelectors', () => {
   beforeEach(() => {
     storeState = {
       shared: <any>{
-        showModal: undefined
+        infoModal: undefined
       }
     };
   });
 
-  describe('getShowModal()', () => {
+  describe('getInfoModal()', () => {
     [undefined, null].forEach((value) => {
-      it(`should return ${value} from store for showModal boolean`, () => {
-        storeState.shared.showModal = value as any;
+      it(`should return ${value} from store for infoModal`, () => {
+        storeState.shared.infoModal = value as any;
 
-        const result = sharedQuery.getShowModal(storeState);
+        const result = sharedQuery.getInfoModal(storeState);
         expect(result).toEqual(value);
       });
     });
