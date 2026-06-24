@@ -24,6 +24,7 @@
 
 import { test, expect } from "../../core/configuration/fixtures";
 import { loginToSite } from "../../auth/login-helper";
+import { EstimatesPage } from "../../pages/estimates.page";
 
 test.setTimeout(90_000);
 
@@ -35,12 +36,11 @@ test.describe("Estimate seed", () => {
   }) => {
     const login = getLogin("ProjectOwner");
     await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-    await page.locator("#content").waitFor({ state: "visible", timeout: 30_000 });
 
-    await page.goto("/estimates");
-    await page.locator("#content").waitFor({ state: "visible" });
+    const estimates = new EstimatesPage(page);
+    await estimates.goto();
 
     // Verify we are on the Estimates page
-    await expect(page.locator("#content")).toBeVisible();
+    await expect(estimates.content).toBeVisible();
   });
 });

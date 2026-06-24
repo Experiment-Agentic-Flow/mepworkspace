@@ -9,6 +9,7 @@ import { test, expect } from "../../core/configuration/fixtures";
 import { loginToSite } from "../../auth/login-helper";
 import { Estimates } from "../../apis/estimates/estimates";
 import {
+  AUTOMATION_ESTIMATE_NAME_RE,
   extractTokenFromPage,
   extractDisplayNameFromPage,
   deleteLeftoverEstimates,
@@ -103,7 +104,15 @@ test.describe("Create Estimate", () => {
     // failed runs so they don't pollute the grid assertions.
     if (apiToken) {
       const apiBaseUrl = envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
-      await deleteLeftoverEstimates(new Estimates(request, apiToken, apiBaseUrl));
+      const api = new Estimates(request, apiToken, apiBaseUrl);
+      const deleted = await deleteLeftoverEstimates(api);
+      console.log(`[beforeTest] Cleaned up ${deleted} leftover automation estimate(s).`);
+      const remaining = (await api.listEstimates()).filter(
+        (e) => typeof e.name === "string" && AUTOMATION_ESTIMATE_NAME_RE.test(e.name)
+      );
+      expect
+        .soft(remaining.length, `${remaining.length} automation estimate(s) still remain after pre-test cleanup`)
+        .toBe(0);
     }
 
     // 1. Navigate to /estimates and wait for the estimates grid to fully render
