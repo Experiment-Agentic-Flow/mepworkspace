@@ -3,7 +3,7 @@ import {
   AllocationMethod,
   BidBreakdown,
   BidBreakdownDefinition,
-  CalculationStatus,
+  BidBreakdownGroupBy,
 } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as BidBreakdownActions from './bid-breakdown.actions';
@@ -20,17 +20,17 @@ describe('BidBreakdownFacade', () => {
       id: '1',
       estimateId: 'est-1',
       name: 'System',
-      groupedBy: ['System'],
+      groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
       roundTotal: 10,
-      autoAllocationMethod: 'Labour',
+      autoAllocationMethod: 'Labour' as AllocationMethod,
     },
     {
       id: '2',
       estimateId: 'est-1',
       name: 'Unit',
-      groupedBy: ['UnitPrice'],
+      groupedBy: [{ fieldName: 'UnitPrice' }] as BidBreakdownGroupBy[],
       roundTotal: 1000,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 'Material' as AllocationMethod,
     },
   ];
 
@@ -84,9 +84,9 @@ describe('BidBreakdownFacade', () => {
         id: '2',
         estimateId: 'est-1',
         name: 'Unit',
-        groupedBy: ['UnitPrice'],
+        groupedBy: [{ fieldName: 'UnitPrice' }] as BidBreakdownGroupBy[],
         roundTotal: 1000,
-        autoAllocationMethod: 'Material',
+        autoAllocationMethod: 'Material' as AllocationMethod,
       };
       store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, selectedItem);
       store.refreshState();
@@ -107,7 +107,7 @@ describe('BidBreakdownFacade', () => {
         id: '1',
         estimateId: 'est-1',
         name: 'System',
-        groupedBy: ['System'],
+        groupedBy: [{ fieldName: 'System' }] as BidBreakdownGroupBy[],
         roundTotal: 10,
         autoAllocationMethod: 'Labour' as AllocationMethod,
       };
@@ -119,20 +119,13 @@ describe('BidBreakdownFacade', () => {
       );
     });
 
-    it('should select bidBreakdownsLoaded state as false', () => {
-      store.overrideSelector(bidBreakdownQuery.getBidBreakdownsLoaded, false);
-      store.refreshState();
-
-      expect(facade.bidBreakdownsLoaded()).toBe(false);
-    });
-
     it('should select bidBreakdowns', () => {
       const mockBreakdowns = [
         {
           id: 'bd-1',
           description: 'Test Breakdown',
-        },
-      ] as BidBreakdown[];
+        } as BidBreakdown,
+      ];
       store.overrideSelector(bidBreakdownQuery.getBidBreakdowns, mockBreakdowns);
       store.refreshState();
 
@@ -154,6 +147,16 @@ describe('BidBreakdownFacade', () => {
       facade.stopBidBreakdownCalculationHub();
 
       expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.stopBidBreakdownCalculationHub());
+    });
+  });
+
+  describe('initBidBreakdownView', () => {
+    it('should dispatch initBidBreakdownView action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.initBidBreakdownView();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.initBidBreakdownView());
     });
   });
 });

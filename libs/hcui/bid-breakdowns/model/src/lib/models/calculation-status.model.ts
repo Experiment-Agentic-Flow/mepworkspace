@@ -1,11 +1,9 @@
 export type CalculationStatusState =
   | 'Initial'
-  | 'Waiting'  
+  | 'Waiting'
   | 'PendingCalculation'
   | 'CompletedCalculation'
   | 'FailedCalculation'
   | 'NotFound';
-export interface CalculationStatus {
-  estimateId: string;
-  currentState: CalculationStatusState;
-}
+
+export type LoadBidBreakdownState = 'init' | 'loading' | 'calculating' | 'success' | 'error';
