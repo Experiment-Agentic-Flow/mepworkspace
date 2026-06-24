@@ -33,5 +33,13 @@ describe(ItemLookupTableVariableCell.name, () => {
       subject.choiceName = 'cn';
       expect(subject.title).toBe('123' + ItemLookupTableVariableCell.separator + 'cn');
     });
+
+    it('should display only the choice name when there is no choice code text', () => {
+      const cell = new ItemLookupTableVariableCell();
+      // A cell whose formatted code text is blank should fall back to the choice name only.
+      (cell as any).choiceCodeText = '';
+      cell.choiceName = 'only-name';
+      expect(cell.title).toBe('only-name');
+    });
   });
 });

@@ -56,8 +56,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
 
   @ViewChild("memberPanelContainer", { static: false }) memberPanelContainer: ElementRef;
   private memberPanelHeight = signal(800);
-  costLibraryId = "";
-  costLibraryItems = [];
+  protected costLibraryItems: Item[] = [];
   assemblyMember = new AssemblyMember();
   variables: Variable[] = [];
   itemLogic: TextInputLogic = new TextInputLogic();
@@ -92,7 +91,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
   itemDescriptionLabelText = "";
   itemDescriptionPlaceholder = "";
 
-  isDisabled = false;
   attributeWbsTypeIds = [];
 
   addItemFromDialog: boolean = false;
@@ -218,7 +216,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     if (changes?.library) {
       this.library = changes.library.currentValue;
       this.costLibraryItems = this.library.items ?? [];
-      this.costLibraryId = this.library.id ?? "";
     }  
   }
 
@@ -311,7 +308,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     }
   }
 
-  closeAddPickListMemberBrowserPopup(event: { takeoffItems: BrowserListItem[], attributeWbsTypeIds?: string[], wbsItemId?: string}, confirmClicked: boolean) {
+  closeAddPickListMemberBrowserPopup(event: { takeoffItems?: BrowserListItem[], attributeWbsTypeIds?: string[], wbsItemId?: string}, confirmClicked: boolean) {
     if (this.addPickListMemberPopup) {
       this.showingAddPickListBrowserPopup = false;
       this.addPickListMemberPopup.hide();
@@ -381,7 +378,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnChanges, OnDestroy
     
     if (singleItemSelection) {
       this.itemLabelText = this.translation.translate(prefix + keyType + "Label");
-      this.chooseItemButtonText = this.translation.translate(prefix + keyType + "Label");
       this.chooseItemButtonText = this.translation.translate(prefix + keyType + "ChooseMemberButtonLabel");
       this.chooseItemButtonTooltip = this.translation.translate(prefix + keyType + "ChooseMemberButtonTooltip");
       this.clearItemButtonTooltip = this.translation.translate(prefix + keyType + "ClearMemberButtonTooltip");

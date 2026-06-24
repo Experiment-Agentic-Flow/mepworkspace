@@ -31,6 +31,10 @@ export class ItemLookupTable {
   }
 
   public same(itemLookupTableOther: ItemLookupTable): boolean {
+    if (itemLookupTableOther.variables.length !== this.variables.length) {
+      return false;
+    }
+
     for (let ix = 0; ix < this.variables.length; ++ix) {
       if (!itemLookupTableOther.variables[ix].same(this.variables[ix])) {
         return false;

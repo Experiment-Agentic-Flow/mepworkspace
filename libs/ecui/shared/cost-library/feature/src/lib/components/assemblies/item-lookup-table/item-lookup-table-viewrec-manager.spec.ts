@@ -7,6 +7,8 @@ import { ItemLookupTable } from "./item-lookup-table";
 import { ItemLookupTableRow } from "./item-lookup-table-row";
 import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
 import { ItemLookupTableItemCell } from "./item-lookup-table-item-cell";
+import { ItemLookupTableComponent } from "./item-lookup-table.component";
+import { SpreadsheetComponent } from "@hcworkspace/ecui/shared/spreadsheet/feature";
 
 describe(ItemLookupTableViewRecManager.name, () => {
   let itemLookupTableViewRecManager: ItemLookupTableViewRecManager;
@@ -148,6 +150,107 @@ describe(ItemLookupTableViewRecManager.name, () => {
       itemLookupTableViewRecManager.doUndoRedoFieldChange({idOfRecord: rec.id, toValues: {}, fromValues: {}, baseChangeFieldName: "id:"} as UndoableChangeField, false, undefined);
       itemLookupTableViewRecManager.doUndoRedoAddChange({} as UndoableChangeAddRecord, false, undefined);
       itemLookupTableViewRecManager.doUndoRedoDeleteChange({idOfRecord: rec.id} as UndoableChangeDeleteRecord, false, undefined);
+    });
+  });
+
+  describe('orderFieldName', () => {
+    it('should return an empty string', () => {
+      expect(itemLookupTableViewRecManager.orderFieldName).toBe('');
+    });
+  });
+
+  describe('doUndoRedoFieldChange selection', () => {
+    it('should set the spreadsheet selection when the active component is a SpreadsheetComponent', () => {
+      const rec = itemLookupTable.tableRows[0];
+      itemLookupTableViewRecManager.uiContextActiveComponent = {
+        component: Object.create(SpreadsheetComponent.prototype),
+        data: null,
+      };
+      const setSelectionSpy = jest
+        .spyOn(viewState, 'setSelectionByRowIdAndFieldName')
+        .mockImplementation(() => true);
+
+      const result = itemLookupTableViewRecManager.doUndoRedoFieldChange(
+        {
+          idOfRow: rec.id,
+          idOfRecord: rec.id,
+          typeIdOfRecord: ItemLookupTableRow.typeId,
+          baseChangeFieldName: 'id',
+          toValues: { id: 'x' },
+          fromValues: { id: rec.id },
+        } as unknown as UndoableChangeField,
+        true,
+        {}
+      );
+
+      expect(setSelectionSpy).toHaveBeenCalledWith(rec.id, 'id');
+      expect(result).toBe(true);
+    });
+
+    it('should not throw when the change targets a row id that no longer exists', () => {
+      const uc = {
+        idOfRow: 'x',
+        idOfRecord: 'row-id-that-was-regenerated-away',
+        typeIdOfRecord: ItemLookupTableRow.typeId,
+        baseChangeFieldName: 'itemCell',
+        toValues: {},
+        fromValues: {},
+      } as UndoableChangeField;
+
+      expect(() => itemLookupTableViewRecManager.doUndoRedoFieldChange(uc, false, undefined)).not.toThrow();
+    });
+
+    it('should return true (no-op) when the target row id no longer exists', () => {
+      const uc = {
+        idOfRow: 'x',
+        idOfRecord: 'missing',
+        typeIdOfRecord: ItemLookupTableRow.typeId,
+        baseChangeFieldName: 'itemCell',
+        toValues: {},
+        fromValues: {},
+      } as unknown as UndoableChangeField;
+
+      expect(itemLookupTableViewRecManager.doUndoRedoFieldChange(uc, false, {})).toBe(true);
+    });
+  });
+
+  describe('applyUiContext', () => {
+    it('should do nothing when uiContext is undefined', () => {
+      itemLookupTableViewRecManager.applyUiContext(undefined as any);
+      expect(itemLookupTableViewRecManager.uiContextActiveComponent).toBeUndefined();
+    });
+
+    it('should do nothing when components list is empty', () => {
+      itemLookupTableViewRecManager.applyUiContext({ components: [] });
+      expect(itemLookupTableViewRecManager.uiContextActiveComponent).toBeUndefined();
+    });
+
+    it('should not set an active component when the first component is not an ItemLookupTableComponent', () => {
+      itemLookupTableViewRecManager.applyUiContext({ components: [{ component: {}, data: null }] });
+      expect(itemLookupTableViewRecManager.uiContextActiveComponent).toBeUndefined();
+    });
+
+    it('should not set an active component when only the ItemLookupTableComponent is present', () => {
+      const ilt = Object.create(ItemLookupTableComponent.prototype);
+      itemLookupTableViewRecManager.applyUiContext({ components: [{ component: ilt, data: null }] });
+      expect(itemLookupTableViewRecManager.uiContextActiveComponent).toBeUndefined();
+    });
+
+    it('should set the spreadsheet as the active component when both ItemLookupTableComponent and SpreadsheetComponent are present', () => {
+      const ilt = Object.create(ItemLookupTableComponent.prototype);
+      const spreadsheetCtx = { component: Object.create(SpreadsheetComponent.prototype), data: null };
+      itemLookupTableViewRecManager.applyUiContext({
+        components: [{ component: ilt, data: null }, spreadsheetCtx],
+      });
+      expect(itemLookupTableViewRecManager.uiContextActiveComponent).toBe(spreadsheetCtx);
+    });
+
+    it('should not set an active component when the second component is not a SpreadsheetComponent', () => {
+      const ilt = Object.create(ItemLookupTableComponent.prototype);
+      itemLookupTableViewRecManager.applyUiContext({
+        components: [{ component: ilt, data: null }, { component: {}, data: null }],
+      });
+      expect(itemLookupTableViewRecManager.uiContextActiveComponent).toBeUndefined();
     });
   });
 });

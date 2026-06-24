@@ -138,6 +138,70 @@ describe(ItemLookupTable.name, () => {
       expect(itemLookupTable.tableRows[0].variableCells[1].choiceCode).toBe(variable2.choices[0].code);
       expect(itemLookupTable.tableRows[0].variableCells[1].choiceName).toBe(variable2.choices[0].name); 
     });
+
+    const variableWithChoices = new Variable('id1', 'twoChoices', 'ft', [
+      { code: 11, name: 'one 1' } as VariableChoice,
+      { code: 12, name: 'one 2' } as VariableChoice,
+    ]);
+    const variableNoChoices = new Variable('id3', 'zeroChoices', 'ft');
+
+    it('should produce no variables or rows when the member has no lookupVariables', () => {
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.lookupVariables = undefined as any;
+
+      const table = new ItemLookupTable();
+      table.loadFromAssemblyMember(assemblyMember, [variableWithChoices], []);
+
+      expect(table.variables.length).toBe(0);
+      expect(table.tableRows.length).toBe(0);
+    });
+
+    it('should ignore lookupVariable names that do not match any variable with choices', () => {
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.lookupVariables = ['twoChoices', 'doesNotExist'];
+
+      const table = new ItemLookupTable();
+      table.loadFromAssemblyMember(assemblyMember, [variableWithChoices, variableNoChoices], []);
+
+      expect(table.variables.length).toBe(1);
+      expect(table.variables[0]).toBe(variableWithChoices);
+      expect(table.tableRows.length).toBe(2);
+    });
+
+    it('should set the row itemId but leave code/description empty when no matching cost library item exists', () => {
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.lookupVariables = ['twoChoices'];
+
+      const spec = new AssemblyMemberItemSpecification('twoChoices', 11, 'one 1');
+      const item = new AssemblyMemberItem();
+      item.itemId = 'unknownItemId';
+      item.specifications = [spec];
+      assemblyMember.items = [item];
+
+      const table = new ItemLookupTable();
+      // costLibraryItems does NOT contain "unknownItemId"
+      table.loadFromAssemblyMember(assemblyMember, [variableWithChoices], [{ id: 'other', code: 'c', description: 'd' }]);
+
+      const matchedRow = table.tableRows.find((r) => r.itemCell.itemId === 'unknownItemId');
+      expect(matchedRow).toBeDefined();
+      expect(matchedRow!.itemCell.code).toBe('');
+      expect(matchedRow!.itemCell.description).toBe('');
+    });
+
+    it('should not assign an item to any row when the item has no specifications', () => {
+      const assemblyMember = new AssemblyMember();
+      assemblyMember.lookupVariables = ['twoChoices'];
+
+      const item = new AssemblyMemberItem();
+      item.itemId = 'itemNoSpecs';
+      item.specifications = [];
+      assemblyMember.items = [item];
+
+      const table = new ItemLookupTable();
+      table.loadFromAssemblyMember(assemblyMember, [variableWithChoices], [{ id: 'itemNoSpecs', code: 'c', description: 'd' }]);
+
+      expect(table.tableRows.every((r) => r.itemCell.itemId !== 'itemNoSpecs')).toBe(true);
+    });
   });
 
   describe('loadIntoAssemblyMember', () => {
@@ -176,6 +240,67 @@ describe(ItemLookupTable.name, () => {
       expect(assemblyMember.items[1].specifications[0].variableName).toBe("name2");
       expect(assemblyMember.items[1].specifications[0].choiceCode).toBe(2);
       expect(assemblyMember.items[1].specifications[0].choiceName).toBe("two");
+    });
+
+    it('should skip rows whose itemCell has no itemId', () => {
+      const rowWithItem = new ItemLookupTableRow();
+      rowWithItem.itemCell.itemId = 'has-id';
+      const rowWithoutItem = new ItemLookupTableRow();
+      rowWithoutItem.itemCell.itemId = '';
+
+      const table = new ItemLookupTable();
+      table.tableRows = [rowWithItem, rowWithoutItem];
+
+      const assemblyMember = new AssemblyMember();
+      table.loadIntoAssemblyMember(assemblyMember);
+
+      expect(assemblyMember.items.length).toBe(1);
+      expect(assemblyMember.items[0].itemId).toBe('has-id');
+    });
+  });
+
+  describe('same()', () => {
+    it('should return false (not throw) when the other table has fewer variables', () => {
+      subject.variables = [new Variable('id1', 'A'), new Variable('id2', 'B')];
+
+      const other = new ItemLookupTable();
+      other.variables = [new Variable('id1', 'A')];
+
+      expect(() => subject.same(other)).not.toThrow();
+      expect(subject.same(other)).toBe(false);
+    });
+
+    it('should return true when variables and rows are all equal', () => {
+      const makeVar = () => new Variable('id1', 'A', 'ft', [{ code: 1, name: 'one' } as VariableChoice]);
+      const makeRow = () => {
+        const r = new ItemLookupTableRow();
+        r.itemCell = new ItemLookupTableItemCell('123', 'abc', 'xyz');
+        r.variableCells = [new ItemLookupTableVariableCell(1, 'one', 'A')];
+        return r;
+      };
+
+      subject.variables = [makeVar()];
+      subject.tableRows = [makeRow()];
+
+      const other = new ItemLookupTable();
+      other.variables = [makeVar()];
+      other.tableRows = [makeRow()];
+
+      expect(subject.same(other)).toBe(true);
+    });
+
+    it('should return false when a row differs although variables are equal', () => {
+      const makeVar = () => new Variable('id1', 'A', 'ft', [{ code: 1, name: 'one' } as VariableChoice]);
+      subject.variables = [makeVar()];
+      subject.tableRows = [new ItemLookupTableRow()];
+      subject.tableRows[0].itemCell = new ItemLookupTableItemCell('1', 'a', 'b');
+
+      const other = new ItemLookupTable();
+      other.variables = [makeVar()];
+      other.tableRows = [new ItemLookupTableRow()];
+      other.tableRows[0].itemCell = new ItemLookupTableItemCell('1', 'a', 'DIFFERENT');
+
+      expect(subject.same(other)).toBe(false);
     });
   });
 });

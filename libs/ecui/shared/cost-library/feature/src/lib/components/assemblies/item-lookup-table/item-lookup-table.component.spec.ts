@@ -371,6 +371,31 @@ describe(ItemLookupTableComponent.name, () => {
     });
   });
 
+  describe('isChoosable', () => {
+    it('should mark the item cell column as choosable and not read-only', () => {
+      const info = component['isChoosable']({}, 'itemCell');
+      expect(info.isChoosableColumn).toBe(true);
+      expect(info.canOpenChooser).toBe(true);
+      expect(info.isReadOnly).toBe(false);
+    });
+
+    it('should not mark a non-item-cell column as choosable', () => {
+      const info = component['isChoosable']({}, 'variableCells[0]');
+      expect(info.isChoosableColumn).toBe(false);
+      expect(info.canOpenChooser).toBe(false);
+      expect(info.isReadOnly).toBe(false);
+    });
+  });
+
+  describe('queryCommand', () => {
+    it('should delegate to the ItemLookupTableCommands.queryCommand', () => {
+      const spy = jest.spyOn(component['itemLookupTableCommands'], 'queryCommand').mockReturnValue(true);
+      const result = component['queryCommand']('someCommand', true);
+      expect(spy).toHaveBeenCalledWith('someCommand', true);
+      expect(result).toBe(true);
+    });
+  });
+
   describe('ngOnChanges', () => {
     it('should ngOnChanges', () => {
       component.assemblyMember.lookupVariables = [variable1.name];

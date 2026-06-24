@@ -199,6 +199,13 @@ export class ItemLookupTableViewRecManager implements UndoableViewRecManager {
 
     const itemLookupTableRow = itemLookupTable.tableRows.find(row => row.id === uc.idOfRecord);
 
+    if (!itemLookupTableRow) {
+      // The target row was regenerated away (e.g. a "Variables to use for Lookup" change
+      // rebuilds the rows with fresh GUIDs). Treat a stale undo/redo target as a safe no-op
+      // instead of dereferencing undefined.
+      return true;
+    }
+
     itemLookupTableRow.setFieldValue(uc.baseChangeFieldName, valuesObject[uc.baseChangeFieldName]);
 
     if (this.uiContextActiveComponent?.component instanceof SpreadsheetComponent) {

@@ -144,6 +144,13 @@ describe('EditAssemblyMemberComponent', () => {
 
       expect(component.itemDescriptionLogic.value).toBe('item1');
     });
+
+    it('should create a fresh AssemblyMember when called with a falsy member', () => {
+      component.initializeFromAssemblyMember(undefined);
+
+      expect(component.assemblyMember).toBeInstanceOf(AssemblyMember);
+      expect(component.assemblyMember.description).toBeUndefined();
+    });
   });
 
   describe('ngOnChanges', () => {
@@ -154,9 +161,10 @@ describe('EditAssemblyMemberComponent', () => {
       simpleChanges['library'] = simpleChange;
 
       component.ngOnChanges(simpleChanges);
-      expect(component.costLibraryId).toBe(library.id)
-      expect(component.costLibraryItems.length).toBe(1);
-      expect(component.costLibraryItems[0].id).toBe('itemId');
+      // costLibraryId was removed during the encapsulation cleanup; the library items are
+      // still projected onto the (now protected) costLibraryItems collection.
+      expect((component as any).costLibraryItems.length).toBe(1);
+      expect((component as any).costLibraryItems[0].id).toBe('itemId');
     });
   });
 

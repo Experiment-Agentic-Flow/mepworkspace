@@ -488,8 +488,8 @@ describe('EditVariableComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('should emit fieldChanged with correct payload when name, note, and numeric fields change', () => {
+  describe('onNameChange', () => {
+    it('should emit fieldChanged with correct payload when name changes', () => {
       component.variableToEdit = new Variable();
       fixture.detectChanges();
       component.variableNameLogic = new TextInputLogic();
@@ -500,12 +500,31 @@ describe('EditVariableComponent', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
+    });
+
+    it('should emit fieldChanged with old and new values even when errorCode is set', () => {
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      component.variable = new Variable('variable_id');
+      component.variable.name = 'old name';
+      component.variableNameLogic = new TextInputLogic();
+      component.variableNameLogic.errorCode = 'error';
+      component.variableNameLogic.value = 'test';
+      component.onNameChange();
+      expect(spy).toHaveBeenCalledWith({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+    });
+  });
+
+  describe('onNoteFocusOut', () => {
+    it('should emit fieldChanged when note value changes and not emit when value is unchanged or both undefined', () => {
+      component.variableToEdit = new Variable();
+      fixture.detectChanges();
+      component.variable = new Variable('variable_id');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.note = 'note';
       component.variableToEdit.note = 'note';
       component.onNoteFocusOut();
-      // same value — no additional emit
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).not.toHaveBeenCalled();
 
       component.note = 'note1';
       component.onNoteFocusOut();
@@ -514,64 +533,80 @@ describe('EditVariableComponent', () => {
       component.note = undefined;
       component.variableToEdit.note = undefined;
       component.onNoteFocusOut();
-      // both undefined — treated as equal, no new emit
-      expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onMinimumChange', () => {
+    it('should emit fieldChanged when minimum changes', () => {
+      component.variableToEdit = new Variable();
+      component.variable = new Variable('variable_id');
+      fixture.detectChanges();
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.minimumLogic.value = 'minimum';
       component.onMinimumChange();
-      // non-numeric minimum triggers multiple field emissions due to zero floatingPointValue
       expect(spy).toHaveBeenCalled();
+
+      component.minimumLogic.value = '10';
+      component.onMinimumChange();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onMaximumChange', () => {
+    it('should emit fieldChanged with maximum fieldName when maximum changes', () => {
+      component.variableToEdit = new Variable();
+      component.variable = new Variable('variable_id');
+      fixture.detectChanges();
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.maximumLogic.value = '5';
       component.onMaximumChange();
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'maximum' }));
-
-      component.initialValueLogic.value = '1';
-      component.onInitialValueChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'initialValue' }));
-
-      component.minimumLogic.value = '10';
-      component.onMinimumChange();
 
       component.maximumLogic.value = '15';
       component.onMaximumChange();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should emit fieldChanged with old and new values when name changes and not emit when numeric values are unchanged', () => {
-      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
+    it('should not emit when maximum value is unchanged', () => {
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      component.maximumLogic = new TextInputLogic();
+      component.maximumLogic.setInitialValue(1);
+      component.variable = new Variable();
+      component.variable.maximum = 1;
+      fixture.detectChanges();
+      component.onMaximumChange();
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
 
+  describe('onInitialValueChange', () => {
+    it('should emit fieldChanged with initialValue fieldName when initial value changes', () => {
+      component.variableToEdit = new Variable();
       component.variable = new Variable('variable_id');
-      component.variable.name = 'old name';
-      component.variableNameLogic = new TextInputLogic();
-      component.variableNameLogic.errorCode = 'error';
-      component.variableNameLogic.value = 'test';
-      component.onNameChange();
-      expect(fieldChangedSpy).toHaveBeenCalledWith({ id: component.variable.id, fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+      fixture.detectChanges();
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      component.initialValueLogic.value = '1';
+      component.onInitialValueChange();
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'initialValue' }));
+    });
 
+    it('should not emit when initial value is unchanged', () => {
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.initialValueLogic = new TextInputLogic();
       component.initialValueLogic.setInitialValue(1);
-
       component.variable = new Variable();
       component.variable.initialValue = 1;
       fixture.detectChanges();
       component.onInitialValueChange();
-      // Should not emit when value hasn't changed
-      fieldChangedSpy.mockClear();
-      expect(fieldChangedSpy).not.toHaveBeenCalled();
-
-      component.maximumLogic = new TextInputLogic();
-      component.maximumLogic.setInitialValue(1);
-
-      component.variable = new Variable();
-      component.variable.maximum = 1;
-      fixture.detectChanges();
-
-      component.onMaximumChange();
-      // Should not emit when value hasn't changed
-      expect(fieldChangedSpy).not.toHaveBeenCalled();
+      spy.mockClear();
+      expect(spy).not.toHaveBeenCalled();
     });
+  });
 
+  describe('toolTip getters', () => {
     it('should return the field value as tooltip and empty string when field has no value', () => {
       component.variableNameLogic.value = 'variableName';
       component.maximumLogic.value = '';
@@ -589,6 +624,59 @@ describe('EditVariableComponent', () => {
 
       component.initialValueLogic.value = undefined;
       expect(component.toolTipInitialValue).toEqual('');
+    });
+  });
+
+  describe('onUnitFocus', () => {
+    it('should reload the unit suggestions', () => {
+      const spy = jest.spyOn(component.unitSearchProvider, 'reloadSuggestions').mockImplementation(() => undefined);
+      component.onUnitFocus();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('getChoiceRowDragDropInfo', () => {
+    it('should mark the row as draggable', () => {
+      expect(component.getChoiceRowDragDropInfo(vc1)).toEqual({ isRowToDrag: true });
+    });
+  });
+
+  describe('addVariableChoice', () => {
+    it('should append a new choice row', () => {
+      const variable = new Variable('id1', 'Length', 'ft');
+      variable.choices = [];
+      component.variable = variable;
+      component.variableToEdit = variable;
+      component.variableChoiceRows = [];
+      component.addVariableChoice();
+      expect(component.variableChoiceRows.length).toBe(1);
+      expect(component.variableChoiceRows[0].code).toBe(1);
+    });
+  });
+
+  describe('unitChanged', () => {
+    it('should coerce an undefined new value to empty string and emit a field change', () => {
+      const variable = new Variable('id1', 'Length', 'ft');
+      variable.choices = [];
+      component.variable = variable;
+      component.variableToEdit = variable;
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
+      (component as any).unitChanged('ft', undefined);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ newValue: '' }));
+    });
+  });
+
+  describe('validateChoiceInputField', () => {
+    it('testChangedValue should wire through to real validation logic', () => {
+      const codeFieldName = FieldPath.nameof<VariableChoiceRow>('code');
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      vcRow1.isNewItem = true;
+
+      const error = component.validateChoiceInputField.testChangedValue(vcRow1, codeFieldName, '2');
+      expect(error.errorCode).toBe('codeAlreadyExists2');
+
+      const nameError = component.validateChoiceInputField.testChangedValue(vcRow1, 'name', 'any value');
+      expect(nameError.errorCode).toBe('');
     });
   });
 
