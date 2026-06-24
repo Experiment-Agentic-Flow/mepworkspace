@@ -1,4 +1,6 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from "@angular/core";
+import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { InfoModal } from "../../models/info-modal.model";
 
 @Component({
   selector: 'mep-info-modal',
@@ -6,37 +8,51 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild }
   styleUrl: './info-modal.component.scss',
   standalone: false
 })
-export class InfoModalComponent implements OnInit {
-  @Input() modalId: string = 'infoModal';
-  @Input() width: string = '475';
-  @Input() title: string = 'Default Title';
-  @Input() subtitle: string = 'Default Subtitle';
-  @Input() primaryBtnText: string = 'Submit';
-  @Input() secondaryBtnText: string = 'Cancel';
-  @Input() openModalEvent:EventEmitter<void> = new EventEmitter();
+export class InfoModalComponent implements OnChanges {
+  @Input() infoModal: InfoModal | undefined;
 
-  @Output() submitEvent = new EventEmitter();
-  @Output() cancelEvent = new EventEmitter();
+  constructor(private sharedApi: SharedApiService, private cd: ChangeDetectorRef) {}
 
-  @ViewChild('modal') private modalElement!: ElementRef;
+  private submitted = false;
 
-  constructor() {}
+  async ngOnChanges(changes: SimpleChanges) {
+    const infoModal = changes['infoModal']?.currentValue as InfoModal | undefined;
 
-  ngOnInit(): void{
-    const modalId = this.modalId;
-    this.openModalEvent.subscribe(async () => {
-      await (this.modalElement.nativeElement as any).componentOnReady();
-      document.querySelector<HTMLDialogElement>(`#${modalId}`)?.showModal();
-    });
+    if (infoModal) {
+      this.cd.detectChanges();
+      const modalEl = document.querySelector(`modus-wc-modal[modal-id="${infoModal.id}"]`);
+      await (modalEl as any)?.componentOnReady?.();
+      
+      const dialogEl = document.querySelector<HTMLDialogElement>(`#${infoModal.id}`);
+      dialogEl?.addEventListener('close', () => this.onDialogClose(), { once: true });
+      dialogEl?.showModal();
+    }
+  }
+
+  private onDialogClose() {
+    if(this.infoModal?.useEvents) {
+      switch(this.submitted) {
+        case true:
+          this.submitted = false;
+          this.sharedApi.onSubmit();
+          break;
+        
+        case false:
+          this.sharedApi.onCancel();
+          break;
+      }
+    } else {
+      this.sharedApi.resetModal();
+    }
   }
 
   primaryBtnClick() {
-    this.submitEvent.emit();
-    document.querySelector<HTMLDialogElement>(`#${this.modalId}`)?.close();
+    this.submitted = true;
+    document.querySelector<HTMLDialogElement>(`#${this.infoModal?.id}`)?.close();
   }
 
   secondaryBtnClick() {
-    this.cancelEvent.emit();
-    document.querySelector<HTMLDialogElement>(`#${this.modalId}`)?.close();
+    this.submitted = false;
+    document.querySelector<HTMLDialogElement>(`#${this.infoModal?.id}`)?.close();
   }
 }

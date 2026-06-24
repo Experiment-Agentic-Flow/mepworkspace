@@ -4,6 +4,10 @@ import { dxDataGridColumn } from "devextreme/ui/data_grid";
 import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { ColumnChooserConfigModel } from "../../models/column-chooser-config.model";
 import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
+import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { InfoModal } from "../../models/info-modal.model";
+import { TranslocoService } from "@jsverse/transloco";
+import { take } from "rxjs";
 
 @Component({
   selector: 'mep-column-chooser',
@@ -15,14 +19,13 @@ export class ColumnChooserComponent implements OnInit {
   readonly translationBaseSelector = 'shared';
   
   @Input() openModalEvent:EventEmitter<{ columnChooserConfig: ColumnChooserConfigModel }> = new EventEmitter();
-  openInfoModalEvent: EventEmitter<void> = new EventEmitter();
 
   isOpen: boolean = false;
   showToolTip: boolean = false;
   sections: Array<SectionModel> = new Array<SectionModel>();
   mepGrid: MEPGridComponent;
 
-  constructor() {}
+  constructor(private sharedApi: SharedApiService, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.openModalEvent.subscribe((event) => {
@@ -48,6 +51,17 @@ export class ColumnChooserComponent implements OnInit {
 
         this.sections.push(section);
       });
+    });
+
+    this.sharedApi.onSubmit$.subscribe((_) => {
+      localStorage.removeItem(this.mepGrid.gridOptions.stateStoring.storageKey);
+       this.mepGrid.dxGrid.instance.state(null);
+       this.mepGrid.dxGrid.instance.refresh();
+       this.sections = new Array<SectionModel>();
+    });
+
+    this.sharedApi.onCancel$.subscribe((_) => {
+      this.isOpen = true;
     });
   }
 
@@ -116,18 +130,16 @@ export class ColumnChooserComponent implements OnInit {
 
   onResetClick() {
     this.isOpen = false;
-    this.openInfoModalEvent.emit();
-  }
 
-  onSubmitEvent() {
-    localStorage.removeItem(this.mepGrid.gridOptions.stateStoring.storageKey);
-    this.mepGrid.dxGrid.instance.state(null);
-    this.mepGrid.dxGrid.instance.refresh();
-    this.sections = new Array<SectionModel>();
-  }
-
-  onCancelEvent() {
-    this.isOpen = true;
+    let infoModal = new InfoModal();
+    infoModal = {
+      ...infoModal,
+      title: this.translocoService.translate(`${this.translationBaseSelector}.infoModal.title`),
+      subtitle: this.translocoService.translate(`${this.translationBaseSelector}.infoModal.subtitle`),
+      primaryBtnText: this.translocoService.translate(`${this.translationBaseSelector}.infoModal.confirmBtn`)
+    } as InfoModal;
+    
+    this.sharedApi.showModal(infoModal);
   }
 
   onSubmitClick() {

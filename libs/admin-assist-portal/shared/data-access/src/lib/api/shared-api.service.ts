@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { SharedApi } from "./shared-api";
 import { SharedFacade } from "../+state/shared.facade";
+import { InfoModal } from "@hcworkspace/admin-assist-portal/shared/feature";
 
 @Injectable({
   providedIn: 'root',
@@ -8,13 +9,23 @@ import { SharedFacade } from "../+state/shared.facade";
 export class SharedApiService implements SharedApi {
   constructor(private sharedFacade: SharedFacade) {}
 
-  showModal$ = this.sharedFacade.showModal$;
-  
-  showModal(): void {
-    this.sharedFacade.showModal();
+  onSubmit$ = this.sharedFacade.onSubmit$;
+  onCancel$ = this.sharedFacade.onCancel$;
+  infoModal$ = this.sharedFacade.infoModal$;
+
+  showModal(infoModal: InfoModal): void {
+    this.sharedFacade.showModal(infoModal);
   }
-  
-  hideModal(): void {
-    this.sharedFacade.hideModal();
+
+  resetModal(): void {
+    this.sharedFacade.resetModal();
+  }
+
+  onSubmit(): void {
+    this.sharedFacade.onSubmit();
+  }
+
+  onCancel(): void {
+    this.sharedFacade.onCancel();
   }
 }
