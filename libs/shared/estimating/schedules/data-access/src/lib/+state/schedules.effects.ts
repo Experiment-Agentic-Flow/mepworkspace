@@ -14,6 +14,7 @@ import {
 } from 'ngrx-signalr-core';
 import { catchError, concatMap, filter, from, map, merge, of, reduce, switchMap, take, takeUntil } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
+import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as SchedulesActions from './schedules.actions';
@@ -261,18 +262,18 @@ export class SchedulesEffects {
             );
           }),
           reduce((acc: any[], a) => [...acc, a], [] as any[]),
-          map((responses) => {
+          switchMap((responses) => {
             const existsInContentLists = responses.some((r: any) => r.exists);
             const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
               (s) => s.name === description
             );
             const isDuplicate = existsInContentLists || existsInAiSchedules;
             const listName = isDuplicate ? `${description}_${this.getDateTimeString()}` : description;
-            return SchedulesActions.getAiDesignationsSuccess({
-              listName,
-              scheduleId: this.schedulesFacade.currentSchedule().id,
-              drawingId: requestId
-            });
+            const itemId = this.schedulesFacade.currentSchedule().id;
+            return of(
+              SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: itemId, drawingId: requestId }),
+              SharedGraphicalTakeoffActions.selectionRectangleComplete({ listName, itemId })
+            )
           })
         );
       })

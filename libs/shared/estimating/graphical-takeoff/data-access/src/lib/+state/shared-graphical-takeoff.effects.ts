@@ -169,19 +169,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     { dispatch: false }
   );
 
-  mapAiSuccessToGeneric$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType('[AI Schedules] Get AI Schedule Success'),
-      map((action: any) => {
-        return SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess({
-          title: action.title,
-          itemId: action.itemId, 
-          drawingId: action.drawingId,
-        });
-      })
-    )
-  );
-
   constructor(
     private readonly actions$: Actions,
     private readonly annotationsFacade: AnnotationsFacade,

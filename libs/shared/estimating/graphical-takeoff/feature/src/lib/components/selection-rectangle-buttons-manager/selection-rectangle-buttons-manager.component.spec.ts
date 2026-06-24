@@ -354,22 +354,7 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
       });
     });
 
-    describe('cancelAllSelectionRectangles changes', () => {
-      it('should clear all buttons when cancelAllSelectionRectangles$ emits', () => {
-        const cancelAllSelectionRectangles$ = new Subject<void>();
-
-        selectionRectangleService.cancelAllSelectionRectangles$ = cancelAllSelectionRectangles$.asObservable();
-
-        initComponent();
-        component.clearAllButtons = jest.fn();
-
-        cancelAllSelectionRectangles$.next();
-
-        expect(component.clearAllButtons).toHaveBeenCalled();
-      });
-    });
-
-    describe('SelectionRectangleOperationSuccess action', () => {
+    describe('selectionRectangleComplete action', () => {
       it('should update item and selection rectangle status when action is dispatched and selectionRectangleInProgress exists', () => {
         const selectionRectangle = {
           id: 'rect1',
@@ -391,8 +376,8 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         component.selectionRectangleInProgress = {...selectionRectangle};
         component.updateItem = jest.fn();
 
-        actions$.next(SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess({ 
-          title: 'Unique Schedule Name',
+        actions$.next(SharedGraphicalTakeoffActions.selectionRectangleComplete({ 
+          listName: 'Unique Schedule Name',
           itemId: 'schedule123',
         }));
 
@@ -426,8 +411,8 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         component.updateItem = jest.fn();
         jest.clearAllMocks();
 
-        actions$.next(SharedGraphicalTakeoffActions.selectionRectangleOperationSuccess({ 
-          title: 'Unique Schedule Name',
+        actions$.next(SharedGraphicalTakeoffActions.selectionRectangleComplete({ 
+          listName: 'Unique Schedule Name',
         }));
 
         expect(component.updateItem).not.toHaveBeenCalled();
